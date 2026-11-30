@@ -50,11 +50,16 @@ async function step(vo, s) {
 // owner's second run, 2026-11-30, every Chromium journey; WebKit's hint reads "inside web content"). So an entry whose
 // own hint puts VoiceOver inside an item of the page steps out once, and must land on that item: the step heard
 // leaving it, "Out of" something that is not the web content, with no "Out of" the web content nor a hint still
-// inside an item, and the cursor's text the inner one's, the page's and not the title; anything else, a silent step
-// included, is an error saying where VoiceOver was. Step 0 keeps the entry's speech alone; the step out's goes under the log's recovery, which the report
+// inside an item, and the cursor on the item the entry was inside: its text the text read inside followed by the role
+// the "Out of" named, and not the title; anything else, a silent step included, is an error saying where
+// VoiceOver was and what it was inside. VoiceOver's cursor text on an item is its name and then its role, "skip to main
+// content link", and its step out names the role and then the item, "Out of link Skip to main content" (the owner's
+// third run, 2026-11-30, every Chromium journey). Step 0 keeps the entry's speech alone; the step out's goes under the log's recovery, which the report
 // does not judge, and the log's reason says so.
 const INSIDE = /you are currently on .+, inside (?!web content|html content)\S/;
 const APP = { webkit: 'Playwright', chromium: 'Chromium' };
+/** The ARIA role for each role VoiceOver names an item by, as it ends the cursor's text ("heading level 1" a heading). */
+const ROLES = { link: 'link', button: 'button', heading: 'heading', 'check box': 'checkbox', 'radio button': 'radio', 'text field': 'textbox', 'pop-up button': 'combobox', tab: 'tab', 'menu item': 'menuitem' };
 const flat = (t) => String(t ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 export async function toWebContent(activate, vo, page, engine) {
   const title = flat(await page.title()), text = flat(await page.locator('body').innerText());
@@ -97,12 +102,53 @@ export async function toWebContent(activate, vo, page, engine) {
   const recovery = (await phrases()).slice(entry.length);
   const item = flat(await vo.itemText());
   // Guidepup joins one command's speech with ". ", so each "Out of" is read as its own clause, up to the next sentence
-  // or hint, and only what it says was left is tested for the web content.
-  const said = recovery.map(flat), area = /web content|html content/;
-  const exits = said.flatMap((p) => p.split(/\.\s+|\s+(?=you are currently on\b)/)).filter((c) => /^out of\b/.test(c));
-  const left = exits.some((c) => !area.test(c)) && !exits.some((c) => area.test(c)) && !said.some((p) => INSIDE.test(p));
-  const landed = left && !!inner && !!item && item !== title && text.includes(item.slice(0, 24)) && (item.includes(inner) || inner.includes(item));
-  if (!landed) throw new Error(`VoiceOver entered inside an item of the page, and stepping out did not land on that item; its cursor was on ${JSON.stringify(item.slice(0, 80))}, the step out spoke ${JSON.stringify(recovery.join(' / ').slice(0, 120))}`);
+  // or hint, the name read inside kept whole ("Dr. Smith"), and only what it says was left is tested for the web content.
+  const said = recovery.map(flat), area = /web content|html content/, KEEP = '\u0000';
+  const clauses = (p) => (inner ? p.split(inner).join(KEEP) : p).split(/\.\s+|\s+(?=you are currently on\b)/).map((c) => c.split(KEEP).join(inner));
+  const all = said.flatMap(clauses);
+  // Each "Out of" with the clause VoiceOver spoke next, where it may announce the landing, "link Skip to main content".
+  const pairs = all.map((c, i) => [c, all[i + 1] ?? '']).filter(([c]) => /^out of\b/.test(c));
+  const exits = pairs.map(([c]) => c);
+  // Each way an "Out of" clause reads as a role and then the item's name, the role said once or run on with the
+  // landing's own ("Out of link link Skip to main content"); a clause of a role alone names the item the next clause
+  // announces with that role ("Out of link", then "link Download the annual report (PDF)"), or the text read inside. The
+  // landing is the reading whose name holds the text read inside and whose name and role are the cursor's text,
+  // "skip to main content link"; the name may be longer than the text inside ("Download the annual report (PDF)").
+  const readings = ([c, next]) => {
+    const w = c.slice('out of '.length).split(' ').filter(Boolean), out = [];
+    for (let k = 1; k < w.length; k++) {
+      const name = w.slice(k).join(' ');
+      out.push({ role: w.slice(0, k).join(' '), name });
+      if (k % 2 === 0 && w.slice(0, k / 2).join(' ') === w.slice(k / 2, k).join(' ')) out.push({ role: w.slice(0, k / 2).join(' '), name });
+    }
+    const alone = w.join(' ');
+    if (w.length && next.startsWith(`${alone} `)) out.push({ role: alone, name: next.slice(alone.length + 1) });
+    if (w.length) out.push({ role: alone, name: inner });
+    return out;
+  };
+  const at = (pair) => readings(pair).find(({ role, name }) => !!inner && name.includes(inner) && item === `${name} ${role}`);
+  const landing = pairs.map(at).find(Boolean);
+  const onItem = !!landing;
+  // What an "Out of" says was left is its role where it reads as the landing, so a name such as "Web Content
+  // Accessibility Guidelines" is not read as the web area, and the whole clause otherwise.
+  const part = (pair) => at(pair)?.role ?? pair[0].slice('out of '.length);
+  const left = pairs.some((p) => !area.test(part(p))) && !pairs.some((p) => area.test(part(p))) && !said.some((p) => INSIDE.test(p));
+  // Two items of the page with the same role and name cannot be told apart by what VoiceOver says, so the page must
+  // expose one item alone of that role and name, counted by ARIA role and accessible name; otherwise, or for a role
+  // this tool cannot count, the landing is ambiguous, an error. The name's words are matched across any white space.
+  const role = landing?.role ?? '';
+  const aria = Object.entries(ROLES).filter(([said]) => role === said || role.startsWith(`${said} `)).sort(([a], [b]) => b.length - a.length)[0]?.[1];
+  const words = (t) => t.split(' ').map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
+  const count = (name, whole) => page.getByRole(aria, { name: new RegExp(whole ? `^\\s*${words(name)}\\s*$` : `(?:^|\\s)${words(name)}(?:\\s|$)`, 'i') }).count();
+  // The entry may name the item it went inside, its role, its name and then the text inside ("In link Skip to main
+  // content Skip to main content", the owner's second and third runs); where it does, the landing must be that item,
+  // and where it does not, the text read inside must belong to one item alone of the landing's role.
+  const opening = landing ? `in ${landing.role} ` : '';
+  const named = landing ? entry.map(flat).flatMap(clauses).find((c) => c.startsWith(opening) && c.endsWith(` ${inner}`) && c.length > opening.length + inner.length) : undefined;
+  const same = named ? named.slice(opening.length, -inner.length - 1) === landing.name : onItem && !!aria && (await count(inner, false)) === 1;
+  const one = onItem && !!aria && same && (await count(landing.name, true)) === 1;
+  const landed = left && item !== title && onItem && one;
+  if (!landed) throw new Error(`VoiceOver entered inside an item of the page, and stepping out did not land on that item; its cursor was on ${JSON.stringify(item.slice(0, 80))}, inside on ${JSON.stringify(inner.slice(0, 80))}${onItem && !one ? ', not one item alone of that role and name' : ''}, the step out spoke ${JSON.stringify(recovery.join(' / ').slice(0, 120))}`);
   await vo.clearSpokenPhraseLog();
   return { tries, entry, recovery };
 }
