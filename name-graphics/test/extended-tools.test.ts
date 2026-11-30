@@ -9,8 +9,9 @@
  * requested is the journey's error, run in Chromium under Playwright's Pixel
  * 7 descriptor as the tool runs it; and the VoiceOver tool (`tools/a11y-vo.mjs`) keeps the last line of an
  * error's cause, osascript's own, in a journey's reason, and steps out once when its entry
- * went inside an item of the page by VoiceOver's own hint, as Chromium's did into the skip link, or errs. Nothing here starts
- * VoiceOver.
+ * went inside an item of the page by VoiceOver's own hint, as Chromium's did into the skip link, or errs; its entry takes
+ * the cursor on an item the page has, by its name and role, and a journey whose entry missed the page runs once more in a
+ * new browser. Nothing here starts VoiceOver.
  */
 
 import { createServer } from 'node:http'
@@ -144,6 +145,17 @@ interface Script {
   inside?: string
   /** Another page: its title, its text, and the cursor's text at each depth it changes. */
   page?: { title: string; text: string; items: Partial<Record<Depth, string>>; elements?: number }
+  /** Where each move from the browser's toolbar takes the cursor; without it, a move stays in the toolbar. */
+  way?: readonly Depth[]
+}
+
+/** What VoiceOver says on reaching each place by a move, the page's as the owner's runs heard them. */
+const REACHED: Record<Depth, string> = {
+  area: 'Video Name Graphics web content',
+  item: 'link Skip to main content',
+  inside: 'Skip to main content',
+  next: 'Make a name graphic for your video',
+  toolbar: 'Location edit text',
 }
 
 const WEBKIT_ENTRY = [
@@ -163,6 +175,7 @@ const CHROMIUM_OUT = 'Out of link Skip to main content'
  */
 function standIn(start: Depth, script: Script = {}) {
   let at = start
+  let moved = 0
   const log: string[] = []
   const calls: string[] = []
   const say = (...p: string[]) => {
@@ -190,9 +203,16 @@ function standIn(start: Depth, script: Script = {}) {
       calls.push('perform')
       return Promise.resolve()
     },
-    next: () => Promise.resolve(),
+    next: () => {
+      calls.push('next')
+      const to = script.way?.[moved++]
+      if (!to) return at === 'toolbar' ? say(REACHED.toolbar) : Promise.resolve()
+      at = to
+      return say(REACHED[to])
+    },
     interact: () => {
       calls.push('interact')
+      if (at === 'toolbar') return say('In toolbar')
       if (at === 'area') {
         at = 'item'
         return script.entry ? say(script.entry) : say(...WEBKIT_ENTRY)
@@ -202,6 +222,7 @@ function standIn(start: Depth, script: Script = {}) {
     },
     stopInteracting: () => {
       calls.push('stopInteracting')
+      if (at === 'toolbar') return say('Out of toolbar')
       const out = script.out ?? { said: [CHROMIUM_OUT], to: 'item' }
       at = out.to
       return say(...out.said)
@@ -387,5 +408,158 @@ describe("the VoiceOver tool's entry into the page", () => {
     await expect((await entering())(activate, s.vo, s.page, 'chromium')).rejects.toThrow(
       'its cursor was on "make a name graphic for your video text", inside on "skip to main content", the step out spoke "Out of link Skip to main content"',
     )
+  })
+
+  it("reaches the page from the toolbar on the skip link by its name and role, as Chromium's first journey did in the fourth run", async () => {
+    // The fourth run (2026-11-30, speech/06): two tries, the cursor on "Skip to main content link", the last phrase
+    // "link Skip to main content", refused because the page's text does not end the link's name with its role.
+    const s = standIn('toolbar', { way: ['area'], entry: 'link Skip to main content' })
+    await expect((await entering())(activate, s.vo, s.page, 'chromium')).resolves.toEqual({ tries: 2, entry: null, recovery: [] })
+    expect(s.at()).toBe('item')
+  })
+
+  it("takes the cursor's name and role only for an item the page has, once the web content was heard, in a real page", async () => {
+    const { playwrightLib } = await tool<{ playwrightLib: (root: string) => Promise<Library> }>('a11y-extended.mjs')
+    const browser = await (await playwrightLib(root)).chromium.launch()
+    try {
+      const page = await (await browser.newContext({})).newPage()
+      await page.setContent('<title>Video Name Graphics</title><a href="#main">Skip to main content</a><main id="main" tabindex="-1"><h1>Video Name Graphics</h1></main>')
+      const text = 'Skip to main content Video Name Graphics'
+      const fourth = { way: ['area'] as const, entry: 'link Skip to main content' }
+      const reached = standIn('toolbar', fourth)
+      await expect((await entering())(activate, reached.vo, page, 'chromium')).resolves.toEqual({ tries: 2, entry: null, recovery: [] })
+      for (const item of ['Skip to main content button', 'Skip to main link', 'heading level 1']) {
+        const s = standIn('toolbar', { ...fourth, page: { title: 'Video Name Graphics', text, items: { item } } })
+        await expect((await entering())(activate, s.vo, page, 'chromium')).rejects.toThrow(
+          `in 2 tries; its cursor at each try "Back / Video Name Graphics", after entering ${JSON.stringify(item.length > 24 ? `…${item.slice(-23)}` : item)}`,
+        )
+      }
+      // A browser control of the page's link's role and name, with no web content heard, is not the page.
+      for (const toolbar of ['Skip to main content link', 'Back button']) {
+        const s = standIn('toolbar', { page: { title: 'Video Name Graphics', text, items: { toolbar } } })
+        await expect((await entering())(activate, s.vo, page, 'chromium')).rejects.toThrow(/did not reach the page's content in 5 tries/)
+      }
+    } finally {
+      await browser.close()
+    }
+  }, 30_000)
+
+  it("names the cursor each try judged, by its end, when the entry never reached the page, as an error a journey may try again", async () => {
+    const field = 'http://127.0.0.1:4181/UoN-Video-Tools/name-graphics/ Location edit text'
+    const elsewhere = { title: 'Elsewhere', text: 'Skip to main content', items: { toolbar: field, next: 'Reload button', inside: 'Tab group' } }
+    const s = standIn('toolbar', { page: elsewhere, way: ['next', 'inside', 'toolbar', 'toolbar'] })
+    const tried = (await entering())(activate, s.vo, s.page, 'webkit')
+    await expect(tried).rejects.toThrow(
+      `VoiceOver did not reach the page's content in 5 tries; its cursor at each try "…ics/ Location edit text / Reload button / Tab group / …ics/ Location edit text ×2", its last phrase "Location edit text"`,
+    )
+    const { NotReached } = await tool<{ NotReached: new () => Error }>('a11y-vo.mjs')
+    await expect(tried).rejects.toBeInstanceOf(NotReached)
+    expect(s.calls.filter((c) => c === 'next')).toHaveLength(4)
+    // Five long places and where entering left it fill the reason; the last phrase takes only the room left in 300.
+    const items = { toolbar: field, next: 'A'.repeat(80), inside: 'B'.repeat(80), area: 'C'.repeat(80), item: 'D'.repeat(80) }
+    const page = { title: 'Video Name Graphics', text: 'Skip to main content', items }
+    const long = standIn('toolbar', { page, way: ['next', 'inside', 'next', 'area'], entry: 'E'.repeat(200) })
+    const error = (await (await entering())(activate, long.vo, long.page, 'webkit').then(
+      () => new Error('resolved'),
+      (e: unknown) => e,
+    )) as Error
+    expect(error.message).toContain(`after entering "…${'D'.repeat(23)}", its last phrase "EEEE`)
+    expect(error.message.length).toBe(300)
+    // A phrase that JSON quotes with escapes still fits, and closes its quote.
+    const quoted = standIn('toolbar', { page, way: ['next', 'inside', 'next', 'area'], entry: 'Say "Next" '.repeat(20) })
+    const cut = (await (await entering())(activate, quoted.vo, quoted.page, 'webkit').then(() => new Error('resolved'), (e: unknown) => e)) as Error
+    expect(cut.message.length).toBeLessThanOrEqual(300)
+    expect(JSON.parse(/its last phrase (".*")$/.exec(cut.message)?.[1] ?? 'null')).toMatch(/^Say "Next"/)
+  })
+
+  it('shortens the places rather than cut the reason, and keeps a short last phrase whole', async () => {
+    const items = { toolbar: '"'.repeat(80), next: `${'"'.repeat(79)}a`, inside: `${'"'.repeat(79)}b`, area: '"'.repeat(80), item: `${'"'.repeat(79)}c` }
+    const page = { title: 'Video Name Graphics', text: 'Skip to main content', items }
+    const s = standIn('toolbar', { page, way: ['next', 'inside', 'next', 'area'], entry: 'E'.repeat(200) })
+    const error = (await (await entering())(activate, s.vo, s.page, 'webkit').then(() => new Error('resolved'), (e: unknown) => e)) as Error
+    expect(error.message.length).toBeLessThanOrEqual(300)
+    const [, way, after] = /its cursor at each try (".*?(?<!\\)"), after entering (".*?(?<!\\)")/.exec(error.message) ?? []
+    expect(JSON.parse(way ?? 'null')).toMatch(/a \/ .*b \/ .*a \/ /)
+    expect(JSON.parse(after ?? 'null')).toMatch(/c$/)
+    for (const phrase of ['Reload', `Reload this page ${'and more '.repeat(6)}until it is seventy-three long`]) {
+      const short = standIn('toolbar')
+      short.vo.lastSpokenPhrase = () => Promise.resolve(phrase)
+      await expect((await entering())(activate, short.vo, short.page, 'webkit')).rejects.toThrow(`, its last phrase ${JSON.stringify(phrase)}`)
+    }
+    // A control character quotes as six; five such places and where entering left it still fit, each place whole JSON.
+    const ctl = '\u0001'.repeat(79)
+    const control = { toolbar: `t${ctl}`, next: `a${ctl}`, inside: `b${ctl}`, area: `r${ctl}`, item: `c${ctl}` }
+    const c = standIn('toolbar', { page: { ...page, items: control }, way: ['next', 'inside', 'next', 'area'], entry: 'E'.repeat(200) })
+    const tight = (await (await entering())(activate, c.vo, c.page, 'webkit').then(() => new Error('resolved'), (e: unknown) => e)) as Error
+    expect(tight.message.length).toBeLessThanOrEqual(300)
+    const [, path, left] = /its cursor at each try (".*?(?<!\\)"), after entering (".*?(?<!\\)")/.exec(tight.message) ?? []
+    expect(String(JSON.parse(path ?? 'null')).split(' / ')).toHaveLength(5)
+    expect(JSON.parse(left ?? 'null')).toMatch(/^…/)
+    // The places shrink before the phrase is given up: some of it is still there.
+    expect(tight.message).toMatch(/, its last phrase "E{8,}"$/)
+    // A short phrase is kept whole by narrowing the places a little, not dropped.
+    const qq = `${'x'.repeat(76)}${'"'.repeat(3)}`
+    const quotes = { toolbar: `t${qq}`, next: `a${qq}`, inside: `b${qq}`, area: `r${qq}`, item: `c${qq}` }
+    const q = standIn('toolbar', { page: { ...page, items: quotes }, way: ['next', 'inside', 'next', 'area'], entry: 'E' })
+    q.vo.lastSpokenPhrase = () => Promise.resolve('Reload button')
+    const kept = (await (await entering())(activate, q.vo, q.page, 'webkit').then(() => new Error('resolved'), (e: unknown) => e)) as Error
+    expect(kept.message.length).toBeLessThanOrEqual(300)
+    expect(kept.message).toMatch(/, its last phrase "Reload button"$/)
+  })
+
+  it('tells two places apart by their whole text, and says where entering left it even when it read nothing', async () => {
+    const tail = 'X'.repeat(23)
+    const items = { toolbar: 'Location edit text', next: `${'A'.repeat(57)}${tail}`, inside: `${'B'.repeat(57)}${tail}`, item: '' }
+    const page = { title: 'Video Name Graphics', text: 'Skip to main content', items }
+    const s = standIn('toolbar', { page, way: ['next', 'inside', 'area'], entry: 'link' })
+    await expect((await entering())(activate, s.vo, s.page, 'webkit')).rejects.toThrow(
+      `in 4 tries; its cursor at each try "Location edit text / …${tail} / …${tail} / Video Name Graphics", after entering ""`,
+    )
+  })
+
+  it("lets an error reading VoiceOver's cursor through, so a journey does not take it for a miss", async () => {
+    const s = standIn('toolbar')
+    s.vo.itemText = () => Promise.reject(new Error('AppleEvent timed out. (-1712)'))
+    const tried = (await entering())(activate, s.vo, s.page, 'webkit')
+    await expect(tried).rejects.toThrow('AppleEvent timed out. (-1712)')
+    const { NotReached } = await tool<{ NotReached: new () => Error }>('a11y-vo.mjs')
+    await expect(tried).rejects.not.toBeInstanceOf(NotReached)
+  })
+})
+
+describe("the VoiceOver tool's browsers", () => {
+  type Out = { state: string; value?: unknown; error?: unknown; first: string }
+  type InBrowsers = (launch: () => Promise<{ close: () => Promise<void> }>, run: (b: unknown) => Promise<unknown>) => Promise<Out>
+  const vo = async () => tool<{ inBrowsers: InBrowsers; NotReached: new (m: string) => Error }>('a11y-vo.mjs')
+  const browsers = () => {
+    const opened: string[] = []
+    const launch = () => {
+      opened.push('open')
+      return Promise.resolve({ close: () => { opened.push('close'); return Promise.resolve() } })
+    }
+    return { opened, launch }
+  }
+
+  it('tries a journey once more in a new browser when its entry never reached the page, and keeps the first error', async () => {
+    const { inBrowsers, NotReached } = await vo()
+    const b = browsers()
+    let n = 0
+    const out = await inBrowsers(b.launch, () => (n++ === 0 ? Promise.reject(new NotReached('VoiceOver did not reach the page')) : Promise.resolve('heard')))
+    expect(out).toEqual({ state: 'pass', value: 'heard', first: 'VoiceOver did not reach the page' })
+    expect(b.opened).toEqual(['open', 'close', 'open', 'close'])
+  })
+
+  it('ends a journey on a second miss, on any other error, and when the browser does not launch', async () => {
+    const { inBrowsers, NotReached } = await vo()
+    const twice = browsers()
+    const missed = await inBrowsers(twice.launch, () => Promise.reject(new NotReached('missed')))
+    expect(missed).toMatchObject({ state: 'error', first: 'missed' })
+    expect(twice.opened).toEqual(['open', 'close', 'open', 'close'])
+    const once = browsers()
+    const landed = await inBrowsers(once.launch, () => Promise.reject(new Error('stepping out did not land on that item')))
+    expect(landed).toMatchObject({ state: 'error', first: '' })
+    expect(once.opened).toEqual(['open', 'close'])
+    const none = await inBrowsers(() => Promise.reject(new Error('no browser')), () => Promise.resolve('heard'))
+    expect(none).toMatchObject({ state: 'blocked', first: '' })
   })
 })

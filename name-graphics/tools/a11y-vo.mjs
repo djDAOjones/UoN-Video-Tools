@@ -39,8 +39,8 @@ async function step(vo, s) {
 }
 // Into the web content, as @guidepup/playwright's navigateToWebContent does, which core Guidepup 0.36 does not carry
 // (heard 2026-10-29): the engine's app activated by its Playwright name, the page's body focused, VoiceOver interacting
-// with the content from its left edge, both logged in full. VoiceOver is in the page when its item is the page's text
-// or its entry named the page's web content by the title; the jump itself speaks nothing (heard 2026-10-30). A new
+// with the content from its left edge, both logged in full. VoiceOver is in the page when its item is the page's text,
+// or an item of the page by its name and role, or its entry named the page's web content by the title; the jump itself speaks nothing (heard 2026-10-30). A new
 // window can leave VoiceOver in the browser's toolbar (heard 2026-10-29); then it steps out of the toolbar once and
 // across, at most four times, entering where it reaches the page, the log cleared of the toolbar first. The tries go
 // in the log's reason. At most four recovery moves; window confinement is not verified, here or in the steps after.
@@ -61,12 +61,31 @@ const APP = { webkit: 'Playwright', chromium: 'Chromium' };
 /** The ARIA role for each role VoiceOver names an item by, as it ends the cursor's text ("heading level 1" a heading). */
 const ROLES = { link: 'link', button: 'button', heading: 'heading', 'check box': 'checkbox', 'radio button': 'radio', 'text field': 'textbox', 'pop-up button': 'combobox', tab: 'tab', 'menu item': 'menuitem' };
 const flat = (t) => String(t ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+const words = (t) => t.split(' ').map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
+/** How many items of the page have this ARIA role and accessible name, the whole name or a run of its words. */
+const countRole = (page, aria, name, whole) => page.getByRole(aria, { name: new RegExp(whole ? `^\\s*${words(name)}\\s*$` : `(?:^|\\s)${words(name)}(?:\\s|$)`, 'i') }).count();
+/** A cursor's text that ends in a role VoiceOver names an item by, "skip to main content link": its name and that role. */
+const ROLE_END = new RegExp(` (${Object.keys(ROLES).join('|')})(?: level \\d)?$`);
+/** The error for an entry that never reached the page, so a journey may try once more in a new browser. */
+export class NotReached extends Error {}
 export async function toWebContent(activate, vo, page, engine) {
   const title = flat(await page.title()), text = flat(await page.locator('body').innerText());
+  // Each check records the cursor it judged, so the error says where VoiceOver was at each try and after entering.
+  let found = false, judged = '';
   const inPage = async () => {
-    const item = flat(await vo.itemText());
-    if (item && text.includes(item.slice(0, 24))) return true;
-    return (await vo.spokenPhraseLog()).map(flat).some((p) => !!title && p.includes(title) && /web content|html content/.test(p) && !p.startsWith('out of'));
+    judged = String(await vo.itemText()).replace(/\s+/g, ' ').trim();
+    const item = judged.toLowerCase();
+    if ((item && text.includes(item.slice(0, 24))) || (await vo.spokenPhraseLog()).map(flat).some((p) => !!title && p.includes(title) && /web content|html content/.test(p) && !p.startsWith('out of'))) {
+      found = true;
+      return true;
+    }
+    // The cursor on an item of the page reads its name and then its role, "skip to main content link", which the page's
+    // text does not hold; once canon's own test above has found this entry in the page, before entering, it is in the
+    // page when the page has an item of that role and that whole name, so a browser control of the same role and name,
+    // before the page was found, is not (the owner's fourth run, 2026-11-30: Chromium's first journey found the page on
+    // its second try, entered, reached the skip link so and was refused).
+    const m = item.match(ROLE_END), name = m ? item.slice(0, m.index).trim() : '';
+    return found && !!name && (await countRole(page, ROLES[m[1]], name, true)) > 0;
   };
   const enter = async () => {
     await vo.interact(FULL);
@@ -78,21 +97,54 @@ export async function toWebContent(activate, vo, page, engine) {
   await page.locator('body').focus();
   await vo.clearSpokenPhraseLog();
   await enter();
-  let tries = 1;
-  if (!(await inPage())) {
+  let tries = 1, reached = await inPage(), entered = false, after = '';
+  const path = [judged];
+  if (!reached) {
     await vo.stopInteracting();
     while (tries < 5) {
       tries++;
       await vo.clearSpokenPhraseLog();
       await vo.next(FULL);
-      if (await inPage()) { await vo.clearSpokenPhraseLog(); await enter(); break; }
+      const there = await inPage();
+      path.push(judged);
+      if (there) {
+        await vo.clearSpokenPhraseLog();
+        await enter();
+        reached = await inPage();
+        entered = true;
+        after = judged;
+        break;
+      }
     }
   }
-  if (!(await inPage())) {
-    // Where VoiceOver was instead, so the log says what held it (Name Graphics, VNG-15, 2026-11-30: one journey so).
-    const at = String(await vo.itemText().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 80);
-    const said = String(await vo.lastSpokenPhrase().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 80);
-    throw new Error(`VoiceOver did not reach the page's content in ${tries} tries; its cursor was on ${JSON.stringify(at)}, its last phrase ${JSON.stringify(said)}`);
+  if (!reached) {
+    // Where VoiceOver was instead, so the log says what held it (the owner's fourth run, 2026-11-30: two WebKit journeys
+    // ended in the address field, the way there unlogged): the cursor each try judged, by its end, where VoiceOver
+    // names the item's role ("…Location edit text"), a run of one place counted, then where entering left it; the last
+    // phrase fills what the 300 characters of a reason leave.
+    const runs = [];
+    for (const p of path) { const last = runs.at(-1); if (last && last.p === p) last.n++; else runs.push({ p, n: 1 }); }
+    // Each place by its last `w` characters, `w` shrinking from 24 until the quoted places, and the phrase's quotes, fit;
+    // at one character a place is "…" alone, which always fits.
+    const end = (t, w) => (t.length <= w ? t : w > 1 ? `…${t.slice(1 - w)}` : '…');
+    const head = (w) => `VoiceOver did not reach the page's content in ${tries} tries; its cursor at each try ${JSON.stringify(runs.map(({ p, n }) => (n > 1 ? `${end(p, w)} ×${n}` : end(p, w))).join(' / '))}${entered ? `, after entering ${JSON.stringify(end(after, w))}` : ''}`;
+    const LAST = ', its last phrase ';
+    const full = String(await vo.lastSpokenPhrase().catch(() => '')).replace(/\s+/g, ' ').trim();
+    const whole = (w, said) => `${head(w)}${LAST}${JSON.stringify(said)}`;
+    // The phrase whole at the widest places down to eight characters that let it fit; otherwise the places shrink until
+    // they fit with an empty phrase, and the phrase is cut, from a prefix no longer than the room left, until the whole
+    // reason, quoted as JSON, fits in 300 characters, and left out when fewer than eight of its characters would be left.
+    let w = 24;
+    while (w > 8 && full.length <= 300 && whole(w, full).length > 300) w--;
+    let said = full;
+    if (whole(w, full).length > 300) {
+      w = 24;
+      while (w > 1 && head(w).length + LAST.length + 2 > 300) w--;
+      said = full.slice(0, Math.max(0, 300 - head(w).length - LAST.length - 2));
+      while (said && whole(w, said).length > 300) said = said.slice(0, -1);
+    }
+    const reason = whole(w, said).length <= 300 && (said === full || said.length >= 8) ? whole(w, said) : head(w);
+    throw new NotReached(reason.length <= 300 ? reason : reason.slice(0, 300));
   }
   const phrases = async () => (await vo.spokenPhraseLog()).map((p) => String(p).trim()).filter(Boolean);
   const entry = await phrases();
@@ -138,8 +190,7 @@ export async function toWebContent(activate, vo, page, engine) {
   // this tool cannot count, the landing is ambiguous, an error. The name's words are matched across any white space.
   const role = landing?.role ?? '';
   const aria = Object.entries(ROLES).filter(([said]) => role === said || role.startsWith(`${said} `)).sort(([a], [b]) => b.length - a.length)[0]?.[1];
-  const words = (t) => t.split(' ').map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
-  const count = (name, whole) => page.getByRole(aria, { name: new RegExp(whole ? `^\\s*${words(name)}\\s*$` : `(?:^|\\s)${words(name)}(?:\\s|$)`, 'i') }).count();
+  const count = (name, whole) => countRole(page, aria, name, whole);
   // The entry may name the item it went inside, its role, its name and then the text inside ("In link Skip to main
   // content Skip to main content", the owner's second and third runs); where it does, the landing must be that item,
   // and where it does not, the text read inside must belong to one item alone of the landing's role.
@@ -151,6 +202,24 @@ export async function toWebContent(activate, vo, page, engine) {
   if (!landed) throw new Error(`VoiceOver entered inside an item of the page, and stepping out did not land on that item; its cursor was on ${JSON.stringify(item.slice(0, 80))}, inside on ${JSON.stringify(inner.slice(0, 80))}${onItem && !one ? ', not one item alone of that role and name' : ''}, the step out spoke ${JSON.stringify(recovery.join(' / ').slice(0, 120))}`);
   await vo.clearSpokenPhraseLog();
   return { tries, entry, recovery };
+}
+
+/**
+ * A journey in a browser `launch` opens, closed after; an entry that never reached the page tries once more in a new
+ * browser, and `first` keeps the first browser's error: the owner's fourth run (2026-11-30) left two WebKit journeys in
+ * the address field, where the third run's five reached the page. Any other error, or a second miss, ends the journey.
+ */
+export async function inBrowsers(launch, run) {
+  let first = '';
+  for (let attempt = 1; ; attempt++) {
+    let browser;
+    try { browser = await launch(); } catch (error) { return { state: 'blocked', error, first }; }
+    try { return { state: 'pass', value: await run(browser), first }; }
+    catch (error) {
+      if (error instanceof NotReached && attempt === 1) { first = msg(error); continue; }
+      return { state: 'error', error, first };
+    } finally { await browser.close().catch(() => {}); }
+  }
 }
 
 export async function voJourneys({ root, run, date }) {
@@ -175,9 +244,7 @@ export async function voJourneys({ root, run, date }) {
   try {
     // One browser per journey: a second window in WebKit left VoiceOver in the toolbar (heard 2026-10-29).
     for (const [engine, j] of pairs) {
-      let browser;
-      try { browser = await pw[engine].launch({ headless: false }); } catch (e) { log(j, engine, { state: 'blocked', reason: `${engine} did not launch headed: ${msg(e)}` }); continue; }
-      try {
+      const out = await inBrowsers(() => pw[engine].launch({ headless: false }), async (browser) => {
         const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
         const st = states[j.state];
         await page.goto(base + st.path);
@@ -195,10 +262,14 @@ export async function voJourneys({ root, run, date }) {
           steps.push({ step: n + 1, kind: Object.keys(s)[0], heard: now.length >= seen.length ? now.slice(seen.length) : now });
           seen = now;
         }
-        const heard = steps.flatMap((x) => x.heard);
-        log(j, engine, { heard, steps, ...(entry ? { recovery } : {}), state: 'pass', reason: `${heard.length} phrase(s) spoken in ${engine}, the page entered in ${tries} ${tries === 1 ? 'try' : 'tries'}${entry ? ', then stepped out of the item it entered inside (that speech under recovery, unjudged)' : ''}; the report judges them against the expected` });
-      } catch (e) { log(j, engine, { state: 'error', reason: `journey ${j.name} in ${engine}: ${msg(e)}` }); }
-      finally { await browser.close().catch(() => {}); }
+        return { tries, entry, recovery, steps, heard: steps.flatMap((x) => x.heard) };
+      });
+      const again = out.first ? `; the first browser's entry: ${out.first}` : '';
+      if (out.state === 'blocked') { log(j, engine, { state: 'blocked', reason: `${engine} did not launch headed: ${msg(out.error)}${again}` }); continue; }
+      if (out.state === 'error') { log(j, engine, { state: 'error', reason: `journey ${j.name} in ${engine}: ${msg(out.error)}${again}` }); continue; }
+      const { tries, entry, recovery, steps, heard } = out.value;
+      const second = out.first ? `, in a second browser after the first's entry failed (${out.first})` : '';
+      log(j, engine, { heard, steps, ...(entry ? { recovery } : {}), state: 'pass', reason: `${heard.length} phrase(s) spoken in ${engine}, the page entered in ${tries} ${tries === 1 ? 'try' : 'tries'}${second}${entry ? ', then stepped out of the item it entered inside (that speech under recovery, unjudged)' : ''}; the report judges them against the expected` });
     }
   } finally { if (started) await vo.stop().catch(() => {}); }
   console.log(`a11y-vo: ${n} speech log(s) written`);
