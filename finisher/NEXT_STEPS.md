@@ -52,9 +52,10 @@ repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
    answers and his words of 2026-11-30 are in the item's Notes: the
    names are UoN Staff Video Finisher and UoN Student Video Finisher,
    each edition loses the other side's switch, and there is no sign-in.
-   Three answers are left, in its Now: how the official endings leave
-   GitHub, the staff site's copy of the student edition, and whether
-   the form lets students respond. To close, its preview needs a
+   The official endings stay in the repository for now (wish
+   VH-129.2). Two answers are left, in its Now: the staff site's copy
+   of the student edition, and whether the form lets students respond.
+   To close, its preview needs a
    parent item (the parent's wish PLAN-14.1).
 2. **Phase 12, the full pm-skills stack** (PLAN-12), resuming once
    VH-129 and Name Graphics' VNG-6 have shipped, in slices as compute
