@@ -2,9 +2,11 @@
 // (VNG-14), after the root's for the lobby (UVT-8): the seed's one page, served as GitHub Pages serves the preview — a
 // fresh build of src/root.tsx held in memory, its temporary folder removed, at the Pages base path
 // (scripts/serve-build.mjs) — in two states, the light scheme and the dark, each scanned whole; the TSX source its lint
-// step reads; the reviewed ARIA snapshot; what the adaptations must keep; and a journey for each applicable row a
-// journey method checks. Features live in project/a11y/coverage.json, every one absent for this page, with its
-// evidence.
+// step reads; the reviewed ARIA snapshot; what the adaptations must keep; a journey for each applicable row a journey
+// method checks; and, for the attended extended run alone, the VoiceOver journeys. Features live in
+// project/a11y/coverage.json, every one absent for this page, with its evidence.
+import { readFileSync } from 'node:fs';
+
 /* global document, window, matchMedia, getComputedStyle, MutationObserver -- in the callbacks page.evaluate runs in the browser */
 const PORT = 4181;
 // The Pages base path, as the deploy workflow derives it from the repository's name; serve-build.mjs reads the same.
@@ -23,6 +25,10 @@ const READING = [
   'This preview cannot make a graphic yet.',
 ];
 const VERSION = /^v\d+\.\d+\.\d+\+\d{8}\.(?:[0-9a-f]+|nogit)$/;
+// What VoiceOver must say, as the report matches whole words: the heading as a heading, and the version line's product
+// part, `v` and package.json's version, the part that stays from build to build.
+const HEADING = `${READING[0]} heading level 1`;
+const PRODUCT = `v${JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version}`;
 // The page's one control, which Tab must reach first and alone (2.4.3): Carbon's skip link to the content.
 const SKIP = 'Skip to main content';
 // Anything that takes input, or speaks as a status: none on this page (3.3.5, 4.1.3, SUP05).
@@ -251,6 +257,82 @@ export default {
       },
     },
   ],
+  // Extended depth, read by `npm run a11y:extended` alone, never by the gate: the VoiceOver journeys of the owner's
+  // attended session (docs/extended.md), each declared in WebKit and Chromium, from the light state, since the scheme
+  // changes nothing VoiceOver says. Each claims only rows the coverage file holds applicable: 2.4.1 is not, for one
+  // page. The phrases are the page's own words and VoiceOver's heading level; the first live run is their first
+  // reading, and a phrase changed after it names the speech log it was changed from (docs/extended.md, the setup's
+  // step 4). No media and nothing flashes (the coverage file's features). test/vo-journeys.test.ts holds that the
+  // extended command's own reader accepts them and the report's own matcher judges the skip journey as below, without
+  // starting VoiceOver.
+  extended: {
+    voJourneys: [
+      {
+        // The page read item by item from where VoiceOver enters it, as spoken: the heading, the three paragraphs and
+        // then the footer's version line, by its product version, in the reviewed order (1.3.2), the page usable as a
+        // VoiceOver reader moves through it (CONF04). The heading is heard as a heading, never as the page's title,
+        // which entering the web content may speak. Ten moves pass the version line however VoiceOver splits the
+        // header band and the landmarks.
+        name: 'read-page-vo',
+        state: 'light',
+        engines: ['webkit', 'chromium'],
+        rows: ['1.3.2', 'CONF04'],
+        steps: Array.from({ length: 10 }, () => ({ next: true })),
+        expected: [HEADING, 'Make a name graphic for your video', 'nothing you type is uploaded', READING[3], PRODUCT],
+      },
+      {
+        // The page's structure through VoiceOver's own navigation: its title found by the heading command, spoken as a
+        // heading of the first level (1.3.1); its landmarks are the next journey's.
+        name: 'heading-vo',
+        state: 'light',
+        engines: ['webkit', 'chromium'],
+        rows: ['1.3.1'],
+        steps: [{ perform: 'findNextHeading' }],
+        expected: [{ phrase: HEADING, step: 1 }],
+      },
+      {
+        // The page's landmarks through VoiceOver's landmark move (Guidepup's nextLandmark, VoiceOver's next auto web
+        // spot), from the skip link where VoiceOver enters: the first move reaches the header band's banner and the
+        // second the main landmark, each phrase bound to the move that must speak it (1.3.1). Nothing is bound to the
+        // entry, which may speak the skip link, whose name holds "main", more than once. The report matches whole
+        // words, not whole phrases, so a named region in main's place would also hold "main": the gate's reviewed
+        // snapshot, whose `- main:` is the role itself, fails that page before any extended run. If VoiceOver passes over the
+        // empty banner, the first live reading says so and the phrases move a step, naming the log.
+        name: 'landmarks-vo',
+        state: 'light',
+        engines: ['webkit', 'chromium'],
+        rows: ['1.3.1'],
+        steps: Array.from({ length: 2 }, () => ({ perform: 'moveToNextAutoWebSpot' })),
+        expected: [{ phrase: 'banner', step: 1 }, { phrase: 'main', step: 2 }],
+      },
+      {
+        // The skip link's visible label spoken as its name where VoiceOver enters on it (2.5.3), the one journey that
+        // judges the label, so a broken press cannot fail the label nor a changed label the press. The wait captures
+        // nothing.
+        name: 'skip-link-name-vo',
+        state: 'light',
+        engines: ['webkit', 'chromium'],
+        rows: ['2.5.3'],
+        steps: [{ wait: 500 }],
+        expected: [{ phrase: SKIP, step: 0 }],
+      },
+      {
+        // The page's one function under VoiceOver: VoiceOver enters on the skip link, the page's first item and its
+        // one link, heard by its role (step 0), its label the journey above's; its own action presses it (step 1), and what the press itself made VoiceOver say must be the content's
+        // heading, as a heading, where the link put focus (2.1.1, 2.1.3, P06), the page's one control usable with
+        // VoiceOver (CONF04). A press that did nothing leaves VoiceOver on the link, and one that reloaded the page
+        // speaks its title, not its heading, so the journey fails, as it does if VoiceOver entered anywhere but the
+        // link. No move follows the press, since a move from the link would reach the heading past the empty header
+        // band whether the link worked or not; and the phrase is not "main", which the link's own name holds.
+        name: 'skip-link-vo',
+        state: 'light',
+        engines: ['webkit', 'chromium'],
+        rows: ['2.1.1', '2.1.3', 'P06', 'CONF04'],
+        steps: [{ act: true }],
+        expected: [{ phrase: 'link', step: 0 }, { phrase: HEADING, step: 1 }],
+      },
+    ],
+  },
   // The records the report cannot compute; each grounded in a note.
   records: {
     date: '2026-11-30',
