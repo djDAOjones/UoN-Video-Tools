@@ -62,13 +62,33 @@ const ratio = (fg, bg) => {
 // text in light and darker in dark, the roles the pack assigns again for the dark scheme (brands/neutral/tokens.css).
 // The skip link, the page's one Carbon control, is drawn only while it has focus: the focus method measures its outline
 // over the header band in each scheme, and the keyboard journey below its text against its ground. A state that opened
-// with the skip link focused would leave the keyboard walk nothing to reach.
+// with the skip link focused would leave the keyboard walk nothing to reach. With colours forced, a browser may draw
+// the page in its own system colours instead, which then stand as the proof: the text and ground are the system's
+// CanvasText on Canvas as the engine resolves them, whichever is lighter. Firefox keeps its light system colours in
+// the dark scheme (the owner's first extended run, 2026-11-30); Chromium's follow the scheme; WebKit's emulation
+// leaves the page's own colours, which must then be the scheme's.
 const scheme = (colorScheme) => async ({ page }) => {
   await page.emulateMedia({ colorScheme });
   await page.waitForFunction((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches, colorScheme, { timeout: 5_000 });
-  const { color, ground } = await page.evaluate(() => ({ color: getComputedStyle(document.body).color, ground: getComputedStyle(document.body).backgroundColor }));
+  const { color, ground, forced, system } = await page.evaluate(() => {
+    const body = getComputedStyle(document.body);
+    const forced = matchMedia('(forced-colors: active)').matches;
+    let system = null;
+    if (forced) {
+      const probe = document.createElement('div');
+      // Inline and important, so no rule of the page's own, important or not, can draw the probe in its colours.
+      probe.style.setProperty('color', 'CanvasText', 'important');
+      probe.style.setProperty('background-color', 'Canvas', 'important');
+      document.body.append(probe);
+      const c = getComputedStyle(probe);
+      system = { text: c.color, canvas: c.backgroundColor };
+      probe.remove();
+    }
+    return { color: body.color, ground: body.backgroundColor, forced, system };
+  });
   const luminance = (c) => (/^rgba?\(([^)]+)\)$/.exec(c)?.[1].split(/[ ,/]+/).slice(0, 3).map(Number) ?? []).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
-  if (ratio(color, ground) === 0 || (luminance(ground) > luminance(color)) !== (colorScheme === 'light')) throw new Error(`the page is not drawn in the ${colorScheme} scheme: text ${color} on ${ground}`);
+  const drawn = (luminance(ground) > luminance(color)) === (colorScheme === 'light') || (forced && color === system?.text && ground === system?.canvas);
+  if (ratio(color, ground) === 0 || !drawn) throw new Error(`the page is not drawn in the ${colorScheme} scheme${forced ? ` nor in the forced system colours, ${system?.text} on ${system?.canvas}` : ''}: text ${color} on ${ground}`);
 };
 
 // The page's one function, kept under the adaptations: the skip link, reached by Tab and followed by Enter, takes
@@ -292,18 +312,22 @@ export default {
       },
       {
         // The page's landmarks through VoiceOver's landmark move (Guidepup's nextLandmark, VoiceOver's next auto web
-        // spot), from the skip link where VoiceOver enters: the first move reaches the header band's banner and the
-        // second the main landmark, each phrase bound to the move that must speak it (1.3.1). Nothing is bound to the
-        // entry, which may speak the skip link, whose name holds "main", more than once. The report matches whole
-        // words, not whole phrases, so a named region in main's place would also hold "main": the gate's reviewed
-        // snapshot, whose `- main:` is the role itself, fails that page before any extended run. If VoiceOver passes over the
-        // empty banner, the first live reading says so and the phrases move a step, naming the log.
+        // spot), from the skip link where VoiceOver enters: the first move reaches the main landmark and its heading,
+        // the phrase bound to that move (1.3.1). VoiceOver passes over the header band's banner, empty while the
+        // neutral pack has no logo, so nothing in it is lost: the first live reading, speech/03-landmarks-vo-webkit.json
+        // of 2026-11-30, heard the first move speak "main heading level 1 Video Name Graphics" and the second "Last
+        // landmark main", and the phrases moved from "banner" then "main" to that first move's "main heading level 1",
+        // which the skip link's name, holding "main", cannot supply if the move leaves VoiceOver on the link. The
+        // second move binds nothing; its log tells whether VoiceOver reaches a landmark after main. Nothing is bound
+        // to the entry. The report matches whole words, not whole phrases, so a named region in main's place would
+        // also hold "main": the gate's reviewed snapshot, whose `- main:` is the role itself, fails that page before
+        // any extended run.
         name: 'landmarks-vo',
         state: 'light',
         engines: ['webkit', 'chromium'],
         rows: ['1.3.1'],
         steps: Array.from({ length: 2 }, () => ({ perform: 'moveToNextAutoWebSpot' })),
-        expected: [{ phrase: 'banner', step: 1 }, { phrase: 'main', step: 2 }],
+        expected: [{ phrase: 'main heading level 1', step: 1 }],
       },
       {
         // The skip link's visible label spoken as its name where VoiceOver enters on it (2.5.3), the one journey that

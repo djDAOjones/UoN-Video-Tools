@@ -15,7 +15,11 @@ import { join } from 'node:path';
 import { baseURL, InputError, loadProject, playwrightLib, rowsOf, toolMain, writeJSON } from './a11y-extended.mjs';
 import { pkgInfo } from './a11y-doctor.mjs';
 
-const msg = (e) => String(e?.message ?? e).split('\n')[0].slice(0, 200);
+// An error's first line, and its cause's last: Guidepup wraps osascript's error, whose last line names what macOS
+// refused, as "Not authorized to send Apple events to Chromium. (-1743)", or a timeout, (-1712), while its own says only
+// "Unable to activate application" (Name Graphics, VNG-15: seven journeys so, 2026-11-30, the cause unrecorded).
+const lines = (x) => String(x?.message ?? x).split('\n').map((l) => l.trim()).filter(Boolean);
+export const msg = (e) => [lines(e)[0] ?? '', ...(e?.cause ? [lines(e.cause).at(-1) ?? ''] : [])].filter(Boolean).join(' — ').slice(0, 300);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Guidepup keeps the first phrase after a navigation step, so its hints stay out of the log, and every phrase until the
 // speech settles after an action, so a status spoken after the first is logged (heard 2026-10-29).
@@ -69,7 +73,12 @@ async function toWebContent(activate, vo, page, engine) {
       if (await inPage()) { await vo.clearSpokenPhraseLog(); await enter(); break; }
     }
   }
-  if (!(await inPage())) throw new Error(`VoiceOver did not reach the page's content in ${tries} tries`);
+  if (!(await inPage())) {
+    // Where VoiceOver was instead, so the log says what held it (Name Graphics, VNG-15, 2026-11-30: one journey so).
+    const at = String(await vo.itemText().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 80);
+    const said = String(await vo.lastSpokenPhrase().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 80);
+    throw new Error(`VoiceOver did not reach the page's content in ${tries} tries; its cursor was on ${JSON.stringify(at)}, its last phrase ${JSON.stringify(said)}`);
+  }
   return tries;
 }
 
