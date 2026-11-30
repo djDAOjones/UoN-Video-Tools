@@ -22,7 +22,7 @@ model policy says:
    React (steps 1 and 2); next step 3, `npm run a11y` in the gate at
    AAA, then the close with the extended run, attended.
 2. **VH-129**, the Finisher's staff and student editions, on today's
-   interface. The owner's answers are in its Notes (2026-11-30); three
+   interface. The owner's answers are in its Notes (2026-11-30); two
    are left, under "The owner's own" below. To close, its preview
    needs a parent item for the deploy workflow and the placeholder
    lobby (wish PLAN-14.1).
@@ -64,10 +64,9 @@ what VH-129 changes there.
 
 ## The owner's own
 
-- **VH-129's three answers left** (the item's Now): how the official
-  endings leave GitHub, sealed in the repository being recommended;
-  whether the staff site on Xerte carries its own copy of the student
-  edition; and whether the feedback form lets students respond.
+- **VH-129's two answers left** (the item's Now): whether the staff
+  site on Xerte carries its own copy of the student edition, and
+  whether the feedback form lets students respond.
 - **VH-14:** the Xerte upload of the Finisher's 0.3.1 zip.
 - **VH-137:** the accessibility statement's review, its date past.
 - **The extended accessibility runs** at each phase close, with
