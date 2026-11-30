@@ -25,7 +25,7 @@ items (VNG-2 to VNG-9) then build on the stack.
 
 Updated: 2026-11-30
 
-Next step: step 3, `tests/a11y/project.mjs` declared for the page in light and dark and `npm run a11y` in the gate at AAA, served from a temporary build at the Pages base path.
+Next step: the close — `npm run a11y:extended` with the owner attending, its outcome dated and the coverage reconciled; Phase 13 closed against PLAN-13's Items; `verbs/recall.md`; `NEXT_STEPS.md` brought to the close.
 
 Open question: None.
 
@@ -44,3 +44,4 @@ Open question: None.
 - 2026-11-28 — Step 1: the seed's logic, the version line's words, in `src/core/version-line.ts`, tested first; `tsconfig.core.json` in `npm run typecheck` and the entry check, four of five projects, the workers with wish VNG-14.5; the wait on the parent's UVT-8 dropped from the backlog line, UVT-8 closed at `4db7ed43`.
 - 2026-11-28 — Step 2: the seed's page in Carbon React (`SkipToContent`, `Heading`, `Stack`) served from `src/root.tsx`, the seed's entry, main.ts, folded in and removed; 47 Carbon colour tokens on the neutral pack's roles and Carbon's type on its faces, no IBM Plex, held by `test/carbon-theme.test.ts`, the tokens declared again on the header band; `npm run check:build` in the gate, the build in a temporary folder at the Pages base path, its findings tested. Codex's review found the skip link's outline at 1:1 on the band: it takes the band's roles.
 - 2026-11-30 — PLAN-16, under the parent's PLAN-14 of 2026-11-30: VNG-2 follows this item's close and the Finisher's VH-129, no longer the parent's UVT-9; the `NEXT_STEPS.md` criterion reworded.
+- 2026-11-30 — Step 3: `tests/a11y/project.mjs` declares the page in light and dark, served by `scripts/serve-build.mjs` from a fresh build held in memory at the Pages base path, seven journeys, P09 and P10 dated; the 21 features absent with evidence; `npm run a11y` in `npm run check` and so in CI. The first AAA run failed 2.5.5, SUP03, 1.4.10, 1.4.12 (Carbon's clipped 1 px skip link) and 1.4.8 (16 px between paragraphs): fixed in the page, the skip link whole and held above the window, the paragraphs at 1.5 times the line, a wish line for the shared token; `main` takes focus from the skip link, and the focused link's text is measured in each scheme (13.7:1). Then 42 checked, 0 failed, 24 unverified, 0 blocked. The sampler's skip-link findings stand (VNG-14.3).

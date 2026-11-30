@@ -38,8 +38,10 @@ returns 404.
   check), lint, boundaries, dead code, tests
   (including the shared core's tests from `../shared/`), the build
   checked in a temporary folder at the Pages base path (`npm run
-  check:build`, never `dist/`), Markdown lint and links, then this
-  ledger's checker. At the root, `npm run check` runs every tool's
+  check:build`, never `dist/`), the accessibility gate at AAA (`npm run
+  a11y`, the page in light and dark from a fresh build at the same base
+  path, `scripts/serve-build.mjs`, its output outside the checkout),
+  Markdown lint and links, then this ledger's checker. At the root, `npm run check` runs every tool's
   gate and the parent's checks.
 - **Shared code:** the core modules and the Carbon tokens are imported
   by path from `../shared/`, never copied; a change there is the parent
