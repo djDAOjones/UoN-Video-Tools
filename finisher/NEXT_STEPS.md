@@ -2,7 +2,8 @@
 
 Written 2026-11-12 during a repository tidy; brought up to date on
 2026-11-26 for Phase 12, the full pm-skills stack (PLAN-12), and on
-2026-11-27 at VH-249's close. The
+2026-11-27 at VH-249's close, and on 2026-11-30 for the owner's order
+(PLAN-15). The
 live record is the ledger in [`project/`](project/); this page is a short
 summary of it. The order of work across every tool is in the
 repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
@@ -45,19 +46,22 @@ repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
 
 ## Next three tasks
 
-1. **Phase 12, the full pm-skills stack** (PLAN-12, the owner's word of
-   2026-11-26 in the parent's PLAN-11): the Finisher rebuilt on the app
-   opinion's forms kind with React and Carbon React, each step reviewed
-   by Codex. **VH-249** shipped on 2026-11-27: the packs, the baseline
-   accessibility run (start-up blocked in the pack's browser, as ruled)
-   and the specification corrected by the owner. Next **VH-250**; then
-   VH-251 (after Name Graphics' pilot, VNG-15, with a browser that opens
-   the file states, wish VH-249.5) and VH-252.
-2. **VH-129**, the staff and student editions, on the rebuilt Finisher,
-   after Phase 12 and the parent's UVT-9; its plan asks the owner what
-   each edition keeps and is called.
-3. **VH-247**, the Finisher's words in the shared translation register,
-   with the parent's UVT-4; then the colleagues' first round (UVT-5) and
-   **the 26 accepted points** of the owner's sheet (PLAN-9); beside them
-   the owner's own: VH-137 (the statement's review) and VH-14 (the Xerte
-   upload).
+1. **VH-129**, the staff and student editions, on today's interface,
+   after Name Graphics' pilot, VNG-15 (PLAN-15, the owner's order of
+   2026-11-30 in the parent's PLAN-14). It starts on the owner's
+   answers: whether the student edition keeps Internal use only,
+   whether each edition loses the other side's switch, what each is
+   called and what else differs (wish VH-226.1 and the item's Now); to
+   close, its preview needs a parent item (the parent's wish
+   PLAN-14.1).
+2. **Phase 12, the full pm-skills stack** (PLAN-12), resuming once
+   VH-129 and Name Graphics' VNG-6 have shipped, in slices as compute
+   allows, each step reviewed by Codex: **VH-249** shipped on
+   2026-11-27; **VH-250** has steps 1 and 2 of 19 in and resumes at
+   step 3; then VH-251 (both editions, with a browser that opens the
+   file states, wish VH-249.5) and VH-252. **The 26 accepted points**
+   of the owner's sheet (PLAN-9) follow the phase.
+3. Beside these, holding neither: **VH-247**, the Finisher's words in
+   the shared translation register, with the parent's UVT-4, then the
+   colleagues' first round (UVT-5); and the owner's own, VH-137 (the
+   statement's review) and VH-14 (the Xerte upload).

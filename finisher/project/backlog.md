@@ -35,13 +35,13 @@ The public release on Xerte (PLAN-6) is VH-245's cut, 0.3.1.
 
 ### Phase 12 — The full pm-skills stack: the Finisher rebuilt on it — the owner's word of 2026-11-26
 
-- [ ] VH-250 — The forms kind's layout: `src/core/` framework-free, `src/adapters/`, `src/ui/`, the boundaries, Knip and the typecheck split, every test moving with its code — since 2026-11-26 — (from: PLAN-12, 2026-11-26)
+- [ ] VH-250 — The forms kind's layout: `src/core/` framework-free, `src/adapters/`, `src/ui/`, the boundaries, Knip and the typecheck split, every test moving with its code — since 2026-11-26 — (from: PLAN-12, 2026-11-26) — blocked: VH-129 and VNG-6 (PLAN-15); steps 1 and 2 of 19 are in
 - [ ] VH-251 — The interface rebuilt in React and Carbon React: every step, state, dialog and language, the theme at AAA, behaviour checks as accessibility journeys — since 2026-11-26 — (from: PLAN-12, 2026-11-26) — blocked: VH-250, VNG-15
 - [ ] VH-252 — Accessibility in the gate and the phase close: `npm run a11y` green at AAA or each exception signed, the extended run attended, the Xerte package rebuilt — since 2026-11-26 — (from: PLAN-12, 2026-11-26) — blocked: VH-251
 
 ### Staff and student editions, and the shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 
-- [ ] VH-129 — The student edition: no official closings, hosted apart — since 2026-10-18 — (from: PLAN-1, 2026-10-18) — blocked: Phase 12, VH-249 to VH-252 (PLAN-12), and the parent's UVT-9
+- [!] VH-129 — The student edition: no official closings, hosted apart — since 2026-10-18 — (from: PLAN-1, 2026-10-18) — blocked: VNG-15 (PLAN-15) and the owner's answers (wish VH-226.1)
 - [ ] VH-247 — The Finisher's words in the translation register every tool shares, the student edition's with them — since 2026-11-26 — blocked: UVT-4 and VH-129's words
 
 ### Phase 7 — a second design, UX and accessibility pass, with Codex astra as partner, before the cut — CLOSED 2026-10-24
