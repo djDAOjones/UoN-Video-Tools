@@ -48,12 +48,14 @@ repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
 
 1. **VH-129**, the staff and student editions, on today's interface,
    after Name Graphics' pilot, VNG-15 (PLAN-15, the owner's order of
-   2026-11-30 in the parent's PLAN-14). It starts on the owner's
-   answers: whether the student edition keeps Internal use only,
-   whether each edition loses the other side's switch, what each is
-   called and what else differs (wish VH-226.1 and the item's Now); to
-   close, its preview needs a parent item (the parent's wish
-   PLAN-14.1).
+   2026-11-30 in the parent's PLAN-14). The owner's twelve
+   answers and his words of 2026-11-30 are in the item's Notes: the
+   names are UoN Staff Video Finisher and UoN Student Video Finisher,
+   each edition loses the other side's switch, and there is no sign-in.
+   Three answers are left, in its Now: how the official endings leave
+   GitHub, the staff site's copy of the student edition, and whether
+   the form lets students respond. To close, its preview needs a
+   parent item (the parent's wish PLAN-14.1).
 2. **Phase 12, the full pm-skills stack** (PLAN-12), resuming once
    VH-129 and Name Graphics' VNG-6 have shipped, in slices as compute
    allows, each step reviewed by Codex: **VH-249** shipped on
