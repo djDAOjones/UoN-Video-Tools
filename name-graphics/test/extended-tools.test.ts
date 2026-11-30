@@ -54,6 +54,7 @@ interface Browser {
 interface Page {
   goto: (url: string) => Promise<unknown>
   evaluate: (fn: () => unknown) => Promise<unknown>
+  setContent: (html: string) => Promise<unknown>
 }
 
 /** Small pages to probe: one whose control moves to a fragment, and two whose last control leaves. */
@@ -130,15 +131,19 @@ describe("the VoiceOver tool's reasons", () => {
   })
 })
 
-/** Where the stand-in VoiceOver's cursor is: on the web area, on the page's first item, inside it, or elsewhere. */
-type Depth = 'area' | 'item' | 'inside' | 'toolbar'
+/** Where the stand-in VoiceOver's cursor is: on the web area, on the page's first item, inside it, on the next item, or elsewhere. */
+type Depth = 'area' | 'item' | 'inside' | 'next' | 'toolbar'
 
 /** How a stand-in's entry and step out behave, where a case departs from what the owner's second run heard. */
 interface Script {
   /** What interacting with the web area says; WebKit's, as heard, by default. */
   entry?: string
-  /** What stepping out of the item says, and where it leaves the cursor; Chromium's, as expected, by default. */
-  out?: { said: string[]; to: Depth }
+  /** What stepping out of the item says, and where it leaves the cursor; Chromium's, as the owner's third run heard it, by default. */
+  out?: { said: readonly string[]; to: Depth }
+  /** What interacting with the page's first item says; Chromium's, as heard, by default. */
+  inside?: string
+  /** Another page: its title, its text, and the cursor's text at each depth it changes. */
+  page?: { title: string; text: string; items: Partial<Record<Depth, string>>; elements?: number }
 }
 
 const WEBKIT_ENTRY = [
@@ -147,10 +152,14 @@ const WEBKIT_ENTRY = [
 ]
 const CHROMIUM_ENTRY =
   'In link Skip to main content Skip to main content. You are currently on a selectable text, inside a link.'
+/** Chromium's step out of the skip link, as the owner's third run heard it (2026-11-30, every Chromium journey). */
+const CHROMIUM_OUT = 'Out of link Skip to main content'
 
 /**
- * A stand-in VoiceOver over the page's first item, the skip link, as the owner's second run heard it (2026-11-30):
- * WebKit's entry interacts with the web content from its edge, Chromium's from the link, which it enters.
+ * A stand-in VoiceOver over the page's first item, the skip link, as the owner's second and third runs heard it
+ * (2026-11-30): WebKit's entry interacts with the web content from its edge, Chromium's from the link, which it enters.
+ * The cursor's text on an item is its name and then its role, as the third run's error recorded it; inside the link it
+ * is the name alone.
  */
 function standIn(start: Depth, script: Script = {}) {
   let at = start
@@ -162,9 +171,11 @@ function standIn(start: Depth, script: Script = {}) {
   }
   const items: Record<Depth, string> = {
     area: 'Video Name Graphics',
-    item: 'Skip to main content',
+    item: 'Skip to main content link',
     inside: 'Skip to main content',
+    next: 'Make a name graphic for your video text',
     toolbar: 'Back',
+    ...script.page?.items,
   }
   const vo = {
     keyboardCommands: { jumpToLeftEdge: 'jumpToLeftEdge' },
@@ -187,23 +198,24 @@ function standIn(start: Depth, script: Script = {}) {
         return script.entry ? say(script.entry) : say(...WEBKIT_ENTRY)
       }
       at = 'inside'
-      return say(CHROMIUM_ENTRY)
+      return say(script.inside ?? CHROMIUM_ENTRY)
     },
     stopInteracting: () => {
       calls.push('stopInteracting')
-      const out = script.out ?? { said: ['Out of link link Skip to main content'], to: 'item' }
+      const out = script.out ?? { said: [CHROMIUM_OUT], to: 'item' }
       at = out.to
       return say(...out.said)
     },
   }
   const body = {
     innerText: () =>
-      Promise.resolve('Skip to main content Video Name Graphics Make a name graphic for your video'),
+      Promise.resolve(script.page?.text ?? 'Skip to main content Video Name Graphics Make a name graphic for your video'),
     waitFor: () => Promise.resolve(),
     focus: () => Promise.resolve(),
   }
   const page = {
-    title: () => Promise.resolve('Video Name Graphics'),
+    title: () => Promise.resolve(script.page?.title ?? 'Video Name Graphics'),
+    getByRole: () => ({ count: () => Promise.resolve(script.page?.elements ?? 1) }),
     bringToFront: () => Promise.resolve(),
     locator: () => body,
   }
@@ -232,17 +244,17 @@ describe("the VoiceOver tool's entry into the page", () => {
   })
 
   it('leaves an entry with no hint where it is, its journey judging it', async () => {
-    const s = standIn('area', { entry: 'In Video Name Graphics link Skip to main content' })
+    const s = standIn('area', { entry: 'In Video Name Graphics web content link Skip to main content' })
     await expect((await entering())(activate, s.vo, s.page, 'webkit')).resolves.toMatchObject({ entry: null })
     expect(s.calls).not.toContain('stopInteracting')
   })
 
-  it('steps out of the link Chromium entered, the entry kept for step 0 and the step out apart', async () => {
+  it('steps out of the link Chromium entered, as the third run heard it, the entry kept for step 0 and the step out apart', async () => {
     const s = standIn('item')
     await expect((await entering())(activate, s.vo, s.page, 'chromium')).resolves.toEqual({
       tries: 1,
       entry: [CHROMIUM_ENTRY],
-      recovery: ['Out of link link Skip to main content'],
+      recovery: [CHROMIUM_OUT],
     })
     expect(s.at()).toBe('item')
     expect(s.calls).toEqual(['interact', 'perform', 'stopInteracting'])
@@ -274,11 +286,106 @@ describe("the VoiceOver tool's entry into the page", () => {
       { said: ['Skip to main content'], to: 'item' as const },
       { said: ['Out of Video Name Graphics web content. You are currently on a web content.'], to: 'area' as const },
       { said: ['Out of link. Skip to main content. You are currently on a selectable text, inside a link.'], to: 'inside' as const },
+      { said: ['Out of link Skip to main content. You are currently on a link, inside a group.'], to: 'item' as const },
+      { said: [CHROMIUM_OUT], to: 'next' as const },
+      { said: [CHROMIUM_OUT], to: 'area' as const },
     ]) {
       const s = standIn('item', { out })
       await expect((await entering())(activate, s.vo, s.page, 'chromium')).rejects.toThrow(
         /stepping out did not land on that item/,
       )
     }
+  })
+
+  it('lands only on the item it was inside, whatever else the page says or is titled', async () => {
+    const download = {
+      title: 'Downloads',
+      text: 'Use the Download button. Download',
+      items: { item: 'Download button', inside: 'Download' },
+    }
+    const s = standIn('item', { page: download, out: { said: ['Out of button Download'], to: 'item' } })
+    await expect((await entering())(activate, s.vo, s.page, 'chromium')).resolves.toMatchObject({
+      recovery: ['Out of button Download'],
+    })
+    const on = { title: 'Settings', text: 'On', items: { item: 'On button', inside: 'On' } }
+    const titled = { title: 'Help', text: 'Help', items: { item: 'Help link', inside: 'Help', area: 'Help' } }
+    const doctor = { title: 'Staff', text: 'Dr. Smith', items: { item: 'Dr. Smith link', inside: 'Dr. Smith' } }
+    for (const [page, said] of [
+      [on, 'Out of button On'],
+      [titled, 'Out of link Help'],
+      [doctor, 'Out of link Dr. Smith'],
+      [
+        { title: 'Standards', text: 'Web Content Accessibility Guidelines', items: { item: 'Web Content Accessibility Guidelines link', inside: 'Web Content Accessibility Guidelines' } },
+        'Out of link Web Content Accessibility Guidelines',
+      ],
+      [
+        { title: 'Reports', text: 'Download the annual report', items: { item: 'Download the annual report (PDF) link', inside: 'Download the annual report' } },
+        'Out of link Download the annual report (PDF)',
+      ],
+    ] as const) {
+      const t = standIn('item', { page, out: { said: [said], to: 'item' } })
+      await expect((await entering())(activate, t.vo, t.page, 'chromium')).resolves.toMatchObject({ recovery: [said] })
+    }
+    const save = { title: 'Files', text: 'Save', items: { item: 'Save link', inside: 'Save', next: 'Save as PDF button' } }
+    const help = { title: 'Help | Support', text: 'Help', items: { item: 'Help link', inside: 'Help', area: 'Help | Support' } }
+    const preview = { title: 'Files', text: 'Preview', items: { item: 'Preview link', inside: 'Preview', next: 'Preview button' } }
+    for (const [page, to, said] of [
+      [save, 'next', 'Out of link Save'],
+      [help, 'area', 'Out of link Help'],
+      [titled, 'area', 'Out of link Help'],
+      [{ ...titled, title: 'Help link', items: { ...titled.items, area: 'Help link' } }, 'area', 'Out of link Help'],
+      [preview, 'next', 'Out of link button Preview'],
+      [{ title: 'Files', text: 'Save Open', items: { item: 'Open link', inside: 'Save' } }, 'item', 'Out of link Open'],
+      [{ title: 'Contacts', text: 'Edit Edit', items: { item: 'Edit button', inside: 'Edit' }, elements: 2 }, 'item', 'Out of button Edit'],
+    ] as const) {
+      const t = standIn('item', { page, out: { said: [said], to } })
+      await expect((await entering())(activate, t.vo, t.page, 'chromium')).rejects.toThrow(/stepping out did not land on that item/)
+    }
+  })
+
+  it("counts the item by its role and name in a real page: a wrapped name and a heading of the same name land, two links of one name are refused", async () => {
+    const { playwrightLib } = await tool<{ playwrightLib: (root: string) => Promise<Library> }>('a11y-extended.mjs')
+    const browser = await (await playwrightLib(root)).chromium.launch()
+    try {
+      const page = await (await browser.newContext({})).newPage()
+      const main = '<main id="main" tabindex="-1"><h1>Video Name Graphics</h1></main>'
+      const wrapped = `<title>Video Name Graphics</title><a href="#main">Skip to main\n      content</a>${main}`
+      const twice = `<title>Video Name Graphics</title><a href="#main">Skip to main content</a><a href="#main">Skip to main content</a>${main}`
+      const help = { title: 'Docs', text: 'Help', items: { item: 'Help link', inside: 'Help' } }
+      const heading = '<title>Docs</title><a href="#h">Help</a><h2 id="h">Help</h2>'
+      const pdf = '<title>Reports</title><a href="#r" aria-label="Download the annual report (PDF)">Download the annual report</a><h2 id="r">Report</h2>'
+      const report = { title: 'Reports', text: 'Download the annual report', items: { item: 'Download the annual report (PDF) link', inside: 'Download the annual report' } }
+      const both = '<title>Reports</title><a href="#r" aria-label="Download the annual report (PDF)">Download the annual report</a><a href="#r" aria-label="Download the annual report (Word)">Download the annual report</a><h2 id="r">Report</h2>'
+      const word = { ...report, items: { ...report.items, item: 'Download the annual report (Word) link' } }
+      const inPdf = 'In link Download the annual report (PDF) Download the annual report. You are currently on a selectable text, inside a link.'
+      const icon = '<title>Docs</title><a href="#a">Help</a><a href="#b" aria-label="Help"><svg aria-hidden="true" width="44" height="44"></svg></a>'
+      for (const [html, lands, script] of [
+        [wrapped, true, {}],
+        [twice, false, {}],
+        [heading, true, { page: help, out: { said: ['Out of link Help'], to: 'item' as const } }],
+        [icon, false, { page: help, out: { said: ['Out of link Help'], to: 'item' as const } }],
+        [pdf, true, { page: report, out: { said: ['Out of link Download the annual report (PDF)'], to: 'item' as const } }],
+        [pdf, true, { page: report, out: { said: ['Out of link', 'link Download the annual report (PDF)'], to: 'item' as const } }],
+        [pdf, true, { page: report, out: { said: ['Out of link. link Download the annual report (PDF)'], to: 'item' as const } }],
+        [both, true, { page: report, inside: inPdf, out: { said: ['Out of link', 'link Download the annual report (PDF)'], to: 'item' as const } }],
+        [both, false, { page: word, inside: inPdf, out: { said: ['Out of link', 'link Download the annual report (Word)'], to: 'item' as const } }],
+        [both, false, { page: word, out: { said: ['Out of link', 'link Download the annual report (Word)'], to: 'item' as const } }],
+      ] as const) {
+        await page.setContent(html)
+        const s = standIn('item', script)
+        const entry = (await entering())(activate, s.vo, page, 'chromium')
+        if (lands) await expect(entry).resolves.toMatchObject({ recovery: script.out?.said ?? [CHROMIUM_OUT] })
+        else await expect(entry).rejects.toThrow(/not one item alone of that role and name/)
+      }
+    } finally {
+      await browser.close()
+    }
+  }, 60_000)
+
+  it('says where the cursor was, inside and after, when the step out did not land', async () => {
+    const s = standIn('item', { out: { said: [CHROMIUM_OUT], to: 'next' } })
+    await expect((await entering())(activate, s.vo, s.page, 'chromium')).rejects.toThrow(
+      'its cursor was on "make a name graphic for your video text", inside on "skip to main content", the step out spoke "Out of link Skip to main content"',
+    )
   })
 })
