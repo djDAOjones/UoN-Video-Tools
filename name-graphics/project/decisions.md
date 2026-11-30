@@ -19,6 +19,13 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-11-30 — PLAN-16 — Name Graphics' build follows the pilot and the Finisher's editions: VNG-2 to VNG-7 no longer wait on the parent's UVT-9
+
+**Decision:** after VNG-15 closes Phase 13 and the Finisher's VH-129 ships, the build (VNG-2 to VNG-6, VNG-7 when the owner's designs arrive) starts on the stack VNG-15 establishes, without waiting for the Finisher's rebuild or the parent's UVT-9; Phase 13's items are unchanged — on the parent's PLAN-14 of 2026-11-30, the owner's order.
+**Rationale:** The parent's PLAN-14 of 2026-11-30 holds the owner's words and orders the work across the ledgers. PLAN-13's backlog lines had VNG-2 to VNG-7 wait on VNG-15 and the parent's UVT-9, the whole retrofit; the wait lifted is UVT-9's, the Finisher's VH-129 taking its place by the owner's order. Their other waits stand: VNG-7's on the owner's design source, and the parent items that move what the Finisher already has to `../shared/` first (wish VNG-11.4, the parent's UVT-6.13), a line reading "blocked: UVT-n" once its parent item is raised. The Finisher's switcher and step pattern stay in today's interface until its VH-251's switch, so what VNG-4 and VNG-5 take from it is for their plans and those parent items. VNG-15's criterion on `NEXT_STEPS.md` is reworded in its file. No Items line: Phase 13's membership stands as PLAN-13 gave it.
+**Supersedes:** 2026-11-26 — PLAN-13 — Phase 13, the full pm-skills stack: Name Graphics rebuilt on the app opinion's forms kind, React and Carbon React, the pilot
+**Deferred:** none
+
 ## 2026-11-28 — VNG-15 — The seed's page in Carbon React, served from `src/root.tsx`, the Carbon theme on the neutral pack's tokens, no IBM Plex
 
 **Decision:** `index.html` mounts `src/root.tsx`, which renders the seed's page from Carbon React's components, `src/main.ts` folded in and removed; each Carbon colour token the page draws with is a pack role and Carbon's type takes the pack's faces, no Plex, since the pack owns colour and typeface; `npm run check:build` builds in a temporary folder — on "everything approved" (PLAN-11).
