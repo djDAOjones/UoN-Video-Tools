@@ -12,15 +12,15 @@ on the stack, and closes the phase in this ledger.
 
 - The pack's compiler checks (`erasableSyntaxOnly` among them) and ESLint layers switched on in the root's base for every folder, `shared/` included, every gate green; each resolved config that changes named in the decision.
 - The lobby's extended accessibility run (`npm run a11y:extended`, which UVT-8 installs), attended by the owner, its outcome dated and its coverage reconciled.
-- `NEXT_STEPS.md` rewritten: VH-129 first again, then the order PLAN-11 deferred; VH-129 waits on this item as well as on the Finisher's Phase 12, so the Finisher does not start it before the parent's close.
+- `NEXT_STEPS.md` rewritten for what is then left; VH-129 no longer waits on this item (PLAN-14, 2026-11-30).
 - Phase 11 closed: reconciled against PLAN-11's Items, marked closed, the next phase's first item named with a reason, `verbs/recall.md` run.
 - `node tools/check.mjs` 0 failures; the root gate green; each step's Checked line.
 
 ## Now
 
-Updated: 2026-11-26
+Updated: 2026-11-30
 
-Next step: after UVT-8, VH-252 and VNG-15.
+Next step: after VH-252 and VNG-15; by PLAN-14 the Finisher's rebuild, and with it this close, follows VH-129 and Name Graphics' build to VNG-6.
 
 Open question: None.
 
@@ -32,3 +32,4 @@ Open question: None.
 ## Notes
 
 - 2026-11-26 — Opened by PLAN-11 after Codex's review of the draft plan found that switching the shared defaults on in UVT-7 would break the Finisher's gate (25 compiler errors, 10 lint errors) in files a parent commit cannot change.
+- 2026-11-30 — PLAN-14: VH-129 and Name Graphics' build come before the Finisher's rebuild and this close; the `NEXT_STEPS.md` criterion reworded, since VH-129 no longer waits here.
