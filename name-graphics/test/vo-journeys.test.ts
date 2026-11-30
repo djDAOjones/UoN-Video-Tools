@@ -141,15 +141,80 @@ describe('the VoiceOver journeys', () => {
         steps.flatMap((s) => s.heard),
         steps,
       )
-    const link = 'Skip to main content, link'
-    expect(judge(log(link, ['main', 'Video Name Graphics, heading level 1']))).toBe(-1)
-    expect(judge(log(link, ['Video Name Graphics, web content']))).toBe(1)
+    // As VoiceOver spoke them in the owner's second run (2026-11-30): the entry on the link and the press's heading,
+    // role first, from speech/05-skip-link-vo-webkit.json.
+    const link = 'link Skip to main content. You are currently on a link, inside web content.'
+    const heading = 'heading level 1 Video Name Graphics. You are currently on a heading level 1.'
+    expect(judge(log(link, [heading]))).toBe(-1)
+    expect(judge(log(link, ['main', heading]))).toBe(-1)
+    expect(judge(log(link, ['In Video Name Graphics web content']))).toBe(1)
     expect(judge(log(link, [link]))).toBe(1)
+    expect(judge(log(link, ['Skip to main content']))).toBe(1)
     expect(judge(log(link, []))).toBe(1)
+    expect(judge(log(heading, [heading]))).toBe(0)
+    expect(judge(log(link, [link, 'In Video Name Graphics web content']))).toBe(1)
+    // The heading's words in the title's order do not pass for the heading: the order the first run expected.
+    expect(judge(log(link, ['Video Name Graphics heading level 1']))).toBe(1)
+  })
+
+  it("pass the owner's second run's WebKit logs as heard, and fail Chromium's reading that never left the link", async () => {
+    const { t, project } = await read()
+    const named = (name: string) => {
+      const j = project.extended?.voJourneys?.find((x) => x.name === name)
+      if (!j) throw new Error(`no ${name} journey is declared`)
+      return j
+    }
+    const judge = (name: string, steps: string[][]) => {
+      const kinds = named(name).steps.map((s) => Object.keys(s)[0] ?? '')
+      const log: Step[] = steps.map((heard, n) => ({ step: n, kind: n ? (kinds[n - 1] ?? '') : 'entry', heard }))
+      return t.unheard(
+        named(name).expected,
+        log.flatMap((s) => s.heard),
+        log,
+      )
+    }
+    const entry = [
+      'In Video Name Graphics web content link Skip to main content',
+      'link Skip to main content. You are currently on a link, inside web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow.',
+    ]
+    // speech/01-read-page-vo-webkit.json, its ten moves.
     expect(
-      judge(log('Video Name Graphics, heading level 1', ['Video Name Graphics, heading level 1'])),
-    ).toBe(0)
-    expect(judge(log(link, [link, 'Video Name Graphics, web content']))).toBe(1)
+      judge('read-page-vo', [
+        entry,
+        ['main'],
+        ['heading level 1 Video Name Graphics'],
+        [
+          'Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
+        ],
+        ['The graphic is made on your device, and nothing you type is uploaded.'],
+        ['This preview cannot make a graphic yet.'],
+        ['end of main'],
+        ['content information'],
+        ['v0.1.0+20261130.4ca05c0a'],
+        ['end of content information'],
+        [],
+      ]),
+    ).toBe(-1)
+    // speech/02-heading-vo-webkit.json and 07-heading-vo-chromium.json, each from its own engine's entry.
+    const inside = ['In link Skip to main content Skip to main content. You are currently on a selectable text, inside a link.']
+    expect(judge('heading-vo', [entry, ['heading level 1 Video Name Graphics']])).toBe(-1)
+    expect(judge('heading-vo', [inside, ['heading level 1 Video Name Graphics']])).toBe(-1)
+    // speech/05-skip-link-vo-webkit.json.
+    expect(
+      judge('skip-link-vo', [
+        entry,
+        ['heading level 1 Video Name Graphics. You are currently on a heading level 1.'],
+      ]),
+    ).toBe(-1)
+    // speech/06-read-page-vo-chromium.json and 10-skip-link-vo-chromium.json: VoiceOver interacting inside the link.
+    const cycling = Array.from({ length: 10 }, (_, n) => (n % 2 ? [] : ['Skip to main content']))
+    expect(judge('read-page-vo', [inside, ...cycling])).toBe(0)
+    expect(judge('skip-link-vo', [inside, []])).toBe(1)
+    // An entry that earned neither the label nor the role fails both, whatever the tool's step out spoke after it:
+    // that speech is the log's recovery, never a step's (tools/a11y-vo.mjs, test/extended-tools.test.ts).
+    const bare = ['You are currently on a selectable text, inside a group.']
+    expect(judge('skip-link-name-vo', [bare, []])).toBe(0)
+    expect(judge('skip-link-vo', [bare, ['heading level 1 Video Name Graphics']])).toBe(0)
   })
 
   it('hear the version line by its product version, whatever the build', async () => {
@@ -222,7 +287,7 @@ describe('the VoiceOver journeys', () => {
     expect(judge('skip-link-name-vo', [entry([renamed]), step(1, 'wait', [])])).toBe(0)
     expect(named('skip-link-vo').rows).not.toContain('2.5.3')
     // The press: a renamed link that works passes it; an entry on anything but a link fails it.
-    const heading = 'Video Name Graphics, heading level 1'
+    const heading = 'heading level 1 Video Name Graphics'
     expect(judge('skip-link-vo', [entry([renamed]), step(1, 'act', [heading])])).toBe(-1)
     expect(judge('skip-link-vo', [entry([heading]), step(1, 'act', [heading])])).toBe(0)
   })

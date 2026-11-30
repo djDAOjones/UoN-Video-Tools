@@ -25,9 +25,11 @@ const READING = [
   'This preview cannot make a graphic yet.',
 ];
 const VERSION = /^v\d+\.\d+\.\d+\+\d{8}\.(?:[0-9a-f]+|nogit)$/;
-// What VoiceOver must say, as the report matches whole words: the heading as a heading, and the version line's product
-// part, `v` and package.json's version, the part that stays from build to build.
-const HEADING = `${READING[0]} heading level 1`;
+// What VoiceOver must say, as the report matches whole words in order: the heading as a heading, its role first as
+// VoiceOver speaks it in both engines (the owner's second run, 2026-11-30: speech/01-read-page-vo-webkit.json step 2,
+// 02-heading-vo-webkit.json and 05-skip-link-vo-webkit.json step 1, 07-heading-vo-chromium.json step 1), and the
+// version line's product part, `v` and package.json's version, the part that stays from build to build.
+const HEADING = `heading level 1 ${READING[0]}`;
 const PRODUCT = `v${JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version}`;
 // The page's one control, which Tab must reach first and alone (2.4.3): Carbon's skip link to the content.
 const SKIP = 'Skip to main content';
