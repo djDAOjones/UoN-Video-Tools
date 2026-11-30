@@ -132,14 +132,24 @@ h1 {
 
 /* The promise, in the page's own text colour: a headline, not a footnote
    (Finisher VH-124). Its width is the measure's, like every other paragraph.
-   Carbon's stack puts one blank line between its paragraphs (1.4.8's
-   paragraph spacing, its gap the --paragraph-gap token, VNG-15). */
+   Its paragraphs are spaced at 1.5 times the line spacing, 1.4.8's paragraph
+   spacing at AAA, which the shared --paragraph-gap (16 px under a 24 px line)
+   is not: the accessibility gate's first run measured it (VNG-15). A margin,
+   not a gap, so a reader's own text-spacing overrides win (1.4.12). */
+:root {
+  --paragraph-spacing: calc(1.5 * var(--line-height-body) * 1em);
+}
+
 .lede {
   margin: 0 0 var(--spacing-07);
 }
 
 .lede p {
   margin: 0;
+}
+
+.lede p:not(:last-child) {
+  margin-block-end: var(--paragraph-spacing);
 }
 
 /* Page title: Carbon's heading-04. */

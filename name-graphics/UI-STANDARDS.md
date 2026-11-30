@@ -209,9 +209,12 @@ implementation notes.
   width for every size and language, under 80 characters with a CJK glyph
   counted as two, mixed lines too; 1.4.8 is met apart, by G204's reflow);
   no justified text; line spacing from `--line-height-body` (1.5)
-  and one blank line between paragraphs from `--paragraph-gap` (the Finisher's spec §9.3),
-  tokens so the user's text-spacing overrides win; text enlarges to 200%
-  without horizontal scroll.
+  and paragraphs spaced at 1.5 times the line spacing by their margins, so
+  the user's text-spacing overrides win: `--paragraph-spacing`, the one
+  token `src/styles/app.css` defines, from `--line-height-body`, as the
+  shared `--paragraph-gap` (16 px under a 24 px line) is under 1.4.8's
+  (VNG-15, wish VNG-15.3); text enlarges to 200% without horizontal
+  scroll.
 - Every length, colour and line height in `app.css` is a token from the two
   token files; `test/stylesheet.test.ts` fails on a literal, and names the
   structural exemptions (zero, percentages and viewport fills, the

@@ -12,7 +12,7 @@
 // a Carbon component drawn in or over a band takes the band's roles.
 //
 // Only the component styles the page renders are compiled: Carbon's UI shell header (whose module holds the skip
-// link's), and the stack; a later item adds a component's module with the component. Carbon's layout tokens are
+// link's); a later item adds a component's module with the component. Carbon's layout tokens are
 // imported (the app-opinion digest).
 @use 'sass:map';
 @use '@carbon/react/scss/config' with ($css--font-face: false);
@@ -78,7 +78,6 @@ $pack-roles: (
 @use '@carbon/react/scss/reset';
 @use '@carbon/react/scss/layout';
 @use '@carbon/react/scss/components/ui-shell/header';
-@use '@carbon/react/scss/components/stack';
 
 :root,
 .on-brand {
@@ -102,12 +101,28 @@ $pack-roles: (
   outline-offset: var(--focus-offset) !important;
 }
 
-// Carbon puts the focused skip link in the window's corner, where the outline outside it would fall off the page:
-// inset by the outline's room, so all of it shows (2.4.13), and at least the 44 px target high, which Carbon's 3rem
-// is not at a smaller default text size (2.5.5). It is drawn over the header band, so it takes the band's roles
-// (`on-brand` in src/ui/App.tsx): its outline and border are the band's focus colour against the band.
-.cds--skip-to-content:focus {
+// Until it has focus, Carbon hides the skip link in a clipped 1 px box, which the accessibility gate's first AAA run
+// measured as a 1 × 1 px target (2.5.5) whose own text is clipped (1.4.10, 1.4.12). As the Finisher draws its skip
+// link, it is whole instead, unclipped and at least the 44 px target high in both states, which Carbon's focused 3rem
+// is not at a smaller default text size (2.5.5), and held above the window, out of sight, until focus brings it down.
+.cds--skip-to-content {
+  display: flex;
+  align-items: center;
+  overflow: visible;
+  padding-block: 0;
+  padding-inline: var(--spacing-05);
   margin: 0;
+  block-size: auto;
+  min-block-size: var(--target-min);
+  clip: auto;
+  inline-size: auto;
+  inset-block-start: -100%;
+}
+
+// Carbon puts the focused skip link in the window's corner, where the outline outside it would fall off the page:
+// inset by the outline's room, so all of it shows (2.4.13). It is drawn over the header band, so it takes the band's
+// roles (`on-brand` in src/ui/App.tsx): its outline and border are the band's focus colour against the band.
+.cds--skip-to-content:focus {
   min-block-size: var(--target-min);
   inset-block-start: calc(var(--focus-outline-width) + var(--focus-offset));
   inset-inline-start: calc(var(--focus-outline-width) + var(--focus-offset));

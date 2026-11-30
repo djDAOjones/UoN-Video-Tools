@@ -24,8 +24,8 @@ the repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
 1. **VNG-15**, closing Phase 13, the full pm-skills stack (PLAN-13),
    Name Graphics the pilot: **VNG-14** shipped on 2026-11-27; the
    seed's page is in React and Carbon React (steps 1 and 2,
-   2026-11-28); next step 3, `npm run a11y` in the gate at AAA, then
-   the close with the extended run, attended.
+   2026-11-28) and `npm run a11y` is in the gate at AAA (step 3,
+   2026-11-30); next the close with the extended run, attended.
 2. **VNG-2**, the brand packs and the check that the neutral build
    carries no UoN, on the stack, after VNG-15 and the Finisher's
    VH-129 (PLAN-16, the owner's order of 2026-11-30 in the parent's

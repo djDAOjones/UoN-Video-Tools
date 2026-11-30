@@ -1,48 +1,264 @@
-/**
- * The project's own declarations for the accessibility gate (V31-A11Y): its UI states, dialogs, keyboard functions
- * and authored journeys, its server and the source the lint step reads. The pack writes this starter once and never
- * overwrites it. Features live in project/a11y/coverage.json, not here. A state with no reviewed ARIA snapshot fails
- * its snapshot test; an applicable row no journey claims fails its "not written" test.
- */
+// Name Graphics' declarations for the accessibility gate (VNG-15), its own file since the pack wrote its starter
+// (VNG-14), after the root's for the lobby (UVT-8): the seed's one page, served as GitHub Pages serves the preview — a
+// fresh build of src/root.tsx held in memory, its temporary folder removed, at the Pages base path
+// (scripts/serve-build.mjs) — in two states, the light scheme and the dark, each scanned whole; the TSX source its lint
+// step reads; the reviewed ARIA snapshot; what the adaptations must keep; and a journey for each applicable row a
+// journey method checks. Features live in project/a11y/coverage.json, every one absent for this page, with its
+// evidence.
+/* global document, window, matchMedia, getComputedStyle, MutationObserver -- in the callbacks page.evaluate runs in the browser */
+const PORT = 4181;
+// The Pages base path, as the deploy workflow derives it from the repository's name; serve-build.mjs reads the same.
+const base = process.env.BASE_PATH || '/UoN-Video-Tools/name-graphics/';
+// The origin is where the pack's tools take the page to be served: the extended method tools prefix it to each
+// state's path (tools/a11y-extended.mjs), and the server redirects it to the base path, an answer Playwright's
+// readiness check takes.
+const ORIGIN = `http://127.0.0.1:${PORT}`;
+
+// The page's text in reading order, reviewed against src/ui/App.tsx: what 1.3.2's journey compares. The version line
+// is the build's id, `v<version>+<date>.<commit>` (src/core/version-line.ts, vite.config.ts), so it is matched by form.
+const READING = [
+  'Video Name Graphics',
+  'Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
+  'The graphic is made on your device, and nothing you type is uploaded.',
+  'This preview cannot make a graphic yet.',
+];
+const VERSION = /^v\d+\.\d+\.\d+\+\d{8}\.(?:[0-9a-f]+|nogit)$/;
+// The page's one control, which Tab must reach first and alone (2.4.3): Carbon's skip link to the content.
+const SKIP = 'Skip to main content';
+// Anything that takes input, or speaks as a status: none on this page (3.3.5, 4.1.3, SUP05).
+const INPUTS = 'input, select, textarea, button, form, [contenteditable]:not([contenteditable="false"]), [role~="textbox"], [role~="searchbox"], [role~="combobox"], [role~="spinbutton"], [role~="slider"], [role~="switch"], [role~="checkbox"], [role~="radio"], [role~="listbox"], [role~="menu"], [role~="tablist"]';
+const LIVE = '[role~="status"], [role~="alert"], [role~="log"], [role~="progressbar"], [role~="marquee"], [role~="timer"], [aria-live], output';
+
+// The name of the focused element, or null when focus is on the page itself.
+const focused = (page) => page.evaluate(() => (document.activeElement && document.activeElement !== document.body ? document.activeElement.textContent.trim() : null));
+// Whether the skip link has done its work: the content is the page's target, at the address's fragment, and holds
+// focus, so the next Tab goes on from the content (src/ui/App.tsx gives main tabindex -1).
+const skipped = (page) => page.evaluate(() => window.location.hash === '#main' && document.querySelector('main#main:target') !== null && document.activeElement === document.querySelector('main#main'));
+// Tab as the pack's helpers send it (tests/a11y/helpers.ts, tabKey): Option+Tab in WebKit on macOS, which reaches
+// every control there; Tab elsewhere. Declarations cannot import the helpers, which import this file.
+const tabKey = (page, back = false) => `${page.context().browser()?.browserType().name() === 'webkit' && process.platform === 'darwin' ? 'Alt+' : ''}${back ? 'Shift+' : ''}Tab`;
+// The controls in the Tab order, by the pack's walk's own selector and, below, its filter (a box, not hidden): the skip
+// link alone.
+const TABBABLE = 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+// WCAG's contrast ratio of two computed colours, `rgb(r, g, b)` or `rgba(r, g, b, a)`; an unreadable or translucent
+// colour, which would need compositing, gives 0, a failure.
+const ratio = (fg, bg) => {
+  const parse = (c) => { const m = /^rgba?\(([^)]+)\)$/.exec(c); const v = m ? m[1].split(/[ ,/]+/).filter(Boolean).map(Number) : []; return v.length >= 3 && (v[3] ?? 1) === 1 ? v.slice(0, 3) : null; };
+  const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const [a, b] = [parse(fg), parse(bg)];
+  if (!a || !b) return 0;
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+
+// Each state opens the page in one colour scheme, as the system asks for it, and proves the page is drawn in that
+// scheme before anything is measured: the page matches the scheme's media query, and its ground is lighter than its
+// text in light and darker in dark, the roles the pack assigns again for the dark scheme (brands/neutral/tokens.css).
+// The skip link, the page's one Carbon control, is drawn only while it has focus: the focus method measures its outline
+// over the header band in each scheme, and the keyboard journey below its text against its ground. A state that opened
+// with the skip link focused would leave the keyboard walk nothing to reach.
+const scheme = (colorScheme) => async ({ page }) => {
+  await page.emulateMedia({ colorScheme });
+  await page.waitForFunction((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches, colorScheme, { timeout: 5_000 });
+  const { color, ground } = await page.evaluate(() => ({ color: getComputedStyle(document.body).color, ground: getComputedStyle(document.body).backgroundColor }));
+  const luminance = (c) => (/^rgba?\(([^)]+)\)$/.exec(c)?.[1].split(/[ ,/]+/).slice(0, 3).map(Number) ?? []).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  if (ratio(color, ground) === 0 || (luminance(ground) > luminance(color)) !== (colorScheme === 'light')) throw new Error(`the page is not drawn in the ${colorScheme} scheme: text ${color} on ${ground}`);
+};
+
+// The page's one function, kept under the adaptations: the skip link, reached by Tab and followed by Enter, takes
+// the reader to the content.
+const skip = {
+  name: 'skip to the content',
+  run: async ({ page }) => {
+    await page.keyboard.press(tabKey(page));
+    if ((await focused(page)) !== SKIP) return false;
+    await page.keyboard.press('Enter');
+    return skipped(page);
+  },
+};
+
+// Reviewed against src/ui/App.tsx, as `ariaSnapshot()` of the built page reads it, 2026-11-30: the skip link, the
+// header band (an empty banner, the neutral pack has no logo), the main region's heading and three paragraphs, and the
+// footer's version line, matched by form.
+const SNAPSHOT = [
+  '- link "Skip to main content":',
+  '  - /url: "#main"',
+  '- banner',
+  '- main:',
+  '  - heading "Video Name Graphics" [level=1]',
+  ...READING.slice(1).map((p) => `  - paragraph: ${JSON.stringify(p)}`),
+  '- contentinfo:',
+  `  - paragraph: ${VERSION}`,
+].join('\n');
+
+// The two states share everything but the scheme.
+const state = (name) => ({
+  name,
+  path: base,
+  setup: scheme(name),
+  snapshot: SNAPSHOT,
+  // The one interaction: Tab reveals the skip link over the header band, which the reduced-motion check samples.
+  // Nothing on the page moves on its own (the coverage file's moving-content, absent).
+  interactions: [{ name: 'reveal the skip link', run: async ({ page }) => page.keyboard.press(tabKey(page)) }],
+  // Each block on its own: the pack keeps the first element a selector finds.
+  keeps: { content: ['h1', '.lede p:nth-child(1)', '.lede p:nth-child(2)', '.lede p:nth-child(3)', 'footer p'], cues: [], functions: [skip] },
+});
+
 export default {
-  // How the gate reaches the app: a base URL, and the command that serves it on that URL (or null if already served).
-  baseURL: 'http://127.0.0.1:4173',
-  server: { command: 'npm run preview -- --port 4173 --strictPort --host 127.0.0.1', url: 'http://127.0.0.1:4173' },
-  // Source the lint step reads with the project's ESLint configuration, whose jsx-a11y strict set the root's jsxA11y()
-  // layer supplies (VNG-14), the set eslint.a11y.mjs names with its credits.
+  baseURL: ORIGIN,
+  // The build takes longer than Playwright's default minute on a slow machine; the server answers once it listens.
+  server: { command: `node scripts/serve-build.mjs --port ${PORT}`, url: ORIGIN, timeout: 180_000 },
+  // The page's source: the credited jsx-a11y rules judge the markup it is rendered from.
   lint: ['src'],
-  // The house target size for SUP03, in CSS px.
   houseTarget: 44,
-  // Each UI state: a name, a path, optional setup with real input, a reviewed ARIA snapshot (a row is credited only
-  // when the snapshot lists, with names and states, every node of the roles it speaks to), dialogs, the interactions
-  // whose motion the reduced-motion check samples (an empty list declares that none triggers motion), each with the
-  // reviewed snapshot taken after it where a control's state changes (4.1.2), and what reflow, text spacing, forced colours and both orientations must keep:
-  // content and cue selectors, and functions that return true when they still work.
-  states: [
-    // { name: 'home', path: '/', snapshot: '- main:\n  - heading "Home" [level=1]', dialogs: [{ name: 'help', opener: '#help' }],
-    //   interactions: [{ name: 'open menu', run: async ({ page }) => page.getByRole('button', { name: 'Menu' }).click(), snapshot: '- button "Menu" [expanded]' }],
-    //   keeps: { content: ['h1', '#total'], cues: ['#saved-icon'], functions: [{ name: 'save', run: async ({ page }) => { await page.getByRole('button', { name: 'Save' }).click(); return page.getByRole('status').isVisible(); } }] } },
+  states: [state('light'), state('dark')],
+  // The page's function by real keys from the top of the page, in each scheme — Tab to the skip link, then Enter — at
+  // no delay and with the runner's long gap after every key (2.1.1, 2.1.3).
+  keyboardFunctions: ['light', 'dark'].map((s) => ({
+    name: `skip-to-content-${s}`,
+    state: s,
+    steps: [{ press: 'Tab' }, { press: 'Enter' }],
+    check: async ({ page }) => skipped(page),
+  })),
+  journeys: [
+    {
+      name: 'reading-and-focus-order',
+      method: 'j-order',
+      rows: ['1.3.2', '2.4.3'],
+      run: async ({ page, open, record, tab }) => {
+        await open('light');
+        const blocks = await page.locator('main h1, main p, footer p').evaluateAll((els) => els.map((e) => ({ text: e.textContent.trim(), top: e.getBoundingClientRect().top })));
+        const texts = blocks.map((b) => b.text);
+        const descending = blocks.every((b, i) => i === 0 || b.top > blocks[i - 1].top);
+        const ordered = JSON.stringify(texts.slice(0, -1)) === JSON.stringify(READING) && texts.length === READING.length + 1 && VERSION.test(texts.at(-1) ?? '');
+        record('1.3.2', ordered && descending, `reading order ${JSON.stringify(texts)}, each block below the one before: ${descending}`);
+        await tab();
+        const first = await focused(page);
+        // The end of the page is the pack's walk's to find (keyboard.spec.ts), engine by engine; here, the order.
+        const controls = await page.locator(TABBABLE).evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }).length);
+        record('2.4.3', first === SKIP && controls === 1, `Tab from the top reached ${JSON.stringify(first)}, the one control of ${controls} in the Tab order; the page opens and closes no content`);
+      },
+    },
+    {
+      // The page's one task, skipping to the content, by keyboard alone in each scheme (P06, CONF03): focus reaches
+      // the skip link and changes nothing on its own (3.2.5); only Enter moves the reader, focus and all, to the content
+      // on the same page, no change of context. There is no setting to change (3.2.2). The skip link, once Tab draws
+      // it, is measured as drawn: inside the window, its text at 7:1 or more on its own opaque ground in each scheme
+      // (1.4.6's level), a failure of the gate whatever row it would credit, as the contrast method sets it aside
+      // while it is out of sight.
+      name: 'skip-to-content-by-keyboard',
+      method: 'keyboard',
+      rows: ['2.4.3', '3.2.2', '3.2.5', 'P06', 'CONF03'],
+      run: async ({ page, open, record, tab, expect }) => {
+        const runs = [];
+        for (const s of ['light', 'dark']) {
+          await open(s);
+          const start = page.url();
+          const pages = page.context().pages().length;
+          await tab();
+          const on = await focused(page);
+          const drawn = await page.getByRole('link', { name: SKIP }).evaluate((e) => {
+            const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+            // The colours are read as painted only if nothing dims the link: its opacity and every ancestor's.
+            let opacity = 1;
+            for (let a = e; a; a = a.parentElement) opacity *= Number(getComputedStyle(a).opacity);
+            return { color: c.color, ground: c.backgroundColor, opacity, inside: r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth };
+          });
+          const contrast = ratio(drawn.color, drawn.ground);
+          expect(drawn.inside, `the focused skip link lies inside the window in ${s}`).toBe(true);
+          expect(drawn.opacity, `the focused skip link is drawn at full opacity in ${s}`).toBe(1);
+          expect(contrast, `the focused skip link's text ${drawn.color} on ${drawn.ground} in ${s}`).toBeGreaterThanOrEqual(7);
+          await page.waitForTimeout(1_000);
+          const unchanged = page.url() === start && page.context().pages().length === pages && !(await skipped(page));
+          await page.keyboard.press('Enter');
+          const moved = await skipped(page);
+          const same = new URL(page.url()).pathname === new URL(start).pathname && page.context().pages().length === pages;
+          runs.push({ scheme: s, on, contrast: Math.round(contrast * 10) / 10, unchanged, moved, same });
+        }
+        const reached = runs.every((r) => r.on === SKIP);
+        const done = runs.every((r) => r.unchanged && r.moved && r.same);
+        record('2.4.3', reached, `Tab reached ${JSON.stringify(runs.map((r) => r.on))}, the reviewed order`);
+        record('3.2.2', (await page.locator(INPUTS).count()) === 0, 'the page has no setting or input to change');
+        record('3.2.5', reached && done, `focus alone changed nothing; Enter on the skip link moved focus to the content on the same page, no new page or window: ${JSON.stringify(runs)}`);
+        record('P06', reached && done, `the skip link, by keyboard, took the reader and focus to the content in each scheme: ${JSON.stringify(runs)}`);
+        record('CONF03', reached && done, 'the one process, skipping to the content, ran every step by keyboard: no third-party step');
+      },
+    },
+    {
+      name: 'page-title',
+      method: 'j-routes',
+      rows: ['2.4.2'],
+      run: async ({ page, open, record }) => {
+        await open('light');
+        const title = await page.title();
+        const heading = (await page.locator('h1').textContent())?.trim();
+        record('2.4.2', title === 'Video Name Graphics' && title === heading, `the one route's title is "${title}", its heading "${heading}"`);
+      },
+    },
+    {
+      name: 'pointer-cancellation',
+      method: 'j-pointer',
+      rows: ['2.5.2'],
+      run: async ({ page, open, record, pointer, tab }) => {
+        // The skip link is drawn only while it has focus, so Tab shows it before the pointer presses it. Staying put is
+        // the address unchanged, fragment included; completing is the jump to the content, focus and all.
+        await open('light');
+        await tab();
+        const start = page.url();
+        const link = page.getByRole('link', { name: SKIP });
+        const box = await link.boundingBox();
+        if (!box) {
+          record('2.5.2', false, 'the skip link has no box to press once focused');
+          return;
+        }
+        const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+        // Pressed, then moved off before release: abandoned, so nothing happens.
+        await pointer.down(x, y);
+        await pointer.move(x, box.y + box.height + 200);
+        await pointer.up();
+        await page.waitForTimeout(500);
+        const abandoned = page.url() === start;
+        // Pressed and released on the link: it completes on the up-event.
+        await link.focus();
+        await pointer.down(x, y);
+        await page.waitForTimeout(300);
+        const onDown = page.url() === start;
+        await pointer.up();
+        await page.waitForTimeout(300);
+        const completed = await skipped(page);
+        record('2.5.2', abandoned && onDown && completed, `moved off before release: stayed (${abandoned}); pressed: stayed until release (${onDown}); released on the link: at the content (${completed})`);
+      },
+    },
+    {
+      name: 'no-input-or-status',
+      method: 'j-forms',
+      rows: ['3.3.5', '4.1.3', 'SUP05'],
+      run: async ({ page, open, record, tab }) => {
+        await open('light');
+        const inputs = await page.locator(INPUTS).count();
+        const live = await page.locator(LIVE).count();
+        // Watch the page while focus walks it: a status message would change the DOM after load.
+        await page.evaluate(() => {
+          window.__vngChanges = 0;
+          new MutationObserver((m) => { window.__vngChanges += m.length; }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
+        });
+        for (let i = 0; i < 2; i += 1) await tab();
+        await page.waitForTimeout(1_000);
+        const changes = await page.evaluate(() => window.__vngChanges);
+        record('3.3.5', inputs === 0, `${inputs} input(s) or control(s) that take input, so no help is due`);
+        record('4.1.3', live === 0 && changes === 0, `${live} live region(s), and ${changes} change(s) to the page after load while focus walked it: no status message`);
+        record('SUP05', inputs === 0 && changes === 0, `no input to keep and no task to report: ${inputs} input(s), ${changes} change(s) after load`);
+      },
+    },
   ],
-  // Keyboard functions run at no delay and with long gaps between keys: steps of { focus }, { press } or { type }.
-  keyboardFunctions: [
-    // { name: 'set-hold', state: 'home', steps: [{ focus: '#hold' }, { press: 'Meta+A' }, { type: '11' }, { press: 'Enter' }], check: async ({ page }) => (await page.locator('#hold').inputValue()) === '11' },
-  ],
-  // Authored journeys: a name, a catalogue method (j-* or keyboard), the rows it claims, and run({ page, expect, open, record }).
-  journeys: [],
-  // Extended depth (stage 4), read by `npm run a11y:extended`: VoiceOver journeys through Guidepup (each a state, the rows
-  // it claims among those listing vo, steps of { next }, { previous }, { act }, { interact }, { stopInteracting },
-  // { press: key }, { type: text }, { perform: command }, { wait: ms }, and the phrases expected in order); media items
-  // (a file for ffprobe, caption files with their language, description files, a transcript route, the state and the
-  // player's selector); flashing items (a state, a selector, a start control, seconds and fps) with the design constraint.
-  // extended: {
-  //   voJourneys: [{ name: 'settings-vo', state: 'home', engines: ['webkit', 'chromium'], rows: ['1.3.1', '2.4.1', '4.1.2'], steps: [{ next }, { next }], expected: ['Home, heading level 1', 'Menu, button'] }],
-  //   media: [{ name: 'intro', file: 'public/intro.mp4', captions: [{ file: 'public/intro.en.vtt', lang: 'en' }], descriptions: [{ file: 'public/intro-ad.mp4' }], transcript: '/intro-transcript', state: 'home', player: '#intro' }],
-  //   flashing: [{ name: 'alert', state: 'home', selector: '#alert', start: '#trigger', seconds: 3, fps: 20 }], flashingConstraint: 'no content flashes more than three times a second by design; alerts fade once',
-  // },
-  // The sampling, run by hand through `npm run a11y:sample` (the README's "Sampling the states"): the app's own route
-  // list where it keeps one, else a walk from the entry points; never against live data. The cap bounds the renders,
-  // states × 7 × engines; a sample over it is refused. Defaults apply when this is absent.
-  // sample: { entries: ['/'], depth: 2, maxStates: 40, maxActions: 25, topUp: 0.1, cap: 150, engines: ['chromium'], skip: 'delete|remove|sign out|log out|pay|buy|send|submit|purchase|cancel subscription' },
-  // The records the session keeps current, each with the note that grounds it; the report computes the rest.
-  // records: { rows: { P09: { state: 'pass', note: 'no shared component or environment changed since the baseline' }, P10: { state: 'pass', note: 'no open finding' } } },
+  // The records the report cannot compute; each grounded in a note.
+  records: {
+    date: '2026-11-30',
+    rows: {
+      P09: { state: 'pass', note: 'this was the page\'s first run, so every state and journey ran: the light and the dark scheme' },
+      P10: { state: 'pass', note: 'no open finding from the standard run; the extended run is at Phase 13\'s close with the owner attending (VNG-15)' },
+    },
+  },
+  // The sampling, by hand through `npm run a11y:sample`: the one route, listed, so nothing is walked.
+  sample: { routes: [base], maxStates: 5, engines: ['chromium'] },
 };
