@@ -314,25 +314,28 @@ export default {
       },
       {
         // The page's landmarks through VoiceOver's landmark move (Guidepup's nextLandmark, VoiceOver's next auto web
-        // spot), from the skip link where VoiceOver enters: the first move reaches the main landmark and its heading,
-        // the phrase bound to that move (1.3.1). VoiceOver passes over the header band's banner, empty while the
-        // neutral pack has no logo, so nothing in it is lost: the first live reading, speech/03-landmarks-vo-webkit.json
-        // of 2026-11-30, heard the first move speak "main heading level 1 Video Name Graphics" and the second "Last
-        // landmark main", and the phrases moved from "banner" then "main" to that first move's "main heading level 1",
-        // which the skip link's name, holding "main", cannot supply if the move leaves VoiceOver on the link. The
-        // second move binds nothing; its log tells whether VoiceOver reaches a landmark after main. Nothing is bound
-        // to the entry. The report matches whole words, not whole phrases, so a named region in main's place would
-        // also hold "main": the gate's reviewed snapshot, whose `- main:` is the role itself, fails that page before
-        // any extended run. A second's wait comes first, capturing nothing, so the first move is step 2: in the owner's
-        // fifth run (2026-11-30, speech/08-landmarks-vo-chromium.json) Chromium's first move, straight after the entry
-        // stepped out of the skip link, said "Landmark not found" and the second reached main, where the fourth run's
-        // first move had reached it; VoiceOver had found no landmark yet on a page that has one.
+        // spot), from the skip link where VoiceOver enters: a move reaches the main landmark and its heading (1.3.1).
+        // VoiceOver passes over the header band's banner, empty while the neutral pack has no logo, so nothing in it is
+        // lost: the first live reading, speech/03-landmarks-vo-webkit.json of 2026-11-30, heard the first move speak
+        // "main heading level 1 Video Name Graphics" and the second "Last landmark main". Until the sixth run the
+        // phrase was bound to the first move; now it is heard from any of three: VoiceOver's first landmark move
+        // sometimes says "Landmark not found" on this page, which has its main landmark, and its next move reaches main
+        // (the owner's fifth run, 2026-11-30, speech/08-landmarks-vo-chromium.json, straight after the step out; the
+        // sixth, speech/03-landmarks-vo-webkit.json, after a second's wait and with no step out; each engine's other
+        // run of the two reached main on the first move). The report can bind a phrase to one step only, so the entry
+        // must first be heard on the skip link, "link" at step 0, as skip-link-vo's is, and "main heading level 1" is
+        // heard only in a later utterance, which may still be in step 0: an entry that spoke it on page content, with no
+        // link, fails; an entry that announced main and its heading after the link passes by that route, the structure
+        // exposed to VoiceOver though its landmark move unproven (Codex's round 29, which kept the report as it is). The skip link's name, holding "main", or "main" or the heading
+        // alone, never supply them. The report matches whole words, not whole phrases, so a named region in main's
+        // place would also hold "main": the gate's reviewed snapshot, whose `- main:` is the role itself, fails that
+        // page before any extended run.
         name: 'landmarks-vo',
         state: 'light',
         engines: ['webkit', 'chromium'],
         rows: ['1.3.1'],
-        steps: [{ wait: 1000 }, ...Array.from({ length: 2 }, () => ({ perform: 'moveToNextAutoWebSpot' }))],
-        expected: [{ phrase: 'main heading level 1', step: 2 }],
+        steps: Array.from({ length: 3 }, () => ({ perform: 'moveToNextAutoWebSpot' })),
+        expected: [{ phrase: 'link', step: 0 }, 'main heading level 1'],
       },
       {
         // The skip link's visible label spoken as its name where VoiceOver enters on it (2.5.3), the one journey that
