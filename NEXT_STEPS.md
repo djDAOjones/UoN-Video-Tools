@@ -22,11 +22,10 @@ model policy says:
    React (steps 1 and 2); next step 3, `npm run a11y` in the gate at
    AAA, then the close with the extended run, attended.
 2. **VH-129**, the Finisher's staff and student editions, on today's
-   interface. It starts on the owner's answers, listed under "The
-   owner's own" below; where each edition is hosted is already
-   answered by the two lobbies. To close, its preview needs a parent
-   item for the deploy workflow and the placeholder lobby (wish
-   PLAN-14.1).
+   interface. The owner's answers are in its Notes (2026-11-30); three
+   are left, under "The owner's own" below. To close, its preview
+   needs a parent item for the deploy workflow and the placeholder
+   lobby (wish PLAN-14.1).
 3. **Name Graphics' build**, on the stack VNG-15 establishes: **VNG-2**
    (the brand packs), **VNG-3** (the output spike), **VNG-4** (the
    three languages), **VNG-5** (the form), **VNG-6** (the first
@@ -65,12 +64,10 @@ what VH-129 changes there.
 
 ## The owner's own
 
-- **VH-129's answers** (the Finisher's wish VH-226.1 and the item's
-  Now): whether the student edition keeps Internal use only, whose
-  tails are UoN masters; whether each edition loses the other side's
-  switch; what each is called; what else differs for students; and
-  whether the staff app goes behind sign-in and the masters leave the
-  public repository and the pilot.
+- **VH-129's three answers left** (the item's Now): how the official
+  endings leave GitHub, sealed in the repository being recommended;
+  whether the staff site on Xerte carries its own copy of the student
+  edition; and whether the feedback form lets students respond.
 - **VH-14:** the Xerte upload of the Finisher's 0.3.1 zip.
 - **VH-137:** the accessibility statement's review, its date past.
 - **The extended accessibility runs** at each phase close, with
