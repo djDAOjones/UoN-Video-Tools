@@ -245,41 +245,42 @@ describe('the VoiceOver journeys', () => {
     const step = (n: number, kind: string, heard: string[]): Step => ({ step: n, kind, heard })
     const link = 'Skip to main content, link'
     const renamed = 'Jump to content, link'
-    // Landmarks: main and its heading from the first move, which reaches them past the empty banner; never "main" from
-    // the skip link's name, at the entry or repeated by a move that left VoiceOver on the link, nor from a later move.
-    // The first live reading (speech/03-landmarks-vo-webkit.json, 2026-11-30) passes as heard.
+    // Landmarks: main and its heading from the first move, after a second's wait, which reaches them past the empty
+    // banner; never "main" from the skip link's name, at the entry or repeated by a move that left VoiceOver on the
+    // link, nor from a later move. The first live reading (speech/03-landmarks-vo-webkit.json, 2026-11-30) passes as
+    // heard, after the wait; the fifth run's Chromium reading (speech/08), whose first move found no landmark and whose
+    // second reached main, still fails, the wait being what is meant to prevent it.
     const entered = 'In Video Name Graphics web content link Skip to main content'
     const reached = 'main heading level 1 Video Name Graphics'
+    const wait = step(1, 'wait', [])
+    expect(named('landmarks-vo').steps[0]).toEqual({ wait: 1000 })
     expect(
-      judge('landmarks-vo', [
-        entry([entered, link]),
-        step(1, 'perform', [reached]),
-        step(2, 'perform', ['Last landmark main']),
-      ]),
+      judge('landmarks-vo', [entry([entered, link]), wait, step(2, 'perform', [reached]), step(3, 'perform', ['Last landmark main'])]),
     ).toBe(-1)
     expect(
       judge('landmarks-vo', [
         entry([entered, link]),
-        step(1, 'perform', ['link Skip to main content']),
-        step(2, 'perform', ['Last landmark main']),
+        wait,
+        step(2, 'perform', ['link Skip to main content']),
+        step(3, 'perform', ['Last landmark main']),
       ]),
     ).toBe(0)
     expect(
       judge('landmarks-vo', [
         entry([link, link]),
-        step(1, 'perform', ['heading level 1 Video Name Graphics']),
-        step(2, 'perform', [reached]),
+        wait,
+        step(2, 'perform', ['heading level 1 Video Name Graphics']),
+        step(3, 'perform', [reached]),
       ]),
     ).toBe(0)
     expect(
-      judge('landmarks-vo', [
-        entry([link, link]),
-        step(1, 'perform', []),
-        step(2, 'perform', ['content information']),
-      ]),
+      judge('landmarks-vo', [entry([link, link]), wait, step(2, 'perform', ['Landmark not found']), step(3, 'perform', [reached])]),
     ).toBe(0)
     expect(
-      judge('landmarks-vo', [entry([renamed]), step(1, 'perform', [reached]), step(2, 'perform', [])]),
+      judge('landmarks-vo', [entry([link, link]), wait, step(2, 'perform', []), step(3, 'perform', ['content information'])]),
+    ).toBe(0)
+    expect(
+      judge('landmarks-vo', [entry([renamed]), wait, step(2, 'perform', [reached]), step(3, 'perform', [])]),
     ).toBe(-1)
     // The label: judged by its own journey alone.
     expect(named('skip-link-name-vo').rows).toEqual(['2.5.3'])
