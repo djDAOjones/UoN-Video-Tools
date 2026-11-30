@@ -323,13 +323,16 @@ export default {
         // second move binds nothing; its log tells whether VoiceOver reaches a landmark after main. Nothing is bound
         // to the entry. The report matches whole words, not whole phrases, so a named region in main's place would
         // also hold "main": the gate's reviewed snapshot, whose `- main:` is the role itself, fails that page before
-        // any extended run.
+        // any extended run. A second's wait comes first, capturing nothing, so the first move is step 2: in the owner's
+        // fifth run (2026-11-30, speech/08-landmarks-vo-chromium.json) Chromium's first move, straight after the entry
+        // stepped out of the skip link, said "Landmark not found" and the second reached main, where the fourth run's
+        // first move had reached it; VoiceOver had found no landmark yet on a page that has one.
         name: 'landmarks-vo',
         state: 'light',
         engines: ['webkit', 'chromium'],
         rows: ['1.3.1'],
-        steps: Array.from({ length: 2 }, () => ({ perform: 'moveToNextAutoWebSpot' })),
-        expected: [{ phrase: 'main heading level 1', step: 1 }],
+        steps: [{ wait: 1000 }, ...Array.from({ length: 2 }, () => ({ perform: 'moveToNextAutoWebSpot' }))],
+        expected: [{ phrase: 'main heading level 1', step: 2 }],
       },
       {
         // The skip link's visible label spoken as its name where VoiceOver enters on it (2.5.3), the one journey that
