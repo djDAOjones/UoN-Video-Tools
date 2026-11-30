@@ -18,12 +18,12 @@ items (VNG-2 to VNG-9) then build on the stack.
 - tests/a11y/project.mjs declares the page's states, reviewed snapshots, keyboard functions and journeys; `npm run a11y`, the standard command, in the gate and CI, passing at AAA: a row that fails is fixed; an exception is carried only as the pack's own mechanism allows and the owner signs, never by lowering the level or silencing the command.
 - The gate: typecheck over all five projects UVT-7 defines (core, app, workers, tests and the accessibility pack's tests), the React entry named apart from any `.ts` of the same basename, lint, boundaries, deadcode, test, the build checked in a temporary folder (never `dist/`), `npm run a11y`, the docs checks and the checker; CI running it; the preview at `/UoN-Video-Tools/name-graphics/` building.
 - No language switcher and no step pattern here: they stay with VNG-4 and VNG-5, as the parent's UVT-6.13 lists them. Code the Finisher also needs, the theme first among it (the parent's wish-list names it), moves to `shared/` only as a parent item first, as the rules say.
-- `npm run a11y:extended` at the phase close with the owner attending, its outcome dated, the coverage reconciled; Phase 13 closed against PLAN-13's Items, the next item named with a reason, `verbs/recall.md` run; `NEXT_STEPS.md` in this folder brought to the close, VNG-2 next once the parent's UVT-9 lands.
+- `npm run a11y:extended` at the phase close with the owner attending, its outcome dated, the coverage reconciled; Phase 13 closed against PLAN-13's Items, the next item named with a reason, `verbs/recall.md` run; `NEXT_STEPS.md` in this folder brought to the close, VNG-2 next once the Finisher's VH-129 ships (PLAN-16).
 - No test deleted or skipped; `node tools/check.mjs` 0 failures; each step's Checked line.
 
 ## Now
 
-Updated: 2026-11-28
+Updated: 2026-11-30
 
 Next step: step 3, `tests/a11y/project.mjs` declared for the page in light and dark and `npm run a11y` in the gate at AAA, served from a temporary build at the Pages base path.
 
@@ -43,3 +43,4 @@ Open question: None.
 - 2026-11-27 — VNG-14's forms step, by the orchestrator's ruling A, which the owner kept: `npm run typecheck` runs three of the five projects, the app, tests and accessibility harness, since UVT-7's entry check fails an empty project. This item's "all five" is met for the core here, its criterion putting the seed's logic in the core; the workers project joins with Name Graphics' first worker file (a wish-list line). This item's gate runs the projects that hold files, never an empty one.
 - 2026-11-28 — Step 1: the seed's logic, the version line's words, in `src/core/version-line.ts`, tested first; `tsconfig.core.json` in `npm run typecheck` and the entry check, four of five projects, the workers with wish VNG-14.5; the wait on the parent's UVT-8 dropped from the backlog line, UVT-8 closed at `4db7ed43`.
 - 2026-11-28 — Step 2: the seed's page in Carbon React (`SkipToContent`, `Heading`, `Stack`) served from `src/root.tsx`, the seed's entry, main.ts, folded in and removed; 47 Carbon colour tokens on the neutral pack's roles and Carbon's type on its faces, no IBM Plex, held by `test/carbon-theme.test.ts`, the tokens declared again on the header band; `npm run check:build` in the gate, the build in a temporary folder at the Pages base path, its findings tested. Codex's review found the skip link's outline at 1:1 on the band: it takes the band's roles.
+- 2026-11-30 — PLAN-16, under the parent's PLAN-14 of 2026-11-30: VNG-2 follows this item's close and the Finisher's VH-129, no longer the parent's UVT-9; the `NEXT_STEPS.md` criterion reworded.
