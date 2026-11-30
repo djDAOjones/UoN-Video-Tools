@@ -21,9 +21,9 @@ and VNG-12, each blocked on this item.
 
 ## Now
 
-Updated: 2026-11-26
+Updated: 2026-11-30
 
-Next step: after Phase 11 (UVT-9) and the Finisher's VH-129, as PLAN-11 orders, plan the register's file format and the move of the Finisher's sheet with the owner.
+Next step: after the Finisher's VH-129, as PLAN-14 orders, plan the register's file format and the move of the Finisher's sheet with the owner.
 
 Open question: None.
 
@@ -37,3 +37,4 @@ Open question: None.
 ## Notes
 
 - 2026-11-26 — Opened at the founding (INTAKE) from the item the restructure log wrote down for stage 6; the decisions are PLAN-10 in the Finisher and PLAN-2 in Name Graphics. The owner's words: "I have collegues willing to help with translation - how should that be managed accross apps? a single excel for all the apps with a field for which app(s)? it would be good to date translation so updated translation requests are only requested on parts needed". He chose "Stage 6 first (Recommended)" and "Requests of changes only (Recommended)".
+- 2026-11-30 — PLAN-14: this item follows VH-129 and no longer waits on Phase 11's close (UVT-9).
