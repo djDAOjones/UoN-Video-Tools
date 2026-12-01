@@ -10,7 +10,7 @@ in one repository, `djDAOjones/UoN-Video-Tools`.
 | `finisher/` | The UoN Video Finisher: brands, loudness-normalises and encodes one educational video | `finisher/project/`, IDs `VH-n` |
 | `name-graphics/` | Video Name Graphics: a lower-third name graphic as transparent video or a PNG | `name-graphics/project/`, IDs `VNG-n` |
 | `shared/` | Code two tools need, imported by path, one copy (`shared/README.md`) | the parent's |
-| `lobby/` | The placeholder staff lobby at the top of the preview: the tools' names and a link to each, a TSX component rendered to a static page at build time (`scripts/build-lobby.mjs`) | the parent's |
+| `lobby/` | The placeholder staff lobby at the top of the preview: the tools' names, a link to each of the Finisher's two editions and one to Video Name Graphics, a TSX component rendered to a static page at build time (`scripts/build-lobby.mjs`) | the parent's |
 
 The root holds the parent's ledger (`project/`, IDs `UVT-n`), which owns
 every file outside the two tool folders and the order of work across the
@@ -59,7 +59,8 @@ Every push to `main` runs every gate, builds each tool into its own
 folder of one GitHub Pages site and puts the placeholder lobby at the top:
 
 - the lobby: <https://djdaojones.github.io/UoN-Video-Tools/>
-- the Finisher: <https://djdaojones.github.io/UoN-Video-Tools/finisher/>
+- the Finisher, staff edition: <https://djdaojones.github.io/UoN-Video-Tools/finisher/>
+- the Finisher, student edition: <https://djdaojones.github.io/UoN-Video-Tools/finisher-student/>
 - Name Graphics: <https://djdaojones.github.io/UoN-Video-Tools/name-graphics/>
 
 The public home of each tool is a flat upload to Xerte, made by the owner.

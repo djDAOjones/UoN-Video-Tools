@@ -4,7 +4,7 @@
   "features": {
     "media": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx renders no audio, video or other media: a heading, a paragraph and a list of two links"
+      "evidence": "lobby/Lobby.tsx renders no audio, video or other media: a heading, a paragraph and a list of three links"
     },
     "live-media": {
       "state": "absent",
@@ -16,7 +16,7 @@
     },
     "pdf": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx offers no document: its two links open the tools' own pages"
+      "evidence": "lobby/Lobby.tsx offers no document: its three links open the tools' own pages"
     },
     "native-ios": {
       "state": "absent",
@@ -36,7 +36,7 @@
     },
     "authentication": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx has no sign-in or verification: a public page of two links"
+      "evidence": "lobby/Lobby.tsx has no sign-in or verification: a public page of three links"
     },
     "multi-step": {
       "state": "absent",
@@ -52,7 +52,7 @@
     },
     "pointer-gestures": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's only controls are two links, each activated by a single click or tap"
+      "evidence": "lobby/Lobby.tsx's only controls are three links, each activated by a single click or tap"
     },
     "device-motion": {
       "state": "absent",

@@ -1,5 +1,6 @@
 // The placeholder staff lobby (D14), the markup's one source (UVT-8): the
-// tools' names and a link to each, no branding, not to be indexed. It is
+// tools' names and a link to each, the Finisher's staff and student editions
+// each in its own folder (UVT-10), no branding, not to be indexed. It is
 // rendered to static HTML at build time by scripts/build-lobby.mjs, so the
 // page ships no script and so registers no service worker: a worker at the top
 // address would take over every tool below it. The real staff and student
@@ -52,7 +53,10 @@ export function Lobby() {
           <p>A preview of the tools. Each one runs in your browser.</p>
           <ul>
             <li>
-              <a href="finisher/">UoN Video Finisher</a>
+              <a href="finisher/">UoN Staff Video Finisher</a>
+            </li>
+            <li>
+              <a href="finisher-student/">UoN Student Video Finisher</a>
             </li>
             <li>
               <a href="name-graphics/">Video Name Graphics</a>

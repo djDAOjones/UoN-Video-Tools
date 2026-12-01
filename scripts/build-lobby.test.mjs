@@ -46,8 +46,12 @@ test('the page the deploy command builds is a doctype and the static render of l
   assert.equal(page, expected())
   assert.ok(page.startsWith('<!doctype html>\n<html lang="en-GB"><head>'))
   assert.match(page, /<title>UoN Video Tools<\/title>/)
-  assert.match(page, /<a href="finisher\/">UoN Video Finisher<\/a>/)
-  assert.match(page, /<a href="name-graphics\/">Video Name Graphics<\/a>/)
+  // The three links in order, the Finisher's two editions each to its own folder (UVT-10).
+  assert.deepEqual([...page.matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].map((m) => [m[2], m[1]]), [
+    ['UoN Staff Video Finisher', 'finisher/'],
+    ['UoN Student Video Finisher', 'finisher-student/'],
+    ['Video Name Graphics', 'name-graphics/'],
+  ])
 })
 
 test('the build command takes one folder, and refuses no folder or two', () => {
