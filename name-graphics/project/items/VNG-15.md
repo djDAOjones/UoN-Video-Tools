@@ -23,9 +23,9 @@ items (VNG-2 to VNG-9) then build on the stack.
 
 ## Now
 
-Updated: 2026-11-30
+Updated: 2026-12-01
 
-Next step: the close — `npm run a11y:extended` again with the owner attending, after the sixth run's fix, its outcome dated and the coverage reconciled; Phase 13 closed against PLAN-13's Items; `verbs/recall.md`; `NEXT_STEPS.md` brought to the close.
+Next step: the close — the owner's seventh attended `npm run a11y:extended` of 2026-12-01 is its run, dated and the coverage reconciled under the owner's temporary exception for the VoiceOver method of 1.1.1, 2.1.2, 2.4.3, 4.1.2 and 4.1.3; Phase 13 closed against PLAN-13's Items; `verbs/recall.md`; `NEXT_STEPS.md` brought to the close.
 
 Open question: None.
 
@@ -52,3 +52,4 @@ Open question: None.
 - 2026-11-30 — The owner's fourth attended extended run, at `44a2cd85`: error, 32 checked, 0 failed, 34 unverified; the third run's fix held, Chromium's four other journeys stepping out and passing. From speech/06-read-page-vo-chromium.json: the entry's own in-page check refused the cursor on "Skip to main content link", the same role fault; it now takes a page's item by its name and role, once canon's test has found the page. From speech/03-landmarks-vo-webkit.json and 05-skip-link-vo-webkit.json: two WebKit entries ended in the address field; a missed entry now runs once more in a new browser, and the error names the cursor after each try. The run folder is kept in the lane as `run-2026-11-30-fourth/`.
 - 2026-11-30 — The owner's fifth attended extended run, at `4e201cca`: failed, 36 checked, 1 failed, 29 unverified; all ten VoiceOver journeys entered in one try. The one failed row, 1.3.1, from speech/08-landmarks-vo-chromium.json: the first landmark move said "Landmark not found", the second reached main; landmarks-vo now waits a second before its moves, the phrase still bound to the first. The run folder is kept in the lane as `run-2026-11-30-fifth/`.
 - 2026-11-30 — The owner's sixth attended extended run, at `df8fe50b`: failed, 36 checked, 1 failed, 29 unverified. The one failed row, 1.3.1, now from speech/03-landmarks-vo-webkit.json: after the wait, the first landmark move said "Landmark not found" and the second reached main. landmarks-vo now makes three moves with no wait and hears "main heading level 1" from any of them. The run folder is kept in the lane as `run-2026-11-30-sixth/`.
+- 2026-12-01 — The owner's seventh attended extended run, at `0e4b82e3`: failed, 37 checked, 0 failed, 29 unverified, all ten journeys passing; the suite failed only on the five required rows whose VoiceOver method no journey claimed, 1.1.1, 2.1.2, 2.4.3, 4.1.2 and 4.1.3. The owner chose journeys and a re-run; a draft claimed 2.1.2, 2.4.3 and 4.1.2 on existing journeys, and Codex's round 30 showed none proves its row on this one-link page. The owner then signed a temporary exception for the five rows' VoiceOver method, to be revisited once the generator is developed, a wish line; the gate fails on most such changes to the page (a new role in the reviewed snapshot, a second link or Tab stop, an input or a live region), not a decorative image. The seventh run is the close's run, kept in the lane as `run-2026-12-01-seventh/`.
