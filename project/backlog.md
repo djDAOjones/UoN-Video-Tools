@@ -22,6 +22,10 @@
 
 - [ ] UVT-9 — Phase 11's close: the shared defaults switched on for every folder, the lobby's extended run, NEXT_STEPS rewritten, the phase closed — since 2026-11-26 — (from: PLAN-11, 2026-11-26) — blocked: VH-252, VNG-15
 
+### The Finisher's editions on the preview — the owner's order of 2026-11-30 (PLAN-14)
+
+- [~] UVT-10 — The preview builds both editions of the Finisher, each in its own folder, and the placeholder lobby links both — since 2026-12-01 — (from: PLAN-14, 2026-11-30)
+
 ### The shared translation register — the owner's word of 2026-11-26
 
 - [ ] UVT-4 — The translation register: one record of every tool's words, and change-only requests to the colleagues — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: VH-129 (PLAN-14's order)

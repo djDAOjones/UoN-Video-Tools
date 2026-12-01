@@ -34,6 +34,16 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-01 — UVT-10 — The plan: the preview builds both Finisher editions, the placeholder lobby links both
+
+**Decision:** UVT-10, wish PLAN-14.1 promoted, ships VH-129's preview from this ledger's workflow and lobby: the student edition built into `finisher-student/` beside `finisher/`, each edition's title checked, both linked; a section of its own, not Phase 11 — PLAN-14's order.
+
+**Rationale:** The Finisher's VH-129 (its decision of 2026-12-01) builds a staff and a student edition from one source, `finisher/dist/` and `finisher/dist-student/`, and its preview criterion is met when the preview serves both, each in its own folder so that neither service worker controls the other, and the placeholder lobby links both; the deploy workflow and `lobby/` are this ledger's (wish PLAN-14.1, "a parent item its plan raises"). PLAN-14.1 — promoted to UVT-10 — the item ships what the wish names. Measured at `eb641f3c` in a worktree: `npm run build` in `finisher/` at `BASE_PATH=/UoN-Video-Tools/finisher/` writes a page titled `UoN Staff Video Finisher`, `npm run build:student` at `/UoN-Video-Tools/finisher-student/` one titled `UoN Student Video Finisher`, its assets under that base. Where it sits: PLAN-14 kept Phase 11's membership as PLAN-11 gave it (UVT-7, UVT-8, UVT-9), and `tools/ledger.mjs` reads a phase's members from its PLAN-N Items list alone, so UVT-10 takes a backlog section of its own, as the translation register has, and its shipped line goes under an "Outside the phases" heading, which the checker places in no phase order; no PLAN-N entry, one item. The steps, each a commit reviewed by Codex (gpt-6.2-astra, high) under the model policy: this plan, which Codex reviewed ("revise", nine findings, each fixed or answered in the lane's `codex-1-answers.md`); the deploy workflow and its test; the lobby, its tests and accessibility declarations, the README's addresses and the architecture record; the owner's answers that belong here, the wishes they widen and `NEXT_STEPS.md`; the close, once the deployment of the latest pushed revision is green and the preview it serves is checked, the close's own run then checked green; step evidence goes in the item's dated Notes. Out of scope: the real lobbies (UVT-6.10), the release zip (PLAN-14.2), the lobby's extended run (UVT-9) and `finisher/`, `name-graphics/` and `shared/`.
+
+**Supersedes:** none
+
+**Deferred:** none
+
 ## 2026-11-30 — PLAN-14 — The order of the work left: the pilot, the Finisher's editions, Name Graphics' build, then the Finisher's rebuild and Phase 11's close
 
 **Decision:** what is left runs VNG-15, then VH-129 on today's interface, then Name Graphics' build (VNG-2 to VNG-6, VNG-7 when the owner's designs arrive), then the Finisher's rebuild (VH-250 from step 3, VH-251, VH-252) and UVT-9; UVT-4 follows VH-129, no longer UVT-9; Phase 11 stays open, its items unchanged — on the owner's word of 2026-11-30, "Quicker order", so the editions and Name Graphics come soon.
