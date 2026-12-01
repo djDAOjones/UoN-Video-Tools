@@ -9,10 +9,11 @@ const PORT = 4180;
 const base = process.env.BASE_PATH || '/UoN-Video-Tools/';
 
 // The page's text in reading order, reviewed against lobby/Lobby.tsx: what 1.3.2's journey compares.
-const READING = ['UoN Video Tools', 'A preview of the tools. Each one runs in your browser.', 'UoN Video Finisher', 'Video Name Graphics'];
-// The two links, in the order Tab must reach them (2.4.3), each with the folder it hands off to.
-const LINKS = ['UoN Video Finisher', 'Video Name Graphics'];
-const TARGETS = ['finisher/', 'name-graphics/'];
+const READING = ['UoN Video Tools', 'A preview of the tools. Each one runs in your browser.', 'UoN Staff Video Finisher', 'UoN Student Video Finisher', 'Video Name Graphics'];
+// The three links, in the order Tab must reach them (2.4.3), each with the folder it hands off to: the Finisher's
+// staff and student editions each in its own folder (UVT-10), the staff edition first.
+const LINKS = ['UoN Staff Video Finisher', 'UoN Student Video Finisher', 'Video Name Graphics'];
+const TARGETS = ['finisher/', 'finisher-student/', 'name-graphics/'];
 // Anything that takes input, or speaks as a status: none on this page (3.3.5, 4.1.3, SUP05).
 const INPUTS = 'input, select, textarea, button, form, [contenteditable]:not([contenteditable="false"]), [role~="textbox"], [role~="searchbox"], [role~="combobox"], [role~="spinbutton"], [role~="slider"], [role~="switch"], [role~="checkbox"], [role~="radio"], [role~="listbox"], [role~="menu"], [role~="tablist"]';
 const LIVE = '[role~="status"], [role~="alert"], [role~="log"], [role~="progressbar"], [role~="marquee"], [role~="timer"], [aria-live], output';
@@ -30,7 +31,7 @@ const address = (target) => new URL(target, HOME).href;
 const at = (page, target) => page.url() === address(target);
 const reach = (page, target) => page.waitForURL((u) => u.href === address(target), { timeout: 5_000 }).catch(() => undefined);
 // What the adaptations must keep working: each link, clicked where it now lies, hands off to its tool's address, and
-// Back returns to the lobby with both links, so the next check starts from the lobby.
+// Back returns to the lobby with every link, so the next check starts from the lobby.
 const handoff = (i) => ({
   name: `open ${LINKS[i]}`,
   run: async ({ page }) => {
@@ -52,15 +53,18 @@ export default {
     {
       name: 'home',
       path: base,
-      // Reviewed against lobby/Lobby.tsx, captured by `npm run a11y:sample` (discovered.json), 2026-11-27.
+      // Reviewed against lobby/Lobby.tsx, captured by `npm run a11y:sample` (discovered.json), 2026-12-01 (UVT-10).
       snapshot: [
         '- main:',
         '  - heading "UoN Video Tools" [level=1]',
         '  - paragraph: A preview of the tools. Each one runs in your browser.',
         '  - list:',
         '    - listitem:',
-        '      - link "UoN Video Finisher":',
+        '      - link "UoN Staff Video Finisher":',
         '        - /url: finisher/',
+        '    - listitem:',
+        '      - link "UoN Student Video Finisher":',
+        '        - /url: finisher-student/',
         '    - listitem:',
         '      - link "Video Name Graphics":',
         '        - /url: name-graphics/',
@@ -206,9 +210,9 @@ export default {
   ],
   // The records the report cannot compute; each grounded in a note.
   records: {
-    date: '2026-11-27',
+    date: '2026-12-01',
     rows: {
-      P09: { state: 'pass', note: 'the lobby shares no component with the tools and this was its first run, so every state and journey ran' },
+      P09: { state: 'pass', note: 'the lobby shares no component with the tools; its first run (UVT-8) ran every state and journey, and when its third link, the Finisher\'s student edition, changed what it offers (UVT-10), the standard AAA run passed again for its one state and all eight journeys, a keyboard handoff for each link among them' },
       P10: { state: 'pass', note: 'no open finding from the standard run: the first run failed 2.5.5 and SUP03, the links 18 px high, fixed in lobby/Lobby.tsx as 44 px targets; it left the keyboard rows only a journey checks not run, and the journeys here were written; all retested and passing (UVT-8); the extended run\'s, the VoiceOver journeys and the touch probe on links, are UVT-9\'s (UVT-8.4, UVT-8.5)' },
     },
   },

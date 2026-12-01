@@ -1,6 +1,6 @@
 # Architecture — UoN Video Tools
 
-Updated: 2026-11-27
+Updated: 2026-12-01
 
 <!-- pm-next architecture record, specification 3.26 — keep this line -->
 
@@ -69,17 +69,17 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: UoN Video Tools, containers
-  accDescr: In the viewer's browser the lobby page links to the Finisher and to Name Graphics, and GitHub Pages serves all three; Xerte serving the tools and the lobby's staff and student editions is planned.
+  accDescr: In the viewer's browser the lobby page links to each of the Finisher's two editions and to Name Graphics, and GitHub Pages serves all of them; Xerte serving the tools and the lobby's staff and student editions is planned.
   staff(["Person: a member of University staff"])
   student(["Person: a student"])
   subgraph boundary["System boundary: UoN Video Tools, in the viewer's browser"]
     lobby["Container: the lobby page<br>static HTML rendered at build time from lobby/Lobby.tsx, no script"]
-    finisher["Container: UoN Video Finisher<br>a TypeScript app built by Vite, its job worker inside it, and on the preview its service worker"]
+    finisher["Container: UoN Video Finisher, staff and student editions<br>one TypeScript source built by Vite once per edition, each in its own folder, its job worker inside it, and on the preview its service worker"]
     names["Container: Video Name Graphics<br>a static page that cannot make a graphic yet"]
   end
   pages["External system: GitHub Pages"]
   staff -->|"opens"| lobby
-  lobby -->|"links to its folder"| finisher
+  lobby -->|"links to each edition's folder"| finisher
   lobby -->|"links to its folder"| names
   staff -->|"uses"| finisher
   staff -->|"uses"| names
@@ -103,14 +103,17 @@ flowchart LR
   `lobby/Lobby.tsx`; it ships no script and no service worker, and
   links to each tool's folder on the same site.
 - UoN Video Finisher is a TypeScript app built by Vite that runs in
-  the viewer's browser, its job worker inside it; the preview's build
-  adds its service worker, which the 0.3.1 release cut for Xerte
-  predates (VH-161). Its own record draws them.
+  the viewer's browser, its job worker inside it. Its staff and
+  student editions, two builds of one source, each have a folder,
+  `finisher/` and `finisher-student/`, so neither's service worker
+  controls the other's (VH-129). The preview's builds add the service
+  worker, which the 0.3.1 release cut for Xerte predates (VH-161). Its
+  own record draws them.
 - Video Name Graphics is a static page that says it cannot make a
   graphic yet; its own backlog builds the tool, and its own record
   draws it.
 - Staff open the lobby and use both tools, and a student can use
-  either on the preview; GitHub Pages serves all three from `main`'s
+  either on the preview; GitHub Pages serves them all from `main`'s
   build.
 - Planned: Xerte serves the Finisher's release (VH-14), Name Graphics'
   (VNG-9) and a staff and a student edition of the lobby (UVT-6.10);
