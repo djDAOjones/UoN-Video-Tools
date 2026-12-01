@@ -1,6 +1,6 @@
 # Architecture — UoN Video Finisher
 
-Updated: 2026-11-27
+Updated: 2026-12-01
 
 <!-- pm-next architecture record, specification 3.26 — keep this line -->
 
@@ -16,7 +16,8 @@ Updated: 2026-11-27
 
 Static files, no server of our own. Processing uploads no media and
 no filename; the path of a fetched branding master names its
-resolution tier (VH-249.3).
+resolution tier (VH-249.3). It builds as two editions, staff and
+student (VH-129), each hosted apart.
 
 ```mermaid
 flowchart LR
@@ -28,7 +29,7 @@ flowchart LR
   device["External system: the device's file system"]
   mail["External system: the user's email app"]
   pages["External system: GitHub Pages<br>the preview, built from main"]
-  xerte["External system: Xerte<br>the public home, for a chosen release"]
+  xerte["External system: Xerte<br>the public home, a page per edition"]
   user -->|"chooses a video and options, saves the result"| system
   system -->|"reads the source; writes a new MP4"| device
   system -->|"opens a problem-report draft"| mail
@@ -47,8 +48,9 @@ flowchart LR
   the video's duration, dimensions, frame rate and codecs, sent only
   by the user; Copy puts it on the clipboard instead.
 - GitHub Pages serves the preview built from `main`. Xerte serves the
-  flat release package the maintainer uploads; 0.3.1's upload is
-  pending (VH-14).
+  flat release package the maintainer uploads; each edition has its own
+  page and folder to upload to. 0.3.1, whose upload is pending (VH-14),
+  is the one package cut before the split.
 
 ## Containers
 
