@@ -232,6 +232,16 @@ function checkPage(name, directory, { edition }) {
     'the Creators team': tagWithId(html, 'contact-creators') !== '',
     'Self Service': tagWithId(html, 'contact-self-service') !== '',
     'the link to the student edition': tagWithId(html, 'student-edition-link') !== '',
+    // Step 6 (criterion 9): each statement names its edition, and claims only its page's checks.
+    'the statement covers': /<p id="statement-covers">([^<]*)<\/p>/.exec(html)?.[1],
+    'the statement compliance': [...html.matchAll(/<p data-i18n="statement\.compliance\.([a-z]+)"/g)]
+      .map((match) => match[1])
+      .join(', '),
+    'the statement testing': [
+      ...html.matchAll(/<p (?:data-i18n="statement\.testing\.([a-z]+)"|id="statement-(wave)")/g),
+    ]
+      .map((match) => match[1] ?? `#${match[2]}`)
+      .join(', '),
   }
   const expected = {
     'the switch hidden': !student,
@@ -247,6 +257,9 @@ function checkPage(name, directory, { edition }) {
     'the Creators team': !student,
     'Self Service': student,
     'the link to the student edition': !student,
+    'the statement covers': `This statement covers ${student ? 'UoN Student Video Finisher' : 'UoN Staff Video Finisher'}, the page you are on. The University publishes it at https://xerte.nottingham.ac.uk/${student ? 'play_57263' : 'play_56624'}.`,
+    'the statement compliance': student ? 'pending' : 'text',
+    'the statement testing': student ? 'automated, pending' : '#wave, automated, manual, walk',
   }
   const problems = Object.keys(expected)
     .filter((key) => found[key] !== expected[key])

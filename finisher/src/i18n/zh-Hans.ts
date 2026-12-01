@@ -775,7 +775,10 @@ export const zhHans: Messages = {
   },
   statement: {
     heading: '无障碍声明',
-    covers: '本声明适用于 UoN 视频成片工具，即您当前所在的页面。',
+    covers: {
+      staff: '本声明适用于 UoN 教职员工视频成片工具，即您当前所在的页面。大学在 {site} 发布该工具。',
+      student: '本声明适用于 UoN 学生视频成片工具，即您当前所在的页面。大学在 {site} 发布该工具。',
+    },
     aim: '我们希望尽可能多的人都能使用本工具。您应当能够：',
     abilities: [
       '仅使用键盘操作本工具。',
@@ -809,6 +812,8 @@ export const zhHans: Messages = {
     compliance: {
       heading: '合规状态',
       text: '本工具部分符合《Web 内容无障碍指南》（WCAG）2.2 版的 AA 级标准，AA 级是该指南三个级别中的中间一级。这是由于“本工具的无障碍程度”中列出的各项，也因为尚无人使用屏幕阅读器或其他辅助技术测试过本工具。我们的目标是达到最高的 AAA 级。',
+      pending:
+        '我们尚未按照《Web 内容无障碍指南》（WCAG）2.2 版评估本页面，因此暂不说明本页面在多大程度上符合该指南。我们的目标是达到最高的 AAA 级。',
     },
     testing: {
       heading: '我们如何测试本工具',
@@ -818,6 +823,7 @@ export const zhHans: Messages = {
       manual:
         '在开发过程中，我们还在 Chrome 浏览器中以全部三种语言、按电脑和手机的屏幕宽度对其进行了人工检查。',
       walk: '2026 年 10 月，我们在 Chrome 浏览器中进行了一次自动化检查，以全部三种语言、按电脑和手机的屏幕宽度、在浅色和深色配色下、在 Chrome 模拟的高对比度模式下以及放大文字的情况下，检查了页面的主要状态。这并非由人进行的测试。',
+      pending: '我们尚未使用网页无障碍评估工具 WAVE 检查本页面，也尚未在 Chrome 浏览器中进行人工检查。检查完成后，我们会在此说明检查结果。',
     },
     plans: {
       heading: '接下来的测试计划',
@@ -830,14 +836,15 @@ export const zhHans: Messages = {
       ],
       optionalIntro: '我们还在考虑：',
       optionalItems: [
-        '使用第二种自动化工具，例如 axe 或 Lighthouse。',
-        '邀请使用本工具的残障员工参与测试。',
+        '使用自动化工具，例如 axe 或 Lighthouse。',
+        '邀请使用本工具的残障人士参与测试。',
       ],
     },
     about: {
       heading: '关于本声明',
       dates:
         '本声明撰写于{date}，更新于{updatedDate}，并已由 Joe Bell 审核。我们将在{reviewDate}之前再次审核本声明。',
+      pending: '本声明撰写于{date}，尚未经过任何人审核。',
     },
   },
   footer: {

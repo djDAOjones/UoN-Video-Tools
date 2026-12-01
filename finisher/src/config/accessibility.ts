@@ -20,6 +20,13 @@ export const STATEMENT_PREPARED_DATE = '2026-10-18'
  */
 export const STATEMENT_UPDATED_DATE = '2026-10-24'
 
+/**
+ * When the student edition's statement was written (VH-129, 2026-12-01). No
+ * one has reviewed it yet, so it carries no review dates and says so; the
+ * owner's review sets them.
+ */
+export const STUDENT_STATEMENT_WRITTEN_DATE = '2026-12-01'
+
 /** When it is reviewed again: one month on, as the owner asked on 2026-10-18. */
 export const STATEMENT_NEXT_REVIEW_DATE = '2026-11-18'
 

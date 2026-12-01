@@ -3,8 +3,8 @@
  *
  * A panel that is a disclosure, as the System check is, closed until asked
  * for or linked to. Most of its words are bound in the markup
- * (`data-i18n`); the four sentences that carry a date, the contact address
- * or the advice service's link are painted here, because a bound element
+ * (`data-i18n`); the sentences that carry the edition's page, a date, the
+ * contact address or the advice service's link are painted here, because a bound element
  * takes plain words only, never a filled placeholder or a link. Each such
  * sentence stays one message in the table, so the translator sees it whole,
  * and is cut around its slots here, so the link or the date stands wherever
@@ -20,8 +20,11 @@ import {
   STATEMENT_NEXT_REVIEW_DATE,
   STATEMENT_PREPARED_DATE,
   STATEMENT_UPDATED_DATE,
+  STUDENT_STATEMENT_WRITTEN_DATE,
   WAVE_CHECK_DATE,
 } from '../config/accessibility'
+import { EDITION, type Edition } from '../config/edition'
+import { EDITION_ADDRESSES } from '../config/edition-build'
 import { locale, t } from '../i18n'
 import { dateFormatter } from '../i18n/intl'
 
@@ -89,7 +92,7 @@ export interface AccessibilityStatement {
   readonly details: HTMLDetailsElement
   /** The contact address's link, whose click the page sends the way every email link goes. */
   readonly contactLink: HTMLAnchorElement
-  /** Writes the four painted sentences, their dates and their links' words in the current language. */
+  /** Writes the painted sentences, their dates and their links' words in the current language. */
   readonly paint: () => void
 }
 
@@ -97,17 +100,32 @@ export interface AccessibilityStatement {
  * Finds the statement's painted sentences in `details` and builds what goes
  * in their slots; the caller paints, repaints on a change of language, and
  * routes the email link's click.
+ *
+ * One statement per edition (VH-129, criterion 9): it names the edition and
+ * its Xerte page, and the WAVE sentence is painted only where the page has it,
+ * the staff edition's: the student page's build leaves it out, with the
+ * checks by hand and the walk, for the sentence that it has had none yet.
+ * The student statement has not been reviewed, so its last sentence says
+ * when it was written and that no one has reviewed it, with no review dates.
  */
-export function wireAccessibilityStatement(details: HTMLDetailsElement): AccessibilityStatement {
+export function wireAccessibilityStatement(
+  details: HTMLDetailsElement,
+  edition: Edition = EDITION,
+): AccessibilityStatement {
   const sentence = (id: string): HTMLElement => {
     const element = details.querySelector<HTMLElement>(`#${id}`)
     if (!element) throw new Error(`Missing required element: #${id}`)
     return element
   }
+  const covers = sentence('statement-covers')
   const contact = sentence('statement-contact')
   const enforcement = sentence('statement-enforcement')
-  const wave = sentence('statement-wave')
+  const wave = edition === 'staff' ? sentence('statement-wave') : null
   const about = sentence('statement-about')
+
+  // The edition's page, as words: it is the page the reader is on, or its
+  // published copy, so it is not a link.
+  const site = document.createTextNode(EDITION_ADDRESSES[edition])
 
   // Inline in their sentences, so WCAG 2.5.5's inline exception covers their
   // height. The address is its own link text: what the link does is in it.
@@ -126,6 +144,7 @@ export function wireAccessibilityStatement(details: HTMLDetailsElement): Accessi
   const preparedDay = dayElement(STATEMENT_PREPARED_DATE)
   const updatedDay = dayElement(STATEMENT_UPDATED_DATE)
   const reviewDay = dayElement(STATEMENT_NEXT_REVIEW_DATE)
+  const studentWrittenDay = dayElement(STUDENT_STATEMENT_WRITTEN_DATE)
 
   const paint = (): void => {
     const words = t().statement
@@ -135,14 +154,20 @@ export function wireAccessibilityStatement(details: HTMLDetailsElement): Accessi
     preparedDay.textContent = writeDate(STATEMENT_PREPARED_DATE)
     updatedDay.textContent = writeDate(STATEMENT_UPDATED_DATE)
     reviewDay.textContent = writeDate(STATEMENT_NEXT_REVIEW_DATE)
+    studentWrittenDay.textContent = writeDate(STUDENT_STATEMENT_WRITTEN_DATE)
+    paintMessage(covers, words.covers[edition], { site })
     paintMessage(contact, words.contact.text, { address: contactLink })
     paintMessage(enforcement, words.enforcement.text, { service: serviceLink })
-    paintMessage(wave, words.testing.wave, { date: waveDay })
-    paintMessage(about, words.about.dates, {
-      date: preparedDay,
-      updatedDate: updatedDay,
-      reviewDate: reviewDay,
-    })
+    if (wave) paintMessage(wave, words.testing.wave, { date: waveDay })
+    if (edition === 'student') {
+      paintMessage(about, words.about.pending, { date: studentWrittenDay })
+    } else {
+      paintMessage(about, words.about.dates, {
+        date: preparedDay,
+        updatedDate: updatedDay,
+        reviewDate: reviewDay,
+      })
+    }
   }
 
   return { details, contactLink, paint }
