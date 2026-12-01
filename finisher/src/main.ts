@@ -41,15 +41,17 @@ import {
   type VideoKind,
 } from './config/video-kind'
 import {
-  CREATORS_TEAM_URL,
   FEEDBACK_ADDRESS,
-  FEEDBACK_FORM_URL,
   FEEDBACK_LEAVE_WARNING_PAUSE_MS,
   FEEDBACK_MAILTO_MAX_CHARACTERS,
-  FEEDBACK_SUBJECT,
   FEEDBACK_WORKER_LOG_WAIT_MS,
-  SELF_SERVICE_URL,
+  HELP_LINKS,
+  STUDENT_EDITION_URL,
+  feedbackFormUrl,
+  feedbackSubject,
 } from './config/feedback'
+import { EDITION } from './config/edition'
+import { EDITION_NAMES } from './config/edition-build'
 import {
   BOOT_CHECK_SOURCE,
   OUTPUT_SAMPLE_RATE,
@@ -231,7 +233,7 @@ const isDev = import.meta.env.DEV
 if (!isDev) setMinimumLogLevel('info')
 installGlobalErrorCapture('main')
 
-log.info('boot', 'UoN Video Finisher starting', { appVersion: APP_VERSION, buildId: BUILD_ID })
+log.info('boot', `${EDITION_NAMES[EDITION]} starting`, { appVersion: APP_VERSION, buildId: BUILD_ID })
 
 // --- DOM handles -----------------------------------------------------------
 
@@ -3929,7 +3931,7 @@ let feedbackLines: string[] = []
 function feedbackEmail(): ReturnType<typeof feedbackMailto> {
   return feedbackMailto({
     address: FEEDBACK_ADDRESS,
-    subject: `${FEEDBACK_SUBJECT} (${BUILD_ID})`,
+    subject: `${feedbackSubject()} (${BUILD_ID})`,
     message: feedbackMessage.value,
     details: feedbackLines,
     maxCharacters: FEEDBACK_MAILTO_MAX_CHARACTERS,
@@ -4087,21 +4089,26 @@ window.addEventListener('hashchange', openStatementForFragment)
 // --- The footer's feedback form (VH-160) -----------------------------------
 // The address alone, in a new tab: nothing from the page goes with it.
 const feedbackFormLink = required<HTMLAnchorElement>('#feedback-form-link')
-feedbackFormLink.href = FEEDBACK_FORM_URL
+feedbackFormLink.href = feedbackFormUrl()
 feedbackFormLink.target = '_blank'
 feedbackFormLink.rel = 'noopener noreferrer'
 
-// --- The footer's help links (VH-130, VH-182) ------------------------------
-// Staff's and students' own, each in a new tab. Labels repaint with the page;
-// destinations remain the owner's named config.
-const creatorsLink = required<HTMLAnchorElement>('#contact-creators')
-creatorsLink.href = CREATORS_TEAM_URL
-creatorsLink.target = '_blank'
-creatorsLink.rel = 'noopener noreferrer'
-const selfServiceLink = required<HTMLAnchorElement>('#contact-self-service')
-selfServiceLink.href = SELF_SERVICE_URL
-selfServiceLink.target = '_blank'
-selfServiceLink.rel = 'noopener noreferrer'
+// --- The footer's help link (VH-130, VH-182, VH-129) -----------------------
+// The edition's own, in a new tab: the build left only it in the page. Its
+// label repaints with the page; its destination is the owner's named config.
+const helpLink = required<HTMLAnchorElement>(`#${HELP_LINKS[EDITION].id}`)
+helpLink.href = HELP_LINKS[EDITION].href
+helpLink.target = '_blank'
+helpLink.rel = 'noopener noreferrer'
+
+// --- The staff footer's link to the student edition (VH-129) ---------------
+// Its one copy, in a new tab; the student edition's page has no such link.
+if (EDITION === 'staff') {
+  const studentEditionLink = required<HTMLAnchorElement>('#student-edition-link')
+  studentEditionLink.href = STUDENT_EDITION_URL
+  studentEditionLink.target = '_blank'
+  studentEditionLink.rel = 'noopener noreferrer'
+}
 
 // --- Language (VH-105) -----------------------------------------------------
 // Chosen in the header band, remembered in this browser only, and changed

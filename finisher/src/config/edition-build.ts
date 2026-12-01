@@ -77,3 +77,24 @@ export function isOfficialClosingTail(name: string): boolean {
 export function brandingMastersFor(edition: Edition, names: readonly string[]): string[] {
   return edition === 'staff' ? [...names] : names.filter((name) => !isOfficialClosingTail(name))
 }
+
+/**
+ * Each edition's name (answer 6): its page's `<title>` and heading, its tab
+ * title, its problem report, its statement and its Xerte package. The
+ * English table's `app.title` takes them from here, so the build and the
+ * page cannot name an edition two ways.
+ */
+export const EDITION_NAMES: Readonly<Record<Edition, string>> = {
+  staff: 'UoN Staff Video Finisher',
+  student: 'UoN Student Video Finisher',
+}
+
+/**
+ * Where each edition is hosted, on the University's Xerte (the owner's words
+ * of 2026-11-30): one copy of each, so the staff page links to the student
+ * page's address rather than carrying a second copy ("Link to it").
+ */
+export const EDITION_ADDRESSES: Readonly<Record<Edition, string>> = {
+  staff: 'https://xerte.nottingham.ac.uk/play_56624',
+  student: 'https://xerte.nottingham.ac.uk/play_57263',
+}

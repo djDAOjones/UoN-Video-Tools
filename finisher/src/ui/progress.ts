@@ -22,6 +22,7 @@
  * Pure, so every sentence and every milestone is tested in Node.
  */
 
+import { EDITION, type Edition } from '../config/edition'
 import { PROGRESS_MILESTONE_FRACTIONS, TIME_LEFT_AFTER_ENCODING_SECONDS } from '../config/thresholds'
 import { locale, t } from '../i18n'
 import { percentFormatter } from '../i18n/intl'
@@ -113,6 +114,7 @@ export function progressView(
   memo: ProgressMemo,
   announceProgress: boolean,
   atMs: number,
+  edition: Edition = EDITION,
 ): ProgressView {
   const { progress } = t()
   const word = stageWord(stage)
@@ -157,14 +159,22 @@ export function progressView(
     timeLeft,
     announce: announceProgress ? announce : null,
     indeterminate: !measured,
-    title: progress.title.stage({ stage: word, app: t().app.title }),
+    title: progress.title.stage({ stage: word, app: appTitle(edition) }),
     memo: { stage, milestone, encodeFrom },
   }
 }
 
+/** The edition's name in the page's language (VH-129): the heading, and the tab title's last words. */
+export function appTitle(edition: Edition = EDITION): string {
+  return t().app.title[edition]
+}
+
 /** The tab title once the job has ended, or with no job. */
-export function outcomeTitle(outcome: 'ready' | 'failed' | 'cancelled' | 'none'): string {
-  const app = t().app.title
+export function outcomeTitle(
+  outcome: 'ready' | 'failed' | 'cancelled' | 'none',
+  edition: Edition = EDITION,
+): string {
+  const app = appTitle(edition)
   const { title } = t().progress
   switch (outcome) {
     case 'ready':

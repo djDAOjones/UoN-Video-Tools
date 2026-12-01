@@ -22,7 +22,7 @@ export const zhHans: Messages = {
     },
   },
   app: {
-    title: 'UoN 视频成片工具',
+    title: { staff: 'UoN 教职员工视频成片工具', student: 'UoN 学生视频成片工具' },
     description:
       '为视频添加诺丁汉大学批准的品牌标识，调整其音频电平，并获得大小和格式适合您预期用途的视频文件，而无需将其上传到任何地方。',
     skipLink: '跳至内容',
@@ -846,7 +846,10 @@ export const zhHans: Messages = {
       help: '需要使用本工具的帮助？',
       problem: '有功能无法正常使用？',
       opinion: '您觉得本工具怎么样？',
+      students: '与学生一起制作视频？',
     },
+    studentEdition:
+      '学生有自己的版本：UoN 学生视频成片工具（在新标签页中打开）',
     feedbackForm: '请在反馈表中告诉我们您的想法（在新标签页中打开）',
     contact: {
       creators: '教职员工：在 Teams 上的创作团队中提问（在新标签页中打开）',

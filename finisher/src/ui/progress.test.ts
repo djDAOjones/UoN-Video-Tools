@@ -12,6 +12,7 @@ import {
   NO_PROGRESS,
   outcomeEndsAtNewCheck,
   outcomeTitle,
+  appTitle,
   progressView,
   readAnnounceProgress,
   writeAnnounceProgress,
@@ -64,15 +65,27 @@ describe('progressView', () => {
     const view = progressView('encoding', 0.5, NO_PROGRESS, false, 0)
     expect(view.announce).toBeNull()
     expect(view.shown).toBe('Encoding video — 50%')
-    expect(view.title).toBe('Encoding video — UoN Video Finisher')
+    expect(view.title).toBe('Encoding video — UoN Staff Video Finisher')
   })
 
   it('carries the stage into the tab title (U-22)', () => {
     expect(progressView('finishing', 0.99, NO_PROGRESS, true, 0).title).toBe(
-      'Finishing the file — UoN Video Finisher',
+      'Finishing the file — UoN Staff Video Finisher',
     )
-    expect(outcomeTitle('ready')).toBe('Ready — UoN Video Finisher')
-    expect(outcomeTitle('none')).toBe('UoN Video Finisher')
+    expect(outcomeTitle('ready')).toBe('Ready — UoN Staff Video Finisher')
+    expect(outcomeTitle('none')).toBe('UoN Staff Video Finisher')
+  })
+
+  it('names the student edition in its tab title, running and done (VH-129)', () => {
+    expect(progressView('encoding', 0.5, NO_PROGRESS, false, 0, 'student').title).toBe(
+      'Encoding video — UoN Student Video Finisher',
+    )
+    expect(outcomeTitle('ready', 'student')).toBe('Ready — UoN Student Video Finisher')
+    expect(outcomeTitle('failed', 'student')).toMatch(/UoN Student Video Finisher$/)
+    expect(outcomeTitle('cancelled', 'student')).toMatch(/UoN Student Video Finisher$/)
+    expect(outcomeTitle('none', 'student')).toBe('UoN Student Video Finisher')
+    expect(appTitle('student')).toBe('UoN Student Video Finisher')
+    expect(appTitle()).toBe('UoN Staff Video Finisher')
   })
 
   it("takes a cancelled or failed job's outcome out of the title at a new check, and keeps Ready (VH-239)", () => {
@@ -223,7 +236,7 @@ describe('the time left (VH-136)', () => {
     ])
     const view = progressView('encoding', 0.5, memo, false, 15_000)
     expect(view.shown).toBe('Encoding video — 50%')
-    expect(view.title).toBe('Encoding video — UoN Video Finisher')
+    expect(view.title).toBe('Encoding video — UoN Staff Video Finisher')
     const finishing = progressView('finishing', 0.99, memo, true, 40_000)
     expect(finishing.shown).toBe('Finishing the file')
     expect(finishing.timeLeft).toBeNull()

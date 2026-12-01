@@ -12,7 +12,7 @@
  * tests it as text.
  */
 
-import type { Edition } from './edition-build'
+import { EDITION_NAMES, type Edition } from './edition-build'
 
 /** The video-type switch's sides, by their `value`, in the page's order. */
 const SEGMENT = (value: string): RegExp =>
@@ -21,8 +21,16 @@ const SEGMENT = (value: string): RegExp =>
     'g',
   )
 
-/** `html` with `pattern`'s one match replaced by `to`, or an error naming the marker. */
-function once(html: string, pattern: string | RegExp, to: string): string {
+/** A footer help link's whole list item, by the link's id. */
+const HELP_ITEM = (id: string): RegExp =>
+  new RegExp(`\\n[ \\t]*<li>\\s*<a class="footer-contact-link" id="${id}"[^>]*>[^<]*</a>\\s*</li>`, 'g')
+
+/** The staff footer's group that links to the student edition, comment, heading and link. */
+const STUDENT_EDITION_GROUP =
+  /\n[ \t]*<!-- VH-129: staff edition only[\s\S]*?-->\s*<h3 data-i18n="footer\.groups\.students">[^<]*<\/h3>\s*<p class="student-edition-entry">\s*<a [^>]*id="student-edition-link"[^>]*>[^<]*<\/a>\s*<\/p>/g
+
+/** `html` unchanged, or an error naming the marker unless `pattern` occurs exactly once. */
+function present(html: string, pattern: string | RegExp): string {
   const matches =
     typeof pattern === 'string'
       ? html.split(pattern).length - 1
@@ -32,7 +40,12 @@ function once(html: string, pattern: string | RegExp, to: string): string {
       `edition-html: expected one ${String(pattern)} in index.html, found ${matches}`,
     )
   }
-  return html.replace(pattern, () => to)
+  return html
+}
+
+/** `html` with `pattern`'s one match replaced by `to`, or an error naming the marker. */
+function once(html: string, pattern: string | RegExp, to: string): string {
+  return present(html, pattern).replace(pattern, () => to)
 }
 
 /** The app's own page, as Vite names it: the one page an edition rewrites. */
@@ -58,24 +71,51 @@ export function editionHtmlFor(html: string, path: string, edition: Edition): st
  * video, Coursework first and checked; "Internal use only" ticked and locked;
  * the output on Smaller file. The closing's type is Cut in both, as the page
  * already opens.
+ *
+ * Both (answers 6 and 8, criterion 11): the edition's name in the `<title>`
+ * and the heading, the heading bound to its own key; only the edition's own
+ * help link; the link to the student edition on the staff page only.
  */
 export function editionHtml(html: string, edition: Edition): string {
-  if (edition === 'staff') {
-    let page = once(html, SEGMENT('submission'), '')
-    page = once(page, SEGMENT('other'), '')
-    return once(
-      page,
-      '<fieldset class="segmented video-kind" id="video-kind"',
-      '<fieldset class="segmented video-kind" id="video-kind" hidden',
-    )
-  }
-  let page = once(html, SEGMENT('staff'), '')
-  // Unchanged, but required: a page without Other video stops the build.
+  return edition === 'staff' ? staffControls(named(html, edition)) : studentControls(named(html, edition))
+}
+
+/** The name, the help link and the link to the student edition, as `edition` has them. */
+function named(html: string, edition: Edition): string {
+  const name = EDITION_NAMES[edition]
+  let page = once(html, '<title>UoN Video Finisher</title>', `<title>${name}</title>`)
   page = once(
     page,
-    'name="video-kind" value="other" autocomplete="off"',
-    'name="video-kind" value="other" autocomplete="off"',
+    '<h1 class="page-title" data-i18n="app.title">UoN Video Finisher</h1>',
+    `<h1 class="page-title" data-i18n="app.title.${edition}">${name}</h1>`,
   )
+  if (edition === 'staff') {
+    page = present(page, HELP_ITEM('contact-creators'))
+    page = once(page, HELP_ITEM('contact-self-service'), '')
+    // Unchanged, but required: a staff page without the link stops the build.
+    return present(page, STUDENT_EDITION_GROUP)
+  }
+  page = present(page, HELP_ITEM('contact-self-service'))
+  page = once(page, HELP_ITEM('contact-creators'), '')
+  return once(page, STUDENT_EDITION_GROUP, '')
+}
+
+/** The staff edition's controls (answer 5). */
+function staffControls(html: string): string {
+  let page = once(html, SEGMENT('submission'), '')
+  page = once(page, SEGMENT('other'), '')
+  return once(
+    page,
+    '<fieldset class="segmented video-kind" id="video-kind"',
+    '<fieldset class="segmented video-kind" id="video-kind" hidden',
+  )
+}
+
+/** The student edition's controls (answers 3, 4 and 7). */
+function studentControls(html: string): string {
+  let page = once(html, SEGMENT('staff'), '')
+  // Unchanged, but required: a page without Other video stops the build.
+  page = present(page, 'name="video-kind" value="other" autocomplete="off"')
   page = once(
     page,
     'name="video-kind" value="submission" autocomplete="off"',

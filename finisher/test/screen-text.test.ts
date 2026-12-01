@@ -19,9 +19,12 @@ import {
 import {
   CREATORS_TEAM_URL,
   FEEDBACK_ADDRESS,
-  FEEDBACK_FORM_URL,
-  FEEDBACK_SUBJECT,
+  FEEDBACK_FORM_URLS,
+  feedbackFormUrl,
+  feedbackSubject,
+  HELP_LINKS,
   SELF_SERVICE_URL,
+  STUDENT_EDITION_URL,
 } from '../src/config/feedback'
 import { PRESETS, type PresetId } from '../src/config/presets'
 import { defaultVideoKind, VIDEO_KINDS } from '../src/config/video-kind'
@@ -542,6 +545,11 @@ describe('the footer\'s routes, grouped by need (VH-130, VH-182)', () => {
           link('contact-self-service', contact.selfService),
           '</li>',
           '</ul>',
+          // VH-129: staff edition only; the build takes it out of the student's.
+          `<h3>${escape(groups.students)}</h3>`,
+          '<p class="student-edition-entry">',
+          link('student-edition-link', enGB.footer.studentEdition),
+          '</p>',
           `<h3>${escape(groups.problem)}</h3>`,
           '<p class="feedback-entry">',
           '<button type="button" class="button button--secondary" id="feedback-open">',
@@ -562,7 +570,11 @@ describe('the footer\'s routes, grouped by need (VH-130, VH-182)', () => {
       help: 'Need help using the tool?',
       problem: 'Something not working?',
       opinion: 'What do you think of the tool?',
+      students: 'Making a video with students?',
     })
+    expect(enGB.footer.studentEdition).toBe(
+      'Students have their own version: UoN Student Video Finisher (new tab)',
+    )
     expect(contact).toEqual({
       creators: 'Staff: ask in the Creators team on Teams (new tab)',
       selfService: 'Students: get help through Self Service (new tab)',
@@ -585,8 +597,16 @@ describe('the footer\'s routes, grouped by need (VH-130, VH-182)', () => {
     expect(mainSource).not.toMatch(anAddress)
     expect(html).not.toContain('selfservice.nottingham.ac.uk')
     expect(mainSource).not.toContain('selfservice.nottingham.ac.uk')
-    expect(mainSource).toContain('creatorsLink.href = CREATORS_TEAM_URL\n')
-    expect(mainSource).toContain('selfServiceLink.href = SELF_SERVICE_URL\n')
+    expect(html).not.toContain('xerte.nottingham.ac.uk')
+    expect(mainSource).not.toContain('xerte.nottingham.ac.uk')
+    // VH-129: the edition's one help link, and the staff page's link to the student edition.
+    expect(mainSource).toContain('helpLink.href = HELP_LINKS[EDITION].href\n')
+    expect(mainSource).toContain('studentEditionLink.href = STUDENT_EDITION_URL\n')
+    expect(HELP_LINKS).toEqual({
+      staff: { id: 'contact-creators', href: CREATORS_TEAM_URL },
+      student: { id: 'contact-self-service', href: SELF_SERVICE_URL },
+    })
+    expect(STUDENT_EDITION_URL).toBe('https://xerte.nottingham.ac.uk/play_57263')
   })
 
   it('uses the owner’s destinations: problem reports to the learning content team (VH-148, VH-182)', () => {
@@ -596,8 +616,10 @@ describe('the footer\'s routes, grouped by need (VH-130, VH-182)', () => {
     )
     expect(SELF_SERVICE_URL).toBe('https://selfservice.nottingham.ac.uk')
     expect(FEEDBACK_ADDRESS).toBe('UI-Learning-Content@nottingham.ac.uk')
-    expect(FEEDBACK_SUBJECT).toBe('UoN Video Finisher problem report')
-    for (const name of ['creatorsLink', 'selfServiceLink']) {
+    expect(feedbackSubject()).toBe('UoN Staff Video Finisher problem report')
+    expect(feedbackSubject('student')).toBe('UoN Student Video Finisher problem report')
+    expect(mainSource).toContain('subject: `${feedbackSubject()} (${BUILD_ID})`')
+    for (const name of ['helpLink', 'studentEditionLink']) {
       expect(mainSource).toContain(`${name}.target = '_blank'`)
       expect(mainSource).toContain(`${name}.rel = 'noopener noreferrer'`)
     }
@@ -1083,12 +1105,20 @@ describe('the footer\'s feedback form (VH-160)', () => {
   it('goes to the owner’s form, plain: no query, no fragment, nothing from the page', () => {
     // The rules' no-egress line: the address alone, never a filename, a
     // media characteristic or the build ID added to it.
-    expect(FEEDBACK_FORM_URL).toBe('https://forms.cloud.microsoft/e/Meg347QQvs')
-    expect(new URL(FEEDBACK_FORM_URL).search).toBe('')
-    expect(new URL(FEEDBACK_FORM_URL).hash).toBe('')
+    // VH-129: one form per edition (the owner's words of 2026-12-01).
+    expect(FEEDBACK_FORM_URLS).toEqual({
+      staff: 'https://forms.cloud.microsoft/e/uET11ijMNh',
+      student: 'https://forms.cloud.microsoft/e/hxykLg0f8X',
+    })
+    expect(feedbackFormUrl()).toBe(FEEDBACK_FORM_URLS.staff)
+    expect(feedbackFormUrl('student')).toBe(FEEDBACK_FORM_URLS.student)
+    for (const url of Object.values(FEEDBACK_FORM_URLS)) {
+      expect(new URL(url).search).toBe('')
+      expect(new URL(url).hash).toBe('')
+    }
     expect(html).not.toContain('forms.cloud.microsoft')
     expect(mainSource).not.toContain('forms.cloud.microsoft')
-    expect(mainSource).toContain('feedbackFormLink.href = FEEDBACK_FORM_URL\n')
+    expect(mainSource).toContain('feedbackFormLink.href = feedbackFormUrl()\n')
     expect(mainSource.match(/feedbackFormLink\.href/g)).toHaveLength(1)
   })
 

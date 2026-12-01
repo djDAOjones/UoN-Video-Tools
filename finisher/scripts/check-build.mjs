@@ -225,6 +225,13 @@ function checkPage(name, directory, { edition }) {
     'Internal use only locked': /\sdisabled\b/.test(internal),
     'the outputs': radios(html, 'preset').join(', '),
     'Cut chosen': /<option value="cut"[^>]*\sselected\b/.test(html),
+    // Step 5 (answers 6 and 8, criterion 11): the name, the help, the link to the student edition.
+    'the title': /<title>([^<]*)<\/title>/.exec(html)?.[1],
+    'the heading': /<h1\b[^>]*>([^<]*)<\/h1>/.exec(html)?.[1],
+    'the heading bound to': /<h1\b[^>]*data-i18n="([^"]*)"/.exec(html)?.[1],
+    'the Creators team': tagWithId(html, 'contact-creators') !== '',
+    'Self Service': tagWithId(html, 'contact-self-service') !== '',
+    'the link to the student edition': tagWithId(html, 'student-edition-link') !== '',
   }
   const expected = {
     'the switch hidden': !student,
@@ -234,6 +241,12 @@ function checkPage(name, directory, { edition }) {
     'Internal use only locked': student,
     'the outputs': student ? 'best, smaller checked' : 'best checked, smaller',
     'Cut chosen': true,
+    'the title': student ? 'UoN Student Video Finisher' : 'UoN Staff Video Finisher',
+    'the heading': student ? 'UoN Student Video Finisher' : 'UoN Staff Video Finisher',
+    'the heading bound to': student ? 'app.title.student' : 'app.title.staff',
+    'the Creators team': !student,
+    'Self Service': student,
+    'the link to the student edition': !student,
   }
   const problems = Object.keys(expected)
     .filter((key) => found[key] !== expected[key])

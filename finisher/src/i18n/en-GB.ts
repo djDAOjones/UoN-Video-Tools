@@ -52,7 +52,12 @@ export const enGB = {
   },
 
   app: {
-    title: 'UoN Video Finisher',
+    /**
+     * Each edition's name (VH-129, answer 6): the code picks its own. The
+     * build names them in `config/edition-build.ts` too, and a test holds
+     * the two the same.
+     */
+    title: { staff: 'UoN Staff Video Finisher', student: 'UoN Student Video Finisher' },
     description:
       'Add the University of Nottingham’s approved branding to a video, level its audio, and get a video file sized and formatted for your intended use, without uploading it anywhere.',
     skipLink: 'Skip to main content',
@@ -996,7 +1001,11 @@ export const enGB = {
       help: 'Need help using the tool?',
       problem: 'Something not working?',
       opinion: 'What do you think of the tool?',
+      /** Staff edition only (VH-129): over the link to the student edition. */
+      students: 'Making a video with students?',
     },
+    /** Staff edition only (VH-129): the student edition's one copy, in a new tab. */
+    studentEdition: 'Students have their own version: UoN Student Video Finisher (new tab)',
     feedbackForm: 'Please tell us what you think in the feedback form (new tab)',
     contact: {
       creators: 'Staff: ask in the Creators team on Teams (new tab)',

@@ -22,7 +22,7 @@ export const msMY: Messages = {
     },
   },
   app: {
-    title: 'Penyiap Video UoN',
+    title: { staff: 'Penyiap Video Kakitangan UoN', student: 'Penyiap Video Pelajar UoN' },
     description:
       'Tambahkan penjenamaan Universiti Nottingham yang diluluskan pada video, seimbangkan audionya dan dapatkan fail video yang saiz dan formatnya sesuai untuk tujuan penggunaan anda, tanpa memuat naiknya ke mana-mana.',
     skipLink: 'Langkau ke kandungan utama',
@@ -899,7 +899,10 @@ export const msMY: Messages = {
       help: 'Perlukan bantuan menggunakan alat ini?',
       problem: 'Ada sesuatu yang tidak berfungsi?',
       opinion: 'Apakah pendapat anda tentang alat ini?',
+      students: 'Membuat video bersama pelajar?',
     },
+    studentEdition:
+      'Pelajar mempunyai versi mereka sendiri: Penyiap Video Pelajar UoN (dibuka dalam tab baharu)',
     feedbackForm:
       'Sila beritahu kami pendapat anda dalam borang maklum balas (dibuka dalam tab baharu)',
     contact: {

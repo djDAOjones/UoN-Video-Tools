@@ -18,6 +18,8 @@
 
 import type { DiagnosticsBundle } from '../../../shared/core/diagnostics'
 import { REDACTED } from '../../../shared/core/redact'
+import { EDITION, type Edition } from '../config/edition'
+import { EDITION_NAMES } from '../config/edition-build'
 import { FEEDBACK_LOG_LINE_MAX_CHARACTERS, FEEDBACK_RECENT_LOG_LINES } from '../config/feedback'
 import { language, t } from '../i18n'
 
@@ -104,12 +106,21 @@ function withoutFileNames(line: string, fileNames: readonly string[]): string {
  * @param options.browser - {@link describeBrowser}'s few words.
  * @param options.fileNames - The names of files the user has chosen, removed
  *   from every line wherever they appear.
+ * @param options.edition - The edition, named on the App line beside the
+ *   build (VH-129); this build's by default.
  */
 export function feedbackDetails(
   bundle: DiagnosticsBundle,
-  options: { readonly browser: string; readonly fileNames: readonly string[] },
+  options: {
+    readonly browser: string
+    readonly fileNames: readonly string[]
+    readonly edition?: Edition
+  },
 ): string[] {
-  const lines = [`App: ${bundle.buildId}`, `Browser: ${options.browser}`]
+  const lines = [
+    `App: ${EDITION_NAMES[options.edition ?? EDITION]} ${bundle.buildId}`,
+    `Browser: ${options.browser}`,
+  ]
 
   const context = record(bundle.context)
   lines.push(`Stage: ${text(context?.['stage']) ?? 'unknown'}`)

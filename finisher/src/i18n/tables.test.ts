@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
+import { editionHtml } from '../config/edition-html'
 import { PRESETS } from '../config/presets'
 import { attributeBindings, messageAt } from './bind'
 import { compile, isCountGroup, placeholdersOf } from './compile'
@@ -107,7 +108,9 @@ describe('the compiled table', () => {
 })
 
 describe('the page’s static words', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
+  // Both editions' pages as built (VH-129): each binds its own name.
+  const source = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
+  const html = editionHtml(source, 'staff') + editionHtml(source, 'student')
   const keys = [
     ...[...html.matchAll(/data-i18n="([^"]+)"/g)].map((match) => match[1]!),
     ...[...html.matchAll(/data-i18n-attr="([^"]+)"/g)].flatMap((match) =>
@@ -212,7 +215,7 @@ describe('a filled sheet', () => {
       translationsFrom(
         [
           ['key', 'English'],
-          ['app.title', 'UoN Video Finisher'],
+          ['app.title.staff', 'UoN Staff Video Finisher'],
         ],
         chinese.heading,
       ),
