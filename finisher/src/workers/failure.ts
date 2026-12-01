@@ -36,6 +36,11 @@ export type FailureCode =
   | 'timed-out'
   /** The worker's own fit refused a title card the page had fitted (VH-127). */
   | 'title-card-refused'
+  /**
+   * The student edition makes no official closing, and the request asked for
+   * one; refused before the job starts (VH-129).
+   */
+  | 'official-closing-refused'
   | 'unknown'
 
 /**

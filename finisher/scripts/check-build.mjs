@@ -163,6 +163,37 @@ function checkMasters(name, directory, { edition, xerte }) {
   if (failed) process.exitCode = 1
 }
 
+/**
+ * The official tail's name, or the template that builds it, in a script: the
+ * Internal use only tails' share the prefix and are told apart by theirs.
+ */
+const OFFICIAL_TAIL_IN_SCRIPT = /closing-tail-(?!internal-)/
+
+/**
+ * Holds one bundle's executable scripts, the job worker's among them, to its
+ * edition (VH-129): the student's name no official tail, since the code that
+ * would is folded out of them; the staff's do, so the check cannot pass on a
+ * bundle that names it nowhere. Source maps are not scripts, and keep their
+ * sources as the diagnostics policy has it (VH-40).
+ */
+function checkScripts(name, directory, { edition }) {
+  const scripts = filesUnder(directory).filter((path) => path.endsWith('.js'))
+  const naming = scripts.filter((path) =>
+    OFFICIAL_TAIL_IN_SCRIPT.test(readFileSync(join(directory, path), 'utf8')),
+  )
+  const worker = scripts.filter((path) => /(^|\/)job\.worker-[^/]*\.js$/.test(path))
+  const problems = []
+  if (worker.length !== 1) problems.push(`${worker.length} job worker scripts, not 1`)
+  if (edition === 'student' && naming.length > 0) {
+    problems.push(`an official tail is named in ${naming.join(', ')}`)
+  }
+  if (edition === 'staff' && !worker.every((path) => naming.includes(path))) {
+    problems.push('the job worker names no official tail, so the student check proves nothing')
+  }
+  for (const problem of problems) console.error(`check:build: ${name}: ${problem}`)
+  if (problems.length > 0) process.exitCode = 1
+}
+
 /** The Xerte package's promise: no folders, since the maintainer uploads it flat (2026-09-21). */
 function checkFlat(name, directory) {
   const folders = readdirSync(directory, { withFileTypes: true }).filter((entry) =>
@@ -192,6 +223,7 @@ try {
     const directory = build(bundle.name.replace(' ', '-'), bundle.mode)
     checkOfflineFiles(bundle.name, directory)
     checkMasters(bundle.name, directory, bundle)
+    checkScripts(bundle.name, directory, bundle)
     if (bundle.xerte) checkFlat(bundle.name, directory)
   }
   // A mode the table does not know stops the build, through Vite itself, so

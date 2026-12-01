@@ -17,7 +17,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { LogRecord } from '../../../shared/core/logger'
+import type { BrandingChoice } from '../config/branding'
 import type { TitleCardRequest, WorkerOutbound, WorkerRequest, WorkerResponse } from './protocol'
+
+/** The edition the worker is built as (VH-129): the staff edition's unless a test says otherwise. */
+const edition = vi.hoisted((): { value: 'staff' | 'student' } => ({ value: 'staff' }))
+vi.mock('../config/edition', () => ({
+  get EDITION() {
+    return edition.value
+  },
+}))
 
 const heavy = vi.hoisted(() => ({
   /** Stand-ins for the two errors the worker tells apart by class. */
@@ -66,6 +75,10 @@ const isReplyTo =
   (id: number) =>
   (message: WorkerOutbound): message is WorkerResponse =>
     message.kind !== 'uncaught' && message.kind !== 'stage' && message.id === id
+
+/** Anything the worker posts about a job, progress included. */
+const isAnyMessageFor = (id: number) => (message: WorkerOutbound) =>
+  message.kind !== 'uncaught' && message.id === id
 
 /**
  * Boots the worker in a stood-in global scope, with a ten-second 720p source
@@ -168,13 +181,17 @@ const submissionCard = (runningTime: string): TitleCardRequest => ({
   colours: { ground: '#10263b', ink: '#ffffff' },
 })
 
-/** A job for the whole file, with the card given or none. */
-const job = (id: number, titleCard?: TitleCardRequest): WorkerRequest => ({
+/** A job for the whole file, with the card given or none, and no closing unless one is given. */
+const job = (
+  id: number,
+  titleCard?: TitleCardRequest,
+  branding: BrandingChoice = { opening: false, closing: false },
+): WorkerRequest => ({
   kind: 'process',
   id,
   file: new Blob([]),
   presetId: 'best',
-  branding: { opening: false, closing: false },
+  branding,
   backgroundColour: '#10263b',
   brandingBaseUrl: 'http://localhost/branding',
   contentClass: 'unknown',
@@ -269,5 +286,76 @@ describe('the release guard, through the worker (VH-215.3)', () => {
       }),
     )
     expect(await worker.replyTo(2)).toMatchObject({ kind: 'processed', id: 2 })
+  })
+})
+
+describe('the student edition’s refusal of an official closing, through the worker (VH-129)', () => {
+  afterEach(() => {
+    edition.value = 'staff'
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  })
+
+  const official: BrandingChoice = {
+    opening: false,
+    closing: true,
+    mode: 'hard-cut',
+    style: 'fade',
+    colour: 'blue',
+  }
+  const internal: BrandingChoice = { ...official, internal: 'en-GB' }
+
+  it('refuses one before anything is released, read or opened, and keeps the last result', async () => {
+    edition.value = 'student'
+    const worker = await bootWorker(10)
+    // A student's Internal use only video first, kept until the page lets go of it.
+    worker.send(job(1, undefined, internal))
+    expect(await worker.replyTo(1)).toMatchObject({ kind: 'processed', id: 1 })
+    const keptJobId = jobIdOpened()
+
+    // With a valid card, so a refusal placed after the draw would show here.
+    worker.send(job(2, submissionCard('0:10'), official))
+    const reply = await worker.replyTo(2)
+    expect(reply).toMatchObject({ kind: 'failed', id: 2, code: 'official-closing-refused' })
+    // Nothing of the refused job ran: no inspection, working store, card or encode.
+    expect(heavy.inspectFile).toHaveBeenCalledTimes(1)
+    expect(heavy.openWorkspace).toHaveBeenCalledTimes(1)
+    expect(heavy.drawTitleCardFrame).not.toHaveBeenCalled()
+    expect(heavy.runPipeline).toHaveBeenCalledTimes(1)
+    // Its only message is the failure: not even a first progress step.
+    expect(worker.posted.filter(isAnyMessageFor(2))).toEqual([reply])
+    // The first result was not released by it: it is still there to let go of.
+    expect(heavy.dispose).not.toHaveBeenCalled()
+    await discard(worker, 3, keptJobId)
+    expect(heavy.dispose).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([null, ''])(
+    'refuses a student closing whose words are malformed (%j), never making it official',
+    async (words) => {
+      edition.value = 'student'
+      const worker = await bootWorker(10)
+      const malformed = { ...official, internal: words } as unknown as BrandingChoice
+      worker.send(job(1, submissionCard('0:10'), malformed))
+      const reply = await worker.replyTo(1)
+      expect(reply).toMatchObject({ kind: 'failed', id: 1, code: 'official-closing-refused' })
+      expect(heavy.inspectFile).not.toHaveBeenCalled()
+      expect(heavy.openWorkspace).not.toHaveBeenCalled()
+      expect(heavy.drawTitleCardFrame).not.toHaveBeenCalled()
+      expect(heavy.runPipeline).not.toHaveBeenCalled()
+      expect(worker.posted.filter(isAnyMessageFor(1))).toEqual([reply])
+    },
+  )
+
+  it.each([
+    ['no closing', 'student', { opening: false, closing: false }],
+    ['Internal use only', 'student', internal],
+    ['the official closing in the staff edition', 'staff', official],
+  ] as const)('lets %s go', async (_name, built, branding) => {
+    edition.value = built
+    const worker = await bootWorker(10)
+    worker.send(job(1, undefined, branding))
+    expect(await worker.replyTo(1)).toMatchObject({ kind: 'processed', id: 1 })
+    expect(heavy.runPipeline).toHaveBeenCalledWith(expect.objectContaining({ branding }))
   })
 })

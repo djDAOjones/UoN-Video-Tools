@@ -90,6 +90,11 @@ export function failureText(code: FailureCode, reason?: FailureReason): FailureT
     // means its fonts measured wider than the page's (VH-127).
     case 'title-card-refused':
       return failure.titleCardRefused
+    // The page always asks for Internal use only in the student edition, so a
+    // request without it was changed on its way; trying again would not help
+    // (VH-129).
+    case 'official-closing-refused':
+      return failure.officialClosingRefused
     case 'unknown':
       return { what: failure.unknown.what, next: failure.tryAgain }
   }

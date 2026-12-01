@@ -407,6 +407,10 @@ const NOTES: Readonly<Record<string, string>> = {
     'Said under the Create button. Use the same words for "title card" as steps.titleCard.',
   'failure.titleCardRefused.next':
     'Use the same words for "title card" as steps.titleCard.',
+  'failure.officialClosingRefused.what':
+    'Shown only in the student edition, when the closing graphics asked for could not be used. Use the same words for "closing graphics" as steps.closing.',
+  'failure.officialClosingRefused.next':
+    'Use the same words as closing.types.cut, closing.types.fade and closing.types.slide for the three animations, as closing.internalLabel for "Internal use only" and as closing.types.none for "No closing graphics", and say "step 4" as failure.titleCardRefused.next says step 3.',
   'closing.internalForSubmission':
     'Why the "Internal use only" checkbox cannot be unticked. Use the same words for "student submission" as videoKind.options.submission.',
   'closing.internalLabel':
