@@ -64,7 +64,11 @@ const WHERE: ReadonlyArray<readonly [string, string]> = [
     'In the panel the "?" beside the page heading opens: the "?" beside "Saves in a reliable format." and the text it shows when pressed',
   ],
   ['browserNote', 'Under the page heading: the note about the browser'],
-  ['videoKind', 'Below Step 1: the switch between a staff video and a student submission'],
+  ['videoKind', 'Below Step 1: in the student edition, the switch between a coursework submission and another video'],
+  [
+    'videoKind.options.staff',
+    'Below Step 1: hidden in the staff edition, whose page has no switch; said in the line under the progress bar while a video is made',
+  ],
   [
     'videoKind.result',
     'Below Step 1: the line under the switch, saying what the choice means for the closing',
@@ -386,7 +390,9 @@ const NOTES: Readonly<Record<string, string>> = {
   'titleCard.dateHelper':
     'Use the same words for "video language" as videoLanguage.label.',
   'titleCard.forSubmission':
-    'Why the checkbox titleCard.add is ticked and cannot be unticked. Use the same words for "student submission" as videoKind.options.submission.',
+    'Why the checkbox titleCard.add is ticked and cannot be unticked. Use the same words for "coursework submission" as videoKind.options.submission.',
+  'titleCard.forOther':
+    'Why the checkbox titleCard.add is unticked and cannot be ticked under videoKind.options.other. Use the same words for "coursework submission" as videoKind.options.submission and for "title card" as steps.titleCard.',
   'titleCard.fieldsRule':
     'For a staff video: a card needs at least one of the four fields, and the app fills the date when the box is ticked.',
   'titleCard.submission.fieldsRule':
@@ -411,8 +417,12 @@ const NOTES: Readonly<Record<string, string>> = {
     'Shown only in the student edition, when the closing graphics asked for could not be used. Use the same words for "closing graphics" as steps.closing.',
   'failure.officialClosingRefused.next':
     'Use the same words as closing.types.cut, closing.types.fade and closing.types.slide for the three animations, as closing.internalLabel for "Internal use only" and as closing.types.none for "No closing graphics", and say "step 4" as failure.titleCardRefused.next says step 3.',
-  'closing.internalForSubmission':
-    'Why the "Internal use only" checkbox cannot be unticked. Use the same words for "student submission" as videoKind.options.submission.',
+  'closing.internalForStudent':
+    'Why the "Internal use only" checkbox cannot be unticked in the student edition, under either videoKind.options.submission or videoKind.options.other.',
+  'videoKind.options.submission':
+    'A video a student submits for assessment as coursework; it always has a title card.',
+  'videoKind.options.other':
+    'The student edition\'s side for a video that is not coursework: it has no title card.',
   'closing.internalLabel':
     'The label of a checkbox that adds the words of closing.internalWords to the closing card. Use the same words.',
   'closing.internalWords':

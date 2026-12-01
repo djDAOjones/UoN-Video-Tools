@@ -194,6 +194,54 @@ function checkScripts(name, directory, { edition }) {
   if (problems.length > 0) process.exitCode = 1
 }
 
+/** The opening tag of the one element with `id`, or `''`. */
+function tagWithId(html, id) {
+  return new RegExp(`<[a-z]+\\b[^>]*\\bid="${id}"[^>]*>`).exec(html)?.[0] ?? ''
+}
+
+/** Each radio of `name` as `value` and whether it opens checked. */
+function radios(html, name) {
+  return [...html.matchAll(new RegExp(`<input\\b[^>]*name="${name}"[^>]*>`, 'g'))].map(
+    ([tag]) => `${/value="([^"]*)"/.exec(tag)?.[1]}${/\schecked\b/.test(tag) ? ' checked' : ''}`,
+  )
+}
+
+/**
+ * The built page's controls as it opens, before any script (VH-129): the
+ * staff edition's switch hidden with only its staff side; the student
+ * edition's Coursework submission (checked) or Other video, Cut, "Internal
+ * use only" ticked and locked, and Smaller file.
+ */
+function checkPage(name, directory, { edition }) {
+  const html = readFileSync(join(directory, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '')
+  const student = edition === 'student'
+  const internal = tagWithId(html, 'closing-internal')
+  // Each attribute apart, so a staff box that opens ticked, or locked, fails (codex-8).
+  const found = {
+    'the switch hidden': /\shidden\b/.test(tagWithId(html, 'video-kind')),
+    'the sides': radios(html, 'video-kind').join(', '),
+    'Internal use only there': internal !== '',
+    'Internal use only ticked': /\schecked\b/.test(internal),
+    'Internal use only locked': /\sdisabled\b/.test(internal),
+    'the outputs': radios(html, 'preset').join(', '),
+    'Cut chosen': /<option value="cut"[^>]*\sselected\b/.test(html),
+  }
+  const expected = {
+    'the switch hidden': !student,
+    'the sides': student ? 'submission checked, other' : 'staff checked',
+    'Internal use only there': true,
+    'Internal use only ticked': student,
+    'Internal use only locked': student,
+    'the outputs': student ? 'best, smaller checked' : 'best checked, smaller',
+    'Cut chosen': true,
+  }
+  const problems = Object.keys(expected)
+    .filter((key) => found[key] !== expected[key])
+    .map((key) => `${key}: ${String(found[key])}, not ${String(expected[key])}`)
+  for (const problem of problems) console.error(`check:build: ${name}: the page opens wrong: ${problem}`)
+  if (problems.length > 0) process.exitCode = 1
+}
+
 /** The Xerte package's promise: no folders, since the maintainer uploads it flat (2026-09-21). */
 function checkFlat(name, directory) {
   const folders = readdirSync(directory, { withFileTypes: true }).filter((entry) =>
@@ -224,6 +272,7 @@ try {
     checkOfflineFiles(bundle.name, directory)
     checkMasters(bundle.name, directory, bundle)
     checkScripts(bundle.name, directory, bundle)
+    checkPage(bundle.name, directory, bundle)
     if (bundle.xerte) checkFlat(bundle.name, directory)
   }
   // A mode the table does not know stops the build, through Vite itself, so

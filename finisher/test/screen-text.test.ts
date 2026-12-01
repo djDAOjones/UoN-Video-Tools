@@ -24,7 +24,7 @@ import {
   SELF_SERVICE_URL,
 } from '../src/config/feedback'
 import { PRESETS, type PresetId } from '../src/config/presets'
-import { DEFAULT_VIDEO_KIND, VIDEO_KINDS } from '../src/config/video-kind'
+import { defaultVideoKind, VIDEO_KINDS } from '../src/config/video-kind'
 import { enGB } from '../src/i18n/en-GB'
 import { closingTypeLabel, onsetDisabledReason } from '../src/ui/closing-choice'
 
@@ -701,6 +701,7 @@ describe('Staff video or Student submission (VH-131)', () => {
     expect(values).toEqual([...VIDEO_KINDS])
     expect(fieldset).toContain(enGB.videoKind.options.staff)
     expect(fieldset).toContain(enGB.videoKind.options.submission)
+    expect(fieldset).toContain(enGB.videoKind.options.other)
   })
 
   it('gives each face its own words to reserve its bold width from, in every language (VH-135)', () => {
@@ -715,8 +716,8 @@ describe('Staff video or Student submission (VH-131)', () => {
     }
   })
 
-  it('starts on the default side, before any script runs', () => {
-    expect(fieldset).toMatch(new RegExp(`name="video-kind" value="${DEFAULT_VIDEO_KIND}" checked`))
+  it('starts on the staff edition’s side, before any script runs: the student’s is the build’s (VH-129)', () => {
+    expect(fieldset).toMatch(new RegExp(`name="video-kind" value="${defaultVideoKind('staff')}" checked`))
     expect(fieldset.match(/\schecked/g)).toHaveLength(1)
   })
 
@@ -1411,7 +1412,8 @@ describe('no choice is put back by the browser after Back or Forward (VH-243, E-
         'announce-progress',
       ]),
     )
-    expect(choices.filter((tag) => /\stype="radio"/.test(tag))).toHaveLength(6)
+    // Three video-kind sides since VH-129, each build keeping its edition's.
+    expect(choices.filter((tag) => /\stype="radio"/.test(tag))).toHaveLength(7)
     expect(choices.filter((tag) => /\stype="checkbox"/.test(tag))).toHaveLength(3)
     expect(choices.filter((tag) => tag.startsWith('<select'))).toHaveLength(2)
   })

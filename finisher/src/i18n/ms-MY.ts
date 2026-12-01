@@ -62,11 +62,13 @@ export const msMY: Messages = {
     label: 'Jenis video',
     options: {
       staff: 'Video staf',
-      submission: 'Serahan pelajar',
+      submission: 'Serahan kerja kursus',
+      other: 'Video lain',
     },
     result: {
       staff: 'Anda memilih grafik penutup, dan sama ada grafik itu memaparkan “{words}”.',
       submission: 'Jika video mempunyai grafik penutup, grafik itu memaparkan “{words}”.',
+      other: 'Jika video mempunyai grafik penutup, grafik itu memaparkan “{words}”.',
     },
     nextVideo: 'Perubahan pada jenis video digunakan untuk video seterusnya yang anda buat.',
   },
@@ -212,7 +214,8 @@ export const msMY: Messages = {
     date: 'Tarikh',
     dateHelper: 'Diisi dengan tarikh hari ini dalam bahasa video.',
     dateHelperNext: 'Anda boleh menukar atau mengosongkannya.',
-    forSubmission: 'Serahan pelajar sentiasa mempunyai kad tajuk.',
+    forSubmission: 'Serahan kerja kursus sentiasa mempunyai kad tajuk.',
+    forOther: 'Hanya serahan kerja kursus mempunyai kad tajuk.',
     fieldsRule: 'Taip tajuk, jabatan atau pengarang untuk membuat kad.',
     fieldsRuleNext: 'Tarikh diisi untuk anda.',
     full: 'Medan ini sudah penuh, jadi selebihnya tidak ditambah.',
@@ -286,7 +289,7 @@ export const msMY: Messages = {
       cut: 'Tidak digunakan dengan Potong.',
       none: 'Tidak digunakan tanpa grafik penutup.',
     },
-    internalForSubmission: 'Sentiasa dihidupkan untuk serahan pelajar.',
+    internalForStudent: 'Sentiasa dihidupkan untuk video pelajar.',
     result: {
       none: 'Tiada grafik penutup Universiti akan ditambah.',
       adds: {

@@ -36,7 +36,7 @@ import {
 } from './config/branding'
 import {
   closingControlsFor,
-  DEFAULT_VIDEO_KIND,
+  defaultVideoKind,
   readVideoKind,
   type VideoKind,
 } from './config/video-kind'
@@ -714,11 +714,13 @@ brandingChoice.addEventListener('change', () => {
   withdrawDiscardQuestion()
 })
 
-// --- Staff video or Student submission (VH-131) ----------------------------
+// --- The video type: Coursework submission or Other video (VH-131, VH-129) --
 // The remembered side, before the closing controls are first in step, so the
-// first paint already shows it. A side no longer known falls back to Staff.
+// first paint already shows it. A side the edition does not have falls back
+// to its default. The staff edition has one side and no switch: it neither
+// reads nor writes the side the student edition remembers.
 
-const rememberedKind = readVideoKindPreference(localStore) ?? DEFAULT_VIDEO_KIND
+const rememberedKind = readVideoKindPreference(localStore) ?? defaultVideoKind()
 for (const radio of videoKindChoice.querySelectorAll<HTMLInputElement>('input[name="video-kind"]')) {
   radio.checked = radio.value === rememberedKind
 }

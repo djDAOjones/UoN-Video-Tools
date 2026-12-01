@@ -1,6 +1,7 @@
 /**
- * The switch below step 1, above the other five, Staff video or Student
- * submission (VH-131, VH-216), in words, and remembered.
+ * The switch below step 1, above the other five, in words, and remembered
+ * (VH-131, VH-216): in the student edition, Coursework submission or Other
+ * video; the staff edition has no switch (VH-129).
  *
  * Remembered in this browser, as the language is (`i18n/preference.ts`), and
  * with the same guarded read and write, because a private window or a full
@@ -10,27 +11,43 @@
 
 import {
   VIDEO_KIND_PREFERENCE_KEY,
-  VIDEO_KINDS,
+  VIDEO_KINDS_BY_EDITION,
   type VideoKind,
 } from '../config/video-kind'
+import { EDITION, type Edition } from '../config/edition'
 import type { LanguageTag } from '../config/languages'
 import { closingWords, language, t } from '../i18n'
 
-/** The remembered side, or `null` when nothing valid is remembered or the store cannot be read. */
-export function readVideoKindPreference(storage: Pick<Storage, 'getItem'> | null): VideoKind | null {
+/**
+ * The remembered side, or `null` when nothing valid is remembered or the store
+ * cannot be read. Only the student edition remembers one (VH-129): the staff
+ * page has one side and never reads the store, which the two editions share
+ * on one origin, so a student's side never reaches it. A side that is not the
+ * edition's own (a legacy Staff video) reads as nothing remembered.
+ */
+export function readVideoKindPreference(
+  storage: Pick<Storage, 'getItem'> | null,
+  edition: Edition = EDITION,
+): VideoKind | null {
+  if (edition === 'staff') return null
   try {
     const stored = storage?.getItem(VIDEO_KIND_PREFERENCE_KEY)
-    return VIDEO_KINDS.find((kind) => kind === stored) ?? null
+    return VIDEO_KINDS_BY_EDITION[edition].find((kind) => kind === stored) ?? null
   } catch {
     return null
   }
 }
 
-/** Remembers the side; a store that refuses is ignored and the tab keeps the choice. */
+/**
+ * Remembers the side, in the student edition only (VH-129); a store that
+ * refuses is ignored and the tab keeps the choice.
+ */
 export function writeVideoKindPreference(
   storage: Pick<Storage, 'setItem'> | null,
   kind: VideoKind,
+  edition: Edition = EDITION,
 ): void {
+  if (edition === 'staff' || !VIDEO_KINDS_BY_EDITION[edition].includes(kind)) return
   try {
     storage?.setItem(VIDEO_KIND_PREFERENCE_KEY, kind)
   } catch {

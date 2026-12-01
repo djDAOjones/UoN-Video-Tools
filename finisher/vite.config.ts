@@ -20,6 +20,7 @@ import {
   isOfficialClosingTail,
   type Edition,
 } from './src/config/edition-build'
+import { editionHtmlFor } from './src/config/edition-html'
 import {
   isBrandingMaster,
   OFFLINE_FILES_FILE,
@@ -44,6 +45,23 @@ function buildId(): string {
     // commit trace is worth shipping; a build that fails to exist is not.
   }
   return `v${pkg.version}+${stamp}.${sha}`
+}
+
+/**
+ * Each edition's page as it opens (VH-129): `index.html` rewritten to the
+ * edition's controls, in the dev server as in the build, so what the page
+ * shows before its script runs is its own. See `src/config/edition-html.ts`.
+ */
+function editionPage(edition: Edition): Plugin {
+  return {
+    name: 'edition-page',
+    // The app's page only: the acceptance harness and the spikes have no
+    // edition's controls to rewrite (codex-8).
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html, context) => editionHtmlFor(html, context.path, edition),
+    },
+  }
 }
 
 /**
@@ -197,6 +215,7 @@ export default defineConfig(({ mode }) => {
   const brandingDirectory = xerte ? '' : 'branding/'
   return {
     plugins: [
+      editionPage(edition),
       // The README, and the record of the words drawn into the internal tails (VH-126).
       // And, in the student's site, the official tails (VH-129).
       excludeFromBuild([

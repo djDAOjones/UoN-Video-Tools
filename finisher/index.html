@@ -165,6 +165,10 @@
            entry left it, over a page already painted from what it remembers,
            and the choice shown was not the choice used.
            `test/screen-text.test.ts` holds each one to it. -->
+      <!-- VH-129, 2026-12-01. Every edition's sides are here; the build
+           keeps each edition's own (`src/config/edition-html.ts`): the staff
+           edition's one side, its group hidden, and the student edition's
+           Coursework submission, checked, or Other video. -->
       <fieldset class="segmented video-kind" id="video-kind" aria-describedby="video-kind-result video-next">
         <legend class="label" data-i18n="videoKind.label">Video type</legend>
         <div class="segments">
@@ -174,7 +178,11 @@
           </label>
           <label class="segment">
             <input type="radio" name="video-kind" value="submission" autocomplete="off" />
-            <span class="segment-face" data-i18n="videoKind.options.submission" data-text="Student submission" data-i18n-attr="data-text:videoKind.options.submission">Student submission</span>
+            <span class="segment-face" data-i18n="videoKind.options.submission" data-text="Coursework submission" data-i18n-attr="data-text:videoKind.options.submission">Coursework submission</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="video-kind" value="other" autocomplete="off" />
+            <span class="segment-face" data-i18n="videoKind.options.other" data-text="Other video" data-i18n-attr="data-text:videoKind.options.other">Other video</span>
           </label>
         </div>
         <p class="helper" id="video-kind-result"></p>

@@ -157,37 +157,40 @@ describe('the Internal use only box on each side of the switch (VH-131)', () => 
     })
   })
 
-  it('is ticked and locked on a submission, whatever the staff choice, and says why', () => {
-    for (const type of ['cut', 'fade', 'slide'] as const) {
-      for (const staffChecked of [false, true]) {
-        expect(internalCheckboxState('submission', type, staffChecked)).toEqual({
-          checked: true,
-          disabled: true,
-          reason: 'Always on for a student submission.',
-        })
+  it('is ticked and locked on both student sides, whatever the staff choice, and says why (VH-129)', () => {
+    for (const kind of ['submission', 'other'] as const) {
+      for (const type of ['cut', 'fade', 'slide'] as const) {
+        for (const staffChecked of [false, true]) {
+          expect(internalCheckboxState(kind, type, staffChecked)).toEqual({
+            checked: true,
+            disabled: true,
+            reason: 'Always on for student videos.',
+          })
+        }
       }
     }
   })
 
-  it('gives None’s reason on a submission under None, which has no closing to mark', () => {
-    expect(internalCheckboxState('submission', 'none', false)).toEqual({
-      checked: true,
-      disabled: true,
-      reason: 'Not used without closing graphics.',
-    })
+  it('gives None’s reason on a student side under None, which has no closing to mark', () => {
+    for (const kind of ['submission', 'other'] as const) {
+      expect(internalCheckboxState(kind, 'none', false)).toEqual({
+        checked: true,
+        disabled: true,
+        reason: 'Not used without closing graphics.',
+      })
+    }
   })
 
-  it('names the side in the switch’s own words', () => {
-    expect(t().closing.internalForSubmission.toLowerCase()).toContain(
-      t().videoKind.options.submission.toLowerCase(),
-    )
+  it('names the box in its own words', () => {
+    expect(t().closing.internalForStudent).toMatch(/^Always on /)
+    expect(t().closing.internalForStudent).not.toContain(t().videoKind.options.staff)
   })
 })
 
 
 describe('one visible reason for None (VH-144)', () => {
   it('shares None across the three locks, on both sides of the switch', () => {
-    for (const kind of ['staff', 'submission'] as const) {
+    for (const kind of ['staff', 'submission', 'other'] as const) {
       const internal = internalCheckboxState(kind, 'none', false)
       expect(visibleClosingReasons('none', internal.reason)).toEqual({ shared: 'Not used without closing graphics.', onset: null, internal: null })
     }

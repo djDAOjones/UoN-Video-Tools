@@ -106,9 +106,11 @@ export interface TitleCardBoxState {
  * last chose for it. A student submission's is ticked and locked, because
  * a submission always has its card (VH-128), as the closing's "Internal use
  * only" box is; the staff card's tick and fields are kept for the way back.
+ * Other video's is unticked and locked: it has no card (VH-129).
  */
 export function titleCardBoxState(kind: VideoKind, staffChecked: boolean): TitleCardBoxState {
   if (kind === 'submission') return { checked: true, disabled: true, reason: t().titleCard.forSubmission }
+  if (kind === 'other') return { checked: false, disabled: true, reason: t().titleCard.forOther }
   return { checked: staffChecked, disabled: false, reason: null }
 }
 
@@ -122,6 +124,7 @@ export function titleCardBoxState(kind: VideoKind, staffChecked: boolean): Title
  */
 export function titleCardRuleText(kind: VideoKind, staffChecked: boolean): string | null {
   if (kind === 'submission') return t().titleCard.submission.fieldsRule
+  if (kind === 'other') return null
   return staffChecked ? [t().titleCard.fieldsRule, t().titleCard.fieldsRuleNext].join(sentenceGap()) : null
 }
 
