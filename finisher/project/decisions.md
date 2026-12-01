@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-01 — VH-129 — The plan: two build-time editions on today's interface, each with its own name, form, help link and statement; the student's without the official endings
+
+**Decision:** VH-129 builds a staff and a student edition from one source by Vite's mode, the student's without the four official tails or the code that names one, refused by the page, the worker and the pipeline; its criteria are rewritten from the owner's answers, and each edition has its own feedback form, replacing the shared one — on his words of 2026-11-30 and 2026-12-01 (VH-129's Notes).
+
+**Rationale:** The plan, reviewed by Codex (gpt-6.2-astra, high, twice: "revise", then its answers), is in the orchestrator's lane for VH-129, `plan.md`; its steps are commits 2 to 7 of this item: the edition at build time and the student bundles; the pipeline's refusal; the two pages; the names, help, feedback and packages; the statements; the documents. The owner settled: the editions' names and closings, the student switch "Coursework submission" or "Other video" with Internal use only locked on, the staff page with no switch, Smaller file first for students, each edition its own help link and statement, one copy of the student edition on the student site that the staff side links to ("Link to it"), the two Xerte addresses (`play_56624` staff, `play_57263` student), and the two forms (staff `uET11ijMNh`, student `hxykLg0f8X`), which change answer 9's "Shared" for the form only; the problem report stays shared, its subject and copied text naming the edition. The writer's choices, each the owner's to overturn and named in the handover: the student page opens on Coursework submission, the owner's order, when nothing is remembered; the staff page's footer links to the student edition; the translation email's subject names the edition; the student builds write `dist-student/` beside `dist/`, so the parent's workflow can copy both, staff kept at `finisher/` on the preview and the student at `finisher-student/`, sibling folders, so neither service worker controls the other; on Xerte each edition needs its own upload folder for the same reason. The student scripts leave out the official tail's code, which a `define` folds (Codex checked it in Vite 8.2.2); their source maps keep their sources, as VH-40's diagnostics policy has it, because the repository is public and the student edition steers, not locks (answer 11). Both editions share one origin on the preview and on Xerte, so the staff page never reads or writes the remembered side. The student page's own WAVE check is a person's and a close condition. VH-251 ports, beside the rest of today's interface: the switch per edition and Other video with its record and summary; Internal use only locked in the student edition; the title card under Other video; the student preset's start; the names per edition; the footer's help link, form and the staff link to the student edition; the statement per edition; the inventory's assertions for both editions. The preview's two folders and the placeholder lobby are the parent's (its wish PLAN-14.1); this item closes when they ship.
+
+**Supersedes:** none
+
+**Deferred:** VH-251
+
 ## 2026-11-30 — PLAN-15 — VH-129, the staff and student editions, comes before the rebuild: Phase 12 waits with VH-250 at step 2 of 19
 
 **Decision:** VH-129 follows Name Graphics' pilot (VNG-15), on today's interface, starting on the owner's answers; Phase 12 waits with VH-250's steps 1 and 2 in, and resumes at step 3 after VH-129 and Name Graphics' VNG-6, its items unchanged; VH-251 then ports what the student edition changes in the interface and covers both editions — on the parent's PLAN-14 of 2026-11-30, the owner's order.
@@ -467,15 +477,3 @@
 **Decision:** two samples are named in tracked files only as "Interview A" and "Testimonial video B", because the repository is public and their real names identify a person and a health topic.
 **Rationale:** On the owner's word of 2026-11-12, during a repository tidy, the names were replaced in two test files (labels and one fixture key, no behaviour change) and six review evidence files. The alias-to-file map is samples/ALIASES.md, which is Git-ignored and stays local. Earlier commits still carry the real names; history is not rewritten. A new sample whose name identifies a person or a sensitive topic gets an alias the same way.
 **Supersedes:** none
-
-## 2026-11-12 — V31-REFRESH-3 — The project takes pm-next v3.1 as the lab builds it at 8d4e029: six tools and the intake verb replaced as a set, the record kept
-
-**Decision:** the project runs pm-next v3.1 at PM-Skills lab 8d4e029 from the commit carrying this entry: tools/brief, check, find, ledger, structure and view and verbs/intake.md replaced as a set; no pack, no App opinion line and no template is taken — because the owner released the lab's refresh of the four field projects on 2026-11-11 ("Yes, use gh", "Yes, merge on green").
-
-**Rationale:** The lab's V31-REFRESH-3. Every installed tool, verb, AGENTS.md and CLAUDE.md matched 4ab66b5's bytes, so no local edit is carried; tools/read.mjs, AGENTS.md and CLAUDE.md are unchanged in the build. The criterion's "migrate tool's upgrade" was met by the by-hand route of V31-REFRESH (the tool has no route for a later v3.1 over an installed one). The signed profile, rules file and brief are untouched, so the templates' comment changes are not taken. The project's own project/architecture.md is unchanged and is not the 3.26 C4 record: the lab's first candidate (462da4a) failed the checker 19 times on it, and 8d4e029 repaired that (only a file carrying the template's mark line is the record). The checker's output equals the base's line for line (0 failures, 1 warning, VH-122's sample path), and the start read is byte-identical at the base and here. Rollback: revert the commits newest first, or the pull request's merge commit; nothing outside the repository changes.
-
-- Migration edit: none — every replaced file was 4ab66b5's, byte for byte
-
-**Supersedes:** none
-
-**Deferred:** none
