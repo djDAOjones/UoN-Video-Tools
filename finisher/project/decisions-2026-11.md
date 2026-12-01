@@ -384,3 +384,15 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** none
 
 **Deferred:** VH-204, VH-226
+
+## 2026-11-12 — V31-REFRESH-3 — The project takes pm-next v3.1 as the lab builds it at 8d4e029: six tools and the intake verb replaced as a set, the record kept
+
+**Decision:** the project runs pm-next v3.1 at PM-Skills lab 8d4e029 from the commit carrying this entry: tools/brief, check, find, ledger, structure and view and verbs/intake.md replaced as a set; no pack, no App opinion line and no template is taken — because the owner released the lab's refresh of the four field projects on 2026-11-11 ("Yes, use gh", "Yes, merge on green").
+
+**Rationale:** The lab's V31-REFRESH-3. Every installed tool, verb, AGENTS.md and CLAUDE.md matched 4ab66b5's bytes, so no local edit is carried; tools/read.mjs, AGENTS.md and CLAUDE.md are unchanged in the build. The criterion's "migrate tool's upgrade" was met by the by-hand route of V31-REFRESH (the tool has no route for a later v3.1 over an installed one). The signed profile, rules file and brief are untouched, so the templates' comment changes are not taken. The project's own project/architecture.md is unchanged and is not the 3.26 C4 record: the lab's first candidate (462da4a) failed the checker 19 times on it, and 8d4e029 repaired that (only a file carrying the template's mark line is the record). The checker's output equals the base's line for line (0 failures, 1 warning, VH-122's sample path), and the start read is byte-identical at the base and here. Rollback: revert the commits newest first, or the pull request's merge commit; nothing outside the repository changes.
+
+- Migration edit: none — every replaced file was 4ab66b5's, byte for byte
+
+**Supersedes:** none
+
+**Deferred:** none
