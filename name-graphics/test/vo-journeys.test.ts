@@ -281,6 +281,27 @@ describe('the VoiceOver journeys', () => {
     expect(judge('skip-link-vo', [entry([heading]), step(1, 'act', [heading])])).toBe(0)
   })
 
+  // The owner's temporary exception (project/decisions.md, 2026-12-01): no journey claims VoiceOver for 1.1.1, 2.1.2,
+  // 2.4.3, 4.1.2 or 4.1.3 while the page has nothing to prove them by, a graphic, a second or custom control, or a status
+  // message. The gate proves the built page matches each state's reviewed snapshot, so a snapshot that gains any other
+  // role, or a second link, ends the exception here: re-rule it with the owner (wish VNG-15.6) before changing this test.
+  // The gate's journeys catch a second Tab stop, an input or a live region; a decorative image, which the snapshot
+  // omits, or a control shown only after an interaction is caught by neither (Codex's round 31).
+  it("hold the page to the owner's temporary VoiceOver exception, until it is re-ruled", async () => {
+    const { project } = await read()
+    const present = ['link', '/url', 'banner', 'main', 'heading', 'paragraph', 'contentinfo']
+    const excepted = ['1.1.1', '2.1.2', '2.4.3', '4.1.2', '4.1.3']
+    expect(project.states.length).toBeGreaterThan(0)
+    for (const state of project.states) {
+      const roles = (state.snapshot ?? '').split('\n').map((l) => /^\s*- (\/url|[a-z]+)/.exec(l)?.[1] ?? l.trim())
+      const others = roles.filter((r) => !present.includes(r))
+      expect(others, `${state.name}: re-rule the exception (decision of 2026-12-01, wish VNG-15.6)`).toEqual([])
+      expect(roles.filter((r) => r === 'link'), `${state.name}: a second link ends the exception: re-rule it (decision of 2026-12-01, wish VNG-15.6)`).toHaveLength(1)
+    }
+    for (const j of project.extended?.voJourneys ?? [])
+      for (const id of excepted) expect(j.rows, `${j.name} claims ${id}: re-rule the exception first (decision of 2026-12-01, wish VNG-15.6)`).not.toContain(id)
+  })
+
   it('leave the main role to the gate snapshot, which the landmark phrase cannot tell from a region', async () => {
     const { project } = await read()
     for (const state of project.states) expect(state.snapshot?.split('\n')).toContain('- main:')

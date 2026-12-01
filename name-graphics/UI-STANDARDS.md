@@ -196,6 +196,11 @@ Target **WCAG 2.2 AAA** for all applicable UI. Document exceptions
 explicitly. Where a criterion cannot reasonably apply, record it in
 implementation notes.
 
+A temporary exception (decision, 2026-12-01): **no VoiceOver check
+for 1.1.1, 2.1.2, 2.4.3, 4.1.2 and 4.1.3** while the page has one
+link and no graphic, custom control or status message. Re-rule it
+with the owner first; the gate catches most such changes.
+
 ### Perceivable
 
 - Text contrast: **7:1** (large text may use **4.5:1** where WCAG
