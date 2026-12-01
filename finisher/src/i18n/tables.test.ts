@@ -274,14 +274,27 @@ describe('the closing graphics, word for word (VH-149)', () => {
     expect(zh.trim.intro).not.toContain('结尾图形不需要')
   })
 
-  it("keeps the statement's first sentence as it was, less the one VH-148 dropped", () => {
-    expect(LANGUAGE_TABLES['zh-Hans']!.statement.covers).toBe('本声明适用于 UoN 视频成片工具，即您当前所在的页面。')
+  it("keeps the statement's first sentence as it was, less the one VH-148 dropped, naming each edition (VH-129)", () => {
+    expect(LANGUAGE_TABLES['zh-Hans']!.statement.covers).toEqual({
+      staff: '本声明适用于 UoN 教职员工视频成片工具，即您当前所在的页面。大学在 {site} 发布该工具。',
+      student: '本声明适用于 UoN 学生视频成片工具，即您当前所在的页面。大学在 {site} 发布该工具。',
+    })
     const ms = LANGUAGE_TABLES['ms-MY']!
-    expect(ms.statement.covers).toBe(
-      'Kenyataan ini meliputi Penyiap Video UoN, iaitu halaman yang sedang anda gunakan.',
-    )
+    expect(ms.statement.covers).toEqual({
+      staff:
+        'Kenyataan ini meliputi Penyiap Video Kakitangan UoN, iaitu halaman yang sedang anda gunakan. Universiti menerbitkannya di {site}.',
+      student:
+        'Kenyataan ini meliputi Penyiap Video Pelajar UoN, iaitu halaman yang sedang anda gunakan. Universiti menerbitkannya di {site}.',
+    })
     // One word for the statement: its heading's.
-    expect(ms.statement.covers.split(' ')[0]).toBe(ms.statement.heading.split(' ')[0])
+    for (const covers of Object.values(ms.statement.covers)) {
+      expect(covers.split(' ')[0]).toBe(ms.statement.heading.split(' ')[0])
+    }
+    // Each names its own edition as the heading does.
+    for (const table of Object.values(LANGUAGE_TABLES)) {
+      expect(table.statement.covers.staff).toContain(table.app.title.staff)
+      expect(table.statement.covers.student).toContain(table.app.title.student)
+    }
   })
 })
 

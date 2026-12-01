@@ -16,6 +16,7 @@ import {
   STATEMENT_NEXT_REVIEW_DATE,
   STATEMENT_PREPARED_DATE,
   STATEMENT_UPDATED_DATE,
+  STUDENT_STATEMENT_WRITTEN_DATE,
   WAVE_CHECK_DATE,
 } from '../config/accessibility'
 import { FEEDBACK_ADDRESS } from '../config/feedback'
@@ -114,6 +115,7 @@ describe('the statement’s dates (VH-130)', () => {
       STATEMENT_UPDATED_DATE,
       STATEMENT_NEXT_REVIEW_DATE,
       WAVE_CHECK_DATE,
+      STUDENT_STATEMENT_WRITTEN_DATE,
     ]) {
       expect(dateFormatter('en-GB')(date), date).not.toBe(date)
     }

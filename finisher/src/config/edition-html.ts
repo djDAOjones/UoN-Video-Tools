@@ -12,7 +12,8 @@
  * tests it as text.
  */
 
-import { EDITION_NAMES, type Edition } from './edition-build'
+import { enGB } from '../i18n/en-GB'
+import { EDITION_ADDRESSES, EDITION_NAMES, type Edition } from './edition-build'
 
 /** The video-type switch's sides, by their `value`, in the page's order. */
 const SEGMENT = (value: string): RegExp =>
@@ -28,6 +29,22 @@ const HELP_ITEM = (id: string): RegExp =>
 /** The staff footer's group that links to the student edition, comment, heading and link. */
 const STUDENT_EDITION_GROUP =
   /\n[ \t]*<!-- VH-129: staff edition only[\s\S]*?-->\s*<h3 data-i18n="footer\.groups\.students">[^<]*<\/h3>\s*<p class="student-edition-entry">\s*<a [^>]*id="student-edition-link"[^>]*>[^<]*<\/a>\s*<\/p>/g
+
+/** A paragraph of the statement, by its `data-i18n` key's section and name. */
+const STATEMENT = (section: string, key: string): RegExp =>
+  new RegExp(`\\n[ \\t]*<p data-i18n="statement\\.${section}\\.${key}">[^<]*</p>`, 'g')
+
+/** A student statement's sentence in place of what its page has not had, with its comment. */
+const PENDING = (section: string): RegExp =>
+  new RegExp(
+    `\\n[ \\t]*<!-- VH-129: the student edition's in place[\\s\\S]*?-->\\s*<p data-i18n="statement\\.${section}\\.pending">[^<]*</p>`,
+    'g',
+  )
+
+/** The statement's first sentence in English, its edition's name and Xerte page filled. */
+export function coversSentence(edition: Edition): string {
+  return enGB.statement.covers[edition].replace('{site}', EDITION_ADDRESSES[edition])
+}
 
 /** `html` unchanged, or an error naming the marker unless `pattern` occurs exactly once. */
 function present(html: string, pattern: string | RegExp): string {
@@ -72,9 +89,13 @@ export function editionHtmlFor(html: string, path: string, edition: Edition): st
  * the output on Smaller file. The closing's type is Cut in both, as the page
  * already opens.
  *
- * Both (answers 6 and 8, criterion 11): the edition's name in the `<title>`
- * and the heading, the heading bound to its own key; only the edition's own
- * help link; the link to the student edition on the staff page only.
+ * Both (answers 6 and 8, criteria 9 and 11): the edition's name in the
+ * `<title>` and the heading, the heading bound to its own key; only the
+ * edition's own help link; the link to the student edition on the staff page
+ * only; the statement's first sentence, its name and page; its compliance
+ * and testing as each page has had them: the staff page's assessment, WAVE
+ * check, checks by hand and automated walk, the student page's sentences that
+ * it has had none of them yet.
  */
 export function editionHtml(html: string, edition: Edition): string {
   return edition === 'staff' ? staffControls(named(html, edition)) : studentControls(named(html, edition))
@@ -89,12 +110,33 @@ function named(html: string, edition: Edition): string {
     '<h1 class="page-title" data-i18n="app.title">UoN Video Finisher</h1>',
     `<h1 class="page-title" data-i18n="app.title.${edition}">${name}</h1>`,
   )
+  // The statement's first sentence, its name and page, before any script
+  // paints it again in the page's language.
+  page = once(
+    page,
+    '<p id="statement-covers"></p>',
+    `<p id="statement-covers">${coversSentence(edition)}</p>`,
+  )
   if (edition === 'staff') {
+    page = present(page, STATEMENT('compliance', 'text'))
+    page = once(page, PENDING('compliance'), '')
+    page = present(page, '<p id="statement-wave"></p>')
+    page = present(page, STATEMENT('testing', 'manual'))
+    page = present(page, STATEMENT('testing', 'walk'))
+    page = once(page, PENDING('testing'), '')
     page = present(page, HELP_ITEM('contact-creators'))
     page = once(page, HELP_ITEM('contact-self-service'), '')
     // Unchanged, but required: a staff page without the link stops the build.
     return present(page, STUDENT_EDITION_GROUP)
   }
+  // Criterion 9: the student statement claims no check its page has not had.
+  // Its compliance not yet assessed, and its review to come, as its painter says.
+  page = once(page, STATEMENT('compliance', 'text'), '')
+  page = present(page, PENDING('compliance'))
+  page = once(page, /\n[ \t]*<p id="statement-wave"><\/p>/g, '')
+  page = once(page, STATEMENT('testing', 'manual'), '')
+  page = once(page, STATEMENT('testing', 'walk'), '')
+  page = present(page, PENDING('testing'))
   page = present(page, HELP_ITEM('contact-self-service'))
   page = once(page, HELP_ITEM('contact-creators'), '')
   return once(page, STUDENT_EDITION_GROUP, '')

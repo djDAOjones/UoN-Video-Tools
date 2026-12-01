@@ -288,6 +288,7 @@ const PLACEHOLDERS: Readonly<Record<string, string>> = {
   title: 'a heading from this sheet',
   detail: 'a sentence from this sheet',
   address: 'an email address',
+  site: 'the web address where the University publishes this page, like https://xerte.nottingham.ac.uk/play_56624',
   stem: "the user's own file name, without its ending",
   mark: 'a word from save.marks',
   where: 'save.downloadIos or save.downloadOther',
@@ -511,8 +512,10 @@ const NOTES: Readonly<Record<string, string>> = {
     'Shown alone, as a whole value. The same words as format.lessThanASecond, with a capital where the language has one.',
   'statement.heading':
     'The heading of the panel, so no full stop. A formal statement, as on any official website.',
-  'statement.covers':
-    'UoN Video Finisher is the product name: use the same name as app.title. A formal statement: use a formal register throughout.',
+  'statement.covers.staff':
+    'The staff edition’s statement. UoN Staff Video Finisher is the product name: use the same words as app.title.staff. A formal statement: use a formal register throughout. Use the same words as statement.covers.student, with the other name.',
+  'statement.covers.student':
+    'The student edition’s statement. UoN Student Video Finisher is the product name: use the same words as app.title.student. A formal statement: use a formal register throughout. Use the same words as statement.covers.staff, with the other name.',
   'statement.aim': 'Introduces the five lines that follow, which complete its last sentence.',
   ...listNotes('statement.abilities', enGB.statement.abilities, COMPLETES_ABLE_TO),
   'statement.limits.intro': 'Introduces the six lines that follow.',
@@ -530,10 +533,14 @@ const NOTES: Readonly<Record<string, string>> = {
     'The name of an official UK advice service, shown as a link that opens its website in a new tab: keep saying so in the link. Give its English name with a translation in brackets, or name it as your language normally would.',
   'statement.compliance.text':
     'Keep WCAG, AA and AAA as they are; 2.2 is a version number. Use the usual name in your language for the Web Content Accessibility Guidelines, if there is one.',
+  'statement.compliance.pending':
+    'The student edition’s statement only, in place of statement.compliance.text: its page has not been assessed yet. Keep WCAG and AAA as they are; 2.2 is a version number. Use the same name for the Web Content Accessibility Guidelines as statement.compliance.text.',
   'statement.testing.wave':
     'Keep the names WAVE and WebAIM as they are. The score is 10 out of 10.',
   'statement.testing.manual': 'Keep the name Chrome as it is.',
   'statement.testing.walk': 'Keep the name Chrome as it is.',
+  'statement.testing.pending':
+    'The student edition’s statement only, in place of the checks its page has not yet had. Keep the names WAVE and Chrome as they are. Say "by hand" with the same words as statement.testing.manual.',
   'statement.plans.intro':
     'Introduces the four lines that follow: the tests needed before the tool can be said to meet the guidelines in full.',
   ...listNotes('statement.plans.items', enGB.statement.plans.items, NEXT_TEST),
@@ -543,6 +550,8 @@ const NOTES: Readonly<Record<string, string>> = {
   ...listNotes('statement.plans.optionalItems', enGB.statement.plans.optionalItems, COMPLETES_THINKING_OF),
   'statement.plans.optionalItems.0': `${COMPLETES_THINKING_OF} Keep axe and Lighthouse as they are: they are the names of tools.`,
   'statement.about.dates': 'Keep the name Joe Bell as it is.',
+  'statement.about.pending':
+    'The student edition’s statement only, in place of statement.about.dates: it has not been reviewed yet. Use the same words for "This statement was written on" as statement.about.dates.',
   'footer.groups.help': FOOTER_QUESTION,
   'footer.groups.problem': FOOTER_QUESTION,
   'footer.groups.opinion': FOOTER_QUESTION,

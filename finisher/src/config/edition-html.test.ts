@@ -13,7 +13,7 @@ import { enGB } from '../i18n/en-GB'
 import { msMY } from '../i18n/ms-MY'
 import { zhHans } from '../i18n/zh-Hans'
 import { EDITION_ADDRESSES, EDITION_NAMES } from './edition-build'
-import { APP_PAGE_PATH, editionHtml, editionHtmlFor } from './edition-html'
+import { APP_PAGE_PATH, coversSentence, editionHtml, editionHtmlFor } from './edition-html'
 import { FEEDBACK_FORM_URLS, HELP_LINKS, STUDENT_EDITION_URL } from './feedback'
 
 const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
@@ -124,6 +124,67 @@ describe('the names, links and forms each edition has (answers 6 and 8, criterio
   })
 })
 
+describe('one statement per edition (criterion 9)', () => {
+  /** The keys of a statement section's paragraphs, in order, and its painted WAVE sentence. */
+  const section = (html: string, from: string, to: string) => {
+    const body = markup(html)
+    const part = body.slice(
+      body.indexOf(`data-i18n="statement.${from}.heading"`),
+      body.indexOf(`data-i18n="statement.${to}.heading"`),
+    )
+    return [...part.matchAll(/<p (?:data-i18n="statement\.[a-z]+\.([a-z]+)"|id="statement-(wave)")/g)].map(
+      (match) => match[1] ?? `#${match[2]}`,
+    )
+  }
+  const testing = (html: string) => section(html, 'testing', 'plans')
+  const compliance = (html: string) => section(html, 'compliance', 'testing')
+  /** The covers paragraph's words as built. */
+  const covers = (html: string) =>
+    /<p id="statement-covers">([^<]*)<\/p>/.exec(markup(html))?.[1]
+
+  it('gives the staff statement every check its page has had, and no pending sentence', () => {
+    const staff = editionHtml(page, 'staff')
+    expect(testing(staff)).toEqual(['#wave', 'automated', 'manual', 'walk'])
+    expect(compliance(staff)).toEqual(['text'])
+    expect(covers(staff)).toBe(
+      'This statement covers UoN Staff Video Finisher, the page you are on. The University publishes it at https://xerte.nottingham.ac.uk/play_56624.',
+    )
+  })
+
+  it('gives the student statement only the automated tests and the sentence that the rest are to come', () => {
+    const student = editionHtml(page, 'student')
+    expect(testing(student)).toEqual(['automated', 'pending'])
+    // Not yet assessed (codex-12): no compliance status the student page has not earned.
+    expect(compliance(student)).toEqual(['pending'])
+    expect(covers(student)).toBe(
+      'This statement covers UoN Student Video Finisher, the page you are on. The University publishes it at https://xerte.nottingham.ac.uk/play_57263.',
+    )
+    expect(coversSentence('student')).toBe(covers(student))
+    expect(student).not.toContain('statement-wave')
+  })
+
+  it('names each edition and its own page in its statement, in every table', () => {
+    for (const table of [enGB, zhHans, msMY]) {
+      for (const edition of ['staff', 'student'] as const) {
+        expect(table.statement.covers[edition]).toContain(table.app.title[edition])
+        expect(table.statement.covers[edition]).toContain('{site}')
+      }
+    }
+    expect(enGB.statement.testing.pending).toContain('We have not yet checked this page with WAVE')
+    // No review claimed for the student statement, nor a second tool or staff in its plans (codex-12).
+    expect(enGB.statement.about.pending).not.toMatch(/Joe Bell|reviewed it\./)
+    expect(enGB.statement.plans.optionalItems.join(' ')).not.toMatch(/second|staff/i)
+  })
+
+  it('names nothing of the staff edition in the student page', () => {
+    const student = markup(editionHtml(page, 'student'))
+    expect(student).not.toContain(EDITION_NAMES.staff)
+    expect(student).not.toContain(EDITION_ADDRESSES.staff)
+    expect(student).not.toContain('Creators team')
+    expect(student).not.toContain('Staff video')
+  })
+})
+
 describe('a page whose markers moved', () => {
   it.each(['staff', 'student'] as const)('stops the %s build, naming what it missed', (edition) => {
     const moved = page.replace('id="closing-internal"', 'id="closing-internal-box"')
@@ -139,6 +200,10 @@ describe('a page whose markers moved', () => {
       page.replace('id="contact-creators"', 'id="contact-staff"'),
       page.replace('id="contact-self-service"', 'id="contact-students"'),
       page.replace('id="student-edition-link"', 'id="students-link"'),
+      page.replace('<p id="statement-covers"></p>', '<p id="statement-intro"></p>'),
+      page.replace('data-i18n="statement.compliance.pending"', 'data-i18n="statement.compliance.later"'),
+      page.replace('data-i18n="statement.testing.walk"', 'data-i18n="statement.testing.tour"'),
+      page.replace('data-i18n="statement.testing.pending"', 'data-i18n="statement.testing.later"'),
     ]) {
       expect(() => editionHtml(changed, edition)).toThrow(/expected one/)
     }
