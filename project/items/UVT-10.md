@@ -23,7 +23,7 @@ owner's order of 2026-11-30 (PLAN-14), before VH-129 closes.
 
 Updated: 2026-12-01
 
-Next step: step 2, the deploy workflow and its test.
+Next step: step 3, the lobby's three links, its tests and accessibility declarations, the README's addresses and the architecture record.
 
 Open question: None.
 
@@ -38,3 +38,4 @@ Open question: None.
 ## Notes
 
 - 2026-12-01 — Raised from wish PLAN-14.1, promoted. Measured in the worktree at `eb641f3c`: the staff build at `BASE_PATH=/UoN-Video-Tools/finisher/` writes finisher/dist/index.html titled `UoN Staff Video Finisher`, the student build at `/UoN-Video-Tools/finisher-student/` writes finisher/dist-student/index.html titled `UoN Student Video Finisher`, both ignored by `finisher/.gitignore`.
+- 2026-12-01 — Step 2: the deploy workflow checks finisher/dist-student absent, builds the student edition after the staff's at its own base path, gathers it into its own folder and checks each edition's head title with `scripts/check-site-title.mjs` before the upload. The script, with no dependency, reads a title only from the plain head Vite writes — UTF-8 bytes with at most one byte-order mark, `<!doctype html>`, `<html>`, `<head>` opening with a quoted `<meta charset="utf-8">` in the first 1,024 bytes, then meta, link, base, style and script tags (no `<!--` in a script, no escape character) before a title with no character reference — and is built to read none from a page of any other shape. On both editions built locally it read `UoN Staff Video Finisher` and `UoN Student Video Finisher` and refused each swap; its tests refuse a title in a comment, script, template, attribute or the body, an end tag or text before the title, a character reference, a missing doctype, two byte-order marks, another charset, an unquoted one or none, and bytes that are not UTF-8. `scripts/deploy-workflow.test.mjs` reads the site's folders from a table, independent of the lobby, admits only the three builds between the clean check and the gather and only the gather's own commands in it, reads values only in this workflow's own layout (a literal block for `run`, its lines starting exactly ten spaces in, single-line values otherwise, ASCII spaces, printable ASCII and line feeds alone) and refuses any other form, so a check cannot pass on a value YAML reads otherwise, and runs the clean, gather and title commands under bash -e on fixtures; each of the twenty-nine mutation probes of the workflow in the lane failed it, the review's fifteen rounds among them.
