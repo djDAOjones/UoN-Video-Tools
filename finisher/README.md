@@ -1,9 +1,16 @@
 # UoN Video Finisher
 
-A browser-based tool that helps University of Nottingham staff prepare
-educational video for publication: approved opening branding and closing
-graphics, consistent audio levels, and a correctly encoded MP4 — with no
-software to install and **no media leaving the user's device**.
+A browser-based tool that helps University of Nottingham staff, and
+students, finish a recorded video: closing graphics, consistent audio
+levels, and a correctly encoded MP4 — with no software to install and **no
+media leaving the user's device**.
+
+It is built as two editions from one source (VH-129): **UoN Staff Video
+Finisher**, with every closing and an optional staff title card, and **UoN
+Student Video Finisher**, for coursework submissions and other student videos,
+whose closing graphics, when a video has them, are always marked "Internal use
+only", never the official closing.
+[`DEV-INFRASTRUCTURE.md`](DEV-INFRASTRUCTURE.md) → "Editions" says how.
 
 It is one of the [UoN Video Tools](../README.md): this folder, `finisher/`,
 in the repository `djDAOjones/UoN-Video-Tools`, beside Video Name Graphics
@@ -12,8 +19,14 @@ in the repository `djDAOjones/UoN-Video-Tools`, beside Video Name Graphics
 ## Status
 
 **Live as an unadvertised pilot** at
-<https://djdaojones.github.io/UoN-Video-Tools/finisher/>, built from `main`
-on every push; the public home is Xerte (VH-14). The MVP
+<https://djdaojones.github.io/UoN-Video-Tools/finisher/> (the staff edition),
+built from `main` on every push; the student edition's preview folder is the
+root's to add (wish PLAN-14.1). The public home is Xerte (VH-14), each edition
+uploaded to its own page: the staff edition's at
+<https://xerte.nottingham.ac.uk/play_56624>, the student edition's at
+<https://xerte.nottingham.ac.uk/play_57263>. 0.3.1, whose upload is
+pending, is the one package cut before the split: no release holds the two
+editions yet. The MVP
 shipped 2026-08-25: a real recording goes in and a branded, correctly-levelled
 MP4 comes out, entirely on the user's device.
 
@@ -27,8 +40,9 @@ Three things are worth knowing before using it in anger:
   told to switch rather than served a different format — spec §6.1 says MP4,
   and a WebM/Opus path for them is iceboxed behind D11 (VH-49).
 - **Opening sequences are withdrawn**, because no approved asset exists (VH-33).
-- **Every closing choice is available** — a clean cut, or a fade or slide over
-  the picture or over a freeze frame, in blue or white, or none. The two
+- **Every closing animation is available in both editions** — a clean cut,
+  or a fade or slide over the picture or over a freeze frame, in blue or
+  white, or none. Only the staff edition can end on the official closing. The two
   compositing modes were withdrawn in August for being wrong in Firefox; VH-44
   fixed that by detecting the engine's behaviour rather than its name, VH-46b
   put them back on 2026-08-27, and VH-90 made the choice three controls —
@@ -37,15 +51,19 @@ Three things are worth knowing before using it in anger:
 ## Help and feedback
 
 The page's footer groups its routes by need (VH-182); every address is in
-[`src/config/feedback.ts`](src/config/feedback.ts):
+[`src/config/feedback.ts`](src/config/feedback.ts). Each edition shows only
+its own (VH-129):
 
-- **Help, staff:** the Creators team on Teams (`CREATORS_TEAM_URL`).
-- **Help, students:** University Self Service, <https://selfservice.nottingham.ac.uk>
-  (`SELF_SERVICE_URL`).
+- **Help:** the staff edition, the Creators team on Teams
+  (`CREATORS_TEAM_URL`); the student edition, University Self Service,
+  <https://selfservice.nottingham.ac.uk> (`SELF_SERVICE_URL`).
 - **A problem:** the Report a problem button prepares an email, with details
   that help find the fault, to the learning content team
-  (`FEEDBACK_ADDRESS`); the user sends it from their own email app.
-- **An opinion:** the feedback form (`FEEDBACK_FORM_URL`).
+  (`FEEDBACK_ADDRESS`), its subject naming the edition; the user sends it
+  from their own email app.
+- **An opinion:** the edition's own feedback form (`FEEDBACK_FORM_URLS`).
+- **Students:** the staff edition also links to the student edition's page
+  (`STUDENT_EDITION_URL`).
 
 ## Quick start
 
@@ -59,7 +77,9 @@ The install is the repository root's, one for every tool. Then open <http://loca
 | Command | Does |
 | --- | --- |
 | `npm run dev` | Dev server at <http://localhost:5173> |
-| `npm run build` | Static output to `dist/` |
+| `npm run build` | The staff edition's static output to `dist/` |
+| `npm run build:student` | The student edition's static output to `dist-student/` |
+| `npm run package:xerte` | The staff edition's Xerte zip; `-- --edition student` the student's |
 | `npm run check` | The one quality gate — types, lint, tests, build, docs; at the root, every tool's |
 | `npm test` | Test suite, including the EBU Tech 3341 meter validation |
 
