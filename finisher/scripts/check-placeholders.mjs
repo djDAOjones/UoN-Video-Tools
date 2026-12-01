@@ -18,7 +18,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 const ROOT = process.cwd()
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'coverage', 'pm_skills', 'samples'])
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'dist-student', 'coverage', 'pm_skills', 'samples'])
 /**
  * A worktree inside the checkout is another copy of the whole repository, its
  * own `project/migration/` markers included, so the scan would fail on files
