@@ -23,7 +23,7 @@ owner's order of 2026-11-30 (PLAN-14), before VH-129 closes.
 
 Updated: 2026-12-01
 
-Next step: step 5, the close: the latest run green, the live preview's three addresses checked by title and the lobby's links, then rule 6.
+Next step: None.
 
 Open question: None.
 
@@ -45,3 +45,4 @@ Open question: None.
 - 2026-12-01 — The owner, on 2026-11-30, asked "Which lobby should list Route Plotter and the Name Graphics Generator?", answered "Both lobbies". The staff lobby lists both of the Finisher's editions and the student lobby only the student edition (the owner's word of 2026-11-25, in VH-129's criteria).
 - 2026-12-01 — The owner, on 2026-12-01, asked "Did "then we will split the apps" mean the staff and student editions?", answered "Yes, the editions". Wish PLAN-11.2 is retired as paid by the Finisher's VH-129.
 - 2026-12-01 — Step 4: the four answers above recorded verbatim; wish UVT-6.10 widened with the Xerte addresses of the tools and the lobbies and "Both lobbies", wish PLAN-14.2 with VH-129's "Link to it", each still one line with its requirements and provenance; PLAN-11.2 retired; `NEXT_STEPS.md` rewritten for today's order, its shape kept.
+- 2026-12-01 — Closed. `main`'s Actions runs green in both jobs, build and deploy: 46699355479 (step 2, `9e14ede0`), 46770917868 (step 3, `fbc32c07`) and 46771735351 (step 4, `ca6ddf12`). The deployed preview, read with `curl -fsS` at 23:50 UTC after the last of them: `https://djdaojones.github.io/UoN-Video-Tools/` titled `UoN Video Tools`, `/finisher/` titled `UoN Staff Video Finisher`, `/finisher-student/` titled `UoN Student Video Finisher`, and the lobby's links exactly UoN Staff Video Finisher → `finisher/`, UoN Student Video Finisher → `finisher-student/`, Video Name Graphics → `name-graphics/`. No owner check is outstanding for this item: VH-129's own (the student page's WAVE check by a person, the owner's review of both statements, the owner's look at the writer's choices) are VH-129's. The owner's instructions for it still in force, verbatim: the order of 2026-11-30, "Quicker order" (PLAN-14), and the standing word of 2026-12-01, "keep starting writers until task complete, then move onto the next task!"; the owner's answers it recorded are the entries above.
