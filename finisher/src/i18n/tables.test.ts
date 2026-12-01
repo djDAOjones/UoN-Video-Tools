@@ -413,7 +413,8 @@ describe("the promises in the title's panel and the switch below step 1 (VH-216,
     const notes = heading!.indexOf('notes')
     const moved = sheetRows().filter(({ key }) => /^(lede\.promises|lede\.formatHelp|videoKind)\b/.test(key))
     const panel = 'In the panel the "?" beside the page heading opens'
-    expect(moved.length).toBe(13)
+    // VH-129: Other video's side and its line under the switch.
+    expect(moved.length).toBe(15)
     for (const row of moved) {
       expect(row.where.startsWith(panel) || row.where.startsWith('Below Step 1: '), row.key).toBe(true)
       expect(rows.find((cells) => cells[0] === row.key)![where], row.key).toBe(row.where)

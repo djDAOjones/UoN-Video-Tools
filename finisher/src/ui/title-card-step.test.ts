@@ -137,6 +137,18 @@ describe('the box on each side of the switch (gating)', () => {
       })
     }
   })
+
+  it('Other video unticks and locks it and says why, whatever the staff card held (VH-129)', () => {
+    for (const held of [true, false]) {
+      expect(titleCardBoxState('other', held)).toEqual({
+        checked: false,
+        disabled: true,
+        reason: 'Only a coursework submission has a title card.',
+      })
+    }
+    expect(titleCardRuleText('other', true)).toBeNull()
+    expect(t().titleCard.forOther).toContain(t().videoKind.options.submission.toLowerCase())
+  })
 })
 
 describe('the rule said before Create (VH-140, audit V-06)', () => {

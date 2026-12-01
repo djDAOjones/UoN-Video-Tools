@@ -90,9 +90,10 @@ export interface InternalCheckboxState {
 /**
  * The checkbox on each side of the switch (VH-131). A staff video's box holds
  * what the user last chose for a staff video, locked only under None. A
- * student submission's is ticked and locked, because any closing it has is
- * Internal use only; under None the reason is None's, as on a staff video,
- * since there is then no closing to mark.
+ * student's, on either side of the student edition's switch, is ticked and
+ * locked, because any closing it has is Internal use only (VH-129); under
+ * None the reason is None's, as on a staff video, since there is then no
+ * closing to mark.
  */
 export function internalCheckboxState(
   kind: VideoKind,
@@ -100,8 +101,8 @@ export function internalCheckboxState(
   staffChecked: boolean,
 ): InternalCheckboxState {
   const noClosing = internalDisabledReason(type)
-  if (kind === 'submission') {
-    return { checked: true, disabled: true, reason: noClosing ?? t().closing.internalForSubmission }
+  if (kind !== 'staff') {
+    return { checked: true, disabled: true, reason: noClosing ?? t().closing.internalForStudent }
   }
   return { checked: staffChecked, disabled: noClosing !== null, reason: noClosing }
 }

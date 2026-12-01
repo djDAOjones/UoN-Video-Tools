@@ -41,11 +41,12 @@ export interface JobRecord {
   readonly closing: ClosingControls
   /** The language of the video's own text, which Internal use only's words are drawn in (VH-132). */
   readonly wordsLanguage: LanguageTag
-  /** Staff video or Student submission, as the switch stood when the job started (VH-131, VH-140). */
+  /** The video type, as the switch stood when the job started (VH-131, VH-140, VH-129). */
   readonly videoKind: VideoKind
   /**
    * Whether a title card opens the video; never its words (VH-127). Its kind
-   * is the video's: the staff card, or a submission's (VH-128).
+   * is the video's: the staff card, or a submission's (VH-128); Other video
+   * has none (VH-129).
    */
   readonly titleCard: boolean
   /**
@@ -198,9 +199,11 @@ export function jobSummaryText(record: JobRecord, made: KeptRange | null = null)
     output: t().preset.inRecord[record.presetId],
     closing: closingChoiceText(record.closing, record.wordsLanguage),
   }
-  const summary = record.titleCard
-    ? t().result.summaryWithCard[record.videoKind]({ ...parts, seconds: TITLE_CARD_SECONDS })
-    : t().result.summary(parts)
+  // Other video never has a card (VH-129), whatever the record's flag says.
+  const summary =
+    record.titleCard && record.videoKind !== 'other'
+      ? t().result.summaryWithCard[record.videoKind]({ ...parts, seconds: TITLE_CARD_SECONDS })
+      : t().result.summary(parts)
   // Read when painted, so a change of the page's language names it, or stops.
   if (record.wordsLanguage === language()) return summary
   return [summary, t().result.videoLanguage({ language: LANGUAGE_NAMES[record.wordsLanguage] })].join(

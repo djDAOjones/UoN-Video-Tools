@@ -61,11 +61,13 @@ export const zhHans: Messages = {
     label: '视频类型',
     options: {
       staff: '教职员工视频',
-      submission: '学生提交作品',
+      submission: '课程作业提交',
+      other: '其他视频',
     },
     result: {
       staff: '由您选择结尾图形，以及是否显示“{words}”。',
       submission: '如果视频有结尾图形，图形会显示“{words}”。',
+      other: '如果视频有结尾图形，图形会显示“{words}”。',
     },
     nextVideo: '对视频类型的更改将用于您制作的下一个视频。',
   },
@@ -204,7 +206,8 @@ export const zhHans: Messages = {
     date: '日期',
     dateHelper: '已填入以视频语言显示的今天日期。',
     dateHelperNext: '您可以更改或清除它。',
-    forSubmission: '学生提交作品始终带有标题卡。',
+    forSubmission: '课程作业提交始终带有标题卡。',
+    forOther: '只有课程作业提交才带有标题卡。',
     fieldsRule: '请填写标题、院系或作者，即可制作卡片。',
     fieldsRuleNext: '日期已为您填好。',
     full: '此字段已满，其余内容未添加。',
@@ -276,7 +279,7 @@ export const zhHans: Messages = {
       cut: '不与“切”一起使用。',
       none: '不使用结尾图形时不适用。',
     },
-    internalForSubmission: '学生提交作品始终启用。',
+    internalForStudent: '学生视频始终启用。',
     result: {
       none: '不会添加大学结尾图形。',
       adds: {

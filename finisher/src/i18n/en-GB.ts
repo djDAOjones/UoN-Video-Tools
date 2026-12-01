@@ -108,11 +108,12 @@ export const enGB = {
   videoKind: {
     /** Its visible label, which is also its accessible name. */
     label: 'Video type',
-    options: { staff: 'Staff video', submission: 'Student submission' },
+    options: { staff: 'Staff video', submission: 'Coursework submission', other: 'Other video' },
     /** The line under the switch: what the side chosen means for the closing. */
     result: {
       staff: 'You choose the closing graphics, and whether they say “{words}”.',
       submission: 'If the video has closing graphics, they say “{words}”.',
+      other: 'If the video has closing graphics, they say “{words}”.',
     },
     /**
      * Under the switch while a video is being made or a finished one is on
@@ -268,7 +269,8 @@ export const enGB = {
     dateHelper: 'Filled with today’s date in the video language.',
     dateHelperNext: 'You can change it or clear it.',
     /** Why the box is ticked and locked, naming the side of the switch that locks it (VH-128). */
-    forSubmission: 'A student submission always has a title card.',
+    forSubmission: 'A coursework submission always has a title card.',
+    forOther: 'Only a coursework submission has a title card.',
     /** Under the box while the staff card's fields show: what a card needs, before Create says it (VH-140). */
     fieldsRule: 'Type a title, department, or authors to make a card.',
     fieldsRuleNext: 'The date is filled in for you.',
@@ -345,7 +347,7 @@ export const enGB = {
     /** Why a control is locked, naming the animation type that locks it. */
     notUsedWith: { cut: 'Not used with Cut.', none: 'Not used without closing graphics.' },
     /** Why "Internal use only" is locked on, naming the side of the switch that locks it (VH-131). */
-    internalForSubmission: 'Always on for a student submission.',
+    internalForStudent: 'Always on for student videos.',
     result: {
       none: 'No University closing graphics will be added.',
       adds: { one: 'Adds {count} second.', other: 'Adds {count} seconds.' },
