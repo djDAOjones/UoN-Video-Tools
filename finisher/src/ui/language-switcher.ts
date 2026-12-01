@@ -18,7 +18,8 @@
  * Node; the DOM is checked in the browser.
  */
 
-import { TRANSLATION_FEEDBACK_ADDRESS, TRANSLATION_FEEDBACK_SUBJECT } from '../config/feedback'
+import type { Edition } from '../config/edition'
+import { TRANSLATION_FEEDBACK_ADDRESS, translationFeedbackSubject } from '../config/feedback'
 import { LANGUAGE_NAMES, MACHINE_TRANSLATED, type LanguageTag } from '../config/languages'
 import { language, t } from '../i18n'
 import { notification } from './notification'
@@ -47,12 +48,12 @@ export function languageOptions(
 
 /**
  * The email link for better wording in one language: the owner's address,
- * and a subject naming the product and the language — nothing about the
+ * and a subject naming the edition (VH-129) and the language — nothing about the
  * video, the file or the device leaves in it (the rules' no-egress line). No
  * body: what to say is the reader's.
  */
-export function translationFeedbackMailto(tag: LanguageTag): string {
-  const subject = `${TRANSLATION_FEEDBACK_SUBJECT}: ${LANGUAGE_NAMES[tag]}`
+export function translationFeedbackMailto(tag: LanguageTag, edition?: Edition): string {
+  const subject = `${translationFeedbackSubject(edition)}: ${LANGUAGE_NAMES[tag]}`
   return `mailto:${TRANSLATION_FEEDBACK_ADDRESS}?subject=${encodeURIComponent(subject)}`
 }
 

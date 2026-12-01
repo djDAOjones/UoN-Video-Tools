@@ -45,7 +45,8 @@ function nodeAt(table: object, path: readonly string[]): unknown {
 
 /** Where each group of messages shows; the longest matching prefix wins. */
 const WHERE: ReadonlyArray<readonly [string, string]> = [
-  ['app.title', 'The page heading, and the title in the browser tab'],
+  ['app.title.staff', 'The staff edition only: the page heading, and the title in the browser tab'],
+  ['app.title.student', 'The student edition only: the page heading, and the title in the browser tab'],
   [
     'app.description',
     'Not shown on the page: its description for search engines and link previews',
@@ -215,6 +216,14 @@ const WHERE: ReadonlyArray<readonly [string, string]> = [
   ['footer.heading', 'The foot of the page: the heading over the help and feedback routes'],
   ['footer.groups', 'The foot of the page: a small heading, a question over the route or routes for it'],
   [
+    'footer.groups.students',
+    'The foot of the staff edition only: a small heading, a question over the link to the student edition',
+  ],
+  [
+    'footer.studentEdition',
+    'The foot of the staff edition only, under "Making a video with students?": a link that opens the student edition, in a new tab',
+  ],
+  [
     'footer.feedbackForm',
     'The foot of the page, under "What do you think of the tool?": a link that opens the feedback form, in a new tab',
   ],
@@ -271,7 +280,7 @@ const PLACEHOLDERS: Readonly<Record<string, string>> = {
   milestone: 'a phrase from progress.milestones',
   progress: 'a stage name and a milestone, from progress.stageMilestone, like "Encoding video — half done"',
   left: 'the time left, from progress.timeLeft or progress.fewSecondsLeft',
-  app: 'the product name, from app.title',
+  app: 'the product name, from app.title.staff or app.title.student',
   part:
     'what part of the video was kept, from result.keptWhole, result.keptPart or result.keptCut',
   output: 'the output chosen, from preset.inRecord',
@@ -345,7 +354,10 @@ function listNotes(prefix: string, items: readonly string[], note: string): Reco
 
 /** Notes for single keys, where the key and its English need more. */
 const NOTES: Readonly<Record<string, string>> = {
-  'app.title': 'The product name. UoN stands for University of Nottingham.',
+  'app.title.staff':
+    'The staff edition’s name, a product name. UoN stands for University of Nottingham. Use the same words as app.title.student, with staff in place of student.',
+  'app.title.student':
+    'The student edition’s name, a product name. UoN stands for University of Nottingham. Use the same words as app.title.staff, with student in place of staff.',
   'language.label': 'The label over the language switcher, also read out by screen readers.',
   'language.machine.title': 'The heading of the note, so no full stop.',
   'language.machine.link':
@@ -509,7 +521,7 @@ const NOTES: Readonly<Record<string, string>> = {
   'statement.limits.items.5':
     'Choose File is the button the browser draws: give it the words your language’s Chrome shows on it. Quote steps.choose in the same words.',
   'statement.limits.items.4':
-    'Keep UoN, MB, GB, H.264 and AAC as they are: these short forms are what the sentence is about. Keep University of Nottingham as app.title’s note gives it.',
+    'Keep UoN, MB, GB, H.264 and AAC as they are: these short forms are what the sentence is about. Keep University of Nottingham as app.title.staff’s note gives it.',
   'statement.contact.text':
     '"The learning content team" is the name of a University team: translate it plainly. The email address is shown as a link.',
   'statement.enforcement.text':
@@ -534,6 +546,9 @@ const NOTES: Readonly<Record<string, string>> = {
   'footer.groups.help': FOOTER_QUESTION,
   'footer.groups.problem': FOOTER_QUESTION,
   'footer.groups.opinion': FOOTER_QUESTION,
+  'footer.groups.students': FOOTER_QUESTION,
+  'footer.studentEdition':
+    'The words of a link on a line of its own, so they must say alone where it goes and that it opens in a new tab: use the same words for "new tab" as footer.contact.creators. UoN Student Video Finisher is the student edition’s name: use the same words as app.title.student.',
   'footer.feedbackForm':
     'The words of a link on a line of its own, so they must say alone where it goes and that it opens in a new tab: use the same words for "new tab" as footer.contact.creators. The form asks what people think of the tool; the words are warm and invite them to say.',
   'footer.contact.creators':

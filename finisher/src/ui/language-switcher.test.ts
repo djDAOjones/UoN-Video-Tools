@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { TRANSLATION_FEEDBACK_ADDRESS, TRANSLATION_FEEDBACK_SUBJECT } from '../config/feedback'
+import { TRANSLATION_FEEDBACK_ADDRESS } from '../config/feedback'
 import {
   LANGUAGE_NAMES,
   LANGUAGES_OFFERED,
@@ -57,14 +57,17 @@ describe('translationFeedbackMailto', () => {
     }
   })
 
-  it('names the product and the language in the subject, and fills nothing else', () => {
+  it('names the edition and the language in the subject, and fills nothing else', () => {
     for (const tag of ['zh-Hans', 'ms-MY'] as const satisfies readonly LanguageTag[]) {
       const { fields } = parts(translationFeedbackMailto(tag))
       // No body, no copy line: nothing about the video, the file or the
       // device goes in the link (the rules' no-egress line).
       expect([...fields.keys()], tag).toEqual(['subject'])
       expect(fields.get('subject'), tag).toBe(
-        `${TRANSLATION_FEEDBACK_SUBJECT}: ${LANGUAGE_NAMES[tag]}`,
+        `UoN Staff Video Finisher translation: ${LANGUAGE_NAMES[tag]}`,
+      )
+      expect(parts(translationFeedbackMailto(tag, 'student')).fields.get('subject'), tag).toBe(
+        `UoN Student Video Finisher translation: ${LANGUAGE_NAMES[tag]}`,
       )
     }
   })

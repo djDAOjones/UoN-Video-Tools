@@ -5,9 +5,29 @@
  * running the command.
  */
 
+import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
-import { hostingReadme, readBuildId } from '../scripts/package-xerte.mjs'
+import {
+  editionFromArgs,
+  hostingReadme,
+  PACKAGES,
+  readBuildId,
+  zipName,
+} from '../scripts/package-xerte.mjs'
+import {
+  EDITION_ADDRESSES,
+  EDITION_NAMES,
+  editionBuild,
+  type Edition,
+} from '../src/config/edition-build'
+
+const scripts = (
+  JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+    scripts: Record<string, string>
+  }
+).scripts
 
 describe('readBuildId', () => {
   it('reads the one build id the bundle carries', () => {
@@ -48,8 +68,32 @@ describe('hostingReadme', () => {
     ],
   })
 
-  it('names the build it describes', () => {
-    expect(readme.split('\n')[0]).toBe('UoN Video Finisher v0.1.0 — build v0.1.0+20261001.231c621')
+  it('names the build it describes, the staff edition by default', () => {
+    expect(readme.split('\n')[0]).toBe(
+      'UoN Staff Video Finisher v0.1.0 — build v0.1.0+20261001.231c621',
+    )
+    expect(readme).toContain('Hosted at https://xerte.nottingham.ac.uk/play_56624\n')
+  })
+
+  it('names the student edition, its page, and its own folder (VH-129)', () => {
+    const student = hostingReadme({
+      edition: 'student',
+      appVersion: 'v0.1.0',
+      buildId: 'v0.1.0+20261001.231c621',
+      files: [{ name: 'index.html', bytes: 5120 }],
+    })
+    expect(student.split('\n')[0]).toBe(
+      'UoN Student Video Finisher v0.1.0 — build v0.1.0+20261001.231c621',
+    )
+    expect(student).toContain('Hosted at https://xerte.nottingham.ac.uk/play_57263\n')
+    expect(student).toContain('This edition needs a folder of its own.')
+    expect(readme).toContain('This edition needs a folder of its own.')
+    // The student side never names the staff side (the root's rules); neither names the other.
+    expect(student).not.toMatch(/staff/i)
+    expect(readme).not.toContain('Student')
+    for (const text of [student, readme]) {
+      expect(Math.max(...text.split('\n').map((line) => line.length))).toBeLessThanOrEqual(78)
+    }
   })
 
   it('says what the server must do: HTTPS, one flat folder, old scripts kept', () => {
@@ -68,5 +112,43 @@ describe('hostingReadme', () => {
     // Names padded to the longest, sizes right-aligned beneath each other.
     expect(readme).toMatch(/^ {2}index\.html {7}5,120 bytes$/m)
     expect(readme).toMatch(/^ {2}app-abc123\.js {2}204,800 bytes$/m)
+  })
+})
+
+describe('each edition its own package (VH-129)', () => {
+  const editions: readonly Edition[] = ['staff', 'student']
+
+  it.each(editions)('names the %s edition and its page as the app does', (edition) => {
+    expect(PACKAGES[edition].name).toBe(EDITION_NAMES[edition])
+    expect(PACKAGES[edition].address).toBe(EDITION_ADDRESSES[edition])
+  })
+
+  it.each(editions)(
+    'builds the %s edition with the script whose mode writes the folder it zips',
+    (edition) => {
+      const { script, dist } = PACKAGES[edition]
+      const mode = /--mode (\S+)/.exec(scripts[script] ?? '')?.[1] ?? ''
+      expect(editionBuild(mode)).toEqual({ edition, xerte: true, outDir: dist })
+    },
+  )
+
+  it('gives each edition its own zip name', () => {
+    const id = 'v0.1.0+20261001.231c621'
+    expect(zipName('staff', id)).toBe(`uon-staff-video-finisher-${id}-site.zip`)
+    expect(zipName('student', id)).toBe(`uon-student-video-finisher-${id}-site.zip`)
+  })
+
+  it('reads the edition from the command line, staff when none is given', () => {
+    expect(editionFromArgs([])).toBe('staff')
+    expect(editionFromArgs(['--edition', 'student'])).toBe('student')
+    expect(editionFromArgs(['--edition=student'])).toBe('student')
+    expect(editionFromArgs(['--edition', 'staff'])).toBe('staff')
+  })
+
+  it('refuses an unknown edition or argument rather than package the staff one', () => {
+    expect(() => editionFromArgs(['--edition', 'students'])).toThrow(/unknown edition "students"/)
+    expect(() => editionFromArgs(['--edition'])).toThrow(/unknown edition ""/)
+    expect(() => editionFromArgs(['--edition', 'toString'])).toThrow(/unknown edition/)
+    expect(() => editionFromArgs(['student'])).toThrow(/unknown argument "student"/)
   })
 })

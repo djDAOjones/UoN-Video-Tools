@@ -2,7 +2,7 @@
 /**
  * Makes the Xerte upload in one command (VH-103): the flat build, a
  * `README-HOSTING.txt` beside it, zipped and named for the build identity the
- * build carries — `release/uon-video-finisher-<build id>-site.zip`.
+ * build carries — `release/uon-<edition>-video-finisher-<build id>-site.zip`.
  *
  * `npm run build:xerte` made the build, and the README and the zip were made
  * by hand from the recipe in DEV-INFRASTRUCTURE.md -> "Xerte package". By hand
@@ -15,13 +15,21 @@
  * claim to be code it is not.
  *
  * The zip itself is the system `zip`, as `build-branding.mjs` uses `ffmpeg`:
- * a maintainer tool, not a dependency. It writes `dist/`, as `build:xerte`
- * always has — the deployable artifact — and `release/`, both gitignored.
- * `check:build` is untouched, and still never writes `dist/`.
+ * a maintainer tool, not a dependency. It writes the edition's build folder,
+ * `dist/` or `dist-student/`, as its build script always has — the deployable
+ * artifact — and `release/`, all gitignored. `check:build` is untouched, and
+ * still never writes either.
+ *
+ * Each edition is its own package (VH-129): the staff edition by default, the
+ * student edition with `--edition student`. The edition picks the build
+ * command and the folder it writes together, so a package can never zip one
+ * edition's build under the other's name, and each has its own zip name and
+ * README, which says it goes in its own upload folder.
  *
  * Usage, from a clean checkout of the commit to ship:
  *
  *   npm run package:xerte
+ *   npm run package:xerte -- --edition student
  */
 
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -37,6 +45,65 @@ import {
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+
+/**
+ * Each edition's package: its name (as `src/config/edition-build.ts` has it,
+ * which a test holds this to), its Xerte page, the npm script that builds it,
+ * the folder that script writes, and the zip's name before the build id.
+ */
+export const PACKAGES = {
+  staff: {
+    name: 'UoN Staff Video Finisher',
+    address: 'https://xerte.nottingham.ac.uk/play_56624',
+    script: 'build:xerte',
+    dist: 'dist',
+    zip: 'uon-staff-video-finisher',
+  },
+  student: {
+    name: 'UoN Student Video Finisher',
+    address: 'https://xerte.nottingham.ac.uk/play_57263',
+    script: 'build:xerte-student',
+    dist: 'dist-student',
+    zip: 'uon-student-video-finisher',
+  },
+}
+
+/**
+ * The edition a command line asks for: `--edition staff|student`, or
+ * `--edition=…`, staff when none is given.
+ *
+ * @param {readonly string[]} args - The arguments after the script's path.
+ * @returns {'staff' | 'student'}
+ * @throws For an unknown edition or argument, so a typo never packages the
+ *   staff edition under a name the maintainer did not mean.
+ */
+export function editionFromArgs(args) {
+  /** @type {'staff' | 'student'} */
+  let edition = 'staff'
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    let value
+    if (arg === '--edition') value = args[++i]
+    else if (arg.startsWith('--edition=')) value = arg.slice('--edition='.length)
+    else throw new Error(`unknown argument "${arg}": use --edition staff or --edition student`)
+    if (!Object.hasOwn(PACKAGES, value ?? '')) {
+      throw new Error(`unknown edition "${value ?? ''}": use --edition staff or --edition student`)
+    }
+    edition = /** @type {'staff' | 'student'} */ (value)
+  }
+  return edition
+}
+
+/**
+ * The zip's file name for an edition and a build.
+ *
+ * @param {'staff' | 'student'} edition
+ * @param {string} buildId
+ * @returns {string}
+ */
+export function zipName(edition, buildId) {
+  return `${PACKAGES[edition].zip}-${buildId}-site.zip`
+}
 
 /**
  * The build identity a built bundle carries, read from its scripts.
@@ -68,24 +135,34 @@ export function readBuildId(scripts, version) {
  * this way, with what this app adds: it needs HTTPS, it needs nothing else
  * from the server, and an update must leave the previous scripts in place.
  *
- * @param {{ appVersion: string, buildId: string, files: readonly { name: string, bytes: number }[] }} build
+ * Each edition says which it is, where it is hosted, and that it needs a
+ * folder of its own (VH-129): the two editions share file names, so one
+ * uploaded over the other would replace it. Neither names the other: the
+ * student side never names the staff side (the root's rules).
+ *
+ * @param {{ edition?: 'staff' | 'student', appVersion: string, buildId: string, files: readonly { name: string, bytes: number }[] }} build
  * @returns {string}
  */
-export function hostingReadme({ appVersion, buildId, files }) {
+export function hostingReadme({ edition = 'staff', appVersion, buildId, files }) {
+  const { name, address } = PACKAGES[edition]
   const sizes = files.map((file) => file.bytes.toLocaleString('en-GB'))
   const nameWidth = Math.max(...files.map((file) => file.name.length))
   const sizeWidth = Math.max(...sizes.map((size) => size.length))
   const listed = files
     .map((file, i) => `  ${file.name.padEnd(nameWidth)}  ${sizes[i].padStart(sizeWidth)} bytes`)
     .join('\n')
-  return `UoN Video Finisher ${appVersion} — build ${buildId}
+  return `${name} ${appVersion} — build ${buildId}
 Static site bundle. No server-side code, no database, nothing to compile.
 Video is processed in the visitor's browser and never uploaded anywhere.
+Hosted at ${address}
 
 HOW TO HOST
   Upload the contents of this zip — every file, index.html among them — into
   one folder on the web server, then open that folder's index.html in a
   browser. There are no subfolders: every file sits beside index.html.
+
+  This edition needs a folder of its own. The Finisher's editions share
+  file names, so two uploaded into one folder would replace each other.
 
   Every path is relative, so it works from any folder, e.g. a Xerte upload.
 
@@ -126,6 +203,8 @@ function run(command, args, options = {}) {
 }
 
 function main() {
+  const edition = editionFromArgs(process.argv.slice(2))
+  const { script, dist: distName } = PACKAGES[edition]
   const root = process.cwd()
   const dirty = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()
   if (dirty) {
@@ -138,9 +217,9 @@ function main() {
     process.exit(1)
   }
 
-  run('npm', ['run', 'build:xerte'])
+  run('npm', ['run', script])
 
-  const dist = join(root, 'dist')
+  const dist = join(root, distName)
   const entries = readdirSync(dist, { withFileTypes: true })
   const folders = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)
   if (folders.length > 0) {
@@ -161,16 +240,16 @@ function main() {
   )
   const files = names.map((name) => ({ name, bytes: statSync(join(dist, name)).size }))
 
-  // Beside the build, never in it: `dist/` is the build's output, and nothing
+  // Beside the build, never in it: the build's folder is its output, and nothing
   // else writes there.
   const staging = mkdtempSync(join(tmpdir(), 'uon-video-helper-xerte-'))
   try {
     writeFileSync(
       join(staging, 'README-HOSTING.txt'),
-      hostingReadme({ appVersion: `v${pkg.version}`, buildId, files }),
+      hostingReadme({ edition, appVersion: `v${pkg.version}`, buildId, files }),
     )
     mkdirSync(join(root, 'release'), { recursive: true })
-    const zip = resolve(root, 'release', `uon-video-finisher-${buildId}-site.zip`)
+    const zip = resolve(root, 'release', zipName(edition, buildId))
     // `zip` adds to an archive that already exists, so a rebuild of the same
     // commit on the same day would carry the last one's files too.
     rmSync(zip, { force: true })
@@ -183,7 +262,7 @@ function main() {
       if (!listing.includes(wanted)) throw new Error(`the zip has no ${wanted}`)
     }
     console.log(
-      `\npackage-xerte: ${zip}\n  ${listing.length} files, ${statSync(zip).size.toLocaleString('en-GB')} bytes, build ${buildId}`,
+      `\npackage-xerte: ${PACKAGES[edition].name}: ${zip}\n  ${listing.length} files, ${statSync(zip).size.toLocaleString('en-GB')} bytes, build ${buildId}`,
     )
   } finally {
     rmSync(staging, { recursive: true, force: true })

@@ -71,9 +71,18 @@ describe('what a report says', () => {
   it('names the build, the browser and the stage, and nothing else, before a file is chosen', () => {
     const lines = details([])
     expect(lines).toHaveLength(3)
-    expect(lines[0]).toMatch(/^App: /)
+    expect(lines[0]).toMatch(/^App: UoN Staff Video Finisher v/)
     expect(lines[1]).toBe('Browser: Chrome 142 on macOS')
     expect(lines[2]).toBe('Stage: idle')
+  })
+
+  it('names the edition on the App line, beside the build (VH-129)', () => {
+    const student = feedbackDetails(buildDiagnosticsBundle(), {
+      browser: 'Chrome 142 on macOS',
+      fileNames: [],
+      edition: 'student',
+    })
+    expect(student[0]).toMatch(/^App: UoN Student Video Finisher v\d/)
   })
 
   it('says what the video is, what the device said, and what was chosen', () => {
