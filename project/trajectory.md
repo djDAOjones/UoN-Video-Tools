@@ -13,6 +13,9 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## Outside the phases — the Finisher's editions on the preview
+- UVT-10 — the preview builds the Finisher's staff and student editions, each in its own folder with its title checked before the upload, and the placeholder lobby links both; the owner's Xerte addresses and answers recorded, PLAN-11.2 retired; five Codex-reviewed steps (2026-12-01) — see decisions
+
 ## Phase 11 — The full pm-skills stack, both tools rebuilt on it — the owner's word of 2026-11-26
 - UVT-7 — the stack's foundation at the root, five Codex-reviewed steps: the model policy and Codex hooks written by hand; Set 1 exact at the one install, one playwright-core, Node ^22.19.0 || ^24.0.0 || >=26.0.0; the base configs offered, none switched on, an entry check; the pack tools' reach, a link script and a JSDoc runner, a way round each app-pack config; `node_modules` in OneDrive by exception and the signed lines rewritten, the Carbon rule stated once (2026-11-27) — see decisions
 - UVT-8 — the root's packs, five Codex-reviewed steps: the accessibility pack at extended depth, AAA, its lobby a TSX page rendered at build time, 42 rows checked; JSDoc over the scripts, a guarded ratchet at 12; CI running the whole gate with Chromium; the architecture record (2026-11-27) — see decisions
