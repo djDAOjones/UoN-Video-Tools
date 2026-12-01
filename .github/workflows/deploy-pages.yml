@@ -1,7 +1,9 @@
 # Deploys the UoN Video Tools preview to GitHub Pages: one site, each tool
 # in its own folder beside the others, the placeholder staff lobby at the top
-# (VH-226, D14). A service worker controls its own folder and everything below
-# it, so no tool's folder sits inside another's and the lobby registers none.
+# (VH-226, D14). The Finisher's two editions are two folders, the staff's
+# finisher/ and the student's finisher-student/ (UVT-10). A service worker
+# controls its own folder and everything below it, so no tool's or edition's
+# folder sits inside another's and the lobby registers none.
 #
 # The maintainer accepted a public site on 2026-08-25 for piloting — it is
 # unadvertised, and the intended home is an internal server once this is ready
@@ -113,6 +115,7 @@ jobs:
       - name: Check the gate left the checkout as it found it
         run: |
           test ! -e finisher/dist
+          test ! -e finisher/dist-student
           test ! -e name-graphics/dist
           git status --porcelain --untracked-files=all
           test -z "$(git status --porcelain --untracked-files=all)"
@@ -125,6 +128,15 @@ jobs:
         working-directory: finisher
         env:
           BASE_PATH: /${{ github.event.repository.name }}/finisher/
+
+      # The student edition, from the same source by Vite's mode (VH-129),
+      # written to finisher/dist-student beside the staff's finisher/dist,
+      # and served from its own folder (UVT-10).
+      - name: Build the Finisher's student edition into finisher-student/
+        run: npm run build:student
+        working-directory: finisher
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/finisher-student/
 
       - name: Build Video Name Graphics into name-graphics/
         run: npm run build
@@ -139,10 +151,21 @@ jobs:
           mkdir _site
           node scripts/build-lobby.mjs _site
           cp -R finisher/dist _site/finisher
+          cp -R finisher/dist-student _site/finisher-student
           cp -R name-graphics/dist _site/name-graphics
           # Each page the lobby links to is there, not a level too deep (UVT-8).
           test -s _site/finisher/index.html
+          test -s _site/finisher-student/index.html
           test -s _site/name-graphics/index.html
+
+      # Each edition's folder holds that edition (UVT-10): the build writes
+      # each page's title, and the title element in the page's head must be
+      # that edition's, so a swapped or stale copy stops the run here, before
+      # the upload. One check a line, as bash -e needs.
+      - name: Check each Finisher edition's title
+        run: |
+          node scripts/check-site-title.mjs _site/finisher/index.html 'UoN Staff Video Finisher'
+          node scripts/check-site-title.mjs _site/finisher-student/index.html 'UoN Student Video Finisher'
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       # Composite: runs actions/upload-artifact v7.0.0, pinned by SHA inside it.

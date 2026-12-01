@@ -7,7 +7,10 @@
 // reads; and the checkout is checked clean after the gate, before any build.
 // Each gate step runs unconditionally and fails the job when it fails; CI runs
 // this file on its own before the gates, so removing a gate step cannot also
-// remove the test that misses it.
+// remove the test that misses it. Each folder of the site the lobby links to
+// is built by its own command at its own base path and gathered from its own
+// output, and each of the Finisher's editions is checked by its page's title
+// before the upload (UVT-10).
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -21,39 +24,100 @@ const WORKFLOW = readFileSync(new URL('../.github/workflows/deploy-pages.yml', i
 /** Git and bash for a fixture: the caller's environment without its Git variables, so Git sees the fixture alone. */
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')))
 
-/** The build job's text, from its header to the next job's key (a comment between them stays the build job's). */
+/** The build job's text, from its header to the next job's key (a comment between them stays the build job's); a carriage return anywhere is refused, as the layout's lines end in a line feed alone. */
 function buildJob(text) {
+  if (text.includes('\r')) throw new Error('the workflow holds a carriage return: its lines must end in a line feed alone')
   const job = text.split(/^ {2}build:\n/m)[1]?.split(/^ {2}[A-Za-z0-9_-]+:/m)[0]
   if (!job) throw new Error('the workflow has no build job')
   return job
 }
 
+/** What the reader gives for a value written in a form beyond this workflow's layout: it equals nothing a check wants. */
+const UNREAD = '<a YAML form this reader does not read>'
+
 /**
- * The build job's steps, each `{ name, run, dir, guards }`, read from the
- * workflow by its indentation (this file's own layout, no YAML dependency): a
- * step starts `      - `, its keys sit at eight spaces, a block `run: |`
- * holds the lines indented below it. `guards` lists the keys that could let
- * the step be skipped or fail quietly: `if`, `continue-on-error`, `shell`.
+ * A value read in this workflow's own layout, from its first line's text and
+ * the lines after the key, which sits `indent` spaces in: a single-line plain
+ * value, or, where `block` allows it, a literal block (`|`) whose every line
+ * starts exactly two spaces in from the key or is blank, however many spaces
+ * it holds;
+ * layout is ASCII spaces alone and a value printable ASCII. Any other form —
+ * another block indicator, a plain value continued on a line below, blank
+ * lines between, a block line indented otherwise, a no-break space or a tab —
+ * reads as UNREAD, so a check on it fails rather than passing on a value YAML
+ * would read otherwise (UVT-8.1 holds the forms beyond). Returns the value
+ * and the index of its last line.
+ *
+ * @param {string[]} lines the step's lines
+ * @param {number} at the key's line
+ * @param {string} first the text after the key
+ * @param {number} indent the key's indentation
+ * @param {boolean} block whether a literal block is this layout's form for the key
+ * @returns {{ value: string, last: number }} the value and its last line
+ */
+function scalar(lines, at, first, indent, block) {
+  // Layout is ASCII spaces alone, and a value printable ASCII: a no-break space or a tab is never taken for layout.
+  const below = new RegExp(`^ {${indent + 1},}[^ ]`)
+  const blank = /^ *$/
+  const ascii = (text) => /^[\x20-\x7e]*$/.test(text)
+  let last = at
+  const run = () => {
+    while (last + 1 < lines.length && (below.test(lines[last + 1]) || blank.test(lines[last + 1]))) last += 1
+  }
+  if (/^[|>][-+0-9]*$/.test(first)) {
+    run()
+    const body = lines.slice(at + 1, last + 1)
+    const inside = new RegExp(`^ {${indent + 2}}[\\x21-\\x7e]`)
+    if (!block || first !== '|' || !body.every((l) => blank.test(l) || (inside.test(l) && ascii(l)))) return { value: UNREAD, last }
+    return { value: body.map((l) => l.slice(indent + 2)).join('\n').trim(), last }
+  }
+  run()
+  const continued = lines.slice(at + 1, last + 1).some((l) => below.test(l))
+  if (!continued) last = at
+  return { value: continued || !ascii(first) ? UNREAD : first, last }
+}
+
+/**
+ * The build job's steps, each `{ name, run, dir, env, with, guards, uses }`,
+ * read from the workflow by its indentation (this file's own layout, no YAML
+ * dependency): a step starts `      - `, its keys sit at eight spaces, each
+ * value read in this layout's forms alone (`scalar`), and an `env:` or `with:`
+ * block its entries at ten, a comment or blank line among them passed over;
+ * any other line the reader does not read is refused (it throws). `guards`
+ * lists the keys that could let the step be skipped or fail quietly: `if`,
+ * `continue-on-error`, `shell`.
  */
 function buildSteps(text) {
   const steps = []
   for (const block of buildJob(text).split(/^ {6}- /m).slice(1)) {
     const lines = `        ${block}`.split('\n')
-    const step = { name: '', run: '', dir: '.', guards: [] }
+    /** @type {{ name: string, run: string, dir: string, env: Record<string, string>, with: Record<string, string>, guards: string[], uses: string }} */
+    const step = { name: '', run: '', dir: '.', env: {}, with: {}, guards: [], uses: '' }
     for (let i = 0; i < lines.length; i += 1) {
-      const m = lines[i].match(/^ {8}([a-z-]+):\s*(.*)$/)
-      if (!m) continue
-      const [, key, value] = m
+      const m = lines[i].match(/^ {8}([a-z-]+): *(.*)$/)
+      if (!m) {
+        // Only a comment or a blank line goes unread: any other line is a form beyond this layout (`if : false`, say).
+        if (/^ *(#.*)?$/.test(lines[i])) continue
+        throw new Error(`the workflow's step line ${JSON.stringify(lines[i].trim())} is not in this reader's layout`)
+      }
+      const [, key, first] = m
+      if (key === 'env' || key === 'with') {
+        while (i + 1 < lines.length && (/^ {10}[A-Za-z_][A-Za-z0-9_-]*:/.test(lines[i + 1]) || /^ *(#.*)?$/.test(lines[i + 1]))) {
+          const v = lines[(i += 1)].match(/^ {10}([A-Za-z_][A-Za-z0-9_-]*): *(.*)$/)
+          if (!v) continue
+          const { value, last } = scalar(lines, i, v[2], 10, false)
+          step[key][v[1]] = value
+          i = last
+        }
+        continue
+      }
+      const { value, last } = scalar(lines, i, first, 8, key === 'run')
+      i = last
       if (key === 'name') step.name = value
+      if (key === 'uses') step.uses = value
       if (key === 'working-directory') step.dir = value
       if (['if', 'continue-on-error', 'shell'].includes(key)) step.guards.push(`${key}: ${value}`)
-      if (key === 'run') {
-        if (value === '|') {
-          const body = []
-          while (i + 1 < lines.length && (/^ {10}/.test(lines[i + 1]) || lines[i + 1] === '')) body.push(lines[(i += 1)].slice(10))
-          step.run = body.join('\n').trim()
-        } else step.run = value
-      }
+      if (key === 'run') step.run = value
     }
     steps.push(step)
   }
@@ -95,6 +159,26 @@ test('each command of the root gate is a step of CI, from its own folder, before
 
 /** The build job's own keys, at four spaces, wherever they sit around its steps. */
 const jobKeys = (text) => [...buildJob(text).matchAll(/^ {4}([a-z-]+):/gm)].map((m) => m[1])
+
+/**
+ * The workflow's lines that write a key or a node in a form beyond this file's
+ * layout, which the readers here would pass over: a space before a key's
+ * colon (`defaults :`), a quoted or complex key, a merge key, an anchor or an
+ * alias, or a tab anywhere. Comments are left out, save for a tab; the readers refuse the rest of what they do
+ * not read.
+ *
+ * @param {string} text the workflow
+ * @returns {string[]} the lines in such a form
+ */
+function beyondLayout(text) {
+  return text.split('\n').filter((l) => l.includes('\t') || (!/^ *#/.test(l) && /^ *(-  *)?((["'][^"']*["']|[A-Za-z_-]+ +) *:( |$)|<<|\? )|: +[&*][A-Za-z0-9_-]|^ *- +[&*][A-Za-z0-9_-]/.test(l)))
+}
+
+test('the workflow writes every key in the layout its readers read: no spaced, quoted, complex or merge key, no anchor or alias', () => {
+  assert.deepEqual(beyondLayout(WORKFLOW), [])
+  const forms = ['    defaults\t:', '    run: a\tb', '    defaults :', '    "if": false', "  'build':", '    ? defaults', '    <<: *job', '    defaults: &d', '      run: *d', '      - &step', '      - if : false']
+  for (const form of forms) assert.deepEqual(beyondLayout(`jobs:\n${form}\n`), [form], form)
+})
 
 test('the build job itself runs unconditionally and fails on a failed step, every step from the root by default', () => {
   const keys = jobKeys(WORKFLOW)
@@ -147,6 +231,7 @@ test('the clean check, run as CI runs it (bash -e), fails on either dist/ alone 
   const cases = [
     ['a clean checkout', () => {}, 0],
     ['finisher/dist alone', (d) => mkdirSync(join(d, 'finisher', 'dist'), { recursive: true }), 1],
+    ['finisher/dist-student alone', (d) => mkdirSync(join(d, 'finisher', 'dist-student'), { recursive: true }), 1],
     ['name-graphics/dist alone', (d) => mkdirSync(join(d, 'name-graphics', 'dist'), { recursive: true }), 1],
     ['an untracked file', (d) => writeFileSync(join(d, 'stray.txt'), ''), 1],
   ]
@@ -163,18 +248,209 @@ test('the clean check, run as CI runs it (bash -e), fails on either dist/ alone 
   }
 })
 
-test("each of the lobby's links leads to a tool built and gathered into the site, its page checked there", () => {
+/**
+ * The site's folders, each with the command that builds it, the folder it runs
+ * in and the output gathered from (UVT-10): the Finisher's two editions come
+ * from one tool's folder by two commands, the staff's first.
+ */
+const SITE = {
+  finisher: { run: 'npm run build', dir: 'finisher', out: 'finisher/dist' },
+  'finisher-student': { run: 'npm run build:student', dir: 'finisher', out: 'finisher/dist-student' },
+  'name-graphics': { run: 'npm run build', dir: 'name-graphics', out: 'name-graphics/dist' },
+}
+const BASE = (folder) => `/\${{ github.event.repository.name }}/${folder}/`
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const buildOf = (folder) => steps.findIndex((s) => s.run === SITE[folder].run && s.dir === SITE[folder].dir)
+const gather = steps.findIndex((s) => /^mkdir _site$/m.test(s.run))
+const titles = steps.findIndex((s) => /check-site-title\.mjs/.test(s.run))
+const configure = steps.findIndex((s) => s.uses.startsWith('actions/configure-pages@'))
+const upload = steps.findIndex((s) => s.uses.startsWith('actions/upload-pages-artifact@'))
+/** A block's commands: its lines, comments and blank lines left out. */
+const commands = (run) => run.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+
+test("each folder of the site is checked clean, built once by its own command at its own base path, gathered and its page checked; every lobby link is one of them", () => {
   const lobby = readFileSync(new URL('../lobby/Lobby.tsx', import.meta.url), 'utf8')
   const targets = [...lobby.matchAll(/href="([^"]*)"/g)].map((m) => m[1]).filter((h) => !/^([a-z]+:|\/\/|#)/.test(h))
   assert.ok(targets.length >= 2, `${targets.length} link(s) within the site`)
-  const gather = steps.findIndex((s) => /^mkdir _site$/m.test(s.run))
-  assert.ok(gather !== -1, 'no step gathers the site')
   for (const t of targets) {
-    const dir = t.match(/^([a-z-]+)\/$/)?.[1]
-    assert.ok(dir, `the link "${t}" is not a tool's folder`)
-    assert.match(steps[gather].run, new RegExp(`^cp -R ${dir}/dist _site/${dir}$`, 'm'), `the site never gathers ${dir}/`)
-    assert.match(steps[gather].run, new RegExp(`^test -s _site/${dir}/index\\.html$`, 'm'), `the site's ${dir}/index.html is never checked`)
-    const build = stepOf({ run: 'npm run build', dir })
-    assert.ok(build !== -1 && build < gather, `${dir} is not built before the site is gathered`)
+    const folder = t.match(/^([a-z-]+)\/$/)?.[1]
+    assert.ok(folder, `the link "${t}" is not a folder of the site`)
+    assert.ok(Object.hasOwn(SITE, folder), `the link "${t}" leads to a folder this test does not know how CI builds`)
+  }
+  assert.ok(gather !== -1, 'no step gathers the site')
+  for (const [folder, source] of Object.entries(SITE)) {
+    assert.match(steps[clean].run, new RegExp(`^test ! -e ${escape(source.out)}$`, 'm'), `the clean check never checks ${source.out} absent`)
+    assert.match(steps[gather].run, new RegExp(`^cp -R ${escape(source.out)} _site/${folder}$`, 'm'), `the site never gathers ${folder}/ from ${source.out}`)
+    assert.match(steps[gather].run, new RegExp(`^test -s _site/${folder}/index\\.html$`, 'm'), `the site's ${folder}/index.html is never checked`)
+    const builds = steps.filter((s) => s.run === source.run && s.dir === source.dir)
+    assert.equal(builds.length, 1, `${folder}/ is built by "${source.run}" in ${source.dir} ${builds.length} times`)
+    const build = buildOf(folder)
+    assert.ok(build < gather, `${folder}/ is not built before the site is gathered`)
+    assert.deepEqual(steps[build].guards, [], `the build of ${folder}/ can be skipped or fail quietly`)
+    assert.equal(steps[build].env.BASE_PATH, BASE(folder), `${folder}/ is built for another folder's base path`)
+  }
+  assert.ok(buildOf('finisher') < buildOf('finisher-student'), "the student edition is built after the staff's")
+})
+
+test('between the clean check and the gather, CI runs the three builds and nothing else; the gather runs only its own commands', () => {
+  const between = steps.slice(clean + 1, gather)
+  const want = Object.values(SITE).map((s) => `${s.dir}: ${s.run}`).sort()
+  assert.deepEqual(between.map((s) => `${s.dir}: ${s.run}`).sort(), want, 'a step other than the three builds runs between the clean check and the gather')
+  const lines = ['mkdir _site', 'node scripts/build-lobby.mjs _site', ...Object.entries(SITE).flatMap(([folder, s]) => [`cp -R ${s.out} _site/${folder}`, `test -s _site/${folder}/index.html`])]
+  assert.deepEqual(commands(steps[gather].run).sort(), lines.sort(), 'the gather runs a command of its own beyond the copies and checks')
+  assert.equal(commands(steps[titles].run).length, Object.keys(TITLES).length, 'the title check runs a command beyond one per edition')
+})
+
+test('the site is gathered, its titles checked and it is uploaded, each unconditionally, in that order, the upload taking the checked folder', () => {
+  const at = `the gather at ${gather}, the title check at ${titles}, the Pages configuration at ${configure}, the upload at ${upload}`
+  assert.ok(gather !== -1 && titles !== -1 && configure !== -1 && upload !== -1, at)
+  assert.ok(gather < titles && titles < configure && configure < upload, at)
+  // Nothing runs between the gather, the checks and the upload, so no step can change a gathered or checked page.
+  assert.equal(titles, gather + 1, at)
+  assert.equal(configure, titles + 1, at)
+  assert.equal(upload, configure + 1, at)
+  for (const at of [gather, titles, configure, upload]) {
+    assert.deepEqual(steps[at].guards, [], `step ${at} can be skipped or fail quietly`)
+    assert.equal(steps[at].dir, '.', `step ${at} runs away from the root of the checkout`)
+  }
+  assert.equal(steps[upload].with.path, '_site')
+})
+
+test("the step reader reads a step's env and with blocks, a comment or blank line among their entries, and a base path for another folder is told apart", () => {
+  const fixture = ['jobs:', '  build:', '    steps:', '      - run: npm run build:student', '        working-directory: finisher', '        env:', '          # the student folder', '          BASE_PATH: /x/finisher/', '', '          OTHER: 1', '      - uses: actions/upload-pages-artifact@abc # v5', '        with:', '          # the site', '          path: site', '', '      # the next step', '      - run: npm run build', ''].join('\n')
+  const [student, up, staff] = buildSteps(fixture)
+  assert.deepEqual(student.env, { BASE_PATH: '/x/finisher/', OTHER: '1' })
+  assert.deepEqual(up.with, { path: 'site' })
+  assert.equal(up.uses, 'actions/upload-pages-artifact@abc # v5')
+  assert.deepEqual(staff.env, {})
+  assert.notEqual(student.env.BASE_PATH, BASE('finisher-student'))
+})
+
+test('the step reader reads no value written beyond this layout: a continued plain value, a folded block, a block where a single line belongs', () => {
+  const fixture = [
+    'jobs:', '  build:', '    steps:',
+    '      - run: npm run build:student', '          && BASE_PATH=/ npm run build:student', '        working-directory: finisher',
+    '      - run: npm run', '', '          build:student',
+    '      - run: >', '          node a.mjs one', '          node a.mjs two',
+    '        env:', '          BASE_PATH: |', '            /x/finisher-student/', '          OTHER: /x/', '            more',
+    '      - uses: actions/upload-pages-artifact@abc', '        with:', '          path: _site', '            /more',
+    '      - name: Build', '          again', '        run: npm run build', '',
+  ].join('\n')
+  const [continued, blank, folded, up, named] = buildSteps(fixture)
+  assert.equal(continued.run, UNREAD)
+  assert.equal(continued.dir, 'finisher')
+  assert.equal(blank.run, UNREAD)
+  assert.equal(folded.run, UNREAD)
+  assert.deepEqual(folded.env, { BASE_PATH: UNREAD, OTHER: UNREAD })
+  assert.deepEqual(up.with, { path: UNREAD })
+  assert.equal(named.name, UNREAD)
+  assert.equal(named.run, 'npm run build')
+  const nbsp = '\u00a0'
+  const odd = [
+    'jobs:', '  build:', '    steps:',
+    '      - run: |', '         #node a.mjs', '         #node b.mjs',
+    `      - run: npm run build:student${nbsp}`, '        env:', `          BASE_PATH: ${nbsp}/x/finisher-student/`, '          OTHER: /x/', `           ${nbsp}more`,
+    '      - run: |', `          npm run build:student${nbsp}`,
+    '',
+  ].join('\n')
+  const [nine, spaced, trailing] = buildSteps(odd)
+  assert.equal(nine.run, UNREAD, 'a literal block indented nine spaces')
+  assert.equal(buildSteps(['jobs:', '  build:', '    steps:', '      - run: |', '           npm run build:student', ''].join('\n'))[0].run, UNREAD, 'a literal block indented eleven spaces')
+  assert.throws(() => buildSteps(['jobs:', '  build:', '    steps:', '      - run: npm run build', '        if: false\r', ''].join('\n')), /carriage return/)
+  assert.throws(() => buildSteps(['jobs:', '  build:', '    steps:', '      - run: npm run build', '        if : false', ''].join('\n')), /not in this reader's layout/)
+  assert.throws(() => buildSteps(['jobs:', '  build:', '    steps:', '      - run: npm run build', '       stray', ''].join('\n')), /not in this reader's layout/)
+  assert.equal(spaced.run, UNREAD, 'a no-break space in a command')
+  assert.deepEqual(spaced.env, { BASE_PATH: UNREAD, OTHER: UNREAD }, 'a no-break space before a value, or starting its continuation')
+  assert.equal(trailing.run, UNREAD, 'a no-break space at the end of a block command')
+})
+
+test('the step reader keeps a run block whole through a blank line holding a few spaces, so a second command in it is seen', () => {
+  const fixture = ['jobs:', '  build:', '    steps:', '      - run: |', '          npm run build:student', '  ', '          BASE_PATH=/ npm run build:student', '        working-directory: finisher', '      - run: npm run build', ''].join('\n')
+  const [student, staff] = buildSteps(fixture)
+  assert.equal(student.run, 'npm run build:student\n\nBASE_PATH=/ npm run build:student')
+  assert.equal(student.dir, 'finisher')
+  assert.equal(staff.run, 'npm run build')
+})
+
+/** Each edition's folder of the site and the title its build writes (VH-129's names). */
+const TITLES = { finisher: 'UoN Staff Video Finisher', 'finisher-student': 'UoN Student Video Finisher' }
+const page = (title, body = '') => `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>${title}</title></head><body><h1>${title}</h1>${body}</body></html>\n`
+/** The title check's own script, copied into a fixture so the step runs there as on CI. */
+const TITLE_SCRIPT = readFileSync(new URL('./check-site-title.mjs', import.meta.url), 'utf8')
+const withScripts = (dir) => {
+  mkdirSync(join(dir, 'scripts'), { recursive: true })
+  writeFileSync(join(dir, 'scripts', 'check-site-title.mjs'), TITLE_SCRIPT)
+}
+
+test("the title check names each of the Finisher's editions in its own folder", () => {
+  for (const [folder, title] of Object.entries(TITLES)) {
+    const line = `node scripts/check-site-title.mjs _site/${folder}/index.html '${title}'`
+    assert.ok(steps[titles].run.split('\n').includes(line), `${folder}/'s title is never checked`)
+  }
+})
+
+test('the title check, run as CI runs it (bash -e), passes each edition in its folder and fails each page missing or wrongly titled, alone', () => {
+  const staff = TITLES.finisher
+  const student = TITLES['finisher-student']
+  /** @type {[string, Record<string, string | null>, number][]} */
+  const cases = [
+    ['each edition in its folder', { finisher: page(staff), 'finisher-student': page(student) }, 0],
+    ['the staff page wrongly titled alone', { finisher: page(student), 'finisher-student': page(student) }, 1],
+    ['the student page wrongly titled alone', { finisher: page(staff), 'finisher-student': page(staff) }, 1],
+    ['the two swapped', { finisher: page(student), 'finisher-student': page(staff) }, 1],
+    ['the staff page missing alone', { finisher: null, 'finisher-student': page(student) }, 1],
+    ['the student page missing alone', { finisher: page(staff), 'finisher-student': null }, 1],
+    ['the staff page titled otherwise, its title in the body', { finisher: page('Other', `<template><title>${staff}</title></template>`), 'finisher-student': page(student) }, 1],
+    ['the student page titled otherwise, its title in the body', { finisher: page(staff), 'finisher-student': page('Other', `<template><title>${student}</title></template>`) }, 1],
+    ['the student page titled otherwise, its title in a comment in the head before', { finisher: page(staff), 'finisher-student': `<html><head><!-- <title>${student}</title> --><title>Other</title></head><body></body></html>` }, 1],
+    ['the student page titled otherwise, its title in a quoted attribute in the head', { finisher: page(staff), 'finisher-student': `<html><head><meta content="<title>${student}</title>"><title>Other</title></head><body></body></html>` }, 1],
+    ['the student page with an empty head, its title in a body template', { finisher: page(staff), 'finisher-student': `<html><head></head><body><template><title>${student}</title></template></body></html>` }, 1],
+  ]
+  for (const [what, pages, want] of cases) {
+    const dir = mkdtempSync(join(tmpdir(), 'uvt10-titles-'))
+    try {
+      withScripts(dir)
+      for (const [folder, html] of Object.entries(pages)) {
+        mkdirSync(join(dir, '_site', folder), { recursive: true })
+        if (html !== null) writeFileSync(join(dir, '_site', folder, 'index.html'), html)
+      }
+      const r = spawnSync('bash', ['-e', '-c', steps[titles].run], { cwd: dir, env: ENV, encoding: 'utf8' })
+      assert.equal(r.status === 0 ? 0 : 1, want, `${what}: the title check exited ${r.status}`)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+})
+
+test("the gather and the title check, run as CI runs them on distinct builds, put each build's page in its own folder of the site; the gather stops on each build gone, without its page or with an empty one", () => {
+  const lobbyStub = "import { mkdirSync, writeFileSync } from 'node:fs'\nmkdirSync(process.argv[2], { recursive: true })\nwriteFileSync(process.argv[2] + '/index.html', 'lobby')\n"
+  const builds = { 'finisher/dist': page(TITLES.finisher), 'finisher/dist-student': page(TITLES['finisher-student']), 'name-graphics/dist': page('Video Name Graphics') }
+  /** @type {[string, string | null, number][]} */
+  /** @type {[string, string | null, number, 'gone' | 'no-index' | 'empty' | null][]} */
+  const cases = [['every build present', null, 0, null]]
+  for (const out of Object.keys(builds)) for (const how of /** @type {const} */ (['gone', 'no-index', 'empty'])) cases.push([`${out} ${how}`, out, 1, how])
+  for (const [what, missing, want, how] of cases) {
+    const dir = mkdtempSync(join(tmpdir(), 'uvt10-gather-'))
+    try {
+      withScripts(dir)
+      writeFileSync(join(dir, 'scripts', 'build-lobby.mjs'), lobbyStub)
+      for (const [out, html] of Object.entries(builds)) {
+        if (out === missing && how === 'gone') continue
+        mkdirSync(join(dir, out), { recursive: true })
+        if (out === missing && how === 'no-index') writeFileSync(join(dir, out, 'other.html'), html)
+        else writeFileSync(join(dir, out, 'index.html'), out === missing ? '' : html)
+      }
+      // The gather alone first, as CI runs each step in its own shell, then the title check.
+      const r = spawnSync('bash', ['-e', '-c', steps[gather].run], { cwd: dir, env: ENV, encoding: 'utf8' })
+      assert.equal(r.status === 0 ? 0 : 1, want, `${what}: the gather exited ${r.status}: ${r.stderr}`)
+      if (want === 0) {
+        const t = spawnSync('bash', ['-e', '-c', steps[titles].run], { cwd: dir, env: ENV, encoding: 'utf8' })
+        assert.equal(t.status, 0, `the title check exited ${t.status}: ${t.stderr}`)
+        assert.equal(readFileSync(join(dir, '_site', 'index.html'), 'utf8'), 'lobby')
+        for (const [folder, source] of Object.entries(SITE)) assert.equal(readFileSync(join(dir, '_site', folder, 'index.html'), 'utf8'), builds[source.out], `_site/${folder}/ holds ${source.out}`)
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   }
 })
