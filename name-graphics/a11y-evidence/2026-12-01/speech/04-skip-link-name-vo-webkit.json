@@ -1,0 +1,35 @@
+{
+  "journey": "skip-link-name-vo",
+  "engine": "webkit",
+  "rows": [
+    "2.5.3"
+  ],
+  "expected": [
+    {
+      "phrase": "Skip to main content",
+      "step": 0
+    }
+  ],
+  "heard": [
+    "In Video Name Graphics web content link Skip to main content",
+    "link Skip to main content. You are currently on a link, inside web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow."
+  ],
+  "state": "pass",
+  "date": "2026-12-01",
+  "steps": [
+    {
+      "step": 0,
+      "kind": "entry",
+      "heard": [
+        "In Video Name Graphics web content link Skip to main content",
+        "link Skip to main content. You are currently on a link, inside web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow."
+      ]
+    },
+    {
+      "step": 1,
+      "kind": "wait",
+      "heard": []
+    }
+  ],
+  "reason": "2 phrase(s) spoken in webkit, the page entered in 1 try, in a second browser after the first's entry failed (VoiceOver did not reach the page's content in 5 tries; its cursor at each try \"Go Back button / Go Forward dimmed button / Refresh button / Lock button / …ics/ Location edit text\", its last phrase \"http://127.0.0.1:4181/UoN-Video-Tools/name-graphics/ contents selected Location edit text\"); the report judges them against the expected"
+}

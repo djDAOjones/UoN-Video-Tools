@@ -1,0 +1,5392 @@
+{
+  "renderer": "pm-skills 5 a11y report 1",
+  "run": {
+    "depth": "extended",
+    "date": "2026-12-01",
+    "tree": "fe99dc4d4ff1d2e8021e838f8abca649e9445847",
+    "level": "AAA",
+    "catalogue": 1,
+    "baseline": null,
+    "tools": {
+      "node": "24.21.0",
+      "playwright": "1.56.1",
+      "@axe-core/playwright": "4.13.0",
+      "axe-core": "4.13.0",
+      "eslint": "9.39.5",
+      "eslint-plugin-jsx-a11y": "6.10.2",
+      "playwright-core": "1.56.1",
+      "chromium": "141.0.7390.37 (headless shell, revision 1194)",
+      "chromium-headless-shell": "141.0.7390.37 (revision 1194)",
+      "firefox": "142.0.1 (revision 1495)",
+      "webkit": "26.0 (revision 2215)",
+      "ffmpeg": "ffmpeg version 9.0.2",
+      "ffprobe": "ffprobe version 9.0.2",
+      "java": "absent",
+      "verapdf": "absent",
+      "xcode": "absent",
+      "android-sdk": "absent",
+      "guidepup": "0.36.4"
+    },
+    "statesRun": [
+      "light",
+      "dark"
+    ],
+    "journeysRun": [
+      "reading-and-focus-order",
+      "skip-to-content-by-keyboard",
+      "page-title",
+      "pointer-cancellation",
+      "no-input-or-status",
+      "skip-to-content-light",
+      "skip-to-content-dark",
+      "read-page-vo",
+      "heading-vo",
+      "landmarks-vo",
+      "skip-link-name-vo",
+      "skip-link-vo"
+    ]
+  },
+  "suite": "failed",
+  "suiteReasons": [
+    "1.1.1: vo not run — no result in the run",
+    "2.1.2: vo not run — no result in the run",
+    "2.4.3: vo not run — no result in the run",
+    "4.1.2: vo not run — no result in the run",
+    "4.1.3: vo not run — no result in the run"
+  ],
+  "rows": [
+    {
+      "id": "1.1.1",
+      "title": "Non-text Content",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "not run: vo"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "lint",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "eslint-plugin-jsx-a11y strict: no finding from 2 credited rule(s) in 2 of 5 file(s), the others not covered by the configuration"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "snapshot",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "matches the reviewed snapshot, which lists every img… node"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "matches the reviewed snapshot, which lists every img… node"
+          ],
+          "results": 8,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "pdf",
+          "why": "feature absent: pdf"
+        }
+      ],
+      "review": [],
+      "human": "Whether each alternative serves the equivalent purpose; what is decoration; complex images."
+    },
+    {
+      "id": "1.2.1",
+      "title": "Audio-only and Video-only (Prerecorded)",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "media absent"
+      ],
+      "methods": [],
+      "excluded": [
+        {
+          "method": "media",
+          "why": "feature absent: media, live-media, autoplay-audio"
+        }
+      ],
+      "review": [],
+      "human": "Whether the alternative is equivalent."
+    },
+    {
+      "id": "1.2.2",
+      "title": "Captions (Prerecorded)",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "media absent"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "media",
+          "why": "feature absent: media, live-media, autoplay-audio"
+        }
+      ],
+      "review": [],
+      "human": "Caption accuracy, synchronisation, speakers and meaningful sounds."
+    },
+    {
+      "id": "1.2.3",
+      "title": "Audio Description or Media Alternative (Prerecorded)",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "media absent"
+      ],
+      "methods": [],
+      "excluded": [
+        {
+          "method": "media",
+          "why": "feature absent: media, live-media, autoplay-audio"
+        }
+      ],
+      "review": [],
+      "human": "Whether the description or alternative is equivalent; the text-alternative exception."
+    },
+    {
+      "id": "1.2.4",
+      "title": "Captions (Live)",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [
+        1,
+        3
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "live-media"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "live-media absent"
+      ],
+      "methods": [
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Live captions produced by people, judged across real events."
+    },
+    {
+      "id": "1.2.5",
+      "title": "Audio Description (Prerecorded)",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "media absent"
+      ],
+      "methods": [],
+      "excluded": [
+        {
+          "method": "media",
+          "why": "feature absent: media, live-media, autoplay-audio"
+        }
+      ],
+      "review": [],
+      "human": "Whether the description conveys the visuals the soundtrack omits."
+    },
+    {
+      "id": "1.2.6",
+      "title": "Sign Language (Prerecorded)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1,
+        3
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "media absent"
+      ],
+      "methods": [
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Sign-language interpretation, produced by interpreters and judged by fluent signers."
+    },
+    {
+      "id": "1.2.7",
+      "title": "Extended Audio Description (Prerecorded)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1,
+        3
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "media absent"
+      ],
+      "methods": [
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Extended description: whether pauses suffice, the script and the voicing."
+    },
+    {
+      "id": "1.2.8",
+      "title": "Media Alternative (Prerecorded)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "media absent"
+      ],
+      "methods": [],
+      "excluded": [
+        {
+          "method": "media",
+          "why": "feature absent: media, live-media, autoplay-audio"
+        }
+      ],
+      "review": [],
+      "human": "Whether the alternative is equivalent."
+    },
+    {
+      "id": "1.2.9",
+      "title": "Audio-only (Live)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1,
+        3
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "live-media"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "live-media absent"
+      ],
+      "methods": [
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "A live text alternative produced by people during live audio."
+    },
+    {
+      "id": "1.3.1",
+      "title": "Info and Relationships",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, lint, snapshot, engines, vo passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "lint",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "eslint-plugin-jsx-a11y strict: no finding from 3 credited rule(s) in 2 of 5 file(s), the others not covered by the configuration"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "snapshot",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "matches the reviewed snapshot, which lists every heading, list, table… node"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "matches the reviewed snapshot, which lists every heading, list, table… node"
+          ],
+          "results": 8,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 phrase(s) heard in order, 1 at the step that must produce it (webkit)",
+            "2 phrase(s) heard in order, 1 at the step that must produce it (webkit)",
+            "1 phrase(s) heard in order, 1 at the step that must produce it (chromium)",
+            "2 phrase(s) heard in order, 1 at the step that must produce it (chromium)"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "pdf",
+          "why": "feature absent: pdf"
+        }
+      ],
+      "review": [],
+      "human": "Whether visual relationships are all exposed."
+    },
+    {
+      "id": "1.3.2",
+      "title": "Meaningful Sequence",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "j-order, engines, vo passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "j-order",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "reading order [\"Video Name Graphics\",\"Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.\",\"The graphic is made on your device, and nothing you type is uploaded.\",\"This preview cannot make a graphic yet.\",\"v0.1.0+20261201.0e4b82e3\"], each block below the one before: true"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "reading order [\"Video Name Graphics\",\"Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.\",\"The graphic is made on your device, and nothing you type is uploaded.\",\"This preview cannot make a graphic yet.\",\"v0.1.0+20261201.0e4b82e3\"], each block below the one before: true"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "5 phrase(s) heard in order (webkit)",
+            "5 phrase(s) heard in order (chromium)"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "pdf",
+          "why": "feature absent: pdf"
+        }
+      ],
+      "review": [],
+      "human": "Whether the sequence preserves meaning, responsive variants included."
+    },
+    {
+      "id": "1.3.3",
+      "title": "Sensory Characteristics",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "judgement not sought: human judgement only"
+      ],
+      "methods": [
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether instructions are understandable without sensory characteristics."
+    },
+    {
+      "id": "1.3.4",
+      "title": "Orientation",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "orientation, engines, touch passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "orientation",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "content, cues and functions kept in portrait and landscape"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "content, cues and functions kept in portrait and landscape"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "touch",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "content, cues and functions kept in portrait and landscape"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "native-journey",
+          "why": "feature absent: native-ios, native-android"
+        }
+      ],
+      "review": [],
+      "human": "Whether a restriction is essential; real devices."
+    },
+    {
+      "id": "1.3.5",
+      "title": "Identify Input Purpose",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "user-input absent"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "lint",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "eslint-plugin-jsx-a11y strict: no finding from 1 credited rule(s) in 2 of 5 file(s), the others not covered by the configuration"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "j-forms",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Which fields fall in the input-purpose list."
+    },
+    {
+      "id": "1.3.6",
+      "title": "Identify Purpose",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "snapshot, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "snapshot",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "matches the reviewed snapshot, which lists every banner, main, navigation… node"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "matches the reviewed snapshot, which lists every banner, main, navigation… node"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the purpose of components, icons and regions is determinable."
+    },
+    {
+      "id": "1.4.1",
+      "title": "Use of Color",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, forced-colours, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "forced-colours",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "content, cues, functions, focus and 0 control state(s) kept with colours forced"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "content, cues, functions, focus and 0 control state(s) kept with colours forced"
+          ],
+          "results": 8,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether every meaning conveyed by colour has another visual cue."
+    },
+    {
+      "id": "1.4.2",
+      "title": "Audio Control",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "autoplay-audio"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "autoplay-audio absent"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "media",
+          "why": "feature absent: media, live-media, autoplay-audio"
+        }
+      ],
+      "review": [],
+      "human": "Every audio source, third-party content included."
+    },
+    {
+      "id": "1.4.3",
+      "title": "Contrast (Minimum)",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, contrast, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "contrast",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "5 text pair(s) at 4.5:1 (large 3:1) or more; 1 set aside: a.cds--skip-to-content.on-brand invisible: off the page"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "5 text pair(s) at 4.5:1 (large 3:1) or more; 1 set aside: a.cds--skip-to-content.on-brand invisible: off the page"
+          ],
+          "results": 8,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Text over gradients, images and overlays; the exceptions; axe's incomplete results."
+    },
+    {
+      "id": "1.4.4",
+      "title": "Resize Text",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, text-200, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "text-200",
+          "kind": "indicator",
+          "state": "pass",
+          "reasons": [
+            "nothing clipped at a 200 % root font; real browser zoom not tested"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Real browser zoom; whether anything is lost."
+    },
+    {
+      "id": "1.4.5",
+      "title": "Images of Text",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "judgement not sought: human judgement only"
+      ],
+      "methods": [
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether each image of text is customisable or essential."
+    },
+    {
+      "id": "1.4.6",
+      "title": "Contrast (Enhanced)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, contrast, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "contrast",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "5 text pair(s) at 7:1 (large 4.5:1) or more; 1 set aside: a.cds--skip-to-content.on-brand invisible: off the page"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "5 text pair(s) at 7:1 (large 4.5:1) or more; 1 set aside: a.cds--skip-to-content.on-brand invisible: off the page"
+          ],
+          "results": 8,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Text over gradients and images; the exceptions."
+    },
+    {
+      "id": "1.4.7",
+      "title": "Low or No Background Audio",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1,
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "media absent"
+      ],
+      "methods": [
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Listening judgement where no stems exist."
+    },
+    {
+      "id": "1.4.8",
+      "title": "Visual Presentation",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "forced-colours, text-spacing, text-blocks, text-200, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "forced-colours",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "content, cues, functions, focus and 0 control state(s) kept with colours forced"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "text-spacing",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no loss under the four overrides together"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "text-blocks",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "blocks unjustified, at most 80 characters a line, paragraphs spaced"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "text-200",
+          "kind": "indicator",
+          "state": "pass",
+          "reasons": [
+            "nothing clipped at a 200 % root font; real browser zoom not tested"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no loss under the four overrides together",
+            "content, cues, functions, focus and 0 control state(s) kept with colours forced",
+            "blocks unjustified, at most 80 characters a line, paragraphs spaced"
+          ],
+          "results": 12,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "What counts as a block of text; whether the mechanism serves the user."
+    },
+    {
+      "id": "1.4.9",
+      "title": "Images of Text (No Exception)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "judgement not sought: human judgement only"
+      ],
+      "methods": [
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether each image of text is decoration or essential."
+    },
+    {
+      "id": "1.4.10",
+      "title": "Reflow",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "reflow, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "reflow",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no loss and no two-dimensional scrolling at 320 CSS px wide"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no loss and no two-dimensional scrolling at 320 CSS px wide"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Lost content; the two-dimensional layout exception."
+    },
+    {
+      "id": "1.4.11",
+      "title": "Non-text Contrast",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "contrast, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "contrast",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "0 boundary(ies), 0 graphic(s) and 0 state cue(s) at 3:1"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "0 boundary(ies), 0 graphic(s) and 0 state cue(s) at 3:1"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Which visual information is required to identify components and states."
+    },
+    {
+      "id": "1.4.12",
+      "title": "Text Spacing",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, text-spacing, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "text-spacing",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no loss under the four overrides together"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no loss under the four overrides together"
+          ],
+          "results": 8,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Scripts and languages the overrides do not suit."
+    },
+    {
+      "id": "1.4.13",
+      "title": "Content on Hover or Focus",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "hover-focus-content"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "hover-focus-content absent"
+      ],
+      "methods": [
+        {
+          "method": "j-hover",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Finding every disclosure; the exceptions."
+    },
+    {
+      "id": "2.1.1",
+      "title": "Keyboard",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, keyboard, engines, vo passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 control(s) reached by Tab",
+            "skip-to-content-light works by keyboard",
+            "skip-to-content-dark works by keyboard"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 control(s) reached by Tab",
+            "skip-to-content-light works by keyboard",
+            "skip-to-content-dark works by keyboard"
+          ],
+          "results": 12,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "2 phrase(s) heard in order, 2 at the step that must produce it (webkit)",
+            "2 phrase(s) heard in order, 2 at the step that must produce it (chromium)"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether every function is represented; path-dependent input."
+    },
+    {
+      "id": "2.1.2",
+      "title": "No Keyboard Trap",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "not run: vo"
+      ],
+      "methods": [
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "Tab moves on from every control"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "Tab moves on from every control"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Unscripted states and embedded content; whether a non-standard exit is advised."
+    },
+    {
+      "id": "2.1.3",
+      "title": "Keyboard (No Exception)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, keyboard, engines, vo passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "skip-to-content-light works at no delay and with 1000 ms gaps",
+            "skip-to-content-dark works at no delay and with 1000 ms gaps"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "skip-to-content-light works at no delay and with 1000 ms gaps",
+            "skip-to-content-dark works at no delay and with 1000 ms gaps"
+          ],
+          "results": 8,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "2 phrase(s) heard in order, 2 at the step that must produce it (webkit)",
+            "2 phrase(s) heard in order, 2 at the step that must produce it (chromium)"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether all functionality is covered, canvas and drawing included."
+    },
+    {
+      "id": "2.1.4",
+      "title": "Character Key Shortcuts",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "keyboard-shortcuts"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "keyboard-shortcuts absent"
+      ],
+      "methods": [
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Finding undisclosed shortcuts."
+    },
+    {
+      "id": "2.2.1",
+      "title": "Timing Adjustable",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "timers"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "timers absent"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "j-timing",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Server-side limits; the real-time, essential and 20-hour exceptions."
+    },
+    {
+      "id": "2.2.2",
+      "title": "Pause, Stop, Hide",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "moving-content"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "moving-content absent"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "j-timing",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "The five-second and update branches; essential motion."
+    },
+    {
+      "id": "2.2.3",
+      "title": "No Timing",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1,
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "timers"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "timers absent"
+      ],
+      "methods": [
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether timing is essential."
+    },
+    {
+      "id": "2.2.4",
+      "title": "Interruptions",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "interruptions"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "interruptions absent"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "j-timing",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Finding every interruption; the emergency exception."
+    },
+    {
+      "id": "2.2.5",
+      "title": "Re-authenticating",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "authentication",
+          "timers"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "authentication, timers absent"
+      ],
+      "methods": [
+        {
+          "method": "j-timing",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Which data must persist."
+    },
+    {
+      "id": "2.2.6",
+      "title": "Timeouts",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "timers"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "timers absent"
+      ],
+      "methods": [
+        {
+          "method": "j-timing",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "The real timeout policy."
+    },
+    {
+      "id": "2.3.1",
+      "title": "Three Flashes or Below Threshold",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1,
+        3
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "flashing"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "flashing absent"
+      ],
+      "methods": [],
+      "excluded": [
+        {
+          "method": "flash-capture",
+          "why": "feature absent: flashing"
+        }
+      ],
+      "review": [],
+      "human": "The flash analysis itself."
+    },
+    {
+      "id": "2.3.2",
+      "title": "Three Flashes",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1,
+        3
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "flashing"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "flashing absent"
+      ],
+      "methods": [],
+      "excluded": [
+        {
+          "method": "flash-capture",
+          "why": "feature absent: flashing"
+        }
+      ],
+      "review": [],
+      "human": "Counting flashes, which needs a validated analyser."
+    },
+    {
+      "id": "2.3.3",
+      "title": "Animation from Interactions",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "reduced-motion, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "reduced-motion",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 interaction(s): 0 animation(s) without the preference, none under it; at load 0 and 0, reported, not judged"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 interaction(s): 0 animation(s) without the preference, none under it; at load 0 and 0, reported, not judged"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether any motion is essential."
+    },
+    {
+      "id": "2.4.1",
+      "title": "Bypass Blocks",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "page-set absent"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Which repeated blocks need bypassing."
+    },
+    {
+      "id": "2.4.2",
+      "title": "Page Titled",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, j-routes, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "j-routes",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "the one route's title is \"Video Name Graphics\", its heading \"Video Name Graphics\""
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "the one route's title is \"Video Name Graphics\", its heading \"Video Name Graphics\""
+          ],
+          "results": 6,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "pdf",
+          "why": "feature absent: pdf"
+        }
+      ],
+      "review": [],
+      "human": "Whether each title describes the topic or purpose."
+    },
+    {
+      "id": "2.4.3",
+      "title": "Focus Order",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "not run: vo"
+      ],
+      "methods": [
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "Tab reached [\"Skip to main content\",\"Skip to main content\"], the reviewed order"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "j-order",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "Tab from the top reached \"Skip to main content\", the one control of 1 in the Tab order; the page opens and closes no content"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "Tab from the top reached \"Skip to main content\", the one control of 1 in the Tab order; the page opens and closes no content",
+            "Tab reached [\"Skip to main content\",\"Skip to main content\"], the reviewed order"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the order preserves meaning and operation."
+    },
+    {
+      "id": "2.4.4",
+      "title": "Link Purpose (In Context)",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether each purpose is clear from the text with its context."
+    },
+    {
+      "id": "2.4.5",
+      "title": "Multiple Ways",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "page-set absent"
+      ],
+      "methods": [
+        {
+          "method": "j-routes",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "The set's bounds; the process-step exception."
+    },
+    {
+      "id": "2.4.6",
+      "title": "Headings and Labels",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "snapshot, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "snapshot",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "matches the reviewed snapshot, which lists every heading, textbox, searchbox… node"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "matches the reviewed snapshot, which lists every heading, textbox, searchbox… node"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether headings and labels describe the topic or purpose."
+    },
+    {
+      "id": "2.4.7",
+      "title": "Focus Visible",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "focus, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "focus",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 focus step(s) visible"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 focus step(s) visible"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the indicator is perceivable in context."
+    },
+    {
+      "id": "2.4.8",
+      "title": "Location",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "page-set absent"
+      ],
+      "methods": [
+        {
+          "method": "j-routes",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the location information is adequate."
+    },
+    {
+      "id": "2.4.9",
+      "title": "Link Purpose (Link Only)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether each purpose is clear from the link text alone."
+    },
+    {
+      "id": "2.4.10",
+      "title": "Section Headings",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "judgement not sought: human judgement only"
+      ],
+      "methods": [
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether headings organise the content."
+    },
+    {
+      "id": "2.4.11",
+      "title": "Focus Not Obscured (Minimum)",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "focus, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "focus",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no focused control entirely hidden"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no focused control entirely hidden"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Content the user opened or moved."
+    },
+    {
+      "id": "2.4.12",
+      "title": "Focus Not Obscured (Enhanced)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "focus, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "focus",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no focused control partly hidden"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no focused control partly hidden"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Author against user content."
+    },
+    {
+      "id": "2.4.13",
+      "title": "Focus Appearance",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "focus, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "focus",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "each indicator at least a 2 px perimeter at 3:1"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "each indicator at least a 2 px perimeter at 3:1"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "The component's boundary; the user-agent exceptions."
+    },
+    {
+      "id": "2.5.1",
+      "title": "Pointer Gestures",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "pointer-gestures"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "pointer-gestures absent"
+      ],
+      "methods": [
+        {
+          "method": "j-pointer",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "touch",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Functional equivalence; essential gestures."
+    },
+    {
+      "id": "2.5.2",
+      "title": "Pointer Cancellation",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "j-pointer, engines, touch passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "j-pointer",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "moved off before release: stayed (true); pressed: stayed until release (true); released on the link: at the content (true)"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "moved off before release: stayed (true); pressed: stayed until release (true); released on the link: at the content (true)"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "touch",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "moved off before release: stayed (true); pressed: stayed until release (true); released on the link: at the content (true)"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "The valid branch; essential down-events."
+    },
+    {
+      "id": "2.5.3",
+      "title": "Label in Name",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "snapshot, engines, vo passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "snapshot",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 control(s) named with their visible label"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 control(s) named with their visible label"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 phrase(s) heard in order, 1 at the step that must produce it (webkit)",
+            "1 phrase(s) heard in order, 1 at the step that must produce it (chromium)"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Icon and stylised labels."
+    },
+    {
+      "id": "2.5.4",
+      "title": "Motion Actuation",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "device-motion"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "device-motion absent"
+      ],
+      "methods": [
+        {
+          "method": "j-pointer",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "native-journey",
+          "why": "feature absent: native-ios, native-android"
+        }
+      ],
+      "review": [],
+      "human": "Behaviour on real devices."
+    },
+    {
+      "id": "2.5.5",
+      "title": "Target Size (Enhanced)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "target-size, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "target-size",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 target(s) at 44 px or more, the smallest a 181x44 px"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 target(s) at 44 px or more, the smallest a 181x44 px"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "The equivalent, inline, user-agent and essential exceptions."
+    },
+    {
+      "id": "2.5.6",
+      "title": "Concurrent Input Mechanisms",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "touch passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "touch",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "412x839 Pixel 7 emulation: light: a touch tap, Tab and a pointer click received in one page | dark: a touch tap, Tab and a pointer click received in one page"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "The essential, security and user-setting exceptions; real devices."
+    },
+    {
+      "id": "2.5.7",
+      "title": "Dragging Movements",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "pointer-gestures"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "pointer-gestures absent"
+      ],
+      "methods": [
+        {
+          "method": "j-pointer",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "touch",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Equivalence; essential dragging."
+    },
+    {
+      "id": "2.5.8",
+      "title": "Target Size (Minimum)",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, target-size, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "target-size",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 target(s) at 24 px or spaced, the smallest a 181x44 px"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 target(s) at 24 px or spaced, the smallest a 181x44 px"
+          ],
+          "results": 8,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "The spacing, equivalent, inline, user-agent and essential exceptions."
+    },
+    {
+      "id": "3.1.1",
+      "title": "Language of Page",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "pdf",
+          "why": "feature absent: pdf"
+        }
+      ],
+      "review": [],
+      "human": "Whether the declared language matches the content."
+    },
+    {
+      "id": "3.1.2",
+      "title": "Language of Parts",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "languages"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "languages absent"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Boundaries of passages; the exceptions."
+    },
+    {
+      "id": "3.1.3",
+      "title": "Unusual Words",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "judgement not sought: human judgement only"
+      ],
+      "methods": [
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Which words are unusual; the definitions."
+    },
+    {
+      "id": "3.1.4",
+      "title": "Abbreviations",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "judgement not sought: human judgement only"
+      ],
+      "methods": [
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Which strings are abbreviations; the expansions."
+    },
+    {
+      "id": "3.1.5",
+      "title": "Reading Level",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "judgement not sought: human judgement only"
+      ],
+      "methods": [
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "The reading level; the supplemental version."
+    },
+    {
+      "id": "3.1.6",
+      "title": "Pronunciation",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "judgement not sought: human judgement only"
+      ],
+      "methods": [
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether meaning depends on pronunciation."
+    },
+    {
+      "id": "3.2.1",
+      "title": "On Focus",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "keyboard, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no context change on focus"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no context change on focus"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Context change against disclosure."
+    },
+    {
+      "id": "3.2.2",
+      "title": "On Input",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "keyboard, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "the page has no setting or input to change"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "the page has no setting or input to change"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the advance warning is adequate."
+    },
+    {
+      "id": "3.2.3",
+      "title": "Consistent Navigation",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "page-set absent"
+      ],
+      "methods": [
+        {
+          "method": "j-routes",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Equivalent navigation; the set's bounds."
+    },
+    {
+      "id": "3.2.4",
+      "title": "Consistent Identification",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "page-set absent"
+      ],
+      "methods": [
+        {
+          "method": "j-routes",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Functional equivalence."
+    },
+    {
+      "id": "3.2.5",
+      "title": "Change on Request",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "axe, keyboard, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "focus alone changed nothing; Enter on the skip link moved focus to the content on the same page, no new page or window: [{\"scheme\":\"light\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":true,\"moved\":true,\"same\":true},{\"scheme\":\"dark\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":true,\"moved\":true,\"same\":true}]"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "focus alone changed nothing; Enter on the skip link moved focus to the content on the same page, no new page or window: [{\"scheme\":\"light\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":true,\"moved\":true,\"same\":true},{\"scheme\":\"dark\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":true,\"moved\":true,\"same\":true}]"
+          ],
+          "results": 6,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Requested against automatic changes."
+    },
+    {
+      "id": "3.2.6",
+      "title": "Consistent Help",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "page-set absent"
+      ],
+      "methods": [
+        {
+          "method": "j-routes",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Which mechanisms qualify as help; variations."
+    },
+    {
+      "id": "3.3.1",
+      "title": "Error Identification",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "user-input absent"
+      ],
+      "methods": [
+        {
+          "method": "j-forms",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the error and the item are clear."
+    },
+    {
+      "id": "3.3.2",
+      "title": "Labels or Instructions",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "user-input absent"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "lint",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "eslint-plugin-jsx-a11y strict: no finding from 1 credited rule(s) in 2 of 5 file(s), the others not covered by the configuration"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "j-forms",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 4,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether labels and instructions say enough to answer."
+    },
+    {
+      "id": "3.3.3",
+      "title": "Error Suggestion",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "user-input absent"
+      ],
+      "methods": [
+        {
+          "method": "j-forms",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Usefulness of suggestions; the security exception."
+    },
+    {
+      "id": "3.3.4",
+      "title": "Error Prevention (Legal, Financial, Data)",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "user-input absent"
+      ],
+      "methods": [
+        {
+          "method": "j-forms",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Which submissions are in scope; whether the safeguard works."
+    },
+    {
+      "id": "3.3.5",
+      "title": "Help",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "j-forms, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "j-forms",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "0 input(s) or control(s) that take input, so no help is due"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "0 input(s) or control(s) that take input, so no help is due"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the help is context-sensitive and useful."
+    },
+    {
+      "id": "3.3.6",
+      "title": "Error Prevention (All)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "user-input absent"
+      ],
+      "methods": [
+        {
+          "method": "j-forms",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether each safeguard is adequate."
+    },
+    {
+      "id": "3.3.7",
+      "title": "Redundant Entry",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "multi-step"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "multi-step absent"
+      ],
+      "methods": [
+        {
+          "method": "j-multi-step",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "The essential, security and no-longer-valid exceptions; third-party steps."
+    },
+    {
+      "id": "3.3.8",
+      "title": "Accessible Authentication (Minimum)",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "authentication"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "authentication absent"
+      ],
+      "methods": [
+        {
+          "method": "j-auth",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Cognitive-test exceptions; multi-factor steps."
+    },
+    {
+      "id": "3.3.9",
+      "title": "Accessible Authentication (Enhanced)",
+      "level": "AAA",
+      "kind": "wcag",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "authentication"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "authentication absent"
+      ],
+      "methods": [
+        {
+          "method": "j-auth",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "sheet",
+          "kind": "human",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Cognitive tests, object recognition included."
+    },
+    {
+      "id": "4.1.2",
+      "title": "Name, Role, Value",
+      "level": "A",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "not run: vo"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "lint",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "eslint-plugin-jsx-a11y strict: no finding from 12 credited rule(s) in 2 of 5 file(s), the others not covered by the configuration"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "snapshot",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "matches the reviewed snapshot, which lists every button, link, textbox… node"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "matches the reviewed snapshot, which lists every button, link, textbox… node"
+          ],
+          "results": 8,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "pdf",
+          "why": "feature absent: pdf"
+        }
+      ],
+      "review": [],
+      "human": "Interoperation with real assistive technology."
+    },
+    {
+      "id": "4.1.3",
+      "title": "Status Messages",
+      "level": "AA",
+      "kind": "wcag",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "not run: vo"
+      ],
+      "methods": [
+        {
+          "method": "j-forms",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "0 live region(s), and 0 change(s) to the page after load while focus walked it: no status message"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "0 live region(s), and 0 change(s) to the page after load while focus walked it: no status message"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Which updates are status messages."
+    },
+    {
+      "id": "P01",
+      "title": "Define the product profile",
+      "level": null,
+      "kind": "process",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "records passed; a record, indicator, capture or heuristic never makes a row checked"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "the coverage file declares the level, every feature and its evidence"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether boundaries and essential tasks are right."
+    },
+    {
+      "id": "P02",
+      "title": "Resolve applicability",
+      "level": null,
+      "kind": "process",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "records passed; a record, indicator, capture or heuristic never makes a row checked"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "every row has its applicability state; not applicable only by an absent trigger feature"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Approving not-applicable rows and exceptions."
+    },
+    {
+      "id": "P03",
+      "title": "Establish the baseline",
+      "level": null,
+      "kind": "process",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "records, bundle passed; a record, indicator, capture or heuristic never makes a row checked"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "no baseline: a first run"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "bundle",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "the run folder is the dated bundle: 2026-12-01, tree fe99dc4d4ff1d2e8021e838f8abca649e9445847"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the baseline is adequate."
+    },
+    {
+      "id": "P04",
+      "title": "Select change coverage",
+      "level": null,
+      "kind": "process",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "records passed; a record, indicator, capture or heuristic never makes a row checked"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "states run: light, dark; journeys run: reading-and-focus-order, skip-to-content-by-keyboard, page-title, pointer-cancellation, no-input-or-status, skip-to-content-light, skip-to-content-dark, read-page-vo, heading-vo, landmarks-vo, skip-link-name-vo, skip-link-vo"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Justifying reuse and scope."
+    },
+    {
+      "id": "P05",
+      "title": "Combine methods",
+      "level": null,
+      "kind": "process",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "records passed; a record, indicator, capture or heuristic never makes a row checked"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "method kinds kept apart: a heuristic never passes, a record never checks"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "That manual assessment is kept where it is needed."
+    },
+    {
+      "id": "P06",
+      "title": "Verify complete tasks",
+      "level": null,
+      "kind": "process",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "keyboard, engines, vo passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "the skip link, by keyboard, took the reader and focus to the content in each scheme: [{\"scheme\":\"light\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":true,\"moved\":true,\"same\":true},{\"scheme\":\"dark\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":true,\"moved\":true,\"same\":true}]"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "the skip link, by keyboard, took the reader and focus to the content in each scheme: [{\"scheme\":\"light\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":true,\"moved\":true,\"same\":true},{\"scheme\":\"dark\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":true,\"moved\":true,\"same\":true}]"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "2 phrase(s) heard in order, 2 at the step that must produce it (webkit)",
+            "2 phrase(s) heard in order, 2 at the step that must produce it (chromium)"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Understanding of the result; mobile assistive technology."
+    },
+    {
+      "id": "P07",
+      "title": "Activate conditional requirements",
+      "level": null,
+      "kind": "process",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "records passed; a record, indicator, capture or heuristic never makes a row checked"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "0 present feature(s) switch their rows and methods on: none"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the feature inventory is complete."
+    },
+    {
+      "id": "P08",
+      "title": "Include disabled users",
+      "level": null,
+      "kind": "process",
+      "classes": [
+        3
+      ],
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "not run: participation"
+      ],
+      "methods": [
+        {
+          "method": "participation",
+          "kind": "record",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Participation itself, which needs disabled people taking part."
+    },
+    {
+      "id": "P09",
+      "title": "Expand when risk changes",
+      "level": null,
+      "kind": "process",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "records passed; a record, indicator, capture or heuristic never makes a row checked"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "this was the page's first run, so every state and journey ran: the light and the dark scheme"
+          ],
+          "results": 1,
+          "date": "2026-11-30"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the expansion is adequate."
+    },
+    {
+      "id": "P10",
+      "title": "Fix and retest",
+      "level": null,
+      "kind": "process",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "records passed; a record, indicator, capture or heuristic never makes a row checked"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "no open finding from the standard run; the extended run is at Phase 13's close with the owner attending (VNG-15)"
+          ],
+          "results": 1,
+          "date": "2026-11-30"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Impact and disposition of findings."
+    },
+    {
+      "id": "P11",
+      "title": "Keep evidence and claims aligned",
+      "level": null,
+      "kind": "process",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "records, bundle passed; a record, indicator, capture or heuristic never makes a row checked"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "scope extended at AAA, tree fe99dc4d4ff1d2e8021e838f8abca649e9445847, 2026-12-01, 117 source(s) and 18 tool version(s) recorded; no claim beyond"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "bundle",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "the run folder is the dated bundle: 2026-12-01, tree fe99dc4d4ff1d2e8021e838f8abca649e9445847"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the evidence is true and sufficient."
+    },
+    {
+      "id": "SUP01",
+      "title": "Understandable content",
+      "level": null,
+      "kind": "supplementary",
+      "classes": [
+        3
+      ],
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "needs people or platforms the owner lacks"
+      ],
+      "methods": [
+        {
+          "method": "ai-review",
+          "kind": "heuristic",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Understanding, assessed with relevant users."
+    },
+    {
+      "id": "SUP02",
+      "title": "Reduced motion",
+      "level": null,
+      "kind": "supplementary",
+      "classes": [],
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "reduced-motion, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "reduced-motion",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 interaction(s): 0 animation(s) without the preference, none under it; at load 0 and 0, reported, not judged"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 interaction(s): 0 animation(s) without the preference, none under it; at load 0 and 0, reported, not judged"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "native-journey",
+          "why": "feature absent: native-ios, native-android"
+        }
+      ],
+      "review": [],
+      "human": "Which motion is essential."
+    },
+    {
+      "id": "SUP03",
+      "title": "Generous targets",
+      "level": null,
+      "kind": "supplementary",
+      "classes": [],
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "target-size, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "target-size",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 target(s) at the house size, 44 px, the smallest a 181x44 px"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "1 target(s) at the house size, 44 px, the smallest a 181x44 px"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "ios-audit",
+          "why": "feature absent: native-ios"
+        },
+        {
+          "method": "android-checks",
+          "why": "feature absent: native-android"
+        }
+      ],
+      "review": [],
+      "human": "Platform units and the house size."
+    },
+    {
+      "id": "SUP04",
+      "title": "Consistent native navigation and help",
+      "level": null,
+      "kind": "supplementary",
+      "classes": [
+        1
+      ],
+      "adoption": "advisory",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "native-ios, native-android absent"
+      ],
+      "methods": [],
+      "excluded": [
+        {
+          "method": "native-journey",
+          "why": "feature absent: native-ios, native-android"
+        }
+      ],
+      "review": [],
+      "human": "Whether navigation and help are predictable."
+    },
+    {
+      "id": "SUP05",
+      "title": "Preserved work and task feedback",
+      "level": null,
+      "kind": "supplementary",
+      "classes": [],
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "not run: vo"
+      ],
+      "methods": [
+        {
+          "method": "j-forms",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no input to keep and no task to report: 0 input(s), 0 change(s) after load"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "no input to keep and no task to report: 0 input(s), 0 change(s) after load"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether feedback is useful."
+    },
+    {
+      "id": "CONF01",
+      "title": "Target level",
+      "level": null,
+      "kind": "conformance",
+      "classes": [
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "judgement not sought: human judgement only"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "applicable rows aggregated; a scanner alone never makes a claim"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "bundle",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "the run folder is the dated bundle: 2026-12-01, tree fe99dc4d4ff1d2e8021e838f8abca649e9445847"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Judgement over all the evidence; the release decision, which is the owner's."
+    },
+    {
+      "id": "CONF02",
+      "title": "Full pages",
+      "level": null,
+      "kind": "conformance",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "records passed; a record, indicator, capture or heuristic never makes a row checked"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "pass",
+          "reasons": [
+            "2 declared state(s) all run"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether the inventory of pages and states is complete."
+    },
+    {
+      "id": "CONF03",
+      "title": "Complete processes",
+      "level": null,
+      "kind": "conformance",
+      "classes": [],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "checked",
+      "reasons": [
+        "keyboard, engines passed; human part unverified"
+      ],
+      "methods": [
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "the one process, skipping to the content, ran every step by keyboard: no third-party step"
+          ],
+          "results": 1,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "the one process, skipping to the content, ran every step by keyboard: no third-party step"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Whether processes are complete; blocked external steps."
+    },
+    {
+      "id": "CONF04",
+      "title": "Accessibility support",
+      "level": null,
+      "kind": "conformance",
+      "classes": [
+        3
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "needs people or platforms the owner lacks"
+      ],
+      "methods": [
+        {
+          "method": "vo",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "5 phrase(s) heard in order (webkit)",
+            "2 phrase(s) heard in order, 2 at the step that must produce it (webkit)",
+            "5 phrase(s) heard in order (chromium)",
+            "2 phrase(s) heard in order, 2 at the step that must produce it (chromium)"
+          ],
+          "results": 4,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Support across other assistive technology, Windows screen readers included."
+    },
+    {
+      "id": "CONF05",
+      "title": "Non-interference",
+      "level": null,
+      "kind": "conformance",
+      "classes": [
+        3
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "status": "unverified",
+      "reasons": [
+        "needs people or platforms the owner lacks"
+      ],
+      "methods": [
+        {
+          "method": "axe",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "keyboard",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "Tab moves on from every control"
+          ],
+          "results": 2,
+          "date": "2026-12-01"
+        },
+        {
+          "method": "engines",
+          "kind": "check",
+          "state": "pass",
+          "reasons": [
+            "Tab moves on from every control"
+          ],
+          "results": 8,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "flash-capture",
+          "why": "feature absent: flashing"
+        }
+      ],
+      "review": [],
+      "human": "The flash part; regions excluded from the claim."
+    },
+    {
+      "id": "N01",
+      "title": "Native interpretation of 2.1.1",
+      "level": null,
+      "kind": "native",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "native-ios, native-android absent"
+      ],
+      "methods": [],
+      "excluded": [
+        {
+          "method": "native-journey",
+          "why": "feature absent: native-ios, native-android"
+        }
+      ],
+      "review": [],
+      "human": "Every function; an on-screen keyboard alone is insufficient."
+    },
+    {
+      "id": "N02",
+      "title": "Native interpretation of 1.4.4",
+      "level": null,
+      "kind": "native",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "native-ios, native-android absent"
+      ],
+      "methods": [],
+      "excluded": [
+        {
+          "method": "ios-audit",
+          "why": "feature absent: native-ios"
+        },
+        {
+          "method": "native-journey",
+          "why": "feature absent: native-ios, native-android"
+        }
+      ],
+      "review": [],
+      "human": "Per-style capability; nonlinear scaling."
+    },
+    {
+      "id": "N03",
+      "title": "Native interpretation of 1.4.10",
+      "level": null,
+      "kind": "native",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "native-ios, native-android absent"
+      ],
+      "methods": [],
+      "excluded": [
+        {
+          "method": "native-journey",
+          "why": "feature absent: native-ios, native-android"
+        }
+      ],
+      "review": [],
+      "human": "A nearest-size benchmark alone does not establish reflow."
+    },
+    {
+      "id": "N04",
+      "title": "Native interpretation of 1.4.12",
+      "level": null,
+      "kind": "native",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "native-ios, native-android absent"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "Which properties apply; no universal injector exists."
+    },
+    {
+      "id": "N05",
+      "title": "Native interpretation of 2.4.1, 2.4.5, 3.2.3, 3.2.4, 3.2.6",
+      "level": null,
+      "kind": "native",
+      "classes": [
+        1,
+        2
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "native-ios, native-android absent"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [],
+      "review": [],
+      "human": "The set decision."
+    },
+    {
+      "id": "N06",
+      "title": "Native interpretation of 1.4.3, 1.4.10, 2.5.8",
+      "level": null,
+      "kind": "native",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "native-ios, native-android absent"
+      ],
+      "methods": [
+        {
+          "method": "records",
+          "kind": "record",
+          "state": "not_run",
+          "reasons": [
+            "no result in the run"
+          ],
+          "results": 0,
+          "date": "2026-12-01"
+        }
+      ],
+      "excluded": [
+        {
+          "method": "ios-audit",
+          "why": "feature absent: native-ios"
+        },
+        {
+          "method": "android-checks",
+          "why": "feature absent: native-android"
+        }
+      ],
+      "review": [],
+      "human": "How the units are interpreted."
+    },
+    {
+      "id": "N07",
+      "title": "Native interpretation of 2.4.2",
+      "level": null,
+      "kind": "native",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "native-ios, native-android absent"
+      ],
+      "methods": [],
+      "excluded": [
+        {
+          "method": "native-journey",
+          "why": "feature absent: native-ios, native-android"
+        }
+      ],
+      "review": [],
+      "human": "Whether each title is meaningful."
+    },
+    {
+      "id": "N08",
+      "title": "Native interpretation of 4.1.3",
+      "level": null,
+      "kind": "native",
+      "classes": [
+        1
+      ],
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "status": "not_applicable",
+      "reasons": [
+        "native-ios, native-android absent"
+      ],
+      "methods": [],
+      "excluded": [],
+      "review": [],
+      "human": "Whether status feedback is announced and adequate; iOS VoiceOver and TalkBack by hand."
+    }
+  ],
+  "completeness": {
+    "failed": 0,
+    "checked": 37,
+    "unverified": 29,
+    "blocked": 0,
+    "applicable": 66,
+    "unresolved": 0,
+    "not_applicable": 49,
+    "not_adopted": 0,
+    "failed_outside": 0
+  },
+  "failures": [],
+  "harness": [],
+  "knownBad": [],
+  "review": [],
+  "candidates": [],
+  "reviewed": [],
+  "axe": [
+    {
+      "version": "4.13.0",
+      "runOnly": {
+        "type": "tag",
+        "values": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa",
+          "wcag22aa",
+          "wcag2aaa"
+        ]
+      },
+      "state": "light",
+      "violations": 0,
+      "incomplete": 0
+    },
+    {
+      "version": "4.13.0",
+      "runOnly": {
+        "type": "tag",
+        "values": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa",
+          "wcag22aa",
+          "wcag2aaa"
+        ]
+      },
+      "state": "dark",
+      "violations": 0,
+      "incomplete": 0
+    },
+    {
+      "version": "4.13.0",
+      "runOnly": {
+        "type": "tag",
+        "values": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa",
+          "wcag22aa",
+          "wcag2aaa"
+        ]
+      },
+      "state": "light",
+      "violations": 0,
+      "incomplete": 0
+    },
+    {
+      "version": "4.13.0",
+      "runOnly": {
+        "type": "tag",
+        "values": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa",
+          "wcag22aa",
+          "wcag2aaa"
+        ]
+      },
+      "state": "dark",
+      "violations": 0,
+      "incomplete": 0
+    },
+    {
+      "version": "4.13.0",
+      "runOnly": {
+        "type": "tag",
+        "values": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa",
+          "wcag22aa",
+          "wcag2aaa"
+        ]
+      },
+      "state": "light",
+      "violations": 0,
+      "incomplete": 0
+    },
+    {
+      "version": "4.13.0",
+      "runOnly": {
+        "type": "tag",
+        "values": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa",
+          "wcag22aa",
+          "wcag2aaa"
+        ]
+      },
+      "state": "dark",
+      "violations": 0,
+      "incomplete": 0
+    }
+  ],
+  "notes": [],
+  "footer": [
+    "Configured checks did not pass for the stated scope — failed: 1.1.1: vo not run — no result in the run; 2.1.2: vo not run — no result in the run; 2.4.3: vo not run — no result in the run; 4.1.2: vo not run — no result in the run; 4.1.3: vo not run — no result in the run.",
+    "These criteria remain unverified: 1.1.1, 1.3.3, 1.4.5, 1.4.9, 2.1.2, 2.4.3, 2.4.10, 3.1.3, 3.1.4, 3.1.5, 3.1.6, 4.1.2, 4.1.3, P01, P02, P03, P04, P05, P07, P08, P09, P10, P11, SUP01, SUP05, CONF01, CONF02, CONF04, CONF05. Blocked: none.",
+    "Participant testing was not conducted."
+  ],
+  "recorded": {
+    "extended": null,
+    "failures": []
+  },
+  "exit": 1
+}

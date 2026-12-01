@@ -1,0 +1,1613 @@
+{
+  "catalogue": 1,
+  "level": "AAA",
+  "features": {
+    "media": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx renders no audio, video or other media: the skip link, the header band, a heading, three paragraphs and the footer's version line"
+    },
+    "live-media": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx renders no audio or video, live or recorded, and nothing in src/ calls getUserMedia"
+    },
+    "autoplay-audio": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx renders no audio or video, so nothing plays"
+    },
+    "pdf": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx offers no document or link to one: its one link is the skip link to #main"
+    },
+    "native-ios": {
+      "state": "absent",
+      "evidence": "a web page only: vite.config.ts's one input, index.html; project/brief.md's Direction, a static browser-only app"
+    },
+    "native-android": {
+      "state": "absent",
+      "evidence": "a web page only: vite.config.ts's one input, index.html; project/brief.md's Direction, a static browser-only app"
+    },
+    "flashing": {
+      "state": "absent",
+      "evidence": "src/styles/app.css and src/ui/theme.scss set no animation or transition, and Carbon's skip link, the one component drawn with motion rules, has none (its computed transition is all 0s); nothing blinks or flashes"
+    },
+    "moving-content": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx is pure and holds no state: nothing moves, scrolls or updates on its own after the one render (src/root.tsx)"
+    },
+    "authentication": {
+      "state": "absent",
+      "evidence": "no sign-in, account or server: project/brief.md's Direction, a static browser-only app where nothing typed leaves the device"
+    },
+    "multi-step": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx is one page with no process: the form and its step pattern are VNG-5's"
+    },
+    "timers": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx has no time limit or session, and nothing in src/ sets a timer"
+    },
+    "interruptions": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx has no status line, alert or live region; nothing updates after the one render"
+    },
+    "pointer-gestures": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx's only control is the skip link, activated by a single click or tap"
+    },
+    "device-motion": {
+      "state": "absent",
+      "evidence": "no devicemotion or deviceorientation listener in src/ or the shared core it loads"
+    },
+    "hover-focus-content": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx shows nothing on hover: no title attribute, tooltip or toggletip; the skip link shows itself on focus, no added content"
+    },
+    "keyboard-shortcuts": {
+      "state": "absent",
+      "evidence": "no key handler in src/ or the shared core it loads: the page's only listeners are diagnostics' error and unhandledrejection (shared/core/diagnostics.ts)"
+    },
+    "user-input": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx has no form, input or editable region: the form is VNG-5's"
+    },
+    "page-set": {
+      "state": "absent",
+      "evidence": "one page: vite.config.ts's one input, index.html"
+    },
+    "languages": {
+      "state": "absent",
+      "evidence": "one language, English, declared by lang=\"en-GB\" on index.html's html element; zh-Hans and ms-MY are VNG-4's"
+    },
+    "canvas": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx has no canvas, map or editor surface: the graphic's drawing is VNG-6's"
+    },
+    "exports": {
+      "state": "absent",
+      "evidence": "src/ui/App.tsx offers no file to save: the video and PNG are VNG-6's"
+    }
+  },
+  "rows": {
+    "1.1.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "matches the reviewed snapshot, which lists every img… node"
+        }
+      ]
+    },
+    "1.2.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "live-media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.7": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.8": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.9": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "live-media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.3.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "matches the reviewed snapshot, which lists every heading, list, table… node"
+        },
+        {
+          "method": "vo",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "1 phrase(s) heard in order, 1 at the step that must produce it (webkit); 2 phrase(s) heard in order, 1 at the step that must produce it (webkit); 1 phrase(s) heard in order, 1 at the step that must produce it (chromium); 2 phrase(s) heard in order, 1 at the step that must produce it (chromium)"
+        }
+      ]
+    },
+    "1.3.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "reading order [\"Video Name Graphics\",\"Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.\",\"The graphic is made on your device, and nothing you type is upload"
+        },
+        {
+          "method": "vo",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "5 phrase(s) heard in order (webkit); 5 phrase(s) heard in order (chromium)"
+        }
+      ]
+    },
+    "1.3.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.3.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "content, cues and functions kept in portrait and landscape"
+        },
+        {
+          "method": "touch",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "content, cues and functions kept in portrait and landscape"
+        }
+      ]
+    },
+    "1.3.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.3.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "matches the reviewed snapshot, which lists every banner, main, navigation… node"
+        }
+      ]
+    },
+    "1.4.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "content, cues, functions, focus and 0 control state(s) kept with colours forced"
+        }
+      ]
+    },
+    "1.4.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "autoplay-audio"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "5 text pair(s) at 4.5:1 (large 3:1) or more; 1 set aside: a.cds--skip-to-content.on-brand invisible: off the page"
+        }
+      ]
+    },
+    "1.4.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json"
+        }
+      ]
+    },
+    "1.4.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "5 text pair(s) at 7:1 (large 4.5:1) or more; 1 set aside: a.cds--skip-to-content.on-brand invisible: off the page"
+        }
+      ]
+    },
+    "1.4.7": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.8": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "no loss under the four overrides together; content, cues, functions, focus and 0 control state(s) kept with colours forced; blocks unjustified, at most 80 characters a line, paragraphs spaced"
+        }
+      ]
+    },
+    "1.4.9": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.10": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "no loss and no two-dimensional scrolling at 320 CSS px wide"
+        }
+      ]
+    },
+    "1.4.11": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "0 boundary(ies), 0 graphic(s) and 0 state cue(s) at 3:1"
+        }
+      ]
+    },
+    "1.4.12": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "no loss under the four overrides together"
+        }
+      ]
+    },
+    "1.4.13": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "hover-focus-content"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.1.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "1 control(s) reached by Tab; skip-to-content-light works by keyboard; skip-to-content-dark works by keyboard"
+        },
+        {
+          "method": "vo",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "2 phrase(s) heard in order, 2 at the step that must produce it (webkit); 2 phrase(s) heard in order, 2 at the step that must produce it (chromium)"
+        }
+      ]
+    },
+    "2.1.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "Tab moves on from every control"
+        }
+      ]
+    },
+    "2.1.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "skip-to-content-light works at no delay and with 1000 ms gaps; skip-to-content-dark works at no delay and with 1000 ms gaps"
+        },
+        {
+          "method": "vo",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "2 phrase(s) heard in order, 2 at the step that must produce it (webkit); 2 phrase(s) heard in order, 2 at the step that must produce it (chromium)"
+        }
+      ]
+    },
+    "2.1.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "keyboard-shortcuts"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "timers"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "moving-content"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "timers"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "interruptions"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "authentication",
+          "timers"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "timers"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.3.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "flashing"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.3.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "flashing"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.3.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "1 interaction(s): 0 animation(s) without the preference, none under it; at load 0 and 0, reported, not judged"
+        }
+      ]
+    },
+    "2.4.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "the one route's title is \"Video Name Graphics\", its heading \"Video Name Graphics\""
+        }
+      ]
+    },
+    "2.4.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "Tab from the top reached \"Skip to main content\", the one control of 1 in the Tab order; the page opens and closes no content; Tab reached [\"Skip to main content\",\"Skip to main content\"], the reviewed order"
+        }
+      ]
+    },
+    "2.4.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json"
+        }
+      ]
+    },
+    "2.4.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "matches the reviewed snapshot, which lists every heading, textbox, searchbox… node"
+        }
+      ]
+    },
+    "2.4.7": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "1 focus step(s) visible"
+        }
+      ]
+    },
+    "2.4.8": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.9": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json"
+        }
+      ]
+    },
+    "2.4.10": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.11": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "no focused control entirely hidden"
+        }
+      ]
+    },
+    "2.4.12": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "no focused control partly hidden"
+        }
+      ]
+    },
+    "2.4.13": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "each indicator at least a 2 px perimeter at 3:1"
+        }
+      ]
+    },
+    "2.5.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "pointer-gestures"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.5.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "moved off before release: stayed (true); pressed: stayed until release (true); released on the link: at the content (true)"
+        },
+        {
+          "method": "touch",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "moved off before release: stayed (true); pressed: stayed until release (true); released on the link: at the content (true)"
+        }
+      ]
+    },
+    "2.5.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "1 control(s) named with their visible label"
+        },
+        {
+          "method": "vo",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "1 phrase(s) heard in order, 1 at the step that must produce it (webkit); 1 phrase(s) heard in order, 1 at the step that must produce it (chromium)"
+        }
+      ]
+    },
+    "2.5.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "device-motion"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.5.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "1 target(s) at 44 px or more, the smallest a 181x44 px"
+        }
+      ]
+    },
+    "2.5.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "touch",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "412x839 Pixel 7 emulation: light: a touch tap, Tab and a pointer click received in one page | dark: a touch tap, Tab and a pointer click received in one page"
+        }
+      ]
+    },
+    "2.5.7": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "pointer-gestures"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.5.8": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "1 target(s) at 24 px or spaced, the smallest a 181x44 px"
+        }
+      ]
+    },
+    "3.1.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json"
+        }
+      ]
+    },
+    "3.1.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "languages"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.1.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.1.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.1.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.1.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.2.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "no context change on focus"
+        }
+      ]
+    },
+    "3.2.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "the page has no setting or input to change"
+        }
+      ]
+    },
+    "3.2.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.2.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.2.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "focus alone changed nothing; Enter on the skip link moved focus to the content on the same page, no new page or window: [{\"scheme\":\"light\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":true,\"moved\":true,\"same\":true},{\"scheme\":\"dark\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":t"
+        }
+      ]
+    },
+    "3.2.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "0 input(s) or control(s) that take input, so no help is due"
+        }
+      ]
+    },
+    "3.3.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "user-input"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.7": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "multi-step"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.8": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "authentication"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.9": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "authentication"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "4.1.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "matches the reviewed snapshot, which lists every button, link, textbox… node"
+        }
+      ]
+    },
+    "4.1.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "0 live region(s), and 0 change(s) to the page after load while focus walked it: no status message"
+        }
+      ]
+    },
+    "P01": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P02": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P03": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "bundle",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "the run folder is the dated bundle: 2026-12-01, tree fe99dc4d4ff1d2e8021e838f8abca649e9445847"
+        }
+      ]
+    },
+    "P04": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P05": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P06": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "the skip link, by keyboard, took the reader and focus to the content in each scheme: [{\"scheme\":\"light\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":true,\"moved\":true,\"same\":true},{\"scheme\":\"dark\",\"on\":\"Skip to main content\",\"contrast\":13.7,\"unchanged\":true,\"moved\":true,\"same\":true}]"
+        },
+        {
+          "method": "vo",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "2 phrase(s) heard in order, 2 at the step that must produce it (webkit); 2 phrase(s) heard in order, 2 at the step that must produce it (chromium)"
+        }
+      ]
+    },
+    "P07": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P08": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P09": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P10": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P11": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "bundle",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "the run folder is the dated bundle: 2026-12-01, tree fe99dc4d4ff1d2e8021e838f8abca649e9445847"
+        }
+      ]
+    },
+    "SUP01": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "SUP02": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "1 interaction(s): 0 animation(s) without the preference, none under it; at load 0 and 0, reported, not judged"
+        }
+      ]
+    },
+    "SUP03": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "1 target(s) at the house size, 44 px, the smallest a 181x44 px"
+        }
+      ]
+    },
+    "SUP04": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "SUP05": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "no input to keep and no task to report: 0 input(s), 0 change(s) after load"
+        }
+      ]
+    },
+    "CONF01": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "bundle",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "the run folder is the dated bundle: 2026-12-01, tree fe99dc4d4ff1d2e8021e838f8abca649e9445847"
+        }
+      ]
+    },
+    "CONF02": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "CONF03": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "the one process, skipping to the content, ran every step by keyboard: no third-party step"
+        }
+      ]
+    },
+    "CONF04": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "vo",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "5 phrase(s) heard in order (webkit); 2 phrase(s) heard in order, 2 at the step that must produce it (webkit); 5 phrase(s) heard in order (chromium); 2 phrase(s) heard in order, 2 at the step that must produce it (chromium)"
+        }
+      ]
+    },
+    "CONF05": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": [
+        {
+          "method": "engines",
+          "state": "pass",
+          "date": "2026-12-01",
+          "ref": "a11y-evidence/2026-12-01/a11y-report.json",
+          "note": "Tab moves on from every control"
+        }
+      ]
+    },
+    "N01": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N02": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N03": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N04": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N05": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N06": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N07": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N08": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    }
+  },
+  "runs": {
+    "extended": {
+      "date": "2026-12-01",
+      "tree": "fe99dc4d4ff1d2e8021e838f8abca649e9445847",
+      "suite": "failed",
+      "bundle": "a11y-evidence/2026-12-01"
+    }
+  }
+}

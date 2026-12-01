@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "date": "2026-12-01",
+  "depth": "extended",
+  "level": "AAA",
+  "tree": "fe99dc4d4ff1d2e8021e838f8abca649e9445847",
+  "bundle": "a11y-evidence/2026-12-01",
+  "tools": {
+    "node": "24.21.0",
+    "playwright": "1.56.1",
+    "@axe-core/playwright": "4.13.0",
+    "axe-core": "4.13.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "playwright-core": "1.56.1",
+    "chromium": "141.0.7390.37 (headless shell, revision 1194)",
+    "chromium-headless-shell": "141.0.7390.37 (revision 1194)",
+    "firefox": "142.0.1 (revision 1495)",
+    "webkit": "26.0 (revision 2215)",
+    "ffmpeg": "ffmpeg version 9.0.2",
+    "ffprobe": "ffprobe version 9.0.2",
+    "java": "absent",
+    "verapdf": "absent",
+    "xcode": "absent",
+    "android-sdk": "absent",
+    "guidepup": "0.36.4"
+  },
+  "machine": {
+    "platform": "darwin",
+    "release": "25.6.0",
+    "macos": "26.6.2",
+    "voiceover": "10"
+  },
+  "doctor": {
+    "vo": "ready",
+    "engines": "ready",
+    "touch": "ready",
+    "media": "ready",
+    "flash-capture": "ready",
+    "pdf": "blocked",
+    "ios-audit": "blocked",
+    "android-checks": "blocked",
+    "native-journey": "blocked",
+    "ai-review": "ready"
+  },
+  "artefacts": [
+    {
+      "path": "a11y-report.json",
+      "bytes": 133758,
+      "sha256": "03e7148ac8b856d54cc59c995ff4fdf2bed1c31e9e155716cf90973de5761ee3"
+    },
+    {
+      "path": "a11y-report.md",
+      "bytes": 22038,
+      "sha256": "0ef177061b887553eda63edb4760908d45ac3d3bbc3e5b360038dfff85b88b2c"
+    },
+    {
+      "path": "ai-review/candidates.template.json",
+      "bytes": 3261,
+      "sha256": "865edb4839f2b035d139f78849ee3f25b1ec3b5f73752113339619020227b172"
+    },
+    {
+      "path": "ai-review/dark.aria.txt",
+      "bytes": 516,
+      "sha256": "1d0fbd7db07038ba676068b0aa47c94af35be6ca984d917989e3584b7552827b"
+    },
+    {
+      "path": "ai-review/dark.html",
+      "bytes": 1802,
+      "sha256": "c33cd8d872ee579e867a8c52ea8c4403108ba9de393d3e20093974ce7b4b88ac"
+    },
+    {
+      "path": "ai-review/dark.png",
+      "bytes": 39937,
+      "sha256": "93c01fa1b131b2c1e09656026a80617f181f7424affd673fa87bf5838b9dce56"
+    },
+    {
+      "path": "ai-review/light.aria.txt",
+      "bytes": 516,
+      "sha256": "1d0fbd7db07038ba676068b0aa47c94af35be6ca984d917989e3584b7552827b"
+    },
+    {
+      "path": "ai-review/light.html",
+      "bytes": 1802,
+      "sha256": "c33cd8d872ee579e867a8c52ea8c4403108ba9de393d3e20093974ce7b4b88ac"
+    },
+    {
+      "path": "ai-review/light.png",
+      "bytes": 40162,
+      "sha256": "a4f7e3e460c8e0c5be4f3a90852f99955679da5b7db8ee5e464a7b2647c66529"
+    },
+    {
+      "path": "coverage-next.json",
+      "bytes": 41748,
+      "sha256": "67dab3b3c9c9055b2454d36597dc7df48527f18324af7719bc6652999c9f17ca"
+    },
+    {
+      "path": "doctor.json",
+      "bytes": 2640,
+      "sha256": "08cc2dbb8337ab86148c71b04cb0d51e6d02164824c86da8d95cb614c7ccadf8"
+    },
+    {
+      "path": "methods/lint.json",
+      "bytes": 1043,
+      "sha256": "ee1b9f8970e1117af5441a1ae77cd6c95bd5fc5e344ebe93a0400086b4198082"
+    },
+    {
+      "path": "methods/records.json",
+      "bytes": 390,
+      "sha256": "9e0d81d4fd7e69281853937228c9959b252306ff3a134526711f08a3961d7bdd"
+    },
+    {
+      "path": "methods/touch.json",
+      "bytes": 413,
+      "sha256": "d241f4b4abf07cb862306bad3d4b84cd2185225736f1cb6947fe5e4e1af9deff"
+    },
+    {
+      "path": "output/.last-run.json",
+      "bytes": 45,
+      "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+    },
+    {
+      "path": "playwright.json",
+      "bytes": 744860,
+      "sha256": "6616e0eb8de2d3fb330666ef6afe50ea9cc5fa87593d70ea708ee394be68ff07"
+    },
+    {
+      "path": "run.json",
+      "bytes": 1376,
+      "sha256": "c36a0b1ff7bbf9715e8a4a1d8fb8b2781c1a0eb626e298006168f5fff7d78f87"
+    },
+    {
+      "path": "speech/01-read-page-vo-webkit.json",
+      "bytes": 2871,
+      "sha256": "72c6b6cf093d2036bd7b2054b0a7c993ce852e37a6327bf406cf73529f9c8fff"
+    },
+    {
+      "path": "speech/02-heading-vo-webkit.json",
+      "bytes": 1150,
+      "sha256": "5783cd1f379d9fdeb0c1ddce4c9963d70230cd67f4c57f280e8c463f5f3e0fa4"
+    },
+    {
+      "path": "speech/03-landmarks-vo-webkit.json",
+      "bytes": 1872,
+      "sha256": "c8367d1c396395232b995c613fa00fe677bfdc72a73aefa231bb5b8a8eb3d85e"
+    },
+    {
+      "path": "speech/04-skip-link-name-vo-webkit.json",
+      "bytes": 1392,
+      "sha256": "0f217d77fecd3798f639f5aaa375d9e3c1f0d0e8dbd6616de8506eb7477a40e8"
+    },
+    {
+      "path": "speech/05-skip-link-vo-webkit.json",
+      "bytes": 1321,
+      "sha256": "e1a69431a492a6f8c950ccfa18e721cd18fb4ab126fa0e91989e096775e0dd9a"
+    },
+    {
+      "path": "speech/06-read-page-vo-chromium.json",
+      "bytes": 2724,
+      "sha256": "244720b52586a7ea3f22243cdc1c4245c91343b1eb885038a6668d1c667a6e05"
+    },
+    {
+      "path": "speech/07-heading-vo-chromium.json",
+      "bytes": 1005,
+      "sha256": "d12dd981a0273777ecb336e8e18453030c8c5671aff62b9e7096fd3cce904e90"
+    },
+    {
+      "path": "speech/08-landmarks-vo-chromium.json",
+      "bytes": 1322,
+      "sha256": "549fa47f61641334aca78848e1f8c3e43c4be156aa6931e14308e2768213d931"
+    },
+    {
+      "path": "speech/09-skip-link-name-vo-chromium.json",
+      "bytes": 898,
+      "sha256": "926062cd4e513ca218a7f9075137018e422f41ca4581a27fdc4fce5893a637f7"
+    },
+    {
+      "path": "speech/10-skip-link-vo-chromium.json",
+      "bytes": 1176,
+      "sha256": "b4b30ced1c74083d0ee0db7045793681e319385e4401d478ca59284e80785772"
+    }
+  ]
+}

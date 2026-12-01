@@ -1,0 +1,36 @@
+{
+  "journey": "skip-link-name-vo",
+  "engine": "chromium",
+  "rows": [
+    "2.5.3"
+  ],
+  "expected": [
+    {
+      "phrase": "Skip to main content",
+      "step": 0
+    }
+  ],
+  "heard": [
+    "In link Skip to main content Skip to main content. You are currently on a selectable text, inside a link."
+  ],
+  "state": "pass",
+  "date": "2026-12-01",
+  "steps": [
+    {
+      "step": 0,
+      "kind": "entry",
+      "heard": [
+        "In link Skip to main content Skip to main content. You are currently on a selectable text, inside a link."
+      ]
+    },
+    {
+      "step": 1,
+      "kind": "wait",
+      "heard": []
+    }
+  ],
+  "recovery": [
+    "Out of link Skip to main content"
+  ],
+  "reason": "1 phrase(s) spoken in chromium, the page entered in 1 try, then stepped out of the item it entered inside (that speech under recovery, unjudged); the report judges them against the expected"
+}

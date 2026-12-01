@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "depth": "extended",
+  "date": "2026-12-01",
+  "tree": "fe99dc4d4ff1d2e8021e838f8abca649e9445847",
+  "level": "AAA",
+  "tools": {
+    "node": "24.21.0",
+    "playwright": "1.56.1",
+    "@axe-core/playwright": "4.13.0",
+    "axe-core": "4.13.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "playwright-core": "1.56.1",
+    "chromium": "141.0.7390.37 (headless shell, revision 1194)",
+    "chromium-headless-shell": "141.0.7390.37 (revision 1194)",
+    "firefox": "142.0.1 (revision 1495)",
+    "webkit": "26.0 (revision 2215)",
+    "ffmpeg": "ffmpeg version 9.0.2",
+    "ffprobe": "ffprobe version 9.0.2",
+    "java": "absent",
+    "verapdf": "absent",
+    "xcode": "absent",
+    "android-sdk": "absent",
+    "guidepup": "0.36.4"
+  },
+  "baseline": null,
+  "projects": {
+    "chromium": "standard",
+    "firefox": "engines",
+    "webkit": "engines",
+    "touch": "touch"
+  },
+  "declared": {
+    "states": [
+      "light",
+      "dark"
+    ],
+    "journeys": [
+      "skip-to-content-light",
+      "skip-to-content-dark",
+      "reading-and-focus-order",
+      "skip-to-content-by-keyboard",
+      "page-title",
+      "pointer-cancellation",
+      "no-input-or-status",
+      "read-page-vo",
+      "heading-vo",
+      "landmarks-vo",
+      "skip-link-name-vo",
+      "skip-link-vo"
+    ]
+  },
+  "bundle": "a11y-evidence/2026-12-01"
+}

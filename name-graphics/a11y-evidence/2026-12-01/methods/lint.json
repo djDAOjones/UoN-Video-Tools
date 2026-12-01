@@ -1,0 +1,27 @@
+{
+  "method": "lint",
+  "date": "2026-12-01",
+  "rows": {
+    "1.1.1": {
+      "state": "pass",
+      "note": "eslint-plugin-jsx-a11y strict: no finding from 2 credited rule(s) in 2 of 5 file(s), the others not covered by the configuration"
+    },
+    "1.3.1": {
+      "state": "pass",
+      "note": "eslint-plugin-jsx-a11y strict: no finding from 3 credited rule(s) in 2 of 5 file(s), the others not covered by the configuration"
+    },
+    "1.3.5": {
+      "state": "pass",
+      "note": "eslint-plugin-jsx-a11y strict: no finding from 1 credited rule(s) in 2 of 5 file(s), the others not covered by the configuration"
+    },
+    "3.3.2": {
+      "state": "pass",
+      "note": "eslint-plugin-jsx-a11y strict: no finding from 1 credited rule(s) in 2 of 5 file(s), the others not covered by the configuration"
+    },
+    "4.1.2": {
+      "state": "pass",
+      "note": "eslint-plugin-jsx-a11y strict: no finding from 12 credited rule(s) in 2 of 5 file(s), the others not covered by the configuration"
+    }
+  },
+  "note": "ESLint over src"
+}

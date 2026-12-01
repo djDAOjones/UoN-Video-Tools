@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "date": "2026-12-01",
+  "machine": {
+    "platform": "darwin",
+    "release": "25.6.0",
+    "macos": "26.6.2",
+    "voiceover": "10"
+  },
+  "tools": {
+    "node": "24.21.0",
+    "playwright": "1.56.1",
+    "chromium": "141.0.7390.37 (revision 1194)",
+    "chromium-headless-shell": "141.0.7390.37 (revision 1194)",
+    "firefox": "142.0.1 (revision 1495)",
+    "webkit": "26.0 (revision 2215)",
+    "ffmpeg": "ffmpeg version 9.0.2",
+    "ffprobe": "ffprobe version 9.0.2",
+    "java": "absent",
+    "verapdf": "absent",
+    "xcode": "absent",
+    "android-sdk": "absent",
+    "guidepup": "0.36.4"
+  },
+  "methods": {
+    "vo": {
+      "state": "ready",
+      "reason": "AppleScript control on, Guidepup 0.36.4, chromium 141.0.7390.37 (revision 1194) and webkit 26.0 (revision 2215); canary heard: \"[redacted at the close: the terminal's last-login line, the original in the lane]\""
+    },
+    "engines": {
+      "state": "ready",
+      "reason": "firefox 142.0.1 (revision 1495) and webkit 26.0 (revision 2215) in the cache"
+    },
+    "touch": {
+      "state": "ready",
+      "reason": "chromium-headless-shell 141.0.7390.37 (revision 1194) with Playwright's Pixel 7 descriptor"
+    },
+    "media": {
+      "state": "ready",
+      "reason": "ffprobe version 9.0.2, ffmpeg version 9.0.2 and chromium-headless-shell 141.0.7390.37 (revision 1194)"
+    },
+    "flash-capture": {
+      "state": "ready",
+      "reason": "frames by screenshot in chromium-headless-shell 141.0.7390.37 (revision 1194); no validated analyser runs on macOS"
+    },
+    "pdf": {
+      "state": "blocked",
+      "reason": "no Java runtime answered -version (no JDK registered with java_home (The operation couldn’t be completed. Unable to locate a Java Runtime.)), so veraPDF cannot run; veraPDF: verapdf is not on PATH"
+    },
+    "ios-audit": {
+      "state": "blocked",
+      "reason": "full Xcode is not selected: the selected developer directory is /Library/Developer/CommandLineTools, not an Xcode.app"
+    },
+    "android-checks": {
+      "state": "blocked",
+      "reason": "no Android SDK: neither /Users/joe/Library/Android/sdk/platform-tools/adb nor adb on PATH"
+    },
+    "native-journey": {
+      "state": "blocked",
+      "reason": "no simulator, emulator or device: full Xcode is not selected: the selected developer directory is /Library/Developer/CommandLineTools, not an Xcode.app; no Android SDK: neither /Users/joe/Library/Android/sdk/platform-tools/adb nor adb on PATH"
+    },
+    "ai-review": {
+      "state": "ready",
+      "reason": "codex is on PATH to run the review step over the material in ai-review/"
+    }
+  }
+}
