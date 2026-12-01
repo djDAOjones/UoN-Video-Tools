@@ -17,7 +17,8 @@
  * subtitle offset, the time estimate, and the UI copy as well as the timeline.
  */
 
-import type { LanguageTag } from './languages'
+import { EDITION, type Edition } from './edition'
+import { LANGUAGES_OFFERED, type LanguageTag } from './languages'
 
 export type BrandingSegment = 'opening' | 'closing'
 
@@ -183,11 +184,13 @@ export function closingModeFor(controls: ClosingControls): BrandingMode {
  * language, read once when the job starts.
  *
  * A field the pipeline will not read still carries its default rather than
- * being left out, so a `BrandingChoice` is never half-specified.
+ * being left out, so a `BrandingChoice` is never half-specified. In the
+ * student edition every closing is Internal use only (VH-129).
  */
 export function brandingChoiceFor(
   controls: ClosingControls,
   wordsLanguage: LanguageTag,
+  edition: Edition = EDITION,
 ): BrandingChoice {
   const choice: BrandingChoice = {
     // Always false: no approved opening asset exists (VH-23, iceboxed).
@@ -197,9 +200,36 @@ export function brandingChoiceFor(
     colour: controls.type === 'none' ? CLOSING_DEFAULTS.colour : controls.colour,
     mode: closingModeFor(controls),
   }
-  return controls.internal && closingTypeUsesInternal(controls.type)
+  // The student edition's closing is always Internal use only (VH-129),
+  // whatever the controls hold, so an edited page cannot ask for the official.
+  const internal = controls.internal || edition === 'student'
+  return internal && closingTypeUsesInternal(controls.type)
     ? { ...choice, internal: wordsLanguage }
     : choice
+}
+
+/**
+ * Whether an edition refuses a job's closing: the student edition makes no
+ * official closing (VH-129), so a closing without Internal use only's words in
+ * a language the tool offers is refused there, by the worker and the pipeline,
+ * before anything is read. No closing, and Internal use only, are its two.
+ *
+ * The choice crosses the worker boundary as data, so `internal` is checked
+ * against the offered languages, not only for presence: a `null` or `''` the
+ * loader would read as no words is refused too, never made official.
+ */
+export function officialClosingRefused(
+  choice: BrandingChoice,
+  edition: Edition = EDITION,
+): boolean {
+  // Anything but an explicit `false` asks for a closing: a malformed flag is
+  // refused, not read as None.
+  return edition === 'student' && choice.closing !== false && !isOfferedLanguage(choice.internal)
+}
+
+/** Whether a value read across a boundary is a language the tool offers. */
+function isOfferedLanguage(value: unknown): value is LanguageTag {
+  return (LANGUAGES_OFFERED as readonly unknown[]).includes(value)
 }
 
 /** Seconds a closing adds to the output, which is mode-dependent. */

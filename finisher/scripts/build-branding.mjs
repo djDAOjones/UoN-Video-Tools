@@ -232,7 +232,12 @@ function run(argv) {
 async function appModule(path) {
   const { module } = await runnerImport(path, {
     logLevel: 'error',
-    define: { __BRANDING_DIR__: JSON.stringify('branding/') },
+    // The edition's define too: `src/config/branding.ts` reads it (VH-129). The
+    // tails it builds are the same for both editions.
+    define: {
+      __BRANDING_DIR__: JSON.stringify('branding/'),
+      __EDITION__: JSON.stringify('staff'),
+    },
   })
   return module
 }

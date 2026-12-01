@@ -31,10 +31,12 @@ import {
   CLOSING_DEFAULTS,
   CLOSING_ONSET_SECONDS,
   modeNeedsOnset,
+  officialClosingRefused,
   type BrandingChoice,
   type BrandingColour,
   type BrandingMode,
 } from '../config/branding'
+import { EDITION } from '../config/edition'
 import type { OutputShape, Preset } from '../config/presets'
 import { INTEGRATED_TOLERANCE_LU, TARGET_INTEGRATED_LUFS } from '../config/audio'
 import { JobFailureError } from '../workers/failure'
@@ -311,6 +313,11 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     onProgress,
   } = options
 
+  // The student edition makes no official closing (VH-129): refused before
+  // the source is read, for any caller, and the workspace is disposed above.
+  if (officialClosingRefused(branding, EDITION)) {
+    throw new JobFailureError('official-closing-refused', 'The student edition makes no official closing')
+  }
   throwIfAborted(signal)
   onProgress?.({ stage: 'preparing', fraction: 0 })
 

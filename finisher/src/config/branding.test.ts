@@ -21,10 +21,12 @@ import {
   closingTailName,
   modeNeedsOnset,
   closingTypeUsesOnset,
+  officialClosingRefused,
   openingAssetName,
   readClosingControls,
   resolveBrandingBase,
   selectOpeningMaster,
+  type BrandingChoice,
   type BrandingColour,
   type BrandingStyle,
 } from './branding'
@@ -360,4 +362,79 @@ describe('Internal use only (VH-126)', () => {
       expect(readClosingControls(raw as { internal?: boolean }).internal).toBe(false)
     },
   )
+})
+
+describe('the student edition’s closings (VH-129)', () => {
+  const everyControl = CLOSING_TYPES.flatMap((type) =>
+    CLOSING_ONSETS.flatMap((onset) =>
+      CLOSING_COLOURS.flatMap((colour) =>
+        [false, true].map((internal) => ({ type, onset, colour, internal })),
+      ),
+    ),
+  )
+
+  it('asks for Internal use only for every closing, whatever the box holds', () => {
+    for (const controls of everyControl) {
+      const choice = brandingChoiceFor(controls, 'ms-MY', 'student')
+      expect(choice.closing).toBe(controls.type !== 'none')
+      expect(choice.internal).toBe(controls.type === 'none' ? undefined : 'ms-MY')
+      // The mode, style and colour are the staff edition's for the same controls.
+      expect({ ...choice, internal: undefined }).toEqual({
+        ...brandingChoiceFor({ ...controls, internal: true }, 'ms-MY', 'staff'),
+        internal: undefined,
+      })
+    }
+  })
+
+  it('leaves the staff edition’s choice to the box, as before', () => {
+    for (const controls of everyControl) {
+      expect(brandingChoiceFor(controls, 'en-GB', 'staff')).toEqual(
+        brandingChoiceFor(controls, 'en-GB'),
+      )
+    }
+  })
+
+  it('refuses an official closing in the student edition only, never None or Internal use only', () => {
+    const official = {
+      opening: false,
+      closing: true,
+      mode: 'hard-cut',
+      style: 'fade',
+      colour: 'blue',
+    } as const
+    expect(officialClosingRefused(official, 'student')).toBe(true)
+    expect(officialClosingRefused(official, 'staff')).toBe(false)
+    expect(officialClosingRefused({ ...official, internal: 'en-GB' }, 'student')).toBe(false)
+    expect(officialClosingRefused({ ...official, closing: false }, 'student')).toBe(false)
+    // This test run is the staff edition's, by Vite's `test` mode.
+    expect(officialClosingRefused(official)).toBe(false)
+  })
+
+  it.each([null, '', 'fr-FR', 'EN-GB', 1, {}])(
+    'refuses a student closing whose words are not an offered language: %j',
+    (internal) => {
+      // The choice crosses the worker boundary as data, so its type is not a promise.
+      const malformed = {
+        opening: false,
+        closing: true,
+        mode: 'hard-cut',
+        style: 'fade',
+        colour: 'blue',
+        internal,
+      } as unknown as BrandingChoice
+      expect(officialClosingRefused(malformed, 'student')).toBe(true)
+      expect(officialClosingRefused(malformed, 'staff')).toBe(false)
+    },
+  )
+
+  it('refuses a student request whose closing flag is not an explicit false', () => {
+    const malformed = {
+      opening: false,
+      closing: 'yes',
+      mode: 'hard-cut',
+      style: 'fade',
+      colour: 'blue',
+    } as unknown as BrandingChoice
+    expect(officialClosingRefused(malformed, 'student')).toBe(true)
+  })
 })

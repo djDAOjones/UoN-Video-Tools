@@ -24,7 +24,8 @@ import {
   detectSourceWarnings,
   type AudioWarning,
 } from '../audio/warnings'
-import type { BrandingChoice } from '../config/branding'
+import { officialClosingRefused, type BrandingChoice } from '../config/branding'
+import { EDITION } from '../config/edition'
 import { MADE_LENGTH_LOG_ROUNDING_SCALE } from '../config/thresholds'
 import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
 import {
@@ -203,6 +204,12 @@ async function handleProcess(
   let workspace: OpfsWorkspace | null = null
 
   try {
+    // First, before anything is released, read or opened: the student edition
+    // makes no official closing, whatever the page asked (VH-129). The last
+    // result stays kept, as for any job refused before it starts.
+    if (officialClosingRefused(options.branding, EDITION)) {
+      throw new JobFailureError('official-closing-refused', 'The student edition makes no official closing')
+    }
     // Bound the retained set to one before adding to it. Inside the `try`, and
     // after the registry has registered the signal, because this can wait on
     // a save lease and a cancel during that wait used to vanish.

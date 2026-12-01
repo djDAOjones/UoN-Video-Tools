@@ -21,6 +21,7 @@ const CODES: readonly FailureCode[] = [
   'check-failed',
   'timed-out',
   'title-card-refused',
+  'official-closing-refused',
   'unknown',
 ]
 
@@ -48,6 +49,24 @@ describe('failureText', () => {
     // The card's words are the cause, so the way on is shortening them (VH-127).
     expect(failureText('title-card-refused').next).toContain('step 3')
     expect(failureText('title-card-refused').what).not.toBe(failureText('unknown').what)
+    // The student edition makes no official closing, so trying the same request
+    // again cannot help: the way on is its two closings (VH-129).
+    const refused = failureText('official-closing-refused')
+    expect(refused.what).toContain('student edition')
+    expect(refused.next).not.toBe(t().failure.tryAgain)
+    // The choices in step 4, named as step 4 names them, then Create: no reload,
+    // which would lose the chosen file (codex-6).
+    expect(refused.next).toMatch(/^In step 4, /)
+    for (const words of [
+      t().closing.types.cut,
+      t().closing.types.fade,
+      t().closing.types.slide,
+      t().closing.internalLabel,
+      t().closing.types.none,
+    ]) {
+      expect(refused.next).toContain(words)
+    }
+    expect(refused.next).not.toMatch(/reload/i)
   })
 
   it('says the reason the worker named, for the failures that carry one (VH-105: a name, not its English)', () => {

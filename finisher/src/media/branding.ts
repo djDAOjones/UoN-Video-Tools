@@ -319,9 +319,21 @@ export async function loadBrandingClip(
   const height = brandingAssetHeight(shape.height)
   // Never the official tail in its place: a video asked to say Internal use
   // only that cannot is reported as having no closing, not quietly unmarked.
+  // The student edition has no official tail (VH-129): `__EDITION__` is
+  // tested here, at the site, so the bundler folds the branch and its bundle
+  // never names one. The job and the pipeline refuse such a request before
+  // this; were one to reach here, it would have no closing.
   const name = options.internal
     ? closingInternalTailName(options.internal, colour, height)
-    : closingTailName(colour, height)
+    : __EDITION__ === 'student'
+      ? null
+      : closingTailName(colour, height)
+  if (name === null) {
+    log.warn('branding', 'official closing refused', {
+      reason: 'the student edition has none (VH-129)',
+    })
+    return null
+  }
   return fetchClip(brandingAssetUrl(name, options.brandingBaseUrl), segment)
 }
 

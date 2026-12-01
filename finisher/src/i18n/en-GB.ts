@@ -808,6 +808,10 @@ export const enGB = {
       what: 'The title card’s words did not fit on the video, so it was not made.',
       next: 'Shorten the title card’s fields in step 3 and try again.',
     },
+    officialClosingRefused: {
+      what: 'The student edition could not use the requested closing graphics, so the video was not made.',
+      next: 'In step 4, choose Cut, Fade or Slide for Internal use only closing graphics, or choose No closing graphics. Then create the video again.',
+    },
     unknown: { what: 'Something went wrong while creating the video.' },
     /** The next step for the failures whose remedy is to try again. */
     tryAgain:

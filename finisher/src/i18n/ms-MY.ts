@@ -726,6 +726,10 @@ export const msMY: Messages = {
       what: 'Perkataan kad tajuk tidak muat pada video, jadi video tidak dibuat.',
       next: 'Pendekkan medan kad tajuk dalam langkah 3 dan cuba lagi.',
     },
+    officialClosingRefused: {
+      what: 'Edisi pelajar tidak dapat menggunakan grafik penutup yang diminta, jadi video tidak dibuat.',
+      next: 'Dalam langkah 4, pilih Potong, Pudar atau Luncur untuk grafik penutup Untuk kegunaan dalaman sahaja, atau pilih Tiada grafik penutup. Kemudian buat video sekali lagi.',
+    },
     unknown: {
       what: 'Ada masalah yang berlaku semasa membuat video.',
     },
