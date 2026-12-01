@@ -15,6 +15,12 @@ import { defineConfig, type Plugin } from 'vitest/config'
 
 import pkg from './package.json' with { type: 'json' }
 import {
+  brandingMastersFor,
+  editionBuild,
+  isOfficialClosingTail,
+  type Edition,
+} from './src/config/edition-build'
+import {
   isBrandingMaster,
   OFFLINE_FILES_FILE,
   OFFLINE_WORKER_FILE,
@@ -59,7 +65,9 @@ function excludeFromBuild(relativePaths: readonly string[]): Plugin {
     name: 'uon-exclude-from-build',
     apply: 'build',
     configResolved(config) {
-      outDir = config.build.outDir
+      // Against the root, not the working directory: `vite build finisher` from
+      // the repository root would otherwise look in the wrong folder (VH-129).
+      outDir = resolve(config.root, config.build.outDir)
     },
     closeBundle() {
       for (const relativePath of relativePaths) {
@@ -81,7 +89,7 @@ function excludeFromBuild(relativePaths: readonly string[]): Plugin {
  * nothing else under `public/` can reach the package by accident — only the
  * `.mp4` and `.webm` masters, under their own stable names.
  */
-function emitBrandingFlat(): Plugin {
+function emitBrandingFlat(edition: Edition): Plugin {
   let root = process.cwd()
   return {
     name: 'uon-emit-branding-flat',
@@ -91,7 +99,8 @@ function emitBrandingFlat(): Plugin {
     },
     generateBundle() {
       const directory = resolve(root, 'public/branding')
-      for (const name of readdirSync(directory)) {
+      // The student's package leaves out the official tails (VH-129).
+      for (const name of brandingMastersFor(edition, readdirSync(directory))) {
         if (extname(name) !== '.mp4' && extname(name) !== '.webm') continue
         this.emitFile({
           type: 'asset',
@@ -117,7 +126,11 @@ function emitBrandingFlat(): Plugin {
  * name a hashed file; the build is refused instead, so a shared import cannot
  * creep in unseen.
  */
-function emitOfflineCache(buildIdentity: string, brandingDirectory: string): Plugin {
+function emitOfflineCache(
+  buildIdentity: string,
+  brandingDirectory: string,
+  edition: Edition,
+): Plugin {
   let root = process.cwd()
   return {
     name: 'uon-emit-offline-cache',
@@ -143,9 +156,13 @@ function emitOfflineCache(buildIdentity: string, brandingDirectory: string): Plu
         )
       }
       if (!('index.html' in bundle)) return this.error('no index.html in the build to keep')
+      // Only the masters this edition ships (VH-129): the student's keeps no official tail.
       const files = offlineFiles(
         Object.keys(bundle),
-        readdirSync(resolve(root, 'public/branding')).filter(isBrandingMaster),
+        brandingMastersFor(
+          edition,
+          readdirSync(resolve(root, 'public/branding')).filter(isBrandingMaster),
+        ),
         brandingDirectory,
       )
       this.emitFile({
@@ -162,20 +179,33 @@ function emitOfflineCache(buildIdentity: string, brandingDirectory: string): Plu
 const plex = resolve(import.meta.dirname, '../node_modules/@ibm/plex')
 
 export default defineConfig(({ mode }) => {
-  // The Xerte package, `vite build --mode xerte` (DEV-INFRASTRUCTURE.md ->
-  // "Xerte package"). Relocatable, because Xerte serves it from a folder whose
-  // path is unknown until the upload exists; and flat — every file beside
-  // `index.html`, no folders — because that is how the maintainer uploads it
-  // (2026-09-21).
-  const xerte = mode === 'xerte'
+  // The edition and the hosting shape, from a closed table of modes (VH-129):
+  // `student` and `xerte-student` build the student edition, the rest the
+  // staff's, and a mode the table does not know stops here.
+  //
+  // The Xerte package, `vite build --mode xerte` or `--mode xerte-student`
+  // (DEV-INFRASTRUCTURE.md -> "Xerte package"). Relocatable, because Xerte
+  // serves it from a folder whose path is unknown until the upload exists;
+  // and flat — every file beside `index.html`, no folders — because that is
+  // how the maintainer uploads it (2026-09-21).
+  const { edition, xerte, outDir } = editionBuild(mode)
+  // The official tails Vite's copy of `public/` would bring into the student site.
+  const officialTails = readdirSync(resolve(import.meta.dirname, 'public/branding'))
+    .filter(isOfficialClosingTail)
+    .map((name) => `branding/${name}`)
   const buildIdentity = buildId()
   const brandingDirectory = xerte ? '' : 'branding/'
   return {
     plugins: [
       // The README, and the record of the words drawn into the internal tails (VH-126).
-      excludeFromBuild(['branding/README.md', 'branding/closing-internal-words.json']),
-      ...(xerte ? [emitBrandingFlat()] : []),
-      emitOfflineCache(buildIdentity, brandingDirectory),
+      // And, in the student's site, the official tails (VH-129).
+      excludeFromBuild([
+        'branding/README.md',
+        'branding/closing-internal-words.json',
+        ...(edition === 'student' ? officialTails : []),
+      ]),
+      ...(xerte ? [emitBrandingFlat(edition)] : []),
+      emitOfflineCache(buildIdentity, brandingDirectory, edition),
     ],
     // A GitHub Pages project site serves from `/<repo>/`, not the root. The
     // deploy workflow sets BASE_PATH; local dev and the acceptance run leave it
@@ -212,9 +242,14 @@ export default defineConfig(({ mode }) => {
       // The service worker's name, for the page to register it by (VH-161).
       // Defined rather than imported: see `src/offline/offline-cache.ts`.
       __OFFLINE_WORKER_FILE__: JSON.stringify(OFFLINE_WORKER_FILE),
+      // The edition, `staff` or `student` (VH-129). Read by `src/config/edition.ts`,
+      // and tested directly where code must leave the student's bundle.
+      __EDITION__: JSON.stringify(edition),
     },
     build: {
       target: 'esnext',
+      // The student's builds beside the staff's (VH-129); `--outDir` overrides.
+      outDir,
       // Flat for Xerte: chunks beside `index.html` rather than in `assets/`.
       assetsDir: xerte ? '' : 'assets',
       // Kept, deliberately, and re-decided on 2026-08-26 rather than assumed.

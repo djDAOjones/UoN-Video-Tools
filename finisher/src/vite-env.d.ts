@@ -24,3 +24,8 @@ declare function showSaveFilePicker(options?: {
  * `sw.js`, beside `index.html`. See `src/offline/register.ts` (VH-161).
  */
 declare const __OFFLINE_WORKER_FILE__: string
+/**
+ * Injected by `define` in `vite.config.ts`: the edition this build is, from
+ * Vite's mode (VH-129). See `src/config/edition.ts`.
+ */
+declare const __EDITION__: 'staff' | 'student'

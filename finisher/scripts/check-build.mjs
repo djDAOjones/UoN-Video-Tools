@@ -14,10 +14,13 @@
  * on SIGINT, and a gate interrupted with Ctrl-C is an ordinary event rather
  * than an exceptional one.
  *
- * Two bundles ship, so both are built: the site (`npm run build`) and the
- * Xerte package (`npm run build:xerte`). The package's one structural promise
- * is checked too — no folders — because the maintainer uploads it to Xerte as
- * a single flat folder, where a subdirectory is a broken upload (2026-09-21).
+ * Four bundles ship, so all are built: each edition's site (`npm run build`,
+ * `npm run build:student`) and Xerte package (`npm run build:xerte`,
+ * `npm run build:xerte-student`), VH-129. Each package's one structural
+ * promise is checked too — no folders — because the maintainer uploads it to
+ * Xerte as a single flat folder, where a subdirectory is a broken upload
+ * (2026-09-21). Each bundle is held to its edition's closing masters, and a
+ * mode the build does not know is refused.
  *
  * Both bundles must also carry the offline pair beside `index.html` (VH-161):
  * the service worker, and a list of files to keep in which every name is a
@@ -47,14 +50,20 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
   })
 }
 
+// Found as Node finds it, walking up: the install is at the repository's root (VH-226).
+const viteBin = join(
+  dirname(createRequire(import.meta.url).resolve('vite/package.json')),
+  'bin',
+  'vite.js',
+)
+
 /** Builds one bundle into its own subdirectory of the temporary directory. */
 function build(name, modeArguments) {
   const directory = join(outputDirectory, name)
   execFileSync(
     process.execPath,
     [
-      // Found as Node finds it, walking up: the install is at the repository's root (VH-226).
-      join(dirname(createRequire(import.meta.url).resolve('vite/package.json')), 'bin', 'vite.js'),
+      viteBin,
       'build',
       ...modeArguments,
       '--outDir',
@@ -88,15 +97,127 @@ function checkOfflineFiles(name, directory) {
   if (problems.length > 0) process.exitCode = 1
 }
 
-try {
-  checkOfflineFiles('site', build('site', []))
-  const xerte = build('xerte', ['--mode', 'xerte'])
-  checkOfflineFiles('xerte', xerte)
-  const folders = readdirSync(xerte, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+/**
+ * The closing masters a bundle must hold, by exact path, on disk and in its
+ * offline list (VH-129): the eight onsets and the twelve Internal use only
+ * tails in both editions, and the four official tails in the staff edition's
+ * only. Spelled out here, apart from the build's own filter and from
+ * `public/branding/`, so a filter that dropped a master, let an official tail
+ * through, or put one in the wrong folder could not pass.
+ */
+function expectedMasters(edition) {
+  const colours = ['blue', 'white']
+  const heights = ['1080p', '2160p']
+  const names = []
+  for (const colour of colours) {
+    for (const height of heights) {
+      for (const style of ['fade', 'slide'])
+        names.push(`closing-onset-${style}-${colour}-${height}.webm`)
+      for (const language of ['en-gb', 'ms-my', 'zh-hans']) {
+        names.push(`closing-tail-internal-${language}-${colour}-${height}.mp4`)
+      }
+      if (edition === 'staff') names.push(`closing-tail-${colour}-${height}.mp4`)
+    }
+  }
+  return names
+}
+
+/** Whether a path is a video file: every master is one, and nothing else a bundle ships is. */
+const isMedia = (path) => path.endsWith('.mp4') || path.endsWith('.webm')
+
+/** Every file under a directory, by its path relative to it. */
+function filesUnder(directory, prefix = '') {
+  return readdirSync(join(directory, prefix), { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? filesUnder(directory, `${prefix}${entry.name}/`)
+      : [`${prefix}${entry.name}`],
+  )
+}
+
+/**
+ * Holds one bundle's video files, on disk across its whole tree and in its
+ * list, duplicates and all, to exactly its edition's masters in its layout.
+ */
+function checkMasters(name, directory, { edition, xerte }) {
+  const prefix = xerte ? '' : 'branding/'
+  const expected = expectedMasters(edition)
+    .map((master) => `${prefix}${master}`)
+    .sort()
+  const { files } = JSON.parse(readFileSync(join(directory, 'offline-files.json'), 'utf8'))
+  let failed = false
+  for (const [where, paths] of [
+    ['on disk', filesUnder(directory).filter(isMedia)],
+    ['in offline-files.json', files.filter(isMedia)],
+  ]) {
+    const found = [...paths].sort()
+    if (JSON.stringify(found) === JSON.stringify(expected)) continue
+    failed = true
+    const missing = expected.filter((path) => !found.includes(path))
+    const extra = found.filter((path, i) => !expected.includes(path) || found.indexOf(path) !== i)
+    console.error(
+      `check:build: ${name}: the closing masters ${where} are not the ${edition} edition's ` +
+        `${expected.length}: missing ${missing.join(', ') || 'none'}; ` +
+        `extra or repeated ${extra.join(', ') || 'none'}`,
+    )
+  }
+  if (failed) process.exitCode = 1
+}
+
+/** The Xerte package's promise: no folders, since the maintainer uploads it flat (2026-09-21). */
+function checkFlat(name, directory) {
+  const folders = readdirSync(directory, { withFileTypes: true }).filter((entry) =>
+    entry.isDirectory(),
+  )
   if (folders.length > 0) {
     console.error(
-      `check:build: the Xerte package must be flat, but contains ${folders.map((entry) => `${entry.name}/`).join(', ')}`,
+      `check:build: ${name}: the Xerte package must be flat, but contains ${folders.map((entry) => `${entry.name}/`).join(', ')}`,
     )
+    process.exitCode = 1
+  }
+}
+
+/**
+ * The four bundles (VH-129): each edition's site and Xerte package, by the
+ * same modes the npm scripts use.
+ */
+const BUNDLES = [
+  { name: 'site', mode: [], edition: 'staff', xerte: false },
+  { name: 'xerte', mode: ['--mode', 'xerte'], edition: 'staff', xerte: true },
+  { name: 'student site', mode: ['--mode', 'student'], edition: 'student', xerte: false },
+  { name: 'student xerte', mode: ['--mode', 'xerte-student'], edition: 'student', xerte: true },
+]
+
+try {
+  for (const bundle of BUNDLES) {
+    const directory = build(bundle.name.replace(' ', '-'), bundle.mode)
+    checkOfflineFiles(bundle.name, directory)
+    checkMasters(bundle.name, directory, bundle)
+    if (bundle.xerte) checkFlat(bundle.name, directory)
+  }
+  // A mode the table does not know stops the build, through Vite itself, so
+  // a mistyped mode can never ship the staff edition as the student's.
+  let refused = false
+  try {
+    execFileSync(
+      process.execPath,
+      [
+        viteBin,
+        'build',
+        '--mode',
+        'students',
+        '--outDir',
+        join(outputDirectory, 'refused'),
+        '--emptyOutDir',
+      ],
+      {
+        stdio: 'pipe',
+      },
+    )
+  } catch (error) {
+    refused = String(error.stderr).includes('unknown build mode')
+  }
+  if (!refused) {
+    console.error('check:build: a build in an unknown mode, "students", was not refused')
     process.exitCode = 1
   }
 } finally {
