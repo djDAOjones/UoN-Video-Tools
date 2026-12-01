@@ -1,0 +1,107 @@
+{
+  "method": "ai-review",
+  "date": "2026-12-01",
+  "note": "HEURISTIC: candidates for review, never a pass. Fill a row with state candidate and a note naming what and where, or reviewed with a note of what was looked at when it flagged nothing, leave the rows you did not look at not_run, save as ai-review.json in the results folder and run the command again with --results.",
+  "material": [
+    "ai-review/light.png",
+    "ai-review/light.aria.txt",
+    "ai-review/light.html",
+    "ai-review/dark.png",
+    "ai-review/dark.aria.txt",
+    "ai-review/dark.html"
+  ],
+  "rows": {
+    "1.1.1": {
+      "state": "not_run",
+      "note": "look for: alternatives that may not match their context"
+    },
+    "1.3.3": {
+      "state": "not_run",
+      "note": "look for: instructions that rely on shape, size, position, location or sound"
+    },
+    "1.3.6": {
+      "state": "not_run",
+      "note": "look for: icons and regions whose purpose is not exposed"
+    },
+    "1.4.1": {
+      "state": "not_run",
+      "note": "look for: colour used as the only cue"
+    },
+    "1.4.5": {
+      "state": "not_run",
+      "note": "look for: images that contain text"
+    },
+    "1.4.9": {
+      "state": "not_run",
+      "note": "look for: images that contain text"
+    },
+    "1.4.11": {
+      "state": "not_run",
+      "note": "look for: graphics and states whose contrast may matter"
+    },
+    "2.4.2": {
+      "state": "not_run",
+      "note": "look for: titles that may not describe the topic or purpose"
+    },
+    "2.4.4": {
+      "state": "not_run",
+      "note": "look for: link text unclear in its context"
+    },
+    "2.4.6": {
+      "state": "not_run",
+      "note": "look for: headings and labels that may not describe their topic"
+    },
+    "2.4.7": {
+      "state": "not_run",
+      "note": "look for: indicators that may be hard to see"
+    },
+    "2.4.9": {
+      "state": "not_run",
+      "note": "look for: link text that is unclear on its own"
+    },
+    "2.4.10": {
+      "state": "not_run",
+      "note": "look for: sections of writing without headings"
+    },
+    "3.1.1": {
+      "state": "not_run",
+      "note": "look for: a declared language that may not match the content"
+    },
+    "3.1.3": {
+      "state": "not_run",
+      "note": "look for: idioms, jargon and unusual uses"
+    },
+    "3.1.4": {
+      "state": "not_run",
+      "note": "look for: abbreviations without an expansion"
+    },
+    "3.1.5": {
+      "state": "not_run",
+      "note": "look for: text above lower secondary reading level"
+    },
+    "3.1.6": {
+      "state": "not_run",
+      "note": "look for: words whose meaning depends on pronunciation"
+    },
+    "3.3.5": {
+      "state": "not_run",
+      "note": "look for: inputs without help where it may be needed"
+    },
+    "P02": {
+      "state": "not_run",
+      "note": "look for: features that may contradict a not-applicable row"
+    },
+    "P04": {
+      "state": "not_run",
+      "note": "look for: affected states and journeys the change may touch"
+    },
+    "P07": {
+      "state": "not_run",
+      "note": "look for: features present but undeclared"
+    },
+    "SUP01": {
+      "state": "not_run",
+      "note": "look for: language, instructions and chunking that may hinder understanding"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "journey": "landmarks-vo",
+  "engine": "chromium",
+  "rows": [
+    "1.3.1"
+  ],
+  "expected": [
+    {
+      "phrase": "link",
+      "step": 0
+    },
+    "main heading level 1"
+  ],
+  "heard": [
+    "In link Skip to main content Skip to main content. You are currently on a selectable text, inside a link.",
+    "main heading level 1 Video Name Graphics",
+    "Last landmark main",
+    "footer v0.1.0+20261201.0e4b82e3 group"
+  ],
+  "state": "pass",
+  "date": "2026-12-01",
+  "steps": [
+    {
+      "step": 0,
+      "kind": "entry",
+      "heard": [
+        "In link Skip to main content Skip to main content. You are currently on a selectable text, inside a link."
+      ]
+    },
+    {
+      "step": 1,
+      "kind": "perform",
+      "heard": [
+        "main heading level 1 Video Name Graphics"
+      ]
+    },
+    {
+      "step": 2,
+      "kind": "perform",
+      "heard": [
+        "Last landmark main"
+      ]
+    },
+    {
+      "step": 3,
+      "kind": "perform",
+      "heard": [
+        "footer v0.1.0+20261201.0e4b82e3 group"
+      ]
+    }
+  ],
+  "recovery": [
+    "Out of link Skip to main content"
+  ],
+  "reason": "4 phrase(s) spoken in chromium, the page entered in 1 try, then stepped out of the item it entered inside (that speech under recovery, unjudged); the report judges them against the expected"
+}

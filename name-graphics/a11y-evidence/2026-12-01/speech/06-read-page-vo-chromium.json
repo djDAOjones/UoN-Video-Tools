@@ -1,0 +1,113 @@
+{
+  "journey": "read-page-vo",
+  "engine": "chromium",
+  "rows": [
+    "1.3.2",
+    "CONF04"
+  ],
+  "expected": [
+    "heading level 1 Video Name Graphics",
+    "Make a name graphic for your video",
+    "nothing you type is uploaded",
+    "This preview cannot make a graphic yet.",
+    "v0.1.0"
+  ],
+  "heard": [
+    "In link Skip to main content Skip to main content. You are currently on a selectable text, inside a link.",
+    "empty banner",
+    "main",
+    "heading level 1 Video Name Graphics",
+    "Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.",
+    "The graphic is made on your device, and nothing you type is uploaded.",
+    "This preview cannot make a graphic yet.",
+    "end of main",
+    "footer",
+    "v0.1.0+20261201.0e4b82e3",
+    "end of footer"
+  ],
+  "state": "pass",
+  "date": "2026-12-01",
+  "steps": [
+    {
+      "step": 0,
+      "kind": "entry",
+      "heard": [
+        "In link Skip to main content Skip to main content. You are currently on a selectable text, inside a link."
+      ]
+    },
+    {
+      "step": 1,
+      "kind": "next",
+      "heard": [
+        "empty banner"
+      ]
+    },
+    {
+      "step": 2,
+      "kind": "next",
+      "heard": [
+        "main"
+      ]
+    },
+    {
+      "step": 3,
+      "kind": "next",
+      "heard": [
+        "heading level 1 Video Name Graphics"
+      ]
+    },
+    {
+      "step": 4,
+      "kind": "next",
+      "heard": [
+        "Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture."
+      ]
+    },
+    {
+      "step": 5,
+      "kind": "next",
+      "heard": [
+        "The graphic is made on your device, and nothing you type is uploaded."
+      ]
+    },
+    {
+      "step": 6,
+      "kind": "next",
+      "heard": [
+        "This preview cannot make a graphic yet."
+      ]
+    },
+    {
+      "step": 7,
+      "kind": "next",
+      "heard": [
+        "end of main"
+      ]
+    },
+    {
+      "step": 8,
+      "kind": "next",
+      "heard": [
+        "footer"
+      ]
+    },
+    {
+      "step": 9,
+      "kind": "next",
+      "heard": [
+        "v0.1.0+20261201.0e4b82e3"
+      ]
+    },
+    {
+      "step": 10,
+      "kind": "next",
+      "heard": [
+        "end of footer"
+      ]
+    }
+  ],
+  "recovery": [
+    "Out of link Skip to main content"
+  ],
+  "reason": "11 phrase(s) spoken in chromium, the page entered in 1 try, then stepped out of the item it entered inside (that speech under recovery, unjudged); the report judges them against the expected"
+}

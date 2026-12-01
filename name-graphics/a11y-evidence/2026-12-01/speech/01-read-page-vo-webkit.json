@@ -1,0 +1,109 @@
+{
+  "journey": "read-page-vo",
+  "engine": "webkit",
+  "rows": [
+    "1.3.2",
+    "CONF04"
+  ],
+  "expected": [
+    "heading level 1 Video Name Graphics",
+    "Make a name graphic for your video",
+    "nothing you type is uploaded",
+    "This preview cannot make a graphic yet.",
+    "v0.1.0"
+  ],
+  "heard": [
+    "In Video Name Graphics web content link Skip to main content",
+    "link Skip to main content. You are currently on a link, inside web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow.",
+    "main",
+    "heading level 1 Video Name Graphics",
+    "Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.",
+    "The graphic is made on your device, and nothing you type is uploaded.",
+    "This preview cannot make a graphic yet.",
+    "end of main",
+    "content information",
+    "v0.1.0+20261201.0e4b82e3",
+    "end of content information"
+  ],
+  "state": "pass",
+  "date": "2026-12-01",
+  "steps": [
+    {
+      "step": 0,
+      "kind": "entry",
+      "heard": [
+        "In Video Name Graphics web content link Skip to main content",
+        "link Skip to main content. You are currently on a link, inside web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow."
+      ]
+    },
+    {
+      "step": 1,
+      "kind": "next",
+      "heard": [
+        "main"
+      ]
+    },
+    {
+      "step": 2,
+      "kind": "next",
+      "heard": [
+        "heading level 1 Video Name Graphics"
+      ]
+    },
+    {
+      "step": 3,
+      "kind": "next",
+      "heard": [
+        "Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture."
+      ]
+    },
+    {
+      "step": 4,
+      "kind": "next",
+      "heard": [
+        "The graphic is made on your device, and nothing you type is uploaded."
+      ]
+    },
+    {
+      "step": 5,
+      "kind": "next",
+      "heard": [
+        "This preview cannot make a graphic yet."
+      ]
+    },
+    {
+      "step": 6,
+      "kind": "next",
+      "heard": [
+        "end of main"
+      ]
+    },
+    {
+      "step": 7,
+      "kind": "next",
+      "heard": [
+        "content information"
+      ]
+    },
+    {
+      "step": 8,
+      "kind": "next",
+      "heard": [
+        "v0.1.0+20261201.0e4b82e3"
+      ]
+    },
+    {
+      "step": 9,
+      "kind": "next",
+      "heard": [
+        "end of content information"
+      ]
+    },
+    {
+      "step": 10,
+      "kind": "next",
+      "heard": []
+    }
+  ],
+  "reason": "11 phrase(s) spoken in webkit, the page entered in 1 try; the report judges them against the expected"
+}

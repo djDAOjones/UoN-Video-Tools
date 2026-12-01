@@ -1,0 +1,11 @@
+{
+  "method": "touch",
+  "date": "2026-12-01",
+  "rows": {
+    "2.5.6": {
+      "state": "pass",
+      "note": "412x839 Pixel 7 emulation: light: a touch tap, Tab and a pointer click received in one page | dark: a touch tap, Tab and a pointer click received in one page"
+    }
+  },
+  "note": "the mixed-input journey per state under touch emulation; the other touch rows come from the touch Playwright project"
+}

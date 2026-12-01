@@ -1,0 +1,10 @@
+- link "Skip to main content":
+  - /url: "#main"
+- banner
+- main:
+  - heading "Video Name Graphics" [level=1]
+  - paragraph: "Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture."
+  - paragraph: The graphic is made on your device, and nothing you type is uploaded.
+  - paragraph: This preview cannot make a graphic yet.
+- contentinfo:
+  - paragraph: v0.1.0+20261201.0e4b82e3

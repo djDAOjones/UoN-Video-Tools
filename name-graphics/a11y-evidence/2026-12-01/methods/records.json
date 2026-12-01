@@ -1,0 +1,14 @@
+{
+  "method": "records",
+  "date": "2026-11-30",
+  "rows": {
+    "P09": {
+      "state": "pass",
+      "note": "this was the page's first run, so every state and journey ran: the light and the dark scheme"
+    },
+    "P10": {
+      "state": "pass",
+      "note": "no open finding from the standard run; the extended run is at Phase 13's close with the owner attending (VNG-15)"
+    }
+  }
+}

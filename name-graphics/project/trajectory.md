@@ -17,6 +17,8 @@
 
 - VNG-13 — the rules' Always, with its Environment, trimmed from 425 words to 377 within its 400 guideline, no obligation weakened, the secrets clause carried by the profile's Secrets line, the person's checks gathered in one line, signed as delegated by VNG-14's budgets step (2026-11-27) — see decisions
 - VNG-14 — Name Graphics on the stack's packs at the root's one install: the model policy and Codex hooks, Node and Set 1's record, the architecture record, accessibility testing at extended depth, AAA, JSDoc on its script from 0, the forms kind merged with its sample data code removed and its React entry `src/root.tsx`, three of five typecheck projects by ruling A, the signed lines on Carbon React (2026-11-27) — see decisions
+- VNG-15 — the seed rebuilt on the stack: its page in React and Carbon React from `src/root.tsx`, its logic in the core, Carbon's theme on the neutral pack's tokens with no Plex, `npm run a11y` in the gate at AAA, and the owner's seventh attended extended run the phase close's evidence, failed only on the five VoiceOver rows the owner's temporary exception covers (2026-12-01) — see decisions
+- RECALL — 8/8 (2026-12-01) — scores: 2,2,2,2 — local — see decisions
 
 ## The UoN Video Tools restructure — the owner's word of 2026-11-25
 

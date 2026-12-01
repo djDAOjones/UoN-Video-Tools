@@ -1,0 +1,46 @@
+{
+  "journey": "skip-link-vo",
+  "engine": "chromium",
+  "rows": [
+    "2.1.1",
+    "2.1.3",
+    "P06",
+    "CONF04"
+  ],
+  "expected": [
+    {
+      "phrase": "link",
+      "step": 0
+    },
+    {
+      "phrase": "heading level 1 Video Name Graphics",
+      "step": 1
+    }
+  ],
+  "heard": [
+    "In link Skip to main content Skip to main content. You are currently on a selectable text, inside a link.",
+    "heading level 1 Video Name Graphics. You are currently on a heading level 1."
+  ],
+  "state": "pass",
+  "date": "2026-12-01",
+  "steps": [
+    {
+      "step": 0,
+      "kind": "entry",
+      "heard": [
+        "In link Skip to main content Skip to main content. You are currently on a selectable text, inside a link."
+      ]
+    },
+    {
+      "step": 1,
+      "kind": "act",
+      "heard": [
+        "heading level 1 Video Name Graphics. You are currently on a heading level 1."
+      ]
+    }
+  ],
+  "recovery": [
+    "Out of link Skip to main content"
+  ],
+  "reason": "2 phrase(s) spoken in chromium, the page entered in 1 try, then stepped out of the item it entered inside (that speech under recovery, unjudged); the report judges them against the expected"
+}
