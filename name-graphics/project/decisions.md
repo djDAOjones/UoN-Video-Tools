@@ -19,6 +19,19 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-02 — REFRESH-504 — Files the refresh would refuse stay as they are, each by its own line
+
+**Decision:** `tools/jsdoc-ratchet.mjs`, `tests/a11y/tsconfig.json`, `tools/a11y-vo.mjs`, `tools/a11y-touch.mjs` stay as they are across the pm-skills 5.0.4 refresh, each kept by its own Migration edit line below. Because a rehearsal of the refresh on a throwaway clone refused each one, and pm-skills 5.0.4's Upgrade action 1 names this line as the way through.
+**Rationale:** The owner's word of 2026-12-02, typed in canon's chat: "please upgrade route plotter, video pedagogy, uon video aps, and pm-skills itself, to the latest version of pm-skills (5.0.4) in 60 minutes". The refresh route (`node <source>/tools/migrate.mjs --root . --refresh --source <source> --item REFRESH-504`), rehearsed against the release's head before the tag, refused 4 file(s) and wrote nothing. 5.0.4's Upgrade action 1: "If it refuses a file of your own on a path it replaces, such as a script beside the tools or a test beside a pack's, the refresh needs a decision committed before it that keeps the file, by a `- Migration edit: <path> — re-applied — <why>` line". The owner's ruling for the same refusal in the 5.0.3 round, 2026-11-26, was "Carry them in the record (Recommended)", applied here the same way. 5.0.4 changes none of these files in its source, so keeping them loses nothing. Not taken: one line carrying a folder whole, which would also keep a file left there by mistake.
+
+- Migration edit: tools/jsdoc-ratchet.mjs — re-applied — pm-skills's JSDoc pack ratchet (V31-JSDOC-FLAG), installed by VNG-14 from v5.0.3 byte for byte; equal to 5.0.4's copy; kept as it is
+- Migration edit: tests/a11y/tsconfig.json — re-applied — the project's own: the TypeScript settings that type-check the accessibility harness, written by VNG-14 beside the pack's tests; no pm-skills file; kept as it is
+- Migration edit: tools/a11y-vo.mjs — re-applied — VNG-15's fixes after the owner's attended runs (an error's cause named, the entry taking the cursor on a page's item by name and role, the step out judged by the item left), lines added to the accessibility pack's copy; 5.0.4 does not change the file
+- Migration edit: tools/a11y-touch.mjs — re-applied — VNG-15's fix after the owner's first attended run (one page throughout, a fragment move not a navigation; the mixed-input journey), lines added to the accessibility pack's copy; 5.0.4 does not change the file
+
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-02 — VNG-3 — The spike's fading check: a place in a changing frame may read between the frames either side
 
 **Decision:** the spike's check holds a steady frame's places to their own alpha (the ground and the opaque accent within 6, the translucent bar within 12), and lets a place in a frame whose opacity is changing read anywhere between the values due in the frames either side, plus 12; the ground stays within 6 of 0 in every frame.
