@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Output spike (VNG-3) — development only</title>
+  </head>
+  <body>
+    <!-- The output spike's page (VNG-3): served by Vite's dev server for
+         scripts/spike-output.mjs, never an input of the build. -->
+    <main>
+      <h1>Output spike (VNG-3)</h1>
+      <p>Development only. Run <code>window.vngSpike.run({ runs: 1 })</code> in the console for one quick run, or <code>npm run spike:output -- &lt;folder&gt;</code>.</p>
+      <pre id="log"></pre>
+    </main>
+    <script type="module" src="/src/spike/output.ts"></script>
+  </body>
+</html>

@@ -19,6 +19,13 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-02 — VNG-3 — The spike's fading check: a place in a changing frame may read between the frames either side
+
+**Decision:** the spike's check holds a steady frame's places to their own alpha (the ground and the opaque accent within 6, the translucent bar within 12), and lets a place in a frame whose opacity is changing read anywhere between the values due in the frames either side, plus 12; the ground stays within 6 of 0 in every frame.
+**Rationale:** The first run refused VP9 at 3840 × 2160, in WebM and Matroska alike, on one place: the fading frame's bar read alpha 92 where 77 was due, by the page's read and by ffmpeg's libvpx decode of the same file alike, and 92 is the frame before's value (opacity 0.6 × the bar's 0.6 × 255): the encoder held a flat area one frame late, a lossy encoder's artefact, not a lost alpha. The plan's fixed tolerance, set before any run, could not tell the two apart. The range still refuses an alpha lost (255 everywhere, as H.264 in Matroska reads), one stuck at its held value (153 against a fading range of 49 to 104), and the video-range haze (a ground of 16); `expectationAt` and `expectedRanges` in `src/core/test-graphic.ts`, tested, and each record states the ranges it applied. Codex's step-2 review checked that the change keeps those refusals.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-02 — VNG-3 — The plan: a transparent test graphic made in the browser as WebM, Matroska and PNG, measured, checked by its decode, then tried by the owner in Clipchamp
 
 **Decision:** VNG-3 in two steps and a close: a dev-only spike page and its runner, `npm run spike:output`, make a neutral transparent test graphic at 3840 × 2160 and 1920 × 1080 with mediabunny, as WebM in VP9, VP8 and AV1 and Matroska in VP9, H.264 and HEVC, and as PNG, each read back and refused where its transparency is lost, its size and time measured in this machine's Chrome; the owner then tries them in Clipchamp, and VNG-3 closes only on a video format kept at both sizes; mediabunny becomes a declared runtime dependency, at the root's `^1.55.2`.
