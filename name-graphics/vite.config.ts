@@ -6,14 +6,16 @@
 // settings; its IBM Plex alias went in VNG-15, as the brand pack owns the
 // typeface and no Plex is loaded. The seed's base path, port and build target
 // stay, so the preview builds as before; no React plugin, as the pack has
-// none: Vite reads the tsconfig's JSX.
+// none: Vite reads the tsconfig's JSX. The brand pack is Vite's mode's
+// (VNG-2, `scripts/brand-packs.mjs`), as the Finisher's edition is (VH-129).
 
 import { execSync } from 'node:child_process'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { searchForWorkspaceRoot } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 import pkg from './package.json' with { type: 'json' }
+import { BRANDS, packForMode, readPack } from './scripts/brand-packs.mjs'
 
 /**
  * Build identity, the rules file's two-part version identity. Product version
@@ -37,58 +39,71 @@ function buildId(): string {
 /**
  * Vite's and Vitest's one configuration for Name Graphics: the seed's build
  * (base path, port, build identity, sourcemaps, `index.html` the input) with
- * the forms kind's test-runner settings merged in.
+ * the forms kind's test-runner settings merged in, for the brand pack the
+ * mode names (VNG-2): Vite's own modes build the neutral pack, `--mode <id>`
+ * another, and a mode naming no pack stops here.
  */
-export default defineConfig({
-  // A GitHub Pages project site serves from `/<repo>/`, not the root. The
-  // deploy workflow sets BASE_PATH; local dev leaves it unset and stays at
-  // `/`. Runtime asset URLs read `import.meta.env.BASE_URL` so they follow
-  // this automatically.
-  base: process.env['BASE_PATH'] ?? '/',
-  server: {
-    // Honour PORT when something upstream assigns one (preview tooling, a
-    // container, a shared machine). Falls back to Vite's default otherwise,
-    // and `strictPort` stays off so a neighbour holding 5173 moves us rather
-    // than stopping us.
-    port: Number(process.env['PORT']) || 5173,
-    // The shared code sits beside this folder, at the repository's root
-    // (`../shared/`, the parent's, UVT-2): the dev server may read it as well
-    // as this folder. A build reads it from disk and needs no leave.
-    fs: {
-      allow: [searchForWorkspaceRoot(import.meta.dirname), resolve(import.meta.dirname, '../shared')],
+export default defineConfig(({ mode }) => {
+  const pack = packForMode(mode)
+  const { name, logo } = readPack(pack)
+  return {
+    // A GitHub Pages project site serves from `/<repo>/`, not the root. The
+    // deploy workflow sets BASE_PATH; local dev leaves it unset and stays at
+    // `/`. Runtime asset URLs read `import.meta.env.BASE_URL` so they follow
+    // this automatically.
+    base: process.env['BASE_PATH'] ?? '/',
+    server: {
+      // Honour PORT when something upstream assigns one (preview tooling, a
+      // container, a shared machine). Falls back to Vite's default otherwise,
+      // and `strictPort` stays off so a neighbour holding 5173 moves us rather
+      // than stopping us.
+      port: Number(process.env['PORT']) || 5173,
+      // The shared code sits beside this folder, at the repository's root
+      // (`../shared/`, the parent's, UVT-2): the dev server may read it as well
+      // as this folder. A build reads it from disk and needs no leave.
+      fs: {
+        allow: [searchForWorkspaceRoot(import.meta.dirname), resolve(import.meta.dirname, '../shared')],
+      },
     },
-  },
-  define: {
-    __APP_VERSION__: JSON.stringify(`v${pkg.version}`),
-    __BUILD_ID__: JSON.stringify(buildId()),
-  },
-  build: {
-    target: 'esnext',
-    // Kept, as the Finisher re-decided on 2026-08-26 rather than assumed.
-    // Shipping sourcemaps normally exposes source — but this repository is
-    // PUBLIC, so every line they reveal is already at
-    // github.com/djDAOjones/Video-Name-Graphics, and they are what make a
-    // diagnostics bundle name real functions instead of minified identifiers.
-    // Revisit if the repository ever goes private: that, not the deploy, is
-    // the condition this rests on.
-    sourcemap: true,
-    rollupOptions: {
-      input: { app: 'index.html' },
+    resolve: {
+      // The active pack's folder, the one place the page reads a brand from: its
+      // tokens (`src/styles/app.css`) and its logo (`src/ui/brand.ts`).
+      alias: { '@brand': join(BRANDS, pack) },
     },
-  },
-  test: {
-    // The app pack's runner settings: no jsdom (the interface is tested in a
-    // real browser by the accessibility pack), forked workers capped at three,
-    // a stray `only` or a run that finds no test failing it.
-    environment: 'node',
-    pool: 'forks',
-    maxWorkers: 3,
-    allowOnly: false,
-    passWithNoTests: false,
-    // The shared core's tests run here too, under this tool's build-time
-    // values: Name Graphics depends on them (UVT-2).
-    // A core test may be `.test.tsx` too (tsconfig.core.json leaves both to
-    // the tests project); the interface's own are the browser's, not here.
-    include: ['test/**/*.test.ts', 'src/**/*.test.ts', 'src/core/**/*.test.tsx', '../shared/core/**/*.test.ts'],
-  },
+    define: {
+      __APP_VERSION__: JSON.stringify(`v${pkg.version}`),
+      __BUILD_ID__: JSON.stringify(buildId()),
+      // The active pack's data the page shows; its words are the build check's alone.
+      __BRAND__: JSON.stringify({ name, logo }),
+    },
+    build: {
+      target: 'esnext',
+      // Kept, as the Finisher re-decided on 2026-08-26 rather than assumed.
+      // Shipping sourcemaps normally exposes source — but this repository is
+      // PUBLIC, so every line they reveal is already at
+      // github.com/djDAOjones/Video-Name-Graphics, and they are what make a
+      // diagnostics bundle name real functions instead of minified identifiers.
+      // Revisit if the repository ever goes private: that, not the deploy, is
+      // the condition this rests on.
+      sourcemap: true,
+      rollupOptions: {
+        input: { app: 'index.html' },
+      },
+    },
+    test: {
+      // The app pack's runner settings: no jsdom (the interface is tested in a
+      // real browser by the accessibility pack), forked workers capped at three,
+      // a stray `only` or a run that finds no test failing it.
+      environment: 'node',
+      pool: 'forks',
+      maxWorkers: 3,
+      allowOnly: false,
+      passWithNoTests: false,
+      // The shared core's tests run here too, under this tool's build-time
+      // values: Name Graphics depends on them (UVT-2).
+      // A core test may be `.test.tsx` too (tsconfig.core.json leaves both to
+      // the tests project); the interface's own are the browser's, not here.
+      include: ['test/**/*.test.ts', 'src/**/*.test.ts', 'src/core/**/*.test.tsx', '../shared/core/**/*.test.ts'],
+    },
+  }
 })

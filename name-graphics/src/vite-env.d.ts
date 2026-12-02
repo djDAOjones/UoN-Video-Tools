@@ -6,6 +6,17 @@
 declare const __APP_VERSION__: string
 /** Injected by `define` in `vite.config.ts`. See `shared/core/version.ts`. */
 declare const __BUILD_ID__: string
+/**
+ * The active brand pack's data the page shows, from its `pack.json` (VNG-2):
+ * injected by `define` in `vite.config.ts` for the pack the build's mode
+ * names. See `scripts/brand-packs.mjs`.
+ */
+declare const __BRAND__: {
+  /** The organisation's name, or null for the neutral pack's no one. */
+  readonly name: string | null
+  /** The logo's text alternative, where the pack has a logo (`assets/logo.svg`). */
+  readonly logo: { readonly alt: string } | null
+}
 
 /**
  * File System Access API. Not in TypeScript's DOM lib at the version this

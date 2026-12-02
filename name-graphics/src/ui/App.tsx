@@ -10,6 +10,8 @@
 
 import { Heading, SkipToContent } from '@carbon/react'
 
+import { brandLogo } from './brand'
+
 /** What the page shows that is worked out at start-up. */
 export interface AppProps {
   /** The version line's words, from the core's `versionLine`. */
@@ -24,8 +26,9 @@ export interface AppProps {
  * can sit on top of the focused control (WCAG 2.4.11), so Carbon's UI shell
  * header, which is fixed, is not used. `on-brand` re-assigns the colour
  * roles, so everything inside a band is drawn, and contrast-tested, as light
- * on the band's ground. A pack's logo arrives in `#brand-header` with VNG-2;
- * the neutral pack has none.
+ * on the band's ground. The active pack's logo is drawn in `#brand-header`
+ * (VNG-2), with its text alternative; the neutral pack has none, and the band
+ * is then empty.
  */
 export function App({ version }: AppProps) {
   return (
@@ -35,7 +38,9 @@ export function App({ version }: AppProps) {
         Skip to main content
       </SkipToContent>
       <header className="band band--header on-brand">
-        <div className="band-inner" id="brand-header" />
+        <div className="band-inner" id="brand-header">
+          {brandLogo && <img className="brand-logo" src={brandLogo.src} alt={brandLogo.alt} />}
+        </div>
       </header>
       {/* Focusable by script and by the skip link alone (-1, never in the
           Tab order), so following the skip link puts focus in the content
