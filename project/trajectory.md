@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## pm-skills 5.0.4 — the owner's word of 2026-12-02
+
+- REFRESH-504 — the project runs pm-skills 5.0.4, canon's tag v5.0.4 at 71967d6: the version stamp and two verbs replaced as a set (control and orchestrate made to last past a compaction), none of the project's own, tools/jsdoc-ratchet.mjs and tests/a11y/tsconfig.json kept by decision, no pack, hook or setting, no signed file touched, by pull request (2026-12-02) — see decisions
+
 ## Outside the phases — the Finisher's editions on the preview
 - UVT-10 — the preview builds the Finisher's staff and student editions, each in its own folder with its title checked before the upload, and the placeholder lobby links both; the owner's Xerte addresses and answers recorded, PLAN-11.2 retired; five Codex-reviewed steps (2026-12-01) — see decisions
 
