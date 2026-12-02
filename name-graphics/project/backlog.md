@@ -24,15 +24,14 @@
 
 ### Phase 1 — the seed, the brand packs and the output format
 
-- [~] VNG-2 — Brand packs: `brands/neutral` and `brands/uon` chosen at build time, and the check that the neutral build carries no UoN — since 2026-11-05
-- [ ] VNG-3 — The output spike: the transparent video Clipchamp keeps, at 4K and HD, its size and time measured, and the PNG — since 2026-11-05 — blocked: the Finisher's VH-129 (PLAN-16)
-- [ ] VNG-4 — The three languages: the Finisher's language machinery and switcher, the page's words in en-GB, zh-Hans and ms-MY — since 2026-11-05 — blocked: the Finisher's VH-129 (PLAN-16)
+- [ ] VNG-3 — The output spike: the transparent video Clipchamp keeps, at 4K and HD, its size and time measured, and the PNG — since 2026-11-05
+- [ ] VNG-4 — The three languages: the Finisher's language machinery and switcher, the page's words in en-GB, zh-Hans and ms-MY — since 2026-11-05
 
 ### Phase 2 — one graphic, end to end
 
-- [ ] VNG-5 — The form: name, second line, style, size and output, in the Finisher's step pattern — since 2026-11-05 — blocked: the Finisher's VH-129 (PLAN-16)
-- [ ] VNG-6 — The first neutral style drawn and saved as video and as PNG — since 2026-11-05 — blocked: the Finisher's VH-129 (PLAN-16)
-- [ ] VNG-7 — The UoN pack's styles, from the owner's designs — since 2026-11-05 — blocked: the owner's design source and the Finisher's VH-129 (PLAN-16)
+- [ ] VNG-5 — The form: name, second line, style, size and output, in the Finisher's step pattern — since 2026-11-05
+- [ ] VNG-6 — The first neutral style drawn and saved as video and as PNG — since 2026-11-05
+- [ ] VNG-7 — The UoN pack's styles, from the owner's designs — since 2026-11-05 — blocked: the owner's design source
 
 ### The shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 
