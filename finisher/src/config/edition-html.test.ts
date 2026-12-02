@@ -143,7 +143,7 @@ describe('one statement per edition (criterion 9)', () => {
   const covers = (html: string) =>
     /<p id="statement-covers">([^<]*)<\/p>/.exec(markup(html))?.[1]
 
-  it('gives the staff statement every check its page has had, and no pending sentence', () => {
+  it('gives the staff statement every check its page has had', () => {
     const staff = editionHtml(page, 'staff')
     expect(testing(staff)).toEqual(['#wave', 'automated', 'manual', 'walk'])
     expect(compliance(staff)).toEqual(['text'])
@@ -152,16 +152,17 @@ describe('one statement per edition (criterion 9)', () => {
     )
   })
 
-  it('gives the student statement only the automated tests and the sentence that the rest are to come', () => {
+  it('gives the student statement its own WAVE check and the automated tests, not the staff page’s checks by hand or walk', () => {
     const student = editionHtml(page, 'student')
-    expect(testing(student)).toEqual(['automated', 'pending'])
-    // Not yet assessed (codex-12): no compliance status the student page has not earned.
-    expect(compliance(student)).toEqual(['pending'])
+    // Its own WAVE check of 2026-12-02 (VH-129's close), dated by its painter.
+    expect(testing(student)).toEqual(['#wave', 'automated'])
+    // The staff statement's compliance wording, chosen on the owner's word to close.
+    expect(compliance(student)).toEqual(['text'])
     expect(covers(student)).toBe(
       'This statement covers UoN Student Video Finisher, the page you are on. The University publishes it at https://xerte.nottingham.ac.uk/play_57263.',
     )
     expect(coversSentence('student')).toBe(covers(student))
-    expect(student).not.toContain('statement-wave')
+    expect(student).not.toMatch(/\.pending"/)
   })
 
   it('names each edition and its own page in its statement, in every table', () => {
@@ -171,9 +172,13 @@ describe('one statement per edition (criterion 9)', () => {
         expect(table.statement.covers[edition]).toContain('{site}')
       }
     }
-    expect(enGB.statement.testing.pending).toContain('We have not yet checked this page with WAVE')
-    // No review claimed for the student statement, nor a second tool or staff in its plans (codex-12).
-    expect(enGB.statement.about.pending).not.toMatch(/Joe Bell|reviewed it\./)
+    // The WAVE sentence both pages carry names no staff-only detail (VH-129's close).
+    expect(enGB.statement.testing.wave).not.toMatch(/staff|Xerte|October/i)
+    // Nor a reviewer in the student statement's last sentence: no person has reviewed it (codex-2).
+    for (const table of [enGB, zhHans, msMY]) {
+      expect(table.statement.about.updated).not.toContain('Joe Bell')
+    }
+    // Nor a second tool or staff in the plans (codex-12).
     expect(enGB.statement.plans.optionalItems.join(' ')).not.toMatch(/second|staff/i)
   })
 
@@ -221,9 +226,9 @@ describe('a page whose markers moved', () => {
       page.replace('id="contact-self-service"', 'id="contact-students"'),
       page.replace('id="student-edition-link"', 'id="students-link"'),
       page.replace('<p id="statement-covers"></p>', '<p id="statement-intro"></p>'),
-      page.replace('data-i18n="statement.compliance.pending"', 'data-i18n="statement.compliance.later"'),
+      page.replace('data-i18n="statement.compliance.text"', 'data-i18n="statement.compliance.later"'),
+      page.replace('<p id="statement-wave"></p>', '<p id="statement-check"></p>'),
       page.replace('data-i18n="statement.testing.walk"', 'data-i18n="statement.testing.tour"'),
-      page.replace('data-i18n="statement.testing.pending"', 'data-i18n="statement.testing.later"'),
     ]) {
       expect(() => editionHtml(changed, edition)).toThrow(/expected one/)
     }

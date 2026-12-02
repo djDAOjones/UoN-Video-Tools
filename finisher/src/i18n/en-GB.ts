@@ -973,12 +973,6 @@ export const enGB = {
     compliance: {
       heading: 'Compliance status',
       text: 'This tool is partially compliant with version 2.2 of the Web Content Accessibility Guidelines (WCAG), at level AA, the middle of their three levels. This is because of the parts listed under “How accessible this tool is”, and because no one has yet tested it with a screen reader or other assistive technology. We aim for level AAA, the highest.',
-      /**
-       * The student edition's in place of text (VH-129, criterion 9): its
-       * page has had no assessment of its own yet.
-       */
-      pending:
-        'We have not yet assessed this page against version 2.2 of the Web Content Accessibility Guidelines (WCAG), so we do not yet say how far it meets them. We aim for level AAA, the highest.',
     },
     testing: {
       heading: 'How we tested this tool',
@@ -989,12 +983,6 @@ export const enGB = {
         'We have also checked it by hand in Chrome, in all three languages, at computer and phone widths, while building it.',
       /** The second design pass's automated walk (VH-172, VH-176): its main states, not every cell, and not a person's test. */
       walk: 'In October 2026, an automated check in Chrome went through the page’s main states in all three languages, at computer and phone widths, in light and dark colours, in Chrome’s imitation of high contrast mode, and with larger text. This was not a test by a person.',
-      /**
-       * The student edition's in place of wave, manual and walk (VH-129,
-       * criterion 9): it claims no check its own page has not had.
-       */
-      pending:
-        'We have not yet checked this page with WAVE, a web accessibility evaluation tool, or by hand in Chrome. When we have, we will say here what we found.',
     },
     plans: {
       heading: 'What we plan to test next',
@@ -1018,8 +1006,12 @@ export const enGB = {
       heading: 'About this statement',
       dates:
         'This statement was written on {date} and updated on {updatedDate}. Joe Bell reviewed it. We will review it again by {reviewDate}.',
-      /** The student edition's in place of dates (VH-129): no one has reviewed it yet. */
-      pending: 'This statement was written on {date}. No one has reviewed it yet.',
+      /**
+       * The student edition's in place of dates (VH-129's close): its dates,
+       * naming no reviewer, since no person has reviewed it.
+       */
+      updated:
+        'This statement was written on {date} and updated on {updatedDate}. We will review it by {reviewDate}.',
     },
   },
 

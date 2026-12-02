@@ -20,7 +20,10 @@ import {
   STATEMENT_NEXT_REVIEW_DATE,
   STATEMENT_PREPARED_DATE,
   STATEMENT_UPDATED_DATE,
+  STUDENT_STATEMENT_NEXT_REVIEW_DATE,
+  STUDENT_STATEMENT_UPDATED_DATE,
   STUDENT_STATEMENT_WRITTEN_DATE,
+  STUDENT_WAVE_CHECK_DATE,
   WAVE_CHECK_DATE,
 } from '../config/accessibility'
 import { EDITION, type Edition } from '../config/edition'
@@ -102,11 +105,10 @@ export interface AccessibilityStatement {
  * routes the email link's click.
  *
  * One statement per edition (VH-129, criterion 9): it names the edition and
- * its Xerte page, and the WAVE sentence is painted only where the page has it,
- * the staff edition's: the student page's build leaves it out, with the
- * checks by hand and the walk, for the sentence that it has had none yet.
- * The student statement has not been reviewed, so its last sentence says
- * when it was written and that no one has reviewed it, with no review dates.
+ * its Xerte page, and each page's WAVE sentence and last sentence carry its
+ * own edition's dates; the student's last sentence names no reviewer. The
+ * checks by hand and the walk are the staff page's only; the student page's
+ * build leaves them out.
  */
 export function wireAccessibilityStatement(
   details: HTMLDetailsElement,
@@ -120,7 +122,7 @@ export function wireAccessibilityStatement(
   const covers = sentence('statement-covers')
   const contact = sentence('statement-contact')
   const enforcement = sentence('statement-enforcement')
-  const wave = edition === 'staff' ? sentence('statement-wave') : null
+  const wave = sentence('statement-wave')
   const about = sentence('statement-about')
 
   // The edition's page, as words: it is the page the reader is on, or its
@@ -140,34 +142,45 @@ export function wireAccessibilityStatement(
   serviceLink.target = '_blank'
   serviceLink.rel = 'noopener noreferrer'
 
-  const waveDay = dayElement(WAVE_CHECK_DATE)
-  const preparedDay = dayElement(STATEMENT_PREPARED_DATE)
-  const updatedDay = dayElement(STATEMENT_UPDATED_DATE)
-  const reviewDay = dayElement(STATEMENT_NEXT_REVIEW_DATE)
-  const studentWrittenDay = dayElement(STUDENT_STATEMENT_WRITTEN_DATE)
+  // Each edition's own dates: its WAVE check, and when its statement was
+  // written, updated and is reviewed again.
+  const dates =
+    edition === 'staff'
+      ? {
+          wave: WAVE_CHECK_DATE,
+          written: STATEMENT_PREPARED_DATE,
+          updated: STATEMENT_UPDATED_DATE,
+          review: STATEMENT_NEXT_REVIEW_DATE,
+        }
+      : {
+          wave: STUDENT_WAVE_CHECK_DATE,
+          written: STUDENT_STATEMENT_WRITTEN_DATE,
+          updated: STUDENT_STATEMENT_UPDATED_DATE,
+          review: STUDENT_STATEMENT_NEXT_REVIEW_DATE,
+        }
+  const waveDay = dayElement(dates.wave)
+  const writtenDay = dayElement(dates.written)
+  const updatedDay = dayElement(dates.updated)
+  const reviewDay = dayElement(dates.review)
 
   const paint = (): void => {
     const words = t().statement
     const writeDate = dateFormatter(locale())
     serviceLink.textContent = words.enforcement.service
-    waveDay.textContent = writeDate(WAVE_CHECK_DATE)
-    preparedDay.textContent = writeDate(STATEMENT_PREPARED_DATE)
-    updatedDay.textContent = writeDate(STATEMENT_UPDATED_DATE)
-    reviewDay.textContent = writeDate(STATEMENT_NEXT_REVIEW_DATE)
-    studentWrittenDay.textContent = writeDate(STUDENT_STATEMENT_WRITTEN_DATE)
+    waveDay.textContent = writeDate(dates.wave)
+    writtenDay.textContent = writeDate(dates.written)
+    updatedDay.textContent = writeDate(dates.updated)
+    reviewDay.textContent = writeDate(dates.review)
     paintMessage(covers, words.covers[edition], { site })
     paintMessage(contact, words.contact.text, { address: contactLink })
     paintMessage(enforcement, words.enforcement.text, { service: serviceLink })
-    if (wave) paintMessage(wave, words.testing.wave, { date: waveDay })
-    if (edition === 'student') {
-      paintMessage(about, words.about.pending, { date: studentWrittenDay })
-    } else {
-      paintMessage(about, words.about.dates, {
-        date: preparedDay,
-        updatedDate: updatedDay,
-        reviewDate: reviewDay,
-      })
-    }
+    paintMessage(wave, words.testing.wave, { date: waveDay })
+    // The student statement names no reviewer: no person has reviewed it.
+    paintMessage(about, edition === 'staff' ? words.about.dates : words.about.updated, {
+      date: writtenDay,
+      updatedDate: updatedDay,
+      reviewDate: reviewDay,
+    })
   }
 
   return { details, contactLink, paint }
