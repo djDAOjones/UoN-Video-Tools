@@ -9,6 +9,7 @@
 
 import { EDITION, type Edition } from './edition'
 import { EDITION_ADDRESSES, EDITION_NAMES } from './edition-build'
+import { STAFF_WORDS } from './staff-words'
 
 /**
  * The learning content team's address, where problem reports go (VH-182, the
@@ -18,7 +19,9 @@ import { EDITION_ADDRESSES, EDITION_NAMES } from './edition-build'
 export const FEEDBACK_ADDRESS = 'UI-Learning-Content@nottingham.ac.uk'
 
 /** The learning content team's own Creators team on Teams; staff's help link, opened in a new tab (VH-148). */
-export const CREATORS_TEAM_URL = 'https://teams.microsoft.com/l/team/19%3A14c7a4d2bf43456fa0c3c52c851fb097%40thread.tacv2/conversations?groupId=bd942b5f-5389-410c-abf2-9ba087360738&tenantId=67bda7ee-fd80-41ef-ac91-358418290a1e'
+export const CREATORS_TEAM_URL = STAFF_WORDS
+  ? 'https://teams.microsoft.com/l/team/19%3A14c7a4d2bf43456fa0c3c52c851fb097%40thread.tacv2/conversations?groupId=bd942b5f-5389-410c-abf2-9ba087360738&tenantId=67bda7ee-fd80-41ef-ac91-358418290a1e'
+  : ''
 
 /**
  * University Self Service, students' help link, opened in a new tab: students
@@ -50,7 +53,7 @@ export const STUDENT_EDITION_URL = EDITION_ADDRESSES.student
  * (the rules' no-egress line).
  */
 export const FEEDBACK_FORM_URLS: Readonly<Record<Edition, string>> = {
-  staff: 'https://forms.cloud.microsoft/e/uET11ijMNh',
+  staff: STAFF_WORDS ? 'https://forms.cloud.microsoft/e/uET11ijMNh' : '',
   student: 'https://forms.cloud.microsoft/e/hxykLg0f8X',
 }
 

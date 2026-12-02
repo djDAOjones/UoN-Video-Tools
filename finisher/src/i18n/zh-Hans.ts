@@ -9,6 +9,7 @@
  * the sheet's last column, until a native-speaking reviewer signs it off.
  */
 
+import { STAFF_WORDS } from '../config/staff-words'
 import type { Messages } from './index'
 
 export const zhHans: Messages = {
@@ -22,7 +23,10 @@ export const zhHans: Messages = {
     },
   },
   app: {
-    title: { staff: 'UoN 教职员工视频成片工具', student: 'UoN 学生视频成片工具' },
+    title: {
+      staff: STAFF_WORDS ? 'UoN 教职员工视频成片工具' : '',
+      student: 'UoN 学生视频成片工具',
+    },
     description:
       '为视频添加诺丁汉大学批准的品牌标识，调整其音频电平，并获得大小和格式适合您预期用途的视频文件，而无需将其上传到任何地方。',
     skipLink: '跳至内容',
@@ -60,12 +64,12 @@ export const zhHans: Messages = {
   videoKind: {
     label: '视频类型',
     options: {
-      staff: '教职员工视频',
+      staff: STAFF_WORDS ? '教职员工视频' : '',
       submission: '课程作业提交',
       other: '其他视频',
     },
     result: {
-      staff: '由您选择结尾图形，以及是否显示“{words}”。',
+      staff: STAFF_WORDS ? '由您选择结尾图形，以及是否显示“{words}”。' : '{words}',
       submission: '如果视频有结尾图形，图形会显示“{words}”。',
       other: '如果视频有结尾图形，图形会显示“{words}”。',
     },
@@ -416,7 +420,9 @@ export const zhHans: Messages = {
     },
     summary: '由 {name} 构成：{part}、{output}、{closing}。',
     summaryWithCard: {
-      staff: '由 {name} 构成：{seconds} 秒的教职员工标题卡，随后是{part}、{output}、{closing}。',
+      staff: STAFF_WORDS
+        ? '由 {name} 构成：{seconds} 秒的教职员工标题卡，随后是{part}、{output}、{closing}。'
+        : '{name} {seconds} {part} {output} {closing}',
       submission:
         '由 {name} 构成：{seconds} 秒的学生提交作品卡，随后是{part}、{output}、{closing}。',
     },
@@ -776,7 +782,9 @@ export const zhHans: Messages = {
   statement: {
     heading: '无障碍声明',
     covers: {
-      staff: '本声明适用于 UoN 教职员工视频成片工具，即您当前所在的页面。大学在 {site} 发布该工具。',
+      staff: STAFF_WORDS
+        ? '本声明适用于 UoN 教职员工视频成片工具，即您当前所在的页面。大学在 {site} 发布该工具。'
+        : '{site}',
       student: '本声明适用于 UoN 学生视频成片工具，即您当前所在的页面。大学在 {site} 发布该工具。',
     },
     aim: '我们希望尽可能多的人都能使用本工具。您应当能够：',
@@ -823,7 +831,8 @@ export const zhHans: Messages = {
       manual:
         '在开发过程中，我们还在 Chrome 浏览器中以全部三种语言、按电脑和手机的屏幕宽度对其进行了人工检查。',
       walk: '2026 年 10 月，我们在 Chrome 浏览器中进行了一次自动化检查，以全部三种语言、按电脑和手机的屏幕宽度、在浅色和深色配色下、在 Chrome 模拟的高对比度模式下以及放大文字的情况下，检查了页面的主要状态。这并非由人进行的测试。',
-      pending: '我们尚未使用网页无障碍评估工具 WAVE 检查本页面，也尚未在 Chrome 浏览器中进行人工检查。检查完成后，我们会在此说明检查结果。',
+      pending:
+        '我们尚未使用网页无障碍评估工具 WAVE 检查本页面，也尚未在 Chrome 浏览器中进行人工检查。检查完成后，我们会在此说明检查结果。',
     },
     plans: {
       heading: '接下来的测试计划',
@@ -853,13 +862,12 @@ export const zhHans: Messages = {
       help: '需要使用本工具的帮助？',
       problem: '有功能无法正常使用？',
       opinion: '您觉得本工具怎么样？',
-      students: '与学生一起制作视频？',
+      students: STAFF_WORDS ? '与学生一起制作视频？' : '',
     },
-    studentEdition:
-      '学生有自己的版本：UoN 学生视频成片工具（在新标签页中打开）',
+    studentEdition: STAFF_WORDS ? '学生有自己的版本：UoN 学生视频成片工具（在新标签页中打开）' : '',
     feedbackForm: '请在反馈表中告诉我们您的想法（在新标签页中打开）',
     contact: {
-      creators: '教职员工：在 Teams 上的创作团队中提问（在新标签页中打开）',
+      creators: STAFF_WORDS ? '教职员工：在 Teams 上的创作团队中提问（在新标签页中打开）' : '',
       selfService: '学生：通过 Self Service 获取帮助（在新标签页中打开）',
     },
   },

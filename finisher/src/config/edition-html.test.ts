@@ -15,6 +15,7 @@ import { zhHans } from '../i18n/zh-Hans'
 import { EDITION_ADDRESSES, EDITION_NAMES } from './edition-build'
 import { APP_PAGE_PATH, coversSentence, editionHtml, editionHtmlFor } from './edition-html'
 import { FEEDBACK_FORM_URLS, HELP_LINKS, STUDENT_EDITION_URL } from './feedback'
+import { STAFF_ONLY_KEYS } from './staff-words'
 
 const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
 
@@ -177,11 +178,30 @@ describe('one statement per edition (criterion 9)', () => {
   })
 
   it('names nothing of the staff edition in the student page', () => {
-    const student = markup(editionHtml(page, 'student'))
+    const student = editionHtml(page, 'student')
     expect(student).not.toContain(EDITION_NAMES.staff)
     expect(student).not.toContain(EDITION_ADDRESSES.staff)
     expect(student).not.toContain('Creators team')
     expect(student).not.toContain('Staff video')
+  })
+
+  it('names nothing of the staff side anywhere in the student page, its comments included', () => {
+    expect(editionHtml(page, 'student')).not.toMatch(/staff/i)
+  })
+
+  it('holds none of the staff edition’s messages in any table, read as a reader reads them (codex-4)', () => {
+    const spaced = (text: string) => text.replace(/\s+/g, ' ')
+    const at = (table: object, key: string) =>
+      key.split('.').reduce<unknown>((node, step) => (node as Record<string, unknown>)[step], table)
+    const words = [enGB, msMY, zhHans].flatMap((table) =>
+      STAFF_ONLY_KEYS.map((key) => spaced(String(at(table, key)))),
+    )
+    const named = (html: string) => words.filter((word) => spaced(html).includes(word))
+    expect(words).toHaveLength(3 * STAFF_ONLY_KEYS.length)
+    expect(named(editionHtml(page, 'student'))).toEqual([])
+    // A label wrapped across lines is still the label.
+    const wrapped = page.replace('<body>', () => '<body>\n<p>Video\n      staf</p>')
+    expect(named(editionHtml(wrapped, 'student'))).toEqual(['Video staf'])
   })
 })
 

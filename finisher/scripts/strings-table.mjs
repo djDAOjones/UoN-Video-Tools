@@ -11,18 +11,23 @@
  * missing row writes nothing; a broken placeholder is left for the tests to
  * name. Formatted with the project's Prettier, so a regenerated table diffs
  * only where its words changed.
+ *
+ * The staff edition's own messages (`STAFF_ONLY_KEYS`, VH-129) are written
+ * guarded, so a regenerated table still leaves them out of the student
+ * edition's bundles (`strings-table-source.mjs`).
  */
 
 import { readFileSync, writeFileSync } from 'node:fs'
-import { format, resolveConfig } from 'prettier'
 import { runnerImport } from 'vite'
 
+import { tableModule } from './strings-table-source.mjs'
+
 const { module: sheet } = await runnerImport('/src/i18n/sheet.ts', { logLevel: 'error' })
+const {
+  module: { STAFF_ONLY_KEYS },
+} = await runnerImport('/src/config/staff-words.ts', { logLevel: 'error' })
 const source = process.argv[2] ?? sheet.FILLED_SHEET
 const cells = sheet.parseCsv(readFileSync(source, 'utf8'))
-
-/** `zh-Hans` → `zhHans`, as `en-GB` is `enGB`. */
-const exportName = (tag) => tag.replace(/-(.)/g, (_dash, letter) => letter.toUpperCase())
 
 const tables = sheet.SHEET_LANGUAGES.map(({ tag, heading, meta }) => {
   const { table, missing } = sheet.tableFrom(sheet.translationsFrom(cells, heading), meta)
@@ -34,24 +39,15 @@ const tables = sheet.SHEET_LANGUAGES.map(({ tag, heading, meta }) => {
 })
 if (process.exitCode) process.exit()
 
-for (const { tag, heading, table } of tables) {
-  const path = `src/i18n/${tag}.ts`
-  const text = `/**
- * Every string the page can show (VH-105), from the "${heading}"
- * column of the filled translator's sheet:
- *
- *   ${source}
- *
- * Written by \`scripts/strings-table.mjs\`: change the sheet and regenerate,
- * never this file. Machine translation, with the agent's repairs listed in
- * the sheet's last column, until a native-speaking reviewer signs it off.
- */
-
-import type { Messages } from './index'
-
-export const ${exportName(tag)}: Messages = ${JSON.stringify(table, null, 2)}
-`
-  const options = { ...(await resolveConfig(path)), filepath: path }
-  writeFileSync(path, await format(text, options))
-  console.log(`${path}: ${sheet.messagesOf(table).length} messages`)
+// Every module first, so a table the emitter refuses leaves no other one rewritten.
+const modules = await Promise.all(
+  tables.map(async ({ tag, heading, table }) => ({
+    path: `src/i18n/${tag}.ts`,
+    text: await tableModule({ tag, heading, source, table, staffOnlyKeys: STAFF_ONLY_KEYS }),
+    count: sheet.messagesOf(table).length,
+  })),
+)
+for (const { path, text, count } of modules) {
+  writeFileSync(path, text)
+  console.log(`${path}: ${count} messages`)
 }
