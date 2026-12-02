@@ -1,0 +1,191 @@
+/**
+ * The brand packs' colour tokens as the page draws them (VNG-2): a pack's
+ * `brands/<id>/tokens.css` read after `shared/styles/tokens.carbon.css`, the
+ * roles resolved through their `var()` references to the hex drawn, in light,
+ * in dark and on the header band. Cut from `test/contrast.test.ts` (VNG-1,
+ * after the Finisher's) so every pack's tests read a pack alike: the contrast
+ * test for every pack, and a pack's own brand rules beside it.
+ */
+
+import { readFileSync } from 'node:fs'
+
+/** A file of this folder's, its comments out. */
+const read = (path: string) =>
+  readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+    // Comments out, so a hex value mentioned in prose is never parsed as one.
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+
+/** Pulls custom properties out of one rule's declarations, the last of which may go without its semicolon. */
+function parseBlock(source: string): Record<string, string> {
+  const tokens: Record<string, string> = {}
+  for (const match of source.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+)(?:;|$)/g)) {
+    const [, name, value] = match
+    if (name && value) tokens[name] = value.trim()
+  }
+  return tokens
+}
+
+
+/** A pack's tokens resolved in its three contexts, with the shared ones under them. */
+export interface PackTokens {
+  /** The light scheme's tokens: every top-level `:root` rule's, none from a scoped rule such as `:lang(zh)`. */
+  light: Record<string, string>
+  /** The dark scheme's: every `:root` rule's and the dark query's, in the stylesheet's order. */
+  dark: Record<string, string>
+  /** The header band's in the light scheme: the light ones as the root computes them, with `.on-brand`'s over them. */
+  band: Record<string, string>
+  /** The header band's in the dark scheme: the dark ones as the root computes them, with `.on-brand`'s over them. */
+  bandDark: Record<string, string>
+  /** The dark query's `:root` declarations and the band's, each rule parsed alone, as the pack writes them. */
+  darkTokens: Record<string, string>
+  bandTokens: Record<string, string>
+}
+
+/** The rules at the top of a stylesheet, or inside one block: each one's prelude and body, braces balanced. */
+function rulesIn(source: string): Array<{ prelude: string; body: string }> {
+  const rules: Array<{ prelude: string; body: string }> = []
+  let depth = 0
+  let start = 0
+  let prelude = ''
+  for (let index = 0; index < source.length; index++) {
+    const char = source[index]
+    if (char === '{') {
+      if (depth === 0) {
+        prelude = source.slice(start, index).replace(/^[\s\S]*[;}]/, '').trim()
+        start = index + 1
+      }
+      depth++
+    } else if (char === '}') {
+      depth--
+      if (depth < 0) throw new Error('unbalanced braces')
+      if (depth === 0) {
+        rules.push({ prelude, body: source.slice(start, index) })
+        start = index + 1
+      }
+    }
+  }
+  if (depth !== 0) throw new Error('unbalanced braces')
+  return rules
+}
+
+/**
+ * Tokens resolved in light, dark and on the band from a stylesheet's text:
+ * the light scheme from its top-level `:root` rules alone, so a declaration
+ * scoped to a language, a face or anything else never stands in for the
+ * page's own, and a rule nested in one is refused; the dark scheme from those
+ * and the `:root` rules inside its one `prefers-color-scheme: dark` query, in
+ * the stylesheet's order; the band from its one `.on-brand` rule.
+ */
+export function tokensOf(css: string): PackTokens {
+  const rules = rulesIn(css)
+  const darkQuery = '@media (prefers-color-scheme: dark)'
+  // Every rule at the top is one this reader measures, or one that sets no colour: a rule it skipped could recolour
+  // the page unmeasured (`:lang(en)` on this English page). `:lang(zh)` and `@font-face` set faces alone.
+  for (const rule of rules) {
+    if ([':root', darkQuery, '.on-brand'].includes(rule.prelude)) continue
+    // `:lang(zh)` may set faces alone; `@font-face` its descriptors alone.
+    const allowed = rule.prelude === ':lang(zh)' ? (name: string) => name.startsWith('--font-') : rule.prelude === '@font-face' ? (name: string) => FACE_DESCRIPTORS.includes(name) : () => false
+    const set = declarationNames(rule.body).filter((name) => !allowed(name))
+    if (![':lang(zh)', '@font-face'].includes(rule.prelude) || set.length > 0 || /!\s*important/i.test(rule.body)) {
+      throw new Error(`${rule.prelude} is a rule this reader does not measure${set.length > 0 ? `, and sets ${set.join(', ')}` : ''}`)
+    }
+  }
+  const only = (prelude: string) => {
+    const found = rules.filter((rule) => rule.prelude === prelude)
+    if (found.length !== 1) throw new Error(`${found.length} rules for ${prelude}, not 1`)
+    return found[0]!.body
+  }
+  // A rule's own declarations, each a custom property set plainly: a nested block (`&:lang(zh) { … }`) is scoped, an
+  // `!important` outranks order, and any other property draws unmeasured, so each is refused, never read.
+  const flat = (rule: { prelude: string; body: string }) => {
+    if (rule.body.includes('{')) throw new Error(`${rule.prelude} holds a nested rule, which this reader does not scope`)
+    if (/!\s*important/i.test(rule.body)) throw new Error(`${rule.prelude} sets a token !important, which this reader does not rank`)
+    const other = declarationNames(rule.body).filter((name) => !name.startsWith('--'))
+    if (other.length > 0) throw new Error(`${rule.prelude} sets ${other.join(', ')}, which this reader does not measure`)
+    return rule.body
+  }
+  const inDark = rulesIn(only(darkQuery))
+  const stray = inDark.find((rule) => rule.prelude !== ':root')
+  if (stray) throw new Error(`${stray.prelude} in ${darkQuery} is a rule this reader does not measure`)
+  // Each scheme's `:root` declarations in the stylesheet's order, as the cascade takes rules of one specificity: a
+  // later top-level `:root` wins over the dark query's, in the dark scheme too. Each rule is read alone.
+  const inOrder = (dark: boolean) =>
+    rules.flatMap((rule) => (rule.prelude === ':root' ? [flat(rule)] : dark && rule.prelude === darkQuery ? inDark.map(flat) : []))
+  const merged = (bodies: string[]) => Object.assign({}, ...bodies.map(parseBlock)) as Record<string, string>
+  const light = merged(inOrder(false))
+  const dark = merged(inOrder(true))
+  const darkTokens = merged(inDark.map(flat))
+  const bandTokens = parseBlock(flat({ prelude: '.on-brand', body: only('.on-brand') }))
+  // The band is an element inside the page: what it does not declare it inherits as the root computed it in each
+  // scheme, every var() already resolved there, a reference the root cannot follow invalid, never revived inside.
+  const computed = (tokens: Record<string, string>) =>
+    Object.fromEntries(Object.keys(tokens).map((name) => [name, computedValue(tokens, name)]))
+  const band = { ...computed(light), ...bandTokens }
+  const bandDark = { ...computed(dark), ...bandTokens }
+  return { light, dark, band, bandDark, darkTokens, bandTokens }
+}
+
+/** What a computed custom property holds where its reference cannot be followed: no colour, so no pair passes. */
+const INVALID = 'invalid-at-computed-value-time'
+
+/** A token as the element declaring it computes it: resolved to its literal, or invalid. */
+function computedValue(tokens: Record<string, string>, name: string): string {
+  try {
+    return resolve(tokens, name)
+  } catch {
+    return INVALID
+  }
+}
+
+/** `@font-face`'s descriptors a pack may set. */
+const FACE_DESCRIPTORS = ['font-family', 'font-style', 'font-weight', 'font-display', 'src', 'unicode-range']
+
+/** The property names a rule's body declares, custom or not. */
+function declarationNames(body: string): string[] {
+  return body
+    .split(';')
+    .map((declaration) => /^\s*(-{0,2}[a-z][a-z0-9-]*)\s*:/i.exec(declaration)?.[1] ?? '')
+    .filter((name) => name !== '')
+}
+
+/** The pack `id`'s tokens, read from `brands/<id>/tokens.css` after the shared Carbon tokens. */
+export function packTokens(id: string): PackTokens {
+  // In import order: a later declaration of the same property wins.
+  return tokensOf(`${read('../shared/styles/tokens.carbon.css')}\n${read(`brands/${id}/tokens.css`)}`)
+}
+
+/** Follows `var(--x)` until it reaches a literal. */
+export function resolve(
+  tokens: Record<string, string>,
+  name: string,
+  seen = new Set<string>(),
+): string {
+  const value = tokens[name]
+  if (value === undefined) throw new Error(`missing token ${name}`)
+  const reference = /^var\((--[a-z0-9-]+)\)$/.exec(value)?.[1]
+  if (!reference) return value
+  if (seen.has(reference)) throw new Error(`circular token ${name}`)
+  return resolve(tokens, reference, seen.add(name))
+}
+
+function channel(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '')
+  const int = Number.parseInt(clean, 16)
+  return [(int >> 16) & 255, (int >> 8) & 255, int & 255]
+}
+
+/** WCAG 2.x relative luminance. */
+export function luminance(hex: string): number {
+  const [r, g, b] = channel(hex)
+  const linear = [r, g, b].map((v) => {
+    const s = v / 255
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!
+}
+
+/** WCAG 2.x contrast ratio of two hex colours. */
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi! + 0.05) / (lo! + 0.05)
+}

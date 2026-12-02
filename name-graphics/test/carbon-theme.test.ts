@@ -24,6 +24,8 @@ import { fileURLToPath } from 'node:url'
 import { compile, compileString } from 'sass'
 import { describe, expect, it } from 'vitest'
 
+import { NEUTRAL, packIds } from '../scripts/brand-packs.mjs'
+
 const folder = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path: string) => readFileSync(join(folder, path), 'utf8')
 const uncommented = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
@@ -165,10 +167,14 @@ function packRoles(scss: string): Array<{ token: string; value: string; role: st
 
 const mapped = packRoles(themeSource)
 
-/** The pack's tokens and the shared ones (the Carbon tokens' status colours among them), every value of each. */
-const packCss = read('brands/neutral/tokens.css')
+/**
+ * The pack's tokens and the shared ones (the Carbon tokens' status colours among them), every value of each: the
+ * neutral pack's for the regressions below, every pack's for what the theme must hold in each (VNG-2).
+ */
+const packCss = read(`brands/${NEUTRAL}/tokens.css`)
 const sharedCss = read('../shared/styles/tokens.carbon.css')
-const packDeclarations = customProperties(packCss)
+const packs = packIds().map((id) => ({ id, css: read(`brands/${id}/tokens.css`) }))
+const packDeclarations = packs.flatMap(({ css }) => customProperties(css))
 const tokenDeclarations = [...customProperties(sharedCss), ...packDeclarations]
 
 /** The tokens every one of whose values is a colour: a colour literal, or exactly var() of another such token. */
@@ -205,9 +211,12 @@ function colourRolesIn(shared: Declaration[], pack: Declaration[]): Set<string> 
 }
 
 const colourTokens = colourTokensIn(tokenDeclarations)
-const colourRoles = colourRolesIn(customProperties(sharedCss), packDeclarations)
+const colourRoles = colourRolesIn(customProperties(sharedCss), customProperties(packCss))
 
-/** The tokens the pack owns, its faces among them, and the shared colour tokens: the page's own styles set none of them. */
+/**
+ * The tokens any pack owns, its faces among them, and the shared colour tokens: the page's own styles set none of
+ * them, whichever pack the build takes.
+ */
 const packOwned = new Set([...packDeclarations.map((d) => d.token), ...[...colourTokens].filter((t) => sharedCss.includes(`--${t}:`))])
 
 /**
@@ -409,5 +418,24 @@ describe('the Carbon theme on the neutral pack', () => {
     for (const face of faces) expect(allowed, String(face)).toContain(face)
     expect(compiled).not.toMatch(/@font-face/)
     expect(compiled).not.toMatch(/IBM Plex/i)
+  })
+})
+
+// Every pack, as the build may take any (VNG-2): the theme maps each Carbon token to a role, so each pack must assign
+// every such role as a colour in both schemes, offer the same four faces, and leave Carbon's tokens alone.
+describe.each(packs)('the Carbon theme on the $id pack', ({ id, css }) => {
+  const own = customProperties(css)
+  const roles = colourRolesIn(customProperties(sharedCss), own)
+
+  it.each(mapped)('assigns $value, for --cds-$token, as a colour role in both schemes', ({ role }) => {
+    expect(roles.has(role), `${role} is not a colour role the ${id} pack assigns in both schemes`).toBe(true)
+  })
+
+  it('offers the faces the theme and the page name, and no other', () => {
+    expect([...new Set(own.map((d) => d.token).filter((t) => t.startsWith('font-')))].sort()).toEqual([...packFaces].sort())
+  })
+
+  it('names no Carbon token', () => {
+    expect(css).not.toMatch(/--cds-/)
   })
 })
