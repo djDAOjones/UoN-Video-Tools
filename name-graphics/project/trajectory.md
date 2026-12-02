@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## pm-skills 5.0.4 — the owner's word of 2026-12-02
+
+- REFRESH-504 — the project runs pm-skills 5.0.4, canon's tag v5.0.4 at 71967d6: the version stamp and two verbs replaced as a set (control and orchestrate made to last past a compaction), none of the project's own, tools/jsdoc-ratchet.mjs, tests/a11y/tsconfig.json and VNG-15's added lines in two accessibility tools kept by decision, no pack, hook or setting, no signed file touched, by pull request (2026-12-02) — see decisions
+
 ## Phase 1 — the seed, the brand packs and the output format
 
 - VNG-1 — the seed: the Finisher's tooling, core and tokens copied at 27f51dd, the neutral pack's grey palette at AAA, a page shell, the gate green and the preview deployed (2026-11-05) — see decisions
