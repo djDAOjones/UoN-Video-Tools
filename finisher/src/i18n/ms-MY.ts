@@ -874,8 +874,6 @@ export const msMY: Messages = {
     compliance: {
       heading: 'Status pematuhan',
       text: 'Alat ini mematuhi sebahagian Garis Panduan Kebolehcapaian Kandungan Web (WCAG) versi 2.2 pada tahap AA, iaitu tahap pertengahan daripada tiga tahapnya. Ini disebabkan oleh perkara yang disenaraikan di bawah “Tahap kebolehcapaian alat ini”, dan kerana belum ada sesiapa yang mengujinya dengan pembaca skrin atau teknologi bantuan lain. Kami menyasarkan tahap AAA, iaitu tahap tertinggi.',
-      pending:
-        'Kami belum menilai halaman ini berdasarkan versi 2.2 Garis Panduan Kebolehcapaian Kandungan Web (WCAG), jadi kami belum menyatakan sejauh mana halaman ini memenuhinya. Kami menyasarkan tahap AAA, tahap yang tertinggi.',
     },
     testing: {
       heading: 'Cara kami menguji alat ini',
@@ -885,8 +883,6 @@ export const msMY: Messages = {
       manual:
         'Kami juga telah menyemaknya secara manual dalam Chrome, dalam ketiga-tiga bahasa, pada lebar skrin komputer dan telefon, semasa membinanya.',
       walk: 'Pada Oktober 2026, satu semakan automatik dalam Chrome meliputi keadaan utama halaman dalam ketiga-tiga bahasa, pada lebar skrin komputer dan telefon, dalam warna cerah dan gelap, dalam mod kontras tinggi tiruan Chrome, dan dengan teks yang lebih besar. Ini bukan ujian oleh seseorang.',
-      pending:
-        'Kami belum menyemak halaman ini dengan WAVE, alat penilaian kebolehcapaian web, atau secara manual dalam Chrome. Apabila selesai, kami akan menyatakan di sini apa yang kami dapati.',
     },
     plans: {
       heading: 'Ujian yang dirancang seterusnya',
@@ -908,7 +904,8 @@ export const msMY: Messages = {
       heading: 'Mengenai kenyataan ini',
       dates:
         'Kenyataan ini ditulis pada {date} dan dikemas kini pada {updatedDate}. Joe Bell telah menyemaknya. Kami akan mengkajinya semula selewat-lewatnya pada {reviewDate}.',
-      pending: 'Kenyataan ini ditulis pada {date}. Belum ada sesiapa yang menyemaknya.',
+      updated:
+        'Kenyataan ini ditulis pada {date} dan dikemas kini pada {updatedDate}. Kami akan mengkajinya selewat-lewatnya pada {reviewDate}.',
     },
   },
   footer: {

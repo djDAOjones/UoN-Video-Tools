@@ -14,27 +14,38 @@ import { FEEDBACK_ADDRESS } from './feedback'
 export const STATEMENT_PREPARED_DATE = '2026-10-18'
 
 /**
- * When it was last updated: 2026-10-24, the day of the 0.2.0 cut (VH-162),
- * for which the owner asked it be brought up to date — "update accessibility
- * statement as appropiate. another review in november".
+ * When it was last updated: 2026-12-02, the day VH-129 closed on the owner's
+ * checks, its WAVE check run again (before that, 2026-10-24, the 0.2.0 cut,
+ * VH-162).
  */
-export const STATEMENT_UPDATED_DATE = '2026-10-24'
+export const STATEMENT_UPDATED_DATE = '2026-12-02'
+
+/** When it is reviewed again: three months on from 2026-12-02 (VH-129's close). */
+export const STATEMENT_NEXT_REVIEW_DATE = '2027-03-02'
 
 /**
- * When the student edition's statement was written (VH-129, 2026-12-01). No
- * one has reviewed it yet, so it carries no review dates and says so; the
- * owner's review sets them.
+ * When the staff page was last checked with WebAIM's WAVE, scoring 10 out of
+ * 10 with no errors: 2026-12-02, on the preview at build a85b5bb, on the
+ * owner's instruction (VH-129). The owner's first check was on 2026-10-18 —
+ * "wave was checked today".
  */
+export const WAVE_CHECK_DATE = '2026-12-02'
+
+/** When the student edition's statement was written (VH-129, 2026-12-01). */
 export const STUDENT_STATEMENT_WRITTEN_DATE = '2026-12-01'
 
-/** When it is reviewed again: one month on, as the owner asked on 2026-10-18. */
-export const STATEMENT_NEXT_REVIEW_DATE = '2026-11-18'
+/** When the student edition's statement was last updated: 2026-12-02, VH-129's close, on its first WAVE check. */
+export const STUDENT_STATEMENT_UPDATED_DATE = '2026-12-02'
+
+/** When the student edition's statement is reviewed again: three months on, as the staff one's. */
+export const STUDENT_STATEMENT_NEXT_REVIEW_DATE = '2027-03-02'
 
 /**
- * When the page was checked with WebAIM's WAVE, scoring 10 out of 10: the
- * owner, on 2026-10-18 — "wave was checked today".
+ * When the student page was checked with WebAIM's WAVE, scoring 10 out of 10
+ * with no errors: 2026-12-02, on the preview at build a85b5bb, on the owner's
+ * instruction (VH-129). Its own date, beside the staff page's.
  */
-export const WAVE_CHECK_DATE = '2026-10-18'
+export const STUDENT_WAVE_CHECK_DATE = '2026-12-02'
 
 /**
  * Who a reader writes to about a barrier: the learning content team, where

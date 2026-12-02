@@ -533,14 +533,10 @@ const NOTES: Readonly<Record<string, string>> = {
     'The name of an official UK advice service, shown as a link that opens its website in a new tab: keep saying so in the link. Give its English name with a translation in brackets, or name it as your language normally would.',
   'statement.compliance.text':
     'Keep WCAG, AA and AAA as they are; 2.2 is a version number. Use the usual name in your language for the Web Content Accessibility Guidelines, if there is one.',
-  'statement.compliance.pending':
-    'The student edition’s statement only, in place of statement.compliance.text: its page has not been assessed yet. Keep WCAG and AAA as they are; 2.2 is a version number. Use the same name for the Web Content Accessibility Guidelines as statement.compliance.text.',
   'statement.testing.wave':
     'Keep the names WAVE and WebAIM as they are. The score is 10 out of 10.',
   'statement.testing.manual': 'Keep the name Chrome as it is.',
   'statement.testing.walk': 'Keep the name Chrome as it is.',
-  'statement.testing.pending':
-    'The student edition’s statement only, in place of the checks its page has not yet had. Keep the names WAVE and Chrome as they are. Say "by hand" with the same words as statement.testing.manual.',
   'statement.plans.intro':
     'Introduces the four lines that follow: the tests needed before the tool can be said to meet the guidelines in full.',
   ...listNotes('statement.plans.items', enGB.statement.plans.items, NEXT_TEST),
@@ -550,8 +546,8 @@ const NOTES: Readonly<Record<string, string>> = {
   ...listNotes('statement.plans.optionalItems', enGB.statement.plans.optionalItems, COMPLETES_THINKING_OF),
   'statement.plans.optionalItems.0': `${COMPLETES_THINKING_OF} Keep axe and Lighthouse as they are: they are the names of tools.`,
   'statement.about.dates': 'Keep the name Joe Bell as it is.',
-  'statement.about.pending':
-    'The student edition’s statement only, in place of statement.about.dates: it has not been reviewed yet. Use the same words for "This statement was written on" as statement.about.dates.',
+  'statement.about.updated':
+    'The student edition’s statement only, in place of statement.about.dates: it names no reviewer. Use the same words for "This statement was written on" and "updated on" as statement.about.dates.',
   'footer.groups.help': FOOTER_QUESTION,
   'footer.groups.problem': FOOTER_QUESTION,
   'footer.groups.opinion': FOOTER_QUESTION,

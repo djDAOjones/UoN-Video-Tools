@@ -372,8 +372,8 @@ function checkPage(name, directory, { edition }) {
     'Self Service': student,
     'the link to the student edition': !student,
     'the statement covers': `This statement covers ${student ? 'UoN Student Video Finisher' : 'UoN Staff Video Finisher'}, the page you are on. The University publishes it at https://xerte.nottingham.ac.uk/${student ? 'play_57263' : 'play_56624'}.`,
-    'the statement compliance': student ? 'pending' : 'text',
-    'the statement testing': student ? 'automated, pending' : '#wave, automated, manual, walk',
+    'the statement compliance': 'text',
+    'the statement testing': student ? '#wave, automated' : '#wave, automated, manual, walk',
   }
   const problems = Object.keys(expected)
     .filter((key) => found[key] !== expected[key])

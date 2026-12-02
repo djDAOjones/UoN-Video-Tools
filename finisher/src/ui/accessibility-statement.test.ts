@@ -16,7 +16,10 @@ import {
   STATEMENT_NEXT_REVIEW_DATE,
   STATEMENT_PREPARED_DATE,
   STATEMENT_UPDATED_DATE,
+  STUDENT_STATEMENT_NEXT_REVIEW_DATE,
+  STUDENT_STATEMENT_UPDATED_DATE,
   STUDENT_STATEMENT_WRITTEN_DATE,
+  STUDENT_WAVE_CHECK_DATE,
   WAVE_CHECK_DATE,
 } from '../config/accessibility'
 import { FEEDBACK_ADDRESS } from '../config/feedback'
@@ -77,6 +80,7 @@ describe('messageParts', () => {
         [words.enforcement.text, ['service']],
         [words.testing.wave, ['date']],
         [words.about.dates, ['date', 'updatedDate', 'reviewDate']],
+        [words.about.updated, ['date', 'updatedDate', 'reviewDate']],
       ] as const
       for (const [message, names] of sentences) {
         const slots = messageParts(
@@ -91,10 +95,10 @@ describe('messageParts', () => {
 
 describe('the statement’s dates (VH-130)', () => {
   it('writes a date as each language writes one, long', () => {
-    expect(dateFormatter('en-GB')(WAVE_CHECK_DATE)).toBe('18 October 2026')
-    expect(dateFormatter('zh-Hans')(WAVE_CHECK_DATE)).toBe('2026年10月18日')
-    expect(dateFormatter('ms-MY')(WAVE_CHECK_DATE)).toBe('18 Oktober 2026')
-    expect(dateFormatter('en-GB')(STATEMENT_NEXT_REVIEW_DATE)).toBe('18 November 2026')
+    expect(dateFormatter('en-GB')(STATEMENT_PREPARED_DATE)).toBe('18 October 2026')
+    expect(dateFormatter('zh-Hans')(STATEMENT_PREPARED_DATE)).toBe('2026年10月18日')
+    expect(dateFormatter('ms-MY')(STATEMENT_PREPARED_DATE)).toBe('18 Oktober 2026')
+    expect(dateFormatter('en-GB')(STATEMENT_NEXT_REVIEW_DATE)).toBe('2 March 2027')
   })
 
   it('shows anything that is not a real ISO date as given, never a wrong day', () => {
@@ -116,11 +120,23 @@ describe('the statement’s dates (VH-130)', () => {
       STATEMENT_NEXT_REVIEW_DATE,
       WAVE_CHECK_DATE,
       STUDENT_STATEMENT_WRITTEN_DATE,
+      STUDENT_STATEMENT_UPDATED_DATE,
+      STUDENT_STATEMENT_NEXT_REVIEW_DATE,
+      STUDENT_WAVE_CHECK_DATE,
     ]) {
       expect(dateFormatter('en-GB')(date), date).not.toBe(date)
     }
     expect(STATEMENT_UPDATED_DATE >= STATEMENT_PREPARED_DATE).toBe(true)
     expect(STATEMENT_NEXT_REVIEW_DATE > STATEMENT_UPDATED_DATE).toBe(true)
+    expect(STUDENT_STATEMENT_UPDATED_DATE >= STUDENT_STATEMENT_WRITTEN_DATE).toBe(true)
+    expect(STUDENT_STATEMENT_NEXT_REVIEW_DATE > STUDENT_STATEMENT_UPDATED_DATE).toBe(true)
+  })
+
+  it('dates each WAVE check no later than its statement’s update, which says what it found (VH-129)', () => {
+    // A statement updated before its page's check could not have reported it.
+    expect(WAVE_CHECK_DATE <= STATEMENT_UPDATED_DATE).toBe(true)
+    expect(STUDENT_WAVE_CHECK_DATE <= STUDENT_STATEMENT_UPDATED_DATE).toBe(true)
+    expect(STUDENT_WAVE_CHECK_DATE >= STUDENT_STATEMENT_WRITTEN_DATE).toBe(true)
   })
 })
 

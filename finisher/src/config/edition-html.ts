@@ -34,13 +34,6 @@ const STUDENT_EDITION_GROUP =
 const STATEMENT = (section: string, key: string): RegExp =>
   new RegExp(`\\n[ \\t]*<p data-i18n="statement\\.${section}\\.${key}">[^<]*</p>`, 'g')
 
-/** A student statement's sentence in place of what its page has not had, with its comment. */
-const PENDING = (section: string): RegExp =>
-  new RegExp(
-    `\\n[ \\t]*<!-- VH-129: the student edition's in place[\\s\\S]*?-->\\s*<p data-i18n="statement\\.${section}\\.pending">[^<]*</p>`,
-    'g',
-  )
-
 /** The statement's first sentence in English, its edition's name and Xerte page filled. */
 export function coversSentence(edition: Edition): string {
   return enGB.statement.covers[edition].replace('{site}', EDITION_ADDRESSES[edition])
@@ -92,10 +85,9 @@ export function editionHtmlFor(html: string, path: string, edition: Edition): st
  * Both (answers 6 and 8, criteria 9 and 11): the edition's name in the
  * `<title>` and the heading, the heading bound to its own key; only the
  * edition's own help link; the link to the student edition on the staff page
- * only; the statement's first sentence, its name and page; its compliance
- * and testing as each page has had them: the staff page's assessment, WAVE
- * check, checks by hand and automated walk, the student page's sentences that
- * it has had none of them yet.
+ * only; the statement's first sentence, its name and page; its testing as
+ * each page has had it: both pages' compliance, WAVE check and automated
+ * tests, the staff page's checks by hand and automated walk only.
  */
 export function editionHtml(html: string, edition: Edition): string {
   return edition === 'staff' ? staffControls(named(html, edition)) : studentControls(named(html, edition))
@@ -117,26 +109,22 @@ function named(html: string, edition: Edition): string {
     '<p id="statement-covers"></p>',
     `<p id="statement-covers">${coversSentence(edition)}</p>`,
   )
+  // Unchanged, but required in both: the compliance wording and the WAVE
+  // sentence, each page's own (its date is the edition's, painted).
+  page = present(page, STATEMENT('compliance', 'text'))
+  page = present(page, '<p id="statement-wave"></p>')
   if (edition === 'staff') {
-    page = present(page, STATEMENT('compliance', 'text'))
-    page = once(page, PENDING('compliance'), '')
-    page = present(page, '<p id="statement-wave"></p>')
     page = present(page, STATEMENT('testing', 'manual'))
     page = present(page, STATEMENT('testing', 'walk'))
-    page = once(page, PENDING('testing'), '')
     page = present(page, HELP_ITEM('contact-creators'))
     page = once(page, HELP_ITEM('contact-self-service'), '')
     // Unchanged, but required: a staff page without the link stops the build.
     return present(page, STUDENT_EDITION_GROUP)
   }
-  // Criterion 9: the student statement claims no check its page has not had.
-  // Its compliance not yet assessed, and its review to come, as its painter says.
-  page = once(page, STATEMENT('compliance', 'text'), '')
-  page = present(page, PENDING('compliance'))
-  page = once(page, /\n[ \t]*<p id="statement-wave"><\/p>/g, '')
+  // Criterion 9: the student statement claims no check its page has not had:
+  // its own WAVE check (2026-12-02), not the staff page's checks by hand or walk.
   page = once(page, STATEMENT('testing', 'manual'), '')
   page = once(page, STATEMENT('testing', 'walk'), '')
-  page = present(page, PENDING('testing'))
   page = present(page, HELP_ITEM('contact-self-service'))
   page = once(page, HELP_ITEM('contact-creators'), '')
   return once(page, STUDENT_EDITION_GROUP, '')
