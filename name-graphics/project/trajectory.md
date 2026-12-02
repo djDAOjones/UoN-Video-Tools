@@ -13,6 +13,11 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## Phase 1 — the seed, the brand packs and the output format
+
+- VNG-1 — the seed: the Finisher's tooling, core and tokens copied at 27f51dd, the neutral pack's grey palette at AAA, a page shell, the gate green and the preview deployed (2026-11-05) — see decisions
+- VNG-2 — brand packs chosen by Vite's mode, the UoN pack copied from the Finisher, and the neutral-build check in the gate (2026-12-02) — see decisions
+
 ## Phase 13 — The full pm-skills stack: Name Graphics rebuilt on it, the pilot — the owner's word of 2026-11-26
 
 - VNG-13 — the rules' Always, with its Environment, trimmed from 425 words to 377 within its 400 guideline, no obligation weakened, the secrets clause carried by the profile's Secrets line, the person's checks gathered in one line, signed as delegated by VNG-14's budgets step (2026-11-27) — see decisions
@@ -35,7 +40,3 @@
 ## pm-skills 5.0.1 — the owner's decision D8 of 2026-11-25
 
 - REFRESH-501 — the project runs pm-skills 5.0.1: the lab build restored to the 5.0.0 release, then seven tools and the intake verb replaced by the refresh route, tools/VERSION reading 5.0.1, no file under project/ written, the gate green (2026-11-26) — see decisions
-
-## Phase 1 — the seed, the brand packs and the output format
-
-- VNG-1 — the seed: the Finisher's tooling, core and tokens copied at 27f51dd, the neutral pack's grey palette at AAA, a page shell, the gate green and the preview deployed (2026-11-05) — see decisions
