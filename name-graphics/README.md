@@ -33,6 +33,11 @@ returns 404.
   write.
 - **Dev server:** `npm run dev` here, at <http://localhost:5173> (Vite
   moves to the next free port if that one is taken).
+- **Brand packs:** Vite's mode picks the pack (`scripts/brand-packs.mjs`,
+  VNG-2): `npm run dev` and `npm run build` build the neutral pack, and
+  `npm run dev -- --mode <id>` or `npm run build -- --mode <id>` the pack
+  in `brands/<id>/`; a mode naming no pack stops the build. See
+  [brands/README.md](brands/README.md).
 - **The gate:** `npm run check` here: types (four TypeScript projects,
   core, app, tests and the accessibility harness, and the React entry's
   check), lint, boundaries, dead code, tests

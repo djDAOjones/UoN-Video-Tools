@@ -11,15 +11,29 @@ nothing outside a pack names a brand.
 
 ## What a pack holds
 
-Arriving with VNG-2:
+Every folder here is a pack, and the build stops if one lacks its
+`pack.json` or `tokens.css` (VNG-2, `scripts/brand-packs.mjs`):
 
+- `pack.json` — the organisation's `name` (`null` in the neutral pack),
+  its `logo`'s text alternative (`{ "alt": … }`, or `null` where the
+  pack has none) and its `words`, what no other pack's build may carry
 - `tokens.css` — the palette and the colour roles the page uses, in
   light, dark and the header band (UI-STANDARDS.md → Token systems)
-- `assets/` — the logo and fonts, if the pack has any
-- `pack.ts` — the app's name, help links and words that differ by
-  organisation, and the list of styles the pack offers
-- `styles/` — the pack's own lower-third styles, as data
+- `assets/` — the logo, `logo.svg`, and fonts, if the pack has any
 - `README.md` — the pack's brand rules and where its assets came from
+
+Later items add the pack's own lower-third styles, as data (VNG-6 and
+VNG-7), and the words that differ by organisation, such as its help
+links (VNG-8).
+
+## Choosing a pack
+
+Vite's mode picks it: a plain build, the dev server and the tests take
+`neutral`; `npm run build -- --mode <id>` and `npm run dev -- --mode
+<id>` take `brands/<id>/`. So no pack may be named `development`,
+`production`, `test` or `local`, Vite's own modes, and the build stops
+if one is. The page reads the pack through one alias,
+`@brand`, and the data it shows through `__BRAND__`.
 
 ## Rules
 

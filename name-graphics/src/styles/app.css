@@ -12,8 +12,9 @@
  */
 
 @import '../../../shared/styles/tokens.carbon.css';
-/* The active brand pack. VNG-2 makes the pack a build-time choice. */
-@import '../../brands/neutral/tokens.css';
+/* The active brand pack, the one the build's mode names (VNG-2): `@brand` is
+   its folder under `brands/`, set in `vite.config.ts`. */
+@import '@brand/tokens.css';
 
 *,
 *::before,
@@ -99,6 +100,14 @@ h1 {
   max-width: none;
   min-height: calc(var(--brand-logo-height) + 2 * var(--brand-logo-clear));
   padding: var(--brand-logo-clear) var(--brand-logo-inset);
+}
+
+/* A pack's logo (VNG-2), at the pack's height, its width its own; never
+   redrawn, recoloured or cropped. A pack without one draws nothing here. */
+.brand-logo {
+  display: block;
+  block-size: var(--brand-logo-height);
+  inline-size: auto;
 }
 
 /* Below the layout width, where the content column meets the window's

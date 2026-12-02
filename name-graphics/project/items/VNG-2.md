@@ -24,7 +24,7 @@ check in the gate, before VNG-5 and VNG-6 draw anything against one brand.
 
 Updated: 2026-12-02
 
-Next step: step 1, the build-time seam and the neutral pack's `pack.json`.
+Next step: step 2, the UoN pack copied from the Finisher, every pack's contrast and theme tests.
 
 Open question: None.
 
@@ -41,3 +41,4 @@ Open question: None.
 ## Notes
 
 - 2026-12-02 — Raised by the plan, on the owner's "then close VH-129 and start VGN-2" (2026-12-02, through the orchestrator's brief). VH-129's close, `8fe61fa3`, was on origin's main before the plan's commit, which lifts the wait. Codex's plan review (gpt-6.2-astra, two rounds): an independent colour list, a pack without its manifest, a neutral-only `brands/`, the licence's route, the base path's exemption, no brand-named script, the logo ending the owner's VoiceOver exception for the UoN page; all taken, the shared-first order answered by the brief.
+- 2026-12-02 — Step 1, the seam: `scripts/brand-packs.mjs` finds the packs (every folder under `brands/` holding `pack.json` and `tokens.css`), maps Vite's mode to one and reads and holds its `pack.json`; `vite.config.ts` points `@brand` at it and injects its name and logo as `__BRAND__`, declared in `src/vite-env.d.ts`; `src/styles/app.css` imports `@brand/tokens.css`; `src/ui/brand.ts` finds `@brand/assets/logo.svg` by an eager URL glob and `App.tsx` draws it in the band, sized by `--brand-logo-height`, where the pack has one; `brands/neutral/pack.json` names no one. The neutral page is unchanged. `test/brand-packs.test.ts`.
