@@ -150,8 +150,8 @@
         <div id="source-block"></div>
       </section>
 
-      <!-- VH-131, 2026-10-19; VH-216, 2026-10-30. Staff video or Student
-           submission, below step 1 and above the steps it shapes, and
+      <!-- VH-131, 2026-10-19; VH-216, 2026-10-30. The video's type,
+           below step 1 and above the steps it shapes, and
            remembered in this browser.
            Native radios under the segmented skin, as the colour and the
            language are, and never locked by a job or a save: switching keeps
@@ -166,9 +166,9 @@
            and the choice shown was not the choice used.
            `test/screen-text.test.ts` holds each one to it. -->
       <!-- VH-129, 2026-12-01. Every edition's sides are here; the build
-           keeps each edition's own (`src/config/edition-html.ts`): the staff
-           edition's one side, its group hidden, and the student edition's
-           Coursework submission, checked, or Other video. -->
+           keeps each edition's own (`src/config/edition-html.ts`): one side,
+           its group hidden, where the page offers no choice, and the student
+           edition's Coursework submission, checked, or Other video. -->
       <fieldset class="segmented video-kind" id="video-kind" aria-describedby="video-kind-result video-next">
         <legend class="label" data-i18n="videoKind.label">Video type</legend>
         <div class="segments">
@@ -303,13 +303,13 @@
         </fieldset>
         <fieldset class="choice" id="title-card-choice">
           <legend class="visually-hidden" data-i18n="titleCard.legend">Title card</legend>
-          <!-- VH-127, 2026-10-19. A staff video's optional card, five seconds
+          <!-- VH-127, 2026-10-19. The optional title card, five seconds
                of white text on Nottingham Blue before the video, with no
                logo and no labels: the labels here are the page's, and only
                what is typed is drawn. The box shows the four fields only
                while it is ticked, and unticking keeps what was typed. A
                student submission ticks and locks it, with its reason, shows
-               Submission's fields and keeps the staff card for the way back
+               Submission's fields and keeps the optional card for the way back
                (VH-128). Each field's limit is held
                in the card's columns by `title-card-step.ts`, not by
                `maxlength`; its error sits beside it, announced, as Trim's. -->
@@ -325,7 +325,7 @@
             <p class="helper" id="title-card-reason" hidden></p>
             <!-- VH-140, 2026-10-21. What this side's card needs, said before
                  Create refuses it (WCAG 3.3.2): all four of Submission's
-                 fields; a title, department or authors on the staff card,
+                 fields; a title, department or authors on the optional card,
                  with its date filled (VH-157).
                  Painted by `title-card-step.ts`; empty while hidden. -->
             <p class="helper" id="title-card-rule" hidden></p>
@@ -376,7 +376,7 @@
               </p>
             </div>
           </div>
-          <!-- VH-128, 2026-10-19. Submission, shown in place of the staff
+          <!-- VH-128, 2026-10-19. Submission, shown in place of the optional
                card's fields under a student submission, which ticks and
                locks the box: four required fields, the ID numbers one box
                of them. The card draws its own labels in the video's
@@ -557,7 +557,7 @@
           <!-- VH-126, 2026-10-19. The official closing with "Internal use
                only" built in under the logo, in the video's text language;
                the same seconds, so nothing else changes. VH-131: a toggle
-               for a Staff video; ticked and locked, with its reason, for a
+               where the closing is chosen freely; ticked and locked, with its reason, for a
                Student submission. -->
           <div class="field" id="closing-internal-field">
             <label class="checkbox" for="closing-internal">

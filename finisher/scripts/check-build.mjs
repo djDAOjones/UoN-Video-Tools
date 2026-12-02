@@ -34,6 +34,12 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+import ts from 'typescript'
+import { runnerImport } from 'vite'
+
+// Read before the temporary directory exists, so a failed read leaves nothing behind.
+const STAFF_EDITION_WORDS = await staffWords()
+
 const outputDirectory = mkdtempSync(join(tmpdir(), 'uon-video-helper-check-build-'))
 
 const clean = () => {
@@ -194,6 +200,114 @@ function checkScripts(name, directory, { edition }) {
   if (problems.length > 0) process.exitCode = 1
 }
 
+/**
+ * The staff edition's own words (VH-129), read from the source as the staff
+ * edition, each with whether it is a whole literal: each table's message under
+ * every key in `STAFF_ONLY_KEYS`, and the staff edition's name, address, form
+ * and help link, whole; each address's identifying part (`play_56624`), as a
+ * part, so a copy of one in other words is caught too. By key, not by the
+ * guard's spelling, so a guard taken off a value cannot take the value off
+ * the list; a key a table lacks, or an address of another shape, fails here.
+ *
+ * @returns {Promise<Array<{ word: string, whole: boolean }>>}
+ */
+async function staffWords() {
+  // As the staff edition, which keeps them all: `feedback.ts` reads `__EDITION__`.
+  const define = { __EDITION__: JSON.stringify('staff') }
+  const load = async (path) => (await runnerImport(path, { logLevel: 'error', define })).module
+  const { STAFF_ONLY_KEYS } = await load('/src/config/staff-words.ts')
+  const tables = [
+    (await load('/src/i18n/en-GB.ts')).enGB,
+    (await load('/src/i18n/ms-MY.ts')).msMY,
+    (await load('/src/i18n/zh-Hans.ts')).zhHans,
+  ]
+  const { EDITION_ADDRESSES, EDITION_NAMES } = await load('/src/config/edition-build.ts')
+  const { CREATORS_TEAM_URL, FEEDBACK_FORM_URLS } = await load('/src/config/feedback.ts')
+  const whole = new Set()
+  for (const table of tables) {
+    for (const key of STAFF_ONLY_KEYS) {
+      const value = key.split('.').reduce((node, step) => node?.[step], table)
+      if (typeof value === 'string' && value !== '') whole.add(value)
+      else {
+        console.error(`check:build: no staff edition message ${key} in ${table.meta.locale}`)
+        process.exitCode = 1
+      }
+    }
+  }
+  const addresses = [EDITION_ADDRESSES.staff, FEEDBACK_FORM_URLS.staff, CREATORS_TEAM_URL]
+  // Each address's identifying part, by its own shape: a Xerte page's `play_`
+  // number, a form's id, a Teams team's id.
+  const identifiers = [/\/(play_\d+)$/, /\/e\/([^/]+)$/, /\/team\/([^/]+)\//]
+  for (const word of [EDITION_NAMES.staff, ...addresses]) whole.add(word)
+  const parts = addresses.map((address, index) => {
+    const part = identifiers[index].exec(new URL(address).pathname)?.[1]
+    if (part === undefined) {
+      console.error(`check:build: no identifying part in the staff edition's ${address}`)
+      process.exitCode = 1
+    }
+    return part
+  })
+  return [
+    ...[...whole].map((word) => ({ word, whole: true })),
+    ...parts.filter((part) => part !== undefined).map((word) => ({ word, whole: false })),
+  ]
+}
+
+/**
+ * A script's literals, decoded, so a value the minifier escaped (`\u00e9`,
+ * `\n`, a quote) is read as the words it is: `whole`, every string literal
+ * and template without a substitution; `parts`, every template's pieces
+ * around its substitutions.
+ */
+function literalsIn(script) {
+  const whole = []
+  const parts = []
+  const visit = (node) => {
+    if (ts.isStringLiteralLike(node)) whole.push(node.text)
+    else if (ts.isTemplateLiteralToken(node)) parts.push(node.text)
+    ts.forEachChild(node, visit)
+  }
+  visit(ts.createSourceFile('script.js', script, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS))
+  return { whole, parts }
+}
+
+/**
+ * Holds one bundle's shipped text, every file but the source maps and the
+ * media, to its edition (VH-129): the student side never names the staff
+ * side, so the student's carry none of the staff edition's words, as
+ * written or anywhere in a script's decoded literals; the staff's carry each
+ * message, name and address as a literal of its own, so the list is proven
+ * against a real bundle (an address proves its id). Source maps keep their
+ * sources, as the diagnostics policy has it (VH-40).
+ */
+function checkStaffWords(name, directory, { edition }) {
+  // A script by any of its extensions: `public/` is copied as it is (codex-4).
+  const isScript = (path) => /\.[cm]?js$/.test(path)
+  const files = filesUnder(directory).filter(
+    (path) => isScript(path) || /\.(html|json|css|svg|txt|md|webmanifest)$/.test(path),
+  )
+  const texts = files.map((path) => readFileSync(join(directory, path), 'utf8'))
+  const literals = files.flatMap((path, index) =>
+    isScript(path) ? [literalsIn(texts[index])] : [],
+  )
+  // Words as a reader meets them: a phrase wrapped across lines in a page is the same phrase (codex-4).
+  const spaced = (text) => text.replace(/\s+/g, ' ')
+  const whole = new Set(literals.flatMap((found) => found.whole))
+  const problems =
+    edition === 'student'
+      ? STAFF_EDITION_WORDS.filter(({ word }) =>
+          [...texts, ...whole, ...literals.flatMap((found) => found.parts)].some(
+            (text) => text.includes(word) || spaced(text).includes(spaced(word)),
+          ),
+        ).map(({ word }) => `the staff edition's words in the student edition: "${word}"`)
+      : STAFF_EDITION_WORDS.filter(({ word, whole: isWhole }) => isWhole && !whole.has(word)).map(
+          ({ word }) =>
+            `the staff edition's words missing, so the student check proves nothing: "${word}"`,
+        )
+  for (const problem of problems) console.error(`check:build: ${name}: ${problem}`)
+  if (problems.length > 0) process.exitCode = 1
+}
+
 /** The opening tag of the one element with `id`, or `''`. */
 function tagWithId(html, id) {
   return new RegExp(`<[a-z]+\\b[^>]*\\bid="${id}"[^>]*>`).exec(html)?.[0] ?? ''
@@ -298,6 +412,7 @@ try {
     checkOfflineFiles(bundle.name, directory)
     checkMasters(bundle.name, directory, bundle)
     checkScripts(bundle.name, directory, bundle)
+    checkStaffWords(bundle.name, directory, bundle)
     checkPage(bundle.name, directory, bundle)
     if (bundle.xerte) checkFlat(bundle.name, directory)
   }

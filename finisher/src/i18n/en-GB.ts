@@ -34,6 +34,8 @@
  * on the page.
  */
 
+import { STAFF_WORDS } from '../config/staff-words'
+
 export const enGB = {
   /** How this language writes what is not a word: never translated in the sheet, set per table. */
   meta: {
@@ -57,7 +59,10 @@ export const enGB = {
      * build names them in `config/edition-build.ts` too, and a test holds
      * the two the same.
      */
-    title: { staff: 'UoN Staff Video Finisher', student: 'UoN Student Video Finisher' },
+    title: {
+      staff: STAFF_WORDS ? 'UoN Staff Video Finisher' : '',
+      student: 'UoN Student Video Finisher',
+    },
     description:
       'Add the University of Nottingham’s approved branding to a video, level its audio, and get a video file sized and formatted for your intended use, without uploading it anywhere.',
     skipLink: 'Skip to main content',
@@ -113,10 +118,16 @@ export const enGB = {
   videoKind: {
     /** Its visible label, which is also its accessible name. */
     label: 'Video type',
-    options: { staff: 'Staff video', submission: 'Coursework submission', other: 'Other video' },
+    options: {
+      staff: STAFF_WORDS ? 'Staff video' : '',
+      submission: 'Coursework submission',
+      other: 'Other video',
+    },
     /** The line under the switch: what the side chosen means for the closing. */
     result: {
-      staff: 'You choose the closing graphics, and whether they say “{words}”.',
+      staff: STAFF_WORDS
+        ? 'You choose the closing graphics, and whether they say “{words}”.'
+        : '{words}',
       submission: 'If the video has closing graphics, they say “{words}”.',
       other: 'If the video has closing graphics, they say “{words}”.',
     },
@@ -503,8 +514,9 @@ export const enGB = {
      * card or a student submission's (VH-140). It never quotes the card's words.
      */
     summaryWithCard: {
-      staff:
-        'Made from {name}: a {seconds}-second staff title card, then {part}, {output}, {closing}.',
+      staff: STAFF_WORDS
+        ? 'Made from {name}: a {seconds}-second staff title card, then {part}, {output}, {closing}.'
+        : '{name} {seconds} {part} {output} {closing}',
       submission:
         'Made from {name}: a {seconds}-second submission card, then {part}, {output}, {closing}.',
     },
@@ -918,8 +930,9 @@ export const enGB = {
      * `{site}` is that page's address.
      */
     covers: {
-      staff:
-        'This statement covers UoN Staff Video Finisher, the page you are on. The University publishes it at {site}.',
+      staff: STAFF_WORDS
+        ? 'This statement covers UoN Staff Video Finisher, the page you are on. The University publishes it at {site}.'
+        : '{site}',
       student:
         'This statement covers UoN Student Video Finisher, the page you are on. The University publishes it at {site}.',
     },
@@ -1025,13 +1038,15 @@ export const enGB = {
       problem: 'Something not working?',
       opinion: 'What do you think of the tool?',
       /** Staff edition only (VH-129): over the link to the student edition. */
-      students: 'Making a video with students?',
+      students: STAFF_WORDS ? 'Making a video with students?' : '',
     },
     /** Staff edition only (VH-129): the student edition's one copy, in a new tab. */
-    studentEdition: 'Students have their own version: UoN Student Video Finisher (new tab)',
+    studentEdition: STAFF_WORDS
+      ? 'Students have their own version: UoN Student Video Finisher (new tab)'
+      : '',
     feedbackForm: 'Please tell us what you think in the feedback form (new tab)',
     contact: {
-      creators: 'Staff: ask in the Creators team on Teams (new tab)',
+      creators: STAFF_WORDS ? 'Staff: ask in the Creators team on Teams (new tab)' : '',
       selfService: 'Students: get help through Self Service (new tab)',
     },
   },

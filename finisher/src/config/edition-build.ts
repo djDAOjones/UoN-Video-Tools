@@ -2,14 +2,17 @@
  * The two editions at build time (VH-129): which edition and which hosting
  * shape a Vite mode builds, and which closing masters each edition ships.
  *
- * Node-safe and free of build-time constants, because `vite.config.ts` reads
- * it before any `define` exists; the page and the worker read the edition
- * from `src/config/edition.ts` instead. The staff edition is the one app as it
- * was; the student edition offers only None and Internal use only, so its
+ * Node-safe, because `vite.config.ts` reads it before any `define` exists:
+ * the staff edition's name and address are kept there, and folded out of the
+ * student's bundles (`staff-words.ts`); the page and the worker read the
+ * edition from `src/config/edition.ts` instead. The staff edition is the one
+ * app as it was; the student edition offers only None and Internal use only, so its
  * bundles carry no official ending (the owner's answers of 2026-11-26 and
  * 2026-11-27, VH-129's Notes). It steers, and does not lock: the official
  * endings stay public in the repository for now (wish VH-129.2).
  */
+
+import { STAFF_WORDS } from './staff-words'
 
 export type Edition = 'staff' | 'student'
 
@@ -85,7 +88,7 @@ export function brandingMastersFor(edition: Edition, names: readonly string[]): 
  * page cannot name an edition two ways.
  */
 export const EDITION_NAMES: Readonly<Record<Edition, string>> = {
-  staff: 'UoN Staff Video Finisher',
+  staff: STAFF_WORDS ? 'UoN Staff Video Finisher' : '',
   student: 'UoN Student Video Finisher',
 }
 
@@ -95,6 +98,6 @@ export const EDITION_NAMES: Readonly<Record<Edition, string>> = {
  * page's address rather than carrying a second copy ("Link to it").
  */
 export const EDITION_ADDRESSES: Readonly<Record<Edition, string>> = {
-  staff: 'https://xerte.nottingham.ac.uk/play_56624',
+  staff: STAFF_WORDS ? 'https://xerte.nottingham.ac.uk/play_56624' : '',
   student: 'https://xerte.nottingham.ac.uk/play_57263',
 }

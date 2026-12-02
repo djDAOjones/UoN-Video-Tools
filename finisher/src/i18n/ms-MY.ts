@@ -9,6 +9,7 @@
  * the sheet's last column, until a native-speaking reviewer signs it off.
  */
 
+import { STAFF_WORDS } from '../config/staff-words'
 import type { Messages } from './index'
 
 export const msMY: Messages = {
@@ -22,7 +23,10 @@ export const msMY: Messages = {
     },
   },
   app: {
-    title: { staff: 'Penyiap Video Kakitangan UoN', student: 'Penyiap Video Pelajar UoN' },
+    title: {
+      staff: STAFF_WORDS ? 'Penyiap Video Kakitangan UoN' : '',
+      student: 'Penyiap Video Pelajar UoN',
+    },
     description:
       'Tambahkan penjenamaan Universiti Nottingham yang diluluskan pada video, seimbangkan audionya dan dapatkan fail video yang saiz dan formatnya sesuai untuk tujuan penggunaan anda, tanpa memuat naiknya ke mana-mana.',
     skipLink: 'Langkau ke kandungan utama',
@@ -61,12 +65,14 @@ export const msMY: Messages = {
   videoKind: {
     label: 'Jenis video',
     options: {
-      staff: 'Video staf',
+      staff: STAFF_WORDS ? 'Video staf' : '',
       submission: 'Serahan kerja kursus',
       other: 'Video lain',
     },
     result: {
-      staff: 'Anda memilih grafik penutup, dan sama ada grafik itu memaparkan “{words}”.',
+      staff: STAFF_WORDS
+        ? 'Anda memilih grafik penutup, dan sama ada grafik itu memaparkan “{words}”.'
+        : '{words}',
       submission: 'Jika video mempunyai grafik penutup, grafik itu memaparkan “{words}”.',
       other: 'Jika video mempunyai grafik penutup, grafik itu memaparkan “{words}”.',
     },
@@ -434,8 +440,9 @@ export const msMY: Messages = {
     },
     summary: 'Dibuat daripada {name}: {part}, {output}, {closing}.',
     summaryWithCard: {
-      staff:
-        'Dibuat daripada {name}: kad tajuk staf {seconds} saat, kemudian {part}, {output}, {closing}.',
+      staff: STAFF_WORDS
+        ? 'Dibuat daripada {name}: kad tajuk staf {seconds} saat, kemudian {part}, {output}, {closing}.'
+        : '{name} {seconds} {part} {output} {closing}',
       submission:
         'Dibuat daripada {name}: kad serahan {seconds} saat, kemudian {part}, {output}, {closing}.',
     },
@@ -827,8 +834,9 @@ export const msMY: Messages = {
   statement: {
     heading: 'Kenyataan kebolehcapaian',
     covers: {
-      staff:
-        'Kenyataan ini meliputi Penyiap Video Kakitangan UoN, iaitu halaman yang sedang anda gunakan. Universiti menerbitkannya di {site}.',
+      staff: STAFF_WORDS
+        ? 'Kenyataan ini meliputi Penyiap Video Kakitangan UoN, iaitu halaman yang sedang anda gunakan. Universiti menerbitkannya di {site}.'
+        : '{site}',
       student:
         'Kenyataan ini meliputi Penyiap Video Pelajar UoN, iaitu halaman yang sedang anda gunakan. Universiti menerbitkannya di {site}.',
     },
@@ -909,14 +917,17 @@ export const msMY: Messages = {
       help: 'Perlukan bantuan menggunakan alat ini?',
       problem: 'Ada sesuatu yang tidak berfungsi?',
       opinion: 'Apakah pendapat anda tentang alat ini?',
-      students: 'Membuat video bersama pelajar?',
+      students: STAFF_WORDS ? 'Membuat video bersama pelajar?' : '',
     },
-    studentEdition:
-      'Pelajar mempunyai versi mereka sendiri: Penyiap Video Pelajar UoN (dibuka dalam tab baharu)',
+    studentEdition: STAFF_WORDS
+      ? 'Pelajar mempunyai versi mereka sendiri: Penyiap Video Pelajar UoN (dibuka dalam tab baharu)'
+      : '',
     feedbackForm:
       'Sila beritahu kami pendapat anda dalam borang maklum balas (dibuka dalam tab baharu)',
     contact: {
-      creators: 'Kakitangan: tanya dalam pasukan pencipta di Teams (dibuka dalam tab baharu)',
+      creators: STAFF_WORDS
+        ? 'Kakitangan: tanya dalam pasukan pencipta di Teams (dibuka dalam tab baharu)'
+        : '',
       selfService: 'Pelajar: dapatkan bantuan melalui Self Service (dibuka dalam tab baharu)',
     },
   },
