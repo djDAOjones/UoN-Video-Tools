@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-02 — VH-129 — Shipped: two editions from one source, the student's without the official endings and without the staff side's words; both on the preview, each with its own statement
+
+**Decision:** VH-129 ships: the staff and student editions build from one source by Vite's mode, each with its own name, help link, feedback form and statement, the student's without the official endings and without any word that names the staff side; both pages' WAVE checks (2 December 2026, build a85b5bb: 0 errors, 10 out of 10) and both statements' dates are in — on the owner's checks of 2026-12-02 (VH-129's Notes).
+
+**Rationale:** Steps 2 to 7 (19f35e34 to eb641f3c) and the parent's UVT-10 (dbc51aee), which builds both on the preview at `finisher/` and `finisher-student/` and links both from the placeholder lobby, met the criteria but the WAVE check and the dates. The fifth writer found the student scripts still named the staff side and folded every such value out at build time (a85b5bbf), held by `check:build` both ways, Codex-checked. The WAVE checks were run by the orchestrator in Chrome with WebAIM's WAVE on the owner's instruction ("you can check … using your own tooling or tiny fish, then close VH-129"), not by a person by hand: the plan's close condition, a check "by a person", is met by the owner's direction to have it run so and to close on it; this entry supersedes the plan in that close condition only, the rest of the plan standing. Results, both pages live on the preview at `v0.3.1+20261202.a85b5bb`: `/UoN-Video-Tools/finisher-student/` 0 errors, 0 contrast errors, 1 alert (HTML5 video or audio), AIM 10 out of 10; `/UoN-Video-Tools/finisher/` the same. The student statement's three pending sentences give way, on the orchestrator's choices on the owner's word to close, to the staff statement's compliance wording (`statement.compliance.text`), the WAVE sentence (`statement.testing.wave`) dated 2 December 2026, and a last sentence of its own, `statement.about.updated`, its dates naming no reviewer, since no person has reviewed it (Codex's codex-2: `statement.about.dates` says "Joe Bell reviewed it"); no checks by hand and no October walk, which stay the staff page's; the pending keys are removed (d594e827). Dates: the staff statement updated 2 December 2026, next review by 2 March 2027, its WAVE date 2 December 2026, its reviewer kept; the student statement written 1 December 2026, updated 2 December 2026, next review by 2 March 2027. Standards applied: wcag-2.2-aaa (the statement claims only checks its page has had); house-conventions (numbers and dates in `src/config/`). VH-251 ports, beside the plan's list (decisions, 2026-12-01 — VH-129 — the plan): the per-edition names and footer; the staff footer's link to the student edition; the per-edition statements' paragraphs and dates (covers, testing, about); `package:xerte --edition`; and the student bundle and page free of the staff side's words (`STAFF_WORDS`, `STAFF_ONLY_KEYS`, `check:build`'s staff-words check, no staff word in `index.html`'s comments), whatever renders the page. VH-247's wait on VH-129's words is paid: its line keeps only UVT-4; VH-250's wait on VH-129 is paid too, its line keeping VNG-6 (PLAN-15). Left as wish lines, each open: VH-129.2 (the official endings off the public repository), VH-129.3 (sign-in), VH-129.4 (the two forms' design), VH-129.5 (the accessibility pack's declarations per edition), VH-129.6 (the specification, for the owner), VH-129.7 (a Node command for test media).
+
+**Supersedes:** 2026-12-01 — VH-129 — The plan: two build-time editions on today's interface, each with its own name, form, help link and statement; the student's without the official endings
+
+**Deferred:** VH-251, VH-247
+
 ## 2026-12-01 — VH-129 — The plan: two build-time editions on today's interface, each with its own name, form, help link and statement; the student's without the official endings
 
 **Decision:** VH-129 builds a staff and a student edition from one source by Vite's mode, the student's without the four official tails or the code that names one, refused by the page, the worker and the pipeline; its criteria are rewritten from the owner's answers, and each edition has its own feedback form, replacing the shared one — on his words of 2026-11-30 and 2026-12-01 (VH-129's Notes).
@@ -471,9 +481,3 @@
 **Supersedes:** none
 
 **Deferred:** none
-
-## 2026-11-12 — PRIVACY-NAMES — Tracked files name sensitive samples by alias, never by their real file names
-
-**Decision:** two samples are named in tracked files only as "Interview A" and "Testimonial video B", because the repository is public and their real names identify a person and a health topic.
-**Rationale:** On the owner's word of 2026-11-12, during a repository tidy, the names were replaced in two test files (labels and one fixture key, no behaviour change) and six review evidence files. The alias-to-file map is samples/ALIASES.md, which is Git-ignored and stays local. Earlier commits still carry the real names; history is not rewritten. A new sample whose name identifies a person or a sensitive topic gets an alias the same way.
-**Supersedes:** none

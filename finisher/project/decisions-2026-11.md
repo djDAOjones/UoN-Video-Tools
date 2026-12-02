@@ -396,3 +396,9 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** none
 
 **Deferred:** none
+
+## 2026-11-12 — PRIVACY-NAMES — Tracked files name sensitive samples by alias, never by their real file names
+
+**Decision:** two samples are named in tracked files only as "Interview A" and "Testimonial video B", because the repository is public and their real names identify a person and a health topic.
+**Rationale:** On the owner's word of 2026-11-12, during a repository tidy, the names were replaced in two test files (labels and one fixture key, no behaviour change) and six review evidence files. The alias-to-file map is samples/ALIASES.md, which is Git-ignored and stays local. Earlier commits still carry the real names; history is not rewritten. A new sample whose name identifies a person or a sensitive topic gets an alias the same way.
+**Supersedes:** none
