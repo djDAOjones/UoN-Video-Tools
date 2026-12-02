@@ -24,6 +24,19 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-02 — REFRESH-504 — Files the refresh would refuse stay as they are, each by its own line
+
+**Decision:** `tools/jsdoc-ratchet.mjs`, `tests/a11y/tsconfig.json` stay as they are across the pm-skills 5.0.4 refresh, each kept by its own Migration edit line below. Because a rehearsal of the refresh on a throwaway clone refused each one, and pm-skills 5.0.4's Upgrade action 1 names this line as the way through.
+
+**Rationale:** The owner's word of 2026-12-02, typed in canon's chat: "please upgrade route plotter, video pedagogy, uon video aps, and pm-skills itself, to the latest version of pm-skills (5.0.4) in 60 minutes". The refresh route (`node <source>/tools/migrate.mjs --root . --refresh --source <source> --item REFRESH-504`), rehearsed against the release's head before the tag, refused 2 file(s) and wrote nothing. 5.0.4's Upgrade action 1: "If it refuses a file of your own on a path it replaces, such as a script beside the tools or a test beside a pack's, the refresh needs a decision committed before it that keeps the file, by a `- Migration edit: <path> — re-applied — <why>` line". The owner's ruling for the same refusal in the 5.0.3 round, 2026-11-26, was "Carry them in the record (Recommended)", applied here the same way. 5.0.4 changes none of these files in its source, so keeping them loses nothing. Not taken: one line carrying a folder whole, which would also keep a file left there by mistake.
+
+- Migration edit: tools/jsdoc-ratchet.mjs — re-applied — pm-skills's JSDoc pack ratchet (V31-JSDOC-FLAG), installed by VH-249 from v5.0.3 byte for byte; equal to 5.0.4's copy; kept as it is
+- Migration edit: tests/a11y/tsconfig.json — re-applied — the project's own: the TypeScript settings that type-check the accessibility harness, written by VH-249 beside the pack's tests; no pm-skills file; kept as it is
+
+**Supersedes:** none
+
+**Deferred:** none
+
 ## 2026-12-02 — VH-129 — Shipped: two editions from one source, the student's without the official endings and without the staff side's words; both on the preview, each with its own statement
 
 **Decision:** VH-129 ships: the staff and student editions build from one source by Vite's mode, each with its own name, help link, feedback form and statement, the student's without the official endings and without any word that names the staff side; both pages' WAVE checks (2 December 2026, build a85b5bb: 0 errors, 10 out of 10) and both statements' dates are in — on the owner's checks of 2026-12-02 (VH-129's Notes).
