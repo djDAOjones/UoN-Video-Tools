@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-02 — REFRESH-504 — The project takes pm-skills 5.0.4 by the refresh route: 3 files replaced, the record kept
+
+**Decision:** The project runs pm-skills 5.0.4, build 71967d6 (the tag v5.0.4 of canon), from 5.0.3 (d599678), by the release's refresh route: tools/VERSION, verbs/control.md and verbs/orchestrate.md replaced as a set; none of the project's own, tools/jsdoc-ratchet.mjs and tests/a11y/tsconfig.json kept by decision; AGENTS.md, CLAUDE.md and every file under project/ untouched by the refresh. Because the owner asked for it on 2026-12-02.
+
+**Rationale:** The owner's words, typed in canon's chat on 2026-12-02: "please upgrade route plotter, video pedagogy, uon video aps, and pm-skills itself, to the latest version of pm-skills (5.0.4) in 60 minutes". The route: 5.0.4's Upgrade action 1 and the shipped README's "Refresh to a later 5.x", the source a scratch clone of canon at the tag v5.0.4 outside the repository, rehearsed first against the release's pull request head on a throwaway clone. What 5.0.4 changes here: the controller verb no longer stops at a compaction or its Session line and keeps one state file, `<checkout>-lane/control.md`, read on every wake; the orchestrate verb's notes file has one place, `<checkout>-lane/notes.md`, with one keeper, the owner alone opens its successor, and it asks him for one word at eight wakes or eight starts. Neither verb has been run since the change, as the release says. The contract, every tool's code and the record's templates do not change. No signed file changes. Rollback: `git revert --no-edit` of the refresh commit, or revert the pull request's merge commit; nothing outside the repository changes.
+
+**Supersedes:** 2026-11-26 — REFRESH-503 — The project runs pm-skills 5.0.3 (build d599678), taken by the refresh route before the parent ledger is founded
+
+**Deferred:** none
+
 ## 2026-12-02 — REFRESH-504 — Files the refresh would refuse stay as they are, each by its own line
 
 **Decision:** `tools/jsdoc-ratchet.mjs`, `tests/a11y/tsconfig.json` stay as they are across the pm-skills 5.0.4 refresh, each kept by its own Migration edit line below. Because a rehearsal of the refresh on a throwaway clone refused each one, and pm-skills 5.0.4's Upgrade action 1 names this line as the way through.
@@ -470,27 +480,3 @@
 **Supersedes:** none
 
 **Deferred:** VH-137, VH-14
-
-## 2026-11-18 — REFRESH-501 — The project runs pm-skills 5.0.1 (build fd5fb94), taken by the refresh route, after one trajectory line is mended
-
-**Decision:** the project runs pm-skills 5.0.1, build fd5fb94 (the tag v5.0.1 of canon), from 5.0.0 (a2a4b37), by the release's refresh route, in the commit before this record: tools/check.mjs, harness.mjs, ledger.mjs, migrate.mjs and read.mjs and verbs/intake.md replaced and tools/VERSION reading 5.0.1; no pack, hook or setting installed; AGENTS.md, CLAUDE.md and every other file under project/ unchanged. One line of project/trajectory.md, VH-231's, is mended first, in a commit of its own, because 5.0.1's checker fails on it. The owner's word of 2026-11-18 sends the seven projects to 5.0.1.
-
-**Rationale:** The route ran first on a disposable clone, its printed rollback tried and the tree found back as before; it refused nothing and the 156 files under project/ were byte-equal. Every installed tool, verb, AGENTS.md and CLAUDE.md now equals v5.0.1's bytes (26 files). The first attempt, before the mend, took 5.0.1 with the checker at one failure: the new placeholder check reads `{kept}`, `{from}` and `{to}` in VH-231's trajectory line, quoted product strings outside a code span, as unfilled template fields, and tools/read.mjs then refuses to print the start read ("the ledger is invalid"). The base had no failure, and the Upgrade actions do not warn of it. The owner's answer, asked 2026-11-18T13:04:57Z and given 13:29:38Z, was "Mend the line, upgrade (Recommended)": "The chat puts those quoted texts in code marks in that one history line (the words stay the same), records the edit in the pull request, and carries on to a merge on green." The mend (commit 68f4a2f9) puts the three quoted strings in code spans and changes no word; the checker then gives no failure and the same two warnings as the base, and the start read prints. Wish REFRESH-501.1 holds the finding. Rollback: `git revert --no-edit` of the refresh commit (a927523e), or the pull request's merge commit; the mend stands on its own.
-
-- Migration edit: project/trajectory.md — re-applied — VH-231's line, the quoted "Keeping {kept}.", "{kept}, from {from} to {to}" put in code spans, no word changed, so 5.0.1's checker reads no placeholder
-
-**Supersedes:** 2026-11-16 — V31-REFRESH-4 — The project runs the lab's pm-skills 5 candidate b875c63, taken by the refresh route, with the signed Harness sentence in the profile
-
-**Deferred:** none
-
-## 2026-11-16 — V31-REFRESH-4 — The project runs the lab's pm-skills 5 candidate b875c63, taken by the refresh route, with the signed Harness sentence in the profile
-
-**Decision:** the project runs PM-Skills lab b875c63, the candidate for pm-skills 5.0.0, from 8d4e029, by the lab's refresh route, in the commit before this record: seventeen tools, verbs and CLAUDE.md replaced as a set and tools/VERSION added, reading 5.0.0; no pack, hook or setting installed, no App opinion line added, AGENTS.md unchanged — because the owner released the lab's last refresh on 2026-11-16 ("Yes, merge on green", "Yes, use gh"). The profile's Harness line takes specification 3.13's sentence, signed by him for this project on 2026-11-12, the profile reading 399 words of its 400.
-
-**Rationale:** The lab's V31-REFRESH-4, this project's share. The route ran first on a disposable clone of the repository's main at e165c4d, its rollback printed. Every replaced file equalled 8d4e029's bytes, so no local edit is carried, and every installed tool, verb, AGENTS.md and CLAUDE.md now equals b875c63's. The checker gave the same result before and after, no failure and two warnings, and the start read is byte-identical over the unchanged record. The Harness line's last words, "this ledger is the record", become the sentence "Most of what each harness keeps in its own memory repeats this ledger; where they differ, this ledger is the record."; no other signed file changes. Rollback: git revert --no-edit the refresh commit, or the pull request's merge commit.
-
-- Migration edit: none — every replaced file was 8d4e029's, byte for byte
-
-**Supersedes:** none
-
-**Deferred:** none
