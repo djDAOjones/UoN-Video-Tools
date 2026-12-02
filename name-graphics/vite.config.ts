@@ -10,8 +10,9 @@
 // (VNG-2, `scripts/brand-packs.mjs`), as the Finisher's edition is (VH-129).
 
 import { execSync } from 'node:child_process'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { searchForWorkspaceRoot } from 'vite'
+import { type Plugin, searchForWorkspaceRoot } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 import pkg from './package.json' with { type: 'json' }
@@ -34,6 +35,26 @@ function buildId(): string {
     // commit trace is worth shipping; a build that fails to exist is not.
   }
   return `v${pkg.version}+${stamp}.${sha}`
+}
+
+/**
+ * A pack's licences (VNG-2): each `.txt` in its `assets/`, such as a font's
+ * licence, emitted under its own name beside the assets the build hashes, as
+ * the licence asks to travel with the file. The page refers to none of them,
+ * so Vite would leave them out.
+ */
+function packLicences(folder: string): Plugin {
+  const assets = join(folder, 'assets')
+  return {
+    name: 'pack-licences',
+    apply: 'build',
+    generateBundle() {
+      if (!existsSync(assets)) return
+      for (const name of readdirSync(assets).filter((file) => file.endsWith('.txt'))) {
+        this.emitFile({ type: 'asset', fileName: `assets/${name}`, source: readFileSync(join(assets, name)) })
+      }
+    },
+  }
 }
 
 /**
@@ -65,6 +86,7 @@ export default defineConfig(({ mode }) => {
         allow: [searchForWorkspaceRoot(import.meta.dirname), resolve(import.meta.dirname, '../shared')],
       },
     },
+    plugins: [packLicences(join(BRANDS, pack))],
     resolve: {
       // The active pack's folder, the one place the page reads a brand from: its
       // tokens (`src/styles/app.css`) and its logo (`src/ui/brand.ts`).
@@ -103,7 +125,8 @@ export default defineConfig(({ mode }) => {
       // values: Name Graphics depends on them (UVT-2).
       // A core test may be `.test.tsx` too (tsconfig.core.json leaves both to
       // the tests project); the interface's own are the browser's, not here.
-      include: ['test/**/*.test.ts', 'src/**/*.test.ts', 'src/core/**/*.test.tsx', '../shared/core/**/*.test.ts'],
+      // A pack's own brand rules are tested in its folder (VNG-2).
+      include: ['test/**/*.test.ts', 'src/**/*.test.ts', 'src/core/**/*.test.tsx', 'brands/*/*.test.ts', '../shared/core/**/*.test.ts'],
     },
   }
 })

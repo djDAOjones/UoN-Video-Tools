@@ -1,6 +1,7 @@
 /**
  * Copied from the UoN Video Finisher at 27f51dd (VNG-1), adapted to read the
- * neutral brand pack; VNG-2 runs it for every pack.
+ * neutral brand pack; since VNG-2 it runs for every pack under `brands/`, its
+ * tokens read by `test/pack-tokens.ts`.
  *
  * Makes the AAA contrast claim in UI-STANDARDS.md mechanical.
  *
@@ -17,83 +18,10 @@
  * what is measured is the colour that is drawn.
  */
 
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
-    // Comments out, so a hex value mentioned in prose is never parsed as one.
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-
-// In import order: a later declaration of the same property wins.
-const css = `${read('../shared/styles/tokens.carbon.css')}\n${read('brands/neutral/tokens.css')}`
-
-/** Pulls custom properties out of a block of declarations. */
-function parseBlock(source: string): Record<string, string> {
-  const tokens: Record<string, string> = {}
-  for (const match of source.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
-    const [, name, value] = match
-    if (name && value) tokens[name] = value.trim()
-  }
-  return tokens
-}
-
-/** The body of the first block whose prelude matches, braces balanced. */
-function blockAfter(source: string, prelude: string): string {
-  const start = source.indexOf(prelude)
-  if (start < 0) throw new Error(`no block for ${prelude}`)
-  const open = source.indexOf('{', start)
-  let depth = 0
-  for (let index = open; index < source.length; index++) {
-    if (source[index] === '{') depth++
-    if (source[index] === '}' && --depth === 0) return source.slice(open + 1, index)
-  }
-  throw new Error(`unbalanced block for ${prelude}`)
-}
-
-const darkBlock = blockAfter(css, '@media (prefers-color-scheme: dark)')
-const bandBlock = blockAfter(css, '.on-brand {')
-
-// Everything that is not inside the dark media query or the band rule is a
-// plain `:root` declaration, which is the light theme.
-const lightSource = css
-  .replace(/@media \(prefers-color-scheme: dark\)\s*\{[\s\S]*?\n\}/, '')
-  .replace(/\.on-brand\s*\{[\s\S]*?\n\}/, '')
-
-const light = parseBlock(lightSource)
-const dark = { ...light, ...parseBlock(darkBlock) }
-const band = { ...light, ...parseBlock(bandBlock) }
-
-/** Follows `var(--x)` until it reaches a literal. */
-function resolve(tokens: Record<string, string>, name: string, seen = new Set<string>()): string {
-  const value = tokens[name]
-  if (value === undefined) throw new Error(`missing token ${name}`)
-  const reference = /^var\((--[a-z0-9-]+)\)$/.exec(value)?.[1]
-  if (!reference) return value
-  if (seen.has(reference)) throw new Error(`circular token ${name}`)
-  return resolve(tokens, reference, seen.add(name))
-}
-
-function channel(hex: string): [number, number, number] {
-  const clean = hex.replace('#', '')
-  const int = Number.parseInt(clean, 16)
-  return [(int >> 16) & 255, (int >> 8) & 255, int & 255]
-}
-
-/** WCAG 2.x relative luminance. */
-function luminance(hex: string): number {
-  const [r, g, b] = channel(hex)
-  const linear = [r, g, b].map((v) => {
-    const s = v / 255
-    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!
-}
-
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (hi! + 0.05) / (lo! + 0.05)
-}
+import { NEUTRAL, packIds } from '../scripts/brand-packs.mjs'
+import { contrast, packTokens, resolve, tokensOf } from './pack-tokens'
 
 /** Foreground token, background token. Mirrors what app.css actually pairs. */
 const TEXT_PAIRS: ReadonlyArray<readonly [string, string]> = [
@@ -134,55 +62,171 @@ const BORDER_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['--interactive', '--border-divider'],
 ]
 
-describe.each([
-  ['light', light],
-  ['dark', dark],
-  ['on the header band', band],
-])('%s', (_contextName, tokens) => {
-  it.each(TEXT_PAIRS)('%s on %s meets AAA (7:1)', (fg, bg) => {
-    expect(contrast(resolve(tokens, fg), resolve(tokens, bg))).toBeGreaterThanOrEqual(7)
+describe.each(packIds())('the %s pack', (id) => {
+  const { light, dark, band, bandDark, darkTokens, bandTokens } = packTokens(id)
+
+  describe.each([
+    ['light', light],
+    ['dark', dark],
+    ['on the header band', band],
+    ['on the header band, in the dark scheme', bandDark],
+  ])('%s', (_contextName, tokens) => {
+    it.each(TEXT_PAIRS)('%s on %s meets AAA (7:1)', (fg, bg) => {
+      expect(contrast(resolve(tokens, fg), resolve(tokens, bg))).toBeGreaterThanOrEqual(7)
+    })
+
+    it.each(BORDER_PAIRS)('%s on %s meets 1.4.11 (3:1)', (fg, bg) => {
+      expect(contrast(resolve(tokens, fg), resolve(tokens, bg))).toBeGreaterThanOrEqual(3)
+    })
+
+    it('resolves every colour role to a hex value', () => {
+      for (const name of new Set([...TEXT_PAIRS, ...BORDER_PAIRS].flat())) {
+        expect(resolve(tokens, name), name).toMatch(/^#[0-9a-f]{6}$/)
+      }
+    })
   })
 
-  it.each(BORDER_PAIRS)('%s on %s meets 1.4.11 (3:1)', (fg, bg) => {
-    expect(contrast(resolve(tokens, fg), resolve(tokens, bg))).toBeGreaterThanOrEqual(3)
+  // The open "?" (Finisher VH-217): its glyph on each of its fills, and each fill against
+  // the two grounds a "?" stands on, the format's and the onset's.
+  describe.each([
+    ['light', light],
+    ['dark', dark],
+  ])('the open "?", %s', (_contextName, tokens) => {
+    it.each(['--interactive', '--interactive-hover', '--interactive-active'])('its glyph on %s meets AAA (7:1)', (fill) => {
+      expect(contrast(resolve(tokens, '--text-on-interactive'), resolve(tokens, fill))).toBeGreaterThanOrEqual(7)
+    })
+
+    it.each(['--interactive', '--interactive-hover', '--interactive-active'])('%s against its grounds meets 1.4.11 (3:1)', (fill) => {
+      for (const ground of ['--layer-00', '--layer-01']) {
+        expect(contrast(resolve(tokens, fill), resolve(tokens, ground)), ground).toBeGreaterThanOrEqual(3)
+      }
+    })
   })
 
-  it('resolves every colour role to a hex value', () => {
-    for (const name of new Set([...TEXT_PAIRS, ...BORDER_PAIRS].flat())) {
-      expect(resolve(tokens, name), name).toMatch(/^#[0-9a-f]{6}$/)
-    }
+  describe('its band', () => {
+    it('keeps the header band and the dark theme on exactly the same roles', () => {
+      // They are the same context — light things on the band's ground —
+      // written twice because CSS cannot share a block between a media query
+      // and a class. If they drift, a band in the light theme stops being
+      // tested by the dark theme's eye.
+      expect(bandTokens).toEqual(darkTokens)
+    })
   })
 })
 
-// The open "?" (Finisher VH-217): its glyph on each of its fills, and each fill against
-// the two grounds a "?" stands on, the format's and the onset's.
-describe.each([
-  ['light', light],
-  ['dark', dark],
-])('the open "?", %s', (_contextName, tokens) => {
-  it.each(['--interactive', '--interactive-hover', '--interactive-active'])('its glyph on %s meets AAA (7:1)', (fill) => {
-    expect(contrast(resolve(tokens, '--text-on-interactive'), resolve(tokens, fill))).toBeGreaterThanOrEqual(7)
+describe('reading a pack’s tokens', () => {
+  it('takes the light scheme from the top-level :root alone, never a scoped rule (a regression: Codex, step 2)', () => {
+    // English text at 1:1 on the ground, restored only for Chinese: the page is unreadable, and is refused, not passed.
+    const rest = '@media (prefers-color-scheme: dark) { :root { --text-primary: #ffffff; } }\n.on-brand { --text-primary: #ffffff; }'
+    const root = ':root { --text-primary: #f3f4f5; --layer-00: #f3f4f5; --font-body: Arial; }'
+    expect(() => tokensOf(`${root}\n:lang(zh) { --text-primary: #10263b; }\n${rest}`)).toThrow(':lang(zh) is a rule this reader does not measure')
+    expect(() => tokensOf(`${root}\n@font-face { --text-primary: #10263b; }\n${rest}`)).toThrow('@font-face is a rule this reader does not measure')
+    // A face scoped to Chinese is allowed, and never stands in for the page's own.
+    const { light, dark, band } = tokensOf(`${root}\n:lang(zh) { --font-body: Arial, 'PingFang SC'; }\n${rest}`)
+    expect(light['--font-body']).toBe('Arial')
+    expect(contrast(resolve(light, '--text-primary'), resolve(light, '--layer-00'))).toBe(1)
+    expect(resolve(dark, '--text-primary')).toBe('#ffffff')
+    expect(resolve(band, '--text-primary')).toBe('#ffffff')
   })
 
-  it.each(['--interactive', '--interactive-hover', '--interactive-active'])('%s against its grounds meets 1.4.11 (3:1)', (fill) => {
-    for (const ground of ['--layer-00', '--layer-01']) {
-      expect(contrast(resolve(tokens, fill), resolve(tokens, ground)), ground).toBeGreaterThanOrEqual(3)
-    }
+  it('takes the dark scheme in the stylesheet’s order: a later :root wins over the dark query (a regression: Codex, step 2)', () => {
+    const css = [
+      ':root { --text-primary: #10263b; --layer-00: #f3f4f5; }',
+      '@media (prefers-color-scheme: dark) { :root { --text-primary: #ffffff; --layer-00: #10263b; } }',
+      '.on-brand { --text-primary: #ffffff; }',
+      ':root { --text-primary: #10263b; }',
+    ].join('\n')
+    const { dark } = tokensOf(css)
+    expect(contrast(resolve(dark, '--text-primary'), resolve(dark, '--layer-00'))).toBe(1)
   })
-})
 
-describe('the neutral pack', () => {
-  it('keeps the header band and the dark theme on exactly the same roles', () => {
-    // They are the same context — light things on the band's ground —
-    // written twice because CSS cannot share a block between a media query
-    // and a class. If they drift, a band in the light theme stops being
-    // tested by the dark theme's eye.
-    expect(parseBlock(bandBlock)).toEqual(parseBlock(darkBlock))
+  it('refuses a rule nested in :root, which it would otherwise read as the page’s own (a regression: Codex, step 2)', () => {
+    const css = [
+      ':root { --text-primary: #f3f4f5; &:lang(zh) { --text-primary: #10263b; } }',
+      '@media (prefers-color-scheme: dark) { :root { } }',
+      '.on-brand { }',
+    ].join('\n')
+    expect(() => tokensOf(css)).toThrow(':root holds a nested rule')
+  })
+
+  it('reads a last declaration without its semicolon, as CSS does (a regression: Codex, step 2)', () => {
+    const css = [
+      ':root { --text-primary: #10263b; --layer-00: #f3f4f5 }',
+      '@media (prefers-color-scheme: dark) { :root { --text-primary: #ffffff; --layer-00: #10263b } }',
+      '.on-brand { --text-primary: #ffffff }',
+      ':root { --text-primary: #10263b }',
+    ].join('\n')
+    const { light, dark } = tokensOf(css)
+    expect(resolve(light, '--layer-00')).toBe('#f3f4f5')
+    expect(contrast(resolve(dark, '--text-primary'), resolve(dark, '--layer-00'))).toBe(1)
+  })
+
+  it('compares the band with the dark rules parsed one by one, a last semicolon missing (Codex’s nit, step 2)', () => {
+    const css = [
+      ':root { --t: #000; }',
+      '@media (prefers-color-scheme: dark) { :root { --t: #fff } :root { --u: #eee; } }',
+      '.on-brand { --t: #fff; --u: #eee; }',
+    ].join('\n')
+    const { darkTokens, bandTokens } = tokensOf(css)
+    expect(darkTokens).toEqual({ '--t': '#fff', '--u': '#eee' })
+    expect(bandTokens).toEqual(darkTokens)
+  })
+
+  it('resolves what the band inherits as the root computed it (a regression: Codex, step 2)', () => {
+    const css = [
+      ':root { --brand-bg: var(--focus); --focus: #10263b; --layer-00: #f3f4f5; --text-primary: #10263b; }',
+      '@media (prefers-color-scheme: dark) { :root { --focus: #ffffff; } }',
+      '.on-brand { --focus: #ffffff; --layer-00: #10263b; --text-primary: var(--brand-bg); }',
+    ].join('\n')
+    const { band } = tokensOf(css)
+    expect(contrast(resolve(band, '--text-primary'), resolve(band, '--layer-00'))).toBe(1)
+  })
+
+  it('refuses a rule it does not measure that sets anything but a face (a regression: Codex, step 2)', () => {
+    const rest = '@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
+    expect(() => tokensOf(`:root { --a: #000; }\n:lang(en) { --text-primary: var(--layer-00); }\n${rest}`)).toThrow(
+      ':lang(en) is a rule this reader does not measure, and sets --text-primary',
+    )
+    expect(() => tokensOf(`:root { --a: #000; }\n:lang(zh) { --text-primary: #000; }\n${rest}`)).toThrow('sets --text-primary')
+    expect(() => tokensOf(`:root { --a: #000; }\n:lang(zh) { --font-body: Arial; }\n${rest}`)).not.toThrow()
+  })
+
+  it('refuses what outranks or bypasses the tokens: !important, and a property other than a token (a regression: Codex, step 2)', () => {
+    const rest = '@media (prefers-color-scheme: dark) { :root { } }'
+    expect(() => tokensOf(`:root { --t: #000 !important; --t: #fff; }\n${rest}\n.on-brand { }`)).toThrow(':root sets a token !important')
+    expect(() => tokensOf(`:root { --t: #000; }\n${rest}\n.on-brand { background-color: var(--t); }`)).toThrow(
+      '.on-brand sets background-color, which this reader does not measure',
+    )
+    expect(() => tokensOf(`:root { --t: #000; }\n${rest}\n.on-brand { }\n@font-face { font-family: X; color: red; }`)).toThrow(
+      '@font-face is a rule this reader does not measure, and sets color',
+    )
+  })
+
+  it('holds a reference the root cannot follow invalid in the band, and measures the band in each scheme (a regression: Codex, step 2)', () => {
+    const revived = [
+      ':root { --band-ground: var(--band-blue); --layer-00: #f3f4f5; }',
+      '@media (prefers-color-scheme: dark) { :root { --band-blue: #10263b; --layer-00: var(--band-ground); } }',
+      '.on-brand { --band-blue: #10263b; --layer-00: var(--band-ground); }',
+    ].join('\n')
+    expect(resolve(tokensOf(revived).band, '--layer-00')).toBe('invalid-at-computed-value-time')
+    const inked = [
+      ':root { --layer-00: #f4f4f4; --interactive: #161616; --band-ink: var(--layer-00); --text-secondary: var(--interactive); }',
+      '@media (prefers-color-scheme: dark) { :root { --layer-00: #161616; --text-secondary: var(--band-ink); } }',
+      '.on-brand { --layer-00: #161616; --text-secondary: var(--band-ink); }',
+      ':root { --text-secondary: var(--interactive); }',
+    ].join('\n')
+    const { band, bandDark } = tokensOf(inked)
+    expect(contrast(resolve(band, '--text-secondary'), resolve(band, '--layer-00'))).toBeGreaterThan(7)
+    expect(contrast(resolve(bandDark, '--text-secondary'), resolve(bandDark, '--layer-00'))).toBe(1)
+  })
+
+  it('refuses a stylesheet without exactly one dark query and one band rule', () => {
+    expect(() => tokensOf(':root { --a: #000; } .on-brand { --a: #fff; }')).toThrow('0 rules for @media (prefers-color-scheme: dark), not 1')
   })
 })
 
 describe('token hygiene', () => {
   it('defines the AAA pointer-target floor', () => {
-    expect(light['--target-min']).toBe('44px')
+    expect(packTokens(NEUTRAL).light['--target-min']).toBe('44px')
   })
 })

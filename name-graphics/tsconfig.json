@@ -1,6 +1,6 @@
 // Name Graphics' folder project (VNG-14): the one ESLint's project service,
 // dependency-cruiser, Vite's JSX transform and an editor find for src/,
-// test/, vite.config.ts and any file this folder writes in tests/a11y/ beside
+// test/, a brand pack's tests (VNG-2), vite.config.ts and any file this folder writes in tests/a11y/ beside
 // the accessibility pack's copied harness (whose eight TypeScript files are
 // tests/a11y/tsconfig.json's), on the root's tests layer, the widest of the
 // stack's (the DOM, the worker scope, JSX, Vite's client types and Node's),
@@ -12,7 +12,7 @@
 // file.
 {
   "extends": ["../tsconfig.test.json", "../tsconfig.erasable.json"],
-  "include": ["src", "test", "tests/a11y", "vite.config.ts", "scripts/*.d.mts"],
+  "include": ["src", "test", "brands", "tests/a11y", "vite.config.ts", "scripts/*.d.mts"],
   "exclude": [
     "tests/a11y/adaptation.spec.ts",
     "tests/a11y/helpers.ts",
