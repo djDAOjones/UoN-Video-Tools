@@ -27,6 +27,10 @@
 - [ ] UVT-4 — The translation register: one record of every tool's words, and change-only requests to the colleagues — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: VH-129 (PLAN-14's order)
 - [!] UVT-5 — The colleagues' first round: who checks zh-Hans and ms-MY, the first request, the answers merged — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: UVT-4, VH-129's words and the owner's choice of colleagues
 
+### pm-skills 5.0.4 — the owner's word of 2026-12-02
+
+- [~] REFRESH-504 — The project takes pm-skills 5.0.4 by the refresh — since 2026-12-02
+
 ## Next
 
 ## Icebox
