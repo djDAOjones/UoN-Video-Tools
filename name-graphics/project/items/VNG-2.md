@@ -1,0 +1,43 @@
+# VNG-2 — Brand packs: neutral and UoN chosen at build time, and the check that the neutral build carries no UoN
+
+## Intent
+
+The rules say brands are packs chosen at build time and the neutral
+build carries no University name, logo, typeface or colour, "and the
+gate proves it". Today the page imports the neutral pack by its path and
+nothing proves the rule. This item makes the pack a build-time choice,
+adds the UoN pack beside the neutral one, and puts the neutral build's
+check in the gate, before VNG-5 and VNG-6 draw anything against one brand.
+
+## Acceptance criteria
+
+- Starts after the Finisher's VH-129 ships (PLAN-16); the wait is lifted from the backlog line with the evidence of its close on origin's main.
+- A pack is a folder under `brands/`, holding `pack.json` (its organisation's name, its logo's text alternative, the words no other build may carry), `tokens.css` (its palette, colour roles in light, dark and `.on-brand`, faces and logo geometry), `assets/` where it has any, and `README.md`. Every folder under `brands/` is a pack, and one without its `pack.json` or `tokens.css` stops the build and the check. The build picks one: a plain build, the dev server and the tests take `neutral`; `npm run build -- --mode uon` and `npm run dev -- --mode uon` take `uon`; a mode naming no pack stops the build. Nothing outside `brands/` names a brand, no script included, and adding a pack is a folder, no code change.
+- The page reads the active pack through one alias, `@brand`, for its tokens and its logo's URL, and the pack's data through one injected, declared value; a pack's licence files are emitted beside its assets; it draws the pack's logo in the header band where the pack has one, with its text alternative, and nothing there where it has none. The neutral build's page is unchanged: the gate's reviewed snapshot and journeys stand.
+- The UoN pack is the Finisher's UoN brand, copied, not shared (the parent's UVT-6.13 and wish VNG-11.4 keep the shared pack): its palette and roles from the Finisher's UoN tokens, the band's class `.on-brand`; copied at `8fe61fa3`, as the brief's Constraints ask; its logo, Lora Bold and Lora's licence copied byte for byte from the Finisher's brand assets, their provenance and SHA-256 in its README; Lora for headings and Arial for the body, no face fetched; the logo 62 px high, 12 px clear, 20 px in.
+- The pack owns colour and typeface in every pack: the Carbon theme takes the pack's roles and faces, never the reverse; the brand's and Carbon's token systems are not collapsed. `test/contrast.test.ts` and `test/carbon-theme.test.ts` run for every pack, the UoN pack's own rules (no black text, no pure white ground) asserted for it.
+- `npm run check:build` builds every pack at the Pages base path in a temporary folder, checks each as today, and holds the neutral build's shipped files, source maps included, to carry nothing of any other pack, its marks read from that pack alone: none of its words or its palette's prefix, none of its palette's colours but white and black, none of its faces, none of its asset files by their bytes, base64 or text; each other pack's build carries all of its own and its licence, so the check cannot pass on a detector that finds nothing, and the check fails with no pack beside the neutral one. The base path is set aside only where it begins an asset's address. Failure cases in `test/check-build.test.ts`. A source map's sources are scanned as paths from the repository's root, so the build machine's folders are not mistaken for the build's content.
+- `npm run a11y` green at AAA on the neutral build, whose page is unchanged; `npm run a11y:extended` not run (the owner's). The UoN build's page gains the logo, which ends the owner's temporary VoiceOver exception for it, so it ships only after the owner's re-ruling and its own run, a wish line.
+- No test deleted or skipped; `node tools/check.mjs` 0 failures; each step's Checked line; the digest rules applied named at close (wcag-2.2-aaa, carbon).
+
+## Now
+
+Updated: 2026-12-02
+
+Next step: step 1, the build-time seam and the neutral pack's `pack.json`.
+
+Open question: None.
+
+## Context and sources
+
+- [The brand packs](../../brands/README.md)
+- [The UI standards](../../UI-STANDARDS.md)
+- [The build check](../../scripts/check-build.mjs)
+- [The contrast test](../../test/contrast.test.ts)
+- [The Finisher's UoN tokens](../../../finisher/src/styles/tokens.brand.css)
+- [The Finisher's brand assets](../../../finisher/src/assets/README.md)
+- [The Finisher's edition check, the pattern](../../../finisher/scripts/check-build.mjs)
+
+## Notes
+
+- 2026-12-02 — Raised by the plan, on the owner's "then close VH-129 and start VGN-2" (2026-12-02, through the orchestrator's brief). VH-129's close, `8fe61fa3`, was on origin's main before the plan's commit, which lifts the wait. Codex's plan review (gpt-6.2-astra, two rounds): an independent colour list, a pack without its manifest, a neutral-only `brands/`, the licence's route, the base path's exemption, no brand-named script, the logo ending the owner's VoiceOver exception for the UoN page; all taken, the shared-first order answered by the brief.
