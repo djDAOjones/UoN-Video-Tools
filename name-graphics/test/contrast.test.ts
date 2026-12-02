@@ -118,9 +118,9 @@ describe('reading a pack’s tokens', () => {
   it('takes the light scheme from the top-level :root alone, never a scoped rule (a regression: Codex, step 2)', () => {
     // English text at 1:1 on the ground, restored only for Chinese: the page is unreadable, and is refused, not passed.
     const rest = '@media (prefers-color-scheme: dark) { :root { --text-primary: #ffffff; } }\n.on-brand { --text-primary: #ffffff; }'
-    const root = ':root { --text-primary: #f3f4f5; --layer-00: #f3f4f5; --font-body: Arial; }'
-    expect(() => tokensOf(`${root}\n:lang(zh) { --text-primary: #10263b; }\n${rest}`)).toThrow(':lang(zh) is a rule this reader does not measure')
-    expect(() => tokensOf(`${root}\n@font-face { --text-primary: #10263b; }\n${rest}`)).toThrow('@font-face is a rule this reader does not measure')
+    const root = ':root { --text-primary: #f2f3f4; --layer-00: #f2f3f4; --font-body: Arial; }'
+    expect(() => tokensOf(`${root}\n:lang(zh) { --text-primary: #1a2b3c; }\n${rest}`)).toThrow(':lang(zh) is a rule this reader does not measure')
+    expect(() => tokensOf(`${root}\n@font-face { --text-primary: #1a2b3c; }\n${rest}`)).toThrow('@font-face is a rule this reader does not measure')
     // A face scoped to Chinese is allowed, and never stands in for the page's own.
     const { light, dark, band } = tokensOf(`${root}\n:lang(zh) { --font-body: Arial, 'PingFang SC'; }\n${rest}`)
     expect(light['--font-body']).toBe('Arial')
@@ -131,10 +131,10 @@ describe('reading a pack’s tokens', () => {
 
   it('takes the dark scheme in the stylesheet’s order: a later :root wins over the dark query (a regression: Codex, step 2)', () => {
     const css = [
-      ':root { --text-primary: #10263b; --layer-00: #f3f4f5; }',
-      '@media (prefers-color-scheme: dark) { :root { --text-primary: #ffffff; --layer-00: #10263b; } }',
+      ':root { --text-primary: #1a2b3c; --layer-00: #f2f3f4; }',
+      '@media (prefers-color-scheme: dark) { :root { --text-primary: #ffffff; --layer-00: #1a2b3c; } }',
       '.on-brand { --text-primary: #ffffff; }',
-      ':root { --text-primary: #10263b; }',
+      ':root { --text-primary: #1a2b3c; }',
     ].join('\n')
     const { dark } = tokensOf(css)
     expect(contrast(resolve(dark, '--text-primary'), resolve(dark, '--layer-00'))).toBe(1)
@@ -142,7 +142,7 @@ describe('reading a pack’s tokens', () => {
 
   it('refuses a rule nested in :root, which it would otherwise read as the page’s own (a regression: Codex, step 2)', () => {
     const css = [
-      ':root { --text-primary: #f3f4f5; &:lang(zh) { --text-primary: #10263b; } }',
+      ':root { --text-primary: #f2f3f4; &:lang(zh) { --text-primary: #1a2b3c; } }',
       '@media (prefers-color-scheme: dark) { :root { } }',
       '.on-brand { }',
     ].join('\n')
@@ -151,13 +151,13 @@ describe('reading a pack’s tokens', () => {
 
   it('reads a last declaration without its semicolon, as CSS does (a regression: Codex, step 2)', () => {
     const css = [
-      ':root { --text-primary: #10263b; --layer-00: #f3f4f5 }',
-      '@media (prefers-color-scheme: dark) { :root { --text-primary: #ffffff; --layer-00: #10263b } }',
+      ':root { --text-primary: #1a2b3c; --layer-00: #f2f3f4 }',
+      '@media (prefers-color-scheme: dark) { :root { --text-primary: #ffffff; --layer-00: #1a2b3c } }',
       '.on-brand { --text-primary: #ffffff }',
-      ':root { --text-primary: #10263b }',
+      ':root { --text-primary: #1a2b3c }',
     ].join('\n')
     const { light, dark } = tokensOf(css)
-    expect(resolve(light, '--layer-00')).toBe('#f3f4f5')
+    expect(resolve(light, '--layer-00')).toBe('#f2f3f4')
     expect(contrast(resolve(dark, '--text-primary'), resolve(dark, '--layer-00'))).toBe(1)
   })
 
@@ -174,9 +174,9 @@ describe('reading a pack’s tokens', () => {
 
   it('resolves what the band inherits as the root computed it (a regression: Codex, step 2)', () => {
     const css = [
-      ':root { --brand-bg: var(--focus); --focus: #10263b; --layer-00: #f3f4f5; --text-primary: #10263b; }',
+      ':root { --brand-bg: var(--focus); --focus: #1a2b3c; --layer-00: #f2f3f4; --text-primary: #1a2b3c; }',
       '@media (prefers-color-scheme: dark) { :root { --focus: #ffffff; } }',
-      '.on-brand { --focus: #ffffff; --layer-00: #10263b; --text-primary: var(--brand-bg); }',
+      '.on-brand { --focus: #ffffff; --layer-00: #1a2b3c; --text-primary: var(--brand-bg); }',
     ].join('\n')
     const { band } = tokensOf(css)
     expect(contrast(resolve(band, '--text-primary'), resolve(band, '--layer-00'))).toBe(1)
@@ -204,9 +204,9 @@ describe('reading a pack’s tokens', () => {
 
   it('holds a reference the root cannot follow invalid in the band, and measures the band in each scheme (a regression: Codex, step 2)', () => {
     const revived = [
-      ':root { --band-ground: var(--band-blue); --layer-00: #f3f4f5; }',
-      '@media (prefers-color-scheme: dark) { :root { --band-blue: #10263b; --layer-00: var(--band-ground); } }',
-      '.on-brand { --band-blue: #10263b; --layer-00: var(--band-ground); }',
+      ':root { --band-ground: var(--band-blue); --layer-00: #f2f3f4; }',
+      '@media (prefers-color-scheme: dark) { :root { --band-blue: #1a2b3c; --layer-00: var(--band-ground); } }',
+      '.on-brand { --band-blue: #1a2b3c; --layer-00: var(--band-ground); }',
     ].join('\n')
     expect(resolve(tokensOf(revived).band, '--layer-00')).toBe('invalid-at-computed-value-time')
     const inked = [

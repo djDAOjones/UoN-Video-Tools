@@ -342,7 +342,7 @@ function pngText(bytes) {
 
 /**
  * A text with the escapes a script or JSON writes in a string read as the
- * characters they stand for, a line break as a space, so `"Credits\nUoN"`
+ * characters they stand for, a line break as a space, so `"Credits\nAcme"`
  * shows its words apart.
  *
  * @param {string} text any text
