@@ -385,9 +385,9 @@ describe('the Carbon theme on the neutral pack', () => {
 
   it('finds a colour or face of its own in the page’s styles, and passes plain keywords (a regression: Codex, step 2)', () => {
     const own = [
-      '.a { --font-heading: Lora, Georgia, serif; }',
+      '.a { --font-heading: Brisk, Georgia, serif; }',
       '.b { color: whitesmoke; border: 1px solid var(--focus); }',
-      '.c { font-family: Lora, Georgia, serif; }',
+      '.c { font-family: Brisk, Georgia, serif; }',
       '.d { color: var(--title-ink, whitesmoke); }',
       '.e { text-decoration: underline; font-family: var(--font-heading); }',
       '.f { font-family: revert-layer; }',
@@ -395,7 +395,7 @@ describe('the Carbon theme on the neutral pack', () => {
     expect(ownStyleProblems('a.css', own)).toEqual([
       'a.css sets --font-heading, the pack\'s',
       'a.css: color holds whitesmoke',
-      "a.css: font-family is not one of the pack's faces: Lora, Georgia, serif",
+      "a.css: font-family is not one of the pack's faces: Brisk, Georgia, serif",
       'a.css: color holds whitesmoke',
     ])
     // A Carbon token given another value in the page's own CSS is found like one in the theme.

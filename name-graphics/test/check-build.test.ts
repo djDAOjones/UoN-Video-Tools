@@ -148,7 +148,7 @@ const licence = 'A made-up licence for a made-up face, 7f3a9c.\n'
 const logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">\n  <path d="M1 1h8v8H1z" fill="currentColor"/>\n</svg>\n'
 const acmeTokens = `/* --acme-ignored: #123456; a comment is no colour */
 @font-face { font-family: 'Brisk Serif'; src: url('./assets/face.woff2') format('woff2'); }
-:root { --acme-blue: #10263B; --acme-sand: #fa6; --acme-white: #FFF; --acme-ink: #000000ff; --text-primary: var(--acme-blue); }`
+:root { --acme-blue: #1A2B3C; --acme-sand: #fa6; --acme-white: #FFF; --acme-ink: #000000ff; --text-primary: var(--acme-blue); }`
 
 /** A packs' folder: the neutral pack, its tokens `neutral`, and, unless `alone`, Acme. */
 function brands(neutral = ':root { --neutral-grey: #161616; }', alone = false): string {
@@ -178,8 +178,8 @@ function neutral(css = 'body{color:#161616}', js = 'console.log(1)', files: Reco
 function acme(without: string[] = [], files: Record<string, string | Buffer> = {}): string {
   const prefix = without.includes('prefix') ? '--x-' : '--acme-'
   const css = [
-    without.includes('face') ? '' : '@font-face{font-family:Brisk Serif;src:url(/UoN-Video-Tools/name-graphics/assets/face-1.woff2)}',
-    `:root{${prefix}blue:${without.includes('colour') ? 'var(--x)' : '#10263b'};${prefix}sand:#ffaa66}`,
+    without.includes('face') ? '' : `@font-face{font-family:Brisk Serif;src:url(${base}assets/face-1.woff2)}`,
+    `:root{${prefix}blue:${without.includes('colour') ? 'var(--x)' : '#1a2b3c'};${prefix}sand:#ffaa66}`,
   ].join('')
   return build(entry + sheet, {
     'assets/app.js': without.includes('word') ? 'const n="Acme University"' : 'const n="Acme University",w="AU"',
@@ -196,18 +196,9 @@ describe('the brand packs in the build check (VNG-2)', () => {
     const marks = packMarks('acme', brands())
     expect(marks.words).toEqual(['Acme University', 'Acme', 'AU'])
     expect(marks.prefix).toBe('--acme-')
-    expect(marks.colours).toEqual(['#10263b', '#ffaa66'])
+    expect(marks.colours).toEqual(['#1a2b3c', '#ffaa66'])
     expect(marks.faces).toEqual(['brisk serif'])
     expect(marks.assets.map((asset) => asset.name).sort()).toEqual(['LICENCE.txt', 'face.woff2', 'logo.svg'])
-  })
-
-  it('reads the University’s marks from its pack', () => {
-    const marks = packMarks('uon')
-    expect(marks.words).toEqual(['University of Nottingham', 'Nottingham', 'UoN'])
-    expect(marks.colours).toContain('#10263b')
-    expect(marks.colours).not.toContain('#ffffff')
-    expect(marks.faces).toEqual(['lora'])
-    expect(marks.assets.map((asset) => asset.name).sort()).toEqual(['OFL.txt', 'logo.svg', 'lora-bold.woff2'])
   })
 
   it('passes a neutral build that carries nothing of another pack', () => {
@@ -222,16 +213,16 @@ describe('the brand packs in the build check (VNG-2)', () => {
 
   it('finds another pack’s colour from a contaminated neutral palette, in any way CSS writes it', () => {
     // The neutral pack's own tokens name the colour: it is still Acme's, read from Acme alone.
-    const folder = brands(':root { --neutral-grey: #161616; --text-primary: #10263b; }')
-    expect(brandProblems(neutral(':root{--text-primary:#10263B}'), base, 'neutral', folder)).toEqual([
-      "the neutral build carries acme's colour #10263b",
+    const folder = brands(':root { --neutral-grey: #161616; --text-primary: #1a2b3c; }')
+    expect(brandProblems(neutral(':root{--text-primary:#1A2B3C}'), base, 'neutral', folder)).toEqual([
+      "the neutral build carries acme's colour #1a2b3c",
     ])
     expect(brandProblems(neutral('a{color:#fa6}'), base, 'neutral', folder)).toEqual(["the neutral build carries acme's colour #ffaa66"])
-    expect(brandProblems(neutral('a{color:rgb(16 38 59 / 50%)}'), base, 'neutral', folder)).toEqual([
-      "the neutral build carries acme's colour #10263b",
+    expect(brandProblems(neutral('a{color:rgb(26 43 60 / 50%)}'), base, 'neutral', folder)).toEqual([
+      "the neutral build carries acme's colour #1a2b3c",
     ])
     // Translucent, as the minifier writes it: an alpha byte (a regression: Codex, step 3).
-    expect(brandProblems(neutral('a{color:#10263b80}'), base, 'neutral', folder)).toEqual(["the neutral build carries acme's colour #10263b"])
+    expect(brandProblems(neutral('a{color:#1a2b3c80}'), base, 'neutral', folder)).toEqual(["the neutral build carries acme's colour #1a2b3c"])
     expect(brandProblems(neutral('a{color:#fa68}'), base, 'neutral', folder)).toEqual(["the neutral build carries acme's colour #ffaa66"])
     expect(brandProblems(neutral('a{color:#fff;background:#000}'), base, 'neutral', folder)).toEqual([])
   })
@@ -272,8 +263,8 @@ describe('the brand packs in the build check (VNG-2)', () => {
     expect(found('body{}', 'x', { 'assets/credit.png': short })).toEqual([`the neutral build carries acme's word "AU"`])
     expect(found('body{}', 'x', { 'Acme/header.png': Buffer.from([0xde, 0xad]) })).toEqual([`the neutral build carries acme's word "Acme"`])
     // A colour inside an SVG inlined in a quoted data: URL, past the SVG's own brackets (a regression: Codex, step 3).
-    const svg = "url(\"data:image/svg+xml,%3csvg%3e%3cg%20transform='translate(2%202)'%3e%3cpath%20fill='%2310263b'/%3e%3c/g%3e%3c/svg%3e\")"
-    expect(found(`h1{background:${svg}}`)).toEqual(["the neutral build carries acme's colour #10263b"])
+    const svg = "url(\"data:image/svg+xml,%3csvg%3e%3cg%20transform='translate(2%202)'%3e%3cpath%20fill='%231a2b3c'/%3e%3c/g%3e%3c/svg%3e\")"
+    expect(found(`h1{background:${svg}}`)).toEqual(["the neutral build carries acme's colour #1a2b3c"])
     // A PNG's text fields read within their chunks: a word at a field's end, its checksum's first byte a digit, and
     // a compressed field (a regression: Codex, step 3).
     const chunk = (type: string, data: Buffer, crc: Buffer) => {
@@ -316,7 +307,7 @@ describe('the brand packs in the build check (VNG-2)', () => {
       return brandProblems(folder, base, 'neutral', packs)
     }
     // The real packs: the build climbs from the system's temporary folder through the machine's folders to the
-    // repository, which name the University here and in CI ("UoN-Video-Tools"); they are not the build's.
+    // repository, which carry the repository's name here and in CI, words a pack may hold; they are not the build's.
     expect(map(['node_modules/react/index.js', 'name-graphics/src/root.tsx'])).toEqual([])
     const folder = brands()
     expect(map(['name-graphics/brands/acme/assets/logo.svg'], [], folder)).toEqual([`the neutral build carries acme's word "Acme"`])
@@ -357,7 +348,7 @@ describe('the brand packs in the build check (VNG-2)', () => {
 
   it('finds a pack’s build lacking a mark of its own, or its licence byte for byte, so a blind detector fails', () => {
     const folder = brands()
-    expect(brandProblems(acme(['colour']), base, 'acme', folder)).toEqual(['the acme build lacks its colour #10263b'])
+    expect(brandProblems(acme(['colour']), base, 'acme', folder)).toEqual(['the acme build lacks its colour #1a2b3c'])
     expect(brandProblems(acme(['word']), base, 'acme', folder)).toEqual([`the acme build lacks its word "AU"`])
     expect(brandProblems(acme(['prefix']), base, 'acme', folder)).toEqual(['the acme build lacks its prefix --acme-'])
     expect(brandProblems(acme(['face']), base, 'acme', folder)).toEqual(['the acme build lacks its face brisk serif'])

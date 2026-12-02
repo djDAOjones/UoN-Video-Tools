@@ -9,6 +9,7 @@
 
 import { describe, expect, it } from 'vitest'
 
+import { packMarks } from '../../scripts/check-build.mjs'
 import { luminance, packTokens, resolve } from '../../test/pack-tokens'
 
 const { light, dark, band } = packTokens('uon')
@@ -49,5 +50,19 @@ describe('the UoN pack’s brand rules', () => {
   it('sets the logo’s tokens as nottingham.ac.uk draws it: 62 px high, 12 px clear above and below, 20 px in', () => {
     // The tokens alone: the band's narrow-width gutter and the drawn logo are a browser's to check (wish VNG-2.1).
     expect([light['--brand-logo-height'], light['--brand-logo-clear'], light['--brand-logo-inset']]).toEqual(['62px', '12px', '20px'])
+  })
+})
+
+describe('the UoN pack’s marks, as the build check reads them', () => {
+  // `scripts/check-build.mjs` holds the neutral build to carry none of these and the UoN build to carry all (VNG-2);
+  // they are read from this folder alone, so they are asserted here, where the University may be named.
+  it('reads the University’s name, words, palette, face and assets from this pack', () => {
+    const marks = packMarks('uon')
+    expect(marks.words).toEqual(['University of Nottingham', 'Nottingham', 'UoN'])
+    expect(marks.prefix).toBe('--uon-')
+    expect(marks.colours).toContain('#10263b')
+    expect(marks.colours).not.toContain('#ffffff')
+    expect(marks.faces).toEqual(['lora'])
+    expect(marks.assets.map((asset) => asset.name).sort()).toEqual(['OFL.txt', 'logo.svg', 'lora-bold.woff2'])
   })
 })
