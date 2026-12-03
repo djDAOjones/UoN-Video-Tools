@@ -23,7 +23,7 @@ and VNG-12, each blocked on this item.
 
 Updated: 2026-12-03
 
-Next step: step 1 of the plan (decisions, 2026-12-03): the Finisher's CSV, message and workbook routines copied verbatim into a new folder, shared/i18n, with their tests.
+Next step: step 2 of the plan (decisions, 2026-12-03): the register's model, its refresh from every tool's rows and the rows a request takes, on a two-tool fixture.
 
 Open question: Owner: the plan's five questions (decisions, 2026-12-03), above all the second, where the generated tables live, on which the seed waits; steps 2 to 4 build the defaults of the first, third and fourth, each a small change before the seed if answered otherwise.
 
