@@ -10,7 +10,11 @@ parent's ledger (`../project/`, IDs `UVT-n`).
   knows, the routines move without the file, each body unchanged but for
   its types (UVT-4, decisions 2026-12-03).
 - `i18n/` is dev tooling for the translation register (UVT-4), run in
-  Node: no page imports it.
+  Node: no page imports it. `i18n/register.json`, the register, and
+  `i18n/tables/`, a table per product and language for the tools to read
+  (VH-247, VNG-12), are written by the root's `scripts/translations.mjs`,
+  never by hand; the root gate's `translations.mjs check` fails where a
+  table is not as the register gives it.
 - `shared/` imports from no tool; no tool imports from another. The ESLint
   rule `uvt/boundaries` (`../eslint.boundaries.js`) fails a crossing.
 - A change here is a parent item, and it closes only with every tool's
@@ -27,3 +31,6 @@ parent's ledger (`../project/`, IDs `UVT-n`).
 | `i18n/request.ts`, with its test: one language's change-only request as a protected workbook | new (UVT-4) | the root's `scripts/translations.mjs` |
 | `i18n/read-workbook.ts`, with its test: a returned `.xlsx` read back as Excel, Numbers or Google Sheets saves it, bounded, no dependency | new (UVT-4) | the root's `scripts/translations.mjs` |
 | `i18n/merge.ts`, with its test: a returned request's answers taken into the register, every other row reported, comments never stored | new (UVT-4) | the root's `scripts/translations.mjs` |
+| `i18n/seed.ts`, with its test: a tool's shipped table taken in as machine drafts, each beside the English it was made from | new (UVT-4) | the root's `scripts/translations.mjs` |
+| `i18n/tables.ts`, with its test: the register's table per product and language, each message by its tool's own key with its text and status | new (UVT-4) | the root's `scripts/translations.mjs` |
+| `i18n/register.json` and `i18n/tables/*.json`: the register, seeded from the Finisher's shipped zh-Hans and ms-MY tables on 2026-12-03, and its tables | generated (UVT-4) | the tools, from VH-247 and VNG-12; until then the Finisher ships its own tables, the same words |

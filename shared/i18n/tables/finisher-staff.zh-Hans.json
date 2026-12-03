@@ -1,0 +1,2140 @@
+{
+  "about": "Written from register.json by scripts/translations.mjs at the root: never edit it by hand.",
+  "product": "finisher-staff",
+  "language": "zh-Hans",
+  "reviewed": false,
+  "messages": {
+    "app.title.staff": {
+      "text": "UoN 教职员工视频成片工具",
+      "status": "machine"
+    },
+    "app.title.student": {
+      "text": "UoN 学生视频成片工具",
+      "status": "machine"
+    },
+    "app.description": {
+      "text": "为视频添加诺丁汉大学批准的品牌标识，调整其音频电平，并获得大小和格式适合您预期用途的视频文件，而无需将其上传到任何地方。",
+      "status": "machine"
+    },
+    "app.skipLink": {
+      "text": "跳至内容",
+      "status": "machine"
+    },
+    "language.label": {
+      "text": "页面语言",
+      "status": "machine"
+    },
+    "language.switched": {
+      "text": "页面语言：{name}。",
+      "status": "machine"
+    },
+    "language.machine.title": {
+      "text": "机器翻译",
+      "status": "machine"
+    },
+    "language.machine.text": {
+      "text": "本页面由机器从英文翻译而来，部分措辞可能有误。",
+      "status": "machine"
+    },
+    "language.machine.link": {
+      "text": "发送电子邮件至 {address}，提出更好的措辞",
+      "status": "machine"
+    },
+    "lede.about.label": {
+      "text": "关于本工具",
+      "status": "machine"
+    },
+    "lede.promises.0": {
+      "text": "可以修剪掉视频开头和结尾不需要的片段。",
+      "status": "machine"
+    },
+    "lede.promises.1": {
+      "text": "添加开场图形和结尾图形。",
+      "status": "machine"
+    },
+    "lede.promises.2": {
+      "text": "平衡音频音量，带来更好的观众体验。",
+      "status": "machine"
+    },
+    "lede.promises.3": {
+      "text": "以可靠的格式保存。",
+      "status": "machine"
+    },
+    "lede.promises.4": {
+      "text": "让文件大小适合您的用途。",
+      "status": "machine"
+    },
+    "lede.formatHelp.label": {
+      "text": "关于视频格式",
+      "status": "machine"
+    },
+    "lede.formatHelp.text": {
+      "text": "视频有许多格式。有些格式在一台设备上可以播放，在另一台上却不行，或者无法在某些应用中使用。此工具会将您的视频保存为 MP4，这是兼容性最好的视频格式。这意味着它几乎可以在任何手机、电脑或网站上播放。",
+      "status": "machine"
+    },
+    "lede.privacy": {
+      "text": "您的视频在您的设备上进行处理，不会上传，原始文件也不会改变。",
+      "status": "machine"
+    },
+    "browserNote.notPassed": {
+      "text": "此工具专为 Chrome 浏览器设计和构建，但此浏览器尚未通过运行此工具所需的全部检查。页面底部的系统检查信息显示了缺失的功能。",
+      "status": "machine"
+    },
+    "videoKind.label": {
+      "text": "视频类型",
+      "status": "machine"
+    },
+    "videoKind.options.staff": {
+      "text": "教职员工视频",
+      "status": "machine"
+    },
+    "videoKind.options.submission": {
+      "text": "课程作业提交",
+      "status": "machine"
+    },
+    "videoKind.options.other": {
+      "text": "其他视频",
+      "status": "machine"
+    },
+    "videoKind.result.staff": {
+      "text": "由您选择结尾图形，以及是否显示“{words}”。",
+      "status": "machine"
+    },
+    "videoKind.result.submission": {
+      "text": "如果视频有结尾图形，图形会显示“{words}”。",
+      "status": "machine"
+    },
+    "videoKind.result.other": {
+      "text": "如果视频有结尾图形，图形会显示“{words}”。",
+      "status": "machine"
+    },
+    "videoKind.nextVideo": {
+      "text": "对视频类型的更改将用于您制作的下一个视频。",
+      "status": "machine"
+    },
+    "videoLanguage.label": {
+      "text": "视频语言",
+      "status": "machine"
+    },
+    "videoLanguage.helper": {
+      "text": "工具添加到视频中的文字（标题卡和结尾图形上的文字）使用此语言。",
+      "status": "machine"
+    },
+    "videoLanguage.typed": {
+      "text": "您输入的内容将按原样保留。",
+      "status": "machine"
+    },
+    "steps.choose": {
+      "text": "选择一个视频",
+      "status": "machine"
+    },
+    "steps.trim": {
+      "text": "修剪",
+      "status": "machine"
+    },
+    "steps.titleCard": {
+      "text": "标题卡",
+      "status": "machine"
+    },
+    "steps.closing": {
+      "text": "结尾图形",
+      "status": "machine"
+    },
+    "steps.preset": {
+      "text": "文件大小/质量",
+      "status": "machine"
+    },
+    "steps.create": {
+      "text": "制作",
+      "status": "machine"
+    },
+    "choose.starting": {
+      "text": "正在检查此浏览器能否运行本工具……",
+      "status": "machine"
+    },
+    "choose.dropHint": {
+      "text": "或者把它拖放到这里。",
+      "status": "machine"
+    },
+    "choose.dropHeld": {
+      "text": "松开即可读取此视频。",
+      "status": "machine"
+    },
+    "choose.reading": {
+      "text": "正在读取视频……",
+      "status": "machine"
+    },
+    "choose.drop.making": {
+      "text": "正在制作视频。请取消当前视频，或等待制作完成后再选择其他视频。",
+      "status": "machine"
+    },
+    "choose.drop.saving": {
+      "text": "视频正在保存。请停止保存或等待保存完成后再选择其他视频。",
+      "status": "machine"
+    },
+    "choose.drop.starting": {
+      "text": "工具仍在准备中。请稍后再次拖放视频。",
+      "status": "machine"
+    },
+    "choose.drop.unavailable": {
+      "text": "此浏览器无法运行该工具，因此无法在此处读取视频。以下消息说明了解决方法。",
+      "status": "machine"
+    },
+    "choose.drop.nothing": {
+      "text": "没有拖放任何可读取的内容。请拖放一个视频文件。",
+      "status": "machine"
+    },
+    "choose.drop.several": {
+      "text": "那总共有{count}个文件。一次拖放一个视频。",
+      "status": "machine"
+    },
+    "choose.drop.notVideo": {
+      "text": "那不是视频文件。请拖放一个视频文件，例如文件名以 .mp4 或 .mov 结尾的文件，或者在上方选择一个。",
+      "status": "machine"
+    },
+    "source.readSummary": {
+      "text": "视频已读取。",
+      "status": "machine"
+    },
+    "source.noSound": {
+      "text": "没有音频。",
+      "status": "machine"
+    },
+    "source.properties": {
+      "text": "视频属性",
+      "status": "machine"
+    },
+    "source.lossesTitle": {
+      "text": "未导入新文件",
+      "status": "machine"
+    },
+    "source.rows.duration": {
+      "text": "时长",
+      "status": "machine"
+    },
+    "source.rows.videoFormat": {
+      "text": "视频格式",
+      "status": "machine"
+    },
+    "source.rows.fileSize": {
+      "text": "文件大小",
+      "status": "machine"
+    },
+    "source.rows.resolution": {
+      "text": "分辨率",
+      "status": "machine"
+    },
+    "source.rows.frameRate": {
+      "text": "帧率",
+      "status": "machine"
+    },
+    "source.rows.soundFormat": {
+      "text": "音频格式",
+      "status": "machine"
+    },
+    "source.rows.soundChannels": {
+      "text": "音频声道",
+      "status": "machine"
+    },
+    "source.rows.sampleRate": {
+      "text": "音频采样率",
+      "status": "machine"
+    },
+    "source.rows.sound": {
+      "text": "音频",
+      "status": "machine"
+    },
+    "source.rows.captions": {
+      "text": "字幕",
+      "status": "machine"
+    },
+    "source.rows.fileType": {
+      "text": "文件类型",
+      "status": "machine"
+    },
+    "source.cannotDecodeVideo": {
+      "text": "此浏览器无法读取此视频格式。",
+      "status": "machine"
+    },
+    "source.cannotDecodeAudio": {
+      "text": "此浏览器无法读取此音频格式。",
+      "status": "machine"
+    },
+    "source.rotated": {
+      "text": "旋转了{degrees}°。输出结果将保持竖直状态。",
+      "status": "machine"
+    },
+    "source.variesOnAverage": {
+      "text": "平均 {rate}，但会有波动",
+      "status": "machine"
+    },
+    "source.variesNote": {
+      "text": "Teams、Zoom 和屏幕录制的录像帧率通常会波动。输出文件将采用稳定的帧速率，以确保音频和画面同步。",
+      "status": "machine"
+    },
+    "source.outputRate": {
+      "text": "为采用标准帧速率，某些帧将会重复或被舍弃。",
+      "status": "machine"
+    },
+    "source.sampleRate": {
+      "text": "{kilohertz} kHz — 每秒 {hertz} 次采样",
+      "status": "machine"
+    },
+    "source.noSoundTrack": {
+      "text": "未找到音轨",
+      "status": "machine"
+    },
+    "source.noSoundNote": {
+      "text": "音量调整需要音频。其他工作照常进行。",
+      "status": "machine"
+    },
+    "source.captionsUnchecked": {
+      "text": "无法在此类文件中进行检查",
+      "status": "machine"
+    },
+    "source.captionsFound": {
+      "text": "已找到 {found}",
+      "status": "machine"
+    },
+    "source.captionsNone": {
+      "text": "此文件中未找到任何内容",
+      "status": "machine"
+    },
+    "source.captionTracks.one": {
+      "text": "{count} 条字幕轨道",
+      "status": "machine"
+    },
+    "source.captionTracks.other": {
+      "text": "{count} 条字幕轨道",
+      "status": "machine"
+    },
+    "source.chapterTracks.one": {
+      "text": "{count} 条章节轨道",
+      "status": "machine"
+    },
+    "source.chapterTracks.other": {
+      "text": "{count} 条章节轨道",
+      "status": "machine"
+    },
+    "source.moreVideoTracks.one": {
+      "text": "另外 {count} 条视频轨道",
+      "status": "machine"
+    },
+    "source.moreVideoTracks.other": {
+      "text": "另外 {count} 条视频轨道",
+      "status": "machine"
+    },
+    "source.moreSoundTracks.one": {
+      "text": "另外 {count} 条音轨",
+      "status": "machine"
+    },
+    "source.moreSoundTracks.other": {
+      "text": "另外 {count} 条音轨",
+      "status": "machine"
+    },
+    "source.losses.extraTracksTitle": {
+      "text": "此文件包含{found}",
+      "status": "machine"
+    },
+    "source.losses.extraTracksDetail": {
+      "text": "新文件将保留一个画面和一个音轨——即视频属性中列出的那些。其他画面和音轨将不会被保留，其中一个可能包含备选方案，例如其他语言或音频描述。如果您需要这些备选方案，请将原始文件与新文件一起保留。",
+      "status": "machine"
+    },
+    "source.losses.uncheckedTitle": {
+      "text": "无法检查字幕和章节轨道",
+      "status": "machine"
+    },
+    "source.losses.uncheckedDetail": {
+      "text": "此类文件无法检查是否包含字幕轨道或章节轨道。如果您的文件包含这些轨道，它们不会被保留。",
+      "status": "machine"
+    },
+    "source.losses.captionsConsequence": {
+      "text": "新文件将不包含字幕轨道，因此字幕必须由您发布视频的平台提供。EchoVideo 会在上传后自动生成字幕，因此请检查这些字幕。如果您直接发送文件，请自行添加字幕。绘制在画面中的字幕将保留。",
+      "status": "machine"
+    },
+    "source.losses.chaptersConsequence": {
+      "text": "新文件中将不会包含章节内容。",
+      "status": "machine"
+    },
+    "source.losses.keepOriginals": {
+      "text": "如果需要原始轨道，请将此文件与新文件一起保留。",
+      "status": "machine"
+    },
+    "trim.intro": {
+      "text": "可选。您可以剪掉开头或结尾不需要的内容。如果不进行任何操作，则会保留整个视频。预览会按原样播放您的原始视频，因为调整音量和添加结尾图形都是在制作视频时进行的。",
+      "status": "machine"
+    },
+    "trim.noPreview": {
+      "text": "此文件没有预览功能。您仍然可以设置时间。",
+      "status": "machine"
+    },
+    "trim.start": {
+      "text": "开始",
+      "status": "machine"
+    },
+    "trim.end": {
+      "text": "结尾",
+      "status": "machine"
+    },
+    "trim.startTime": {
+      "text": "开始时间",
+      "status": "machine"
+    },
+    "trim.endTime": {
+      "text": "结束时间",
+      "status": "machine"
+    },
+    "trim.setStart": {
+      "text": "将开始设在此处",
+      "status": "machine"
+    },
+    "trim.setEnd": {
+      "text": "将结束设在此处",
+      "status": "machine"
+    },
+    "trim.format": {
+      "text": "分钟和秒，例如 1:05.5，或者秒，例如 65.5。",
+      "status": "machine"
+    },
+    "trim.useWhole": {
+      "text": "使用完整视频",
+      "status": "machine"
+    },
+    "trim.reading": {
+      "text": "正在读取视频……",
+      "status": "machine"
+    },
+    "trim.unreadable": {
+      "text": "没有视频可供剪辑，因为无法读取该文件。",
+      "status": "machine"
+    },
+    "trim.tooShort": {
+      "text": "它比 {seconds} 秒短，因此不能进行裁剪。",
+      "status": "machine"
+    },
+    "trim.keepingWhole": {
+      "text": "保留整个视频，{duration}。",
+      "status": "machine"
+    },
+    "trim.keeping": {
+      "text": "保留 {duration} 中的 {kept}。",
+      "status": "machine"
+    },
+    "trim.keepingCut": {
+      "text": "保留 {kept}。",
+      "status": "machine"
+    },
+    "trim.handleBeginning": {
+      "text": "开始",
+      "status": "machine"
+    },
+    "trim.handleEnd": {
+      "text": "结束",
+      "status": "machine"
+    },
+    "trim.problem.notATime.start": {
+      "text": "开始时间以分钟和秒的形式写出，例如 1:05.5，或者以秒的形式写出，例如 65.5。",
+      "status": "machine"
+    },
+    "trim.problem.notATime.end": {
+      "text": "将结束时间写成分钟和秒，例如 1:05.5，或者只写秒，例如 65.5。",
+      "status": "machine"
+    },
+    "trim.problem.afterEnd.start": {
+      "text": "开始时间在视频结束后，视频时长为 {length}。",
+      "status": "machine"
+    },
+    "trim.problem.afterEnd.end": {
+      "text": "结束时间在视频结束后，视频时长为 {length}。",
+      "status": "machine"
+    },
+    "trim.problem.notTimes": {
+      "text": "无法将开始时间或结束时间识别为时间。",
+      "status": "machine"
+    },
+    "trim.problem.startAfterEnd": {
+      "text": "开头在视频结尾之后。",
+      "status": "machine"
+    },
+    "trim.problem.endBeforeStart": {
+      "text": "结束必须在开始之后。",
+      "status": "machine"
+    },
+    "trim.problem.keepAtLeast": {
+      "text": "至少保留 {seconds} 秒的视频。",
+      "status": "machine"
+    },
+    "trim.correctToContinue": {
+      "text": "在步骤 2 中更正开始时间和结束时间，即可继续。",
+      "status": "machine"
+    },
+    "titleCard.legend": {
+      "text": "标题卡",
+      "status": "machine"
+    },
+    "titleCard.intro": {
+      "text": "在视频开始前显示 {seconds} 秒的卡片，蓝底白字。",
+      "status": "machine"
+    },
+    "titleCard.add": {
+      "text": "添加标题卡",
+      "status": "machine"
+    },
+    "titleCard.title": {
+      "text": "标题",
+      "status": "machine"
+    },
+    "titleCard.department": {
+      "text": "院系",
+      "status": "machine"
+    },
+    "titleCard.authors": {
+      "text": "作者",
+      "status": "machine"
+    },
+    "titleCard.date": {
+      "text": "日期",
+      "status": "machine"
+    },
+    "titleCard.dateHelper": {
+      "text": "已填入以视频语言显示的今天日期。",
+      "status": "machine"
+    },
+    "titleCard.dateHelperNext": {
+      "text": "您可以更改或清除它。",
+      "status": "machine"
+    },
+    "titleCard.forSubmission": {
+      "text": "课程作业提交始终带有标题卡。",
+      "status": "machine"
+    },
+    "titleCard.forOther": {
+      "text": "只有课程作业提交才带有标题卡。",
+      "status": "machine"
+    },
+    "titleCard.fieldsRule": {
+      "text": "请填写标题、院系或作者，即可制作卡片。",
+      "status": "machine"
+    },
+    "titleCard.fieldsRuleNext": {
+      "text": "日期已为您填好。",
+      "status": "machine"
+    },
+    "titleCard.full": {
+      "text": "此字段已满，其余内容未添加。",
+      "status": "machine"
+    },
+    "titleCard.refused.field": {
+      "text": "内容太长，无法放入卡片。请缩短。",
+      "status": "machine"
+    },
+    "titleCard.refused.card": {
+      "text": "这些字段合起来太长，无法放入卡片。请缩短此字段或其他字段。",
+      "status": "machine"
+    },
+    "titleCard.empty": {
+      "text": "请填写标题、院系或作者，或取消勾选“添加标题卡”。",
+      "status": "machine"
+    },
+    "titleCard.correctToContinue": {
+      "text": "在步骤 3 中更正标题卡，即可继续。",
+      "status": "machine"
+    },
+    "titleCard.submission.fieldsRule": {
+      "text": "四个字段都必须填写。",
+      "status": "machine"
+    },
+    "titleCard.submission.assignment": {
+      "text": "作业标题或编号",
+      "status": "machine"
+    },
+    "titleCard.submission.module": {
+      "text": "模块代码和名称",
+      "status": "machine"
+    },
+    "titleCard.submission.convenor": {
+      "text": "模块负责人或导师",
+      "status": "machine"
+    },
+    "titleCard.submission.ids": {
+      "text": "学号",
+      "status": "machine"
+    },
+    "titleCard.submission.idsHelper": {
+      "text": "每个学号（学生身份编号）为 {digits} 位数字。",
+      "status": "machine"
+    },
+    "titleCard.submission.idsHelperNext": {
+      "text": "最多输入 {max} 个，用空格、逗号或换行分隔。请勿填写姓名。",
+      "status": "machine"
+    },
+    "titleCard.submission.filled": {
+      "text": "卡片上还会显示时长 {running} 和今天的日期，并注明这是卡片制作日期，而非提交日期。",
+      "status": "machine"
+    },
+    "titleCard.submission.missing.assignment": {
+      "text": "请输入作业标题或编号。",
+      "status": "machine"
+    },
+    "titleCard.submission.missing.module": {
+      "text": "请输入模块代码和名称。",
+      "status": "machine"
+    },
+    "titleCard.submission.missing.convenor": {
+      "text": "请输入模块负责人或导师的姓名。",
+      "status": "machine"
+    },
+    "titleCard.submission.missing.ids": {
+      "text": "请至少输入一个学号。",
+      "status": "machine"
+    },
+    "titleCard.submission.idNotAnId": {
+      "text": "“{id}”不是学号。学号为 {digits} 位数字。",
+      "status": "machine"
+    },
+    "titleCard.submission.idTwice": {
+      "text": "{id} 在列表中出现了两次。请删除一个。",
+      "status": "machine"
+    },
+    "titleCard.submission.idsTooMany": {
+      "text": "这里有 {count} 个学号。卡片最多可容纳 {max} 个。",
+      "status": "machine"
+    },
+    "titleCard.card.module": {
+      "text": "模块",
+      "status": "machine"
+    },
+    "titleCard.card.convenor": {
+      "text": "模块负责人或导师",
+      "status": "machine"
+    },
+    "titleCard.card.ids.one": {
+      "text": "学号",
+      "status": "machine"
+    },
+    "titleCard.card.ids.other": {
+      "text": "学号",
+      "status": "machine"
+    },
+    "titleCard.card.running": {
+      "text": "时长",
+      "status": "machine"
+    },
+    "titleCard.card.made": {
+      "text": "卡片制作日期",
+      "status": "machine"
+    },
+    "titleCard.card.madeValue": {
+      "text": "{date}（非提交日期）",
+      "status": "machine"
+    },
+    "closing.legend": {
+      "text": "结尾图形",
+      "status": "machine"
+    },
+    "closing.typeLabel": {
+      "text": "动画类型",
+      "status": "machine"
+    },
+    "closing.types.cut": {
+      "text": "切",
+      "status": "machine"
+    },
+    "closing.types.fade": {
+      "text": "淡入",
+      "status": "machine"
+    },
+    "closing.types.slide": {
+      "text": "滑动",
+      "status": "machine"
+    },
+    "closing.types.none": {
+      "text": "无结尾图形",
+      "status": "machine"
+    },
+    "closing.onsetLabel": {
+      "text": "叠加于",
+      "status": "machine"
+    },
+    "closing.onsets.existing": {
+      "text": "视频的最后一秒",
+      "status": "machine"
+    },
+    "closing.onsets.freeze": {
+      "text": "定格的最后一帧",
+      "status": "machine"
+    },
+    "closing.helpLabel": {
+      "text": "关于图形叠加的画面",
+      "status": "machine"
+    },
+    "closing.helpExistingTerm": {
+      "text": "视频的最后一秒",
+      "status": "machine"
+    },
+    "closing.helpExistingText": {
+      "text": "— 结尾图形在逐渐出现时会覆盖这一秒。",
+      "status": "machine"
+    },
+    "closing.helpFreezeTerm": {
+      "text": "定格的最后一帧",
+      "status": "machine"
+    },
+    "closing.helpFreezeText": {
+      "text": "— 最后一帧画面会额外停留一秒钟。结尾图形会覆盖这一秒，所以视频中的所有内容都不会被遮挡。",
+      "status": "machine"
+    },
+    "closing.colourLabel": {
+      "text": "颜色",
+      "status": "machine"
+    },
+    "closing.colours.blue": {
+      "text": "蓝色的",
+      "status": "machine"
+    },
+    "closing.colours.white": {
+      "text": "白色的",
+      "status": "machine"
+    },
+    "closing.internalLabel": {
+      "text": "仅供内部使用",
+      "status": "machine"
+    },
+    "closing.internalWords": {
+      "text": "仅供内部使用",
+      "status": "machine"
+    },
+    "closing.notUsedWith.cut": {
+      "text": "不与“切”一起使用。",
+      "status": "machine"
+    },
+    "closing.notUsedWith.none": {
+      "text": "不使用结尾图形时不适用。",
+      "status": "machine"
+    },
+    "closing.internalForStudent": {
+      "text": "学生视频始终启用。",
+      "status": "machine"
+    },
+    "closing.result.none": {
+      "text": "不会添加大学结尾图形。",
+      "status": "machine"
+    },
+    "closing.result.adds.one": {
+      "text": "增加 {count} 秒。",
+      "status": "machine"
+    },
+    "closing.result.adds.other": {
+      "text": "增加 {count} 秒。",
+      "status": "machine"
+    },
+    "closing.result.internal": {
+      "text": "卡片会在标志下方显示“{words}”。",
+      "status": "machine"
+    },
+    "closing.result.cut.blue": {
+      "text": "视频切换到蓝色结束卡。{adds}",
+      "status": "machine"
+    },
+    "closing.result.cut.white": {
+      "text": "视频切换到白色结束卡。{adds}",
+      "status": "machine"
+    },
+    "closing.result.overFreeze.blue.fade": {
+      "text": "在蓝色结尾图形淡入时，最后一帧画面会保持静止，所以不会遮挡任何内容。{adds}",
+      "status": "machine"
+    },
+    "closing.result.overFreeze.blue.slide": {
+      "text": "在蓝色结尾图形滑入时，最后一帧画面会被保留，所以不会遮挡任何内容。{adds}",
+      "status": "machine"
+    },
+    "closing.result.overFreeze.white.fade": {
+      "text": "最后一帧画面会在白色结尾图形淡入时保持静止，所以不会遮挡任何内容。{adds}",
+      "status": "machine"
+    },
+    "closing.result.overFreeze.white.slide": {
+      "text": "最后一帧画面保持静止，同时白色结尾图形滑入，因此不会遮挡任何内容。{adds}",
+      "status": "machine"
+    },
+    "closing.result.overPicture.blue.fade": {
+      "text": "蓝色的结尾图形在视频最后一秒逐渐淡入，最终覆盖住视频内容。{adds}",
+      "status": "machine"
+    },
+    "closing.result.overPicture.blue.slide": {
+      "text": "蓝色的结尾图形在视频最后一秒滑入并覆盖住画面。{adds}",
+      "status": "machine"
+    },
+    "closing.result.overPicture.white.fade": {
+      "text": "白色结尾图形逐渐淡入，覆盖了视频的最后一秒。{adds}",
+      "status": "machine"
+    },
+    "closing.result.overPicture.white.slide": {
+      "text": "白色结尾图形在视频最后一秒滑入并覆盖住画面。{adds}",
+      "status": "machine"
+    },
+    "preset.legend": {
+      "text": "文件大小/质量",
+      "status": "machine"
+    },
+    "preset.labels.best": {
+      "text": "高质量，用于发布",
+      "status": "machine"
+    },
+    "preset.labels.smaller": {
+      "text": "较小的文件，用于作业和分享",
+      "status": "machine"
+    },
+    "preset.details.best": {
+      "text": "适用于 EchoVideo、YouTube 及类似网站。",
+      "status": "machine"
+    },
+    "preset.details.smaller": {
+      "text": "适用于 Moodle 作业上传、电子邮件和消息。",
+      "status": "machine"
+    },
+    "preset.inRecord.best": {
+      "text": "高质量",
+      "status": "machine"
+    },
+    "preset.inRecord.smaller": {
+      "text": "较小的文件",
+      "status": "machine"
+    },
+    "preset.inSentence.best": {
+      "text": "高质量",
+      "status": "machine"
+    },
+    "preset.inSentence.smaller": {
+      "text": "较小的文件",
+      "status": "machine"
+    },
+    "create.lockedStopping": {
+      "text": "任务停止过程中已锁定。",
+      "status": "machine"
+    },
+    "create.note": {
+      "text": "制作完成的视频会一直显示在这里，直到您开始制作另一个视频或关闭此标签页。请在此之前保存。",
+      "status": "machine"
+    },
+    "create.announceProgress": {
+      "text": "播报进度",
+      "status": "machine"
+    },
+    "create.announceHelp": {
+      "text": "视频制作过程中，会为屏幕阅读器大声朗读每个阶段。最终结果总会播报。",
+      "status": "machine"
+    },
+    "create.progressLabel": {
+      "text": "制作你的视频",
+      "status": "machine"
+    },
+    "create.create": {
+      "text": "制作视频",
+      "status": "machine"
+    },
+    "create.again": {
+      "text": "重新制作视频",
+      "status": "machine"
+    },
+    "create.cancel": {
+      "text": "取消",
+      "status": "machine"
+    },
+    "create.continueAnyway": {
+      "text": "继续",
+      "status": "machine"
+    },
+    "create.stopCheck": {
+      "text": "停止检查",
+      "status": "machine"
+    },
+    "create.checkAgain": {
+      "text": "再次检查",
+      "status": "machine"
+    },
+    "create.stopSaving": {
+      "text": "停止保存",
+      "status": "machine"
+    },
+    "create.save": {
+      "text": "保存视频",
+      "status": "machine"
+    },
+    "create.saved": {
+      "text": "已保存",
+      "status": "machine"
+    },
+    "create.discard": {
+      "text": "扔掉它，重新开始",
+      "status": "machine"
+    },
+    "create.keep": {
+      "text": "留着它",
+      "status": "machine"
+    },
+    "create.lockedMaking": {
+      "text": "视频制作期间已锁定。",
+      "status": "machine"
+    },
+    "create.lockedSaving": {
+      "text": "视频保存期间已锁定。",
+      "status": "machine"
+    },
+    "status.saveFailedNext": {
+      "text": "您可以再次尝试保存。",
+      "status": "machine"
+    },
+    "status.saveFailedWhat": {
+      "text": "视频保存失败。",
+      "status": "machine"
+    },
+    "status.stoppingAfterFailure": {
+      "text": "任务正在停止。请稍候再试。",
+      "status": "machine"
+    },
+    "status.checking": {
+      "text": "正在将此视频与您的设备进行比对……",
+      "status": "machine"
+    },
+    "status.checkStopped": {
+      "text": "检查已停止。",
+      "status": "machine"
+    },
+    "status.stoppingSave": {
+      "text": "正在停止保存……",
+      "status": "machine"
+    },
+    "status.cancelling": {
+      "text": "正在取消……",
+      "status": "machine"
+    },
+    "status.cancelled": {
+      "text": "已取消。未保存任何内容，您的原始文件保持不变。",
+      "status": "machine"
+    },
+    "status.saving": {
+      "text": "正在保存……",
+      "status": "machine"
+    },
+    "status.saveStopped": {
+      "text": "保存已停止。视频仍在这里，您随时可以保存。",
+      "status": "machine"
+    },
+    "status.notSaved": {
+      "text": "未保存。视频仍在这里，您随时可以保存。",
+      "status": "machine"
+    },
+    "status.refusedSource": {
+      "text": "这就是您最初使用的文件。请选择不同的名称或文件夹，因为此工具绝不会更改您的原始文件。",
+      "status": "machine"
+    },
+    "status.saved": {
+      "text": "已保存。请打开保存的文件进行检查，然后将其上传到您要使用的地方，或者在步骤 1 中选择另一个视频。",
+      "status": "machine"
+    },
+    "status.storageWayOut": {
+      "text": "减少视频长度，选择{smaller}，或者释放一些空间，然后按“再次检查”。",
+      "status": "machine"
+    },
+    "status.creating": {
+      "text": "正在制作视频。{notice}",
+      "status": "machine"
+    },
+    "status.ready": {
+      "text": "您的视频已准备就绪。",
+      "status": "machine"
+    },
+    "status.couldNotCreate": {
+      "text": "视频无法制作。{sentence}",
+      "status": "machine"
+    },
+    "status.verdictSpoken": {
+      "text": "设备检查完成。{heading}。",
+      "status": "machine"
+    },
+    "discard.title": {
+      "text": "此视频尚未保存",
+      "status": "machine"
+    },
+    "discard.delivered": {
+      "text": "您的下载可能仍在进行中。重新开始将会丢弃您刚刚制作的视频。",
+      "status": "machine"
+    },
+    "discard.unsaved": {
+      "text": "您尚未保存刚刚制作的视频。重新开始将会丢弃该视频。",
+      "status": "machine"
+    },
+    "discard.spoken": {
+      "text": "此视频尚未保存。{question}",
+      "status": "machine"
+    },
+    "result.finished": {
+      "text": "完成的视频 — {size}",
+      "status": "machine"
+    },
+    "result.previous": {
+      "text": "上一个视频 — {size}",
+      "status": "machine"
+    },
+    "result.lifetime": {
+      "text": "视频尚未保存。它会一直显示在这里，直到您开始制作另一个视频或关闭此标签页。",
+      "status": "machine"
+    },
+    "result.lifetimeDelivered": {
+      "text": "它会一直显示在这里，直到你开始制作另一个视频或关闭此标签页。",
+      "status": "machine"
+    },
+    "result.keptWhole": {
+      "text": "完整视频（{duration}）",
+      "status": "machine"
+    },
+    "result.keptPart": {
+      "text": "保留了 {duration} 中的 {kept}，从 {from} 到 {to}",
+      "status": "machine"
+    },
+    "result.keptCut": {
+      "text": "{kept}，从 {from} 到 {to}",
+      "status": "machine"
+    },
+    "result.closingNone": {
+      "text": "无大学结尾图形",
+      "status": "machine"
+    },
+    "result.closingInternal": {
+      "text": "{closing}，并标注“{words}”",
+      "status": "machine"
+    },
+    "result.closingCut.blue": {
+      "text": "镜头切换到蓝色结束卡",
+      "status": "machine"
+    },
+    "result.closingCut.white": {
+      "text": "切到白色结束卡",
+      "status": "machine"
+    },
+    "result.closingOverFreeze.blue.fade": {
+      "text": "蓝色的结尾图形逐渐淡入，覆盖了最后一帧画面",
+      "status": "machine"
+    },
+    "result.closingOverFreeze.blue.slide": {
+      "text": "蓝色的结尾图形滑入到最后一帧画面上方",
+      "status": "machine"
+    },
+    "result.closingOverFreeze.white.fade": {
+      "text": "白色结尾图形逐渐淡入，覆盖了最后一帧",
+      "status": "machine"
+    },
+    "result.closingOverFreeze.white.slide": {
+      "text": "白色结尾图形滑入到最后一帧上方",
+      "status": "machine"
+    },
+    "result.closingOverPicture.blue.fade": {
+      "text": "蓝色的结尾图形逐渐淡入，覆盖画面",
+      "status": "machine"
+    },
+    "result.closingOverPicture.blue.slide": {
+      "text": "蓝色的结尾图形滑入画面上方",
+      "status": "machine"
+    },
+    "result.closingOverPicture.white.fade": {
+      "text": "白色结尾图形逐渐淡入画面",
+      "status": "machine"
+    },
+    "result.closingOverPicture.white.slide": {
+      "text": "白色结尾图形滑入画面上方",
+      "status": "machine"
+    },
+    "result.summary": {
+      "text": "由 {name} 构成：{part}、{output}、{closing}。",
+      "status": "machine"
+    },
+    "result.summaryWithCard.staff": {
+      "text": "由 {name} 构成：{seconds} 秒的教职员工标题卡，随后是{part}、{output}、{closing}。",
+      "status": "machine"
+    },
+    "result.summaryWithCard.submission": {
+      "text": "由 {name} 构成：{seconds} 秒的学生提交作品卡，随后是{part}、{output}、{closing}。",
+      "status": "machine"
+    },
+    "result.videoLanguage": {
+      "text": "视频语言：{language}。",
+      "status": "machine"
+    },
+    "result.notLoaded": {
+      "text": "由于结尾图形无法加载，因此未包含在视频中。其他所有步骤均已按要求完成。",
+      "status": "machine"
+    },
+    "result.endedEarly.picture": {
+      "text": "您选择的文件提前结束。画面在{stops}处停止，而全长应为{end}。",
+      "status": "machine"
+    },
+    "result.endedEarly.sound": {
+      "text": "您选择的文件提前结束。音频在{stops}处停止，而全长应为{end}。",
+      "status": "machine"
+    },
+    "result.endedEarly.together": {
+      "text": "您选择的文件提前结束。画面和音频在{stops}处停止，而全长应为{end}。",
+      "status": "machine"
+    },
+    "result.endedEarly.both": {
+      "text": "您选择的文件提前结束。画面在{picture}处停止，音频在{sound}处停止，而全长应为{end}。",
+      "status": "machine"
+    },
+    "result.endedEarly.held": {
+      "text": "从那里到结尾图形，视频会一直停留在最后一帧画面。",
+      "status": "machine"
+    },
+    "result.endedEarly.next": {
+      "text": "如果您有完整的副本，请用它重新制作视频。",
+      "status": "machine"
+    },
+    "result.fellBackToCut.blue.fade": {
+      "text": "您选择了“淡入”，但动画无法加载，因此视频将切换到蓝色结束卡片。",
+      "status": "machine"
+    },
+    "result.fellBackToCut.blue.slide": {
+      "text": "您选择了“滑动”，但动画无法加载，因此视频将切换到蓝色结束卡片。",
+      "status": "machine"
+    },
+    "result.fellBackToCut.white.fade": {
+      "text": "您选择了“淡入”，但动画无法加载，因此视频将切换到白色结束卡片。",
+      "status": "machine"
+    },
+    "result.fellBackToCut.white.slide": {
+      "text": "您选择了“滑动”，但动画无法加载，因此视频将切换到白色结束卡片。",
+      "status": "machine"
+    },
+    "result.fellBackToFreeze.blue.fade": {
+      "text": "您的视频时长短于淡入淡出动画。蓝色结尾图形是在保留的最后一帧上淡入，而不是在画面上淡入。",
+      "status": "machine"
+    },
+    "result.fellBackToFreeze.blue.slide": {
+      "text": "您的视频比滑动动画短。蓝色的结尾图形不是覆盖在图片上，而是覆盖在最后一帧画面上。",
+      "status": "machine"
+    },
+    "result.fellBackToFreeze.white.fade": {
+      "text": "您的视频时长短于淡入淡出动画。白色结尾图形淡入淡出效果是在最后一帧画面上叠加，而不是在原画面上叠加。",
+      "status": "machine"
+    },
+    "result.fellBackToFreeze.white.slide": {
+      "text": "您的视频比滑动动画短。白色的结尾图形不是覆盖在图片上，而是覆盖在最后一帧画面上。",
+      "status": "machine"
+    },
+    "result.fellBackToPicture.blue.fade": {
+      "text": "蓝色的结尾图形会淡入画面，而不是像选择的那样淡入最后一帧画面。",
+      "status": "machine"
+    },
+    "result.fellBackToPicture.blue.slide": {
+      "text": "蓝色的结尾图形会滑入画面上方，而不是像选择的那样滑入保留的最后一帧上方。",
+      "status": "machine"
+    },
+    "result.fellBackToPicture.white.fade": {
+      "text": "白色结尾图形会淡入画面，而不是像选择的那样淡入最后一帧画面。",
+      "status": "machine"
+    },
+    "result.fellBackToPicture.white.slide": {
+      "text": "白色结尾图形会滑入画面上方，而不是像选择的那样滑入保留的最后一帧上方。",
+      "status": "machine"
+    },
+    "progress.stages.preparing": {
+      "text": "准备中",
+      "status": "machine"
+    },
+    "progress.stages.analysing": {
+      "text": "分析音频",
+      "status": "machine"
+    },
+    "progress.stages.encoding": {
+      "text": "视频编码",
+      "status": "machine"
+    },
+    "progress.stages.finishing": {
+      "text": "完成文件",
+      "status": "machine"
+    },
+    "progress.stages.checking": {
+      "text": "检查文件",
+      "status": "machine"
+    },
+    "progress.milestones.0": {
+      "text": "完成四分之一",
+      "status": "machine"
+    },
+    "progress.milestones.1": {
+      "text": "完成一半",
+      "status": "machine"
+    },
+    "progress.milestones.2": {
+      "text": "已完成四分之三",
+      "status": "machine"
+    },
+    "progress.stagePercent": {
+      "text": "{stage} — {percent}",
+      "status": "machine"
+    },
+    "progress.stageMilestone": {
+      "text": "{stage} — {milestone}",
+      "status": "machine"
+    },
+    "progress.timeLeft": {
+      "text": "大约还剩{time}",
+      "status": "machine"
+    },
+    "progress.fewSecondsLeft": {
+      "text": "还剩几秒钟",
+      "status": "machine"
+    },
+    "progress.withTimeLeft": {
+      "text": "{progress}。{left}",
+      "status": "machine"
+    },
+    "progress.job": {
+      "text": "此视频：{kind}。视频语言：{language}。",
+      "status": "machine"
+    },
+    "progress.ready": {
+      "text": "准备好",
+      "status": "machine"
+    },
+    "progress.title.stage": {
+      "text": "{stage} — {app}",
+      "status": "machine"
+    },
+    "progress.title.ready": {
+      "text": "准备就绪 — {app}",
+      "status": "machine"
+    },
+    "progress.title.failed": {
+      "text": "未制作 — {app}",
+      "status": "machine"
+    },
+    "progress.title.cancelled": {
+      "text": "已取消 — {app}",
+      "status": "machine"
+    },
+    "progress.jobNotice": {
+      "text": "视频制作过程中，请保持此标签页可见且电脑处于唤醒状态。关闭标签页即结束任务。",
+      "status": "machine"
+    },
+    "preflight.headings.proceed": {
+      "text": "准备就绪",
+      "status": "machine"
+    },
+    "preflight.headings.warn": {
+      "text": "准备好了，只需知道一件事",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.2": {
+      "text": "准备好了，有两件事需要了解",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.3": {
+      "text": "准备好了，以下三件事你需要知道",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.4": {
+      "text": "准备好了，以下四件事你需要知道",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.5": {
+      "text": "准备好了，以下五件事你需要知道",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.6": {
+      "text": "准备好了，以下六件事你需要知道",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.other": {
+      "text": "准备好了，有{count}件你需要知道的事情",
+      "status": "machine"
+    },
+    "preflight.headings.discourage": {
+      "text": "这样做可行，但速度会很慢",
+      "status": "machine"
+    },
+    "preflight.headings.mobile": {
+      "text": "这可能无法在手机或平板电脑上完成",
+      "status": "machine"
+    },
+    "preflight.headings.block": {
+      "text": "无法在此处运行",
+      "status": "machine"
+    },
+    "preflight.tryChrome": {
+      "text": "本工具专为电脑上的 Chrome 浏览器而设计——请在 Chrome 浏览器上尝试使用。",
+      "status": "machine"
+    },
+    "preflight.chromeLacks": {
+      "text": "此 Chrome 浏览器版本可能已过期，或者此计算机上的某个设置可能已关闭此功能。请更新 Chrome 浏览器，或咨询计算机管理员。",
+      "status": "machine"
+    },
+    "preflight.reasons.noWebCodecs": {
+      "text": "此浏览器无法处理视频。{remedy}",
+      "status": "machine"
+    },
+    "preflight.reasons.noAacEncodeHere": {
+      "text": "此浏览器无法为视频文件添加音频。{remedy}",
+      "status": "machine"
+    },
+    "preflight.reasons.noAacEncodeElsewhere": {
+      "text": "此浏览器无法为视频文件添加音频。{remedy} Firefox 可以播放视频，但无法创建所需的音频。",
+      "status": "machine"
+    },
+    "preflight.reasons.noH264Encode": {
+      "text": "此浏览器无法创建此工具所需的视频格式。{remedy}",
+      "status": "machine"
+    },
+    "preflight.reasons.noSourceDecodeHere": {
+      "text": "此浏览器无法读取此文件中的图片或音频。该文件可能以编辑软件专用格式保存。请将其重新导出为 MP4 格式（文件名以 .mp4 结尾），然后选择该文件。",
+      "status": "machine"
+    },
+    "preflight.reasons.noSourceDecodeElsewhere": {
+      "text": "此浏览器无法读取此文件中的图片或音频。{remedy} 如果也无法打开，则该文件可能以编辑软件专用格式保存。请将其重新导出为 MP4 格式——文件名以 .mp4 结尾的文件。",
+      "status": "machine"
+    },
+    "preflight.reasons.noOpfsHere": {
+      "text": "此浏览器无法为该工具提供制作视频所需的空间。如果您使用隐私浏览模式，通常使用普通窗口即可；否则，可能是此计算机上的某个设置阻止了网站存储——请咨询管理员。",
+      "status": "machine"
+    },
+    "preflight.reasons.noOpfsElsewhere": {
+      "text": "此浏览器无法为工具提供制作视频所需的空间。{remedy} 如果您使用隐私浏览模式，通常使用普通窗口即可。",
+      "status": "machine"
+    },
+    "preflight.reasons.insecureContext": {
+      "text": "此页面需要安全连接才能处理您的视频。请使用 https:// 地址打开，如果您自行运行，则请使用 localhost。",
+      "status": "machine"
+    },
+    "preflight.reasons.insufficientStorageResolvable": {
+      "text": "此设备上的可用空间不足。此作业需要大约 {size} 的工作空间。请释放一些空间后重试，或保留更少的视频内容，或选择{smaller}。",
+      "status": "machine"
+    },
+    "preflight.reasons.insufficientStorage": {
+      "text": "此设备上的可用空间不足。此作业需要大约 {size} 的工作空间。请释放一些空间后重试。",
+      "status": "machine"
+    },
+    "preflight.reasons.storageUnknown": {
+      "text": "此浏览器不会显示剩余空间。如果空间不足，任务将停止，且不会保存任何内容。您的原始文件不受影响。",
+      "status": "machine"
+    },
+    "preflight.reasons.veryLongJob": {
+      "text": "这大约需要{time}。您可以继续操作，但使用台式电脑会快得多。",
+      "status": "machine"
+    },
+    "preflight.reasons.veryLongJobUnknown": {
+      "text": "这将花费很长时间。你可以继续操作，但使用台式电脑会快得多。",
+      "status": "machine"
+    },
+    "preflight.reasons.longJob": {
+      "text": "这大约需要{time}。任务运行期间请保持此标签页打开，因为关闭标签页会停止任务。",
+      "status": "machine"
+    },
+    "preflight.reasons.longJobUnknown": {
+      "text": "这需要一些时间。任务运行期间请保持此标签页打开，因为关闭标签页会停止任务。",
+      "status": "machine"
+    },
+    "preflight.reasons.mobileDevice": {
+      "text": "手机和平板电脑处理这类任务的速度远比电脑慢，而且浏览器可能会为了释放内存而中途终止任务。如果可以，请使用电脑。",
+      "status": "machine"
+    },
+    "preflight.reasons.estimateUnavailable": {
+      "text": "我们无法确定这台设备需要多长时间才能完成。您可以继续操作。",
+      "status": "machine"
+    },
+    "preflight.shouldTake": {
+      "text": "这大约需要{time}。",
+      "status": "machine"
+    },
+    "preflight.shouldTakeFewSeconds": {
+      "text": "这应该只需要几秒钟。",
+      "status": "machine"
+    },
+    "preflight.sizeUpTo": {
+      "text": "预计大小最大可达{size}。",
+      "status": "machine"
+    },
+    "preflight.sameSize": {
+      "text": "您的视频已经按照此设置进行了最大程度的压缩，因此新文件的大小将大致相同。",
+      "status": "machine"
+    },
+    "preflight.slides": {
+      "text": "这看起来像是幻灯片或屏幕录像，所以文件大小会进一步缩小。如果主要是摄像机拍摄的视频，请选择{best}。",
+      "status": "machine"
+    },
+    "warnings.soundHeading": {
+      "text": "值得了解的音频特性",
+      "status": "machine"
+    },
+    "warnings.finishedHeading": {
+      "text": "关于最终视频值得了解的事项",
+      "status": "machine"
+    },
+    "warnings.reassurance": {
+      "text": "这些都不会阻止您继续操作。您的原始文件也不会因此而改变。",
+      "status": "machine"
+    },
+    "warnings.spoken": {
+      "text": "{heading}：{titles}。",
+      "status": "machine"
+    },
+    "warnings.endsEarly.heading": {
+      "text": "文件提前结束",
+      "status": "machine"
+    },
+    "warnings.endsEarly.detail": {
+      "text": "音频在{stops}处停止，而全长应为{end}。文件可能在复制或录制时被中断。{stops}之后，新视频将没有声音。如果您有完整的副本，请改为选择该副本。",
+      "status": "machine"
+    },
+    "warnings.cutShort.heading": {
+      "text": "视频文件比预期短",
+      "status": "machine"
+    },
+    "warnings.cutShort.detail": {
+      "text": "文件可能在复制或录制时被中断。请在使用前检查新视频。如果您有完整的副本，请改为选择该副本。",
+      "status": "machine"
+    },
+    "warnings.noAudio.heading": {
+      "text": "这段视频没有音频",
+      "status": "machine"
+    },
+    "warnings.noAudio.detail": {
+      "text": "由于没有需要调节音量的音频，所以后续工作将在没有音频的情况下进行。如果您需要音频，请在发布前检查录音。",
+      "status": "machine"
+    },
+    "warnings.keptTooLittleAudio.heading": {
+      "text": "您保留的部分音频太少，无法调节音量",
+      "status": "machine"
+    },
+    "warnings.keptTooLittleAudio.detail": {
+      "text": "新视频将没有音频。如果您需要音频，请调整开始时间或结束时间，多保留一些有音频的部分。",
+      "status": "machine"
+    },
+    "warnings.wholeTooLittleAudio.heading": {
+      "text": "此视频的音频太少，无法调节音量",
+      "status": "machine"
+    },
+    "warnings.wholeTooLittleAudio.detail": {
+      "text": "它的声音不到半秒，太短，无法调节音量，因此新视频将没有音频。您的原始文件仍保留声音。",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.heading.one": {
+      "text": "一处损坏的片段将被静音",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.heading.other": {
+      "text": "多处损坏的片段将被静音",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.detail.one": {
+      "text": "在原始视频的{times}处，文件中有一段噪声，响度超出未损坏的音频可能达到的水平。它来自文件本身的损坏，而不是您的视频。这不到一秒的片段将改为静音，因此没有人会听到它，电平调整也仍能正常进行。",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.detail.other": {
+      "text": "在原始视频的{times}处，文件中有几段噪声，响度超出未损坏的音频可能达到的水平。它们来自文件本身的损坏，而不是您的视频。每段不到一秒的片段都将改为静音，因此没有人会听到它们，电平调整也仍能正常进行。",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.more.one": {
+      "text": "另外 {count} 处",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.more.other": {
+      "text": "另外 {count} 处",
+      "status": "machine"
+    },
+    "warnings.clipping.heading": {
+      "text": "音频某些地方可能会失真",
+      "status": "machine"
+    },
+    "warnings.clipping.detail": {
+      "text": "录音通常会达到最大音量，因此部分音频可能会出现削波失真。这通常意味着麦克风的音量设置过高。虽然电平调整仍在进行，但录音中已存在的失真无法消除。",
+      "status": "machine"
+    },
+    "warnings.veryQuiet.heading": {
+      "text": "这段录音声音很小",
+      "status": "machine"
+    },
+    "warnings.veryQuiet.detail": {
+      "text": "音量远低于舒适的聆听水平。电平调整会提高它的音量，但提高轻声说话的音量也会同时提高房间里录下的其他声音。",
+      "status": "machine"
+    },
+    "warnings.highlyVariable.heading": {
+      "text": "音量变化很大",
+      "status": "machine"
+    },
+    "warnings.highlyVariable.detail": {
+      "text": "音量最大和最小的部分相距甚远。音量校正会逐渐修正缓慢的偏差，速度慢到人耳无法察觉，但句子之间突然出现的差异仍然存在。",
+      "status": "machine"
+    },
+    "warnings.noisy.heading": {
+      "text": "可能存在背景噪音",
+      "status": "machine"
+    },
+    "warnings.noisy.detail": {
+      "text": "即使最安静的时刻也难免会有一些声音——风扇声、空调声，或是嘈杂的房间声。这个工具并不能消除噪音，而且提高语音音量也会使背景噪音增大。",
+      "status": "machine"
+    },
+    "warnings.extendedSilence.heading": {
+      "text": "有一段漫长的寂静时期",
+      "status": "machine"
+    },
+    "warnings.extendedSilence.detail": {
+      "text": "在一段连续的录音中，大约有{duration}的近乎静音的时间。如果这是有意为之，则没有问题。如果不是，建议在发布前检查一下录音。",
+      "status": "machine"
+    },
+    "warnings.targetMissed.heading": {
+      "text": "最终的音量还没有完全达到通常的水平",
+      "status": "machine"
+    },
+    "warnings.targetMissed.detail": {
+      "text": "视频播放没问题；只是听起来可能比用这个工具调音的其他视频略微安静或响亮一些。",
+      "status": "machine"
+    },
+    "warnings.heavyLimiting.heading": {
+      "text": "最响亮的部分被大幅压低了",
+      "status": "machine"
+    },
+    "warnings.heavyLimiting.detail": {
+      "text": "为了达到通常的水平，本工具不得不大幅压低这段录音中最响亮的部分。这可能会让人声听起来平淡、缺乏起伏，所以请在使用之前播放新视频。下次录音时，可以尝试调整录制声音的方式。",
+      "status": "machine"
+    },
+    "warnings.metadataLost.heading": {
+      "text": "无法复制文件的标题、作者和日期",
+      "status": "machine"
+    },
+    "warnings.metadataLost.detail": {
+      "text": "图片和音频不受影响。如果您的原文件包含标题、作者或日期，新文件中将不会包含这些信息。您仍然可以在上传文件时自行添加。",
+      "status": "machine"
+    },
+    "announce.lossesCount.1": {
+      "text": "关于新文件的内容，需要了解一点。",
+      "status": "machine"
+    },
+    "announce.lossesCount.2": {
+      "text": "关于新文件的内容，有两件事需要了解。",
+      "status": "machine"
+    },
+    "announce.lossesCount.3": {
+      "text": "关于新文件的内容，你需要了解三件事。",
+      "status": "machine"
+    },
+    "announce.lossesCount.4": {
+      "text": "关于新文件的内容，你需要了解以下四点。",
+      "status": "machine"
+    },
+    "announce.lossesCount.other": {
+      "text": "关于新文件的内容，你需要了解的{count}件事。",
+      "status": "machine"
+    },
+    "announce.lossSaid": {
+      "text": "{title}。{detail}",
+      "status": "machine"
+    },
+    "failure.originalUnchanged": {
+      "text": "您的原始文件未被更改。",
+      "status": "machine"
+    },
+    "failure.unreadable.what": {
+      "text": "此文件无法作为视频读取。",
+      "status": "machine"
+    },
+    "failure.unreadable.notAVideo": {
+      "text": "此文件无法作为视频读取。它可能不是视频文件，也可能已损坏。视频文件的名称通常以 .mp4、.mov、.mkv 或 .webm 结尾。",
+      "status": "machine"
+    },
+    "failure.unreadable.soundOnly": {
+      "text": "此文件包含音频但没有视频。此工具用于在视频中添加品牌标识，因此需要包含画面的文件。",
+      "status": "machine"
+    },
+    "failure.unreadable.noTracks": {
+      "text": "此文件中未找到视频或音频。文件可能不完整，或者保存方式不正确。",
+      "status": "machine"
+    },
+    "failure.unreadable.readError": {
+      "text": "读取此文件时出错。文件可能已损坏，或者格式与此工具不兼容。",
+      "status": "machine"
+    },
+    "failure.unreadable.tookTooLong": {
+      "text": "读取此文件耗时比预期长，或者该工具遇到了问题。",
+      "status": "machine"
+    },
+    "failure.unreadable.next": {
+      "text": "请选择其他文件，或者使用创建该文件的应用程序将其另存为文件名以 .mp4 结尾的文件。",
+      "status": "machine"
+    },
+    "failure.badTrim.what": {
+      "text": "开始时间和结束时间无法使用。",
+      "status": "machine"
+    },
+    "failure.badTrim.next": {
+      "text": "在步骤 2 中更正开始时间和结束时间，然后重试。",
+      "status": "machine"
+    },
+    "failure.unlevellable.what": {
+      "text": "由于这段录音的音频无法达到正常水平，所以没有制作视频。",
+      "status": "machine"
+    },
+    "failure.unlevellable.next": {
+      "text": "请使用“报告问题”按钮，该按钮会附上有助于解决问题的详细信息。",
+      "status": "machine"
+    },
+    "failure.outputLoudness.what": {
+      "text": "最终的音频没有达到正常水平，所以视频没有保留。",
+      "status": "machine"
+    },
+    "failure.outputPeak.what": {
+      "text": "最终的音频在峰值处音量过大，因此视频没有保留。",
+      "status": "machine"
+    },
+    "failure.outputUnreadable.what": {
+      "text": "由于制作完成的视频无法重新读取，因此没有保存。",
+      "status": "machine"
+    },
+    "failure.outOfSpace.what": {
+      "text": "该设备运行到一半时工作空间不足了。",
+      "status": "machine"
+    },
+    "failure.outOfSpace.next": {
+      "text": "腾出一些空间，或者选择{smaller}，然后重试。",
+      "status": "machine"
+    },
+    "failure.encoderRefused.what": {
+      "text": "这个浏览器在视频编码过程中停止了。",
+      "status": "machine"
+    },
+    "failure.encoderRefused.next": {
+      "text": "请尝试“文件大小/质量”下的另一个选项。如果问题再次出现，请使用“报告问题”按钮报告，该按钮会附上有助于解决问题的详细信息。",
+      "status": "machine"
+    },
+    "failure.checkFailed.what": {
+      "text": "设备检查未完成。",
+      "status": "machine"
+    },
+    "failure.checkFailed.next": {
+      "text": "点击“再次检查”重新运行一次检查。如果检查仍然失败，请使用“报告问题”按钮。",
+      "status": "machine"
+    },
+    "failure.timedOut.what": {
+      "text": "由于该任务停止报告进度，因此被停止了。",
+      "status": "machine"
+    },
+    "failure.titleCardRefused.what": {
+      "text": "标题卡的文字无法放入视频，因此视频未制作。",
+      "status": "machine"
+    },
+    "failure.titleCardRefused.next": {
+      "text": "在步骤 3 中缩短标题卡的字段，然后重试。",
+      "status": "machine"
+    },
+    "failure.officialClosingRefused.what": {
+      "text": "学生版无法使用所请求的结尾图形，因此视频未制作。",
+      "status": "machine"
+    },
+    "failure.officialClosingRefused.next": {
+      "text": "在步骤 4 中，选择“切”、“淡入”或“滑动”以使用“仅供内部使用”结尾图形，或选择“无结尾图形”。然后再次制作视频。",
+      "status": "machine"
+    },
+    "failure.unknown.what": {
+      "text": "视频制作过程中出现错误。",
+      "status": "machine"
+    },
+    "failure.tryAgain": {
+      "text": "请再试一次。如果问题再次出现，请使用“报告问题”按钮报告，该按钮会附上有助于解决问题的详细信息。",
+      "status": "machine"
+    },
+    "failure.startup.insecure": {
+      "text": "此页面需要建立安全连接才能处理您的视频。请通过以 https:// 开头的地址打开它。",
+      "status": "machine"
+    },
+    "failure.startup.noWebCodecs": {
+      "text": "此浏览器无法处理视频，因此该工具无法在此运行。{remedy}",
+      "status": "machine"
+    },
+    "failure.startup.noH264": {
+      "text": "此浏览器无法创建此工具所需的视频格式，因此该工具无法在此处运行。{remedy}",
+      "status": "machine"
+    },
+    "failure.startup.noWorkingStore": {
+      "text": "此浏览器没有为该工具提供足够的空间来制作视频。如果您使用隐私浏览模式，通常可以使用普通窗口。{remedy}",
+      "status": "machine"
+    },
+    "failure.startup.workerNotStarted": {
+      "text": "执行操作的工具部分未启动。请重新加载页面。如果问题再次出现，请使用“报告问题”按钮报告。",
+      "status": "machine"
+    },
+    "failure.captured": {
+      "text": "工具出现故障。正在制作的视频可能无法完成；您的原始文件不受影响。请使用“报告此问题”按钮报告，该按钮会附上这些详细信息。",
+      "status": "machine"
+    },
+    "systemCheck.summary": {
+      "text": "系统检查 — {result}",
+      "status": "machine"
+    },
+    "systemCheck.results.problems.one": {
+      "text": "{count} 个问题",
+      "status": "machine"
+    },
+    "systemCheck.results.problems.other": {
+      "text": "{count} 个问题",
+      "status": "machine"
+    },
+    "systemCheck.results.warnings.one": {
+      "text": "{count} 个警告",
+      "status": "machine"
+    },
+    "systemCheck.results.warnings.other": {
+      "text": "{count} 个警告",
+      "status": "machine"
+    },
+    "systemCheck.results.checking": {
+      "text": "检查中",
+      "status": "machine"
+    },
+    "systemCheck.results.allPassed": {
+      "text": "全部通过",
+      "status": "machine"
+    },
+    "systemCheck.marks.pass": {
+      "text": "好的",
+      "status": "machine"
+    },
+    "systemCheck.marks.fail": {
+      "text": "不",
+      "status": "machine"
+    },
+    "systemCheck.marks.warn": {
+      "text": "!",
+      "status": "machine"
+    },
+    "systemCheck.marks.pending": {
+      "text": "……",
+      "status": "machine"
+    },
+    "systemCheck.rows.secure": {
+      "text": "安全连接",
+      "status": "machine"
+    },
+    "systemCheck.rows.webcodecs": {
+      "text": "视频处理（WebCodecs）",
+      "status": "machine"
+    },
+    "systemCheck.rows.h264": {
+      "text": "输出视频格式（H.264）",
+      "status": "machine"
+    },
+    "systemCheck.rows.aac": {
+      "text": "输出音频格式（AAC）",
+      "status": "machine"
+    },
+    "systemCheck.rows.opfs": {
+      "text": "私人工作存储",
+      "status": "machine"
+    },
+    "systemCheck.rows.worker": {
+      "text": "后台处理",
+      "status": "machine"
+    },
+    "systemCheck.values.checking": {
+      "text": "检查中",
+      "status": "machine"
+    },
+    "systemCheck.values.available": {
+      "text": "可用的",
+      "status": "machine"
+    },
+    "systemCheck.values.notAvailable": {
+      "text": "无法使用",
+      "status": "machine"
+    },
+    "systemCheck.values.supported": {
+      "text": "支持",
+      "status": "machine"
+    },
+    "systemCheck.values.notSupported": {
+      "text": "不支持",
+      "status": "machine"
+    },
+    "systemCheck.values.aacNotSupported": {
+      "text": "不支持——此处无法制作带音频的视频",
+      "status": "machine"
+    },
+    "systemCheck.values.failedToStart": {
+      "text": "启动失败",
+      "status": "machine"
+    },
+    "systemCheck.values.readyIn": {
+      "text": "准备时间：{time}",
+      "status": "machine"
+    },
+    "systemCheck.values.noResponse": {
+      "text": "没有回应",
+      "status": "machine"
+    },
+    "errors.revealed": {
+      "text": "发现问题。请使用“捕获的错误”中的“报告此问题”发送详细信息。",
+      "status": "machine"
+    },
+    "errors.heading": {
+      "text": "捕获的错误",
+      "status": "machine"
+    },
+    "errors.technicalDetails": {
+      "text": "技术细节",
+      "status": "machine"
+    },
+    "errors.report": {
+      "text": "报告此问题",
+      "status": "machine"
+    },
+    "feedback.open": {
+      "text": "报告问题",
+      "status": "machine"
+    },
+    "feedback.heading": {
+      "text": "报告问题",
+      "status": "machine"
+    },
+    "feedback.intro": {
+      "text": "您的邮件将通过您自己的电子邮件应用程序发送到 {address}。您将在邮件发送前看到它。",
+      "status": "machine"
+    },
+    "feedback.messageLabel": {
+      "text": "您的留言",
+      "status": "machine"
+    },
+    "feedback.writeFirst": {
+      "text": "请先写好信息。",
+      "status": "machine"
+    },
+    "feedback.whatSent": {
+      "text": "将随邮件发送的内容",
+      "status": "machine"
+    },
+    "feedback.whatSentDetail": {
+      "text": "有助于查找问题的详细信息包括：工具版本、您使用的浏览器、您进行到了哪一步以及视频时长、图像尺寸和格式。这些信息绝不包含视频本身、视频名称或视频中的任何内容。",
+      "status": "machine"
+    },
+    "feedback.openEmail": {
+      "text": "打开电子邮件应用程序",
+      "status": "machine"
+    },
+    "feedback.copy": {
+      "text": "复制消息和详细信息",
+      "status": "machine"
+    },
+    "feedback.close": {
+      "text": "关闭",
+      "status": "machine"
+    },
+    "feedback.tooLong": {
+      "text": "您的消息过长，无法直接交给电子邮件应用。请选择“复制消息和详细信息”，然后将其粘贴到发送至{address}的电子邮件中。",
+      "status": "machine"
+    },
+    "feedback.opened": {
+      "text": "您的电子邮件应用程序应该已经打开，邮件内容也已准备就绪，可以发送了。如果没有，请选择“复制消息和详细信息”，然后将其粘贴到发送至{address}的电子邮件中。",
+      "status": "machine"
+    },
+    "feedback.someOmitted": {
+      "text": "部分详细信息无法放入邮件中；“复制消息和详细信息”包含全部内容。",
+      "status": "machine"
+    },
+    "feedback.copied": {
+      "text": "已复制。请将其粘贴到发送至{address}的电子邮件中。",
+      "status": "machine"
+    },
+    "feedback.couldNotCopy": {
+      "text": "无法复制。请打开“将随邮件发送的内容”，选择详细信息，然后将其复制到您的邮件中。",
+      "status": "machine"
+    },
+    "feedback.onlyInCopy": {
+      "text": "邮件内容太长，只保存在“复制消息和详细信息”中：",
+      "status": "machine"
+    },
+    "statement.heading": {
+      "text": "无障碍声明",
+      "status": "machine"
+    },
+    "statement.covers.staff": {
+      "text": "本声明适用于 UoN 教职员工视频成片工具，即您当前所在的页面。大学在 {site} 发布该工具。",
+      "status": "machine"
+    },
+    "statement.covers.student": {
+      "text": "本声明适用于 UoN 学生视频成片工具，即您当前所在的页面。大学在 {site} 发布该工具。",
+      "status": "machine"
+    },
+    "statement.aim": {
+      "text": "我们希望尽可能多的人都能使用本工具。您应当能够：",
+      "status": "machine"
+    },
+    "statement.abilities.0": {
+      "text": "仅使用键盘操作本工具。",
+      "status": "machine"
+    },
+    "statement.abilities.1": {
+      "text": "配合屏幕阅读器使用本工具，屏幕阅读器会朗读每个阶段和结果。",
+      "status": "machine"
+    },
+    "statement.abilities.2": {
+      "text": "将页面放大至 200%，且文字不会超出屏幕。",
+      "status": "machine"
+    },
+    "statement.abilities.3": {
+      "text": "使用您自己设定的颜色，以及电脑的高对比度模式。",
+      "status": "machine"
+    },
+    "statement.abilities.4": {
+      "text": "在电脑设置中关闭页面上的动态效果。",
+      "status": "machine"
+    },
+    "statement.plain": {
+      "text": "页面用语简明易懂，文字与背景之间对比鲜明。",
+      "status": "machine"
+    },
+    "statement.limits.heading": {
+      "text": "本工具的无障碍程度",
+      "status": "machine"
+    },
+    "statement.limits.intro": {
+      "text": "我们知道，本工具有些部分尚未完全实现无障碍：",
+      "status": "machine"
+    },
+    "statement.limits.items.0": {
+      "text": "本工具专为电脑上的 Google Chrome 浏览器打造。在其他浏览器中，它可能无法正常运行。",
+      "status": "machine"
+    },
+    "statement.limits.items.1": {
+      "text": "中文和马来文页面由机器翻译而成。我们正在请通晓相应语言的同事核对译文，在核对完成之前，部分用语可能有误。",
+      "status": "machine"
+    },
+    "statement.limits.items.2": {
+      "text": "中文文字使用您电脑自带的中文字体，因此在不同电脑上的显示效果可能有所不同。",
+      "status": "machine"
+    },
+    "statement.limits.items.3": {
+      "text": "预览按原样播放您自己的视频。视频的字幕、口述影像和其他替代内容，以及画面是否闪烁，都取决于您的录制内容。",
+      "status": "machine"
+    },
+    "statement.limits.items.4": {
+      "text": "部分缩写没有写出全称。UoN 是诺丁汉大学（University of Nottingham）的缩写。其他缩写包括文件大小单位，例如 MB 和 GB；以及视频格式名称，例如 H.264 和 AAC。",
+      "status": "machine"
+    },
+    "statement.limits.items.5": {
+      "text": "“选择文件”按钮属于您的浏览器。在中文和马来文页面上，按钮上的文字使用您浏览器的语言。如需用语音操作，请说出该步骤的名称“选择一个视频”。",
+      "status": "machine"
+    },
+    "statement.contact.heading": {
+      "text": "反馈与联系方式",
+      "status": "machine"
+    },
+    "statement.contact.text": {
+      "text": "如果您在使用本工具时发现问题，或需要以其他形式获取其中的信息，请发送电子邮件至 {address} 联系学习内容团队。",
+      "status": "machine"
+    },
+    "statement.enforcement.heading": {
+      "text": "执行程序",
+      "status": "machine"
+    },
+    "statement.enforcement.text": {
+      "text": "平等与人权委员会（Equality and Human Rights Commission）负责执行无障碍法规。如果您对我们就投诉作出的答复不满意，可以联系{service}寻求帮助。",
+      "status": "machine"
+    },
+    "statement.enforcement.service": {
+      "text": "平等咨询与支持服务（Equality Advisory and Support Service，在新标签页中打开）",
+      "status": "machine"
+    },
+    "statement.compliance.heading": {
+      "text": "合规状态",
+      "status": "machine"
+    },
+    "statement.compliance.text": {
+      "text": "本工具部分符合《Web 内容无障碍指南》（WCAG）2.2 版的 AA 级标准，AA 级是该指南三个级别中的中间一级。这是由于“本工具的无障碍程度”中列出的各项，也因为尚无人使用屏幕阅读器或其他辅助技术测试过本工具。我们的目标是达到最高的 AAA 级。",
+      "status": "machine"
+    },
+    "statement.testing.heading": {
+      "text": "我们如何测试本工具",
+      "status": "machine"
+    },
+    "statement.testing.wave": {
+      "text": "我们于{date}使用 WebAIM 推出的网页无障碍评估工具 WAVE 检查了本页面。本页面得分为 10 分（满分 10 分）。",
+      "status": "machine"
+    },
+    "statement.testing.automated": {
+      "text": "每次代码更改时，自动化测试都会检查文字与背景之间的对比度，以及英文用语的阅读难度。",
+      "status": "machine"
+    },
+    "statement.testing.manual": {
+      "text": "在开发过程中，我们还在 Chrome 浏览器中以全部三种语言、按电脑和手机的屏幕宽度对其进行了人工检查。",
+      "status": "machine"
+    },
+    "statement.testing.walk": {
+      "text": "2026 年 10 月，我们在 Chrome 浏览器中进行了一次自动化检查，以全部三种语言、按电脑和手机的屏幕宽度、在浅色和深色配色下、在 Chrome 模拟的高对比度模式下以及放大文字的情况下，检查了页面的主要状态。这并非由人进行的测试。",
+      "status": "machine"
+    },
+    "statement.plans.heading": {
+      "text": "接下来的测试计划",
+      "status": "machine"
+    },
+    "statement.plans.intro": {
+      "text": "我们尚未进行以下测试。只有完成这些测试，我们才能说本工具完全符合该指南：",
+      "status": "machine"
+    },
+    "statement.plans.items.0": {
+      "text": "仅使用键盘操作本工具。",
+      "status": "machine"
+    },
+    "statement.plans.items.1": {
+      "text": "在 Windows 系统的 Chrome 浏览器中配合 NVDA 屏幕阅读器使用本工具，以及在 Mac 电脑上配合 VoiceOver 使用。",
+      "status": "machine"
+    },
+    "statement.plans.items.2": {
+      "text": "将页面放大至 400%，以及在 320 像素宽的屏幕上使用。",
+      "status": "machine"
+    },
+    "statement.plans.items.3": {
+      "text": "使用 Windows 对比度主题。",
+      "status": "machine"
+    },
+    "statement.plans.optionalIntro": {
+      "text": "我们还在考虑：",
+      "status": "machine"
+    },
+    "statement.plans.optionalItems.0": {
+      "text": "使用自动化工具，例如 axe 或 Lighthouse。",
+      "status": "machine"
+    },
+    "statement.plans.optionalItems.1": {
+      "text": "邀请使用本工具的残障人士参与测试。",
+      "status": "machine"
+    },
+    "statement.about.heading": {
+      "text": "关于本声明",
+      "status": "machine"
+    },
+    "statement.about.dates": {
+      "text": "本声明撰写于{date}，更新于{updatedDate}，并已由 Joe Bell 审核。我们将在{reviewDate}之前再次审核本声明。",
+      "status": "machine"
+    },
+    "statement.about.updated": {
+      "text": "本声明撰写于{date}，更新于{updatedDate}。我们将在{reviewDate}之前审核本声明。",
+      "status": "machine"
+    },
+    "footer.heading": {
+      "text": "帮助和反馈",
+      "status": "machine"
+    },
+    "footer.groups.help": {
+      "text": "需要使用本工具的帮助？",
+      "status": "machine"
+    },
+    "footer.groups.problem": {
+      "text": "有功能无法正常使用？",
+      "status": "machine"
+    },
+    "footer.groups.opinion": {
+      "text": "您觉得本工具怎么样？",
+      "status": "machine"
+    },
+    "footer.groups.students": {
+      "text": "与学生一起制作视频？",
+      "status": "machine"
+    },
+    "footer.studentEdition": {
+      "text": "学生有自己的版本：UoN 学生视频成片工具（在新标签页中打开）",
+      "status": "machine"
+    },
+    "footer.feedbackForm": {
+      "text": "请在反馈表中告诉我们您的想法（在新标签页中打开）",
+      "status": "machine"
+    },
+    "footer.contact.creators": {
+      "text": "教职员工：在 Teams 上的创作团队中提问（在新标签页中打开）",
+      "status": "machine"
+    },
+    "footer.contact.selfService": {
+      "text": "学生：通过 Self Service 获取帮助（在新标签页中打开）",
+      "status": "machine"
+    },
+    "save.pickerDescription": {
+      "text": "MP4 视频（.mp4）",
+      "status": "machine"
+    },
+    "save.stem": {
+      "text": "视频",
+      "status": "machine"
+    },
+    "save.marks.branded": {
+      "text": "品牌",
+      "status": "machine"
+    },
+    "save.marks.levelled": {
+      "text": "音量已调整",
+      "status": "machine"
+    },
+    "save.marks.converted": {
+      "text": "转换",
+      "status": "machine"
+    },
+    "save.fileName": {
+      "text": "{stem} ({mark}).mp4",
+      "status": "machine"
+    },
+    "save.downloadIos": {
+      "text": "保存到“文件”应用的“下载”文件夹中",
+      "status": "machine"
+    },
+    "save.downloadOther": {
+      "text": "保存到您的下载文件夹",
+      "status": "machine"
+    },
+    "save.download": {
+      "text": "{where} — 浏览器可能仍在处理视频。完成后，将其上传到您要使用的地方，或在步骤 1 中选择另一个视频。",
+      "status": "machine"
+    },
+    "format.unknown": {
+      "text": "未知",
+      "status": "machine"
+    },
+    "format.lessThanASecond": {
+      "text": "不到一秒",
+      "status": "machine"
+    },
+    "format.fewSeconds": {
+      "text": "几秒钟",
+      "status": "machine"
+    },
+    "format.alone.unknown": {
+      "text": "未知",
+      "status": "machine"
+    },
+    "format.alone.lessThanASecond": {
+      "text": "不到一秒",
+      "status": "machine"
+    },
+    "format.frameRate": {
+      "text": "每秒 {rate} 帧",
+      "status": "machine"
+    },
+    "format.resolution": {
+      "text": "{width} × {height}",
+      "status": "machine"
+    },
+    "format.channels.mono": {
+      "text": "单声道（一个声道）",
+      "status": "machine"
+    },
+    "format.channels.stereo": {
+      "text": "立体声（双声道）",
+      "status": "machine"
+    },
+    "format.channels.surround51": {
+      "text": "5.1环绕声",
+      "status": "machine"
+    },
+    "format.channels.surround71": {
+      "text": "7.1环绕声",
+      "status": "machine"
+    },
+    "format.channels.several": {
+      "text": "{count} 个声道",
+      "status": "machine"
+    }
+  }
+}

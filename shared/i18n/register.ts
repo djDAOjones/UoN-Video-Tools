@@ -199,7 +199,7 @@ function extraFields(value: Readonly<Record<string, unknown>>, fields: readonly 
 }
 
 /** A language tag's canonical BCP 47 form, or `null` for one that is not a tag. */
-function canonicalTag(tag: unknown): string | null {
+export function canonicalTag(tag: unknown): string | null {
   if (typeof tag !== 'string' || !TAG.test(tag)) return null
   try {
     return Intl.getCanonicalLocales(tag)[0] ?? null
