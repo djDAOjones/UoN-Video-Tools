@@ -213,6 +213,14 @@ describe('refresh', () => {
     expect(() => refresh(first.register, {} as unknown as SourceRow[], {}, '2026-12-05')).toThrow(/the sources are not a list/)
   })
 
+  it('refuses text that is not well-formed UTF-16 in a key, the English, a place or a note, and takes a surrogate pair', () => {
+    const one = (more: object): SourceRow[] => [{ ...source('x', 'X'), ...more }]
+    expect(() => refresh(first.register, one({ english: 'Lang\uD800uage' }), {}, '2026-12-05')).toThrow(/finisher:x has English that is not well-formed UTF-16/)
+    expect(() => refresh(first.register, one({ key: 'x\uDC00' }), {}, '2026-12-05')).toThrow(/has the key .* not one without spaces or colons, well formed/)
+    expect(() => refresh(first.register, one({ note: '\uD800' }), {}, '2026-12-05')).toThrow(/a place or a note that is not well-formed UTF-16/)
+    expect(() => refresh(first.register, one({ english: 'Smile 😀' }), {}, '2026-12-05')).not.toThrow()
+  })
+
   it('refuses to refresh a register that is unsound, rather than carry its faults on', () => {
     const broken = { ...first.register, version: 2 } as unknown as Register
     expect(() => refresh(broken, finisher, {}, '2026-12-05')).toThrow(/the register is unsound: the version is 2, not 1/)
@@ -501,6 +509,9 @@ describe('problems', () => {
     ])
     expect(one({ ...zh, reviewed: '2026-02-31' })).toEqual(['finisher:language.label zh-Hans: the review day is not a day, YYYY-MM-DD'])
     expect(one({ ...zh, status: 'machine' })).toEqual(['finisher:language.label zh-Hans: the status is "machine", not reviewed'])
+    expect(one({ ...zh, text: '语\uD800' })).toEqual([
+      'finisher:language.label zh-Hans: the translation or the English it was made from is not well-formed UTF-16',
+    ])
   })
 })
 
