@@ -23,3 +23,4 @@ parent's ledger (`../project/`, IDs `UVT-n`).
 | `core/diagnostics.ts`, `egress.ts`, `logger.ts`, `redact.ts`, each with its test, and `version.ts` | the Finisher's `src/core/`, at `349b3ae4` (UVT-2) | the Finisher (`9ad7635d`), Name Graphics (`730e4b44`) |
 | `styles/tokens.carbon.css` | the Finisher's `src/styles/`, at `349b3ae4` (UVT-2) | the Finisher (`9ad7635d`), Name Graphics (`730e4b44`) |
 | `i18n/csv.ts` (`toCsv`, `parseCsv`), `i18n/messages.ts` (`messagesOf`, `placeholdersOf`) and `i18n/workbook.ts` (the workbook writer), each with its test | the Finisher's `src/i18n/sheet.ts`, `src/i18n/compile.ts` and `scripts/strings-sheet.mjs`, at `df64e6a5` (UVT-4) | none yet: the Finisher's switch is VH-247's, Name Graphics' take-up VNG-12's |
+| `i18n/register.ts`, with its test: the register's model, its refresh from every tool's rows, its soundness and the rows a request takes | new (UVT-4) | the root's translations script, to come (step 3) |
