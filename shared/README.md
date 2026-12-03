@@ -6,7 +6,11 @@ parent's ledger (`../project/`, IDs `UVT-n`).
 - A file moves here when a second tool needs it, in three green steps: a
   parent commit adds it in the bytes of the tool that had it; a commit in
   that tool switches its imports and deletes its copy; a commit in the
-  other tool takes it up.
+  other tool takes it up. Where the tool's file also holds what only it
+  knows, the routines move without the file, each body unchanged but for
+  its types (UVT-4, decisions 2026-12-03).
+- `i18n/` is dev tooling for the translation register (UVT-4), run in
+  Node: no page imports it.
 - `shared/` imports from no tool; no tool imports from another. The ESLint
   rule `uvt/boundaries` (`../eslint.boundaries.js`) fails a crossing.
 - A change here is a parent item, and it closes only with every tool's
@@ -18,3 +22,4 @@ parent's ledger (`../project/`, IDs `UVT-n`).
 | --- | --- | --- |
 | `core/diagnostics.ts`, `egress.ts`, `logger.ts`, `redact.ts`, each with its test, and `version.ts` | the Finisher's `src/core/`, at `349b3ae4` (UVT-2) | the Finisher (`9ad7635d`), Name Graphics (`730e4b44`) |
 | `styles/tokens.carbon.css` | the Finisher's `src/styles/`, at `349b3ae4` (UVT-2) | the Finisher (`9ad7635d`), Name Graphics (`730e4b44`) |
+| `i18n/csv.ts` (`toCsv`, `parseCsv`), `i18n/messages.ts` (`messagesOf`, `placeholdersOf`) and `i18n/workbook.ts` (the workbook writer), each with its test | the Finisher's `src/i18n/sheet.ts`, `src/i18n/compile.ts` and `scripts/strings-sheet.mjs`, at `df64e6a5` (UVT-4) | none yet: the Finisher's switch is VH-247's, Name Graphics' take-up VNG-12's |
