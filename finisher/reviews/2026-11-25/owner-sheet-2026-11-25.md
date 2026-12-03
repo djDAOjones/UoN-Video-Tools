@@ -4,6 +4,7 @@ For Joe. Written by the orchestrator (Claude Code, on the MacBook Pro) at the en
 
 ## Since this sheet was written
 
+- **3 December 2026: 0.4.0 replaces 0.3.1 as the release to upload**, on your word "Yes, cut 0.4.0" (VH-253): tag `finisher-v0.4.0`, carrying the staff and student editions (VH-129), offline after first load (VH-161) and the first of VH-246's fixes, with a Xerte zip for each edition built into `release/` from the tag after the release commit. Upload those, not 0.3.1's; the November advice on which page goes to Xerte below is retired.
 - **0.3.1 is cut**, on your word of 25 November, "Cut 0.3.1" (VH-245): tag `v0.3.1`, the page of 0.3.0 with the fixes below, and none of the 33 points. Its Xerte zip is in `release/`, named `uon-video-finisher-v0.3.1+…-site.zip`. That answers point 2 of "Before you upload anything"; points 1 and 3 stand.
 
 ## In one minute

@@ -1,6 +1,6 @@
 {
   "name": "uon-video-finisher",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Add approved UoN branding and consistent audio levels to an educational video, entirely in the browser.",

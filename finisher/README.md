@@ -19,14 +19,14 @@ in the repository `djDAOjones/UoN-Video-Tools`, beside Video Name Graphics
 ## Status
 
 **Live as an unadvertised pilot** at
-<https://djdaojones.github.io/UoN-Video-Tools/finisher/> (the staff edition),
-built from `main` on every push; the student edition's preview folder is the
-root's to add (wish PLAN-14.1). The public home is Xerte (VH-14), each edition
-uploaded to its own page: the staff edition's at
+<https://djdaojones.github.io/UoN-Video-Tools/finisher/> (the staff edition)
+and <https://djdaojones.github.io/UoN-Video-Tools/finisher-student/> (the
+student edition), built from `main` on every push. The public home is Xerte
+(VH-14), each edition uploaded to its own page: the staff edition's at
 <https://xerte.nottingham.ac.uk/play_56624>, the student edition's at
-<https://xerte.nottingham.ac.uk/play_57263>. 0.3.1, whose upload is
-pending, is the one package cut before the split: no release holds the two
-editions yet. The MVP
+<https://xerte.nottingham.ac.uk/play_57263>. 0.4.0 (VH-253), whose upload
+is pending, is the first release that holds the two editions, a zip for
+each. The MVP
 shipped 2026-08-25: a real recording goes in and a branded, correctly-levelled
 MP4 comes out, entirely on the user's device.
 
