@@ -17,9 +17,9 @@ workbooks and merge what comes back.
 
 ## Now
 
-Updated: 2026-11-26
+Updated: 2026-12-03
 
-Next step: None until UVT-4 and VH-129's words are in.
+Next step: the owner names the colleagues; then `node scripts/translations.mjs request <tag> <folder>` writes each language's workbook. UVT-4 shipped on 2026-12-03, and VH-129's words are in its register: 533 rows, the student edition's 525 among them, each a machine draft in zh-Hans and ms-MY.
 
 Open question: Owner: who checks zh-Hans, and who checks ms-MY?
 

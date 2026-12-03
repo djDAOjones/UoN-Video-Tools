@@ -23,7 +23,7 @@ and VNG-12, each blocked on this item.
 
 Updated: 2026-12-03
 
-Next step: the close, against the criteria, once step 5 is in. The owner answered question 2 with (b) on 2026-12-03 (decisions): step 5 reads the Finisher's rows from the Finisher, seeds `shared/i18n/register.json` from its shipped tables, writes a table per product and language into `shared/i18n/tables/`, and puts `translations.mjs check` in the root gate.
+Next step: none: shipped 2026-12-03 (trajectory), its five steps `706af339`, `0c7198c5`, `0f67aa4f`, `19dc20ed` and `caa0246d`. The tools take the tables up in VH-247 and VNG-12, each in its own ledger, no longer waiting on this item; the colleagues' first round is UVT-5.
 
 Open question: none. Questions 1, 3, 4 and 5 stand at their defaults, as the owner left them.
 
@@ -39,3 +39,4 @@ Open question: none. Questions 1, 3, 4 and 5 stand at their defaults, as the own
 - 2026-11-26 — Opened at the founding (INTAKE) from the item the restructure log wrote down for stage 6; the decisions are PLAN-10 in the Finisher and PLAN-2 in Name Graphics. The owner's words: "I have collegues willing to help with translation - how should that be managed accross apps? a single excel for all the apps with a field for which app(s)? it would be good to date translation so updated translation requests are only requested on parts needed". He chose "Stage 6 first (Recommended)" and "Requests of changes only (Recommended)".
 - 2026-11-30 — PLAN-14: this item follows VH-129 and no longer waits on Phase 11's close (UVT-9).
 - 2026-12-03 — Started on the owner's words in chat on the root: "I am blocked on VNG items as I cant do clipchamp right now. is it possible you develop other items for the shared codebase? please undertake continuous work as I am going to bed", then "on translation - scope out if we should implement language packs". VH-129 shipped on 2026-12-02, so the wait is over. The plan, its blind drafts, the owner's five questions and the language-pack scoping are the decision of this date; the Finisher's files the plan reads are at `df64e6a5`.
+- 2026-12-03 — Closed against the criteria. The register, the change-only request and the merge are in `shared/i18n/` and `scripts/translations.mjs`; the tables are written from the register into `shared/i18n/tables/`, and the tools' own zh-Hans and ms-MY tables switch to them in VH-247 and VNG-12, as answer (b) has it; the Finisher's sheet routines are added to `shared/` (`706af339`), the first of the three green steps, the switch and the take-up being VH-247's. The register records no colleague's name. Every gate green at `caa0246d`.
