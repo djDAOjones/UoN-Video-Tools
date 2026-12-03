@@ -1,6 +1,6 @@
 // Tests for the translation register's commands (UVT-4), run by `node --test` in the root gate: the command line,
 // a refresh writing and rewriting a register, a request refreshing first so a reviewed row whose English has changed
-// is asked for, and each refusal writing nothing.
+// is asked for, a merge taking a returned request's answers, and each refusal writing nothing.
 import { Buffer } from 'node:buffer'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -9,6 +9,8 @@ import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { crc32 } from 'node:zlib'
+import { runnerImport } from 'vite'
 import { commit, parseArgs, Refusal, ROOT, run, stage, UsageError, writeNew } from './translations.mjs'
 
 const SCRIPT = join(ROOT, 'scripts', 'translations.mjs')
@@ -47,7 +49,7 @@ const sha = (text) => createHash('sha256').update(text, 'utf8').digest('hex')
 
 const ARGS = ['--sources', 'sources.json', '--register', 'register.json', '--joins', 'joins.json']
 
-test('the command line: two commands, their arguments, and four options each given once', () => {
+test('the command line: three commands, their arguments, and four options each given once', () => {
   assert.deepEqual(parseArgs(['refresh', '--sources', 's.json']), { command: 'refresh', positional: [], options: { sources: 's.json' } })
   assert.deepEqual(parseArgs(['request', 'zh-Hans', 'out', '--sources', 's.json', '--today', '2026-12-03']), {
     command: 'request',
@@ -55,7 +57,9 @@ test('the command line: two commands, their arguments, and four options each giv
     options: { sources: 's.json', today: '2026-12-03' },
   })
   assert.throws(() => parseArgs([]), UsageError)
-  assert.throws(() => parseArgs(['merge', '--sources', 's']), /no command "merge"/)
+  assert.deepEqual(parseArgs(['merge', 'ms-MY', 'back.xlsx', '--sources', 's.json']).positional, ['ms-MY', 'back.xlsx'])
+  assert.throws(() => parseArgs(['send', '--sources', 's']), /no command "send"/)
+  assert.throws(() => parseArgs(['merge', 'ms-MY', '--sources', 's']), /merge takes 2 argument/)
   assert.throws(() => parseArgs(['refresh', 'x', '--sources', 's']), /refresh takes 0 argument/)
   assert.throws(() => parseArgs(['request', 'zh-Hans', '--sources', 's']), /request takes 2 argument/)
   assert.throws(() => parseArgs(['refresh', '--source', 's']), /unknown option --source/)
@@ -287,6 +291,229 @@ test('a register reached by a symbolic link is read and written where the link p
   symlinkSync('nowhere.json', join(dir, 'dangling.json'))
   await assert.rejects(run(['refresh', '--sources', 'sources.json', '--register', 'dangling.json'], dir), /is a link to nothing/)
   assert.ok(lstatSync(join(dir, 'dangling.json')).isSymbolicLink())
+})
+
+/**
+ * shared/i18n's reader and writers, to make a colleague's return as a spreadsheet program would.
+ *
+ * @returns {Promise<{ reader: typeof import('../shared/i18n/read-workbook'), writer: typeof import('../shared/i18n/workbook'), csv: typeof import('../shared/i18n/csv') }>}
+ */
+async function modules() {
+  const load = async (/** @type {string} */ name) => (await runnerImport(`/shared/i18n/${name}`, { root: ROOT, configFile: false, logLevel: 'error' })).module
+  return {
+    reader: /** @type {typeof import('../shared/i18n/read-workbook')} */ (await load('read-workbook.ts')),
+    writer: /** @type {typeof import('../shared/i18n/workbook')} */ (await load('workbook.ts')),
+    csv: /** @type {typeof import('../shared/i18n/csv')} */ (await load('csv.ts')),
+  }
+}
+
+/**
+ * A request's ms-MY sheet as a colleague returns it: each answer and comment written in by key.
+ *
+ * @param {string} path the request's workbook
+ * @param {Record<string, readonly [string, string]>} answers by key, the answer and the comment
+ * @returns {Promise<string[][]>}
+ */
+async function answered(path, answers) {
+  const { reader } = await modules()
+  const sheet = reader.readWorkbook(readFileSync(path)).find(({ name }) => name === 'ms-MY')
+  const rows = (sheet?.rows ?? []).map((row) => [...row])
+  const heading = rows[0] ?? []
+  const [key = -1, answer = -1, comments = -1] = ['key', 'your translation', 'comments'].map((name) => heading.indexOf(name))
+  for (const row of rows) {
+    while (row.length < heading.length) row.push('')
+    const given = answers[row[key] ?? '']
+    if (given) [row[answer], row[comments]] = given
+  }
+  return rows
+}
+
+/**
+ * A colleague's return saved as an `.xlsx`, its one sheet named by the language.
+ *
+ * @param {string} path
+ * @param {string[][]} rows
+ */
+async function saveXlsx(path, rows) {
+  const { writer } = await modules()
+  writeFileSync(path, writer.workbook([{ name: 'ms-MY', rows, widths: (rows[0] ?? []).map(() => 20), header: true }]))
+}
+
+test('a merge takes a returned request’s answers, from an .xlsx or a .csv, and prints each comment, never storing one', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  await run(['request', 'ms-MY', 'out', ...ARGS, '--today', '2026-12-02'], dir)
+  const request = join(dir, 'out', 'translations-ms-MY-2026-12-02.xlsx')
+  await saveXlsx(join(dir, 'back.xlsx'), await answered(request, { 'finisher:language.label': ['Bahasa', 'Or "Bahasa antara muka"?'] }))
+  const lines = await run(['merge', 'ms-MY', 'back.xlsx', ...ARGS, '--today', '2026-12-05'], dir)
+  assert.match(lines[1] ?? '', /back\.xlsx: ms-MY: 1 taken, 0 replaced, 0 already so, 1 left blank, 0 refused; the register written$/)
+  assert.equal(lines[2], '  left blank, row 3, name-graphics:form.name: asked again next time')
+  assert.equal(lines[3], '  comment, row 2, finisher:language.label: "Or \\"Bahasa antara muka\\"?"')
+  const once = register(dir)
+  assert.deepEqual(once.rows[0].translations['ms-MY'], { text: 'Bahasa', status: 'reviewed', reviewed: '2026-12-05', fingerprint: sha('Language'), english: 'Language' })
+  assert.ok(!readFileSync(join(dir, 'register.json'), 'utf8').includes('antara muka'))
+
+  const { csv } = await modules()
+  writeFileSync(join(dir, 'back.csv'), csv.toCsv(await answered(request, { 'finisher:language.label': ['Bahasa', ''], 'name-graphics:form.name': ['Nama', ''] })))
+  const again = await run(['merge', 'ms-MY', 'back.csv', ...ARGS, '--today', '2026-12-06'], dir)
+  assert.match(again[1] ?? '', /1 taken, 0 replaced, 1 already so, 0 left blank, 0 refused; the register written$/)
+  assert.deepEqual(again.slice(2), ['  already so, row 2, finisher:language.label: its review of 2026-12-05 kept'])
+  assert.equal(register(dir).rows[0].translations['ms-MY'].reviewed, '2026-12-05')
+  assert.equal(register(dir).rows[1].translations['ms-MY'].text, 'Nama')
+  const settled = readFileSync(join(dir, 'register.json'), 'utf8')
+  const last = await run(['merge', 'ms-MY', 'back.csv', ...ARGS, '--today', '2026-12-07'], dir)
+  assert.match(last[1] ?? '', /0 taken, 0 replaced, 2 already so, 0 left blank, 0 refused; the register unchanged$/)
+  assert.deepEqual(last.slice(2), [
+    '  already so, row 2, finisher:language.label: its review of 2026-12-05 kept',
+    '  already so, row 3, name-graphics:form.name: its review of 2026-12-06 kept',
+  ])
+  assert.equal(readFileSync(join(dir, 'register.json'), 'utf8'), settled)
+})
+
+/**
+ * A stored zip of these entries, as a spreadsheet program might write a workbook back.
+ *
+ * @param {Map<string, Buffer>} entries
+ * @returns {Buffer}
+ */
+function storedZip(entries) {
+  /** @type {Buffer[]} */
+  const locals = []
+  /** @type {Buffer[]} */
+  const central = []
+  let offset = 0
+  for (const [name, data] of entries) {
+    const nameBytes = Buffer.from(name, 'utf8')
+    const local = Buffer.alloc(30)
+    local.writeUInt32LE(0x04034b50, 0)
+    local.writeUInt16LE(20, 4)
+    local.writeUInt32LE(crc32(data), 14)
+    local.writeUInt32LE(data.length, 18)
+    local.writeUInt32LE(data.length, 22)
+    local.writeUInt16LE(nameBytes.length, 26)
+    const record = Buffer.alloc(46)
+    record.writeUInt32LE(0x02014b50, 0)
+    record.writeUInt16LE(20, 4)
+    record.writeUInt16LE(20, 6)
+    record.writeUInt32LE(crc32(data), 16)
+    record.writeUInt32LE(data.length, 20)
+    record.writeUInt32LE(data.length, 24)
+    record.writeUInt16LE(nameBytes.length, 28)
+    record.writeUInt32LE(offset, 42)
+    locals.push(local, nameBytes, data)
+    central.push(record, nameBytes)
+    offset += 30 + nameBytes.length + data.length
+  }
+  const directory = Buffer.concat(central)
+  const end = Buffer.alloc(22)
+  end.writeUInt32LE(0x06054b50, 0)
+  end.writeUInt16LE(entries.size, 8)
+  end.writeUInt16LE(entries.size, 10)
+  end.writeUInt32LE(directory.length, 12)
+  end.writeUInt32LE(offset, 16)
+  return Buffer.concat([...locals, directory, end])
+}
+
+test('a merge refuses an answer a formula worked out, such as GOOGLETRANSLATE, and takes the typed ones', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  await run(['request', 'ms-MY', 'out', ...ARGS, '--today', '2026-12-02'], dir)
+  await saveXlsx(join(dir, 'typed.xlsx'), await answered(join(dir, 'out', 'translations-ms-MY-2026-12-02.xlsx'), { 'finisher:language.label': ['Bahasa', ''], 'name-graphics:form.name': ['Nama', ''] }))
+  const { reader } = await modules()
+  const entries = reader.unzip(readFileSync(join(dir, 'typed.xlsx')))
+  const sheet = entries.get('xl/worksheets/sheet1.xml')?.toString('utf8') ?? ''
+  const computed = sheet.replace(/<c r="([A-Z]+2)" t="inlineStr" s="\d"><is><t xml:space="preserve">Bahasa<\/t><\/is><\/c>/, '<c r="$1" t="str"><f>GOOGLETRANSLATE(F2,"en","ms")</f><v>Bahasa</v></c>')
+  assert.notEqual(computed, sheet)
+  entries.set('xl/worksheets/sheet1.xml', Buffer.from(computed, 'utf8'))
+  writeFileSync(join(dir, 'back.xlsx'), storedZip(entries))
+  const lines = await run(['merge', 'ms-MY', 'back.xlsx', ...ARGS, '--today', '2026-12-05'], dir)
+  assert.match(lines[1] ?? '', /1 taken, 0 replaced, 0 already so, 0 left blank, 1 refused; the register written$/)
+  assert.equal(lines[2], '  refused, row 2, finisher:language.label: not typed text: the "your translation" cell is a formula: type or paste the text itself, as values')
+  const after = register(dir)
+  assert.deepEqual(after.rows[0].translations, {})
+  assert.equal(after.rows[1].translations['ms-MY'].text, 'Nama')
+})
+
+test('a second colleague’s .csv, saved with semicolons, is merged, and its blank row says the first colleague’s review stands', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  await run(['request', 'ms-MY', 'out', ...ARGS, '--today', '2026-12-02'], dir)
+  const request = join(dir, 'out', 'translations-ms-MY-2026-12-02.xlsx')
+  await saveXlsx(join(dir, 'first.xlsx'), await answered(request, { 'finisher:language.label': ['Bahasa', ''] }))
+  await run(['merge', 'ms-MY', 'first.xlsx', ...ARGS, '--today', '2026-12-05'], dir)
+  const rows = await answered(request, { 'name-graphics:form.name': ['Nama; nama penuh', 'Or "Nama"?'] })
+  const quote = (/** @type {string} */ cell) => (/[;"\n]/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell)
+  writeFileSync(join(dir, 'second.csv'), `\uFEFF${rows.map((row) => row.map(quote).join(';')).join('\r\n')}\r\n`)
+  const lines = await run(['merge', 'ms-MY', 'second.csv', ...ARGS, '--today', '2026-12-06'], dir)
+  assert.match(lines[1] ?? '', /1 taken, 0 replaced, 0 already so, 1 left blank, 0 refused; the register written$/)
+  assert.equal(lines[2], '  left blank, row 2, finisher:language.label: its review of 2026-12-05 stands')
+  assert.equal(register(dir).rows[1].translations['ms-MY'].text, 'Nama; nama penuh')
+  assert.equal(register(dir).rows[0].translations['ms-MY'].text, 'Bahasa')
+})
+
+test('a blank row whose English changed while out for translation says so, naming the English now', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  await run(['request', 'ms-MY', 'out', ...ARGS, '--today', '2026-12-02'], dir)
+  await saveXlsx(join(dir, 'back.xlsx'), await answered(join(dir, 'out', 'translations-ms-MY-2026-12-02.xlsx'), { 'name-graphics:form.name': ['Nama', ''] }))
+  writeFileSync(join(dir, 'sources.json'), JSON.stringify([source('language.label', 'Page language'), SOURCES[1]]))
+  const lines = await run(['merge', 'ms-MY', 'back.xlsx', ...ARGS, '--today', '2026-12-05'], dir)
+  assert.match(lines[1] ?? '', /1 taken, 0 replaced, 0 already so, 1 left blank, 0 refused; the register written$/)
+  assert.equal(lines[2], '  left blank, row 2, finisher:language.label: asked again next time; changed while out for translation, the English now "Page language"')
+})
+
+test('a .csv names its language only in its rows: a Malay return merged as Chinese is refused row by row, nothing taken', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  await run(['request', 'ms-MY', 'out', ...ARGS, '--today', '2026-12-02'], dir)
+  const { csv } = await modules()
+  writeFileSync(join(dir, 'back.csv'), csv.toCsv(await answered(join(dir, 'out', 'translations-ms-MY-2026-12-02.xlsx'), { 'finisher:language.label': ['Bahasa', ''], 'name-graphics:form.name': ['Nama', ''] })))
+  const before = readFileSync(join(dir, 'register.json'), 'utf8')
+  const lines = await run(['merge', 'zh-Hans', 'back.csv', ...ARGS, '--today', '2026-12-05'], dir)
+  assert.match(lines[1] ?? '', /0 taken, 0 replaced, 0 already so, 0 left blank, 2 refused; the register unchanged$/)
+  assert.equal(lines[2], '  refused, row 2, finisher:language.label: for another language: it was asked in ms-MY, not zh-Hans')
+  assert.equal(readFileSync(join(dir, 'register.json'), 'utf8'), before)
+})
+
+test('a merge refreshes first: an answer to English changed since it was asked is refused, the rest taken, in one write', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  await run(['request', 'ms-MY', 'out', ...ARGS, '--today', '2026-12-02'], dir)
+  const request = join(dir, 'out', 'translations-ms-MY-2026-12-02.xlsx')
+  await saveXlsx(join(dir, 'back.xlsx'), await answered(request, { 'finisher:language.label': ['Bahasa', ''], 'name-graphics:form.name': ['Nama {who}', ''] }))
+  writeFileSync(join(dir, 'sources.json'), JSON.stringify([source('language.label', 'Page language'), SOURCES[1]]))
+  const lines = await run(['merge', 'ms-MY', 'back.xlsx', ...ARGS, '--today', '2026-12-05'], dir)
+  assert.match(lines[0] ?? '', /1 changed/)
+  assert.match(lines[1] ?? '', /0 taken, 0 replaced, 0 already so, 0 left blank, 2 refused; the register written$/)
+  assert.match(lines[2] ?? '', /refused, row 2, finisher:language\.label: changed while out for translation: the English is now "Page language"/)
+  assert.match(lines[3] ?? '', /refused, row 3, name-graphics:form\.name: placeholders differ/)
+  const after = register(dir)
+  assert.equal(after.rows[0].english, 'Page language')
+  assert.deepEqual(after.rows[0].translations, {})
+})
+
+test('each merge refusal writes nothing, though the English has changed: a file of another kind, absent, not a workbook, without the sheet or the columns, or for a language not translated', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  await run(['request', 'ms-MY', 'out', ...ARGS, '--today', '2026-12-02'], dir)
+  await saveXlsx(join(dir, 'back.xlsx'), await answered(join(dir, 'out', 'translations-ms-MY-2026-12-02.xlsx'), { 'finisher:language.label': ['Bahasa', ''] }))
+  writeFileSync(join(dir, 'sources.json'), JSON.stringify([source('language.label', 'Page language'), SOURCES[1]]))
+  writeFileSync(join(dir, 'back.txt'), 'key\n')
+  writeFileSync(join(dir, 'broken.xlsx'), 'not a zip')
+  writeFileSync(join(dir, 'instructions.csv'), 'How to fill this request: Bahasa Melayu\n')
+  writeFileSync(join(dir, 'latin1.csv'), Buffer.from([0x6b, 0x65, 0x79, 0xe9, 0x0a]))
+  const before = readFileSync(join(dir, 'register.json'), 'utf8')
+  const refused = async (/** @type {string[]} */ args, /** @type {RegExp} */ why) =>
+    assert.rejects(run(['merge', ...args, ...ARGS, '--today', '2026-12-05'], dir), (error) => error instanceof Refusal && why.test(error.message))
+  await refused(['ms-MY', 'back.txt'], /neither an \.xlsx nor a \.csv/)
+  await refused(['ms-MY', 'gone.xlsx'], /gone\.xlsx cannot be read: ENOENT/)
+  await refused(['ms-MY', 'gone.csv'], /gone\.csv does not exist/)
+  await refused(['ms-MY', 'broken.xlsx'], /cannot be read as a workbook: workbook: not a zip/)
+  await refused(['zh-Hans', 'back.xlsx'], /has no sheet zh-Hans, only ms-MY: is it the zh-Hans request\?/)
+  await refused(['ms-MY', 'instructions.csv'], /instructions\.csv: the sheet has no column "key", "language", "messages", "fingerprint", "your translation"/)
+  await refused(['ms-MY', 'latin1.csv'], /latin1\.csv is not UTF-8 text/)
+  await refused(['fr', 'back.xlsx'], /does not translate into fr/)
+  assert.equal(readFileSync(join(dir, 'register.json'), 'utf8'), before)
 })
 
 test('the script exits 0 done, 1 refused and 2 for a usage error', (t) => {

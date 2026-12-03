@@ -24,9 +24,11 @@ export function toCsv(rows: readonly (readonly string[])[]): string {
 
 /**
  * CSV back into rows of cells: RFC 4180 quoting, either line end, a leading
- * byte-order mark ignored. What Google Sheets, Excel and Numbers write.
+ * byte-order mark ignored. What Google Sheets, Excel and Numbers write; Excel
+ * separates with the system's list separator, a semicolon where the decimal
+ * mark is a comma, so `separator` may name another (UVT-4).
  */
-export function parseCsv(text: string): string[][] {
+export function parseCsv(text: string, separator = ','): string[][] {
   const rows: string[][] = []
   let row: string[] = []
   let cell = ''
@@ -41,7 +43,7 @@ export function parseCsv(text: string): string[][] {
       } else if (char === '"') quoted = false
       else cell += char
     } else if (char === '"') quoted = true
-    else if (char === ',') {
+    else if (char === separator) {
       row.push(cell)
       cell = ''
     } else if (char === '\n' || char === '\r') {

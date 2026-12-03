@@ -3,6 +3,7 @@
 //
 //   node scripts/translations.mjs refresh --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
 //   node scripts/translations.mjs request <tag> <out folder> --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+//   node scripts/translations.mjs merge <tag> <returned .xlsx or .csv> --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
 //
 // Each reads the register, `shared/i18n/register.json` (or `--register`), and
 // the joins of rows two tools share, `shared/i18n/joins.json` (or `--joins`),
@@ -14,9 +15,14 @@
 // a new register where there is none. `request` does the same first, so a
 // reviewed row whose English has since changed is asked for, then writes one
 // language's change-only workbook, `translations-<tag>-<day>.xlsx`, into the
-// folder, never over a file already there. Both refuse to drop every row of a
-// tool that gives none, the sign of a broken source rather than a tool
-// emptied. Every check comes before any write: a refusal writes nothing. The
+// folder, never over a file already there. `merge` refreshes too, so an
+// answer is taken only against the English now, then merges a colleague's
+// returned request: the language's sheet of an `.xlsx`, or a `.csv` saved from
+// it. An answer is taken only where its row's messages and fingerprint are
+// those it was asked for and its placeholders the English's, marked reviewed
+// with the day; every other row is reported, and comments are printed, never
+// stored. Each refuses to drop every row of a tool that gives none, the sign
+// of a broken source rather than a tool emptied. Every check comes before any write: a refusal writes nothing. The
 // writes are all or none: the register staged beside itself, a request's
 // workbook placed, then the register renamed into place; a failure removes
 // what the run made, so the same command can be run again.
@@ -37,10 +43,11 @@ const REGISTER = 'shared/i18n/register.json'
 const JOINS = 'shared/i18n/joins.json'
 const OPTIONS = ['sources', 'register', 'joins', 'today']
 /** Each command's count of positional arguments. */
-const COMMANDS = /** @type {const} */ ({ refresh: 0, request: 2 })
+const COMMANDS = /** @type {const} */ ({ refresh: 0, request: 2, merge: 2 })
 const USAGE = `usage:
   node scripts/translations.mjs refresh --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
-  node scripts/translations.mjs request <tag> <out folder> --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]`
+  node scripts/translations.mjs request <tag> <out folder> --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+  node scripts/translations.mjs merge <tag> <returned .xlsx or .csv> --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]`
 
 /** A refusal: the command stops with exit 1, having written nothing. */
 export class Refusal extends Error {}
@@ -76,7 +83,7 @@ export function parseArgs(argv) {
     options[name] = value
     i += 1
   }
-  if (command !== 'refresh' && command !== 'request') throw new UsageError(`no command "${command}"`)
+  if (command !== 'refresh' && command !== 'request' && command !== 'merge') throw new UsageError(`no command "${command}"`)
   const wanted = COMMANDS[command]
   if (positional.length !== wanted) throw new UsageError(`${command} takes ${wanted} argument(s), not ${positional.length}`)
   if (!options.sources) throw new UsageError(`${command} needs --sources until each tool's rows are read here`)
@@ -110,6 +117,12 @@ const loadRegister = async () => /** @type {typeof import('../shared/i18n/regist
 
 /** @returns {Promise<typeof import('../shared/i18n/request')>} */
 const loadRequest = async () => /** @type {typeof import('../shared/i18n/request')} */ (await load('request.ts'))
+
+/** @returns {Promise<typeof import('../shared/i18n/merge')>} */
+const loadMerge = async () => /** @type {typeof import('../shared/i18n/merge')} */ (await load('merge.ts'))
+
+/** @returns {Promise<typeof import('../shared/i18n/read-workbook')>} */
+const loadReader = async () => /** @type {typeof import('../shared/i18n/read-workbook')} */ (await load('read-workbook.ts'))
 
 /** UTF-8 read strictly: a byte that is not UTF-8 is a fault, never a replacement character. */
 const UTF8 = new TextDecoder('utf-8', { fatal: true })
@@ -311,6 +324,86 @@ export function commit({ registerPath, text, workbook }, io = {}) {
 }
 
 /**
+ * A returned request's rows, read before anything is written: the sheet
+ * named by the language in an `.xlsx`, with its cells that are not typed
+ * text, or the whole of a `.csv`, which must be UTF-8 and keeps no cell's
+ * type.
+ *
+ * @param {string} path
+ * @param {string} tag
+ * @returns {Promise<{ rows: string[][], untyped: readonly import('../shared/i18n/read-workbook').Untyped[] }>}
+ * @throws {Refusal} for a file that is not there, not read, of another kind, or without the language's sheet
+ */
+async function returnedRows(path, tag) {
+  const kind = /\.(xlsx|csv)$/i.exec(path)?.[1]?.toLowerCase()
+  if (!kind) throw new Refusal(`${path} is neither an .xlsx nor a .csv: send back the request's workbook, or a .csv saved from its ${tag} sheet`)
+  if (kind === 'csv') {
+    const text = textOf(path)
+    if (text === null) throw new Refusal(`${path} does not exist`)
+    const { csvRows } = await loadMerge()
+    return { rows: csvRows(text), untyped: [] }
+  }
+  /** @type {Buffer} */
+  let bytes
+  try {
+    bytes = readFileSync(path)
+  } catch (error) {
+    throw new Refusal(`${path} cannot be read: ${error instanceof Error ? error.message : String(error)}`)
+  }
+  const { readWorkbook } = await loadReader()
+  /** @type {import('../shared/i18n/read-workbook').ReadSheet[]} */
+  let sheets
+  try {
+    sheets = readWorkbook(bytes)
+  } catch (error) {
+    throw new Refusal(`${path} cannot be read as a workbook: ${error instanceof Error ? error.message : String(error)}`)
+  }
+  const sheet = sheets.find((each) => each.name === tag)
+  if (!sheet) throw new Refusal(`${path} has no sheet ${tag}, only ${sheets.map((each) => each.name).join(', ') || 'none'}: is it the ${tag} request?`)
+  return { rows: sheet.rows.map((row) => [...row]), untyped: sheet.untyped }
+}
+
+/**
+ * A merge: the returned answers taken into the refreshed register, the
+ * result judged sound, then written once with the refresh; the lines it
+ * reports. Comments are printed here and never stored.
+ *
+ * @param {import('../shared/i18n/register').Register} refreshed the register refreshed from the tools' rows now
+ * @param {string | null} before the register file's text before the run
+ * @param {{ registerPath: string, file: string, tag: string, returned: Awaited<ReturnType<typeof returnedRows>>, today: string }} what
+ * @returns {Promise<string[]>}
+ * @throws {Refusal}
+ */
+async function merged(refreshed, before, { registerPath, file, tag, returned, today }) {
+  const { answersOf, merge } = await loadMerge()
+  const { problems } = await loadRegister()
+  /** @type {ReturnType<typeof merge>} */
+  let result
+  try {
+    result = merge(refreshed, tag, answersOf(returned.rows, returned.untyped), today)
+  } catch (error) {
+    throw new Refusal(`${file}: ${error instanceof Error ? error.message : String(error)}`)
+  }
+  const unsound = problems(result.register)
+  if (unsound.length > 0) throw new Refusal(`${file} would make the register unsound: ${unsound.slice(0, 3).join('; ')}`)
+  const text = registerText(result.register)
+  const moved = text !== before
+  commit({ registerPath, text: moved ? text : null })
+  const { taken, replaced, already, pending, refused, comments } = result.report
+  return [
+    `merge: ${file}: ${tag}: ${taken.length} taken, ${replaced.length} replaced, ${already.length} already so, ${pending.length} left blank, ${refused.length} refused; the register ${moved ? 'written' : 'unchanged'}`,
+    ...replaced.map(({ id, line, before: was }) => `  replaced, row ${line}, ${id}: it was ${JSON.stringify(was)}`),
+    ...already.map(({ id, line, reviewed }) => `  already so, row ${line}, ${id}: its review of ${reviewed} kept`),
+    ...pending.map(
+      ({ id, line, reviewed, changed }) =>
+        `  left blank, row ${line}, ${id}: ${reviewed === null ? 'asked again next time' : `its review of ${reviewed} stands`}${changed === null ? '' : `; changed while out for translation, the English now ${JSON.stringify(changed)}`}`,
+    ),
+    ...refused.map(({ id, line, why, detail }) => `  refused, row ${line}, ${id || '(no key)'}: ${why}: ${detail}`),
+    ...comments.map(({ id, line, text: comment }) => `  comment, row ${line}, ${id || '(no key)'}: ${JSON.stringify(comment)}`),
+  ]
+}
+
+/**
  * One command run; returns the lines it reports.
  *
  * @param {readonly string[]} argv
@@ -339,13 +432,15 @@ export async function run(argv, cwd = process.cwd()) {
   const joins = /** @type {import('../shared/i18n/register').Joins} */ (joinsText === null ? {} : parsed(joinsText, joinsPath))
   const today = options.today ?? model.day(new Date())
 
-  const [tag = '', folder = ''] = positional
-  const out = join(at(folder), `translations-${tag}-${today}.xlsx`)
+  const [tag = '', second = ''] = positional
+  if (command !== 'refresh' && !register.languages.includes(tag)) throw new Refusal(`the register does not translate into ${tag}`)
+  const folder = at(second)
+  const out = join(folder, `translations-${tag}-${today}.xlsx`)
   if (command === 'request') {
-    if (!register.languages.includes(tag)) throw new Refusal(`the register does not translate into ${tag}`)
-    if (existsSync(at(folder)) && !statSync(at(folder)).isDirectory()) throw new Refusal(`${at(folder)} is not a folder`)
+    if (existsSync(folder) && !statSync(folder).isDirectory()) throw new Refusal(`${folder} is not a folder`)
     if (existsSync(out)) throw new Refusal(`${out} exists already: move it, or ask into another folder`)
   }
+  const returned = command === 'merge' ? await returnedRows(at(second), tag) : { rows: [], untyped: [] }
 
   /** @type {ReturnType<typeof model.refresh>} */
   let after
@@ -369,6 +464,7 @@ export async function run(argv, cwd = process.cwd()) {
     commit({ registerPath, text: moved ? text : null })
     return lines
   }
+  if (command === 'merge') return [...lines, ...(await merged(after.register, before, { registerPath, file: at(second), tag, returned, today }))]
   const { requestRows, requestWorkbook } = await loadRequest()
   const asked = requestRows(after.register, tag).length - 1
   /** @type {Uint8Array} */
