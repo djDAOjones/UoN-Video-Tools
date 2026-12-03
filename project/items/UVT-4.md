@@ -23,7 +23,7 @@ and VNG-12, each blocked on this item.
 
 Updated: 2026-12-03
 
-Next step: step 2 of the plan (decisions, 2026-12-03): the register's model, its refresh from every tool's rows and the rows a request takes, on a two-tool fixture.
+Next step: step 3 of the plan (decisions, 2026-12-03): the change-only request, one workbook per language, protected but for the answer and the comments, and a root script, scripts/translations.mjs, whose request first refreshes the register from every tool's current English, so a reviewed row whose English has since changed is asked for; each request row carries its messages' source ids, which the merge checks, so a join's id given to other messages is never answered by an old request.
 
 Open question: Owner: the plan's five questions (decisions, 2026-12-03), above all the second, where the generated tables live, on which the seed waits; steps 2 to 4 build the defaults of the first, third and fourth, each a small change before the seed if answered otherwise.
 
