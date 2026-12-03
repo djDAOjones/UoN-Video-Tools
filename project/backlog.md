@@ -24,8 +24,7 @@
 
 ### The shared translation register — the owner's word of 2026-11-26
 
-- [~] UVT-4 — The translation register: one record of every tool's words, and change-only requests to the colleagues — since 2026-11-26 — (from: INTAKE, 2026-11-26)
-- [!] UVT-5 — The colleagues' first round: who checks zh-Hans and ms-MY, the first request, the answers merged — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: UVT-4, VH-129's words and the owner's choice of colleagues
+- [!] UVT-5 — The colleagues' first round: who checks zh-Hans and ms-MY, the first request, the answers merged — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: the owner's choice of colleagues
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
 
