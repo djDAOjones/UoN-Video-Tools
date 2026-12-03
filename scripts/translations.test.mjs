@@ -1,17 +1,19 @@
 // Tests for the translation register's commands (UVT-4), run by `node --test` in the root gate: the command line,
 // a refresh writing and rewriting a register, a request refreshing first so a reviewed row whose English has changed
-// is asked for, a merge taking a returned request's answers, and each refusal writing nothing.
+// is asked for, a merge taking a returned request's answers, a seed taking shipped drafts, the tables written with the
+// register and checked against it, the Finisher's rows read from the Finisher, and each refusal writing nothing.
+// Every run here names a register in a folder of its own: none writes the repository's.
 import { Buffer } from 'node:buffer'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
+import { existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { crc32 } from 'node:zlib'
 import { runnerImport } from 'vite'
-import { commit, parseArgs, Refusal, ROOT, run, stage, UsageError, writeNew } from './translations.mjs'
+import { commit, finisherDrafts, finisherRows, finisherSources, parseArgs, Refusal, ROOT, run, stage, UsageError, writeNew } from './translations.mjs'
 
 const SCRIPT = join(ROOT, 'scripts', 'translations.mjs')
 
@@ -49,7 +51,7 @@ const sha = (text) => createHash('sha256').update(text, 'utf8').digest('hex')
 
 const ARGS = ['--sources', 'sources.json', '--register', 'register.json', '--joins', 'joins.json']
 
-test('the command line: three commands, their arguments, and four options each given once', () => {
+test('the command line: five commands, their arguments, and five options each given once, --drafts for seed alone', () => {
   assert.deepEqual(parseArgs(['refresh', '--sources', 's.json']), { command: 'refresh', positional: [], options: { sources: 's.json' } })
   assert.deepEqual(parseArgs(['request', 'zh-Hans', 'out', '--sources', 's.json', '--today', '2026-12-03']), {
     command: 'request',
@@ -65,7 +67,12 @@ test('the command line: three commands, their arguments, and four options each g
   assert.throws(() => parseArgs(['refresh', '--source', 's']), /unknown option --source/)
   assert.throws(() => parseArgs(['refresh', '--sources']), /--sources needs a value/)
   assert.throws(() => parseArgs(['refresh', '--sources', 'a', '--sources', 'b']), /--sources is given twice/)
-  assert.throws(() => parseArgs(['refresh']), /needs --sources/)
+  assert.deepEqual(parseArgs(['refresh']), { command: 'refresh', positional: [], options: {} })
+  assert.deepEqual(parseArgs(['seed', '--drafts', 'd.json']).options, { drafts: 'd.json' })
+  assert.equal(parseArgs(['check']).command, 'check')
+  assert.throws(() => parseArgs(['check', 'x']), /check takes 0 argument/)
+  assert.throws(() => parseArgs(['refresh', '--drafts', 'd.json']), /--drafts is for seed alone/)
+  assert.throws(() => parseArgs(['toString']), /no command "toString"/)
 })
 
 test('refresh makes a register where there is none, and a rerun leaves it as it is, not even rewritten', async (t) => {
@@ -109,6 +116,9 @@ test('a request refreshes first, so a reviewed row whose English has changed is 
   assert.ok(sheet.includes('finisher:language.label'))
   assert.ok(sheet.includes('Page language'))
   assert.ok(sheet.includes('语言'))
+  const table = JSON.parse(readFileSync(join(dir, 'tables', 'finisher-staff.zh-Hans.json'), 'utf8'))
+  assert.deepEqual(table.messages, { 'language.label': { text: '语言', status: 'outdated' } })
+  assert.equal((await run(['check', ...ARGS], dir))[1], "check: the register is in step with the tools' English")
 })
 
 test('each refusal writes nothing, though the English has changed: a language not translated, a request already there, a folder that is a file', async (t) => {
@@ -200,6 +210,73 @@ test('a commit is all or none: a failure at any write takes back what it placed,
   commit(writes)
   assert.equal(readFileSync(registerPath, 'utf8'), 'new\n')
   assert.equal(readFileSync(out, 'utf8'), 'workbook')
+})
+
+test('a commit that fails last puts every table back as it was, its mode with it; one it cannot put back is named, with where it is kept', (t) => {
+  const dir = folder(t)
+  const registerPath = join(dir, 'register.json')
+  const tables = join(dir, 'tables')
+  mkdirSync(tables)
+  writeFileSync(registerPath, 'old\n')
+  const stale = join(tables, 'name-graphics.ms-MY.json')
+  const replaced = join(tables, 'finisher-staff.ms-MY.json')
+  const created = join(tables, 'finisher-student.ms-MY.json')
+  writeFileSync(stale, 'stale\n', { mode: 0o600 })
+  writeFileSync(replaced, 'before\n', { mode: 0o600 })
+  const writes = { registerPath, text: 'new\n', tables: { write: [{ path: replaced, text: 'after\n' }, { path: created, text: 'made\n' }], remove: [stale] } }
+  const state = () => Object.fromEntries(readdirSync(tables).sort().map((name) => [name, [readFileSync(join(tables, name), 'utf8'), statSync(join(tables, name)).mode & 0o777]]))
+  const before = state()
+  const last = (/** @type {string} */ from, /** @type {string} */ to) => {
+    if (to === registerPath) throw fault('EACCES')
+    renameSync(from, to)
+  }
+  assert.throws(() => commit(writes, { rename: last }), (error) => /** @type {NodeJS.ErrnoException} */ (error).code === 'EACCES' && !/could not be put back/.test(String(error)))
+  assert.deepEqual(state(), before)
+  assert.equal(readFileSync(registerPath, 'utf8'), 'old\n')
+
+  const stuckBack = (/** @type {string} */ from, /** @type {string} */ to) => {
+    if (to === registerPath || (from.endsWith('.before') && to === stale)) throw fault('EACCES')
+    renameSync(from, to)
+  }
+  assert.throws(() => commit(writes, { rename: stuckBack }), (error) => error instanceof Error && /EACCES.*could not be put back: .*name-graphics\.ms-MY\.json, kept as .*\.name-graphics\.ms-MY\.json\.\d+-[0-9a-f]+\.before/.test(error.message))
+  const keptAs = readdirSync(tables).find((name) => name.endsWith('.before'))
+  assert.ok(keptAs)
+  assert.equal(readFileSync(join(tables, keptAs), 'utf8'), 'stale\n')
+  renameSync(join(tables, keptAs), stale)
+  assert.deepEqual(state(), before)
+
+  assert.deepEqual(commit(writes), { kept: [] })
+  assert.deepEqual(readdirSync(tables).sort(), ['finisher-staff.ms-MY.json', 'finisher-student.ms-MY.json'])
+  assert.equal(readFileSync(replaced, 'utf8'), 'after\n')
+  assert.equal(readFileSync(created, 'utf8'), 'made\n')
+  assert.equal(readFileSync(registerPath, 'utf8'), 'new\n')
+})
+
+test('a commit that fails takes back the folders it made, and only those', (t) => {
+  const dir = folder(t)
+  const registerPath = join(dir, 'fresh', 'register.json')
+  const table = join(dir, 'fresh', 'tables', 'deep', 'name-graphics.ms-MY.json')
+  let writes = 0
+  const second = (/** @type {number} */ fd, /** @type {string | Uint8Array} */ data) => {
+    writes += 1
+    if (writes === 2) throw fault('ENOSPC')
+    writeFileSync(fd, data)
+  }
+  assert.throws(() => commit({ registerPath, text: 'new\n', tables: { write: [{ path: table, text: 'made\n' }], remove: [] } }, { write: second }), /ENOSPC/)
+  assert.deepEqual(readdirSync(dir).sort(), ['sources.json'])
+  mkdirSync(join(dir, 'fresh', 'tables'), { recursive: true })
+  writeFileSync(join(dir, 'fresh', 'tables', 'theirs.txt'), 'kept')
+  writes = 0
+  assert.throws(() => commit({ registerPath, text: 'new\n', tables: { write: [{ path: table, text: 'made\n' }], remove: [] } }, { write: second }), /ENOSPC/)
+  assert.deepEqual(readdirSync(join(dir, 'fresh', 'tables')), ['theirs.txt'])
+  // The workbook's folder too, made in the commit, not before it.
+  const out = join(dir, 'asked', 'deep', 'translations-ms-MY-2026-12-05.xlsx')
+  const placing = (/** @type {string} */ from, /** @type {string} */ to) => {
+    if (to === registerPath) throw fault('EACCES')
+    renameSync(from, to)
+  }
+  assert.throws(() => commit({ registerPath, text: 'new\n', workbook: { out, bytes: Buffer.from('workbook') } }, { rename: placing }), /EACCES/)
+  assert.ok(!existsSync(join(dir, 'asked')))
 })
 
 test('a commit refuses a workbook without its bytes, and takes back only a workbook it placed', (t) => {
@@ -357,7 +434,8 @@ test('a merge takes a returned request’s answers, from an .xlsx or a .csv, and
   writeFileSync(join(dir, 'back.csv'), csv.toCsv(await answered(request, { 'finisher:language.label': ['Bahasa', ''], 'name-graphics:form.name': ['Nama', ''] })))
   const again = await run(['merge', 'ms-MY', 'back.csv', ...ARGS, '--today', '2026-12-06'], dir)
   assert.match(again[1] ?? '', /1 taken, 0 replaced, 1 already so, 0 left blank, 0 refused; the register written$/)
-  assert.deepEqual(again.slice(2), ['  already so, row 2, finisher:language.label: its review of 2026-12-05 kept'])
+  assert.deepEqual(again.slice(2, -1), ['  already so, row 2, finisher:language.label: its review of 2026-12-05 kept'])
+  assert.match(again.at(-1) ?? '', /^tables: .*tables: 1 written, 0 removed$/)
   assert.equal(register(dir).rows[0].translations['ms-MY'].reviewed, '2026-12-05')
   assert.equal(register(dir).rows[1].translations['ms-MY'].text, 'Nama')
   const settled = readFileSync(join(dir, 'register.json'), 'utf8')
@@ -525,7 +603,353 @@ test('the script exits 0 done, 1 refused and 2 for a usage error', (t) => {
   const refused = node('request', 'fr', 'out', ...ARGS)
   assert.equal(refused.status, 1)
   assert.match(refused.stderr, /translations: the register does not translate into fr/)
-  const usage = node('refresh')
+  const usage = node('refresh', 'extra')
   assert.equal(usage.status, 2)
-  assert.match(usage.stderr, /needs --sources[\s\S]*usage:/)
+  assert.match(usage.stderr, /refresh takes 0 argument[\s\S]*usage:/)
+})
+
+/**
+ * Every file under a folder with its text, for a check that nothing was written.
+ *
+ * @param {string} dir
+ * @returns {Record<string, string>}
+ */
+function snapshot(dir) {
+  /** @type {Record<string, string>} */
+  const files = {}
+  for (const name of readdirSync(dir, { recursive: true, encoding: 'utf8' })) {
+    const path = join(dir, name)
+    if (statSync(path).isFile()) files[name] = readFileSync(path, 'utf8')
+  }
+  return files
+}
+
+test('a seed takes each row’s shipped draft as a machine translation and writes the tables; a second seed changes nothing; a draft missing writes nothing', async (t) => {
+  const dir = folder(t)
+  const drafts = (/** @type {string} */ english) => [
+    { tool: 'finisher', tag: 'zh-Hans', texts: { 'language.label': '语言' }, madeFrom: { 'language.label': english } },
+    { tool: 'finisher', tag: 'ms-MY', texts: { 'language.label': 'Bahasa' }, madeFrom: { 'language.label': 'Language' } },
+  ]
+  writeFileSync(join(dir, 'drafts.json'), JSON.stringify([{ ...drafts('Lang')[0], texts: {} }]))
+  await assert.rejects(run(['seed', ...ARGS, '--drafts', 'drafts.json', '--today', '2026-12-03'], dir), (error) => error instanceof Refusal && /no draft for finisher:language.label/.test(error.message))
+  assert.deepEqual(readdirSync(dir).sort(), ['drafts.json', 'sources.json'])
+
+  writeFileSync(join(dir, 'drafts.json'), JSON.stringify(drafts('Lang')))
+  const lines = await run(['seed', ...ARGS, '--drafts', 'drafts.json', '--today', '2026-12-03'], dir)
+  assert.deepEqual(lines.slice(1), [
+    'seed: finisher zh-Hans: 1 drafts taken, 1 of them made from English changed since; 0 rows already translated, kept',
+    'seed: finisher ms-MY: 1 drafts taken, 0 of them made from English changed since; 0 rows already translated, kept',
+    `tables: ${join(dir, 'tables')}: 6 written, 0 removed`,
+  ])
+  assert.deepEqual(register(dir).rows[0].translations['zh-Hans'], { text: '语言', status: 'outdated', reviewed: null, fingerprint: sha('Lang'), english: 'Lang' })
+  const table = JSON.parse(readFileSync(join(dir, 'tables', 'finisher-student.ms-MY.json'), 'utf8'))
+  assert.deepEqual([table.product, table.language, table.reviewed, table.messages], ['finisher-student', 'ms-MY', false, { 'language.label': { text: 'Bahasa', status: 'machine' } }])
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'tables', 'name-graphics.ms-MY.json'), 'utf8')).messages, {})
+
+  const settled = snapshot(dir)
+  writeFileSync(join(dir, 'drafts.json'), JSON.stringify(drafts('Language')))
+  const again = await run(['seed', ...ARGS, '--drafts', 'drafts.json', '--today', '2026-12-04'], dir)
+  assert.deepEqual(again.slice(1), [
+    'seed: finisher zh-Hans: 0 drafts taken, 0 of them made from English changed since; 1 rows already translated, kept',
+    'seed: finisher ms-MY: 0 drafts taken, 0 of them made from English changed since; 1 rows already translated, kept',
+  ])
+  assert.deepEqual({ ...snapshot(dir), 'drafts.json': '' }, { ...settled, 'drafts.json': '' })
+})
+
+test('check writes nothing: it passes tables as the register gives them, refuses one changed, missing or not the register’s, and reports the lag behind the tools without failing', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  assert.deepEqual(await run(['check', ...ARGS], dir), [
+    `check: ${join(dir, 'register.json')}: sound, 2 rows; 6 tables, each as the register gives it`,
+    "check: the register is in step with the tools' English",
+  ])
+  // Neither the register's layout nor the order of its members is lag: only its content is compared with the tools'.
+  const laid = readFileSync(join(dir, 'register.json'), 'utf8')
+  writeFileSync(join(dir, 'register.json'), JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(laid)).reverse())))
+  assert.equal((await run(['check', ...ARGS], dir))[1], "check: the register is in step with the tools' English")
+  assert.match((await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir))[0], /; unchanged$/)
+  assert.equal(readFileSync(join(dir, 'register.json'), 'utf8'), laid)
+  writeFileSync(join(dir, 'sources.json'), JSON.stringify([source('language.label', 'Page language'), SOURCES[1], source('title', 'Title')]))
+  const before = snapshot(dir)
+  const lag = await run(['check', ...ARGS, '--today', '2026-12-02'], dir)
+  assert.equal(lag[1], "check: the register lags the tools' English: 1 to add, 0 to carry, 1 changed, 0 to drop; run refresh to take them in")
+  assert.deepEqual(snapshot(dir), before)
+
+  const table = join(dir, 'tables', 'name-graphics.zh-Hans.json')
+  const text = readFileSync(table, 'utf8')
+  writeFileSync(table, text.replace('"reviewed": false', '"reviewed": true'))
+  const out = (/** @type {RegExp} */ why) => (/** @type {unknown} */ error) => error instanceof Refusal && /the tables are out of step with the register/.test(error.message) && why.test(error.message)
+  await assert.rejects(run(['check', ...ARGS], dir), out(/name-graphics\.zh-Hans\.json differs from the register.*run refresh to write them$/))
+  rmSync(table)
+  await assert.rejects(run(['check', ...ARGS], dir), out(/name-graphics\.zh-Hans\.json is missing/))
+  for (const name of ['.DS_Store', 'notes.txt', 'register.backup.json']) writeFileSync(join(dir, 'tables', name), 'mine')
+  writeFileSync(join(dir, 'tables', 'name-graphics.fr.json'), '{}\n')
+  await assert.rejects(run(['check', ...ARGS], dir), out(/is missing; .*name-graphics\.fr\.json is no table of the register: run refresh/))
+
+  const mended = await run(['refresh', ...ARGS, '--today', '2026-12-02'], dir)
+  assert.equal(mended.at(-1), `tables: ${join(dir, 'tables')}: 1 written, 1 removed`)
+  assert.equal(readFileSync(table, 'utf8'), text)
+  assert.ok(!existsSync(join(dir, 'tables', 'name-graphics.fr.json')))
+  for (const name of ['.DS_Store', 'notes.txt', 'register.backup.json']) assert.equal(readFileSync(join(dir, 'tables', name), 'utf8'), 'mine')
+  assert.equal((await run(['check', ...ARGS], dir))[1], "check: the register is in step with the tools' English")
+})
+
+test('check reports, without failing, a refresh the tools’ English now refuses, which every write still refuses', async (t) => {
+  const dir = folder(t, [source('language.label', 'Language'), source('language.label', 'Language', { tool: 'name-graphics', products: ['name-graphics'] })])
+  writeFileSync(join(dir, 'joins.json'), JSON.stringify({ 'shared:language.label': ['finisher:language.label', 'name-graphics:language.label'] }))
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  writeFileSync(join(dir, 'sources.json'), JSON.stringify([source('language.label', 'Page language'), source('language.label', 'Language', { tool: 'name-graphics', products: ['name-graphics'] })]))
+  const before = snapshot(dir)
+  const lines = await run(['check', ...ARGS], dir)
+  assert.match(lines[1] ?? '', /^check: the register cannot be refreshed from the tools' English now, and every write refuses until it can: .*shared:language\.label holds two Englishes/)
+  await assert.rejects(run(['refresh', ...ARGS], dir), (error) => error instanceof Refusal && /two Englishes/.test(error.message))
+  assert.deepEqual(snapshot(dir), before)
+})
+
+test('a table whose file name differs only in case is replaced by the table, never removed after it', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  const right = join(dir, 'tables', 'finisher-staff.zh-Hans.json')
+  const text = readFileSync(right, 'utf8')
+  renameSync(right, join(dir, 'tables', 'finisher-staff.zh-hans.json'))
+  await assert.rejects(run(['check', ...ARGS], dir), (error) => error instanceof Refusal && /finisher-staff\.zh-Hans\.json is missing.*finisher-staff\.zh-hans\.json is no table of the register/.test(error.message))
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  assert.ok(readdirSync(join(dir, 'tables')).includes('finisher-staff.zh-Hans.json'))
+  assert.ok(!readdirSync(join(dir, 'tables')).includes('finisher-staff.zh-hans.json'))
+  assert.equal(readFileSync(right, 'utf8'), text)
+  assert.equal((await run(['check', ...ARGS], dir))[1], "check: the register is in step with the tools' English")
+})
+
+test('a request never goes into the register or its tables, nor a register where its tables go, whatever the spelling or link', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  const table = join(dir, 'tables', 'finisher-staff.zh-Hans.json')
+  rmSync(table)
+  symlinkSync(join(dir, 'tables'), join(dir, 'linked'))
+  const before = snapshot(dir)
+  const overlaps = (/** @type {string} */ what) => (/** @type {unknown} */ error) => error instanceof Refusal && error.message.includes(`is ${what} or inside it: ask into a folder of its own`)
+  for (const into of [table, join(dir, 'linked', 'finisher-staff.zh-Hans.json'), join(dir, 'tables'), join(dir, 'linked')])
+    await assert.rejects(run(['request', 'ms-MY', into, ...ARGS], dir), overlaps("the register's tables"))
+  // Spellings the file system takes for the tables folder, where it takes them: on this Mac's, upper case and a long s.
+  for (const spelling of ['TABLES', 'tableſ']) {
+    if (!existsSync(join(dir, spelling))) {
+      t.diagnostic(`this file system keeps "${spelling}" apart from "tables"`)
+      continue
+    }
+    await assert.rejects(run(['request', 'ms-MY', join(dir, spelling, 'finisher-staff.zh-Hans.json'), ...ARGS], dir), overlaps("the register's tables"))
+    await assert.rejects(run(['request', 'ms-MY', join(dir, spelling), ...ARGS], dir), overlaps("the register's tables"))
+  }
+  await assert.rejects(run(['request', 'ms-MY', join(dir, 'register.json', 'out'), ...ARGS], dir), overlaps('the register'))
+  assert.deepEqual(snapshot(dir), before)
+  assert.ok(!existsSync(table))
+
+  // No tables folder yet: the names after the folder both share are compared in any case.
+  const bare = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], bare)
+  rmSync(join(bare, 'tables'), { recursive: true })
+  for (const into of [join(bare, 'Tables', 'out'), join(bare, 'tableſ', 'out')])
+    await assert.rejects(run(['request', 'ms-MY', into, ...ARGS], bare), overlaps("the register's tables"))
+  assert.deepEqual(readdirSync(bare).sort(), ['register.json', 'sources.json'])
+
+  const empty = folder(t)
+  for (const name of ['tables', 'Tables'])
+    await assert.rejects(run(['refresh', '--sources', 'sources.json', '--register', name], empty), (error) => error instanceof Refusal && /is where its own tables go/.test(error.message))
+  assert.deepEqual(readdirSync(empty), ['sources.json'])
+})
+
+test('a missing table whose name the file system takes for an entry that is no table is refused, never written over it', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  const right = join(dir, 'tables', 'finisher-staff.zh-Hans.json')
+  const alias = join(dir, 'tables', 'finiſher-staff.zh-Hans.json')
+  renameSync(right, alias)
+  writeFileSync(alias, 'not a table\n')
+  if (!existsSync(right)) {
+    t.diagnostic('this file system keeps a long s apart from an s: nothing to refuse')
+    return
+  }
+  const taken = (/** @type {unknown} */ error) => error instanceof Refusal && /finisher-staff\.zh-Hans\.json is missing, but the file system takes its name for .*no table of the register/.test(error.message)
+  await assert.rejects(run(['check', ...ARGS], dir), taken)
+  await assert.rejects(run(['refresh', ...ARGS, '--today', '2026-12-02'], dir), taken)
+  assert.deepEqual(readdirSync(join(dir, 'tables')).filter((name) => name.startsWith('fini')).sort(), ['finisher-staff.ms-MY.json', 'finisher-student.ms-MY.json', 'finisher-student.zh-Hans.json', 'finiſher-staff.zh-Hans.json'])
+  assert.equal(readFileSync(alias, 'utf8'), 'not a table\n')
+
+  // The same entry under a second name, a stale table's: neither name nor its bytes may go.
+  const second = join(dir, 'tables', 'finisher-staff.fr.json')
+  linkSync(alias, second)
+  const twice = (/** @type {unknown} */ error) => error instanceof Refusal && /finisher-staff\.zh-Hans\.json is missing, but the file system takes its name for .* an entry with more than one name/.test(error.message)
+  await assert.rejects(run(['refresh', ...ARGS, '--today', '2026-12-02'], dir), twice)
+  assert.equal(readFileSync(alias, 'utf8'), 'not a table\n')
+  assert.equal(readFileSync(second, 'utf8'), 'not a table\n')
+})
+
+test('a table is compared byte for byte, and one that is a link is refused, never replaced by a file', async (t) => {
+  const dir = folder(t)
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  const table = join(dir, 'tables', 'finisher-staff.zh-Hans.json')
+  const text = readFileSync(table, 'utf8')
+  writeFileSync(table, `\uFEFF${text}`)
+  await assert.rejects(run(['check', ...ARGS], dir), (error) => error instanceof Refusal && /finisher-staff\.zh-Hans\.json differs from the register/.test(error.message))
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  assert.equal(readFileSync(table, 'utf8'), text)
+
+  const elsewhere = join(dir, 'elsewhere.json')
+  writeFileSync(elsewhere, 'not a table')
+  rmSync(table)
+  symlinkSync(elsewhere, table)
+  const linked = (/** @type {unknown} */ error) => error instanceof Refusal && /finisher-staff\.zh-Hans\.json is named as a table but is a link/.test(error.message)
+  await assert.rejects(run(['check', ...ARGS], dir), linked)
+  await assert.rejects(run(['refresh', ...ARGS, '--today', '2026-12-02'], dir), linked)
+  assert.ok(lstatSync(table).isSymbolicLink())
+  assert.equal(readFileSync(elsewhere, 'utf8'), 'not a table')
+})
+
+test('no run writes inside a tool’s folder, by link, by a name in another case or by a name that starts with two dots', async (t) => {
+  const dir = folder(t)
+  /**
+   * A path inside a tool's folder that nothing holds, removed after the test only if a run made it.
+   *
+   * @param {string} tool
+   * @param {string} [prefix]
+   */
+  const fresh = (tool, prefix = '.uvt-never-written-') => {
+    const name = `${prefix}${process.pid}-${randomUUID()}`
+    const path = join(ROOT, tool, name)
+    assert.ok(!existsSync(path))
+    t.after(() => {
+      if (existsSync(path)) rmSync(path, { recursive: true, force: true })
+    })
+    return path
+  }
+  const into = (/** @type {string} */ tool, /** @type {RegExp} */ what) => (/** @type {unknown} */ error) => error instanceof Refusal && what.test(error.message) && error.message.includes(`inside ${tool}/`)
+  for (const tool of ['finisher', 'name-graphics']) {
+    for (const inside of [fresh(tool), fresh(tool, '..')]) {
+      await assert.rejects(run(['refresh', '--sources', 'sources.json', '--register', join(inside, 'register.json')], dir), into(tool, /the register would be written/))
+      await assert.rejects(run(['seed', '--sources', 'sources.json', '--register', join(inside, 'register.json'), '--drafts', 'drafts.json'], dir), into(tool, /the register would be written/))
+      assert.ok(!existsSync(inside))
+    }
+  }
+  if (existsSync(join(ROOT, 'FINISHER'))) {
+    const upper = fresh('finisher').replace(`${join(ROOT, 'finisher')}`, join(ROOT, 'FINISHER'))
+    await assert.rejects(run(['refresh', '--sources', 'sources.json', '--register', join(upper, 'register.json')], dir), into('finisher', /the register would be written/))
+    assert.ok(!existsSync(upper))
+  }
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  const out = fresh('name-graphics')
+  await assert.rejects(run(['request', 'ms-MY', out, ...ARGS], dir), into('name-graphics', /the request would be written/))
+  assert.ok(!existsSync(out))
+  symlinkSync(join(ROOT, 'finisher'), join(dir, 'linked'))
+  const through = fresh('finisher')
+  await assert.rejects(run(['request', 'ms-MY', join(dir, 'linked', through.slice(join(ROOT, 'finisher').length + 1)), ...ARGS], dir), into('finisher', /the request would be written/))
+  assert.ok(!existsSync(through))
+  // A link to a folder deep in a tool: its own parents are outside, the folder's are not.
+  symlinkSync(join(ROOT, 'finisher', 'src'), join(dir, 'deep'))
+  const deep = fresh(join('finisher', 'src'))
+  const name = deep.slice(join(ROOT, 'finisher', 'src').length + 1)
+  await assert.rejects(run(['request', 'ms-MY', join(dir, 'deep', name), ...ARGS], dir), into('finisher', /the request would be written/))
+  await assert.rejects(run(['refresh', '--sources', 'sources.json', '--register', join(dir, 'deep', name, 'register.json')], dir), into('finisher', /the register would be written/))
+  assert.ok(!existsSync(deep))
+  // A link to nothing on the path: where it leads cannot be told.
+  const nowhere = fresh('name-graphics')
+  symlinkSync(nowhere, join(dir, 'nowhere'))
+  await assert.rejects(run(['request', 'ms-MY', join(dir, 'nowhere', 'out'), ...ARGS], dir), (error) => error instanceof Refusal && /the request would be written in .*nowhere.*which leads nowhere/.test(error.message))
+  assert.ok(!existsSync(nowhere))
+})
+
+test('the Finisher’s rows: the staff edition’s words in that edition alone, the words drawn into the video marked by key or prefix, and a list out of step named, not thrown', () => {
+  const sheet = [
+    { key: 'app.title.staff', where: 'heading', english: 'UoN Staff Video Finisher', notes: 'a name' },
+    { key: 'titleCard.card.made', where: 'drawn', english: 'Made', notes: '' },
+    { key: 'titleCard.cardinal', where: 'page', english: 'Cardinal', notes: '' },
+    { key: 'closing.internalWords', where: 'drawn', english: 'Internal', notes: '' },
+  ]
+  const { rows, notes } = finisherRows(sheet, ['app.title.staff'])
+  assert.deepEqual(notes, [])
+  assert.deepEqual(rows[0], { tool: 'finisher', key: 'app.title.staff', english: 'UoN Staff Video Finisher', products: ['finisher-staff'], where: 'heading', note: 'a name', drawn: false })
+  assert.deepEqual(rows.map(({ products, drawn }) => [products.length, drawn]), [[1, false], [2, true], [2, false], [2, true]])
+  assert.deepEqual(finisherRows(sheet, ['app.title.gone'], ['titleCard.card', 'closing.words']).notes, [
+    "the Finisher's staff word app.title.gone is no message of its English table",
+    "the drawn words closing.words name no message of the Finisher's English table",
+  ])
+})
+
+/**
+ * A Finisher of the test's own: a sheet of three messages in two languages, `more` replacing any part.
+ *
+ * @param {Record<string, unknown>} [more]
+ * @returns {import('./translations.mjs').Finisher}
+ */
+function fakeFinisher(more = {}) {
+  const rows = [
+    { key: 'app.title.staff', where: 'heading', english: 'Staff Finisher', notes: '' },
+    { key: 'language.label', where: 'switcher', english: 'Language', notes: '' },
+    { key: 'closing.internalWords', where: 'drawn', english: 'Internal', notes: '' },
+    { key: 'titleCard.card.made', where: 'drawn', english: 'Made', notes: '' },
+  ]
+  const filled = [
+    ['key', 'English', 'Chinese (Simplified)', 'Bahasa Malaysia'],
+    ['app.title.staff', 'Staff Finisher', '教职员工', 'Kakitangan'],
+    ['language.label', 'Lang', '语言', 'Bahasa'],
+    ['closing.internalWords', 'Internal', '内部', 'Dalaman'],
+  ]
+  /** @type {(column: number) => object} */
+  const table = (column) => ({ app: { title: { staff: filled[1]?.[column] } }, language: { label: filled[2]?.[column] }, closing: { internalWords: filled[3]?.[column] } })
+  /** @type {import('./translations.mjs').FinisherSheet} */
+  const sheet = {
+    sheetRows: () => rows,
+    messagesOf: (/** @type {object} */ node) => {
+      /** @type {{ key: string, english: string }[]} */
+      const out = []
+      const walk = (/** @type {unknown} */ at, /** @type {string} */ prefix) => {
+        if (typeof at === 'string') out.push({ key: prefix, english: at })
+        else if (at && typeof at === 'object') for (const [key, value] of Object.entries(at)) walk(value, prefix ? `${prefix}.${key}` : key)
+      }
+      walk(node, '')
+      return out
+    },
+    parseCsv: (/** @type {string} */ text) => text.split('\n').filter(Boolean).map((line) => line.split(',')),
+    translationsFrom: (/** @type {readonly (readonly string[])[]} */ cells, /** @type {string} */ heading) => {
+      const at = cells[0]?.indexOf(heading) ?? -1
+      if (at < 0) throw new Error(`no column ${heading}`)
+      return new Map(cells.slice(1).map((row) => [row[0] ?? '', row[at] ?? '']))
+    },
+    SHEET_LANGUAGES: [
+      { tag: 'zh-Hans', heading: 'Chinese (Simplified)' },
+      { tag: 'ms-MY', heading: 'Bahasa Malaysia' },
+    ],
+    FILLED_SHEET: 'reviews/filled.csv',
+  }
+  return {
+    sheet: async () => sheet,
+    staff: async () => ['app.title.staff'],
+    table: async (/** @type {string} */ tag) => table(tag === 'zh-Hans' ? 2 : 3),
+    filled: () => filled.map((row) => row.join(',')).join('\n'),
+    ...more,
+  }
+}
+
+test('the Finisher’s rows and drafts are read through one adapter: every message a draft in each language with the English it was made from, any fault in reading it a refusal', async () => {
+  const { rows, notes } = await finisherSources(fakeFinisher())
+  assert.deepEqual(notes, [])
+  assert.deepEqual(rows.map(({ key, products, drawn }) => [key, products.length, drawn]), [['app.title.staff', 1, false], ['language.label', 2, false], ['closing.internalWords', 2, true], ['titleCard.card.made', 2, true]])
+  const drafts = await finisherDrafts(['zh-Hans', 'ms-MY'], fakeFinisher())
+  assert.deepEqual(drafts.map(({ tool, tag, texts }) => [tool, tag, Object.fromEntries(texts)]), [
+    ['finisher', 'zh-Hans', { 'app.title.staff': '教职员工', 'language.label': '语言', 'closing.internalWords': '内部' }],
+    ['finisher', 'ms-MY', { 'app.title.staff': 'Kakitangan', 'language.label': 'Bahasa', 'closing.internalWords': 'Dalaman' }],
+  ])
+  assert.equal(drafts[0]?.madeFrom.get('language.label'), 'Lang')
+
+  const refused = (/** @type {RegExp} */ why) => (/** @type {unknown} */ error) => error instanceof Refusal && why.test(error.message)
+  const broken = () => {
+    throw new Error('the sheet broke')
+  }
+  const sheetOf = async (/** @type {Record<string, unknown>} */ part) => ({ ...(await fakeFinisher().sheet()), ...part })
+  await assert.rejects(finisherSources(fakeFinisher({ sheet: () => sheetOf({ sheetRows: broken }) })), refused(/the Finisher's rows cannot be read: the sheet broke/))
+  await assert.rejects(finisherSources(fakeFinisher({ sheet: async () => broken() })), refused(/the Finisher's rows cannot be read: the sheet broke/))
+  await assert.rejects(finisherSources(fakeFinisher({ staff: async () => 'app.title.staff' })), refused(/STAFF_ONLY_KEYS is not a list of keys/))
+  await assert.rejects(finisherDrafts(['fr'], fakeFinisher()), refused(/has no column for fr/))
+  await assert.rejects(finisherDrafts(['zh-Hans'], fakeFinisher({ filled: () => null })), refused(/filled sheet reviews\/filled\.csv does not exist/))
+  await assert.rejects(finisherDrafts(['zh-Hans'], fakeFinisher({ table: async () => undefined })), refused(/has no table zhHans/))
+  await assert.rejects(finisherDrafts(['zh-Hans'], fakeFinisher({ table: async () => ({ language: { label: '別' } }) })), refused(/zh-Hans table and its filled sheet differ at language\.label/))
+  await assert.rejects(finisherDrafts(['zh-Hans'], fakeFinisher({ sheet: () => sheetOf({ parseCsv: broken }) })), refused(/the Finisher's drafts cannot be read: the sheet broke/))
 })

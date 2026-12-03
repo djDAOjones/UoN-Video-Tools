@@ -1,0 +1,2140 @@
+{
+  "about": "Written from register.json by scripts/translations.mjs at the root: never edit it by hand.",
+  "product": "finisher-staff",
+  "language": "ms-MY",
+  "reviewed": false,
+  "messages": {
+    "app.title.staff": {
+      "text": "Penyiap Video Kakitangan UoN",
+      "status": "machine"
+    },
+    "app.title.student": {
+      "text": "Penyiap Video Pelajar UoN",
+      "status": "machine"
+    },
+    "app.description": {
+      "text": "Tambahkan penjenamaan Universiti Nottingham yang diluluskan pada video, seimbangkan audionya dan dapatkan fail video yang saiz dan formatnya sesuai untuk tujuan penggunaan anda, tanpa memuat naiknya ke mana-mana.",
+      "status": "machine"
+    },
+    "app.skipLink": {
+      "text": "Langkau ke kandungan utama",
+      "status": "machine"
+    },
+    "language.label": {
+      "text": "Bahasa halaman",
+      "status": "machine"
+    },
+    "language.switched": {
+      "text": "Bahasa halaman: {name}.",
+      "status": "machine"
+    },
+    "language.machine.title": {
+      "text": "Terjemahan mesin",
+      "status": "machine"
+    },
+    "language.machine.text": {
+      "text": "Halaman ini diterjemahkan daripada bahasa Inggeris oleh komputer, jadi beberapa perkataan mungkin tidak tepat.",
+      "status": "machine"
+    },
+    "language.machine.link": {
+      "text": "Cadangkan perkataan yang lebih baik melalui e-mel ke {address}",
+      "status": "machine"
+    },
+    "lede.about.label": {
+      "text": "Perihal alat ini",
+      "status": "machine"
+    },
+    "lede.promises.0": {
+      "text": "Membolehkan anda memotong rakaman yang tidak diingini di awal dan akhir.",
+      "status": "machine"
+    },
+    "lede.promises.1": {
+      "text": "Menambah grafik pembukaan dan grafik penutup.",
+      "status": "machine"
+    },
+    "lede.promises.2": {
+      "text": "Menyamakan paras audio untuk pengalaman penonton yang lebih baik.",
+      "status": "machine"
+    },
+    "lede.promises.3": {
+      "text": "Menyimpan dalam format yang boleh dipercayai.",
+      "status": "machine"
+    },
+    "lede.promises.4": {
+      "text": "Menjadikan saiz fail sesuai dengan tujuan anda.",
+      "status": "machine"
+    },
+    "lede.formatHelp.label": {
+      "text": "Perihal format video",
+      "status": "machine"
+    },
+    "lede.formatHelp.text": {
+      "text": "Video wujud dalam banyak format. Sesetengahnya dimainkan pada satu peranti tetapi tidak pada peranti lain, atau tidak berfungsi dengan sesetengah aplikasi. Alat ini menyimpan video anda sebagai MP4, format video yang paling saling boleh kendali. Ini bermakna ia boleh dimainkan pada hampir mana-mana telefon, komputer atau laman web.",
+      "status": "machine"
+    },
+    "lede.privacy": {
+      "text": "Video anda diproses pada peranti anda, ia tidak pernah dimuat naik dan fail asal tidak berubah.",
+      "status": "machine"
+    },
+    "browserNote.notPassed": {
+      "text": "Alat ini direka bentuk dan dibina untuk Chrome, dan pelayar ini belum lulus semua pemeriksaan yang diperlukan untuk menjalankannya. Pemeriksaan sistem di kaki halaman menyatakan apa yang hilang.",
+      "status": "machine"
+    },
+    "videoKind.label": {
+      "text": "Jenis video",
+      "status": "machine"
+    },
+    "videoKind.options.staff": {
+      "text": "Video staf",
+      "status": "machine"
+    },
+    "videoKind.options.submission": {
+      "text": "Serahan kerja kursus",
+      "status": "machine"
+    },
+    "videoKind.options.other": {
+      "text": "Video lain",
+      "status": "machine"
+    },
+    "videoKind.result.staff": {
+      "text": "Anda memilih grafik penutup, dan sama ada grafik itu memaparkan “{words}”.",
+      "status": "machine"
+    },
+    "videoKind.result.submission": {
+      "text": "Jika video mempunyai grafik penutup, grafik itu memaparkan “{words}”.",
+      "status": "machine"
+    },
+    "videoKind.result.other": {
+      "text": "Jika video mempunyai grafik penutup, grafik itu memaparkan “{words}”.",
+      "status": "machine"
+    },
+    "videoKind.nextVideo": {
+      "text": "Perubahan pada jenis video digunakan untuk video seterusnya yang anda buat.",
+      "status": "machine"
+    },
+    "videoLanguage.label": {
+      "text": "Bahasa video",
+      "status": "machine"
+    },
+    "videoLanguage.helper": {
+      "text": "Perkataan yang ditambah oleh alat pada video anda, pada kad tajuk dan grafik penutup, adalah dalam bahasa ini.",
+      "status": "machine"
+    },
+    "videoLanguage.typed": {
+      "text": "Apa yang anda taip dikekalkan seperti yang ditaip.",
+      "status": "machine"
+    },
+    "steps.choose": {
+      "text": "Pilih video",
+      "status": "machine"
+    },
+    "steps.trim": {
+      "text": "Potong",
+      "status": "machine"
+    },
+    "steps.titleCard": {
+      "text": "Kad tajuk",
+      "status": "machine"
+    },
+    "steps.closing": {
+      "text": "Grafik penutup",
+      "status": "machine"
+    },
+    "steps.preset": {
+      "text": "Saiz/kualiti fail",
+      "status": "machine"
+    },
+    "steps.create": {
+      "text": "Cipta",
+      "status": "machine"
+    },
+    "choose.starting": {
+      "text": "Menyemak sama ada pelayar ini boleh menjalankan alat ini…",
+      "status": "machine"
+    },
+    "choose.dropHint": {
+      "text": "Atau letakkannya di sini.",
+      "status": "machine"
+    },
+    "choose.dropHeld": {
+      "text": "Lepaskan untuk membaca video ini.",
+      "status": "machine"
+    },
+    "choose.reading": {
+      "text": "Membaca video itu…",
+      "status": "machine"
+    },
+    "choose.drop.making": {
+      "text": "Video sedang dibuat. Batalkannya atau tunggu sehingga selesai sebelum memilih yang lain.",
+      "status": "machine"
+    },
+    "choose.drop.saving": {
+      "text": "Video sedang disimpan. Hentikan penyimpanan atau tunggu sehingga ia selesai sebelum memilih yang lain.",
+      "status": "machine"
+    },
+    "choose.drop.starting": {
+      "text": "Alat ini masih dalam proses penyediaan. Lepaskan semula video itu sebentar lagi.",
+      "status": "machine"
+    },
+    "choose.drop.unavailable": {
+      "text": "Pelayar ini tidak dapat menjalankan alat ini, jadi tiada video yang boleh dibaca di sini. Mesej di bawah menyatakan apa yang perlu dilakukan.",
+      "status": "machine"
+    },
+    "choose.drop.nothing": {
+      "text": "Tiada apa-apa yang dilepaskan yang boleh dibaca. Lepaskan fail video.",
+      "status": "machine"
+    },
+    "choose.drop.several": {
+      "text": "Itu adalah {count} fail. Lepaskan satu video pada satu masa.",
+      "status": "machine"
+    },
+    "choose.drop.notVideo": {
+      "text": "Itu bukan fail video. Lepaskan fail video, seperti fail yang namanya berakhir dengan .mp4 atau .mov, atau pilih satu di atas.",
+      "status": "machine"
+    },
+    "source.readSummary": {
+      "text": "Video dibaca.",
+      "status": "machine"
+    },
+    "source.noSound": {
+      "text": "Tiada audio.",
+      "status": "machine"
+    },
+    "source.properties": {
+      "text": "Ciri-ciri video",
+      "status": "machine"
+    },
+    "source.lossesTitle": {
+      "text": "Tidak dibawa ke dalam fail baharu",
+      "status": "machine"
+    },
+    "source.rows.duration": {
+      "text": "Tempoh",
+      "status": "machine"
+    },
+    "source.rows.videoFormat": {
+      "text": "Format video",
+      "status": "machine"
+    },
+    "source.rows.fileSize": {
+      "text": "Saiz fail",
+      "status": "machine"
+    },
+    "source.rows.resolution": {
+      "text": "Resolusi",
+      "status": "machine"
+    },
+    "source.rows.frameRate": {
+      "text": "Kadar bingkai",
+      "status": "machine"
+    },
+    "source.rows.soundFormat": {
+      "text": "Format audio",
+      "status": "machine"
+    },
+    "source.rows.soundChannels": {
+      "text": "Saluran audio",
+      "status": "machine"
+    },
+    "source.rows.sampleRate": {
+      "text": "Kadar sampel audio",
+      "status": "machine"
+    },
+    "source.rows.sound": {
+      "text": "Audio",
+      "status": "machine"
+    },
+    "source.rows.captions": {
+      "text": "Kapsyen",
+      "status": "machine"
+    },
+    "source.rows.fileType": {
+      "text": "Jenis fail",
+      "status": "machine"
+    },
+    "source.cannotDecodeVideo": {
+      "text": "Pelayar ini tidak dapat membaca format video ini.",
+      "status": "machine"
+    },
+    "source.cannotDecodeAudio": {
+      "text": "Pelayar ini tidak dapat membaca format audio ini.",
+      "status": "machine"
+    },
+    "source.rotated": {
+      "text": "Diputar {degrees}°. Output akan tegak.",
+      "status": "machine"
+    },
+    "source.variesOnAverage": {
+      "text": "{rate} secara purata, tetapi ia berbeza-beza",
+      "status": "machine"
+    },
+    "source.variesNote": {
+      "text": "Rakaman daripada Teams, Zoom dan tangkapan skrin selalunya berbeza-beza. Output akan menggunakan kadar bingkai yang stabil, yang memastikan audio dan gambar kekal segerak.",
+      "status": "machine"
+    },
+    "source.outputRate": {
+      "text": "Untuk mencapai kadar bingkai standard, beberapa bingkai akan diulang atau ditinggalkan.",
+      "status": "machine"
+    },
+    "source.sampleRate": {
+      "text": "{kilohertz} kHz — {hertz} mengambil sampel sesaat",
+      "status": "machine"
+    },
+    "source.noSoundTrack": {
+      "text": "Tiada trek audio ditemui",
+      "status": "machine"
+    },
+    "source.noSoundNote": {
+      "text": "Perataan memerlukan audio. Kerja selebihnya masih berjalan.",
+      "status": "machine"
+    },
+    "source.captionsUnchecked": {
+      "text": "Tidak dapat disemak dalam fail jenis ini",
+      "status": "machine"
+    },
+    "source.captionsFound": {
+      "text": "Dijumpai {found}",
+      "status": "machine"
+    },
+    "source.captionsNone": {
+      "text": "Tiada yang ditemui dalam fail ini",
+      "status": "machine"
+    },
+    "source.captionTracks.one": {
+      "text": "{count} trek kapsyen",
+      "status": "machine"
+    },
+    "source.captionTracks.other": {
+      "text": "{count} trek kapsyen",
+      "status": "machine"
+    },
+    "source.chapterTracks.one": {
+      "text": "{count} trek bab",
+      "status": "machine"
+    },
+    "source.chapterTracks.other": {
+      "text": "{count} trek bab",
+      "status": "machine"
+    },
+    "source.moreVideoTracks.one": {
+      "text": "{count} lagi trek video",
+      "status": "machine"
+    },
+    "source.moreVideoTracks.other": {
+      "text": "{count} lagi trek video",
+      "status": "machine"
+    },
+    "source.moreSoundTracks.one": {
+      "text": "{count} lagi trek audio",
+      "status": "machine"
+    },
+    "source.moreSoundTracks.other": {
+      "text": "{count} lagi trek audio",
+      "status": "machine"
+    },
+    "source.losses.extraTracksTitle": {
+      "text": "Fail ini mempunyai {found}",
+      "status": "machine"
+    },
+    "source.losses.extraTracksDetail": {
+      "text": "Fail baharu menyimpan satu gambar dan satu trek audio — yang disenaraikan di bawah Ciri-ciri video. Trek lain tidak akan dibawa, dan salah satunya mungkin menyimpan alternatif, seperti bahasa lain atau perihalan audio. Jika anda memerlukannya, simpan fail asal bersama fail baharu.",
+      "status": "machine"
+    },
+    "source.losses.uncheckedTitle": {
+      "text": "Trek kapsyen dan bab tidak dapat disemak",
+      "status": "machine"
+    },
+    "source.losses.uncheckedDetail": {
+      "text": "Fail jenis ini tidak boleh disemak untuk trek kapsyen atau bab. Jika fail anda mempunyainya, ia tidak akan dibawa.",
+      "status": "machine"
+    },
+    "source.losses.captionsConsequence": {
+      "text": "Fail baharu tidak akan mempunyai trek kapsyen, jadi kapsyen mesti datang dari tempat anda menerbitkannya. EchoVideo membuat kapsyennya sendiri selepas muat naik, jadi semaklah kapsyen itu. Jika anda menghantar fail secara terus, tambahkan kapsyen sendiri. Kapsyen yang dilukis ke dalam gambar kekal.",
+      "status": "machine"
+    },
+    "source.losses.chaptersConsequence": {
+      "text": "Bab-bab tersebut tidak akan berada dalam fail baharu.",
+      "status": "machine"
+    },
+    "source.losses.keepOriginals": {
+      "text": "Jika anda memerlukan trek asal, simpan fail ini bersama fail baharu.",
+      "status": "machine"
+    },
+    "trim.intro": {
+      "text": "Pilihan. Potong bahan yang tidak diingini dari awal atau akhir. Dibiarkan sahaja, keseluruhan video akan disimpan. Pratonton memainkan video asal anda seperti sekarang, kerana audio diratakan dan grafik penutup ditambah apabila video dibuat.",
+      "status": "machine"
+    },
+    "trim.noPreview": {
+      "text": "Pratonton tidak tersedia untuk fail ini. Anda masih boleh menetapkan masa.",
+      "status": "machine"
+    },
+    "trim.start": {
+      "text": "Mula",
+      "status": "machine"
+    },
+    "trim.end": {
+      "text": "Tamat",
+      "status": "machine"
+    },
+    "trim.startTime": {
+      "text": "Masa mula",
+      "status": "machine"
+    },
+    "trim.endTime": {
+      "text": "Masa tamat",
+      "status": "machine"
+    },
+    "trim.setStart": {
+      "text": "Tetapkan permulaan di sini",
+      "status": "machine"
+    },
+    "trim.setEnd": {
+      "text": "Tetapkan hujung di sini",
+      "status": "machine"
+    },
+    "trim.format": {
+      "text": "Minit dan saat, seperti 1:05.5, atau saat, seperti 65.5.",
+      "status": "machine"
+    },
+    "trim.useWhole": {
+      "text": "Gunakan keseluruhan video",
+      "status": "machine"
+    },
+    "trim.reading": {
+      "text": "Membaca video itu…",
+      "status": "machine"
+    },
+    "trim.unreadable": {
+      "text": "Tiada video untuk dipotong, kerana fail itu tidak dapat dibaca.",
+      "status": "machine"
+    },
+    "trim.tooShort": {
+      "text": "Ia lebih pendek daripada {seconds} saat, jadi ia tidak boleh dipangkas.",
+      "status": "machine"
+    },
+    "trim.keepingWhole": {
+      "text": "Menyimpan keseluruhan video, {duration}.",
+      "status": "machine"
+    },
+    "trim.keeping": {
+      "text": "Menyimpan {kept} daripada {duration}.",
+      "status": "machine"
+    },
+    "trim.keepingCut": {
+      "text": "Menyimpan {kept}.",
+      "status": "machine"
+    },
+    "trim.handleBeginning": {
+      "text": "permulaan",
+      "status": "machine"
+    },
+    "trim.handleEnd": {
+      "text": "penghujungnya",
+      "status": "machine"
+    },
+    "trim.problem.notATime.start": {
+      "text": "Tulis masa mula sebagai minit dan saat, seperti 1:05.5, atau sebagai saat, seperti 65.5.",
+      "status": "machine"
+    },
+    "trim.problem.notATime.end": {
+      "text": "Tulis masa tamat sebagai minit dan saat, seperti 1:05.5, atau sebagai saat, seperti 65.5.",
+      "status": "machine"
+    },
+    "trim.problem.afterEnd.start": {
+      "text": "Masa mula adalah selepas tamat video, yang mana panjangnya {length}.",
+      "status": "machine"
+    },
+    "trim.problem.afterEnd.end": {
+      "text": "Waktu tamat adalah selepas tamatnya video, yang sepanjang {length}.",
+      "status": "machine"
+    },
+    "trim.problem.notTimes": {
+      "text": "Masa mula atau tamat tidak dapat dibaca sebagai masa.",
+      "status": "machine"
+    },
+    "trim.problem.startAfterEnd": {
+      "text": "Permulaannya adalah selepas tamatnya video.",
+      "status": "machine"
+    },
+    "trim.problem.endBeforeStart": {
+      "text": "Pengakhiran mesti datang selepas permulaan.",
+      "status": "machine"
+    },
+    "trim.problem.keepAtLeast": {
+      "text": "Simpan sekurang-kurangnya {seconds} saat video tersebut.",
+      "status": "machine"
+    },
+    "trim.correctToContinue": {
+      "text": "Betulkan masa mula dan tamat dalam langkah 2 untuk meneruskan.",
+      "status": "machine"
+    },
+    "titleCard.legend": {
+      "text": "Kad tajuk",
+      "status": "machine"
+    },
+    "titleCard.intro": {
+      "text": "Kad yang dipaparkan selama {seconds} saat sebelum video anda bermula, dalam teks putih di atas biru.",
+      "status": "machine"
+    },
+    "titleCard.add": {
+      "text": "Tambah kad tajuk",
+      "status": "machine"
+    },
+    "titleCard.title": {
+      "text": "Tajuk",
+      "status": "machine"
+    },
+    "titleCard.department": {
+      "text": "Jabatan",
+      "status": "machine"
+    },
+    "titleCard.authors": {
+      "text": "Pengarang",
+      "status": "machine"
+    },
+    "titleCard.date": {
+      "text": "Tarikh",
+      "status": "machine"
+    },
+    "titleCard.dateHelper": {
+      "text": "Diisi dengan tarikh hari ini dalam bahasa video.",
+      "status": "machine"
+    },
+    "titleCard.dateHelperNext": {
+      "text": "Anda boleh menukar atau mengosongkannya.",
+      "status": "machine"
+    },
+    "titleCard.forSubmission": {
+      "text": "Serahan kerja kursus sentiasa mempunyai kad tajuk.",
+      "status": "machine"
+    },
+    "titleCard.forOther": {
+      "text": "Hanya serahan kerja kursus mempunyai kad tajuk.",
+      "status": "machine"
+    },
+    "titleCard.fieldsRule": {
+      "text": "Taip tajuk, jabatan atau pengarang untuk membuat kad.",
+      "status": "machine"
+    },
+    "titleCard.fieldsRuleNext": {
+      "text": "Tarikh diisi untuk anda.",
+      "status": "machine"
+    },
+    "titleCard.full": {
+      "text": "Medan ini sudah penuh, jadi selebihnya tidak ditambah.",
+      "status": "machine"
+    },
+    "titleCard.refused.field": {
+      "text": "Ini terlalu panjang untuk dimuatkan pada kad. Pendekkannya.",
+      "status": "machine"
+    },
+    "titleCard.refused.card": {
+      "text": "Bersama-sama, medan ini terlalu panjang untuk dimuatkan pada kad. Pendekkan medan ini atau medan lain.",
+      "status": "machine"
+    },
+    "titleCard.empty": {
+      "text": "Taip tajuk, jabatan atau pengarang, atau nyahtanda Tambah kad tajuk.",
+      "status": "machine"
+    },
+    "titleCard.correctToContinue": {
+      "text": "Betulkan kad tajuk dalam langkah 3 untuk meneruskan.",
+      "status": "machine"
+    },
+    "titleCard.submission.fieldsRule": {
+      "text": "Keempat-empat medan diperlukan.",
+      "status": "machine"
+    },
+    "titleCard.submission.assignment": {
+      "text": "Tajuk atau nombor tugasan",
+      "status": "machine"
+    },
+    "titleCard.submission.module": {
+      "text": "Kod dan tajuk modul",
+      "status": "machine"
+    },
+    "titleCard.submission.convenor": {
+      "text": "Penyelaras modul atau tutor",
+      "status": "machine"
+    },
+    "titleCard.submission.ids": {
+      "text": "Nombor ID pelajar",
+      "status": "machine"
+    },
+    "titleCard.submission.idsHelper": {
+      "text": "Setiap nombor ID (identiti) pelajar ialah {digits} digit.",
+      "status": "machine"
+    },
+    "titleCard.submission.idsHelperNext": {
+      "text": "Taip sehingga {max}, dipisahkan dengan ruang, koma atau baris baharu. Jangan tambah nama.",
+      "status": "machine"
+    },
+    "titleCard.submission.filled": {
+      "text": "Kad ini juga menunjukkan masa tayangan, {running}, dan tarikh hari ini, ditandakan sebagai tarikh kad dibuat, bukan tarikh penyerahan.",
+      "status": "machine"
+    },
+    "titleCard.submission.missing.assignment": {
+      "text": "Taip tajuk atau nombor tugasan.",
+      "status": "machine"
+    },
+    "titleCard.submission.missing.module": {
+      "text": "Taip kod dan tajuk modul.",
+      "status": "machine"
+    },
+    "titleCard.submission.missing.convenor": {
+      "text": "Taip nama penyelaras modul atau tutor.",
+      "status": "machine"
+    },
+    "titleCard.submission.missing.ids": {
+      "text": "Taip sekurang-kurangnya satu nombor ID pelajar.",
+      "status": "machine"
+    },
+    "titleCard.submission.idNotAnId": {
+      "text": "“{id}” bukan nombor ID pelajar. Setiap satu ialah {digits} digit.",
+      "status": "machine"
+    },
+    "titleCard.submission.idTwice": {
+      "text": "{id} ada dua kali dalam senarai. Buang satu.",
+      "status": "machine"
+    },
+    "titleCard.submission.idsTooMany": {
+      "text": "Itu {count} nombor. Kad ini boleh memuatkan sehingga {max}.",
+      "status": "machine"
+    },
+    "titleCard.card.module": {
+      "text": "Modul",
+      "status": "machine"
+    },
+    "titleCard.card.convenor": {
+      "text": "Penyelaras atau tutor",
+      "status": "machine"
+    },
+    "titleCard.card.ids.one": {
+      "text": "Nombor ID pelajar",
+      "status": "machine"
+    },
+    "titleCard.card.ids.other": {
+      "text": "Nombor ID pelajar",
+      "status": "machine"
+    },
+    "titleCard.card.running": {
+      "text": "Masa tayangan",
+      "status": "machine"
+    },
+    "titleCard.card.made": {
+      "text": "Kad dibuat",
+      "status": "machine"
+    },
+    "titleCard.card.madeValue": {
+      "text": "{date} — bukan tarikh penyerahan",
+      "status": "machine"
+    },
+    "closing.legend": {
+      "text": "Grafik penutup",
+      "status": "machine"
+    },
+    "closing.typeLabel": {
+      "text": "Jenis animasi",
+      "status": "machine"
+    },
+    "closing.types.cut": {
+      "text": "Potong",
+      "status": "machine"
+    },
+    "closing.types.fade": {
+      "text": "Pudar",
+      "status": "machine"
+    },
+    "closing.types.slide": {
+      "text": "Luncur",
+      "status": "machine"
+    },
+    "closing.types.none": {
+      "text": "Tiada grafik penutup",
+      "status": "machine"
+    },
+    "closing.onsetLabel": {
+      "text": "Dimainkan di atas",
+      "status": "machine"
+    },
+    "closing.onsets.existing": {
+      "text": "Saat terakhir video",
+      "status": "machine"
+    },
+    "closing.onsets.freeze": {
+      "text": "Bingkai akhir ditahan",
+      "status": "machine"
+    },
+    "closing.helpLabel": {
+      "text": "Perihal apa yang ditindih grafik",
+      "status": "machine"
+    },
+    "closing.helpExistingTerm": {
+      "text": "Saat terakhir video",
+      "status": "machine"
+    },
+    "closing.helpExistingText": {
+      "text": "— grafik penutup menutupinya semasa ia terbentuk.",
+      "status": "machine"
+    },
+    "closing.helpFreezeTerm": {
+      "text": "Bingkai akhir ditahan",
+      "status": "machine"
+    },
+    "closing.helpFreezeText": {
+      "text": "— bingkai terakhir anda ditahan selama satu saat tambahan. Grafik penutup dimainkan di atasnya, jadi tiada apa-apa dalam video anda diliputi.",
+      "status": "machine"
+    },
+    "closing.colourLabel": {
+      "text": "Warna",
+      "status": "machine"
+    },
+    "closing.colours.blue": {
+      "text": "Biru",
+      "status": "machine"
+    },
+    "closing.colours.white": {
+      "text": "Putih",
+      "status": "machine"
+    },
+    "closing.internalLabel": {
+      "text": "Untuk kegunaan dalaman sahaja",
+      "status": "machine"
+    },
+    "closing.internalWords": {
+      "text": "Untuk kegunaan dalaman sahaja",
+      "status": "machine"
+    },
+    "closing.notUsedWith.cut": {
+      "text": "Tidak digunakan dengan Potong.",
+      "status": "machine"
+    },
+    "closing.notUsedWith.none": {
+      "text": "Tidak digunakan tanpa grafik penutup.",
+      "status": "machine"
+    },
+    "closing.internalForStudent": {
+      "text": "Sentiasa dihidupkan untuk video pelajar.",
+      "status": "machine"
+    },
+    "closing.result.none": {
+      "text": "Tiada grafik penutup Universiti akan ditambah.",
+      "status": "machine"
+    },
+    "closing.result.adds.one": {
+      "text": "Menambah {count} saat.",
+      "status": "machine"
+    },
+    "closing.result.adds.other": {
+      "text": "Menambah {count} saat.",
+      "status": "machine"
+    },
+    "closing.result.internal": {
+      "text": "Kad itu memaparkan “{words}” di bawah logo.",
+      "status": "machine"
+    },
+    "closing.result.cut.blue": {
+      "text": "Video anda dipotong ke kad penutup biru. {adds}",
+      "status": "machine"
+    },
+    "closing.result.cut.white": {
+      "text": "Video anda dipotong ke kad penutup putih. {adds}",
+      "status": "machine"
+    },
+    "closing.result.overFreeze.blue.fade": {
+      "text": "Bingkai terakhir anda ditahan sementara grafik penutup biru pudar masuk, jadi tiada apa yang ditutup. {adds}",
+      "status": "machine"
+    },
+    "closing.result.overFreeze.blue.slide": {
+      "text": "Bingkai terakhir anda dipegang semasa grafik penutup biru meluncur masuk, jadi tiada apa yang ditutup. {adds}",
+      "status": "machine"
+    },
+    "closing.result.overFreeze.white.fade": {
+      "text": "Bingkai terakhir anda dipegang sementara grafik penutup putih pudar masuk, jadi tiada apa yang ditutupi. {adds}",
+      "status": "machine"
+    },
+    "closing.result.overFreeze.white.slide": {
+      "text": "Bingkai terakhir anda dipegang semasa grafik penutup putih meluncur masuk, jadi tiada apa yang ditutup. {adds}",
+      "status": "machine"
+    },
+    "closing.result.overPicture.blue.fade": {
+      "text": "Grafik penutup biru pudar masuk pada saat terakhir video anda, menutupinya semasa ia terbentuk. {adds}",
+      "status": "machine"
+    },
+    "closing.result.overPicture.blue.slide": {
+      "text": "Grafik penutup biru meluncur masuk pada saat terakhir video anda, menutupinya semasa ia terbentuk. {adds}",
+      "status": "machine"
+    },
+    "closing.result.overPicture.white.fade": {
+      "text": "Grafik penutup putih pudar masuk pada saat terakhir video anda, menutupinya semasa ia terbentuk. {adds}",
+      "status": "machine"
+    },
+    "closing.result.overPicture.white.slide": {
+      "text": "Grafik penutup putih meluncur masuk pada saat terakhir video anda, menutupinya semasa ia terbentuk. {adds}",
+      "status": "machine"
+    },
+    "preset.legend": {
+      "text": "Saiz/kualiti fail",
+      "status": "machine"
+    },
+    "preset.labels.best": {
+      "text": "Kualiti tinggi, untuk penerbitan",
+      "status": "machine"
+    },
+    "preset.labels.smaller": {
+      "text": "Fail lebih kecil, untuk tugasan dan perkongsian",
+      "status": "machine"
+    },
+    "preset.details.best": {
+      "text": "Untuk EchoVideo, YouTube dan laman yang serupa.",
+      "status": "machine"
+    },
+    "preset.details.smaller": {
+      "text": "Untuk muat naik tugasan Moodle, e-mel dan mesej.",
+      "status": "machine"
+    },
+    "preset.inRecord.best": {
+      "text": "kualiti tinggi",
+      "status": "machine"
+    },
+    "preset.inRecord.smaller": {
+      "text": "fail yang lebih kecil",
+      "status": "machine"
+    },
+    "preset.inSentence.best": {
+      "text": "kualiti tinggi",
+      "status": "machine"
+    },
+    "preset.inSentence.smaller": {
+      "text": "fail yang lebih kecil",
+      "status": "machine"
+    },
+    "create.lockedStopping": {
+      "text": "Dikunci semasa kerja dihentikan.",
+      "status": "machine"
+    },
+    "create.note": {
+      "text": "Video yang telah siap kekal di sini sehingga anda memulakan video lain atau menutup tab ini. Simpan sebelum itu.",
+      "status": "machine"
+    },
+    "create.announceProgress": {
+      "text": "Umumkan kemajuan",
+      "status": "machine"
+    },
+    "create.announceHelp": {
+      "text": "Menyebutkan setiap peringkat dengan kuat untuk pembaca skrin semasa video dibuat. Keputusan sentiasa diumumkan.",
+      "status": "machine"
+    },
+    "create.progressLabel": {
+      "text": "Mencipta video anda",
+      "status": "machine"
+    },
+    "create.create": {
+      "text": "Cipta video itu",
+      "status": "machine"
+    },
+    "create.again": {
+      "text": "Cipta video itu semula",
+      "status": "machine"
+    },
+    "create.cancel": {
+      "text": "Batal",
+      "status": "machine"
+    },
+    "create.continueAnyway": {
+      "text": "Teruskan juga",
+      "status": "machine"
+    },
+    "create.stopCheck": {
+      "text": "Hentikan pemeriksaan",
+      "status": "machine"
+    },
+    "create.checkAgain": {
+      "text": "Semak semula",
+      "status": "machine"
+    },
+    "create.stopSaving": {
+      "text": "Berhenti menyimpan",
+      "status": "machine"
+    },
+    "create.save": {
+      "text": "Simpan video itu",
+      "status": "machine"
+    },
+    "create.saved": {
+      "text": "Disimpan",
+      "status": "machine"
+    },
+    "create.discard": {
+      "text": "Buang dan mulakan semula",
+      "status": "machine"
+    },
+    "create.keep": {
+      "text": "Kekalkannya",
+      "status": "machine"
+    },
+    "create.lockedMaking": {
+      "text": "Dikunci semasa video anda sedang dibuat.",
+      "status": "machine"
+    },
+    "create.lockedSaving": {
+      "text": "Dikunci semasa video anda disimpan.",
+      "status": "machine"
+    },
+    "status.saveFailedNext": {
+      "text": "Ia masih di sini untuk dicuba lagi.",
+      "status": "machine"
+    },
+    "status.saveFailedWhat": {
+      "text": "Video itu tidak dapat disimpan.",
+      "status": "machine"
+    },
+    "status.stoppingAfterFailure": {
+      "text": "Kerja sedang dihentikan. Sila tunggu sebelum mencuba lagi.",
+      "status": "machine"
+    },
+    "status.checking": {
+      "text": "Menyemak video ini pada peranti anda…",
+      "status": "machine"
+    },
+    "status.checkStopped": {
+      "text": "Semakan dihentikan.",
+      "status": "machine"
+    },
+    "status.stoppingSave": {
+      "text": "Menghentikan penyimpanan…",
+      "status": "machine"
+    },
+    "status.cancelling": {
+      "text": "Membatalkan…",
+      "status": "machine"
+    },
+    "status.cancelled": {
+      "text": "Dibatalkan. Tiada apa yang disimpan dan fail asal anda tidak berubah.",
+      "status": "machine"
+    },
+    "status.saving": {
+      "text": "Menyimpan…",
+      "status": "machine"
+    },
+    "status.saveStopped": {
+      "text": "Penyimpanan dihentikan. Video masih ada di sini apabila anda mahukannya.",
+      "status": "machine"
+    },
+    "status.notSaved": {
+      "text": "Tidak disimpan. Video itu masih ada di sini apabila anda mahukannya.",
+      "status": "machine"
+    },
+    "status.refusedSource": {
+      "text": "Itulah fail yang anda gunakan untuk bermula. Pilih nama atau folder yang berbeza, kerana alat ini tidak akan mengubah fail asal anda.",
+      "status": "machine"
+    },
+    "status.saved": {
+      "text": "Disimpan. Buka fail yang disimpan untuk menyemaknya, kemudian muat naik ke tempat anda akan menggunakannya, atau pilih video lain dalam langkah 1.",
+      "status": "machine"
+    },
+    "status.storageWayOut": {
+      "text": "Kurangkan video, pilih {smaller} atau kosongkan sedikit ruang, kemudian tekan Semak semula.",
+      "status": "machine"
+    },
+    "status.creating": {
+      "text": "Mencipta video anda. {notice}",
+      "status": "machine"
+    },
+    "status.ready": {
+      "text": "Video anda sudah siap.",
+      "status": "machine"
+    },
+    "status.couldNotCreate": {
+      "text": "Video itu tidak dapat dicipta. {sentence}",
+      "status": "machine"
+    },
+    "status.verdictSpoken": {
+      "text": "Pemeriksaan peranti selesai. {heading}.",
+      "status": "machine"
+    },
+    "discard.title": {
+      "text": "Video ini belum disimpan lagi",
+      "status": "machine"
+    },
+    "discard.delivered": {
+      "text": "Muat turun anda mungkin masih dalam proses selesai. Memulakan semula akan membuang video yang baru anda buat.",
+      "status": "machine"
+    },
+    "discard.unsaved": {
+      "text": "Anda belum menyimpan video yang baru anda buat. Memulakan semula akan membuangnya.",
+      "status": "machine"
+    },
+    "discard.spoken": {
+      "text": "Video ini belum disimpan lagi. {question}",
+      "status": "machine"
+    },
+    "result.finished": {
+      "text": "Video siap — {size}",
+      "status": "machine"
+    },
+    "result.previous": {
+      "text": "Video sebelumnya — {size}",
+      "status": "machine"
+    },
+    "result.lifetime": {
+      "text": "Ia belum disimpan. Ia kekal di sini sehingga anda memulakan video lain atau menutup tab ini.",
+      "status": "machine"
+    },
+    "result.lifetimeDelivered": {
+      "text": "Ia kekal di sini sehingga anda memulakan video lain atau menutup tab ini.",
+      "status": "machine"
+    },
+    "result.keptWhole": {
+      "text": "keseluruhan video ({duration})",
+      "status": "machine"
+    },
+    "result.keptPart": {
+      "text": "{kept} daripada {duration}, dari {from} hingga {to}",
+      "status": "machine"
+    },
+    "result.keptCut": {
+      "text": "{kept}, dari {from} hingga {to}",
+      "status": "machine"
+    },
+    "result.closingNone": {
+      "text": "tiada grafik penutup Universiti",
+      "status": "machine"
+    },
+    "result.closingInternal": {
+      "text": "{closing}, bertanda “{words}”",
+      "status": "machine"
+    },
+    "result.closingCut.blue": {
+      "text": "potongan kepada kad penutup biru",
+      "status": "machine"
+    },
+    "result.closingCut.white": {
+      "text": "potongan pada kad penutup putih",
+      "status": "machine"
+    },
+    "result.closingOverFreeze.blue.fade": {
+      "text": "grafik penutup biru pudar masuk di atas bingkai terakhir yang ditahan",
+      "status": "machine"
+    },
+    "result.closingOverFreeze.blue.slide": {
+      "text": "grafik penutup biru meluncur masuk ke atas bingkai terakhir yang dipegang",
+      "status": "machine"
+    },
+    "result.closingOverFreeze.white.fade": {
+      "text": "grafik penutup putih yang pudar masuk di atas bingkai terakhir yang dipegang",
+      "status": "machine"
+    },
+    "result.closingOverFreeze.white.slide": {
+      "text": "grafik penutup putih meluncur masuk ke atas bingkai terakhir yang dipegang",
+      "status": "machine"
+    },
+    "result.closingOverPicture.blue.fade": {
+      "text": "grafik penutup biru pudar masuk di atas gambar",
+      "status": "machine"
+    },
+    "result.closingOverPicture.blue.slide": {
+      "text": "grafik penutup biru meluncur masuk ke atas gambar",
+      "status": "machine"
+    },
+    "result.closingOverPicture.white.fade": {
+      "text": "grafik penutup putih pudar masuk di atas gambar",
+      "status": "machine"
+    },
+    "result.closingOverPicture.white.slide": {
+      "text": "grafik penutup putih meluncur masuk ke atas gambar",
+      "status": "machine"
+    },
+    "result.summary": {
+      "text": "Dibuat daripada {name}: {part}, {output}, {closing}.",
+      "status": "machine"
+    },
+    "result.summaryWithCard.staff": {
+      "text": "Dibuat daripada {name}: kad tajuk staf {seconds} saat, kemudian {part}, {output}, {closing}.",
+      "status": "machine"
+    },
+    "result.summaryWithCard.submission": {
+      "text": "Dibuat daripada {name}: kad serahan {seconds} saat, kemudian {part}, {output}, {closing}.",
+      "status": "machine"
+    },
+    "result.videoLanguage": {
+      "text": "Bahasa video: {language}.",
+      "status": "machine"
+    },
+    "result.notLoaded": {
+      "text": "Grafik penutup tidak dapat dimuatkan, jadi ia tiada dalam video ini. Semua yang lain telah digunakan seperti yang diminta.",
+      "status": "machine"
+    },
+    "result.endedEarly.picture": {
+      "text": "Fail yang anda pilih berakhir lebih awal. Gambarnya berhenti pada {stops} daripada {end}.",
+      "status": "machine"
+    },
+    "result.endedEarly.sound": {
+      "text": "Fail yang anda pilih berakhir lebih awal. Audionya berhenti pada {stops} daripada {end}.",
+      "status": "machine"
+    },
+    "result.endedEarly.together": {
+      "text": "Fail yang anda pilih berakhir lebih awal. Gambar dan audionya berhenti pada {stops} daripada {end}.",
+      "status": "machine"
+    },
+    "result.endedEarly.both": {
+      "text": "Fail yang anda pilih berakhir lebih awal. Gambarnya berhenti pada {picture} dan audionya pada {sound}, daripada {end}.",
+      "status": "machine"
+    },
+    "result.endedEarly.held": {
+      "text": "Dari situ hingga grafik penutup, video menahan bingkai terakhirnya.",
+      "status": "machine"
+    },
+    "result.endedEarly.next": {
+      "text": "Jika anda mempunyai salinan yang lengkap, cipta video itu semula daripada salinan tersebut.",
+      "status": "machine"
+    },
+    "result.fellBackToCut.blue.fade": {
+      "text": "Anda memilih Pudar, tetapi animasi tidak dapat dimuatkan, jadi video ini dipotong ke kad penutup biru.",
+      "status": "machine"
+    },
+    "result.fellBackToCut.blue.slide": {
+      "text": "Anda memilih Luncur, tetapi animasi tidak dapat dimuatkan, jadi video ini dipotong ke kad penutup biru.",
+      "status": "machine"
+    },
+    "result.fellBackToCut.white.fade": {
+      "text": "Anda memilih Pudar, tetapi animasi tidak dapat dimuatkan, jadi video ini dipotong ke kad penutup putih.",
+      "status": "machine"
+    },
+    "result.fellBackToCut.white.slide": {
+      "text": "Anda memilih Luncur, tetapi animasi tidak dapat dimuatkan, jadi video ini dipotong ke kad penutup putih.",
+      "status": "machine"
+    },
+    "result.fellBackToFreeze.blue.fade": {
+      "text": "Video anda lebih pendek daripada animasi pudar. Grafik penutup biru pudar masuk di atas bingkai terakhir yang ditahan dan bukannya di atas gambar.",
+      "status": "machine"
+    },
+    "result.fellBackToFreeze.blue.slide": {
+      "text": "Video anda lebih pendek daripada animasi luncur. Grafik penutup biru meluncur masuk ke atas bingkai terakhir yang ditahan dan bukannya ke atas gambar.",
+      "status": "machine"
+    },
+    "result.fellBackToFreeze.white.fade": {
+      "text": "Video anda lebih pendek daripada animasi pudar. Grafik penutup putih pudar masuk di atas bingkai terakhir yang ditahan dan bukannya di atas gambar.",
+      "status": "machine"
+    },
+    "result.fellBackToFreeze.white.slide": {
+      "text": "Video anda lebih pendek daripada animasi luncur. Grafik penutup putih meluncur masuk ke atas bingkai terakhir yang ditahan dan bukannya ke atas gambar.",
+      "status": "machine"
+    },
+    "result.fellBackToPicture.blue.fade": {
+      "text": "Grafik penutup biru pudar masuk di atas gambar, bukan di atas bingkai terakhir yang ditahan seperti yang dipilih.",
+      "status": "machine"
+    },
+    "result.fellBackToPicture.blue.slide": {
+      "text": "Grafik penutup biru meluncur masuk ke atas gambar, bukan ke atas bingkai terakhir yang ditahan seperti yang dipilih.",
+      "status": "machine"
+    },
+    "result.fellBackToPicture.white.fade": {
+      "text": "Grafik penutup putih pudar masuk di atas gambar, bukan di atas bingkai terakhir yang dipegang seperti yang dipilih.",
+      "status": "machine"
+    },
+    "result.fellBackToPicture.white.slide": {
+      "text": "Grafik penutup putih meluncur masuk ke atas gambar, bukan ke atas bingkai terakhir yang dipegang seperti yang dipilih.",
+      "status": "machine"
+    },
+    "progress.stages.preparing": {
+      "text": "Bersedia",
+      "status": "machine"
+    },
+    "progress.stages.analysing": {
+      "text": "Menganalisis audio",
+      "status": "machine"
+    },
+    "progress.stages.encoding": {
+      "text": "Pengekodan video",
+      "status": "machine"
+    },
+    "progress.stages.finishing": {
+      "text": "Menyelesaikan fail",
+      "status": "machine"
+    },
+    "progress.stages.checking": {
+      "text": "Memeriksa fail",
+      "status": "machine"
+    },
+    "progress.milestones.0": {
+      "text": "suku selesai",
+      "status": "machine"
+    },
+    "progress.milestones.1": {
+      "text": "separuh siap",
+      "status": "machine"
+    },
+    "progress.milestones.2": {
+      "text": "tiga suku selesai",
+      "status": "machine"
+    },
+    "progress.stagePercent": {
+      "text": "{stage} — {percent}",
+      "status": "machine"
+    },
+    "progress.stageMilestone": {
+      "text": "{stage} — {milestone}",
+      "status": "machine"
+    },
+    "progress.timeLeft": {
+      "text": "Kira-kira {time} lagi",
+      "status": "machine"
+    },
+    "progress.fewSecondsLeft": {
+      "text": "Beberapa saat lagi",
+      "status": "machine"
+    },
+    "progress.withTimeLeft": {
+      "text": "{progress}. {left}",
+      "status": "machine"
+    },
+    "progress.job": {
+      "text": "Video ini: {kind}. Bahasa video: {language}.",
+      "status": "machine"
+    },
+    "progress.ready": {
+      "text": "Sedia",
+      "status": "machine"
+    },
+    "progress.title.stage": {
+      "text": "{stage} — {app}",
+      "status": "machine"
+    },
+    "progress.title.ready": {
+      "text": "Sedia — {app}",
+      "status": "machine"
+    },
+    "progress.title.failed": {
+      "text": "Tidak dibuat — {app}",
+      "status": "machine"
+    },
+    "progress.title.cancelled": {
+      "text": "Dibatalkan — {app}",
+      "status": "machine"
+    },
+    "progress.jobNotice": {
+      "text": "Pastikan tab ini kelihatan dan komputer anda terjaga semasa video dibuat. Menutup tab akan menamatkan kerja.",
+      "status": "machine"
+    },
+    "preflight.headings.proceed": {
+      "text": "Sedia untuk bermula",
+      "status": "machine"
+    },
+    "preflight.headings.warn": {
+      "text": "Bersedia, dengan satu perkara yang perlu diketahui",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.2": {
+      "text": "Bersedia, dengan dua perkara yang perlu diketahui",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.3": {
+      "text": "Bersedia, dengan tiga perkara yang perlu diketahui",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.4": {
+      "text": "Bersedia, dengan empat perkara yang perlu diketahui",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.5": {
+      "text": "Bersedia, dengan lima perkara yang perlu diketahui",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.6": {
+      "text": "Bersedia, dengan enam perkara yang perlu diketahui",
+      "status": "machine"
+    },
+    "preflight.headings.warnSeveral.other": {
+      "text": "Bersedia, dengan {count} perkara yang perlu diketahui",
+      "status": "machine"
+    },
+    "preflight.headings.discourage": {
+      "text": "Ini akan berkesan, tetapi ia akan menjadi perlahan",
+      "status": "machine"
+    },
+    "preflight.headings.mobile": {
+      "text": "Ini mungkin tidak selesai pada telefon atau tablet",
+      "status": "machine"
+    },
+    "preflight.headings.block": {
+      "text": "Ini tidak boleh dijalankan di sini",
+      "status": "machine"
+    },
+    "preflight.tryChrome": {
+      "text": "Chrome pada komputer ialah pelayar yang digunakan untuk alat ini — cubalah di sana.",
+      "status": "machine"
+    },
+    "preflight.chromeLacks": {
+      "text": "Salinan Chrome ini mungkin sudah lapuk atau tetapan pada komputer ini mungkin telah mematikan ciri ini. Kemas kini Chrome atau tanya sesiapa yang mengurus komputer tersebut.",
+      "status": "machine"
+    },
+    "preflight.reasons.noWebCodecs": {
+      "text": "Pelayar ini tidak dapat memproses video. {remedy}",
+      "status": "machine"
+    },
+    "preflight.reasons.noAacEncodeHere": {
+      "text": "Pelayar ini tidak boleh menambah audio pada fail video. {remedy}",
+      "status": "machine"
+    },
+    "preflight.reasons.noAacEncodeElsewhere": {
+      "text": "Pelayar ini tidak boleh menambah audio pada fail video. {remedy} Firefox boleh memainkan video tetapi tidak boleh mencipta audio yang diperlukan.",
+      "status": "machine"
+    },
+    "preflight.reasons.noH264Encode": {
+      "text": "Pelayar ini tidak dapat mencipta format video yang diperlukan oleh alat ini. {remedy}",
+      "status": "machine"
+    },
+    "preflight.reasons.noSourceDecodeHere": {
+      "text": "Pelayar ini tidak dapat membaca gambar atau audio di dalam fail ini. Ia mungkin disimpan dalam format yang dibuat untuk perisian penyuntingan. Eksportnya sekali lagi sebagai MP4 — fail yang namanya berakhir dengan .mp4 — dan pilih fail tersebut.",
+      "status": "machine"
+    },
+    "preflight.reasons.noSourceDecodeElsewhere": {
+      "text": "Pelayar ini tidak dapat membaca gambar atau audio di dalam fail ini. {remedy} Jika ia juga tidak dapat dibuka di sana, fail itu mungkin disimpan dalam format yang dibuat untuk perisian penyuntingan. Eksportnya semula sebagai MP4 — fail yang namanya berakhir dengan .mp4.",
+      "status": "machine"
+    },
+    "preflight.reasons.noOpfsHere": {
+      "text": "Pelayar ini tidak akan memberikan alat ini ruang kerja yang diperlukan untuk mencipta video anda. Jika anda melayari secara peribadi, tetingkap biasa biasanya berfungsi; jika tidak, tetapan pada komputer ini mungkin menyekat storan tapak — tanya sesiapa yang mengurusnya.",
+      "status": "machine"
+    },
+    "preflight.reasons.noOpfsElsewhere": {
+      "text": "Pelayar ini tidak akan memberikan alat ini ruang kerja yang diperlukan untuk mencipta video anda. {remedy} Jika anda melayari secara peribadi, tetingkap biasa biasanya berfungsi.",
+      "status": "machine"
+    },
+    "preflight.reasons.insecureContext": {
+      "text": "Halaman ini memerlukan sambungan yang selamat sebelum ia boleh berfungsi dengan video anda. Bukanya di alamat https:// atau di localhost jika anda menjalankannya sendiri.",
+      "status": "machine"
+    },
+    "preflight.reasons.insufficientStorageResolvable": {
+      "text": "Ruang kosong pada peranti ini tidak mencukupi. Kerja ini memerlukan kira-kira {size} ruang kerja. Kosongkan sedikit ruang dan cuba lagi, kurangkan video atau pilih {smaller}.",
+      "status": "machine"
+    },
+    "preflight.reasons.insufficientStorage": {
+      "text": "Ruang kosong pada peranti ini tidak mencukupi. Kerja ini memerlukan kira-kira {size} ruang kerja. Kosongkan sedikit ruang dan cuba lagi.",
+      "status": "machine"
+    },
+    "preflight.reasons.storageUnknown": {
+      "text": "Pelayar ini tidak akan menyatakan berapa banyak ruang kosong yang ada. Jika ia kehabisan ruang separuh jalan, kerja akan berhenti dan tiada apa yang disimpan. Fail asal anda tidak terjejas.",
+      "status": "machine"
+    },
+    "preflight.reasons.veryLongJob": {
+      "text": "Ini akan mengambil masa kira-kira {time}. Anda boleh teruskan, tetapi komputer desktop akan jauh lebih pantas.",
+      "status": "machine"
+    },
+    "preflight.reasons.veryLongJobUnknown": {
+      "text": "Ini akan mengambil masa yang agak lama. Anda boleh teruskan, tetapi komputer desktop akan jauh lebih pantas.",
+      "status": "machine"
+    },
+    "preflight.reasons.longJob": {
+      "text": "Ini akan mengambil masa kira-kira {time}. Pastikan tab ini terbuka semasa kerja berjalan, kerana menutup tab akan menghentikan kerja.",
+      "status": "machine"
+    },
+    "preflight.reasons.longJobUnknown": {
+      "text": "Ini akan mengambil masa yang agak lama. Pastikan tab ini terbuka semasa kerja berjalan, kerana menutup tab akan menghentikan kerja.",
+      "status": "machine"
+    },
+    "preflight.reasons.mobileDevice": {
+      "text": "Telefon dan tablet jauh lebih perlahan dalam hal ini berbanding komputer, dan pelayar di sana mungkin menamatkan kerja separuh jalan untuk mengosongkan memori. Gunakan komputer jika boleh.",
+      "status": "machine"
+    },
+    "preflight.reasons.estimateUnavailable": {
+      "text": "Kami tidak dapat menentukan berapa lama masa yang akan diambil untuk peranti ini. Anda masih boleh meneruskan.",
+      "status": "machine"
+    },
+    "preflight.shouldTake": {
+      "text": "Ini sepatutnya mengambil masa kira-kira {time}.",
+      "status": "machine"
+    },
+    "preflight.shouldTakeFewSeconds": {
+      "text": "Ini sepatutnya mengambil masa beberapa saat.",
+      "status": "machine"
+    },
+    "preflight.sizeUpTo": {
+      "text": "Anggaran saiz sehingga {size}.",
+      "status": "machine"
+    },
+    "preflight.sameSize": {
+      "text": "Video anda telah dimampatkan setakat tetapan ini, jadi fail baharu akan mempunyai saiz yang lebih kurang sama.",
+      "status": "machine"
+    },
+    "preflight.slides": {
+      "text": "Ini kelihatan seperti slaid atau rakaman skrin, jadi fail tersebut dibuat lebih kecil. Jika kebanyakannya rakaman kamera, pilih {best} sebagai gantinya.",
+      "status": "machine"
+    },
+    "warnings.soundHeading": {
+      "text": "Perlu diketahui tentang audionya",
+      "status": "machine"
+    },
+    "warnings.finishedHeading": {
+      "text": "Perlu diketahui tentang video yang telah siap",
+      "status": "machine"
+    },
+    "warnings.reassurance": {
+      "text": "Tiada satu pun daripada ini yang menghalang anda daripada meneruskan. Fail asal anda tidak diubah dalam apa jua cara.",
+      "status": "machine"
+    },
+    "warnings.spoken": {
+      "text": "{heading}: {titles}.",
+      "status": "machine"
+    },
+    "warnings.endsEarly.heading": {
+      "text": "Fail ini berakhir lebih awal",
+      "status": "machine"
+    },
+    "warnings.endsEarly.detail": {
+      "text": "Audionya berhenti pada {stops} daripada {end}. Fail ini mungkin terputus semasa disalin atau dirakam. Selepas {stops}, video baharu akan senyap. Jika anda mempunyai salinan yang lengkap, pilih salinan itu sebaliknya.",
+      "status": "machine"
+    },
+    "warnings.cutShort.heading": {
+      "text": "Fail video lebih pendek daripada yang dijangka",
+      "status": "machine"
+    },
+    "warnings.cutShort.detail": {
+      "text": "Fail ini mungkin terputus semasa disalin atau dirakam. Semak video baharu sebelum anda menggunakannya. Jika anda mempunyai salinan lengkap, pilih salinan itu.",
+      "status": "machine"
+    },
+    "warnings.noAudio.heading": {
+      "text": "Video ini tiada audio",
+      "status": "machine"
+    },
+    "warnings.noAudio.detail": {
+      "text": "Tiada audio untuk diratakan, jadi kerja selebihnya berjalan tanpanya. Jika anda menjangkakan audio, semak rakaman sebelum menerbitkan.",
+      "status": "machine"
+    },
+    "warnings.keptTooLittleAudio.heading": {
+      "text": "Bahagian yang anda simpan mempunyai terlalu sedikit audio untuk diratakan",
+      "status": "machine"
+    },
+    "warnings.keptTooLittleAudio.detail": {
+      "text": "Video baharu tidak akan mempunyai audio. Jika anda mahukan audio itu, ubah masa mula atau masa tamat untuk menyimpan lebih banyak bahagian video yang ada audio.",
+      "status": "machine"
+    },
+    "warnings.wholeTooLittleAudio.heading": {
+      "text": "Video ini mempunyai terlalu sedikit audio untuk diratakan",
+      "status": "machine"
+    },
+    "warnings.wholeTooLittleAudio.detail": {
+      "text": "Bunyinya kurang daripada setengah saat, terlalu pendek untuk diratakan, jadi video baharu tidak akan mempunyai audio. Fail asal anda masih mengekalkan bunyinya.",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.heading.one": {
+      "text": "Satu bahagian yang rosak akan disenyapkan",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.heading.other": {
+      "text": "Beberapa bahagian yang rosak akan disenyapkan",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.detail.one": {
+      "text": "Pada {times} dalam video asal, fail ini mengandungi letusan hingar yang lebih kuat daripada yang mungkin bagi audio yang tidak rosak. Ia berpunca daripada kerosakan pada fail, bukan daripada video anda. Pecahan saat itu akan disenyapkan, jadi tiada sesiapa yang mendengarnya dan perataan masih berfungsi seperti sepatutnya.",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.detail.other": {
+      "text": "Pada {times} dalam video asal, fail ini mengandungi letusan hingar yang lebih kuat daripada yang mungkin bagi audio yang tidak rosak. Ia berpunca daripada kerosakan pada fail, bukan daripada video anda. Setiap pecahan saat itu akan disenyapkan, jadi tiada sesiapa yang mendengarnya dan perataan masih berfungsi seperti sepatutnya.",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.more.one": {
+      "text": "{count} bahagian lain",
+      "status": "machine"
+    },
+    "warnings.decodeDamage.more.other": {
+      "text": "{count} bahagian lain",
+      "status": "machine"
+    },
+    "warnings.clipping.heading": {
+      "text": "Audio mungkin terherot di beberapa tempat",
+      "status": "machine"
+    },
+    "warnings.clipping.detail": {
+      "text": "Rakaman sering mencapai tahap maksimumnya, jadi sebahagian daripadanya mungkin terpotong. Ini biasanya bermakna mikrofon ditetapkan terlalu tinggi. Perataan masih berjalan, tetapi herotan yang sedia ada dalam rakaman tidak dapat dialih keluar.",
+      "status": "machine"
+    },
+    "warnings.veryQuiet.heading": {
+      "text": "Rakaman ini sangat senyap",
+      "status": "machine"
+    },
+    "warnings.veryQuiet.detail": {
+      "text": "Ia jauh di bawah tahap pendengaran yang selesa. Perataan akan menaikkan tahapnya, tetapi menaikkan pertuturan yang perlahan juga menaikkan apa-apa bunyi lain yang dirakam di dalam bilik.",
+      "status": "machine"
+    },
+    "warnings.highlyVariable.heading": {
+      "text": "Kelantangannya banyak berbeza",
+      "status": "machine"
+    },
+    "warnings.highlyVariable.detail": {
+      "text": "Bahagian yang paling kuat dan paling senyap berada berjauhan. Perataan membetulkan hanyutan perlahan secara beransur-ansur, terlalu perlahan untuk didengar, tetapi perbezaan mendadak antara ayat akan kekal.",
+      "status": "machine"
+    },
+    "warnings.noisy.heading": {
+      "text": "Mungkin terdapat bunyi latar belakang",
+      "status": "machine"
+    },
+    "warnings.noisy.detail": {
+      "text": "Walaupun saat-saat paling sunyi, bunyi tetap ada — kipas, penghawa dingin atau bilik yang bising. Alat ini tidak dapat menghilangkan bunyi bising, dan menjadikan pertuturan lebih kuat akan menjadikan latar belakang lebih kuat bersamanya.",
+      "status": "machine"
+    },
+    "warnings.extendedSilence.heading": {
+      "text": "Terdapat tempoh senyap yang panjang",
+      "status": "machine"
+    },
+    "warnings.extendedSilence.detail": {
+      "text": "Lebih kurang {duration} hampir senyap dalam satu tempoh berterusan. Jika itu disengajakan, tiada apa yang salah. Jika tidak, adalah wajar untuk menyemak rakaman sebelum anda menerbitkannya.",
+      "status": "machine"
+    },
+    "warnings.targetMissed.heading": {
+      "text": "Audio yang telah siap tidak berada pada tahap biasa",
+      "status": "machine"
+    },
+    "warnings.targetMissed.detail": {
+      "text": "Video ini bagus untuk digunakan; cuma ia mungkin kedengaran sedikit lebih senyap atau lebih kuat daripada video lain yang diratakan dengan alat ini.",
+      "status": "machine"
+    },
+    "warnings.heavyLimiting.heading": {
+      "text": "Bahagian paling kuat telah ditekan dengan banyak",
+      "status": "machine"
+    },
+    "warnings.heavyLimiting.detail": {
+      "text": "Untuk mencapai tahap biasa, alat ini terpaksa menekan bahagian paling kuat dalam rakaman ini dengan banyak. Ini boleh menyebabkan suara kedengaran mendatar atau termampat, jadi mainkan video baharu sebelum anda menggunakannya. Lain kali, cuba ubah cara anda merakam bunyi.",
+      "status": "machine"
+    },
+    "warnings.metadataLost.heading": {
+      "text": "Tajuk, pengarang dan tarikh fail tidak dapat disalin",
+      "status": "machine"
+    },
+    "warnings.metadataLost.detail": {
+      "text": "Gambar dan audio tidak terjejas. Jika fail asal anda mempunyai tajuk, pengarang atau tarikh, fail baharu tidak akan mempunyainya. Anda masih boleh menambahkannya di mana sahaja anda memuat naiknya.",
+      "status": "machine"
+    },
+    "announce.lossesCount.1": {
+      "text": "Satu perkara yang perlu diketahui tentang apa yang masuk ke dalam fail baharu.",
+      "status": "machine"
+    },
+    "announce.lossesCount.2": {
+      "text": "Dua perkara yang perlu diketahui tentang apa yang dimasukkan ke dalam fail baharu.",
+      "status": "machine"
+    },
+    "announce.lossesCount.3": {
+      "text": "Tiga perkara yang perlu diketahui tentang apa yang dimasukkan ke dalam fail baharu.",
+      "status": "machine"
+    },
+    "announce.lossesCount.4": {
+      "text": "Empat perkara yang perlu diketahui tentang apa yang dimasukkan ke dalam fail baharu.",
+      "status": "machine"
+    },
+    "announce.lossesCount.other": {
+      "text": "{count} perkara yang perlu diketahui tentang apa yang dimasukkan ke dalam fail baharu.",
+      "status": "machine"
+    },
+    "announce.lossSaid": {
+      "text": "{title}. {detail}",
+      "status": "machine"
+    },
+    "failure.originalUnchanged": {
+      "text": "Fail asal anda tidak diubah.",
+      "status": "machine"
+    },
+    "failure.unreadable.what": {
+      "text": "Fail ini tidak dapat dibaca sebagai video.",
+      "status": "machine"
+    },
+    "failure.unreadable.notAVideo": {
+      "text": "Fail ini tidak dapat dibaca sebagai video. Ia mungkin bukan fail video, atau ia mungkin rosak. Nama fail video biasanya berakhir dengan .mp4, .mov, .mkv atau .webm.",
+      "status": "machine"
+    },
+    "failure.unreadable.soundOnly": {
+      "text": "Fail ini mempunyai audio tetapi tiada video. Alat ini menambah penjenamaan pada video, jadi ia memerlukan fail dengan gambar.",
+      "status": "machine"
+    },
+    "failure.unreadable.noTracks": {
+      "text": "Tiada video atau audio ditemui dalam fail ini. Ia mungkin tidak lengkap atau mungkin telah disimpan secara salah.",
+      "status": "machine"
+    },
+    "failure.unreadable.readError": {
+      "text": "Sesuatu tidak kena semasa membaca fail ini. Ia mungkin rosak atau dalam format yang tidak dapat dibaca oleh alat ini.",
+      "status": "machine"
+    },
+    "failure.unreadable.tookTooLong": {
+      "text": "Membaca fail ini mengambil masa lebih lama daripada yang dijangkakan, atau alat tersebut menghadapi masalah.",
+      "status": "machine"
+    },
+    "failure.unreadable.next": {
+      "text": "Pilih fail lain atau simpan fail ini sekali lagi daripada aplikasi yang membuatnya, sebagai fail yang namanya berakhir dengan .mp4.",
+      "status": "machine"
+    },
+    "failure.badTrim.what": {
+      "text": "Waktu mula dan tamat tidak dapat digunakan.",
+      "status": "machine"
+    },
+    "failure.badTrim.next": {
+      "text": "Betulkan masa mula dan tamat dalam langkah 2 dan cuba lagi.",
+      "status": "machine"
+    },
+    "failure.unlevellable.what": {
+      "text": "Audio rakaman ini tidak dapat dibawa ke tahap biasa, jadi video itu tidak dibuat.",
+      "status": "machine"
+    },
+    "failure.unlevellable.next": {
+      "text": "Gunakan butang Laporkan masalah, yang menambah butiran yang akan membantu.",
+      "status": "machine"
+    },
+    "failure.outputLoudness.what": {
+      "text": "Audio yang telah siap tidak keluar pada tahap biasa, jadi video itu tidak dapat disimpan.",
+      "status": "machine"
+    },
+    "failure.outputPeak.what": {
+      "text": "Audio yang telah siap kedengaran lebih kuat pada kemuncaknya daripada yang dibenarkan, jadi video itu tidak disimpan.",
+      "status": "machine"
+    },
+    "failure.outputUnreadable.what": {
+      "text": "Video yang telah siap tidak dapat dibaca semula, jadi ia tidak disimpan.",
+      "status": "machine"
+    },
+    "failure.outOfSpace.what": {
+      "text": "Peranti ini kehabisan ruang kerja di pertengahan jalan.",
+      "status": "machine"
+    },
+    "failure.outOfSpace.next": {
+      "text": "Kosongkan sedikit ruang atau pilih {smaller} dan cuba lagi.",
+      "status": "machine"
+    },
+    "failure.encoderRefused.what": {
+      "text": "Pelayar ini berhenti mengekod video di pertengahan jalan.",
+      "status": "machine"
+    },
+    "failure.encoderRefused.next": {
+      "text": "Cuba pilihan lain di bawah Saiz/kualiti fail. Jika masalah itu berlaku lagi, laporkannya dengan butang Laporkan masalah, yang menambah butiran yang akan membantu.",
+      "status": "machine"
+    },
+    "failure.checkFailed.what": {
+      "text": "Pemeriksaan peranti tidak selesai.",
+      "status": "machine"
+    },
+    "failure.checkFailed.next": {
+      "text": "Tekan Semak semula untuk menjalankan semakan sekali lagi. Jika semakan gagal lagi, gunakan butang Laporkan masalah.",
+      "status": "machine"
+    },
+    "failure.timedOut.what": {
+      "text": "Kerja itu berhenti melaporkan kemajuan, jadi ia dihentikan.",
+      "status": "machine"
+    },
+    "failure.titleCardRefused.what": {
+      "text": "Perkataan kad tajuk tidak muat pada video, jadi video tidak dibuat.",
+      "status": "machine"
+    },
+    "failure.titleCardRefused.next": {
+      "text": "Pendekkan medan kad tajuk dalam langkah 3 dan cuba lagi.",
+      "status": "machine"
+    },
+    "failure.officialClosingRefused.what": {
+      "text": "Edisi pelajar tidak dapat menggunakan grafik penutup yang diminta, jadi video tidak dibuat.",
+      "status": "machine"
+    },
+    "failure.officialClosingRefused.next": {
+      "text": "Dalam langkah 4, pilih Potong, Pudar atau Luncur untuk grafik penutup Untuk kegunaan dalaman sahaja, atau pilih Tiada grafik penutup. Kemudian buat video sekali lagi.",
+      "status": "machine"
+    },
+    "failure.unknown.what": {
+      "text": "Ada masalah yang berlaku semasa membuat video.",
+      "status": "machine"
+    },
+    "failure.tryAgain": {
+      "text": "Cuba lagi. Jika masalah itu berlaku lagi, laporkannya dengan butang Laporkan masalah, yang menambah butiran yang akan membantu.",
+      "status": "machine"
+    },
+    "failure.startup.insecure": {
+      "text": "Halaman ini memerlukan sambungan yang selamat sebelum ia boleh berfungsi dengan video anda. Bukanya di alamat yang bermula dengan https://.",
+      "status": "machine"
+    },
+    "failure.startup.noWebCodecs": {
+      "text": "Pelayar ini tidak dapat memproses video, jadi alat ini tidak dapat dijalankan di sini. {remedy}",
+      "status": "machine"
+    },
+    "failure.startup.noH264": {
+      "text": "Pelayar ini tidak dapat mencipta format video yang diperlukan oleh alat ini, jadi alat ini tidak dapat dijalankan di sini. {remedy}",
+      "status": "machine"
+    },
+    "failure.startup.noWorkingStore": {
+      "text": "Pelayar ini tidak memberikan ruang kerja kepada alat ini untuk mencipta video. Jika anda melayari secara peribadi, tetingkap biasa biasanya berfungsi. {remedy}",
+      "status": "machine"
+    },
+    "failure.startup.workerNotStarted": {
+      "text": "Bahagian alat yang melakukan kerja tidak bermula. Muat semula halaman. Jika masalah itu berlaku lagi, laporkannya dengan butang Laporkan masalah.",
+      "status": "machine"
+    },
+    "failure.captured": {
+      "text": "Sesuatu yang tidak kena telah berlaku dalam alat ini. Video yang sedang dibuat mungkin tidak siap; fail asal anda tidak terjejas. Laporkan masalah itu dengan butang Laporkan masalah ini, yang akan menambah butiran ini.",
+      "status": "machine"
+    },
+    "systemCheck.summary": {
+      "text": "Pemeriksaan sistem — {result}",
+      "status": "machine"
+    },
+    "systemCheck.results.problems.one": {
+      "text": "{count} masalah",
+      "status": "machine"
+    },
+    "systemCheck.results.problems.other": {
+      "text": "{count} masalah",
+      "status": "machine"
+    },
+    "systemCheck.results.warnings.one": {
+      "text": "{count} amaran",
+      "status": "machine"
+    },
+    "systemCheck.results.warnings.other": {
+      "text": "{count} amaran",
+      "status": "machine"
+    },
+    "systemCheck.results.checking": {
+      "text": "menyemak",
+      "status": "machine"
+    },
+    "systemCheck.results.allPassed": {
+      "text": "semua lulus",
+      "status": "machine"
+    },
+    "systemCheck.marks.pass": {
+      "text": "OK",
+      "status": "machine"
+    },
+    "systemCheck.marks.fail": {
+      "text": "Tidak",
+      "status": "machine"
+    },
+    "systemCheck.marks.warn": {
+      "text": "!",
+      "status": "machine"
+    },
+    "systemCheck.marks.pending": {
+      "text": "…",
+      "status": "machine"
+    },
+    "systemCheck.rows.secure": {
+      "text": "Sambungan selamat",
+      "status": "machine"
+    },
+    "systemCheck.rows.webcodecs": {
+      "text": "Pemprosesan video (WebCodecs)",
+      "status": "machine"
+    },
+    "systemCheck.rows.h264": {
+      "text": "Format video keluaran (H.264)",
+      "status": "machine"
+    },
+    "systemCheck.rows.aac": {
+      "text": "Format audio keluaran (AAC)",
+      "status": "machine"
+    },
+    "systemCheck.rows.opfs": {
+      "text": "Storan kerja persendirian",
+      "status": "machine"
+    },
+    "systemCheck.rows.worker": {
+      "text": "Pemprosesan latar belakang",
+      "status": "machine"
+    },
+    "systemCheck.values.checking": {
+      "text": "Memeriksa",
+      "status": "machine"
+    },
+    "systemCheck.values.available": {
+      "text": "Tersedia",
+      "status": "machine"
+    },
+    "systemCheck.values.notAvailable": {
+      "text": "Tidak tersedia",
+      "status": "machine"
+    },
+    "systemCheck.values.supported": {
+      "text": "Disokong",
+      "status": "machine"
+    },
+    "systemCheck.values.notSupported": {
+      "text": "Tidak disokong",
+      "status": "machine"
+    },
+    "systemCheck.values.aacNotSupported": {
+      "text": "Tidak disokong — video dengan audio tidak boleh dibuat di sini",
+      "status": "machine"
+    },
+    "systemCheck.values.failedToStart": {
+      "text": "Gagal bermula",
+      "status": "machine"
+    },
+    "systemCheck.values.readyIn": {
+      "text": "Bersedia dalam {time}",
+      "status": "machine"
+    },
+    "systemCheck.values.noResponse": {
+      "text": "Tiada respons",
+      "status": "machine"
+    },
+    "errors.revealed": {
+      "text": "Masalah ditemui. Gunakan Laporkan masalah ini dalam Ralat ditangkap untuk menghantar butiran.",
+      "status": "machine"
+    },
+    "errors.heading": {
+      "text": "Ralat ditangkap",
+      "status": "machine"
+    },
+    "errors.technicalDetails": {
+      "text": "Butiran teknikal",
+      "status": "machine"
+    },
+    "errors.report": {
+      "text": "Laporkan masalah ini",
+      "status": "machine"
+    },
+    "feedback.open": {
+      "text": "Laporkan masalah",
+      "status": "machine"
+    },
+    "feedback.heading": {
+      "text": "Laporkan masalah",
+      "status": "machine"
+    },
+    "feedback.intro": {
+      "text": "Mesej anda dihantar ke {address} daripada aplikasi e-mel anda sendiri. Anda akan melihat e-mel tersebut sebelum ia dihantar.",
+      "status": "machine"
+    },
+    "feedback.messageLabel": {
+      "text": "Mesej anda",
+      "status": "machine"
+    },
+    "feedback.writeFirst": {
+      "text": "Tulis mesej dulu.",
+      "status": "machine"
+    },
+    "feedback.whatSent": {
+      "text": "Apa yang akan dihantar bersamanya",
+      "status": "machine"
+    },
+    "feedback.whatSentDetail": {
+      "text": "Butiran yang membantu mencari masalah: versi alat, pelayar anda, sejauh mana anda telah berjaya, dan panjang video anda, saiz dan format gambar. Butiran ini tidak pernah merangkumi video, namanya atau apa-apa sahaja di dalamnya.",
+      "status": "machine"
+    },
+    "feedback.openEmail": {
+      "text": "Buka aplikasi e-mel",
+      "status": "machine"
+    },
+    "feedback.copy": {
+      "text": "Salin mesej dan butiran",
+      "status": "machine"
+    },
+    "feedback.close": {
+      "text": "Tutup",
+      "status": "machine"
+    },
+    "feedback.tooLong": {
+      "text": "Mesej anda terlalu panjang untuk dihantar ke aplikasi e-mel anda. Pilih “Salin mesej dan butiran” dan tampalkannya ke dalam e-mel ke {address}.",
+      "status": "machine"
+    },
+    "feedback.opened": {
+      "text": "Aplikasi e-mel anda sepatutnya telah dibuka dengan mesej anda sedia untuk dihantar. Jika tidak, pilih “Salin mesej dan butiran” dan tampalkannya ke dalam e-mel ke {address}.",
+      "status": "machine"
+    },
+    "feedback.someOmitted": {
+      "text": "Beberapa butiran tidak muat dalam e-mel; “Salin mesej dan butiran” mengandungi semuanya.",
+      "status": "machine"
+    },
+    "feedback.copied": {
+      "text": "Disalin. Tampalkannya ke dalam e-mel ke {address}.",
+      "status": "machine"
+    },
+    "feedback.couldNotCopy": {
+      "text": "Tidak dapat menyalin. Buka “Apa yang akan dihantar bersamanya”, pilih butirannya dan salin butiran tersebut bersama mesej anda.",
+      "status": "machine"
+    },
+    "feedback.onlyInCopy": {
+      "text": "Terlalu panjang untuk e-mel ini, jadi hanya dalam “Salin mesej dan butiran”:",
+      "status": "machine"
+    },
+    "statement.heading": {
+      "text": "Kenyataan kebolehcapaian",
+      "status": "machine"
+    },
+    "statement.covers.staff": {
+      "text": "Kenyataan ini meliputi Penyiap Video Kakitangan UoN, iaitu halaman yang sedang anda gunakan. Universiti menerbitkannya di {site}.",
+      "status": "machine"
+    },
+    "statement.covers.student": {
+      "text": "Kenyataan ini meliputi Penyiap Video Pelajar UoN, iaitu halaman yang sedang anda gunakan. Universiti menerbitkannya di {site}.",
+      "status": "machine"
+    },
+    "statement.aim": {
+      "text": "Kami mahu seramai mungkin orang dapat menggunakan alat ini. Anda sepatutnya dapat:",
+      "status": "machine"
+    },
+    "statement.abilities.0": {
+      "text": "Menggunakannya dengan papan kekunci sahaja.",
+      "status": "machine"
+    },
+    "statement.abilities.1": {
+      "text": "Menggunakannya dengan pembaca skrin, yang membacakan setiap peringkat dan keputusan.",
+      "status": "machine"
+    },
+    "statement.abilities.2": {
+      "text": "Membesarkan paparan hingga 200% tanpa teks terkeluar dari skrin.",
+      "status": "machine"
+    },
+    "statement.abilities.3": {
+      "text": "Menggunakan warna pilihan anda sendiri, dan mod kontras tinggi komputer anda.",
+      "status": "machine"
+    },
+    "statement.abilities.4": {
+      "text": "Mematikan pergerakan pada halaman melalui tetapan komputer anda.",
+      "status": "machine"
+    },
+    "statement.plain": {
+      "text": "Bahasanya mudah, dan teks mempunyai kontras yang tinggi dengan latar belakangnya.",
+      "status": "machine"
+    },
+    "statement.limits.heading": {
+      "text": "Tahap kebolehcapaian alat ini",
+      "status": "machine"
+    },
+    "statement.limits.intro": {
+      "text": "Kami sedar bahawa sesetengah bahagian belum boleh diakses sepenuhnya:",
+      "status": "machine"
+    },
+    "statement.limits.items.0": {
+      "text": "Alat ini dibina untuk Google Chrome pada komputer. Dalam pelayar lain, ia mungkin tidak berfungsi.",
+      "status": "machine"
+    },
+    "statement.limits.items.1": {
+      "text": "Halaman bahasa Cina dan Bahasa Malaysia diterjemahkan oleh komputer. Kami sedang meminta rakan sekerja yang fasih dalam setiap bahasa untuk menyemaknya, jadi sesetengah perkataan mungkin salah sehingga semakan itu selesai.",
+      "status": "machine"
+    },
+    "statement.limits.items.2": {
+      "text": "Teks bahasa Cina menggunakan fon Cina pada komputer anda sendiri, jadi paparannya mungkin berbeza antara satu komputer dengan komputer yang lain.",
+      "status": "machine"
+    },
+    "statement.limits.items.3": {
+      "text": "Pratonton memainkan video anda sendiri seadanya. Kapsyennya, perihalan audio dan alternatif lain, serta sama ada ia berkelip, bergantung pada rakaman anda.",
+      "status": "machine"
+    },
+    "statement.limits.items.4": {
+      "text": "Sesetengah singkatan tidak dieja penuh. UoN ialah singkatan bagi University of Nottingham. Singkatan lain ialah unit saiz fail, seperti MB dan GB, dan nama format video, seperti H.264 dan AAC.",
+      "status": "machine"
+    },
+    "statement.limits.items.5": {
+      "text": "Butang Pilih Fail ialah milik pelayar anda. Pada halaman bahasa Cina dan Bahasa Malaysia, perkataannya dalam bahasa pelayar anda. Untuk menggunakannya dengan suara, sebut nama langkah itu, “Pilih video”.",
+      "status": "machine"
+    },
+    "statement.contact.heading": {
+      "text": "Maklum balas dan maklumat hubungan",
+      "status": "machine"
+    },
+    "statement.contact.text": {
+      "text": "Jika anda menemui masalah dengan alat ini, atau memerlukan maklumatnya dalam bentuk lain, sila hantar e-mel kepada pasukan kandungan pembelajaran di {address}.",
+      "status": "machine"
+    },
+    "statement.enforcement.heading": {
+      "text": "Prosedur penguatkuasaan",
+      "status": "machine"
+    },
+    "statement.enforcement.text": {
+      "text": "Suruhanjaya Kesaksamaan dan Hak Asasi Manusia (Equality and Human Rights Commission) menguatkuasakan peraturan kebolehcapaian. Jika anda tidak berpuas hati dengan cara kami menjawab aduan anda, anda boleh menghubungi {service} untuk mendapatkan bantuan.",
+      "status": "machine"
+    },
+    "statement.enforcement.service": {
+      "text": "Perkhidmatan Nasihat dan Sokongan Kesaksamaan (Equality Advisory and Support Service, dibuka dalam tab baharu)",
+      "status": "machine"
+    },
+    "statement.compliance.heading": {
+      "text": "Status pematuhan",
+      "status": "machine"
+    },
+    "statement.compliance.text": {
+      "text": "Alat ini mematuhi sebahagian Garis Panduan Kebolehcapaian Kandungan Web (WCAG) versi 2.2 pada tahap AA, iaitu tahap pertengahan daripada tiga tahapnya. Ini disebabkan oleh perkara yang disenaraikan di bawah “Tahap kebolehcapaian alat ini”, dan kerana belum ada sesiapa yang mengujinya dengan pembaca skrin atau teknologi bantuan lain. Kami menyasarkan tahap AAA, iaitu tahap tertinggi.",
+      "status": "machine"
+    },
+    "statement.testing.heading": {
+      "text": "Cara kami menguji alat ini",
+      "status": "machine"
+    },
+    "statement.testing.wave": {
+      "text": "Pada {date}, kami menyemak halaman ini dengan WAVE, alat penilaian kebolehcapaian web daripada WebAIM. Halaman ini mendapat skor 10 daripada 10.",
+      "status": "machine"
+    },
+    "statement.testing.automated": {
+      "text": "Setiap kali kod berubah, ujian automatik menyemak kontras teks dengan latar belakangnya, serta tahap kesukaran bacaan perkataan bahasa Inggeris.",
+      "status": "machine"
+    },
+    "statement.testing.manual": {
+      "text": "Kami juga telah menyemaknya secara manual dalam Chrome, dalam ketiga-tiga bahasa, pada lebar skrin komputer dan telefon, semasa membinanya.",
+      "status": "machine"
+    },
+    "statement.testing.walk": {
+      "text": "Pada Oktober 2026, satu semakan automatik dalam Chrome meliputi keadaan utama halaman dalam ketiga-tiga bahasa, pada lebar skrin komputer dan telefon, dalam warna cerah dan gelap, dalam mod kontras tinggi tiruan Chrome, dan dengan teks yang lebih besar. Ini bukan ujian oleh seseorang.",
+      "status": "machine"
+    },
+    "statement.plans.heading": {
+      "text": "Ujian yang dirancang seterusnya",
+      "status": "machine"
+    },
+    "statement.plans.intro": {
+      "text": "Kami belum menjalankan ujian ini. Kami memerlukannya sebelum dapat menyatakan bahawa alat ini mematuhi garis panduan itu sepenuhnya:",
+      "status": "machine"
+    },
+    "statement.plans.items.0": {
+      "text": "Penggunaan alat ini dengan papan kekunci sahaja.",
+      "status": "machine"
+    },
+    "statement.plans.items.1": {
+      "text": "Penggunaannya dengan pembaca skrin NVDA dalam Chrome pada Windows, dan dengan VoiceOver pada Mac.",
+      "status": "machine"
+    },
+    "statement.plans.items.2": {
+      "text": "Pembesaran paparan hingga 400%, dan penggunaan skrin selebar 320 piksel.",
+      "status": "machine"
+    },
+    "statement.plans.items.3": {
+      "text": "Penggunaan tema kontras Windows.",
+      "status": "machine"
+    },
+    "statement.plans.optionalIntro": {
+      "text": "Kami juga sedang mempertimbangkan:",
+      "status": "machine"
+    },
+    "statement.plans.optionalItems.0": {
+      "text": "Alat automatik, seperti axe atau Lighthouse.",
+      "status": "machine"
+    },
+    "statement.plans.optionalItems.1": {
+      "text": "Sesi bersama orang kurang upaya yang menggunakan alat ini.",
+      "status": "machine"
+    },
+    "statement.about.heading": {
+      "text": "Mengenai kenyataan ini",
+      "status": "machine"
+    },
+    "statement.about.dates": {
+      "text": "Kenyataan ini ditulis pada {date} dan dikemas kini pada {updatedDate}. Joe Bell telah menyemaknya. Kami akan mengkajinya semula selewat-lewatnya pada {reviewDate}.",
+      "status": "machine"
+    },
+    "statement.about.updated": {
+      "text": "Kenyataan ini ditulis pada {date} dan dikemas kini pada {updatedDate}. Kami akan mengkajinya selewat-lewatnya pada {reviewDate}.",
+      "status": "machine"
+    },
+    "footer.heading": {
+      "text": "Bantuan dan maklum balas",
+      "status": "machine"
+    },
+    "footer.groups.help": {
+      "text": "Perlukan bantuan menggunakan alat ini?",
+      "status": "machine"
+    },
+    "footer.groups.problem": {
+      "text": "Ada sesuatu yang tidak berfungsi?",
+      "status": "machine"
+    },
+    "footer.groups.opinion": {
+      "text": "Apakah pendapat anda tentang alat ini?",
+      "status": "machine"
+    },
+    "footer.groups.students": {
+      "text": "Membuat video bersama pelajar?",
+      "status": "machine"
+    },
+    "footer.studentEdition": {
+      "text": "Pelajar mempunyai versi mereka sendiri: Penyiap Video Pelajar UoN (dibuka dalam tab baharu)",
+      "status": "machine"
+    },
+    "footer.feedbackForm": {
+      "text": "Sila beritahu kami pendapat anda dalam borang maklum balas (dibuka dalam tab baharu)",
+      "status": "machine"
+    },
+    "footer.contact.creators": {
+      "text": "Kakitangan: tanya dalam pasukan pencipta di Teams (dibuka dalam tab baharu)",
+      "status": "machine"
+    },
+    "footer.contact.selfService": {
+      "text": "Pelajar: dapatkan bantuan melalui Self Service (dibuka dalam tab baharu)",
+      "status": "machine"
+    },
+    "save.pickerDescription": {
+      "text": "Video MP4 (.mp4)",
+      "status": "machine"
+    },
+    "save.stem": {
+      "text": "video",
+      "status": "machine"
+    },
+    "save.marks.branded": {
+      "text": "berjenama",
+      "status": "machine"
+    },
+    "save.marks.levelled": {
+      "text": "diratakan",
+      "status": "machine"
+    },
+    "save.marks.converted": {
+      "text": "ditukar",
+      "status": "machine"
+    },
+    "save.fileName": {
+      "text": "{stem} ({mark}).mp4",
+      "status": "machine"
+    },
+    "save.downloadIos": {
+      "text": "Menyimpan ke aplikasi Fail, di bawah Muat Turun",
+      "status": "machine"
+    },
+    "save.downloadOther": {
+      "text": "Menyimpan ke folder muat turun anda",
+      "status": "machine"
+    },
+    "save.download": {
+      "text": "{where} — pelayar mungkin masih sedang menyelesaikannya. Sebaik sahaja ia berada di sana, muat naik ke tempat anda akan menggunakannya, atau pilih video lain dalam langkah 1.",
+      "status": "machine"
+    },
+    "format.unknown": {
+      "text": "tidak diketahui",
+      "status": "machine"
+    },
+    "format.lessThanASecond": {
+      "text": "kurang daripada satu saat",
+      "status": "machine"
+    },
+    "format.fewSeconds": {
+      "text": "beberapa saat",
+      "status": "machine"
+    },
+    "format.alone.unknown": {
+      "text": "Tidak diketahui",
+      "status": "machine"
+    },
+    "format.alone.lessThanASecond": {
+      "text": "Kurang daripada satu saat",
+      "status": "machine"
+    },
+    "format.frameRate": {
+      "text": "{rate} bingkai sesaat",
+      "status": "machine"
+    },
+    "format.resolution": {
+      "text": "{width} × {height}",
+      "status": "machine"
+    },
+    "format.channels.mono": {
+      "text": "Mono (satu saluran)",
+      "status": "machine"
+    },
+    "format.channels.stereo": {
+      "text": "Stereo (dua saluran)",
+      "status": "machine"
+    },
+    "format.channels.surround51": {
+      "text": "5.1 keliling",
+      "status": "machine"
+    },
+    "format.channels.surround71": {
+      "text": "7.1 keliling",
+      "status": "machine"
+    },
+    "format.channels.several": {
+      "text": "{count} saluran",
+      "status": "machine"
+    }
+  }
+}

@@ -23,9 +23,9 @@ and VNG-12, each blocked on this item.
 
 Updated: 2026-12-03
 
-Next step: step 5 of the plan (decisions, 2026-12-03), the seed from the Finisher's exports and the generated tables, then the close; it waits on the owner's answer to the plan's question 2, where the generated tables live. Steps 1 to 4 are in: `shared/i18n/` holds the routines, the register, the request, the reader and the merge, and `scripts/translations.mjs` runs `refresh`, `request` and `merge` on `--sources` JSON until step 5 reads the tools' exports.
+Next step: the close, against the criteria, once step 5 is in. The owner answered question 2 with (b) on 2026-12-03 (decisions): step 5 reads the Finisher's rows from the Finisher, seeds `shared/i18n/register.json` from its shipped tables, writes a table per product and language into `shared/i18n/tables/`, and puts `translations.mjs check` in the root gate.
 
-Open question: Owner: the plan's five questions (decisions, 2026-12-03), above all the second, where the generated tables live, on which the seed waits; steps 2 to 4 build the defaults of the first, third and fourth, each a small change before the seed if answered otherwise.
+Open question: none. Questions 1, 3, 4 and 5 stand at their defaults, as the owner left them.
 
 ## Context and sources
 

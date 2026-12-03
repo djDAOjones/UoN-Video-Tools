@@ -1,0 +1,5 @@
+# The translation register and its tables are written by
+# scripts/translations.mjs with LF line ends, and the root gate compares the
+# tables byte for byte: a checkout keeps the generator's bytes (UVT-4).
+shared/i18n/register.json text eol=lf
+shared/i18n/tables/*.json text eol=lf

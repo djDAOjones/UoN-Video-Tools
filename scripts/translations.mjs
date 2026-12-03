@@ -1,15 +1,20 @@
 #!/usr/bin/env node
 // The translation register's commands (UVT-4), run from the root:
 //
-//   node scripts/translations.mjs refresh --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
-//   node scripts/translations.mjs request <tag> <out folder> --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
-//   node scripts/translations.mjs merge <tag> <returned .xlsx or .csv> --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+//   node scripts/translations.mjs refresh [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+//   node scripts/translations.mjs request <tag> <out folder> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+//   node scripts/translations.mjs merge <tag> <returned .xlsx or .csv> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+//   node scripts/translations.mjs seed [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+//   node scripts/translations.mjs check [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
 //
 // Each reads the register, `shared/i18n/register.json` (or `--register`), and
 // the joins of rows two tools share, `shared/i18n/joins.json` (or `--joins`),
-// an absent joins file meaning none. The tools' rows come from `--sources`, a
-// JSON array of the register's source rows, until each tool's own are read
-// here (the plan's fifth step, decisions 2026-12-03).
+// an absent joins file meaning none. The tools' rows are read from the tools
+// themselves: the Finisher's from its translator's sheet, `sheetRows()`, its
+// editions from `STAFF_ONLY_KEYS` and its drawn words listed below, until
+// VH-247 moves both into the Finisher; Name Graphics has no English table yet
+// (VNG-4), so none. `--sources`, a JSON array of source rows, stands in for
+// them, and `--drafts` for the seed's drafts, in tests.
 //
 // `refresh` rebuilds the register's English half from the rows and writes it,
 // a new register where there is none. `request` does the same first, so a
@@ -21,33 +26,194 @@
 // it. An answer is taken only where its row's messages and fingerprint are
 // those it was asked for and its placeholders the English's, marked reviewed
 // with the day; every other row is reported, and comments are printed, never
-// stored. Each refuses to drop every row of a tool that gives none, the sign
-// of a broken source rather than a tool emptied. Every check comes before any write: a refusal writes nothing. The
-// writes are all or none: the register staged beside itself, a request's
-// workbook placed, then the register renamed into place; a failure removes
-// what the run made, so the same command can be run again.
+// stored. `seed` refreshes, then gives each of the Finisher's rows not yet
+// translated its shipped table's text as a machine draft, made from the
+// English its filled sheet holds for it (decisions, 2026-12-03). Each refuses
+// to drop every row of a tool that gives none, the sign of a broken source
+// rather than a tool emptied. Every check comes before any write: a refusal
+// writes nothing.
 //
-// The register's code is shared/i18n's TypeScript, loaded through Vite's
-// module runner. Exit 0 done; 1 refused, nothing written; 2 a usage error.
+// Every write of the register also writes its tables, one per product and
+// language, into `tables/` beside it (shared/i18n/tables.ts), and removes a
+// table no longer given. The writes are all or none: the register and each
+// changed table staged beside themselves, a request's workbook placed, the
+// tables renamed into place, then the register; a failure removes what the
+// run made and puts back each table it replaced, so the same command can be
+// run again.
+//
+// `check`, in the root gate, writes nothing: it refuses an unsound register,
+// or a table missing, different from the register's or not one of its, and
+// reports, without failing, how far the register lags the tools' English now,
+// so a tool's English edit never waits on the register (the owner's answer
+// (b), decisions 2026-12-03).
+//
+// The register's code is shared/i18n's TypeScript, and the Finisher's words
+// its own, loaded through Vite's module runner. Exit 0 done; 1 refused,
+// nothing written; 2 a usage error.
 
-import { closeSync, constants, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { closeSync, constants, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { Buffer } from 'node:buffer'
 import { randomBytes } from 'node:crypto'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { TextDecoder } from 'node:util'
+import { isDeepStrictEqual, TextDecoder } from 'node:util'
 import { runnerImport } from 'vite'
 
 /** The repository's root: the default register and joins are read under it, and shared/i18n loaded from it. */
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REGISTER = 'shared/i18n/register.json'
 const JOINS = 'shared/i18n/joins.json'
-const OPTIONS = ['sources', 'register', 'joins', 'today']
+const OPTIONS = ['sources', 'drafts', 'register', 'joins', 'today']
 /** Each command's count of positional arguments. */
-const COMMANDS = /** @type {const} */ ({ refresh: 0, request: 2, merge: 2 })
+const COMMANDS = /** @type {const} */ ({ refresh: 0, request: 2, merge: 2, seed: 0, check: 0 })
 const USAGE = `usage:
-  node scripts/translations.mjs refresh --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
-  node scripts/translations.mjs request <tag> <out folder> --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
-  node scripts/translations.mjs merge <tag> <returned .xlsx or .csv> --sources <rows.json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]`
+  node scripts/translations.mjs refresh [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+  node scripts/translations.mjs request <tag> <out folder> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+  node scripts/translations.mjs merge <tag> <returned .xlsx or .csv> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+  node scripts/translations.mjs seed [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+  node scripts/translations.mjs check [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+In tests, --sources <rows.json> stands in for the tools' rows and, for seed, --drafts <drafts.json> for the Finisher's tables.`
+
+/** The Finisher's folder, whose words are read through Vite's module runner. */
+const FINISHER = join(ROOT, 'finisher')
+
+/**
+ * The Finisher's words drawn into the video, by key or the prefix of its keys:
+ * the title card's labels and the closing card's words, whose sheet rows say
+ * "Not on the page: drawn on the finished video itself". Listed here until
+ * VH-247 moves it into the Finisher (decisions, 2026-12-03).
+ */
+export const FINISHER_DRAWN = ['titleCard.card', 'closing.internalWords']
+
+/** The tools' folders, each its own ledger's: the register, its tables and a request are never written inside one. */
+const TOOL_FOLDERS = ['finisher', 'name-graphics']
+
+/**
+ * Refuses a write inside a tool's folder: a UVT run writes only what the
+ * root's ledger owns. The nearest part of the path that exists is followed
+ * to where it really is, through any link, and each folder from there up is
+ * compared with each tool's folder by the file system's identity, not by
+ * spelling, so neither a link, to a tool or to a folder deep in one, nor a
+ * name in another case carries a write in. A link to nothing on the path is
+ * refused: where it would lead cannot be told.
+ *
+ * @param {string} path
+ * @param {string} what what would be written there
+ * @throws {Refusal}
+ */
+function outsideTools(path, what) {
+  /** @type {{ name: string, dev: number, ino: number }[]} */
+  const tools = []
+  for (const name of TOOL_FOLDERS) {
+    const found = statSync(join(ROOT, name), { throwIfNoEntry: false })
+    if (found) tools.push({ name, dev: found.dev, ino: found.ino })
+  }
+  let at = resolve(path)
+  while (dirname(at) !== at && !entryAt(at)) at = dirname(at)
+  /** @type {string} */
+  let real
+  try {
+    real = realpathSync(at)
+  } catch (error) {
+    throw new Refusal(`${what} would be written in ${path}, through ${at}, which leads nowhere: ${error instanceof Error ? error.message : String(error)}`)
+  }
+  for (let each = real; ; each = dirname(each)) {
+    /** @type {import('node:fs').Stats | undefined} */
+    let found
+    try {
+      found = statSync(each, { throwIfNoEntry: false })
+    } catch {
+      found = undefined
+    }
+    const tool = found && tools.find(({ dev, ino }) => dev === found.dev && ino === found.ino)
+    if (tool) throw new Refusal(`${what} would be written in ${path}, inside ${tool.name}/, which its own ledger owns: write it outside the tools' folders`)
+    if (dirname(each) === each) return
+  }
+}
+
+/**
+ * The nearest part of a path that exists, followed through any link, and the
+ * names after it that do not exist yet.
+ *
+ * @param {string} path
+ * @returns {{ real: string, tail: string[] }}
+ */
+function located(path) {
+  const whole = resolve(path)
+  let at = whole
+  while (dirname(at) !== at && !entryAt(at)) at = dirname(at)
+  /** @type {string} */
+  let real
+  try {
+    real = realpathSync(at)
+  } catch {
+    real = at
+  }
+  return { real, tail: relative(at, whole).split(sep).filter(Boolean) }
+}
+
+/**
+ * What the file system knows a path by, through any link, whatever its
+ * spelling; `null` where nothing is there.
+ *
+ * @param {string} path
+ * @returns {string | null}
+ */
+function identityOf(path) {
+  try {
+    const found = statSync(path, { throwIfNoEntry: false })
+    return found ? `${found.dev}:${found.ino}` : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * A name as a file system that ignores case and composition may take it.
+ *
+ * @param {string} name
+ */
+const folded = (name) => name.normalize('NFC').toUpperCase().toLowerCase()
+
+/**
+ * Whether one path is another or lies inside it. Where the folder exists,
+ * each folder from the path's nearest existing part up is compared with it
+ * by the file system's identity, so no spelling or link the file system
+ * takes for it passes; where it does not, the two must share their nearest
+ * existing folder and the path's names after it begin with the folder's, in
+ * any case.
+ *
+ * @param {string} path
+ * @param {string} folder
+ * @returns {boolean}
+ */
+function within(path, folder) {
+  const inner = located(path)
+  const outer = located(folder)
+  const target = identityOf(outer.real)
+  if (target === null) return false
+  if (outer.tail.length === 0) {
+    for (let each = inner.real; ; each = dirname(each)) {
+      if (identityOf(each) === target) return true
+      if (dirname(each) === each) return false
+    }
+  }
+  return identityOf(inner.real) === target && outer.tail.every((name, index) => inner.tail[index] !== undefined && folded(inner.tail[index]) === folded(name))
+}
+
+/**
+ * Whether anything, a link to nothing among them, has the path's name.
+ *
+ * @param {string} path
+ * @returns {boolean}
+ */
+function entryAt(path) {
+  try {
+    return lstatSync(path, { throwIfNoEntry: false }) !== undefined
+  } catch {
+    return false
+  }
+}
 
 /** A refusal: the command stops with exit 1, having written nothing. */
 export class Refusal extends Error {}
@@ -83,11 +249,12 @@ export function parseArgs(argv) {
     options[name] = value
     i += 1
   }
-  if (command !== 'refresh' && command !== 'request' && command !== 'merge') throw new UsageError(`no command "${command}"`)
-  const wanted = COMMANDS[command]
-  if (positional.length !== wanted) throw new UsageError(`${command} takes ${wanted} argument(s), not ${positional.length}`)
-  if (!options.sources) throw new UsageError(`${command} needs --sources until each tool's rows are read here`)
-  return { command, positional, options }
+  if (!Object.hasOwn(COMMANDS, command)) throw new UsageError(`no command "${command}"`)
+  const name = /** @type {keyof typeof COMMANDS} */ (command)
+  const wanted = COMMANDS[name]
+  if (positional.length !== wanted) throw new UsageError(`${name} takes ${wanted} argument(s), not ${positional.length}`)
+  if (options.drafts !== undefined && name !== 'seed') throw new UsageError('--drafts is for seed alone')
+  return { command: name, positional, options }
 }
 
 /**
@@ -123,6 +290,167 @@ const loadMerge = async () => /** @type {typeof import('../shared/i18n/merge')} 
 
 /** @returns {Promise<typeof import('../shared/i18n/read-workbook')>} */
 const loadReader = async () => /** @type {typeof import('../shared/i18n/read-workbook')} */ (await load('read-workbook.ts'))
+
+/** @returns {Promise<typeof import('../shared/i18n/seed')>} */
+const loadSeed = async () => /** @type {typeof import('../shared/i18n/seed')} */ (await load('seed.ts'))
+
+/** @returns {Promise<typeof import('../shared/i18n/tables')>} */
+const loadTables = async () => /** @type {typeof import('../shared/i18n/tables')} */ (await load('tables.ts'))
+
+/**
+ * What the root reads of the Finisher's translator's sheet, `src/i18n/sheet.ts`.
+ *
+ * @typedef {object} FinisherSheet
+ * @property {() => { key: string, where: string, english: string, notes: string }[]} sheetRows a row per English message, in the table's order
+ * @property {(table: object) => { key: string, english: string }[]} messagesOf every message of a table, by key
+ * @property {(text: string) => string[][]} parseCsv
+ * @property {(cells: readonly (readonly string[])[], heading: string) => Map<string, string>} translationsFrom a column of the filled sheet, by key
+ * @property {readonly { tag: string, heading: string }[]} SHEET_LANGUAGES
+ * @property {string} FILLED_SHEET the filled sheet's path, from the Finisher's folder
+ */
+
+/**
+ * A module of the Finisher's, through Vite's module runner with the Finisher as its root.
+ *
+ * @param {string} path from the Finisher's folder, `/src/...`
+ * @returns {Promise<Record<string, unknown>>}
+ */
+async function finisherModule(path) {
+  const { module } = await runnerImport(path, { root: FINISHER, configFile: false, logLevel: 'error' })
+  return /** @type {Record<string, unknown>} */ (module)
+}
+
+/**
+ * What the root reads of the Finisher, each part on asking; a test gives its own.
+ *
+ * @typedef {object} Finisher
+ * @property {() => Promise<FinisherSheet>} sheet its translator's sheet, `src/i18n/sheet.ts`
+ * @property {() => Promise<unknown>} staff its staff edition's own keys, `STAFF_ONLY_KEYS`
+ * @property {(tag: string) => Promise<unknown>} table its shipped table in a language, `src/i18n/<tag>.ts`
+ * @property {(path: string) => string | null} filled the filled sheet's text, by its path from the Finisher's folder
+ */
+
+/** @type {Finisher} */
+const THE_FINISHER = {
+  sheet: async () => /** @type {FinisherSheet} */ (/** @type {unknown} */ (await finisherModule('/src/i18n/sheet.ts'))),
+  staff: async () => (await finisherModule('/src/config/staff-words.ts')).STAFF_ONLY_KEYS,
+  table: async (tag) => (await finisherModule(`/src/i18n/${tag}.ts`))[exportName(tag)],
+  filled: (path) => textOf(join(FINISHER, path)),
+}
+
+/**
+ * A read of the Finisher, any fault in it, loading or extracting, a Refusal,
+ * so `check` reports it and a write refuses it.
+ *
+ * @template T
+ * @param {string} what
+ * @param {() => Promise<T>} read
+ * @returns {Promise<T>}
+ * @throws {Refusal}
+ */
+async function fromFinisher(what, read) {
+  try {
+    return await read()
+  } catch (error) {
+    if (error instanceof Refusal) throw error
+    throw new Refusal(`the Finisher's ${what} cannot be read: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
+
+/**
+ * The Finisher's rows as the register takes them, from its sheet's rows and
+ * its staff words: each message with where it shows and its note, the staff
+ * edition's own words shown in that edition alone, and the words drawn into
+ * the video, `drawn` by key or prefix, marked so. `notes` names where the
+ * lists here have fallen out of step with the Finisher: a staff word or a
+ * drawn prefix that names no message. A write refuses them; `check` reports
+ * them, so a key the Finisher renames never waits on the root.
+ *
+ * @param {readonly { key: string, where: string, english: string, notes: string }[]} rows the sheet's rows
+ * @param {readonly string[]} staff the staff edition's own keys
+ * @param {readonly string[]} [drawn] the drawn words' keys or prefixes
+ * @returns {{ rows: import('../shared/i18n/register').SourceRow[], notes: string[] }}
+ */
+export function finisherRows(rows, staff, drawn = FINISHER_DRAWN) {
+  const under = (/** @type {string} */ key, /** @type {string} */ prefix) => key === prefix || key.startsWith(`${prefix}.`)
+  const keys = new Set(rows.map(({ key }) => key))
+  const notes = [
+    ...staff.filter((key) => !keys.has(key)).map((key) => `the Finisher's staff word ${key} is no message of its English table`),
+    ...drawn.filter((prefix) => !rows.some(({ key }) => under(key, prefix))).map((prefix) => `the drawn words ${prefix} name no message of the Finisher's English table`),
+  ]
+  /** @type {import('../shared/i18n/register').Product[]} */
+  const staffOnly = ['finisher-staff']
+  /** @type {import('../shared/i18n/register').Product[]} */
+  const both = ['finisher-staff', 'finisher-student']
+  return {
+    rows: rows.map(({ key, where, english, notes: note }) => ({
+      tool: /** @type {const} */ ('finisher'),
+      key,
+      english,
+      products: staff.includes(key) ? staffOnly : both,
+      where,
+      note,
+      drawn: drawn.some((prefix) => under(key, prefix)),
+    })),
+    notes,
+  }
+}
+
+/**
+ * The Finisher's rows read from the Finisher: its sheet's rows and its staff
+ * words through {@link finisherRows}.
+ *
+ * @param {Finisher} [finisher] given only by a test
+ * @returns {Promise<{ rows: import('../shared/i18n/register').SourceRow[], notes: string[] }>}
+ * @throws {Refusal} where the Finisher cannot be read
+ */
+export async function finisherSources(finisher = THE_FINISHER) {
+  return fromFinisher('rows', async () => {
+    const sheet = await finisher.sheet()
+    const staff = await finisher.staff()
+    if (!Array.isArray(staff) || staff.some((key) => typeof key !== 'string')) throw new Refusal("the Finisher's STAFF_ONLY_KEYS is not a list of keys")
+    return finisherRows(sheet.sheetRows(), staff)
+  })
+}
+
+/** `zh-Hans` → `zhHans`: a translated table's export, as the Finisher names it. */
+const exportName = (/** @type {string} */ tag) => tag.replace(/-(.)/g, (_dash, /** @type {string} */ letter) => letter.toUpperCase())
+
+/**
+ * The Finisher's shipped drafts in each of the languages: the text of its
+ * table `src/i18n/<tag>.ts`, and the English it was made from, the filled
+ * sheet's English column. A language the sheet has no column for, or a table
+ * whose text is not the sheet's, is refused: the seed takes only what the
+ * Finisher's own test holds its tables to.
+ *
+ * @param {readonly string[]} languages
+ * @param {Finisher} [finisher] given only by a test
+ * @returns {Promise<import('../shared/i18n/seed').Drafts[]>}
+ * @throws {Refusal}
+ */
+export async function finisherDrafts(languages, finisher = THE_FINISHER) {
+  return fromFinisher('drafts', async () => {
+    const sheet = await finisher.sheet()
+    const text = finisher.filled(sheet.FILLED_SHEET)
+    if (text === null) throw new Refusal(`the Finisher's filled sheet ${sheet.FILLED_SHEET} does not exist`)
+    const cells = sheet.parseCsv(text)
+    const madeFrom = sheet.translationsFrom(cells, 'English')
+    /** @type {import('../shared/i18n/seed').Drafts[]} */
+    const drafts = []
+    for (const tag of languages) {
+      const column = sheet.SHEET_LANGUAGES.find((language) => language.tag === tag)
+      if (!column) throw new Refusal(`the Finisher's sheet has no column for ${tag}`)
+      const table = await finisher.table(tag)
+      if (table === null || typeof table !== 'object') throw new Refusal(`the Finisher's src/i18n/${tag}.ts has no table ${exportName(tag)}`)
+      const texts = new Map(sheet.messagesOf(table).map(({ key, english }) => [key, english]))
+      const sheetTexts = sheet.translationsFrom(cells, column.heading)
+      const differ = [...texts].find(([key, draft]) => sheetTexts.get(key) !== draft)
+      if (differ) throw new Refusal(`the Finisher's ${tag} table and its filled sheet differ at ${differ[0]}: regenerate the table first`)
+      drafts.push({ tool: 'finisher', tag, texts, madeFrom })
+    }
+    return drafts
+  })
+}
 
 /** UTF-8 read strictly: a byte that is not UTF-8 is a fault, never a replacement character. */
 const UTF8 = new TextDecoder('utf-8', { fatal: true })
@@ -291,36 +619,194 @@ export function writeNew(path, bytes, io = {}) {
 }
 
 /**
- * A run's writes, all or none: the register's new text staged beside it, the
- * workbook placed, then the register renamed into place. A failure removes the
- * staged register and the workbook this run placed, and nothing else, so the
- * same command can be run again once the cause is cleared.
+ * The table files a register gives that are not as it gives them, byte for
+ * byte: each one missing or different, by its path and text, and each other
+ * file in the folder named as a table is, a spelling that differs only in
+ * case among them. The folder may be absent: every table is then missing. A
+ * table that is a link or not a file is refused, so a write never replaces a
+ * link with a file, nor a rollback. So is a missing table whose name the file
+ * system takes for an entry already there, as one that ignores case or
+ * composition may, unless that entry is a stale table to be removed first.
  *
- * @param {{ registerPath: string, text: string | null, workbook?: { out: string, bytes: Uint8Array } }} writes `text` null where the register is unchanged
- * @param {Partial<Io>} [io] given only by a test
+ * @param {string} folder
+ * @param {readonly import('../shared/i18n/tables').TableFile[]} files
+ * @param {(name: string) => boolean} isTable whether a file name is a table's, `isTableName`
+ * @returns {{ differ: { path: string, text: string, missing: boolean }[], extra: string[] }} `extra` by name
+ * @throws {Refusal} where the folder or a table cannot be read
  */
-export function commit({ registerPath, text, workbook }, io = {}) {
+export function tablesAgainst(folder, files, isTable) {
+  /** @type {string[]} */
+  let names = []
+  if (lstatSync(folder, { throwIfNoEntry: false })) {
+    try {
+      names = readdirSync(folder)
+    } catch (error) {
+      throw new Refusal(`${folder} cannot be read as a folder: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }
+  const tables = names.filter(isTable)
+  for (const name of tables) {
+    const entry = lstatSync(join(folder, name))
+    if (!entry.isFile()) throw new Refusal(`${join(folder, name)} is named as a table but is ${entry.isSymbolicLink() ? 'a link' : 'not a file'}: a table is a file of its own, written in place`)
+  }
+  const wanted = new Set(files.map(({ name }) => name))
+  const extra = tables.filter((name) => !wanted.has(name)).sort()
+  /** @type {{ path: string, text: string, missing: boolean }[]} */
+  const differ = []
+  for (const { name, text } of files) {
+    const path = join(folder, name)
+    if (!names.includes(name)) {
+      const taken = lstatSync(path, { throwIfNoEntry: false })
+      if (taken) {
+        const same = (/** @type {string} */ other) => {
+          const entry = lstatSync(join(folder, other))
+          return entry.dev === taken.dev && entry.ino === taken.ino
+        }
+        // Only one name in the folder, a stale table's, may have the entry: the new table would take the place of any other.
+        const by = names.filter(same)
+        const [only] = by
+        if (by.length !== 1 || only === undefined || !extra.includes(only))
+          throw new Refusal(
+            `${path} is missing, but the file system takes its name for ${by.length === 0 ? 'an entry already there' : by.map((each) => join(folder, each)).join(' and ')}, ${by.length > 1 ? 'an entry with more than one name' : 'which is no table of the register'}, not to be replaced: move it, then run refresh`,
+          )
+      }
+      differ.push({ path, text, missing: true })
+      continue
+    }
+    /** @type {Buffer} */
+    let bytes
+    try {
+      bytes = readFileSync(path)
+    } catch (error) {
+      throw new Refusal(`${path} cannot be read: ${error instanceof Error ? error.message : String(error)}`)
+    }
+    if (!bytes.equals(Buffer.from(text, 'utf8'))) differ.push({ path, text, missing: false })
+  }
+  return { differ, extra }
+}
+
+/**
+ * A file moved aside beside itself, under a hidden name no table has, so a
+ * failure can rename it back whole, its mode and every byte as they were;
+ * `null` where nothing has the name.
+ *
+ * @param {string} path
+ * @param {Io['rename']} rename
+ * @returns {string | null} where it was moved
+ */
+function aside(path, rename) {
+  if (!entryAt(path)) return null
+  const backup = join(dirname(path), `.${basename(path)}.${process.pid}-${randomBytes(4).toString('hex')}.before`)
+  rename(path, backup)
+  return backup
+}
+
+/**
+ * A run's writes, all or none: the register's new text and each changed
+ * table staged beside themselves, the workbook placed, the stale tables
+ * moved aside, each table there before moved aside and the new one renamed
+ * into its place, then the register renamed into place, and only then what
+ * was moved aside removed. A failure removes what was staged, the workbook
+ * this run placed, each table it put in place and each folder it made, where
+ * nothing else is in it, and renames back what it moved aside, so the same command can be run again once the cause is
+ * cleared; a table it cannot rename back is named in the fault, with where
+ * it is kept.
+ *
+ * @param {{ registerPath: string, text: string | null, workbook?: { out: string, bytes: Uint8Array }, tables?: { write: readonly { path: string, text: string }[], remove: readonly string[] } }} writes `text` null where the register is unchanged
+ * @param {Partial<Io>} [io] given only by a test
+ * @returns {{ kept: string[] }} the tables moved aside that could not then be removed, left for a person to remove
+ */
+export function commit({ registerPath, text, workbook, tables = { write: [], remove: [] } }, io = {}) {
   const { rename, remove } = { ...FILES, ...io }
   if (workbook !== undefined && (typeof workbook.out !== 'string' || !(workbook.bytes instanceof Uint8Array)))
     throw new TypeError('commit: a workbook needs both its path and its bytes')
   /** @type {string | null} */
   let staged = null
+  /** @type {{ path: string, temporary: string | null }[]} */
+  const stagedTables = []
+  /** @type {{ path: string, backup: string | null, placed: boolean }[]} */
+  const moved = []
+  /** @type {{ first: string, last: string }[]} */
+  const made = []
+  /** @param {string} path a file whose folder is made, with any above it, where missing */
+  const folderFor = (path) => {
+    const first = mkdirSync(dirname(path), { recursive: true })
+    if (first !== undefined) made.push({ first, last: dirname(path) })
+  }
   let placed = false
   try {
     if (text !== null) {
-      mkdirSync(dirname(registerPath), { recursive: true })
+      folderFor(registerPath)
       staged = stage(registerPath, text, io)
     }
+    for (const table of tables.write) {
+      folderFor(table.path)
+      stagedTables.push({ path: table.path, temporary: stage(table.path, table.text, io) })
+    }
     if (workbook !== undefined) {
+      try {
+        folderFor(workbook.out)
+      } catch (error) {
+        throw new Refusal(`${dirname(workbook.out)} cannot be made a folder: ${error instanceof Error ? error.message : String(error)}`)
+      }
       writeNew(workbook.out, workbook.bytes, io)
       placed = true
     }
+    // The stale tables go first: on a file system that ignores case, a stale
+    // spelling of a table is the table's own file, and the new one is then
+    // renamed into its place, never removed after it.
+    for (const path of tables.remove) {
+      const entry = { path, backup: /** @type {string | null} */ (null), placed: false }
+      moved.push(entry)
+      entry.backup = aside(path, rename)
+    }
+    for (const table of stagedTables) {
+      const entry = { path: table.path, backup: /** @type {string | null} */ (null), placed: false }
+      moved.push(entry)
+      entry.backup = aside(table.path, rename)
+      rename(/** @type {string} */ (table.temporary), table.path)
+      table.temporary = null
+      entry.placed = true
+    }
     if (staged !== null) rename(staged, registerPath)
   } catch (error) {
+    /** @type {string[]} */
+    const lost = []
+    for (const { path, backup, placed: put } of moved.reverse()) {
+      try {
+        if (put) remove(path)
+        if (backup !== null) rename(backup, path)
+      } catch (undo) {
+        lost.push(`${path}${backup === null ? '' : `, kept as ${backup}`} (${undo instanceof Error ? undo.message : String(undo)})`)
+      }
+    }
+    for (const { temporary } of stagedTables) if (temporary !== null) quietly(() => remove(temporary))
     if (placed && workbook !== undefined) quietly(() => remove(workbook.out))
     if (staged !== null) quietly(() => remove(/** @type {string} */ (staged)))
+    // Each folder the run made goes too, deepest first, where nothing else is in it.
+    for (const { first, last } of made.reverse())
+      for (let each = last; ; each = dirname(each)) {
+        try {
+          rmdirSync(each)
+        } catch {
+          break
+        }
+        if (each === first || dirname(each) === each) break
+      }
+    if (lost.length > 0 && error instanceof Error) error.message = `${error.message}; and these tables could not be put back: ${lost.join('; ')}`
     throw error
   }
+  /** @type {string[]} */
+  const kept = []
+  for (const { backup } of moved) {
+    if (backup === null) continue
+    try {
+      remove(backup)
+    } catch {
+      kept.push(backup)
+    }
+  }
+  return { kept }
 }
 
 /**
@@ -364,19 +850,17 @@ async function returnedRows(path, tag) {
 }
 
 /**
- * A merge: the returned answers taken into the refreshed register, the
- * result judged sound, then written once with the refresh; the lines it
+ * A merge: the returned answers taken into the refreshed register and the
+ * result judged sound, nothing written; the register and the lines it
  * reports. Comments are printed here and never stored.
  *
  * @param {import('../shared/i18n/register').Register} refreshed the register refreshed from the tools' rows now
- * @param {string | null} before the register file's text before the run
- * @param {{ registerPath: string, file: string, tag: string, returned: Awaited<ReturnType<typeof returnedRows>>, today: string }} what
- * @returns {Promise<string[]>}
+ * @param {{ file: string, tag: string, returned: Awaited<ReturnType<typeof returnedRows>>, today: string }} what
+ * @returns {Promise<{ register: import('../shared/i18n/register').Register, summary: string, lines: string[] }>}
  * @throws {Refusal}
  */
-async function merged(refreshed, before, { registerPath, file, tag, returned, today }) {
+async function merged(refreshed, { file, tag, returned, today }) {
   const { answersOf, merge } = await loadMerge()
-  const { problems } = await loadRegister()
   /** @type {ReturnType<typeof merge>} */
   let result
   try {
@@ -384,23 +868,70 @@ async function merged(refreshed, before, { registerPath, file, tag, returned, to
   } catch (error) {
     throw new Refusal(`${file}: ${error instanceof Error ? error.message : String(error)}`)
   }
-  const unsound = problems(result.register)
-  if (unsound.length > 0) throw new Refusal(`${file} would make the register unsound: ${unsound.slice(0, 3).join('; ')}`)
-  const text = registerText(result.register)
-  const moved = text !== before
-  commit({ registerPath, text: moved ? text : null })
   const { taken, replaced, already, pending, refused, comments } = result.report
-  return [
-    `merge: ${file}: ${tag}: ${taken.length} taken, ${replaced.length} replaced, ${already.length} already so, ${pending.length} left blank, ${refused.length} refused; the register ${moved ? 'written' : 'unchanged'}`,
-    ...replaced.map(({ id, line, before: was }) => `  replaced, row ${line}, ${id}: it was ${JSON.stringify(was)}`),
-    ...already.map(({ id, line, reviewed }) => `  already so, row ${line}, ${id}: its review of ${reviewed} kept`),
-    ...pending.map(
-      ({ id, line, reviewed, changed }) =>
-        `  left blank, row ${line}, ${id}: ${reviewed === null ? 'asked again next time' : `its review of ${reviewed} stands`}${changed === null ? '' : `; changed while out for translation, the English now ${JSON.stringify(changed)}`}`,
-    ),
-    ...refused.map(({ id, line, why, detail }) => `  refused, row ${line}, ${id || '(no key)'}: ${why}: ${detail}`),
-    ...comments.map(({ id, line, text: comment }) => `  comment, row ${line}, ${id || '(no key)'}: ${JSON.stringify(comment)}`),
-  ]
+  return {
+    register: result.register,
+    summary: `merge: ${file}: ${tag}: ${taken.length} taken, ${replaced.length} replaced, ${already.length} already so, ${pending.length} left blank, ${refused.length} refused`,
+    lines: [
+      ...replaced.map(({ id, line, before: was }) => `  replaced, row ${line}, ${id}: it was ${JSON.stringify(was)}`),
+      ...already.map(({ id, line, reviewed }) => `  already so, row ${line}, ${id}: its review of ${reviewed} kept`),
+      ...pending.map(
+        ({ id, line, reviewed, changed }) =>
+          `  left blank, row ${line}, ${id}: ${reviewed === null ? 'asked again next time' : `its review of ${reviewed} stands`}${changed === null ? '' : `; changed while out for translation, the English now ${JSON.stringify(changed)}`}`,
+      ),
+      ...refused.map(({ id, line, why, detail }) => `  refused, row ${line}, ${id || '(no key)'}: ${why}: ${detail}`),
+      ...comments.map(({ id, line, text: comment }) => `  comment, row ${line}, ${id || '(no key)'}: ${JSON.stringify(comment)}`),
+    ],
+  }
+}
+
+/**
+ * The seed: each set of drafts given to the register's rows not yet
+ * translated, nothing written; the register and the lines it reports.
+ *
+ * @param {import('../shared/i18n/register').Register} refreshed
+ * @param {readonly import('../shared/i18n/seed').Drafts[]} drafts
+ * @returns {Promise<{ register: import('../shared/i18n/register').Register, lines: string[] }>}
+ * @throws {Refusal}
+ */
+async function seeded(refreshed, drafts) {
+  const { seed } = await loadSeed()
+  let register = refreshed
+  /** @type {string[]} */
+  const lines = []
+  for (const each of drafts) {
+    /** @type {ReturnType<typeof seed>} */
+    let result
+    try {
+      result = seed(register, each)
+    } catch (error) {
+      throw new Refusal(error instanceof Error ? error.message : String(error))
+    }
+    register = result.register
+    const { seeded: given, outdated, kept } = result.report
+    lines.push(`seed: ${each.tool} ${each.tag}: ${given.length} drafts taken, ${outdated.length} of them made from English changed since; ${kept.length} rows already translated, kept`)
+  }
+  return { register, lines }
+}
+
+/**
+ * The seed's drafts from `--drafts`: a JSON array of `{ tool, tag, texts,
+ * madeFrom }`, the last two objects by key.
+ *
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {import('../shared/i18n/seed').Drafts[]}
+ * @throws {Refusal}
+ */
+function draftsOf(value, path) {
+  const record = (/** @type {unknown} */ field) => field !== null && typeof field === 'object' && !Array.isArray(field)
+  if (!Array.isArray(value)) throw new Refusal(`${path} is not a list of drafts`)
+  return value.map((each, at) => {
+    if (!record(each) || !record(each.texts) || !record(each.madeFrom) || typeof each.tool !== 'string' || typeof each.tag !== 'string')
+      throw new Refusal(`${path}: drafts ${at} is not { tool, tag, texts, madeFrom }`)
+    const strings = (/** @type {object} */ map) => new Map(Object.entries(map).filter((entry) => typeof entry[1] === 'string'))
+    return { tool: each.tool, tag: each.tag, texts: strings(each.texts), madeFrom: strings(each.madeFrom) }
+  })
 }
 
 /**
@@ -417,70 +948,163 @@ export async function run(argv, cwd = process.cwd()) {
   const model = await loadRegister()
 
   const registerPath = fileOf(options.register ? at(options.register) : join(ROOT, REGISTER))
+  const tablesFolder = join(dirname(registerPath), 'tables')
+  if (within(registerPath, tablesFolder)) throw new Refusal(`${registerPath} is where its own tables go, the folder "tables" beside it: name the register otherwise`)
+  if (command !== 'check') {
+    outsideTools(registerPath, 'the register')
+    outsideTools(tablesFolder, 'its tables')
+  }
   const before = textOf(registerPath)
-  if (before === null && command !== 'refresh') throw new Refusal(`${registerPath} does not exist: run refresh to make it`)
+  if (before === null && command !== 'refresh' && command !== 'seed') throw new Refusal(`${registerPath} does not exist: run refresh or seed to make it`)
   const current = before === null ? model.emptyRegister(model.LANGUAGES) : parsed(before, registerPath)
   const unsound = model.problems(current)
   if (unsound.length > 0) throw new Refusal(`${registerPath} is unsound: ${unsound.slice(0, 3).join('; ')}`)
   const register = /** @type {import('../shared/i18n/register').Register} */ (current)
-  const sourcesPath = at(options.sources)
-  const sourcesText = textOf(sourcesPath)
-  if (sourcesText === null) throw new Refusal(`${sourcesPath} does not exist`)
-  const sources = /** @type {import('../shared/i18n/register').SourceRow[]} */ (parsed(sourcesText, sourcesPath))
   const joinsPath = options.joins ? at(options.joins) : join(ROOT, JOINS)
   const joinsText = textOf(joinsPath)
   const joins = /** @type {import('../shared/i18n/register').Joins} */ (joinsText === null ? {} : parsed(joinsText, joinsPath))
   const today = options.today ?? model.day(new Date())
 
+  /**
+   * The tools' rows now, and where the root's lists are out of step with them.
+   *
+   * @returns {Promise<{ rows: import('../shared/i18n/register').SourceRow[], notes: string[] }>}
+   */
+  const sourcesNow = async () => {
+    if (!options.sources) return finisherSources()
+    const sourcesPath = at(options.sources)
+    const sourcesText = textOf(sourcesPath)
+    if (sourcesText === null) throw new Refusal(`${sourcesPath} does not exist`)
+    return { rows: /** @type {import('../shared/i18n/register').SourceRow[]} */ (parsed(sourcesText, sourcesPath)), notes: [] }
+  }
+  /**
+   * The register refreshed from the tools' rows; refused where a tool that had rows gives none.
+   *
+   * @param {readonly import('../shared/i18n/register').SourceRow[]} sources
+   * @returns {ReturnType<typeof model.refresh>}
+   */
+  const refreshed = (sources) => {
+    /** @type {ReturnType<typeof model.refresh>} */
+    let after
+    try {
+      after = model.refresh(register, sources, joins, today)
+    } catch (error) {
+      throw new Refusal(error instanceof Error ? error.message : String(error))
+    }
+    const given = new Set(sources.map((source) => source.tool))
+    const silent = [...new Set(register.rows.flatMap((row) => row.uses.map((use) => use.tool)))].filter((tool) => !given.has(tool))
+    if (silent.length > 0) throw new Refusal(`${silent.join(', ')} gives no rows, so all of its rows would be dropped: is its source broken?`)
+    return after
+  }
+  const { tablesOf, isTableName } = await loadTables()
+  /**
+   * Whether a register says what the one read says, whatever its layout or the order of its members.
+   *
+   * @param {import('../shared/i18n/register').Register} other
+   */
+  const sameAsRead = (other) => isDeepStrictEqual(JSON.parse(registerText(other)), register)
+
+  if (command === 'check') {
+    const { differ, extra } = tablesAgainst(tablesFolder, tablesOf(register), isTableName)
+    if (differ.length > 0 || extra.length > 0) {
+      const named = [
+        ...differ.map(({ path, missing }) => `${path} ${missing ? 'is missing' : 'differs from the register'}`),
+        ...extra.map((name) => `${join(tablesFolder, name)} is no table of the register`),
+      ]
+      throw new Refusal(`the tables are out of step with the register: ${named.slice(0, 5).join('; ')}${named.length > 5 ? `; and ${named.length - 5} more` : ''}: run refresh to write them`)
+    }
+    const head = `check: ${registerPath}: sound, ${register.rows.length} rows; ${tablesOf(register).length} tables, each as the register gives it`
+    // The lag is reported, never a failure: a tool's English edit never waits on the register.
+    try {
+      const { rows, notes } = await sourcesNow()
+      const { register: next, report } = refreshed(rows)
+      const { added, carried, changed, dropped } = report
+      return [
+        head,
+        ...notes.map((note) => `check: ${note}: every write refuses until the root's list is mended`),
+        !sameAsRead(next)
+          ? `check: the register lags the tools' English: ${added.length} to add, ${carried.length} to carry, ${changed.length} changed, ${dropped.length} to drop; run refresh to take them in`
+          : "check: the register is in step with the tools' English",
+      ]
+    } catch (error) {
+      if (!(error instanceof Refusal)) throw error
+      return [head, `check: the register cannot be refreshed from the tools' English now, and every write refuses until it can: ${error.message}`]
+    }
+  }
+
+  const { rows: sources, notes } = await sourcesNow()
+  if (notes.length > 0) throw new Refusal(`${notes.join('; ')}: mend the list in scripts/translations.mjs first`)
+
   const [tag = '', second = ''] = positional
-  if (command !== 'refresh' && !register.languages.includes(tag)) throw new Refusal(`the register does not translate into ${tag}`)
+  if ((command === 'request' || command === 'merge') && !register.languages.includes(tag)) throw new Refusal(`the register does not translate into ${tag}`)
   const folder = at(second)
   const out = join(folder, `translations-${tag}-${today}.xlsx`)
   if (command === 'request') {
+    outsideTools(out, 'the request')
+    for (const [place, what] of /** @type {const} */ ([[tablesFolder, 'the register\'s tables'], [registerPath, 'the register']]))
+      if (within(folder, place)) throw new Refusal(`${folder} is ${what} or inside it: ask into a folder of its own`)
     if (existsSync(folder) && !statSync(folder).isDirectory()) throw new Refusal(`${folder} is not a folder`)
     if (existsSync(out)) throw new Refusal(`${out} exists already: move it, or ask into another folder`)
   }
   const returned = command === 'merge' ? await returnedRows(at(second), tag) : { rows: [], untyped: [] }
-
-  /** @type {ReturnType<typeof model.refresh>} */
-  let after
-  try {
-    after = model.refresh(register, sources, joins, today)
-  } catch (error) {
-    throw new Refusal(error instanceof Error ? error.message : String(error))
+  /** @type {import('../shared/i18n/seed').Drafts[]} */
+  let drafts = []
+  if (command === 'seed') {
+    if (options.drafts) {
+      const draftsPath = at(options.drafts)
+      const draftsText = textOf(draftsPath)
+      if (draftsText === null) throw new Refusal(`${draftsPath} does not exist`)
+      drafts = draftsOf(parsed(draftsText, draftsPath), draftsPath)
+    } else drafts = await finisherDrafts(register.languages)
   }
-  const given = new Set(sources.map((source) => source.tool))
-  const silent = [...new Set(register.rows.flatMap((row) => row.uses.map((use) => use.tool)))].filter((tool) => !given.has(tool))
-  if (silent.length > 0) throw new Refusal(`${silent.join(', ')} gives no rows, so all of its rows would be dropped: is its source broken?`)
 
+  const after = refreshed(sources)
   const { added, carried, changed, dropped } = after.report
-  const text = registerText(after.register)
-  const moved = text !== before
-  const lines = [
-    `refresh: ${registerPath}: ${after.register.rows.length} rows; ${added.length} added, ${carried.length} carried, ${changed.length} changed, ${dropped.length} dropped${moved ? '' : '; unchanged'}`,
-    ...dropped.map((id) => `  dropped: ${id}`),
-  ]
-  if (command === 'refresh') {
-    commit({ registerPath, text: moved ? text : null })
-    return lines
+
+  let result = after.register
+  /** @type {string | null} */
+  let summary = null
+  /** @type {string[]} */
+  let details = []
+  if (command === 'merge') {
+    const done = await merged(after.register, { file: at(second), tag, returned, today })
+    result = done.register
+    summary = done.summary
+    details = done.lines
+  } else if (command === 'seed') {
+    const done = await seeded(after.register, drafts)
+    result = done.register
+    details = done.lines
   }
-  if (command === 'merge') return [...lines, ...(await merged(after.register, before, { registerPath, file: at(second), tag, returned, today }))]
+  const unsoundAfter = model.problems(result)
+  if (unsoundAfter.length > 0) throw new Refusal(`the run would make the register unsound: ${unsoundAfter.slice(0, 3).join('; ')}`)
+  const text = registerText(result)
+  const moved = text !== before
+  const refreshMoved = before === null || !sameAsRead(after.register)
+  const { differ, extra } = tablesAgainst(tablesFolder, tablesOf(result), isTableName)
+  const tables = { write: differ.map(({ path, text: table }) => ({ path, text: table })), remove: extra.map((name) => join(tablesFolder, name)) }
+  const lines = [
+    `refresh: ${registerPath}: ${after.register.rows.length} rows; ${added.length} added, ${carried.length} carried, ${changed.length} changed, ${dropped.length} dropped${refreshMoved ? '' : '; unchanged'}`,
+    ...dropped.map((id) => `  dropped: ${id}`),
+    ...(summary === null ? [] : [`${summary}; the register ${moved ? 'written' : 'unchanged'}`]),
+    ...details,
+    ...(tables.write.length + tables.remove.length > 0 ? [`tables: ${tablesFolder}: ${tables.write.length} written, ${tables.remove.length} removed`] : []),
+  ]
+
+  /** @param {{ kept: string[] }} done */
+  const leftOver = ({ kept }) => kept.map((path) => `  kept: ${path}, a table this run moved aside, which could not then be removed: remove it by hand`)
+  if (command !== 'request') return [...lines, ...leftOver(commit({ registerPath, text: moved ? text : null, tables }))]
   const { requestRows, requestWorkbook } = await loadRequest()
-  const asked = requestRows(after.register, tag).length - 1
+  const asked = requestRows(result, tag).length - 1
   /** @type {Uint8Array} */
   let bytes
   try {
-    bytes = requestWorkbook(after.register, tag)
+    bytes = requestWorkbook(result, tag)
   } catch (error) {
     throw new Refusal(`the ${tag} request cannot be written: ${error instanceof Error ? error.message : String(error)}`)
   }
-  try {
-    mkdirSync(dirname(out), { recursive: true })
-  } catch (error) {
-    throw new Refusal(`${dirname(out)} cannot be made a folder: ${error instanceof Error ? error.message : String(error)}`)
-  }
-  commit({ registerPath, text: moved ? text : null, workbook: { out, bytes } })
-  return [...lines, `request: ${out}: ${asked} rows for ${tag}`]
+  const done = commit({ registerPath, text: moved ? text : null, workbook: { out, bytes }, tables })
+  return [...lines, ...leftOver(done), `request: ${out}: ${asked} rows for ${tag}`]
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
