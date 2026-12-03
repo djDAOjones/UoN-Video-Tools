@@ -156,6 +156,15 @@ export function isDay(text: unknown): text is string {
 /** A key in a tool's table, or a join's name: no space and no colon, so an id reads one way. */
 const NAME = /^[^\s:]+$/
 
+/** A UTF-16 surrogate without its pair: text that cannot be written as UTF-8 without changing. */
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
+
+/** Whether `text` is well-formed UTF-16, so it survives a file and a workbook unchanged. */
+export const isWellFormed = (text: string): boolean => !LONE_SURROGATE.test(text)
+
+/** Whether `text` is a key or a join's name: no space, no colon, well formed. */
+const isName = (text: string): boolean => NAME.test(text) && isWellFormed(text)
+
 /** A language tag's first subtag: two or three letters, in either case, as the register's languages have. */
 const TAG = /^[a-z]{2,3}(?:-|$)/i
 
@@ -169,7 +178,7 @@ const isList = (value: unknown): value is readonly unknown[] => Array.isArray(va
 
 const isTool = (value: unknown): value is Tool => (TOOLS as readonly unknown[]).includes(value)
 
-const isJoinId = (id: string): boolean => id.startsWith(JOIN) && NAME.test(id.slice(JOIN.length))
+const isJoinId = (id: string): boolean => id.startsWith(JOIN) && isName(id.slice(JOIN.length))
 
 /** The fields each record the register writes holds, and no others. */
 const FIELDS = {
@@ -214,7 +223,7 @@ function useProblem(use: unknown, fields: readonly string[] = FIELDS.use): strin
   const extra = extraFields(use, fields)
   if (extra) return extra
   if (!isTool(use.tool)) return `names the tool ${JSON.stringify(use.tool)}, not one of ${TOOLS.join(', ')}`
-  if (typeof use.key !== 'string' || !NAME.test(use.key)) return `has the key ${JSON.stringify(use.key)}, not one without spaces or colons`
+  if (typeof use.key !== 'string' || !isName(use.key)) return `has the key ${JSON.stringify(use.key)}, not one without spaces or colons, well formed`
   const own = TOOL_PRODUCTS[use.tool]
   if (!isList(use.products) || use.products.length === 0) return 'names no product'
   for (const product of use.products) {
@@ -222,8 +231,15 @@ function useProblem(use: unknown, fields: readonly string[] = FIELDS.use): strin
   }
   if (new Set(use.products).size !== use.products.length) return 'names a product twice'
   if (typeof use.where !== 'string' || typeof use.note !== 'string') return 'has a place or a note that is not text'
+  if (!isWellFormed(use.where) || !isWellFormed(use.note)) return 'has a place or a note that is not well-formed UTF-16'
   if (typeof use.drawn !== 'boolean') return 'has a drawn mark that is not true or false'
   return null
+}
+
+/** What a source row's English gets wrong, or `null`: read only once its shape is known. */
+function englishProblem(english: unknown): string | null {
+  if (typeof english !== 'string') return 'has English that is not text'
+  return isWellFormed(english) ? null : 'has English that is not well-formed UTF-16'
 }
 
 /** How a report names a source row: its id where it has one, else its place. */
@@ -248,7 +264,7 @@ function joinOf(joins: unknown): Map<string, string> {
     for (const member of members) {
       const at = typeof member === 'string' ? member.indexOf(':') : -1
       const tool = typeof member === 'string' ? member.slice(0, at) : ''
-      if (typeof member !== 'string' || at < 0 || !isTool(tool) || !NAME.test(member.slice(at + 1)))
+      if (typeof member !== 'string' || at < 0 || !isTool(tool) || !isName(member.slice(at + 1)))
         throw new Error(`register: the join ${id} names ${JSON.stringify(member)}, not <tool>:<key> of a tool the register reads`)
       if (tools.has(tool)) throw new Error(`register: the join ${id} joins two of ${tool}'s messages; a join is between tools`)
       tools.add(tool)
@@ -329,7 +345,7 @@ export function refresh(
   const groups = new Map<string, SourceRow[]>()
   const seen = new Set<string>()
   for (const [index, source] of sources.entries()) {
-    const problem = useProblem(source, FIELDS.source) ?? (typeof (source.english as unknown) === 'string' ? null : 'has English that is not text')
+    const problem = useProblem(source, FIELDS.source) ?? englishProblem(source.english)
     if (problem) throw new Error(`register: ${labelOf(source, index)} ${problem}`)
     const own = sourceId(source)
     if (seen.has(own)) throw new Error(`register: ${own} is given twice`)
@@ -446,6 +462,7 @@ export function problems(register: unknown): string[] {
       if (row.uses.length > 1 && !isJoinId(id)) found.push(`${id} has ${row.uses.length} uses but is not a join, shared:<name>`)
     }
     if (typeof row.english !== 'string' || row.fingerprint !== fingerprint(row.english)) found.push(`${id}: the fingerprint is not its English’s`)
+    else if (!isWellFormed(row.english)) found.push(`${id}: the English is not well-formed UTF-16`)
     if (!isDay(row.changed)) found.push(`${id}: the day its English changed is not a day, YYYY-MM-DD`)
     if (!isRecord(row.translations)) {
       found.push(`${id}: the translations are not an object by language`)
@@ -461,6 +478,8 @@ export function problems(register: unknown): string[] {
       const extraInTranslation = extraFields(translation, FIELDS.translation)
       if (extraInTranslation) found.push(`${at}: the translation ${extraInTranslation}`)
       if (typeof translation.text !== 'string' || translation.text.trim() === '') found.push(`${at}: the translation is blank`)
+      else if (!isWellFormed(translation.text) || (typeof translation.english === 'string' && !isWellFormed(translation.english)))
+        found.push(`${at}: the translation or the English it was made from is not well-formed UTF-16`)
       else if (typeof translation.english === 'string' && placeholderList(translation.text) !== placeholderList(translation.english))
         found.push(
           `${at}: the translation's placeholders, ${placeholderList(translation.text)}, are not those of the English it was made from, ${placeholderList(translation.english)}`,
