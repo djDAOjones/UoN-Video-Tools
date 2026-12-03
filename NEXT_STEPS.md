@@ -68,8 +68,12 @@ what VH-129 changes there.
 - **VNG-3's Clipchamp check**: the spike's transparent video and PNG
   opened in Clipchamp, at 4K and HD (Name Graphics' backlog).
 - **UVT-5's colleagues**: who checks zh-Hans and who checks ms-MY.
-- **VH-14:** the Xerte upload of the Finisher's 0.3.1 zip.
-- **VH-137:** the accessibility statement's review, its date past.
+- **VH-14:** the Xerte upload of the Finisher's 0.4.0 (VH-253, tag
+  `finisher-v0.4.0`, 2026-12-03): each zip's contents into its Xerte
+  project's media folder, the staff edition's to play_56624, the
+  student edition's to play_57263.
+- **VH-137:** the accessibility statements' review, not yet had; both
+  last updated on 2 December 2026, their next review by 2 March 2027.
 - **The extended accessibility runs** at each phase close, with
   VoiceOver, attended.
 - **The Mac Pro**, when it next takes work: a clone or its OneDrive
