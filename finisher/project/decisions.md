@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-03 — VH-253 — The cut: 0.4.0, the two editions released on the owner's word, a Xerte zip for each, tagged per tool
+
+**Decision:** VH-253 closes: the release is 0.4.0, a minor carrying VH-129's two editions, VH-161's offline after first load and VH-246's first fix, tagged `finisher-v0.4.0`, one Xerte zip per edition to be built from the tag after this commit; the statements are as VH-129 left them, VH-137's review not had — on the owner's word of 2026-12-03, "Yes, cut 0.4.0".
+
+**Rationale:** The owner's word in chat on 2026-12-03, whole, in answer to "Shall I cut 0.4.0 from today's code and build both Xerte zips?": "Yes, cut 0.4.0". The owner was told first that 0.3.1, the release VH-14 named, is the package cut before the split, that both feedback forms are still empty (wish VH-129.4), and what Xerte serves: `play_56624` 0.2.0 (VH-14's Notes, 2026-12-03), `play_57263` nothing yet. A minor by DEV-INFRASTRUCTURE.md's bump rule ("minor for a completed milestone"): the two editions are the milestone the owner raised on 2026-11-26 (PLAN-10). `package.json` moved by `npm version`; the root's lockfile names no Finisher version since the restructure, so it is unchanged, and no dependency changes. The tag is `finisher-v0.4.0`, not `v0.4.0`: the repository holds two tools, and the parent's wish UVT-6.14 asks for release tags per tool before the next cut, the old `v` tags kept; that line stays open in the parent's ledger for Name Graphics. The statements: both last updated on 2 December 2026 by VH-129's close, next review by 2 March 2027; VH-137, the owner's review, has not happened. It supersedes VH-245's entry in its upload target only: 0.3.1 stays cut and tagged, and VH-14 now waits on 0.4.0's two zips. The version identity is the Always rule's two parts (`project/rules.md`) as DEV-INFRASTRUCTURE.md's "Version management" gives them: the product version from `package.json`, the build id read back into each zip's name. What the cut has not had, said to the owner with it: a Mac Pro walk, a real phone, a screen reader, a person's look at the student edition beyond its WAVE check. Digest rule applied: house conventions, "Two layers" (the automated gate never replaces the manual one; what only a person can verify is named above).
+
+**Supersedes:** 2026-11-25 — VH-245 — The cut: 0.3.1, Phase 9's fixes released on the owner's word, the statement unchanged
+
+**Deferred:** VH-14, VH-137, VH-161
+
 ## 2026-12-02 — REFRESH-504 — The project takes pm-skills 5.0.4 by the refresh route: 3 files replaced, the record kept
 
 **Decision:** The project runs pm-skills 5.0.4, build 71967d6 (the tag v5.0.4 of canon), from 5.0.3 (d599678), by the release's refresh route: tools/VERSION, verbs/control.md and verbs/orchestrate.md replaced as a set; none of the project's own, tools/jsdoc-ratchet.mjs and tests/a11y/tsconfig.json kept by decision; AGENTS.md, CLAUDE.md and every file under project/ untouched by the refresh. Because the owner asked for it on 2026-12-02.
@@ -470,13 +480,3 @@
 **Items:** VH-238, VH-241, VH-239, VH-240, VH-242, VH-243
 
 **Deferred:** none
-
-## 2026-11-25 — VH-204 — The cut: 0.3.0 from the page Phase 8 closed on, the statement unchanged, on the owner's overnight word
-
-**Decision:** VH-204 closes: the release is 0.3.0, cut from the page Phase 8 closed on, tagged `v0.3.0`, its Xerte zip built from the tag; the statement is unchanged, since what it lacks is VH-137's, the owner's review — on the owner's overnight word of 2026-11-25, taken gateless.
-
-**Rationale:** The owner's words in chat on 2026-11-25, whole: "act as an orchestrator, and try to develop this project as much as you can according to rpoject intentions and backlog, but without my input (I am going to sleep). do loops of UX analysis to try and hone things." This is the word the start notice said the next step waited on, and VH-204 is the backlog's first open item an agent can run (the VH-195 decision of 2026-11-09). Gateless is read as the VH-143 entry of 2026-10-21 read it: wherever the record or a verb would stop for the owner, the session takes the conservative choice, records it as taken gateless, and carries on. The cut comes first, before any change the night makes, so the release the owner uploads is the page pass 3's after-run walked (VH-203) with VH-233 to VH-237: between Phase 8's close (2131a24) and this commit no file under `src/`, `public/`, `index.html`, `scripts/` or `vite.config.ts` changed but two test files' sample names (PRIVACY-NAMES), and the pm-skills refreshes touched only `tools/`, `verbs/`, `CLAUDE.md` and the record. The version: 0.3.0, the item's recommendation, minor for a completed milestone by DEV-INFRASTRUCTURE.md's bump rule (Phases 7 and 8 since 0.2.0), set through `npm version 0.3.0 --no-git-tag-version`, so `package.json` and the lockfile's root change and no dependency does. Nothing claims v1 or full conformance. The statement, taken gateless as the conservative choice: no string and no date changes. Three things in it wait on the owner and none is an agent's to write: "We will review it again by 18 November 2026" names a date now past with no review recorded, and a date moves only when he has reviewed (VH-137's first criterion); the media limitation names only the preview (wish VH-192.1, "for VH-137's review"); the file chooser's limitation names only the Chinese and Malay pages (wish VH-194.2, the same). No sentence in it is false of 0.3.0: it is told to him before the upload, which is his act (VH-14), and a patch cut can follow his review. VH-14's and VH-226's backlog lines lose the blocker this cut paid. No Codex check was asked for or run: the project keeps no model policy (V31-REFRESH, 2026-11-04) and the owner named none tonight. Local `main` was fast-forwarded from e165c4d to origin's b18a4fc first, the two refreshes merged by pull request. Digest rule applied: house conventions (the two-part version identity, the product version from `package.json`).
-
-**Supersedes:** none
-
-**Deferred:** VH-137, VH-14

@@ -2,8 +2,8 @@
 
 Written 2026-11-12 during a repository tidy; brought up to date on
 2026-11-26 for Phase 12, the full pm-skills stack (PLAN-12), and on
-2026-11-27 at VH-249's close, and on 2026-11-30 for the owner's order
-(PLAN-15). The
+2026-11-27 at VH-249's close, on 2026-11-30 for the owner's order
+(PLAN-15), and on 2026-12-03 at the 0.4.0 cut (VH-253). The
 live record is the ledger in [`project/`](project/); this page is a short
 summary of it. The order of work across every tool is in the
 repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
@@ -23,10 +23,12 @@ repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
   recommendation accepted, 26 points to build with Codex checking each,
   seven waiting on a person's check. The 26 wait for Phase 12; VH-249
   brought the Codex model policy (2026-11-27).
-- Release 0.3.1 is cut (VH-245, 2026-11-25): tag `v0.3.1`, its Xerte zip
-  in `release/`. Nothing is uploaded: the upload is the owner's (VH-14).
-  `main` and the preview are ahead of it: VH-161's offline after first
-  load and VH-246's first fix.
+- Release 0.4.0 is cut (VH-253, 2026-12-03): tag `finisher-v0.4.0`, a
+  Xerte zip for each edition built into `release/` from the tag after
+  the release commit, carrying VH-129's two
+  editions, VH-161's offline after first load and VH-246's first fix.
+  The upload is the owner's (VH-14): read on 2026-12-03, Xerte's staff
+  page served 0.2.0 and the student page was not yet published.
 - Heavy work (walks, GPU work) runs on the Mac Pro (PLAN-8), which needs
   the new path set up when it next takes work (D15).
 
@@ -46,25 +48,18 @@ repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
 
 ## Next three tasks
 
-1. **VH-129**, the staff and student editions, on today's interface,
-   after Name Graphics' pilot, VNG-15 (PLAN-15, the owner's order of
-   2026-11-30 in the parent's PLAN-14). The owner's twelve
-   answers and his words of 2026-11-30 are in the item's Notes: the
-   names are UoN Staff Video Finisher and UoN Student Video Finisher,
-   each edition loses the other side's switch, and there is no sign-in.
-   The official endings stay in the repository for now (wish
-   VH-129.2). Two answers are left, in its Now: the staff site's copy
-   of the student edition, and whether the form lets students respond.
-   To close, its preview needs a
-   parent item (the parent's wish PLAN-14.1).
+1. **VH-247**: the parent's UVT-4 (2026-12-03) put both editions'
+   words in the shared translation register's tables; VH-247 has the
+   Finisher read its words from those tables. The colleagues' first
+   round (UVT-5) waits only on the owner naming who checks each
+   language. VH-129, the two
+   editions, shipped on 2026-12-02 and is released in 0.4.0.
 2. **Phase 12, the full pm-skills stack** (PLAN-12), resuming once
-   VH-129 and Name Graphics' VNG-6 have shipped, in slices as compute
+   Name Graphics' VNG-6 has shipped, in slices as compute
    allows, each step reviewed by Codex: **VH-249** shipped on
    2026-11-27; **VH-250** has steps 1 and 2 of 19 in and resumes at
    step 3; then VH-251 (both editions, with a browser that opens the
    file states, wish VH-249.5) and VH-252. **The 26 accepted points**
    of the owner's sheet (PLAN-9) follow the phase.
-3. Beside these, holding neither: **VH-247**, the Finisher's words in
-   the shared translation register, with the parent's UVT-4, then the
-   colleagues' first round (UVT-5); and the owner's own, VH-137 (the
-   statement's review) and VH-14 (the Xerte upload).
+3. The owner's own, holding neither: VH-14 (the Xerte upload of
+   0.4.0's two zips) and VH-137 (the statement's review).

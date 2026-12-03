@@ -8,6 +8,21 @@
      items the canon record shipped before the migration, in v3's form;
      their why is in the frozen canon decision log (history.md). -->
 
+## Phase 6 — the public release: the feedback form, the statement, the cut, Xerte
+
+- VH-160 — a link to the feedback form on its own line under Send feedback, "(new tab)" in all three languages, its plain address from config, no "Leave site?"; checked in Chrome at 1280, 375 and 320 px, light, dark and forced colours (2026-10-22) — see decisions
+- VH-164 — Open email app opens the email again: the feedback form link takes `#feedback-form-link`, the dialog keeps `#feedback-form`, every ID in the page used once, by test; checked in Chrome at 1280 px, an empty message refused in place (2026-10-22) — see decisions
+- VH-163 — the design pass: V-31 to V-39 with Codex astra's blind review and critique, V-31 shipped as VH-164, five fix items approved by the owner with the footer at Lora 20, a 28rem measure to confirm and the native file chooser kept (2026-10-22) — see decisions
+- VH-165 — a file name or student ID with no space breaks inside its column, so a 100-letter name no longer widens the page to 1,425 px at 320 px; the trim handles' forced-colour ring takes CanvasText; checked in three languages, three colour modes, with and without text spacing (2026-10-22) — see decisions
+- VH-166 — one type set: eight roles, each one rule; every `h2` Lora 20/28, the footer's two included; one section heading for legends, notification titles and the statement's subheadings; the phone logo on the column's 24 px; the footer's panels 24 px apart; 16 styles to 13; checked in three languages at 1280 and 375 px, dark and forced colours (2026-10-22) — see decisions
+- VH-167 — one reading measure: running text of every size and language stops at 28rem, 448 px, where it stopped at four widths; the Chinese measure retired; the fact note and choice detail capped; the toggletip's paragraphs a blank line apart; counted in Chrome in three languages at 1280 and 375 px, at most 78 characters and 32 CJK glyphs a line (2026-10-22) — see decisions
+- VH-169 — each button kind held down takes a fill of its own, never hover's: the primary darker, a secondary's fill deeper, Discard red-90, forced colours inverted; a disabled button ignores the press; 81 real presses in Chrome, three languages, light, dark and forced colours (2026-10-22) — see decisions
+- VH-168 — the file chooser stays the browser's own: its button and "No file chosen" in the browser's language, its accessible name the page's, recorded as a limitation; the spec and statement claim nothing else; no page change; the design fixes complete (2026-10-22) — see decisions
+- VH-162 — 0.2.0 cut on the owner's call, not waiting for VH-137's November review: the statement updated first (VH-137), the version 0.2.0, tag `v0.2.0`, the Xerte zip built from it; the brief, profile and D5 name Xerte the public home and Pages the preview (2026-10-24) — see decisions
+- VH-204 — 0.3.0 cut from the page Phase 8 closed on, on the owner's overnight word, gateless: the version by `npm version`, tag `v0.3.0`, the Xerte zip built from it; the statement unchanged, its review date of 18 November past and the owner's to move (VH-137), told to him before the upload (2026-11-25) — see decisions
+- VH-245 — 0.3.1 cut on the owner's word, "Cut 0.3.1": a patch carrying Phase 9's fixes and no point of his sheet, the version by `npm version`, tag `v0.3.1`, the Xerte zip built from it; the statement unchanged, its review date past and his to move (VH-137); no Mac Pro walk, no second model (2026-11-25) — see decisions
+- VH-253 — 0.4.0 cut on the owner's word, "Yes, cut 0.4.0": VH-129's two editions, VH-161's offline and VH-246's first fix; tag `finisher-v0.4.0` (wish UVT-6.14), a Xerte zip per edition from the tag (2026-12-03) — see decisions
+
 ## pm-skills 5.0.4 — the owner's word of 2026-12-02
 
 - REFRESH-504 — the project runs pm-skills 5.0.4, canon's tag v5.0.4 at 71967d6: the version stamp and two verbs replaced as a set (control and orchestrate made to last past a compaction), none of the project's own, tools/jsdoc-ratchet.mjs and tests/a11y/tsconfig.json kept by decision, no pack, hook or setting, no signed file touched, by pull request (2026-12-02) — see decisions
@@ -32,20 +47,6 @@
 ## pm-skills 5.0.2 — the owner's word of 2026-11-26
 
 - REFRESH-502 — the project runs pm-skills 5.0.2, canon's tag v5.0.2 at b6a6707: two tools, two verbs and tools/VERSION replaced as a set, none of the project's own, no pack, hook or setting, no signed file touched, by pull request (2026-11-26) — see decisions
-
-## Phase 6 — the public release: the feedback form, the statement, the cut, Xerte
-
-- VH-160 — a link to the feedback form on its own line under Send feedback, "(new tab)" in all three languages, its plain address from config, no "Leave site?"; checked in Chrome at 1280, 375 and 320 px, light, dark and forced colours (2026-10-22) — see decisions
-- VH-164 — Open email app opens the email again: the feedback form link takes `#feedback-form-link`, the dialog keeps `#feedback-form`, every ID in the page used once, by test; checked in Chrome at 1280 px, an empty message refused in place (2026-10-22) — see decisions
-- VH-163 — the design pass: V-31 to V-39 with Codex astra's blind review and critique, V-31 shipped as VH-164, five fix items approved by the owner with the footer at Lora 20, a 28rem measure to confirm and the native file chooser kept (2026-10-22) — see decisions
-- VH-165 — a file name or student ID with no space breaks inside its column, so a 100-letter name no longer widens the page to 1,425 px at 320 px; the trim handles' forced-colour ring takes CanvasText; checked in three languages, three colour modes, with and without text spacing (2026-10-22) — see decisions
-- VH-166 — one type set: eight roles, each one rule; every `h2` Lora 20/28, the footer's two included; one section heading for legends, notification titles and the statement's subheadings; the phone logo on the column's 24 px; the footer's panels 24 px apart; 16 styles to 13; checked in three languages at 1280 and 375 px, dark and forced colours (2026-10-22) — see decisions
-- VH-167 — one reading measure: running text of every size and language stops at 28rem, 448 px, where it stopped at four widths; the Chinese measure retired; the fact note and choice detail capped; the toggletip's paragraphs a blank line apart; counted in Chrome in three languages at 1280 and 375 px, at most 78 characters and 32 CJK glyphs a line (2026-10-22) — see decisions
-- VH-169 — each button kind held down takes a fill of its own, never hover's: the primary darker, a secondary's fill deeper, Discard red-90, forced colours inverted; a disabled button ignores the press; 81 real presses in Chrome, three languages, light, dark and forced colours (2026-10-22) — see decisions
-- VH-168 — the file chooser stays the browser's own: its button and "No file chosen" in the browser's language, its accessible name the page's, recorded as a limitation; the spec and statement claim nothing else; no page change; the design fixes complete (2026-10-22) — see decisions
-- VH-162 — 0.2.0 cut on the owner's call, not waiting for VH-137's November review: the statement updated first (VH-137), the version 0.2.0, tag `v0.2.0`, the Xerte zip built from it; the brief, profile and D5 name Xerte the public home and Pages the preview (2026-10-24) — see decisions
-- VH-204 — 0.3.0 cut from the page Phase 8 closed on, on the owner's overnight word, gateless: the version by `npm version`, tag `v0.3.0`, the Xerte zip built from it; the statement unchanged, its review date of 18 November past and the owner's to move (VH-137), told to him before the upload (2026-11-25) — see decisions
-- VH-245 — 0.3.1 cut on the owner's word, "Cut 0.3.1": a patch carrying Phase 9's fixes and no point of his sheet, the version by `npm version`, tag `v0.3.1`, the Xerte zip built from it; the statement unchanged, its review date past and his to move (VH-137); no Mac Pro walk, no second model (2026-11-25) — see decisions
 
 ## Phase 9 — the overnight UX loops: what a fresh analysis found, mended in existing words
 
