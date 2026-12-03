@@ -53,7 +53,7 @@ describe('requestRows', () => {
   it('heads the sheet with its columns: the key first, then the answer and comments, the messages and fingerprint last', () => {
     expect(rows[0]).toEqual([...REQUEST_HEADINGS])
     expect(REQUEST_HEADINGS[0]).toBe('key')
-    expect(REQUEST_HEADINGS.slice(-4)).toEqual(['your translation', 'comments', 'messages', 'fingerprint'])
+    expect(REQUEST_HEADINGS.slice(-5)).toEqual(['your translation', 'comments', 'language', 'messages', 'fingerprint'])
   })
 
   it('asks for the new, the drafted and the out of date, never the reviewed, in the register’s order', () => {
@@ -146,7 +146,7 @@ describe('instructions', () => {
   it('say how to approve a draft unchanged, that a blank row is asked again, and that comments are not stored', () => {
     const text = instructions('Bahasa Malaysia', 2).join('\n')
     expect(text).toContain('copy it into "your translation" unchanged')
-    expect(text).toContain('A row left blank stays as it is and is asked again next time.')
+    expect(text).toContain('A row left blank stays as it is, and is asked again next time if it still needs your eye.')
     expect(text).toContain('never stored with the translations')
     expect(text).toContain('There are 2 rows')
   })
