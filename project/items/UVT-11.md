@@ -26,9 +26,9 @@ approve before anything is built.
 
 Updated: 2026-12-04
 
-Next step: Step 3 of 7: the brand's tokens, white logo, Lora Bold and its licence, and the one language-preference key, added to `shared/` in the Finisher's bytes and value, with a root test holding each equal to the Finisher's copy (Notes, 2026-12-04, the build's steps).
+Next step: The Finisher's wish line for its switch, VH-254.1, raised by a commit of its own in its ledger; then step 4 of 7, the page, once the owner answers the question below (Notes, 2026-12-04, the build's steps).
 
-Open question: Owner: on a page in Chinese or Malay, where the lobby's "Email better wording" link goes: to the address the Finisher's same link uses, to a feedback form, or nowhere, the note then saying only that the page is a machine translation. Step 4 needs the answer; step 3 does not, so the backlog mark stays `[!]` while the question stands.
+Open question: Owner: on a page in Chinese or Malay, where the lobby's "Email better wording" link goes: to the address the Finisher's same link uses, to a feedback form, or nowhere, the note then saying only that the page is a machine translation. Step 4 needs the answer; step 3 does not.
 
 ## Context and sources
 
@@ -83,3 +83,9 @@ Open question: Owner: on a page in Chinese or Malay, where the lobby's "Email be
     - a wish line, raised then, to put the lobby's words in the translation register;
     - a wish line, raised then and triggered by VNG-9, to link Name Graphics at play_57301 in both Xerte lobbies and add its site folder to the one zip;
     - the link back from each tool, which stays VH-226.8 and VNG-11.3 in the tools' ledgers, its addresses now known.
+- 2026-12-04 — Step 3:
+  - `shared/brand/` holds the Finisher's `tokens.brand.css`, white logo, Lora Bold and OFL licence, byte for byte at `bba90167`. A README there says what each file is and where its provenance is told.
+  - `shared/core/language-preference.ts` holds the key, the Finisher's value.
+  - `scripts/shared-brand.test.mjs` holds each file and the key equal to the Finisher's. It reads each key with TypeScript's parser and refuses any but one exported `const` whose whole value is one string literal.
+  - The mock-ups take the tokens, the logo and Lora from `shared/brand/`. Checked by Claude in the built-in browser, the checkout served on localhost: both mock-ups load all three from there, and their tool links and the student lobby's address are the new ones.
+  - The Finisher's switch is its wish VH-254.1, raised by the next commit, in its ledger. Name Graphics' take-up is its VNG-11.4 and the parent's UVT-6.13, which this step widens.

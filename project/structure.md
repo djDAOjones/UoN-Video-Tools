@@ -19,8 +19,8 @@
 | `lobby/` | 1 | the placeholder staff lobby: names and links, no script |
 | `name-graphics/` | 189 | Video Name Graphics, its own ledger (VNG); not this ledger's |
 | `project/` | 32 | this ledger, with its architecture record, the accessibility catalogue and coverage, the JSDoc baseline, and `project/mockups/`, UVT-11's mock-up of the real lobbies, built into nothing |
-| `shared/` | 37 | code two tools need, imported by path: the core modules and their tests, the Carbon tokens, the translation register's dev tooling in `shared/i18n/` with the register and its generated tables (UVT-4), and shared/'s own tsconfig, test config and declarations (`shared/README.md`) |
-| `scripts/` | 21 | the root's scripts and their tests: the commit-ID and project checks, the lobby's build and server, the JSDoc guard, the tools' JSDoc runner and root-install link, the translation register's commands (UVT-4), the tests of the import-boundary rule, the ESLint layers and the CI parity |
+| `shared/` | 43 | code two tools need, imported by path: the core modules and their tests, the Carbon tokens, the UoN brand's files and the one language-preference key for the lobbies (UVT-11), the translation register's dev tooling in `shared/i18n/` with the register and its generated tables (UVT-4), and shared/'s own tsconfig, test config and declarations (`shared/README.md`) |
+| `scripts/` | 22 | the root's scripts and their tests: the commit-ID and project checks, the shared brand's comparison with the Finisher's (UVT-11), the lobby's build and server, the JSDoc guard, the tools' JSDoc runner and root-install link, the translation register's commands (UVT-4), the tests of the import-boundary rule, the ESLint layers and the CI parity |
 | `tests/` | 25 | the accessibility pack's harness: the lobby's declarations (`tests/a11y/project.mjs`), its specs and helpers, and the known-bad pages |
 | `tools/`, `verbs/` | 37 | pm-skills 5.0.3's tools and verbs, the release's bytes, with the accessibility pack's twelve tools and the JSDoc ratchet (canon v5.0.3) |
 

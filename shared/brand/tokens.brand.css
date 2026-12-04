@@ -1,0 +1,217 @@
+/*
+ * UoN brand tokens.
+ *
+ * One of the two token systems in `UI-STANDARDS.md`. This one owns colour and
+ * typeface — everything that means "this is the University". Shape, spacing,
+ * the type scale, status colour and the 44 px floor belong to
+ * `tokens.carbon.css`, and the two must not be collapsed into one.
+ *
+ * Two layers live here, and the split is the point. The PALETTE is the
+ * brand's own values and changes only when the brand does. The ROLES
+ * (`--layer-*`, `--text-*`, `--interactive`, `--border-*`, `--focus`) are what
+ * `app.css` actually uses, and each is assigned from the palette — so the app
+ * looks like the University without a single hex value outside this file.
+ *
+ * Source: <https://www.nottingham.ac.uk/brand/visual/colour.aspx>, supplied by
+ * the maintainer 2026-08-27 as the palette the branding masters were made
+ * from, and read again 2026-09-30 for VH-92. The brand's own rules bind here:
+ * black is out of the palette, so text is Nottingham Blue or white; pure white
+ * is discouraged as a digital ground; AAA is preferred.
+ *
+ * Every role pair below is asserted by `test/contrast.test.ts` in all three
+ * contexts — light, dark, and on a blue band. Changing a value fails that test
+ * until the new value is checked, which is the point.
+ */
+
+:root {
+  /* ---- Palette ------------------------------------------------------- */
+
+  /*
+   * Nottingham Blue — the primary brand colour, and open decision D1's answer.
+   *
+   * Used to pad non-16:9 sources around the branding (spec section 4.3).
+   * Verified against the assets rather than taken on trust: the shipped
+   * `closing-tail-blue-1080p.mp4` decodes to #10263a at its corners, one unit
+   * off in the blue channel, which is YUV-to-RGB rounding in the H.264 encode.
+   * The padding therefore matches the closing card exactly, so a 4:3 lecture
+   * sits in the same field of colour it ends on.
+   *
+   * PMS 539 C. CMYK 100, 79, 47, 56.
+   */
+  --uon-brand-blue: #10263b;
+  --uon-brand-bg: var(--uon-brand-blue);
+
+  /*
+   * Tints of Nottingham Blue, toward white. 80, 60, 20 and 5 are the brand's
+   * published steps. 95, 90, 40 and 10 are the same arithmetic at steps the
+   * brand does not list: the dark theme needs two raised surfaces that are
+   * still dark enough for the 20% tint to read on at 7:1, and the brand's next
+   * step down, 80%, is not (5.5:1); 10% is the dark primary's pressed fill,
+   * between Portland Stone at rest and the 20% tint hovered (VH-169).
+   */
+  --uon-blue-95: #1c3145;
+  --uon-blue-90: #283c4f;
+  --uon-blue-80: #405162;
+  --uon-blue-60: #707d89;
+  --uon-blue-40: #9fa8b1;
+  --uon-blue-20: #cfd4d8;
+  --uon-blue-10: #e7e9eb;
+  --uon-blue-5: #f3f4f5;
+
+  /*
+   * The neutrals. Portland Stone is the warm off-white the brand pairs with
+   * the blue; plain white is the second closing variant's field.
+   */
+  --uon-portland-stone: #faf6ef;
+  --uon-portland-stone-40: #fdfbf9;
+  --uon-white: #ffffff;
+
+  /* The dimmed page behind a dialogue: the brand blue, mostly clear. A
+     derived colour, so it is named here and nowhere else. */
+  --overlay-backdrop: color-mix(in srgb, var(--uon-brand-blue) 60%, transparent);
+
+  /* ---- Typeface ------------------------------------------------------ */
+
+  /*
+   * Headings in Lora, body in Circular — and neither file is in this
+   * repository yet. Circular is licensed and this repository is public, so it
+   * cannot be committed; the brand's own substitute is Arial. Lora is OFL and
+   * is loaded by `ui/brand-assets.ts` when its file is present; until then
+   * the stack falls to Georgia, which is the brand's substitute for it.
+   * Nothing is fetched from a third party.
+   */
+  --font-heading: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-body: Arial, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: monospace;
+
+  /*
+   * Simplified Chinese (VH-105). Neither brand face carries CJK glyphs, so
+   * Chinese fell back to whatever the system picked. This names the
+   * Simplified Chinese face each system ships — macOS and iOS, Windows,
+   * Android and Linux — and is used only behind the brand faces, under
+   * `:lang(zh)` below, so Latin in a Chinese passage keeps the brand's face.
+   * Nothing is fetched: these are the device's own fonts.
+   */
+  --font-cjk:
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC',
+    sans-serif;
+
+  /* ---- Logo ---------------------------------------------------------- */
+
+  /*
+   * As the University's own site draws it, measured from nottingham.ac.uk's
+   * header on 2026-09-30: the white logo 62 px high, 12 px of clear blue above
+   * and below, 20 px in from the left edge of the window. The maintainer asked
+   * for the logo "as per website", and the website is the brand team's own
+   * reading of its rules.
+   */
+  --uon-logo-height: 62px;
+  --uon-logo-clear: 12px;
+  --uon-logo-inset: 20px;
+
+  /* ---- Roles, light -------------------------------------------------- */
+
+  /* Surfaces: the page, a panel on it, and an inset within a panel. */
+  --layer-00: var(--uon-blue-5);
+  --layer-01: var(--uon-portland-stone);
+  --layer-02: var(--uon-portland-stone-40);
+
+  --text-primary: var(--uon-brand-blue);
+  --text-secondary: var(--uon-blue-80);
+  --text-on-interactive: var(--uon-white);
+
+  --interactive: var(--uon-brand-blue);
+  --interactive-hover: var(--uon-blue-80);
+  --focus: var(--uon-brand-blue);
+
+  /* Pressed (VH-169): a step past hover that still holds 7:1 with the text.
+     The primary darkens past rest; a secondary's fill deepens past hover's. */
+  --interactive-active: var(--uon-blue-90);
+  --layer-active: var(--uon-blue-20);
+
+  /* 3:1 against their surface, per WCAG 1.4.11. 60% fails as text (4.2:1)
+     and is never used for it. */
+  --border-subtle: var(--uon-blue-60);
+  --border-strong: var(--uon-blue-80);
+  /* A rule between rows, and a progress track. Decorative: no 3:1 claim. */
+  --border-divider: var(--uon-blue-20);
+}
+
+/*
+ * Chinese text keeps the brand faces first, for its Latin, with the CJK face
+ * behind them for its characters (VH-105). On a Chinese page this holds from
+ * the root down; on any other, `app.css` applies it where a passage switches
+ * into Chinese, such as the 中文 option of the language switcher.
+ */
+:lang(zh) {
+  --font-body: Arial, var(--font-cjk);
+  --font-heading: 'Lora', Georgia, var(--font-cjk);
+}
+
+/*
+ * Roles, dark: Nottingham Blue ground, white text. Also the roles inside a
+ * blue band in the light theme (`.on-brand-blue`), which is the same context —
+ * light things on Nottingham Blue — and takes the same values. The two blocks
+ * are held identical by `test/contrast.test.ts`.
+ *
+ * Status colour is the one thing in here that is not the brand's. Jubilee Red
+ * is 6.4:1 on white, so status keeps Carbon's ramp, and a blue band needs the
+ * light end of it in either theme.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --layer-00: var(--uon-brand-blue);
+    --layer-01: var(--uon-blue-95);
+    --layer-02: var(--uon-blue-90);
+
+    --text-primary: var(--uon-white);
+    --text-secondary: var(--uon-blue-20);
+    --text-on-interactive: var(--uon-brand-blue);
+
+    --interactive: var(--uon-portland-stone);
+    --interactive-hover: var(--uon-blue-20);
+    --focus: var(--uon-white);
+    --interactive-active: var(--uon-blue-10);
+    --layer-active: var(--uon-blue-80);
+
+    --border-subtle: var(--uon-blue-40);
+    --border-strong: var(--uon-blue-20);
+    --border-divider: var(--uon-blue-80);
+
+    --support-error: #ffd7d9; /* red-20 */
+    --support-success: #a7f0ba; /* green-20 */
+    --support-warning: #fddc69; /* yellow-20 */
+    --button-danger: var(--support-error);
+    --button-danger-hover: #ffb3b8; /* red-30 */
+    --button-danger-active: #fff1f1; /* red-10 */
+    --text-on-danger: var(--uon-brand-blue);
+  }
+}
+
+.on-brand-blue {
+  --layer-00: var(--uon-brand-blue);
+  --layer-01: var(--uon-blue-95);
+  --layer-02: var(--uon-blue-90);
+
+  --text-primary: var(--uon-white);
+  --text-secondary: var(--uon-blue-20);
+  --text-on-interactive: var(--uon-brand-blue);
+
+  --interactive: var(--uon-portland-stone);
+  --interactive-hover: var(--uon-blue-20);
+  --focus: var(--uon-white);
+  --interactive-active: var(--uon-blue-10);
+  --layer-active: var(--uon-blue-80);
+
+  --border-subtle: var(--uon-blue-40);
+  --border-strong: var(--uon-blue-20);
+  --border-divider: var(--uon-blue-80);
+
+  --support-error: #ffd7d9; /* red-20 */
+  --support-success: #a7f0ba; /* green-20 */
+  --support-warning: #fddc69; /* yellow-20 */
+  --button-danger: var(--support-error);
+  --button-danger-hover: #ffb3b8; /* red-30 */
+  --button-danger-active: #fff1f1; /* red-10 */
+  --text-on-danger: var(--uon-brand-blue);
+}
