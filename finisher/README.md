@@ -24,9 +24,10 @@ and <https://djdaojones.github.io/UoN-Video-Tools/finisher-student/> (the
 student edition), built from `main` on every push. The public home is Xerte
 (VH-14), each edition uploaded to its own page: the staff edition's at
 <https://xerte.nottingham.ac.uk/play_56624>, the student edition's at
-<https://xerte.nottingham.ac.uk/play_57263>. 0.4.0 (VH-253), whose upload
-is pending, is the first release that holds the two editions, a zip for
-each. The MVP
+<https://xerte.nottingham.ac.uk/play_57300> since the owner remade its
+Xerte project on 2026-12-04. 0.4.0 (VH-253) was the first release that
+holds the two editions, a zip for each; 0.4.1 (VH-254), whose upload is
+pending, carries the student edition's new address. The MVP
 shipped 2026-08-25: a real recording goes in and a branded, correctly-levelled
 MP4 comes out, entirely on the user's device.
 

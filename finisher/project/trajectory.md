@@ -22,6 +22,7 @@
 - VH-204 — 0.3.0 cut from the page Phase 8 closed on, on the owner's overnight word, gateless: the version by `npm version`, tag `v0.3.0`, the Xerte zip built from it; the statement unchanged, its review date of 18 November past and the owner's to move (VH-137), told to him before the upload (2026-11-25) — see decisions
 - VH-245 — 0.3.1 cut on the owner's word, "Cut 0.3.1": a patch carrying Phase 9's fixes and no point of his sheet, the version by `npm version`, tag `v0.3.1`, the Xerte zip built from it; the statement unchanged, its review date past and his to move (VH-137); no Mac Pro walk, no second model (2026-11-25) — see decisions
 - VH-253 — 0.4.0 cut on the owner's word, "Yes, cut 0.4.0": VH-129's two editions, VH-161's offline and VH-246's first fix; tag `finisher-v0.4.0` (wish UVT-6.14), a Xerte zip per edition from the tag (2026-12-03) — see decisions
+- VH-254 — the student edition moved to play_57300 on the owner's word; 0.4.1, tag `finisher-v0.4.1`, a Xerte zip per edition from the tag (2026-12-04) — see decisions
 
 ## pm-skills 5.0.4 — the owner's word of 2026-12-02
 

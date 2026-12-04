@@ -371,7 +371,7 @@ function checkPage(name, directory, { edition }) {
     'the Creators team': !student,
     'Self Service': student,
     'the link to the student edition': !student,
-    'the statement covers': `This statement covers ${student ? 'UoN Student Video Finisher' : 'UoN Staff Video Finisher'}, the page you are on. The University publishes it at https://xerte.nottingham.ac.uk/${student ? 'play_57263' : 'play_56624'}.`,
+    'the statement covers': `This statement covers ${student ? 'UoN Student Video Finisher' : 'UoN Staff Video Finisher'}, the page you are on. The University publishes it at https://xerte.nottingham.ac.uk/${student ? 'play_57300' : 'play_56624'}.`,
     'the statement compliance': 'text',
     'the statement testing': student ? '#wave, automated' : '#wave, automated, manual, walk',
   }

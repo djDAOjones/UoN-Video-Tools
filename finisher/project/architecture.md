@@ -49,8 +49,8 @@ flowchart LR
   by the user; Copy puts it on the clipboard instead.
 - GitHub Pages serves the preview built from `main`. Xerte serves the
   flat release package the maintainer uploads; each edition has its own
-  page and folder to upload to. 0.4.0 (VH-253), whose upload is pending
-  (VH-14), is the first release with a package for each edition.
+  page and folder to upload to. 0.4.1 (VH-254), whose upload is pending
+  (VH-14), carries a package for each edition, as 0.4.0 (VH-253) first did.
 
 ## Containers
 

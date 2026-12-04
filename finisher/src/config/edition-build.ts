@@ -95,9 +95,11 @@ export const EDITION_NAMES: Readonly<Record<Edition, string>> = {
 /**
  * Where each edition is hosted, on the University's Xerte (the owner's words
  * of 2026-11-30): one copy of each, so the staff page links to the student
- * page's address rather than carrying a second copy ("Link to it").
+ * page's address rather than carrying a second copy ("Link to it"). The
+ * student edition's moved from play_57263 to play_57300 when the owner remade
+ * its Xerte project on 2026-12-04 (VH-254).
  */
 export const EDITION_ADDRESSES: Readonly<Record<Edition, string>> = {
   staff: STAFF_WORDS ? 'https://xerte.nottingham.ac.uk/play_56624' : '',
-  student: 'https://xerte.nottingham.ac.uk/play_57263',
+  student: 'https://xerte.nottingham.ac.uk/play_57300',
 }
