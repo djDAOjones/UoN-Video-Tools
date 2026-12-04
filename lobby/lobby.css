@@ -1,0 +1,432 @@
+/*
+ * The lobbies' own styles (UVT-11), from the approved mock-up
+ * (project/mockups/lobby-mockup.css), without its approval strip. The build
+ * inlines them after Carbon's tokens and the brand's (shared/), so the page
+ * is one file. Every colour is a role from the brand's tokens and every size a
+ * token from Carbon's or from the few named below. Only the media queries keep
+ * their widths written out, since a query cannot read a custom property.
+ */
+
+:root {
+  /* A tile's least height, so a row of tiles lines up whatever their words. */
+  --tool-min-height: 11rem;
+  /* The address box's least width before the copy control wraps below it. */
+  --snippet-text-min: 18rem;
+  /* The address and its control together, no wider than an address needs. */
+  --snippet-max: 40rem;
+  /* Carbon's pill: a radius past any tag's height. */
+  --tag-radius: 999px;
+  /* The link's underline, clear of the descenders of the tile's name. */
+  --underline-offset: 0.2em;
+  /* Between paragraphs of running text, 1.5 times the line spacing (1.4.8),
+     in the paragraph's own size. */
+  --paragraph-space: calc(1.5 * var(--line-height-body) * 1em);
+}
+
+html {
+  color-scheme: light dark;
+  scroll-padding-block: var(--spacing-03);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--layer-00);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: var(--line-height-body);
+}
+
+p,
+li {
+  overflow-wrap: anywhere;
+}
+
+p {
+  max-width: var(--measure);
+}
+
+h1,
+h2 {
+  font-family: var(--font-heading);
+  line-height: var(--line-height-heading);
+}
+
+[lang]:lang(zh) {
+  font-family: var(--font-body);
+}
+
+a {
+  color: var(--interactive);
+  text-decoration: underline;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---- The page frame, as the Finisher draws it ------------------------- */
+
+/* The skip link sits in the header band and shows on the blue with the
+   band's white ring when focused. */
+.band--header {
+  position: relative;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--spacing-05);
+  top: var(--spacing-05);
+  z-index: 10;
+  padding: var(--spacing-04) var(--spacing-05);
+  background: var(--interactive);
+  color: var(--text-on-interactive);
+  text-decoration: none;
+}
+
+/* Out of sight until focused. */
+.skip-link:not(:focus-visible) {
+  clip-path: inset(50%);
+}
+
+.band {
+  background: var(--layer-00);
+  color: var(--text-primary);
+}
+
+.band-inner {
+  width: 100%;
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: var(--spacing-05) var(--spacing-06);
+  box-sizing: border-box;
+}
+
+.band--header {
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.band--footer {
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.band--header .band-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-05);
+  max-width: none;
+  min-height: calc(var(--uon-logo-height) + 2 * var(--uon-logo-clear));
+  padding: var(--uon-logo-clear) var(--uon-logo-inset);
+}
+
+@media (max-width: 60rem) {
+  .band--header .band-inner {
+    padding-inline: var(--spacing-06);
+  }
+}
+
+.brand-logo {
+  display: block;
+  height: var(--uon-logo-height);
+  width: auto;
+}
+
+/* ---- Main ------------------------------------------------------------- */
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: var(--spacing-07) var(--spacing-06) var(--spacing-09);
+  box-sizing: border-box;
+}
+
+.page-title {
+  margin: 0 0 var(--spacing-05);
+  font-size: var(--type-heading-04);
+}
+
+.lede {
+  margin: 0 0 var(--spacing-07);
+}
+
+/* ---- The tools: Carbon's clickable tile, one per tool ------------------ */
+
+.tools {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-05);
+  margin: 0 0 var(--spacing-09);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .tools {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tool {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-04);
+  min-height: var(--tool-min-height);
+  padding: var(--spacing-06);
+  border: var(--border-width) solid var(--border-subtle);
+  background: var(--layer-01);
+  box-sizing: border-box;
+}
+
+.tool-name {
+  margin: 0;
+  font-size: var(--type-heading-03);
+}
+
+/* The name is the link, at least the AAA target's height itself; its box is
+   stretched over the whole tile, so the tile is one target and the name
+   alone says where it goes (2.4.9). The link draws its own focus ring, round
+   the name, where a check of the focused element finds it (2.4.7, 2.4.13),
+   and the tile takes its hover look, so the whole target shows. */
+.tool-name a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
+}
+
+.tool-name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tool:has(a):hover,
+.tool:has(a:focus-visible) {
+  border-color: var(--border-strong);
+  background: var(--layer-02);
+}
+
+.tool:has(a):hover .tool-name a {
+  text-decoration-thickness: var(--border-width-emphasis);
+}
+
+.tool:has(a):active {
+  background: var(--layer-active);
+}
+
+.tool-text {
+  margin: 0;
+  flex: 1;
+}
+
+.tool-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-04);
+}
+
+.tool-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Carbon's tag, read-only. The words say who it is for; the fill only
+   repeats them, so state never rests on colour (1.4.1). */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--spacing-07);
+  padding: 0 var(--spacing-04);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--tag-radius);
+  color: var(--text-primary);
+  font-size: var(--type-body-compact);
+  font-weight: var(--type-weight-emphasis);
+}
+
+.tag--filled {
+  border-color: var(--interactive);
+  background: var(--interactive);
+  color: var(--text-on-interactive);
+}
+
+.tag--soon {
+  border-style: dashed;
+}
+
+/* Carbon's arrow, in the text colour, keeps the right-hand corner whether or
+   not tags sit beside it. */
+.tool-arrow {
+  flex: none;
+  width: var(--spacing-06);
+  height: var(--spacing-06);
+  margin-inline-start: auto;
+  fill: currentColor;
+}
+
+/* A tool not yet released: no link, a dashed edge, said in words. */
+.tool--soon {
+  border-style: dashed;
+  background: transparent;
+}
+
+.tool--soon .tool-name {
+  color: var(--text-secondary);
+}
+
+/* ---- A panel, and the student lobby's address ------------------------- */
+
+.panel {
+  border: var(--border-width) solid var(--border-subtle);
+  background: var(--layer-01);
+  padding: var(--spacing-06);
+}
+
+.panel h2 {
+  margin: 0 0 var(--spacing-05);
+  font-size: var(--type-heading-03);
+}
+
+.panel p {
+  margin: 0 0 var(--paragraph-space);
+}
+
+.panel p:last-child {
+  margin-bottom: 0;
+}
+
+/* Carbon's single-line code snippet: the address, to select and send on. */
+.snippet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  max-width: var(--snippet-max);
+}
+
+.snippet-text {
+  flex: 1 1 var(--snippet-text-min);
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--spacing-05);
+  border: var(--border-width) solid var(--border-strong);
+  background: var(--layer-02);
+  font-family: var(--font-mono);
+  font-size: var(--type-body-compact);
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+/* ---- Footer ----------------------------------------------------------- */
+
+.band--footer .band-inner {
+  padding-block: var(--spacing-07);
+}
+
+.footer-panel {
+  margin: 0 0 var(--spacing-07);
+  border: var(--border-width) solid var(--border-subtle);
+  background: var(--layer-01);
+}
+
+.footer-panel > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--spacing-03) var(--spacing-05);
+  font-family: var(--font-heading);
+  font-size: var(--type-heading-03);
+  font-weight: var(--type-weight-heading);
+  cursor: pointer;
+  list-style: none;
+}
+
+.footer-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The summary's words are a heading, as the Finisher's are (VH-88), so the
+   statement stays in the list of headings, open or shut, and names its
+   disclosure. */
+.footer-panel > summary h2 {
+  margin: 0;
+  font: inherit;
+}
+
+/* The Finisher's chevron (its app.css, VH-87), drawn from two borders so it
+   takes the text colour on the blue: it points right when shut and down when
+   open, as Carbon's accordion does. A glyph turned instead sat off centre
+   once turned. */
+.footer-panel > summary::before {
+  content: '';
+  flex: none;
+  width: var(--spacing-03);
+  height: var(--spacing-03);
+  margin-inline: var(--spacing-02) var(--spacing-05);
+  border-right: var(--spacing-01) solid currentColor;
+  border-bottom: var(--spacing-01) solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.footer-panel[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.footer-panel > div {
+  padding: 0 var(--spacing-05) var(--spacing-05);
+}
+
+.footer-panel p {
+  margin: 0 0 var(--paragraph-space);
+}
+
+.footer-panel p:last-child {
+  margin-bottom: 0;
+}
+
+.footer-help h2 {
+  margin: 0 0 var(--spacing-05);
+  font-size: var(--type-heading-03);
+}
+
+.footer-help h3 {
+  margin: 0 0 var(--spacing-03);
+  font-size: var(--type-body);
+}
+
+.footer-help-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-contact-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

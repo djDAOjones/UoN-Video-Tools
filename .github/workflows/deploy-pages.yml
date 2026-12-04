@@ -144,12 +144,13 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/name-graphics/
 
-      # The lobby's page is rendered from lobby/Lobby.tsx here, at build
-      # time, as a static page with no script (UVT-8).
+      # The staff lobby's page for the preview is rendered from
+      # lobby/Lobby.tsx here, at build time, as one static page with no
+      # script (UVT-8, UVT-11).
       - name: Gather the site
         run: |
           mkdir _site
-          node scripts/build-lobby.mjs _site
+          node scripts/build-lobby.mjs _site --edition staff --home preview
           cp -R finisher/dist _site/finisher
           cp -R finisher/dist-student _site/finisher-student
           cp -R name-graphics/dist _site/name-graphics

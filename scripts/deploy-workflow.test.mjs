@@ -17,6 +17,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { renderLobby } from './build-lobby.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 const WORKFLOW = readFileSync(new URL('../.github/workflows/deploy-pages.yml', import.meta.url), 'utf8')
@@ -269,7 +270,8 @@ const upload = steps.findIndex((s) => s.uses.startsWith('actions/upload-pages-ar
 const commands = (run) => run.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
 
 test("each folder of the site is checked clean, built once by its own command at its own base path, gathered and its page checked; every lobby link is one of them", () => {
-  const lobby = readFileSync(new URL('../lobby/Lobby.tsx', import.meta.url), 'utf8')
+  // The links of the page the gather builds, the staff lobby for the preview (UVT-11), as rendered.
+  const lobby = renderLobby({ edition: 'staff', home: 'preview' })
   const targets = [...lobby.matchAll(/href="([^"]*)"/g)].map((m) => m[1]).filter((h) => !/^([a-z]+:|\/\/|#)/.test(h))
   assert.ok(targets.length >= 2, `${targets.length} link(s) within the site`)
   for (const t of targets) {
@@ -296,7 +298,7 @@ test('between the clean check and the gather, CI runs the three builds and nothi
   const between = steps.slice(clean + 1, gather)
   const want = Object.values(SITE).map((s) => `${s.dir}: ${s.run}`).sort()
   assert.deepEqual(between.map((s) => `${s.dir}: ${s.run}`).sort(), want, 'a step other than the three builds runs between the clean check and the gather')
-  const lines = ['mkdir _site', 'node scripts/build-lobby.mjs _site', ...Object.entries(SITE).flatMap(([folder, s]) => [`cp -R ${s.out} _site/${folder}`, `test -s _site/${folder}/index.html`])]
+  const lines = ['mkdir _site', 'node scripts/build-lobby.mjs _site --edition staff --home preview', ...Object.entries(SITE).flatMap(([folder, s]) => [`cp -R ${s.out} _site/${folder}`, `test -s _site/${folder}/index.html`])]
   assert.deepEqual(commands(steps[gather].run).sort(), lines.sort(), 'the gather runs a command of its own beyond the copies and checks')
   assert.equal(commands(steps[titles].run).length, Object.keys(TITLES).length, 'the title check runs a command beyond one per edition')
 })

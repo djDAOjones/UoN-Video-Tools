@@ -26,9 +26,9 @@ approve before anything is built.
 
 Updated: 2026-12-04
 
-Next step: The Finisher's wish line for its switch, VH-254.1, raised by a commit of its own in its ledger; then step 4 of 7, the page, once the owner answers the question below (Notes, 2026-12-04, the build's steps).
+Next step: Step 5 of 7, the page's one script: the language switch, remembered under the shared key and announced, the machine-translation note linking to the Finisher's address, and the Copy address button (Notes, 2026-12-04, the build's steps).
 
-Open question: Owner: on a page in Chinese or Malay, where the lobby's "Email better wording" link goes: to the address the Finisher's same link uses, to a feedback form, or nowhere, the note then saying only that the page is a machine translation. Step 4 needs the answer; step 3 does not.
+Open question: None.
 
 ## Context and sources
 
@@ -89,3 +89,19 @@ Open question: Owner: on a page in Chinese or Malay, where the lobby's "Email be
   - `scripts/shared-brand.test.mjs` holds each file and the key equal to the Finisher's. It reads each key with TypeScript's parser and refuses any but one exported `const` whose whole value is one string literal.
   - The mock-ups take the tokens, the logo and Lora from `shared/brand/`. Checked by Claude in the built-in browser, the checkout served on localhost: both mock-ups load all three from there, and their tool links and the student lobby's address are the new ones.
   - The Finisher's switch is its wish VH-254.1, raised by the next commit, in its ledger. Name Graphics' take-up is its VNG-11.4 and the parent's UVT-6.13, which this step widens.
+- 2026-12-04 — The owner's answer on the translation link, verbatim, in the same chat: "Same as Finisher". The owner had been asked where, on a page in Chinese or Malay, the lobby's "Email better wording" link goes: to the address the Finisher's same link uses, to a feedback form, or nowhere. The owner then asked, verbatim, "what is the address to send "Email better wording"", and was told: joe.bell@nottingham.ac.uk, the Finisher's `TRANSLATION_FEEDBACK_ADDRESS` in `finisher/src/config/feedback.ts`.
+- 2026-12-04 — Step 4, the page:
+  - `lobby/tools.ts` holds each lobby's tools and their addresses per home, the lobbies' own addresses, the help links and the translation address. `lobby/words.ts` holds the mock-up's words in English, 中文 and Bahasa Malaysia, the student lobby's apart from the staff lobby's. `lobby/lobby.css` holds the mock-up's styles, less its strip and step 5's controls. `Lobby.tsx` renders one edition for one home, in English.
+  - `scripts/build-lobby.mjs` takes `--edition` and `--home` and refuses the student lobby for the preview. It inlines Carbon's tokens, the brand's, Lora under its licence and the lobby's styles, so each page is one file. The deploy builds the staff lobby for the preview.
+  - The gate asked for five changes from the mock-up, each made in the product. The focus ring is drawn round the tool's name, and the tile takes its hover look; a ring round the tile alone failed 2.4.7, 2.4.13 and forced colours, as the focused link drew none. The statement's summary is a heading, as the Finisher's is (2.5.3). Paragraphs are 1.5 lines apart (1.4.8). The logo and the tiles' arrows are drawn inline, the arrow Carbon's icon, as the gate cannot measure an image's or a glyph's contrast. Besides these, the statement's chevron is drawn from two borders, as the Finisher's is: the mock-up's turned glyph sat off centre when open.
+  - The accessibility gate on the staff lobby for the preview: AAA, 42 rows checked and 0 failed, the placeholder's count. New tests hold each edition and home to the owner's addresses, every tool link to `target="_top"`, the student lobby to naming nothing of the staff side in any language, the translation address to the Finisher's, and the page to one file.
+  - Checked by Claude in the built-in browser, each page built to a scratch folder and served on localhost: all three, at 1280 and 800 px wide, the student lobby's Name Graphics "Coming soon", the statement opened, the focus ring from the keyboard, and both lobbies in dark mode by eye. The logo's one path, rendered beside the file at five times the size, differed by antialiasing alone. Not checked by a person, nor with a screen reader.
+  - Codex's first review asked for seven changes, all made:
+    - The statement now covers the lobby alone, and says its checks run before the page is published, in all three languages. Only the staff lobby for the preview is checked today; nothing else is published before step 5 adds the other two pages to the gate.
+    - The search for the staff side now reads the student lobby's whole text, the font alone left out, quoted or not; new tests put each staff address in a comment, a paragraph and an attribute.
+    - Only the logo file whose drawing was checked is drawn, pinned by its SHA-256. A new file must pass the same check before its digest replaces it. The builder also refuses a root attribute or a fill or clip rule the one path would drop.
+    - The keyboard checks press Enter only on a link they have found to be a tool's in the site. The page's state now refuses every request for a host but the gate's own server, so no check reaches Xerte or Teams, the extended run's touch probe included.
+    - The adaptations now keep each tile's line and tag, the panel's words, the footer's headings and the logo; the statement, opened, must show every paragraph whole.
+    - A lobby module that throws as it runs is no longer kept half-loaded.
+    - The structure table's count for the Finisher is 15,243.
+  - Codex's second review asked for three more, all made: the statement's check also finds text a paragraph clips itself, a probe clipping the fourth paragraph at 320 px failing 1.4.10; a module that fails to compile is no longer cached either; and a comment no longer claims 1.4.4 reads the tiles' words.

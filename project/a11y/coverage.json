@@ -4,7 +4,7 @@
   "features": {
     "media": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx renders no audio, video or other media: a heading, a paragraph and a list of three links"
+      "evidence": "lobby/Lobby.tsx renders no audio, video or other media: headings, short paragraphs, a list of tool tiles, each named by a link, an address to send on, an accessibility statement and a help link"
     },
     "live-media": {
       "state": "absent",
@@ -16,7 +16,7 @@
     },
     "pdf": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx offers no document: its three links open the tools' own pages"
+      "evidence": "lobby/Lobby.tsx offers no document: its tool links open the tools' own pages, its help link a team on Teams or Self Service"
     },
     "native-ios": {
       "state": "absent",
@@ -28,15 +28,15 @@
     },
     "flashing": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles have no animation or transition, and the page ships no script"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation or transition, and the page ships no script"
     },
     "moving-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles have no animation, transition or marquee, and the page ships no script, so nothing moves or updates"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation, transition or marquee, and the page ships no script, so nothing moves or updates; the accessibility statement opens only when asked"
     },
     "authentication": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx has no sign-in or verification: a public page of three links"
+      "evidence": "lobby/Lobby.tsx has no sign-in or verification: a public page of tool links"
     },
     "multi-step": {
       "state": "absent",
@@ -52,7 +52,7 @@
     },
     "pointer-gestures": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's only controls are three links, each activated by a single click or tap"
+      "evidence": "lobby/Lobby.tsx's only controls are its links and the accessibility statement's disclosure, each activated by a single click or tap"
     },
     "device-motion": {
       "state": "absent",
@@ -60,7 +60,7 @@
     },
     "hover-focus-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx shows nothing on hover or focus: no title attribute, tooltip or :hover rule"
+      "evidence": "lobby/Lobby.tsx shows no content on hover or focus: no title attribute or tooltip; the :hover rules of lobby/lobby.css change only a tile's border, background and underline"
     },
     "keyboard-shortcuts": {
       "state": "absent",
@@ -72,11 +72,11 @@
     },
     "page-set": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx is a single page: the tools it links to are separate apps, each with its own ledger and coverage file, sharing no navigation or repeated block with it"
+      "evidence": "lobby/Lobby.tsx renders each lobby as a single page, the staff and the student lobby built for separate sites (lobby/tools.ts): the tools it links to are separate apps, each with its own ledger and coverage file, sharing no navigation or repeated block with it"
     },
     "languages": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx is in one language, English, declared by lang=\"en-GB\" on its html element"
+      "evidence": "lobby/Lobby.tsx renders in one language, English, declared by lang=\"en-GB\" on its html element; its 中文 and Bahasa Malaysia come with the page's script, UVT-11's step 5"
     },
     "canvas": {
       "state": "absent",
