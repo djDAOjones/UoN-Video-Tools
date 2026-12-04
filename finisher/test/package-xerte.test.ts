@@ -85,7 +85,7 @@ describe('hostingReadme', () => {
     expect(student.split('\n')[0]).toBe(
       'UoN Student Video Finisher v0.1.0 — build v0.1.0+20261001.231c621',
     )
-    expect(student).toContain('Hosted at https://xerte.nottingham.ac.uk/play_57263\n')
+    expect(student).toContain('Hosted at https://xerte.nottingham.ac.uk/play_57300\n')
     expect(student).toContain('This edition needs a folder of its own.')
     expect(readme).toContain('This edition needs a folder of its own.')
     // The student side never names the staff side (the root's rules); neither names the other.

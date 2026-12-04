@@ -436,3 +436,15 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** none
 
 **Deferred:** VH-137, VH-14
+
+## 2026-11-25 — PLAN-9 — Phase 9: the overnight UX loops, what a fresh analysis found mended in existing words
+
+**Decision:** Phase 9 is VH-238 (a file chosen again), VH-241 (eight stylesheet readings), VH-239 (stale and repeated status), VH-240 (step 6's height), VH-242 (the record) and VH-243 (a second analysis, the owner's sheet, the close), signed off gateless on the owner's overnight word of 2026-11-25 (the VH-204 entry below), to plan and execute.
+
+**Rationale:** The owner asked for "loops of UX analysis to try and hone things", without his input. This is not the design-review verb, which stops for him at four points: it is a lighter loop, analyse, mend, analyse again. Loop 1 ran three read-only analysts on the page 0.3.0 was cut from, on the MacBook Pro, with synthetic fixtures and never the samples: A, a novice's journey at 1280 px in light and dark, 21 findings; B, phone widths, three languages, focus, contrast and spacing, measured, 10 findings; C, the words and states read from the code, 23 findings, and a triage of the wish list's 69 lines. Their reports and brief are `reviews/2026-11-25/ux-loop-1/`. No finding is rank 1 by the design passes' scale but C-01, which C ranks 1 and could show only in part (the native chooser cannot be driven). The phase takes what the conservative reading allows, a fix in existing words, tokens and components: VH-238 answers C-01, C-02 and C-08; VH-241 answers B-01, B-02, B-04, B-05, B-07, B-08, B-10, A-04, A-14 and A-18 and wish VH-233.1; VH-239 answers C-03, C-06 and C-11 and wish VH-236.1; VH-240 answers A-01; VH-242 answers wishes VH-162.1 and VH-147.1. VH-238 goes first, the one finding that makes a video the page does not describe; VH-241 touches other files, so it may be built beside it; VH-239 and VH-240 follow in `src/main.ts` one at a time. VH-233.1 and VH-236.1 were kept at Phase 8's close with no answer recorded; each is mended here with no word and no element, the reading given to the owner. Deferred, one wish line each under PLAN-9 at VH-243's close (rule 5): every finding that needs a new word, element or default, which is the owner's, with the analysts' proposed English; VH-243 writes them as one sheet for him. Not taken, and said in the sheet: the Icebox and Next items C read (VH-82, VH-161, VH-97, VH-119, VH-27), none sensible unattended by its reading. No walk on the Mac Pro and no second model: each item is read in Chrome here, and what the walk would read is named at its close. Nothing in Phase 9 adds a runtime dependency or edits `docs/`.
+
+**Supersedes:** none
+
+**Items:** VH-238, VH-241, VH-239, VH-240, VH-242, VH-243
+
+**Deferred:** none

@@ -9,7 +9,9 @@ import tseslint from 'typescript-eslint'
  */
 export default toolConfig({
   tsconfigRootDir: import.meta.dirname,
-  ignores: ['dist/**', 'dist-student/**', 'node_modules/**', 'pm_skills/**', 'coverage/**', 'tools/**'], // tools/ is pm-next v3's and the a11y pack's, linted upstream
+  // tools/ is pm-next v3's and the a11y pack's, linted upstream; release/ holds the
+  // Xerte zips and whatever the owner unzips beside them, build output (VH-254)
+  ignores: ['dist/**', 'dist-student/**', 'release/**', 'node_modules/**', 'pm_skills/**', 'coverage/**', 'tools/**'],
   layers: [
     // the app pack's forms kind folded in here, its eslint.config.mjs and eslint.base.mjs not
     // kept (VH-250): the type-checked set is on already; the accessibility pack's jsx-a11y

@@ -61,7 +61,7 @@ export const PACKAGES = {
   },
   student: {
     name: 'UoN Student Video Finisher',
-    address: 'https://xerte.nottingham.ac.uk/play_57263',
+    address: 'https://xerte.nottingham.ac.uk/play_57300',
     script: 'build:xerte-student',
     dist: 'dist-student',
     zip: 'uon-student-video-finisher',

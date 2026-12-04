@@ -34,8 +34,12 @@ export const WAVE_CHECK_DATE = '2026-12-02'
 /** When the student edition's statement was written (VH-129, 2026-12-01). */
 export const STUDENT_STATEMENT_WRITTEN_DATE = '2026-12-01'
 
-/** When the student edition's statement was last updated: 2026-12-02, VH-129's close, on its first WAVE check. */
-export const STUDENT_STATEMENT_UPDATED_DATE = '2026-12-02'
+/**
+ * When the student edition's statement was last updated: 2026-12-04, when its
+ * address moved to play_57300 (VH-254); before that 2026-12-02, VH-129's
+ * close, on its first WAVE check.
+ */
+export const STUDENT_STATEMENT_UPDATED_DATE = '2026-12-04'
 
 /** When the student edition's statement is reviewed again: three months on, as the staff one's. */
 export const STUDENT_STATEMENT_NEXT_REVIEW_DATE = '2027-03-02'

@@ -119,7 +119,7 @@ describe('the names, links and forms each edition has (answers 6 and 8, criterio
     })
     expect(EDITION_ADDRESSES).toEqual({
       staff: 'https://xerte.nottingham.ac.uk/play_56624',
-      student: 'https://xerte.nottingham.ac.uk/play_57263',
+      student: 'https://xerte.nottingham.ac.uk/play_57300',
     })
     expect(STUDENT_EDITION_URL).toBe(EDITION_ADDRESSES.student)
   })
@@ -159,7 +159,7 @@ describe('one statement per edition (criterion 9)', () => {
     // The staff statement's compliance wording, chosen on the owner's word to close.
     expect(compliance(student)).toEqual(['text'])
     expect(covers(student)).toBe(
-      'This statement covers UoN Student Video Finisher, the page you are on. The University publishes it at https://xerte.nottingham.ac.uk/play_57263.',
+      'This statement covers UoN Student Video Finisher, the page you are on. The University publishes it at https://xerte.nottingham.ac.uk/play_57300.',
     )
     expect(coversSentence('student')).toBe(covers(student))
     expect(student).not.toMatch(/\.pending"/)

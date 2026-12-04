@@ -500,7 +500,7 @@ What any home must give, Xerte included:
 
 The public home is a UoN-hosted app on `xerte.nottingham.ac.uk` (D5,
 VH-14), uploaded by hand by the owner from each release's zip: staff at
-`play_56624`, students at `play_57263`, each in its own folder. Each has
+`play_56624`, students at `play_57300`, each in its own folder. Each has
 its own build:
 
 ```bash

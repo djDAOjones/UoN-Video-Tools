@@ -606,7 +606,7 @@ describe('the footer\'s routes, grouped by need (VH-130, VH-182)', () => {
       staff: { id: 'contact-creators', href: CREATORS_TEAM_URL },
       student: { id: 'contact-self-service', href: SELF_SERVICE_URL },
     })
-    expect(STUDENT_EDITION_URL).toBe('https://xerte.nottingham.ac.uk/play_57263')
+    expect(STUDENT_EDITION_URL).toBe('https://xerte.nottingham.ac.uk/play_57300')
   })
 
   it('uses the owner’s destinations: problem reports to the learning content team (VH-148, VH-182)', () => {

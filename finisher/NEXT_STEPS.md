@@ -3,7 +3,8 @@
 Written 2026-11-12 during a repository tidy; brought up to date on
 2026-11-26 for Phase 12, the full pm-skills stack (PLAN-12), and on
 2026-11-27 at VH-249's close, on 2026-11-30 for the owner's order
-(PLAN-15), and on 2026-12-03 at the 0.4.0 cut (VH-253). The
+(PLAN-15), on 2026-12-03 at the 0.4.0 cut (VH-253), and on 2026-12-04
+at the 0.4.1 cut (VH-254). The
 live record is the ledger in [`project/`](project/); this page is a short
 summary of it. The order of work across every tool is in the
 repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
@@ -23,12 +24,13 @@ repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
   recommendation accepted, 26 points to build with Codex checking each,
   seven waiting on a person's check. The 26 wait for Phase 12; VH-249
   brought the Codex model policy (2026-11-27).
-- Release 0.4.0 is cut (VH-253, 2026-12-03): tag `finisher-v0.4.0`, a
+- Release 0.4.1 is cut (VH-254, 2026-12-04): tag `finisher-v0.4.1`, a
   Xerte zip for each edition built into `release/` from the tag after
-  the release commit, carrying VH-129's two
-  editions, VH-161's offline after first load and VH-246's first fix.
-  The upload is the owner's (VH-14): read on 2026-12-03, Xerte's staff
-  page served 0.2.0 and the student page was not yet published.
+  the release commit. It is 0.4.0 (VH-253: VH-129's two editions,
+  VH-161's offline after first load, VH-246's first fix) with the
+  student edition's new Xerte home, play_57300. The upload is the
+  owner's (VH-14): read on 2026-12-04, both Xerte pages served the two
+  editions of 0.4.0 by their titles.
 - Heavy work (walks, GPU work) runs on the Mac Pro (PLAN-8), which needs
   the new path set up when it next takes work (D15).
 
@@ -62,4 +64,4 @@ repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
    file states, wish VH-249.5) and VH-252. **The 26 accepted points**
    of the owner's sheet (PLAN-9) follow the phase.
 3. The owner's own, holding neither: VH-14 (the Xerte upload of
-   0.4.0's two zips) and VH-137 (the statement's review).
+   0.4.1's two zips) and VH-137 (the statement's review).
