@@ -4,6 +4,9 @@ node_modules/
 # The gathered Pages site, made by the deploy workflow
 /_site/
 
+# The lobbies' Xerte packages, made by `npm run package:lobby` (UVT-11)
+/release/
+
 # Editor / OS
 .DS_Store
 *.swp

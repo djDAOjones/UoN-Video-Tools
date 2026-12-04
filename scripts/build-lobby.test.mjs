@@ -15,19 +15,18 @@ import { Buffer } from 'node:buffer'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
 import { ASSETS, LOGO_SHA256, loadTsx, lobbyLogo, lobbyStyles, parseArgs, renderLobby } from './build-lobby.mjs'
+import { CONFIG, FONT, LOBBY, STAFF_ADDRESSES, STAFF_ONLY, WORDS, escaped, load, staffNamed } from './lobby-test-helpers.mjs'
 
 const ROOT = new URL('..', import.meta.url)
-/** The lobby's folder and its modules, named here, not taken from the builder. */
-const LOBBY = fileURLToPath(new URL('../lobby/', import.meta.url))
+/** The lobby's modules, named here, not taken from the builder. */
 const SOURCE = join(LOBBY, 'Lobby.tsx')
 const BUILDER = fileURLToPath(new URL('./build-lobby.mjs', import.meta.url))
 
@@ -93,35 +92,6 @@ const temp = (t) => {
 }
 
 /**
- * The test's own loader: a lobby module compiled for React's automatic
- * runtime and run as CommonJS, at the language level the builder compiles to,
- * so a function's source reads the same; a relative import is a TypeScript
- * module beside the one importing it, in lobby/ or shared/.
- *
- * @param {string} file the module
- * @param {string} [from] the path its imports resolve from
- * @param {Map<string, any>} [seen] the modules run so far
- * @returns {any} its exports
- */
-const load = (file, from = file, seen = new Map()) => {
-  if (seen.has(file)) return seen.get(file)
-  const { outputText } = ts.transpileModule(readFileSync(file, 'utf8'), {
-    fileName: file,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
-  })
-  const module = { exports: {} }
-  seen.set(file, module.exports)
-  const node = createRequire(from)
-  /** @param {string} id */
-  const require = (id) => (id.startsWith('.') ? load(resolve(dirname(file), `${id}.ts`), undefined, seen) : node(id))
-  new Function('require', 'module', 'exports', outputText)(require, module, module.exports)
-  return module.exports
-}
-
-const CONFIG = load(join(LOBBY, 'tools.ts'))
-const { WORDS } = load(join(LOBBY, 'words.ts'))
-
-/**
  * The page expected: the doctype and the component's render with the builder's styles and logo, each checked below.
  *
  * @param {{ edition: string, home: string }} target the edition and the home
@@ -131,24 +101,6 @@ const expected = (target) => {
   const props = { ...target, styles: lobbyStyles(), logo: lobbyLogo() }
   return `<!doctype html>\n${renderToStaticMarkup(createElement(load(SOURCE).Lobby, props))}\n`
 }
-
-/**
- * Text as React writes it into a page.
- *
- * @param {string} text the text
- * @returns {string} the text escaped
- */
-const escaped = (text) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;')
-
-/**
- * Every string in a value, however deep.
- *
- * @param {unknown} value the value
- * @returns {string[]} its strings
- */
-const strings = (value) =>
-  typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []
 
 test('the editions and homes built are the ones this test knows', () => {
   const built = Object.entries(CONFIG.EDITION_HOMES).flatMap(([edition, homes]) => homes.map((home) => `${edition} ${home}`))
@@ -206,35 +158,6 @@ test("each tool's address is the config's, and the config's are the owner's", ()
   // The staff lobby gives staff the student lobby's address to send on.
   assert.ok(renderLobby(STAFF_PREVIEW).includes(`<span class="snippet-text" id="student-lobby-address" lang="en-GB">${XERTE}play_57303</span>`))
 })
-
-/** The words only the staff lobby shows, in every language: its own, less any the student lobby or every lobby also shows. */
-const STAFF_ONLY = (() => {
-  const languages = Object.values(WORDS)
-  const elsewhere = new Set(languages.flatMap((words) => [...strings(words.student), ...strings(words.common)]))
-  return [...new Set(languages.flatMap((words) => strings(words.staff)))].filter((s) => !elsewhere.has(s))
-})()
-
-/** The staff side's addresses: the staff Finisher's on each home, the staff lobby's own and its help link. */
-const STAFF_ADDRESSES = [CONFIG.TOOLS.finisherStaff.href.preview, CONFIG.TOOLS.finisherStaff.href.xerte, CONFIG.LOBBY_ADDRESSES.staff, CONFIG.HELP_LINKS.staff]
-
-/** The inlined font, the one part of a page that is not text: base64, where any word may turn up by chance. */
-const FONT = `data:font/woff2;base64,${readFileSync(ASSETS.font).toString('base64')}`
-
-/**
- * Whatever of the staff side a page names, anywhere in its text, quoted or not:
- * in a comment, a style, a word or an attribute. Only the font is left out.
- *
- * @param {string} page the page
- * @returns {string[]} what it names
- */
-const staffNamed = (page) => {
-  const text = page.replace(FONT, '')
-  return [
-    ...STAFF_ONLY.filter((s) => text.includes(s) || text.includes(escaped(s))),
-    ...STAFF_ADDRESSES.filter((a) => text.includes(a) || text.includes(escaped(a))),
-    ...(text.match(/staff|kakitangan|教职员工|play_56624|play_57302|teams\.microsoft\.com/gi) ?? []),
-  ]
-}
 
 test('the student lobby names nothing of the staff side: no staff word in any language, no staff address', () => {
   assert.ok(STAFF_ONLY.includes('UoN Staff Video Tools') && STAFF_ONLY.includes('Alat Video Kakitangan UoN'))
