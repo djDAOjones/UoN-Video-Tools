@@ -26,6 +26,8 @@ parent's ledger (`../project/`, IDs `UVT-n`).
 | --- | --- | --- |
 | `core/diagnostics.ts`, `egress.ts`, `logger.ts`, `redact.ts`, each with its test, and `version.ts` | the Finisher's `src/core/`, at `349b3ae4` (UVT-2) | the Finisher (`9ad7635d`), Name Graphics (`730e4b44`) |
 | `styles/tokens.carbon.css` | the Finisher's `src/styles/`, at `349b3ae4` (UVT-2) | the Finisher (`9ad7635d`), Name Graphics (`730e4b44`) |
+| `brand/`: `tokens.brand.css`, `uon-logo-white.svg`, `lora-bold.woff2` and `OFL.txt`, told in `brand/README.md` | the Finisher's `src/styles/` and `src/assets/`, at `bba90167` (UVT-11) | the lobbies, from UVT-11's step 4; the Finisher's switch is its wish VH-254.1, Name Graphics' take-up its VNG-11.4 and the parent's UVT-6.13 |
+| `core/language-preference.ts`: `LANGUAGE_PREFERENCE_KEY` | the Finisher's `src/config/languages.ts`, at `bba90167` (UVT-11) | the lobbies, from UVT-11's step 5; the Finisher's switch and Name Graphics' take-up as for `brand/` |
 | `i18n/csv.ts` (`toCsv`, `parseCsv`, since taking a separator), `i18n/messages.ts` (`messagesOf`, `placeholdersOf`) and `i18n/workbook.ts` (the workbook writer, since given open columns under sheet protection), each with its test | the Finisher's `src/i18n/sheet.ts`, `src/i18n/compile.ts` and `scripts/strings-sheet.mjs`, at `df64e6a5` (UVT-4) | `i18n/` itself; the Finisher's switch is VH-247's, Name Graphics' take-up VNG-12's |
 | `i18n/register.ts`, with its test: the register's model, its refresh from every tool's rows, its soundness and the rows a request takes | new (UVT-4) | the root's `scripts/translations.mjs` |
 | `i18n/request.ts`, with its test: one language's change-only request as a protected workbook | new (UVT-4) | the root's `scripts/translations.mjs` |

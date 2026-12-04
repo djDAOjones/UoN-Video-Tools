@@ -16,7 +16,7 @@
   font-family: 'Lora';
   font-weight: 700;
   font-display: swap;
-  src: url('../../finisher/src/assets/lora-bold.woff2') format('woff2');
+  src: url('../../shared/brand/lora-bold.woff2') format('woff2');
 }
 
 html {
