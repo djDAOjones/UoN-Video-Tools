@@ -9,7 +9,7 @@ import { basename, dirname, join, relative } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { renderLobby } from './build-lobby.mjs'
-import { DEFAULT_BASE, PREVIEW_LOBBY, locate, serveLobby } from './serve-lobby.mjs'
+import { DEFAULT_BASE, PREVIEW_LOBBY, XERTE_LOBBIES, locate, serveLobby } from './serve-lobby.mjs'
 import { baseURL, loadProject } from '../tools/a11y-extended.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -52,6 +52,17 @@ test('the page at the Pages base path is the staff lobby rendered for the previe
   assert.equal(head.body, '')
 })
 
+test('beside it, each in its own folder, the gate serves the staff and the student lobby built for Xerte', async (t) => {
+  const served = await serveLobby({ port: 0 })
+  t.after(() => served.close())
+  assert.deepEqual(XERTE_LOBBIES, { 'xerte-staff': { edition: 'staff', home: 'xerte' }, 'xerte-student': { edition: 'student', home: 'xerte' } })
+  for (const [folder, target] of Object.entries(XERTE_LOBBIES)) {
+    const page = await get(served.url, `/UoN-Video-Tools/${folder}/`)
+    assert.equal(page.status, 200, folder)
+    assert.equal(page.body, renderLobby(target), folder)
+  }
+})
+
 /** @type {(value: unknown) => value is unknown[]} */
 const isList = (value) => Array.isArray(value)
 
@@ -81,20 +92,26 @@ const declarations = (value) => {
   }
 }
 
-test("the accessibility tools reach the lobby: the extended method tools from the server's URL, the standard run from the base URL", async () => {
+test("the accessibility tools reach every lobby served: the extended method tools from the server's URL, the standard run from the base URL", async () => {
   // The declarations read as the pack's tools read them, then narrowed: the pack types neither.
   /** @type {unknown} */
   const declared = await loadProject(ROOT)
   const project = declarations(declared)
   const home = `${project.baseURL}${process.env.BASE_PATH || DEFAULT_BASE}`
+  const pages = [home, ...Object.keys(XERTE_LOBBIES).map((folder) => `${home}${folder}/`)]
+  /** @type {Set<string>} */
+  const reached = new Set()
   assert.ok(project.states.length > 0)
   for (const state of project.states) {
-    assert.equal(new URL(state.path, project.baseURL).href, home, `${state.name}: the standard run`)
+    const page = new URL(state.path, project.baseURL).href
+    assert.ok(pages.includes(page), `${state.name}: the standard run reaches ${page}, not a lobby the server serves`)
     /** @type {unknown} */
     const from = baseURL(declared, { A11Y_BASE_URL: project.serverURL })
     assert.ok(typeof from === 'string')
-    assert.equal(from + state.path, home, `${state.name}: the extended method tools`)
+    assert.equal(from + state.path, page, `${state.name}: the extended method tools`)
+    reached.add(page)
   }
+  assert.deepEqual([...reached].sort(), [...pages].sort(), 'every lobby the server serves has a state')
 })
 
 test('as Pages does: the base without its slash redirects, and the rest is a 404; the root redirects to the base', async (t) => {

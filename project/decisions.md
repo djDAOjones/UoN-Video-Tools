@@ -34,6 +34,16 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-04 — UVT-11 — Step 5: the language switch is three buttons, its status shown as well as said
+
+**Decision:** Each lobby's language is chosen by three buttons in the Finisher's segmented look, the current one marked `aria-current`, filled and underlined, not by the Finisher's radios, and the status that says the new language is shown below them as well as said. Because the accessibility pack, whose code is never edited (UVT-7), fails a radio group's single Tab stop and its state cue, and reads text hidden from sight as clipped; and the profile asks status visible and announced.
+
+**Rationale:** The first run of the six states (2026-12-04) failed 2.1.1, "9 of 11 focusable control(s) reached by Tab" on the preview, each radio counted as a stop; 2.4.11 and 2.4.12, a focused radio under its own face, raised over its neighbours; 1.4.10 and 1.4.12, "#language-status clips its content", the visually hidden status; and timed out at 60 s in contrast and forced colours, where the state-cue check's locator for an unchecked radio moved to English once 中文 was checked and its click on English met the raised face. The Finisher's baseline of 2026-11-27 fails 2.1.1 the same way on its radios. Buttons are each a Tab stop, the focused one now rising whole; a press is an explicit choice, so 3.2.2 holds by design; and nothing takes input, so `user-input` stays absent and 1.3.5, 3.3.1 to 3.3.4 and 3.3.6 not applicable, as before the script. The choice is still remembered under the key the Finisher reads. This amends the step plan in UVT-11's Notes, item (5), which said radios, under the decision of 2026-12-04, "The mock-up approved: the build in five steps"; the mock-up's look is kept. The trade-off for a keyboard user: two more Tab stops before the tools, and no choosing by the arrow keys or hearing "1 of 3", for a page that changes only when a button is pressed and a name for each language in its own. Codex's first review asked the underline, as forced colours take the fill away. The harness's limits, with the Finisher's radio switches, are wish UVT-11.1, for pm-skills.
+
+**Supersedes:** 2026-12-04 — UVT-11 — The mock-up approved: the build in five steps, the lobbies at their new Xerte pages
+
+**Deferred:** none
+
 ## 2026-12-04 — UVT-11 — Step 4: better wording goes to the Finisher's address; each lobby one built page, its logo drawn inline
 
 **Decision:** On a translated lobby, "Email better wording" goes to the address the Finisher's same link uses, joe.bell@nottingham.ac.uk, on the owner's word of 2026-12-04, "Same as Finisher". `lobby/tools.ts` holds it, and a root test holds it equal to the Finisher's. Each lobby is built for one edition and one home as one page, its styles and Lora inlined. The brand's white logo is drawn inline as one even-odd path, made at build time from `shared/brand/`'s file, and only from the file whose drawing was checked, pinned by its SHA-256.

@@ -16,7 +16,7 @@
 | `.github/` | 1 | the one deploy workflow: Chromium's headless shell, every gate, each tool built into its own folder, the lobby at the top |
 | `docs/` | 2 | the accessibility pack's documents: `docs/accessibility.md`, routed by the rules, and `docs/extended.md` |
 | `finisher/` | 15,243 | the Video Finisher, its own ledger (VH); not this ledger's |
-| `lobby/` | 4 | the staff and student lobbies (UVT-11): the page's TSX, its tools and addresses per home, its words in three languages and its styles; no script yet |
+| `lobby/` | 5 | the staff and student lobbies (UVT-11): the page's TSX, its tools and addresses per home, its words in three languages, its one inline script (the language switch and the address's Copy button) and its styles |
 | `name-graphics/` | 189 | Video Name Graphics, its own ledger (VNG); not this ledger's |
 | `project/` | 32 | this ledger, with its architecture record, the accessibility catalogue and coverage, the JSDoc baseline, and `project/mockups/`, UVT-11's mock-up of the real lobbies, built into nothing |
 | `shared/` | 43 | code two tools need, imported by path: the core modules and their tests, the Carbon tokens, the UoN brand's files and the one language-preference key for the lobbies (UVT-11), the translation register's dev tooling in `shared/i18n/` with the register and its generated tables (UVT-4), and shared/'s own tsconfig, test config and declarations (`shared/README.md`) |

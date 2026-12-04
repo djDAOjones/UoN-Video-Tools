@@ -1,7 +1,9 @@
 // Serves a fresh build of the lobby as GitHub Pages serves the preview (UVT-8),
 // for the accessibility gate (tests/a11y/project.mjs): the staff lobby for the
 // preview (UVT-11), the page that scripts/build-lobby.mjs builds into a new folder under the system's
-// temporary folder, never the checkout, served at the Pages base path —
+// temporary folder, never the checkout, served at the Pages base path, and
+// beside it, each in a folder of its own, the two lobbies built for Xerte, so
+// every lobby page that is published is checked before it is —
 // BASE_PATH, else /UoN-Video-Tools/, the repository's name as the deploy
 // workflow derives it — on 127.0.0.1. As Pages does, a folder serves its
 // index.html and a folder named without its slash redirects to it. The
@@ -26,6 +28,16 @@ export const DEFAULT_PORT = 4180
 
 /** The lobby the preview serves, as the deploy workflow builds it: the staff lobby (the brief's Direction). */
 export const PREVIEW_LOBBY = { edition: 'staff', home: 'preview' }
+
+/**
+ * The lobbies the gate serves beside the preview's, each in its folder under
+ * the base path: the staff and the student lobby built for Xerte, published as
+ * the owner's uploads (UVT-11). The deploy gathers the preview's alone.
+ */
+export const XERTE_LOBBIES = {
+  'xerte-staff': { edition: 'staff', home: 'xerte' },
+  'xerte-student': { edition: 'student', home: 'xerte' },
+}
 
 /** @type {Record<string, string>} */
 const TYPES = { '.html': 'text/html; charset=utf-8' }
@@ -108,6 +120,7 @@ export async function serveLobby({ base = DEFAULT_BASE, port = DEFAULT_PORT, hos
     })
   try {
     buildLobby(dir, PREVIEW_LOBBY)
+    for (const [folder, target] of Object.entries(XERTE_LOBBIES)) buildLobby(join(dir, folder), target)
     await /** @type {Promise<void>} */ (
       new Promise((listening, failed) => {
         server.once('error', failed)

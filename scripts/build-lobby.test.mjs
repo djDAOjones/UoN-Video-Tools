@@ -7,8 +7,9 @@
 // homes links the tools at the owner's addresses, each opening as the whole
 // window; the student lobby names nothing of the staff side anywhere in its
 // text (rules, Always); only the logo whose drawing was checked is drawn;
-// the repository tracks no page of its own; and the deploy workflow gathers
-// the built staff lobby for the preview.
+// each page's one script is its own source called with that page's words in
+// every language and nothing more; the repository tracks no page of its own;
+// and the deploy workflow gathers the built staff lobby for the preview.
 import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import { execFileSync } from 'node:child_process'
@@ -16,7 +17,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createElement } from 'react'
@@ -40,6 +41,8 @@ const STAFF_PREVIEW = TARGETS['staff preview']
 const STUDENT_XERTE = TARGETS['student xerte']
 
 const XERTE = 'https://xerte.nottingham.ac.uk/'
+/** Where better wording goes, on the owner's word "Same as Finisher" (held equal to the Finisher's below). */
+const ADDRESS = 'joe.bell@nottingham.ac.uk'
 
 /**
  * The tool links each page shows, name and address in order, written out from
@@ -91,7 +94,9 @@ const temp = (t) => {
 
 /**
  * The test's own loader: a lobby module compiled for React's automatic
- * runtime and run as CommonJS, a relative import read from lobby/ beside it.
+ * runtime and run as CommonJS, at the language level the builder compiles to,
+ * so a function's source reads the same; a relative import is a TypeScript
+ * module beside the one importing it, in lobby/ or shared/.
  *
  * @param {string} file the module
  * @param {string} [from] the path its imports resolve from
@@ -102,13 +107,13 @@ const load = (file, from = file, seen = new Map()) => {
   if (seen.has(file)) return seen.get(file)
   const { outputText } = ts.transpileModule(readFileSync(file, 'utf8'), {
     fileName: file,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   })
   const module = { exports: {} }
   seen.set(file, module.exports)
   const node = createRequire(from)
   /** @param {string} id */
-  const require = (id) => (id.startsWith('./') ? load(join(LOBBY, `${id.slice(2)}.ts`), undefined, seen) : node(id))
+  const require = (id) => (id.startsWith('.') ? load(resolve(dirname(file), `${id}.ts`), undefined, seen) : node(id))
   new Function('require', 'module', 'exports', outputText)(require, module, module.exports)
   return module.exports
 }
@@ -164,22 +169,25 @@ for (const [name, target] of Object.entries(TARGETS)) {
     assert.equal(page, expected(target))
     const title = target.edition === 'staff' ? 'UoN Staff Video Tools' : 'UoN Student Video Tools'
     assert.match(page, new RegExp(`<title>${title}</title>`))
-    assert.match(page, new RegExp(`<h1 class="page-title">${title}</h1>`))
-    // Every link on the page, in order: the skip link, each tool's, opening as
-    // the whole window, never inside Xerte's frame, and the edition's help link in a new tab.
+    assert.match(page, new RegExp(`<h1 class="page-title" data-text="title">${title}</h1>`))
+    // Every link on the page, in order, less the key its script puts its words
+    // under: the skip link, the hidden machine-translation note's, each tool's,
+    // opening as the whole window, never inside Xerte's frame, and the
+    // edition's help link in a new tab.
     const help = escaped(CONFIG.HELP_LINKS[target.edition])
-    const links = [...page.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]])
+    const links = [...page.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)].map((m) => [m[1].replace(/ data-text="[^"]*"/, ''), m[2]])
     assert.deepEqual(links, [
       [' class="skip-link" href="#main"', 'Skip to main content'],
+      [` id="machine-note-link" href="mailto:${ADDRESS}"`, `Email better wording to ${ADDRESS}`],
       ...LINKS[name].map(([tool, href]) => [` href="${href}" target="_top"`, tool]),
       [` class="footer-contact-link" href="${help}" target="_blank" rel="noopener"`, WORDS['en-GB'][target.edition].help],
     ])
-    assert.deepEqual([...page.matchAll(/<li class="(tag[^"]*)">([^<]*)<\/li>/g)].map((m) => [m[1], m[2]]), TAGS[name])
+    assert.deepEqual([...page.matchAll(/<li class="(tag[^"]*)" data-text="[^"]*">([^<]*)<\/li>/g)].map((m) => [m[1], m[2]]), TAGS[name])
     // A tool with no address at this home is named, unlinked.
     for (const id of CONFIG.EDITION_TOOLS[target.edition]) {
       if (CONFIG.TOOLS[id].href[target.home] !== null) continue
       const { name: tool } = WORDS['en-GB'].common.tools[id]
-      assert.ok(page.includes(`<li class="tool tool--soon"><h2 class="tool-name">${tool}</h2>`), `${tool} is not shown unlinked`)
+      assert.ok(page.includes(`<li class="tool tool--soon"><h2 class="tool-name" data-text="tool.${id}.name">${tool}</h2>`), `${tool} is not shown unlinked`)
     }
     // Only the preview, unadvertised, asks not to be indexed.
     const robots = /<meta name="robots" content="noindex, nofollow"\/>/
@@ -417,25 +425,106 @@ test("the page's targets use the AAA floor as a token, valued as shared/'s --tar
   const page = renderLobby(STAFF_PREVIEW)
   assert.ok(shared, 'shared/styles/tokens.carbon.css names --target-min')
   assert.equal(token(page), shared)
-  for (const selector of ['.tool-name a', '.footer-panel > summary', '.footer-contact-link', '.snippet-text']) {
+  for (const selector of ['.tool-name a', '.footer-panel > summary', '.footer-contact-link', '.snippet-text', '.segment', '.notification a', '.button']) {
     const rule = page.match(new RegExp(`\\n${selector.replace(/[.>]/g, '\\$&')} \\{([^}]*)\\}`))?.[1] ?? ''
     assert.match(rule, /min-height: var\(--target-min\);/, selector)
   }
 })
 
-test('the page ships no script and so registers no service worker', () => {
+/**
+ * A page's one script and the data it is called with, its source being
+ * `startLobby`'s own as the test's loader compiles it.
+ *
+ * @param {string} page the page
+ * @returns {{ body: string, data: any }} the script's text and its data
+ */
+const pageScript = (page) => {
+  const scripts = [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  assert.equal(scripts.length, 1, 'the page has one script')
+  const [whole, attributes, body] = scripts[0]
+  assert.equal(attributes, '', 'the script is inline, with no src or type')
+  assert.ok(page.endsWith(`</footer>${whole}</body></html>\n`), 'the script ends the body')
+  const source = load(join(LOBBY, 'page-script.ts')).startLobby.toString()
+  assert.ok(body.startsWith(`(${source})(`) && body.endsWith(');'), "the script is not startLobby's own source, called once")
+  return { body, data: JSON.parse(body.slice(source.length + 3, -2)) }
+}
+
+/** The page's languages in the switch's order, and the name each is offered by. */
+const LANGUAGE_NAMES = { 'en-GB': 'English', 'zh-Hans': '中文', 'ms-MY': 'Bahasa Malaysia' }
+
+test("each page has one inline script, startLobby's own source called with its data, and registers no service worker", () => {
+  const key = exportedString(fileURLToPath(new URL('../shared/core/language-preference.ts', import.meta.url)), 'LANGUAGE_PREFERENCE_KEY')
   for (const target of Object.values(TARGETS)) {
     const page = renderLobby(target)
-    assert.doesNotMatch(page, /<script\b/i)
+    const { body, data } = pageScript(page)
+    assert.doesNotMatch(body, /<\/|<!--/, 'nothing in the script ends its element early')
     assert.doesNotMatch(page, /\son[a-z]+=/i)
     assert.doesNotMatch(page, /serviceWorker|javascript:/i)
+    // The choice is remembered under the key every tool shares, so it carries into the Finisher.
+    assert.equal(data.key, key)
+    assert.deepEqual(data.languages, Object.keys(LANGUAGE_NAMES))
+    // The switch offers each language by a button named in its own, English current, and is hidden until the
+    // script shows it, its status below the buttons.
+    assert.match(page, /<fieldset class="segmented language-switcher" id="language-switcher" hidden="">/)
+    const offered = [...page.matchAll(/<button type="button" class="segment" lang="([^"]+)" data-language="([^"]+)"( aria-current="true")?>([^<]*)<\/button>/g)]
+    assert.deepEqual(offered.map((m) => [m[1], m[2], m[4], m[3] !== undefined]), Object.entries(LANGUAGE_NAMES).map(([tag, n]) => [tag, tag, n, tag === 'en-GB']))
+    assert.match(page, /<\/div><p class="language-status" id="language-status" role="status"><\/p><\/fieldset>/)
   }
+})
+
+test('the data inlined with the script cannot end its element or open a comment, and reads back whole; a source that could is refused', () => {
+  const { inlineScript } = load(SOURCE)
+  const data = { words: { 'en-GB': { title: '</script><!-- <b> & "quoted" \u2028 \u2029 done' } }, feedback: null }
+  const text = inlineScript('function show(given) { return given }', data)
+  assert.doesNotMatch(text, /<|\u2028|\u2029/)
+  // As the browser runs it: the function called once with what it was given.
+  assert.deepEqual(new Function(`return ${text}`)(), data)
+  for (const source of ['function f() { return "</" + "script>" }', 'function f() { return "<!--" }']) {
+    assert.throws(() => inlineScript(source, {}), /holds "<\/" or "<!--"/, source)
+  }
+})
+
+test('the script holds every word the page shows, in every language, the English ones those the page renders', () => {
+  for (const [name, target] of Object.entries(TARGETS)) {
+    const page = renderLobby(target)
+    const { data } = pageScript(page)
+    const shown = [...page.matchAll(/data-text="([^"]+)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]])
+    assert.ok(shown.length > 20, name)
+    const english = data.words['en-GB']
+    for (const [key, text] of shown) assert.equal(escaped(english[key] ?? ''), text, `${name}: ${key}`)
+    assert.equal(escaped(english.title), page.match(/<title>([^<]*)<\/title>/)?.[1])
+    const keys = Object.keys(english).sort()
+    for (const tag of data.languages) {
+      assert.deepEqual(Object.keys(data.words[tag]).sort(), keys, `${name}: ${tag} has the keys English has`)
+      assert.ok(Object.values(data.words[tag]).every((w) => typeof w === 'string' && w.length > 0), `${name}: ${tag}`)
+      assert.ok(data.words[tag].machineLink.includes(ADDRESS), `${name}: ${tag}'s better-wording link names the address`)
+    }
+    for (const status of ['switched', ...(target.edition === 'staff' ? ['copied', 'copyFailed'] : [])]) assert.ok(keys.includes(status), `${name}: ${status}`)
+    // Nothing the staff lobby alone shows is in the student lobby's words.
+    if (target.edition === 'student') assert.deepEqual(keys.filter((k) => /^(staffOnly|everyone|share|cop)/.test(k)), [])
+    // A machine translation links to better wording by email, the subject the lobby's name and the language.
+    const title = target.edition === 'staff' ? 'UoN Staff Video Tools' : 'UoN Student Video Tools'
+    assert.deepEqual(data.feedback, {
+      'en-GB': null,
+      'zh-Hans': `mailto:${ADDRESS}?subject=${encodeURIComponent(`${title} translation: 中文`)}`,
+      'ms-MY': `mailto:${ADDRESS}?subject=${encodeURIComponent(`${title} translation: Bahasa Malaysia`)}`,
+    })
+  }
+})
+
+test('only the staff lobby has the copy button and its status, the button hidden until the script shows it', () => {
+  const staff = renderLobby(STAFF_PREVIEW)
+  assert.ok(staff.includes('<button type="button" class="button" id="copy-address" data-text="copy" hidden="">Copy address</button></p><p class="copy-status" id="copy-status" role="status"></p>'))
+  const student = renderLobby(STUDENT_XERTE)
+  // Its only buttons are the language switch's.
+  assert.deepEqual([...student.matchAll(/<button\b[^>]*>/g)].map((m) => /class="segment"/.test(m[0])), [true, true, true])
+  assert.doesNotMatch(student, /id="copy-address"|id="copy-status"|id="student-lobby-address"/)
 })
 
 test('the render follows the source: an edit to the component changes the page', (t) => {
   const copy = join(temp(t), 'Lobby.tsx')
   const source = readFileSync(SOURCE, 'utf8')
-  const heading = '<h1 className="page-title">{own.title}</h1>'
+  const heading = '<h1 className="page-title" data-text="title">\n            {words.title}\n          </h1>'
   assert.ok(source.includes(heading))
   writeFileSync(copy, source.replace(heading, '<h1 className="page-title">Edited</h1>'))
   // the copy, outside the checkout, resolves react and its sibling modules as the source does

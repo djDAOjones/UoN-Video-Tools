@@ -1,6 +1,6 @@
 # Architecture — UoN Video Tools
 
-Updated: 2026-12-03
+Updated: 2026-12-04
 
 <!-- pm-next architecture record, specification 3.26 — keep this line -->
 
@@ -72,7 +72,7 @@ flowchart LR
   staff(["Person: a member of University staff"])
   student(["Person: a student"])
   subgraph boundary["System boundary: UoN Video Tools, in the viewer's browser"]
-    lobby["Container: the lobby page<br>static HTML rendered at build time from lobby/Lobby.tsx, no script"]
+    lobby["Container: the lobby page<br>static HTML rendered at build time from lobby/Lobby.tsx, one inline script"]
     finisher["Container: UoN Video Finisher, staff and student editions<br>one TypeScript source built by Vite once per edition, each in its own folder, its job worker inside it, and on the preview and in 0.4.0 its service worker"]
     names["Container: Video Name Graphics<br>a static page that cannot make a graphic yet"]
   end
@@ -98,8 +98,8 @@ flowchart LR
 ### Text alternative
 
 - The lobby page is static HTML that the build renders from
-  `lobby/Lobby.tsx`; it ships no script and no service worker, and
-  links to each tool's folder on the same site.
+  `lobby/Lobby.tsx`, with one inline script and no service worker; it
+  links to each tool here, Route Plotter on Xerte.
 - UoN Video Finisher is a TypeScript app built by Vite that runs in
   the viewer's browser, its job worker inside it. Its staff and
   student editions, two builds of one source, each have a folder,

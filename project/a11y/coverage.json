@@ -12,7 +12,7 @@
     },
     "autoplay-audio": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx renders no audio, and the page ships no script"
+      "evidence": "lobby/Lobby.tsx renders no audio, and its one script (lobby/page-script.ts) plays none"
     },
     "pdf": {
       "state": "absent",
@@ -28,11 +28,11 @@
     },
     "flashing": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation or transition, and the page ships no script"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation or transition, and its one script (lobby/page-script.ts) changes only words, a link and which language is marked current, when asked"
     },
     "moving-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation, transition or marquee, and the page ships no script, so nothing moves or updates; the accessibility statement opens only when asked"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked"
     },
     "authentication": {
       "state": "absent",
@@ -44,19 +44,19 @@
     },
     "timers": {
       "state": "absent",
-      "evidence": "the page ships no script (scripts/build-lobby.mjs renders static HTML), so it has no time limit or session"
+      "evidence": "lobby/Lobby.tsx has no time limit or session: its one script (lobby/page-script.ts) sets no timer"
     },
     "interruptions": {
       "state": "absent",
-      "evidence": "the page ships no script, so no alert or update interrupts it"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) speaks only in two polite statuses, each answering what the person just did: no alert or update interrupts"
     },
     "pointer-gestures": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's only controls are its links and the accessibility statement's disclosure, each activated by a single click or tap"
+      "evidence": "lobby/Lobby.tsx's only controls are its links, the language switch's buttons, the copy button and the accessibility statement's disclosure, each activated by a single click or tap"
     },
     "device-motion": {
       "state": "absent",
-      "evidence": "the page ships no script, so nothing reads the device's motion"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) reads no motion or orientation of the device"
     },
     "hover-focus-content": {
       "state": "absent",
@@ -64,19 +64,19 @@
     },
     "keyboard-shortcuts": {
       "state": "absent",
-      "evidence": "the page ships no script, so it has no keyboard shortcut"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) listens for no key: its buttons and links answer the browser's own Enter and Space"
     },
     "user-input": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx has no form, input or editable region"
+      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey)"
     },
     "page-set": {
       "state": "absent",
       "evidence": "lobby/Lobby.tsx renders each lobby as a single page, the staff and the student lobby built for separate sites (lobby/tools.ts): the tools it links to are separate apps, each with its own ledger and coverage file, sharing no navigation or repeated block with it"
     },
     "languages": {
-      "state": "absent",
-      "evidence": "lobby/Lobby.tsx renders in one language, English, declared by lang=\"en-GB\" on its html element; its 中文 and Bahasa Malaysia come with the page's script, UVT-11's step 5"
+      "state": "present",
+      "evidence": "lobby/Lobby.tsx renders in English, lang=\"en-GB\" on its html element; its one script (lobby/page-script.ts) shows it in 中文 or Bahasa Malaysia, setting the html element's lang; parts kept in another language carry their own: each language's name on the switch, the logo's words, Route Plotter's name and the student lobby's address"
     },
     "canvas": {
       "state": "absent",
@@ -688,10 +688,7 @@
     "3.1.2": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "languages"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
