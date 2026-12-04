@@ -29,7 +29,7 @@ outside systems, such as the device's files, are in its own record.
 ```mermaid
 flowchart LR
   accTitle: UoN Video Tools, system context
-  accDescr: Staff open the lobby and the tools on GitHub Pages' preview, in their own browser, and students can open a tool there; the owner directs the work in GitHub, whose one workflow gates every push to main and publishes the preview; Xerte, the public home, serves the Finisher's staff page from the owner's uploads by hand (0.2.0 when read on 2026-12-03); 0.4.0's two editions there, Name Graphics, the lobbies and students starting there are planned.
+  accDescr: Staff open the lobby and the tools on GitHub Pages' preview, in their own browser, and students can open a tool there; the owner directs the work in GitHub, whose one workflow gates every push to main and publishes the preview; Xerte, the public home, serves the Finisher's two editions from the owner's uploads by hand (0.4.0 when read on 2026-12-04); 0.4.1 there, Name Graphics, the lobbies UVT-11 packages and students starting there are planned.
   staff(["Person: a member of University staff"])
   student(["Person: a student"])
   owner(["Person: the owner"])
@@ -43,8 +43,8 @@ flowchart LR
   pages -->|"serves the lobby and each tool"| system
   xerte["External system: Xerte<br>the public home"]
   owner -->|"uploads each release by hand, a flat package"| xerte
-  xerte -->|"serves the Finisher's staff page, 0.2.0 when read on 2026-12-03"| system
-  xerte -.->|"planned: serves 0.4.0's two editions, VH-14, Name Graphics, VNG-9, and the lobbies, UVT-6.10"| system
+  xerte -->|"serves the Finisher's two editions, 0.4.0 when read on 2026-12-04, VH-254"| system
+  xerte -.->|"planned: serves 0.4.1, VH-14, Name Graphics, VNG-9, and the lobbies UVT-11 packages"| system
   student -.->|"planned: opens the student lobby on Xerte"| system
 ```
 
@@ -53,26 +53,25 @@ flowchart LR
 - Staff open the lobby and both tools on the preview, the unadvertised
   site on GitHub Pages; each tool runs in their own browser. The
   preview is public, so a student can open a tool there too.
-- The owner directs the work in the repository on GitHub; every push to
-  `main` runs the one workflow, which gates every tool and the root,
-  then publishes the built site to GitHub Pages.
+- The owner directs the work on GitHub; every push to `main` runs the
+  one workflow, which gates every tool and the root, then publishes the
+  site to GitHub Pages.
 - GitHub Pages serves the lobby at the top and each tool in its folder.
 - Xerte is the public home. The owner uploads each release there by
-  hand as a flat package; its staff page served the Finisher's 0.2.0
-  on 2026-12-03. Planned: 0.4.0, one package per edition (VH-14), Name
-  Graphics' first release (VNG-9), and a staff and a student lobby
-  there, where students start (UVT-6.10).
+  hand as a flat package; the Finisher's two editions served 0.4.0 on
+  2026-12-04 (VH-254). Planned: 0.4.1 (VH-14), Name Graphics' first release (VNG-9), and the
+  staff and student lobbies UVT-11 packages, where students start.
 
 ## Containers
 
 ```mermaid
 flowchart LR
   accTitle: UoN Video Tools, containers
-  accDescr: In the viewer's browser the lobby page links to each of the Finisher's two editions and to Name Graphics, and GitHub Pages serves all of them; Xerte serves the Finisher's 0.2.0 on its staff page (read on 2026-12-03), and serving 0.4.0's two editions, Name Graphics and the lobby's staff and student editions is planned.
+  accDescr: In the viewer's browser the lobby links to each of the Finisher's two editions and to Name Graphics, and GitHub Pages serves all of them; Xerte serves the Finisher's two editions, 0.4.0 when read on 2026-12-04, and serving 0.4.1, Name Graphics and the lobby's staff and student editions, which UVT-11 packages, is planned.
   staff(["Person: a member of University staff"])
   student(["Person: a student"])
   subgraph boundary["System boundary: UoN Video Tools, in the viewer's browser"]
-    lobby["Container: the lobby page<br>static HTML rendered at build time from lobby/Lobby.tsx, one inline script"]
+    lobby["Container: the lobby, staff and student editions<br>a static page per edition and home, rendered at build time from lobby/Lobby.tsx, one inline script"]
     finisher["Container: UoN Video Finisher, staff and student editions<br>one TypeScript source built by Vite once per edition, each in its own folder, its job worker inside it, and on the preview and in 0.4.0 its service worker"]
     names["Container: Video Name Graphics<br>a static page that cannot make a graphic yet"]
   end
@@ -88,18 +87,20 @@ flowchart LR
   pages -->|"serves"| finisher
   pages -->|"serves"| names
   xerte["External system: Xerte"]
-  xerte -->|"serves 0.2.0 on the staff page, read on 2026-12-03"| finisher
-  xerte -.->|"planned: serves 0.4.0's two editions, VH-14"| finisher
+  xerte -->|"serves both editions, 0.4.0 when read on 2026-12-04, VH-254"| finisher
+  xerte -.->|"planned: serves 0.4.1, VH-14"| finisher
   xerte -.->|"planned: serves Name Graphics' release, VNG-9"| names
-  xerte -.->|"planned: serves a staff and a student edition, UVT-6.10"| lobby
+  xerte -.->|"planned: serves the staff and student editions at play_57302 and play_57303, packaged by UVT-11"| lobby
   student -.->|"planned: opens the student edition"| lobby
 ```
 
 ### Text alternative
 
-- The lobby page is static HTML that the build renders from
-  `lobby/Lobby.tsx`, with one inline script and no service worker; it
-  links to each tool here, Route Plotter on Xerte.
+- The lobby is static HTML rendered from `lobby/Lobby.tsx`, a page per
+  edition and home with one inline script and no service worker: the
+  preview's staff edition links each tool here; Xerte's two link each
+  released tool's Xerte page, Name Graphics not until it ships; Route
+  Plotter is on Xerte.
 - UoN Video Finisher is a TypeScript app built by Vite that runs in
   the viewer's browser, its job worker inside it. Its staff and
   student editions, two builds of one source, each have a folder,
@@ -113,9 +114,9 @@ flowchart LR
 - Staff open the lobby and use both tools, and a student can use
   either on the preview; GitHub Pages serves them all from `main`'s
   build.
-- Xerte serves the Finisher's 0.2.0 on its staff page (read on
-  2026-12-03). Planned: it serves 0.4.0's two editions (VH-14), Name
-  Graphics' release (VNG-9) and a staff and a student edition of the
-  lobby (UVT-6.10); students open the student edition.
+- Xerte serves the Finisher's two editions, 0.4.0 when read on
+  2026-12-04 (VH-254). Planned: 0.4.1 (VH-14), Name Graphics' release
+  (VNG-9) and the lobby's two editions (UVT-11); students open the
+  student edition.
 - `shared/` is source both tools build in, not a container: it runs
   only inside each tool.

@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## The real lobbies — the owner's word of 2026-12-04
+
+- UVT-11 — the real lobbies, mocked up and approved first: a staff and a student lobby for Xerte in the UoN look and three languages, AAA-gated, one page each; each lobby's zip and one zip with a folder per Xerte page, the Finisher's zips checked whole; seven Codex-reviewed steps (2026-12-04) — see decisions
+
 ## The shared translation register — the owner's word of 2026-11-26
 
 - UVT-4 — the translation register in `shared/i18n/`: the Finisher's sheet routines copied in, a register of rows keyed by tool and joined by an explicit map, change-only request workbooks per language and their merge, then, on the owner's answer (b), `register.json` seeded with 533 machine drafts per language from the Finisher's shipped tables and a table per product and language written beside it, the root gate failing a table out of step and reporting lag; five Codex-reviewed steps; VH-247 and VNG-12 take the tables up (2026-12-03) — see decisions
