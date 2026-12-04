@@ -9,7 +9,7 @@ import { basename, dirname, join, relative } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { renderLobby } from './build-lobby.mjs'
-import { DEFAULT_BASE, locate, serveLobby } from './serve-lobby.mjs'
+import { DEFAULT_BASE, PREVIEW_LOBBY, locate, serveLobby } from './serve-lobby.mjs'
 import { baseURL, loadProject } from '../tools/a11y-extended.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -35,17 +35,18 @@ const get = (url, path, method = 'GET') =>
     req.end()
   })
 
-test('the page at the Pages base path is the lobby render, from a fresh build outside the checkout', async (t) => {
+test('the page at the Pages base path is the staff lobby rendered for the preview, from a fresh build outside the checkout', async (t) => {
   const served = await serveLobby({ port: 0 })
   t.after(() => served.close())
   assert.equal(DEFAULT_BASE, '/UoN-Video-Tools/')
+  assert.deepEqual(PREVIEW_LOBBY, { edition: 'staff', home: 'preview' })
   assert.match(served.url, /^http:\/\/127\.0\.0\.1:\d+\/UoN-Video-Tools\/$/)
   assert.ok(relative(ROOT, served.dir).startsWith('..'), 'the build lies outside the checkout')
   const page = await get(served.url, '/UoN-Video-Tools/')
   assert.equal(page.status, 200)
   assert.equal(page.headers['content-type'], 'text/html; charset=utf-8')
-  assert.equal(page.body, renderLobby())
-  assert.equal((await get(served.url, '/UoN-Video-Tools/index.html')).body, renderLobby())
+  assert.equal(page.body, renderLobby(PREVIEW_LOBBY))
+  assert.equal((await get(served.url, '/UoN-Video-Tools/index.html')).body, renderLobby(PREVIEW_LOBBY))
   const head = await get(served.url, '/UoN-Video-Tools/', 'HEAD')
   assert.equal(head.status, 200)
   assert.equal(head.body, '')
@@ -174,7 +175,7 @@ test('locate: a folder serves its index.html, and redirects to its slash', (t) =
 test('another base path is served there, and a malformed one is refused', async (t) => {
   const served = await serveLobby({ base: '/fork/', port: 0 })
   t.after(() => served.close())
-  assert.equal((await get(served.url, '/fork/')).body, renderLobby())
+  assert.equal((await get(served.url, '/fork/')).body, renderLobby(PREVIEW_LOBBY))
   assert.equal((await get(served.url, '/UoN-Video-Tools/')).status, 404)
   for (const base of ['UoN-Video-Tools/', '/UoN-Video-Tools', '//', '/a//b/']) {
     await assert.rejects(serveLobby({ base, port: 0 }), /must start and end with/, base)

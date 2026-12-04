@@ -15,8 +15,8 @@
 | `.codex/` | 1 | the root's Codex hooks, written by hand (UVT-7) |
 | `.github/` | 1 | the one deploy workflow: Chromium's headless shell, every gate, each tool built into its own folder, the lobby at the top |
 | `docs/` | 2 | the accessibility pack's documents: `docs/accessibility.md`, routed by the rules, and `docs/extended.md` |
-| `finisher/` | 15,242 | the Video Finisher, its own ledger (VH); not this ledger's |
-| `lobby/` | 1 | the placeholder staff lobby: names and links, no script |
+| `finisher/` | 15,243 | the Video Finisher, its own ledger (VH); not this ledger's |
+| `lobby/` | 4 | the staff and student lobbies (UVT-11): the page's TSX, its tools and addresses per home, its words in three languages and its styles; no script yet |
 | `name-graphics/` | 189 | Video Name Graphics, its own ledger (VNG); not this ledger's |
 | `project/` | 32 | this ledger, with its architecture record, the accessibility catalogue and coverage, the JSDoc baseline, and `project/mockups/`, UVT-11's mock-up of the real lobbies, built into nothing |
 | `shared/` | 43 | code two tools need, imported by path: the core modules and their tests, the Carbon tokens, the UoN brand's files and the one language-preference key for the lobbies (UVT-11), the translation register's dev tooling in `shared/i18n/` with the register and its generated tables (UVT-4), and shared/'s own tsconfig, test config and declarations (`shared/README.md`) |
@@ -35,4 +35,4 @@ counted with git ls-files, tracked and untracked, respecting ignores
 
 - `package.json` — the root gate, npm run check
 - `.github/workflows/deploy-pages.yml` — the preview
-- `lobby/Lobby.tsx` — the top page of the preview, rendered to static HTML at build time by `scripts/build-lobby.mjs`
+- `lobby/Lobby.tsx` — each lobby's page, the preview's top page among them, rendered to static HTML at build time by `scripts/build-lobby.mjs` from `lobby/tools.ts` and `lobby/words.ts`

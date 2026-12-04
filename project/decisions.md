@@ -34,6 +34,16 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-04 — UVT-11 — Step 4: better wording goes to the Finisher's address; each lobby one built page, its logo drawn inline
+
+**Decision:** On a translated lobby, "Email better wording" goes to the address the Finisher's same link uses, joe.bell@nottingham.ac.uk, on the owner's word of 2026-12-04, "Same as Finisher". `lobby/tools.ts` holds it, and a root test holds it equal to the Finisher's. Each lobby is built for one edition and one home as one page, its styles and Lora inlined. The brand's white logo is drawn inline as one even-odd path, made at build time from `shared/brand/`'s file, and only from the file whose drawing was checked, pinned by its SHA-256.
+
+**Rationale:** The owner was asked whether the link goes to the Finisher's address, a feedback form, or nowhere. The address is the owner's University one, which the Finisher already shows, and the test keeps the two from drifting apart. One file makes each Xerte upload a single page. The accessibility gate cannot measure an image's contrast, so with the logo as an image 1.4.11 was not run and the gate failed. Drawn inline in the band's text colour, the logo is measured, white on the blue, and takes the system's text colour when colours are forced. Rendered beside the file at five times the size, it differed by antialiasing alone. Joining shapes under one rule can change what they draw, so a new logo file is drawn only once its drawing passes the same check and its digest replaces the pinned one.
+
+**Supersedes:** none
+
+**Deferred:** none
+
 ## 2026-12-04 — UVT-11 — The mock-up approved: the build in five steps, the lobbies at their new Xerte pages
 
 **Decision:** Both lobbies are built as mocked up, Name Graphics "Coming soon" on Xerte until it ships, on the owner's word of 2026-12-04, "great, yes build them". The build has five steps, each updating the tests its change touches: the brand and the language key into `shared/`, the page for each edition and home, its one script, the Xerte packages and the close. The lobbies' pages are now play_57302 for staff and play_57303 for students, the owner having remade the Xerte projects.

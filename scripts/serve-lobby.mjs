@@ -1,6 +1,6 @@
 // Serves a fresh build of the lobby as GitHub Pages serves the preview (UVT-8),
-// for the accessibility gate (tests/a11y/project.mjs): the page that
-// scripts/build-lobby.mjs builds into a new folder under the system's
+// for the accessibility gate (tests/a11y/project.mjs): the staff lobby for the
+// preview (UVT-11), the page that scripts/build-lobby.mjs builds into a new folder under the system's
 // temporary folder, never the checkout, served at the Pages base path —
 // BASE_PATH, else /UoN-Video-Tools/, the repository's name as the deploy
 // workflow derives it — on 127.0.0.1. As Pages does, a folder serves its
@@ -23,6 +23,9 @@ export const DEFAULT_BASE = '/UoN-Video-Tools/'
 
 /** The port the accessibility gate's server listens on (the tools' previews use 4173). */
 export const DEFAULT_PORT = 4180
+
+/** The lobby the preview serves, as the deploy workflow builds it: the staff lobby (the brief's Direction). */
+export const PREVIEW_LOBBY = { edition: 'staff', home: 'preview' }
 
 /** @type {Record<string, string>} */
 const TYPES = { '.html': 'text/html; charset=utf-8' }
@@ -104,7 +107,7 @@ export async function serveLobby({ base = DEFAULT_BASE, port = DEFAULT_PORT, hos
       rmSync(dir, { recursive: true, force: true })
     })
   try {
-    buildLobby(dir)
+    buildLobby(dir, PREVIEW_LOBBY)
     await /** @type {Promise<void>} */ (
       new Promise((listening, failed) => {
         server.once('error', failed)

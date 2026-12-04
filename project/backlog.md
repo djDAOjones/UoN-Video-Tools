@@ -28,7 +28,7 @@
 
 ### The real lobbies — the owner's word of 2026-12-04
 
-- [!] UVT-11 — The real lobbies: a staff and a student lobby for Xerte, mocked up first for the owner — since 2026-12-04 — (from: UVT-6, 2026-11-26)
+- [~] UVT-11 — The real lobbies: a staff and a student lobby for Xerte, mocked up first for the owner — since 2026-12-04 — (from: UVT-6, 2026-11-26)
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
 
