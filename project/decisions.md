@@ -34,6 +34,16 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-04 — UVT-11 — The mock-up approved: the build in five steps, the lobbies at their new Xerte pages
+
+**Decision:** Both lobbies are built as mocked up, Name Graphics "Coming soon" on Xerte until it ships, on the owner's word of 2026-12-04, "great, yes build them". The build has five steps, each updating the tests its change touches: the brand and the language key into `shared/`, the page for each edition and home, its one script, the Xerte packages and the close. The lobbies' pages are now play_57302 for staff and play_57303 for students, the owner having remade the Xerte projects.
+
+**Rationale:** The owner's words answered the mock-up's "approve both or say what to change" and asked for no change. The question on Name Graphics was put with it and got no other answer, so the mock-up's "Coming soon" stands. That is a reading of the owner's words, and the owner can correct it. The owner's six Xerte records are verbatim in the item's Notes. Besides the lobbies, the student Finisher moves to play_57300 (the Finisher's VH-254, 2026-12-04) and Name Graphics to play_57301. The steps keep the Always rules. Code moves into `shared/` in three green steps. The Finisher's switch is a line raised in its ledger, and Name Graphics' take-up is its VNG-11.4 and the parent's UVT-6.13. There is no service worker, and a test on the built page holds that the student side names nothing of the staff side. Where the "Email better wording" link goes is the owner's to answer before step 4: the Finisher's address is the owner's own, and is not copied without the owner's word.
+
+**Supersedes:** none
+
+**Deferred:** none
+
 ## 2026-12-04 — UVT-11 — The plan: the real lobbies, wishes UVT-6.10 and PLAN-14.2 promoted, a mock-up of both first
 
 **Decision:** UVT-11 builds the real staff and student lobbies for Xerte, wishes UVT-6.10 and PLAN-14.2 promoted into it; its first step is a static mock-up of both in `project/mockups/` for the owner to approve before anything is built — on the owner's word of 2026-12-04, "Yes, mock them up".
