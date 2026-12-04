@@ -16,7 +16,8 @@
     "a11y": "node tools/a11y-run.mjs",
     "a11y:sample": "node tools/a11y-sample.mjs",
     "a11y:doctor": "node tools/a11y-doctor.mjs",
-    "a11y:extended": "node tools/a11y-extended.mjs"
+    "a11y:extended": "node tools/a11y-extended.mjs",
+    "package:lobby": "node scripts/package-lobby.mjs"
   },
   "dependencies": {
     "@carbon/react": "1.118.0",

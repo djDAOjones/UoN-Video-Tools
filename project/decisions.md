@@ -34,6 +34,16 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-04 — UVT-11 — Step 6: the Xerte packages written in Node's zlib, each named for its commit, a folder per Xerte page
+
+**Decision:** `scripts/package-lobby.mjs` writes each lobby's flat zip and, given the Finisher's two zips, the one zip with a folder per Xerte page into the git-ignored `release/`, all or nothing, each zip named for its commit, a dirty tree refused. `scripts/zip.mjs` writes and reads them in Node's own zlib, not the system `zip`, so the packager checks each Finisher zip whole before unpacking it, and nothing is installed.
+
+**Rationale:** The Finisher's `package-xerte.mjs` calls the system `zip` and `unzip`, maintainer tools. Here the packager must read the Finisher's zips as well as write its own, and the tests must read what is delivered wherever the gate runs, CI included. Node's zlib (`deflateRawSync`, `inflateRawSync`, `crc32`) does both with no dependency. The module takes only what the packages need, by PKWARE's APPNOTE, and reads an archive whole or not at all: both headers agreeing, entries apart and before the directory, each stream used whole within a stated size and a limit, data descriptors with or without their signature, and names that unpack to a path of their own on macOS, Windows and Linux; it dates entries in UTC, so a commit packs to the same bytes anywhere. A Finisher zip must be its edition's whole release for its page, as its own README states it: the edition and build, the page's address, every file and size, its page's title and the files it names, the build in its scripts (UVT-10's title check, `check-site-title.mjs`). Checked on 2026-12-04: `unzip -t`, Python's zipfile and macOS's `ditto` read what it writes; it reads Info-ZIP's zips, plain, streamed and piped, and the Finisher's 0.4.1 zips, whose folders in the one zip matched the owner's unzipped copies byte for byte. Each folder is named for its page's number and name, as `play_57303-uon-student-video-tools`. Naming each zip for its commit and refusing a dirty tree follow the Finisher's packaging. Name Graphics' folder and links wait for VNG-9, wish UVT-11.2, raised now rather than at the close, as the one zip's README names them: the one change to the step plan in UVT-11's Notes, item (7), under the decision below; Route Plotter is not this repository's.
+
+**Supersedes:** 2026-12-04 — UVT-11 — The mock-up approved: the build in five steps, the lobbies at their new Xerte pages
+
+**Deferred:** none
+
 ## 2026-12-04 — UVT-11 — Step 5: the language switch is three buttons, its status shown as well as said
 
 **Decision:** Each lobby's language is chosen by three buttons in the Finisher's segmented look, the current one marked `aria-current`, filled and underlined, not by the Finisher's radios, and the status that says the new language is shown below them as well as said. Because the accessibility pack, whose code is never edited (UVT-7), fails a radio group's single Tab stop and its state cue, and reads text hidden from sight as clipped; and the profile asks status visible and announced.
