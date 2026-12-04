@@ -1,0 +1,314 @@
+<!doctype html>
+<!--
+  UVT-11, step 1: a mock-up of the staff lobby for the owner's approval.
+  Built into nothing: open it from the checkout in Chrome. It sits in the
+  ledger, not in lobby/, which tracks no page. Its Xerte home is play_57265.
+  The Chinese and Malay are machine drafts, marked so on the page.
+-->
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>UoN Staff Video Tools</title>
+    <link rel="stylesheet" href="../../shared/styles/tokens.carbon.css" />
+    <link rel="stylesheet" href="../../finisher/src/styles/tokens.brand.css" />
+    <link rel="stylesheet" href="lobby-mockup.css" />
+  </head>
+  <body>
+    <p class="mockup-strip" lang="en-GB">
+      Mock-up for approval (UVT-11): the staff lobby, not a working page.
+      <a href="lobby-student.html">See the student lobby mock-up</a>
+    </p>
+
+    <header class="band band--header on-brand-blue">
+      <a class="skip-link" href="#main" data-text="skip">Skip to main content</a>
+      <div class="band-inner">
+        <img
+          class="brand-logo"
+          src="../../finisher/src/assets/uon-logo-white.svg"
+          alt="University of Nottingham"
+          lang="en-GB"
+        />
+        <fieldset class="segmented language-switcher">
+          <legend data-text="language">Page language</legend>
+          <div class="segments">
+            <label class="segment">
+              <input type="radio" name="page-language" value="en-GB" checked />
+              <span class="segment-face" lang="en-GB">English</span>
+            </label>
+            <label class="segment">
+              <input type="radio" name="page-language" value="zh-Hans" />
+              <span class="segment-face" lang="zh-Hans">中文</span>
+            </label>
+            <label class="segment">
+              <input type="radio" name="page-language" value="ms-MY" />
+              <span class="segment-face" lang="ms-MY">Bahasa Malaysia</span>
+            </label>
+          </div>
+          <p class="visually-hidden" id="language-status" role="status" aria-live="polite"></p>
+        </fieldset>
+      </div>
+    </header>
+
+    <main id="main" class="main" tabindex="-1">
+      <div class="notification" id="machine-note" hidden>
+        <p class="notification-title" data-text="machineTitle">Machine translation</p>
+        <p data-text="machineText">
+          A computer translated this page from English, so some words may be wrong.
+        </p>
+        <p>
+          <span class="mockup-link" data-text="machineLink">Email better wording</span>
+          <span class="mockup-placeholder" lang="en-GB">(a link at the build)</span>
+        </p>
+      </div>
+
+      <h1 class="page-title" data-text="title">UoN Staff Video Tools</h1>
+      <p class="lede" data-text="lede">
+        Tools for making University of Nottingham videos, each one in your browser. Choose a tool
+        to open it here.
+      </p>
+
+      <ul class="tools">
+        <li class="tool">
+          <h2 class="tool-name">
+            <a href="https://xerte.nottingham.ac.uk/play_56624" target="_top" data-text="finisherStaff"
+              >UoN Staff Video Finisher</a
+            >
+          </h2>
+          <p class="tool-text" data-text="finisherStaffText">
+            Add the University's approved branding to a video, level its audio, and save it the
+            right size for where it's going. Nothing is uploaded.
+          </p>
+          <div class="tool-foot">
+            <ul class="tool-tags">
+              <li class="tag tag--filled" data-text="staffOnly">Staff only</li>
+            </ul>
+            <span class="tool-arrow" aria-hidden="true">→</span>
+          </div>
+        </li>
+
+        <li class="tool">
+          <h2 class="tool-name">
+            <a href="https://xerte.nottingham.ac.uk/play_57263" target="_top" data-text="finisherStudent"
+              >UoN Student Video Finisher</a
+            >
+          </h2>
+          <p class="tool-text" data-text="finisherStudentText">
+            The students' version, for videos that students make. Use it when you make a video
+            with students.
+          </p>
+          <div class="tool-foot">
+            <ul class="tool-tags">
+              <li class="tag" data-text="everyone">Everyone</li>
+            </ul>
+            <span class="tool-arrow" aria-hidden="true">→</span>
+          </div>
+        </li>
+
+        <li class="tool">
+          <h2 class="tool-name">
+            <a href="https://xerte.nottingham.ac.uk/play_56450" target="_top" lang="en-GB">Route Plotter</a>
+          </h2>
+          <p class="tool-text" data-text="routePlotterText">
+            Draw a route over a map or picture and save it as a video.
+          </p>
+          <div class="tool-foot">
+            <ul class="tool-tags">
+              <li class="tag" data-text="everyone">Everyone</li>
+            </ul>
+            <span class="tool-arrow" aria-hidden="true">→</span>
+          </div>
+        </li>
+
+        <li class="tool tool--soon">
+          <h2 class="tool-name" data-text="nameGraphics">UoN Name Graphics Generator</h2>
+          <p class="tool-text" data-text="nameGraphicsText">
+            Make a name caption, a lower third, to lay over your video. Nothing you type leaves
+            your computer.
+          </p>
+          <div class="tool-foot">
+            <ul class="tool-tags">
+              <li class="tag" data-text="everyone">Everyone</li>
+              <li class="tag tag--soon" data-text="soon">Coming soon</li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+
+      <section class="panel" aria-labelledby="share-heading">
+        <h2 id="share-heading" data-text="shareHeading">Sharing with students</h2>
+        <p data-text="shareText">
+          Students have their own lobby, which lists only the tools marked Everyone. Send them this
+          address:
+        </p>
+        <div class="snippet">
+          <span class="snippet-text" id="student-lobby-address" lang="en-GB"
+            >https://xerte.nottingham.ac.uk/play_57266</span
+          >
+          <button class="button" type="button" id="copy-address" data-text="copy">
+            Copy address
+          </button>
+        </div>
+        <p class="status" id="copy-status" role="status"></p>
+      </section>
+    </main>
+
+    <footer class="band band--footer on-brand-blue">
+      <div class="band-inner">
+        <details class="footer-panel">
+          <summary data-text="statement">Accessibility statement</summary>
+          <div>
+            <p class="mockup-placeholder" lang="en-GB">
+              The lobby's own statement, in the Finisher's form, is written at the build.
+            </p>
+          </div>
+        </details>
+        <div class="footer-help">
+          <h2 data-text="helpHeading">Help and feedback</h2>
+          <h3 data-text="helpQuestion">Need help with a tool?</h3>
+          <ul class="footer-help-list">
+            <li>
+              <a class="footer-contact-link" href="https://teams.microsoft.com/l/team/19%3A14c7a4d2bf43456fa0c3c52c851fb097%40thread.tacv2/conversations?groupId=bd942b5f-5389-410c-abf2-9ba087360738&amp;tenantId=67bda7ee-fd80-41ef-ac91-358418290a1e" target="_blank" rel="noopener" data-text="staffHelp"
+                >Staff: ask in the Creators team on Teams (new tab)</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // The mock-up's one behaviour beyond links: the page language, as the
+      // Finisher switches it, and the copy button. Nothing is remembered.
+      const TEXT = {
+        'en-GB': {
+          skip: 'Skip to main content',
+          language: 'Page language',
+          switched: 'Page language: English.',
+          title: 'UoN Staff Video Tools',
+          lede: 'Tools for making University of Nottingham videos, each one in your browser. Choose a tool to open it here.',
+          finisherStaff: 'UoN Staff Video Finisher',
+          finisherStaffText:
+            "Add the University's approved branding to a video, level its audio, and save it the right size for where it's going. Nothing is uploaded.",
+          finisherStudent: 'UoN Student Video Finisher',
+          finisherStudentText:
+            "The students' version, for videos that students make. Use it when you make a video with students.",
+          routePlotterText: 'Draw a route over a map or picture and save it as a video.',
+          nameGraphics: 'UoN Name Graphics Generator',
+          nameGraphicsText:
+            'Make a name caption, a lower third, to lay over your video. Nothing you type leaves your computer.',
+          staffOnly: 'Staff only',
+          everyone: 'Everyone',
+          soon: 'Coming soon',
+          shareHeading: 'Sharing with students',
+          shareText:
+            'Students have their own lobby, which lists only the tools marked Everyone. Send them this address:',
+          copy: 'Copy address',
+          copied: 'Address copied.',
+          copyFailed: 'The address could not be copied. Select it and copy it yourself.',
+          statement: 'Accessibility statement',
+          helpHeading: 'Help and feedback',
+          helpQuestion: 'Need help with a tool?',
+          staffHelp: 'Staff: ask in the Creators team on Teams (new tab)',
+        },
+        'zh-Hans': {
+          skip: '跳至内容',
+          language: '页面语言',
+          switched: '页面语言：中文。',
+          machineTitle: '机器翻译',
+          machineText: '本页面由机器从英文翻译而来，部分措辞可能有误。',
+          machineLink: '通过电子邮件提出更好的措辞',
+          title: 'UoN 教职员工视频工具',
+          lede: '用于制作诺丁汉大学视频的工具，均在您的浏览器中运行。选择一个工具即可在此打开。',
+          finisherStaff: 'UoN 教职员工视频成片工具',
+          finisherStaffText:
+            '为视频添加大学批准的品牌标识，调整音频电平，并按用途保存为合适的大小。不会上传任何内容。',
+          finisherStudent: 'UoN 学生视频成片工具',
+          finisherStudentText: '学生版本，用于学生制作的视频。与学生一起制作视频时请使用它。',
+          routePlotterText: '在地图或图片上绘制路线，并保存为视频。',
+          nameGraphics: 'UoN 姓名字幕生成器',
+          nameGraphicsText:
+            '制作姓名字幕（下三分之一字幕），叠加在您的视频上。您输入的内容不会离开您的电脑。',
+          staffOnly: '仅限教职员工',
+          everyone: '所有人',
+          soon: '即将推出',
+          shareHeading: '与学生分享',
+          shareText: '学生有自己的工具页面，只列出标记为"所有人"的工具。请将此地址发送给他们：',
+          copy: '复制地址',
+          copied: '地址已复制。',
+          copyFailed: '无法复制地址。请选中地址后自行复制。',
+          statement: '无障碍声明',
+          helpHeading: '帮助和反馈',
+          helpQuestion: '需要工具使用方面的帮助？',
+          staffHelp: '教职员工：在 Teams 上的创作团队中提问（在新标签页中打开）',
+        },
+        'ms-MY': {
+          skip: 'Langkau ke kandungan utama',
+          language: 'Bahasa halaman',
+          switched: 'Bahasa halaman: Bahasa Malaysia.',
+          machineTitle: 'Terjemahan mesin',
+          machineText:
+            'Halaman ini diterjemahkan daripada bahasa Inggeris oleh komputer, jadi beberapa perkataan mungkin tidak tepat.',
+          machineLink: 'Cadangkan perkataan yang lebih baik melalui e-mel',
+          title: 'Alat Video Kakitangan UoN',
+          lede: 'Alat untuk membuat video Universiti Nottingham, setiap satunya berjalan dalam pelayar anda. Pilih alat untuk membukanya di sini.',
+          finisherStaff: 'Penyiap Video Kakitangan UoN',
+          finisherStaffText:
+            'Tambahkan penjenamaan Universiti yang diluluskan pada video, seimbangkan audionya dan simpan dalam saiz yang sesuai untuk tujuannya. Tiada apa-apa dimuat naik.',
+          finisherStudent: 'Penyiap Video Pelajar UoN',
+          finisherStudentText:
+            'Versi pelajar, untuk video yang dibuat oleh pelajar. Gunakannya apabila anda membuat video bersama pelajar.',
+          routePlotterText: 'Lukis laluan di atas peta atau gambar dan simpan sebagai video.',
+          nameGraphics: 'Penjana Grafik Nama UoN',
+          nameGraphicsText:
+            'Buat kapsyen nama, iaitu grafik sepertiga bawah, untuk diletakkan di atas video anda. Apa-apa yang anda taip tidak meninggalkan komputer anda.',
+          staffOnly: 'Kakitangan sahaja',
+          everyone: 'Semua orang',
+          soon: 'Akan datang',
+          shareHeading: 'Berkongsi dengan pelajar',
+          shareText:
+            'Pelajar mempunyai lobi mereka sendiri, yang hanya menyenaraikan alat bertanda Semua orang. Hantar alamat ini kepada mereka:',
+          copy: 'Salin alamat',
+          copied: 'Alamat telah disalin.',
+          copyFailed: 'Alamat tidak dapat disalin. Pilih alamat itu dan salin sendiri.',
+          statement: 'Kenyataan kebolehcapaian',
+          helpHeading: 'Bantuan dan maklum balas',
+          helpQuestion: 'Perlukan bantuan dengan alat?',
+          staffHelp: 'Kakitangan: tanya dalam pasukan pencipta di Teams (dibuka dalam tab baharu)',
+        },
+      }
+
+      let language = 'en-GB'
+
+      function show(tag) {
+        language = tag
+        const table = TEXT[tag]
+        document.documentElement.lang = tag
+        document.title = table.title
+        for (const element of document.querySelectorAll('[data-text]')) {
+          const key = element.getAttribute('data-text')
+          if (key in table) element.textContent = table[key]
+        }
+        document.getElementById('machine-note').hidden = tag === 'en-GB'
+        document.getElementById('language-status').textContent = table.switched
+        document.getElementById('copy-status').textContent = ''
+      }
+
+      for (const input of document.querySelectorAll('input[name="page-language"]')) {
+        input.addEventListener('change', () => show(input.value))
+      }
+
+      document.getElementById('copy-address').addEventListener('click', async () => {
+        const address = document.getElementById('student-lobby-address').textContent.trim()
+        const status = document.getElementById('copy-status')
+        try {
+          await navigator.clipboard.writeText(address)
+          status.textContent = TEXT[language].copied
+        } catch {
+          status.textContent = TEXT[language].copyFailed
+        }
+      })
+    </script>
+  </body>
+</html>

@@ -15,10 +15,10 @@
 | `.codex/` | 1 | the root's Codex hooks, written by hand (UVT-7) |
 | `.github/` | 1 | the one deploy workflow: Chromium's headless shell, every gate, each tool built into its own folder, the lobby at the top |
 | `docs/` | 2 | the accessibility pack's documents: `docs/accessibility.md`, routed by the rules, and `docs/extended.md` |
-| `finisher/` | 15,222 | the Video Finisher, its own ledger (VH); not this ledger's |
+| `finisher/` | 15,242 | the Video Finisher, its own ledger (VH); not this ledger's |
 | `lobby/` | 1 | the placeholder staff lobby: names and links, no script |
-| `name-graphics/` | 126 | Video Name Graphics, its own ledger (VNG); not this ledger's |
-| `project/` | 27 | this ledger, with its architecture record, the accessibility catalogue and coverage, and the JSDoc baseline |
+| `name-graphics/` | 189 | Video Name Graphics, its own ledger (VNG); not this ledger's |
+| `project/` | 32 | this ledger, with its architecture record, the accessibility catalogue and coverage, the JSDoc baseline, and `project/mockups/`, UVT-11's mock-up of the real lobbies, built into nothing |
 | `shared/` | 37 | code two tools need, imported by path: the core modules and their tests, the Carbon tokens, the translation register's dev tooling in `shared/i18n/` with the register and its generated tables (UVT-4), and shared/'s own tsconfig, test config and declarations (`shared/README.md`) |
 | `scripts/` | 21 | the root's scripts and their tests: the commit-ID and project checks, the lobby's build and server, the JSDoc guard, the tools' JSDoc runner and root-install link, the translation register's commands (UVT-4), the tests of the import-boundary rule, the ESLint layers and the CI parity |
 | `tests/` | 25 | the accessibility pack's harness: the lobby's declarations (`tests/a11y/project.mjs`), its specs and helpers, and the known-bad pages |
@@ -26,7 +26,8 @@
 
 `tools/structure.mjs` stopped on this repository (spawnSync git
 ENOBUFS: the Finisher's 15,000 tracked files overflow its buffer), so
-this table was written by hand on 2026-11-26 and again at UVT-6's and UVT-8's closes,
+this table was written by hand on 2026-11-26, again at UVT-6's and UVT-8's closes,
+and its counts again on 2026-12-04 (UVT-11),
 counted with git ls-files, tracked and untracked, respecting ignores
 (wish UVT-6.2).
 

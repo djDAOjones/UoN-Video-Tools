@@ -34,6 +34,16 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-04 — UVT-11 — The plan: the real lobbies, wishes UVT-6.10 and PLAN-14.2 promoted, a mock-up of both first
+
+**Decision:** UVT-11 builds the real staff and student lobbies for Xerte, wishes UVT-6.10 and PLAN-14.2 promoted into it; its first step is a static mock-up of both in `project/mockups/` for the owner to approve before anything is built — on the owner's word of 2026-12-04, "Yes, mock them up".
+
+**Rationale:** Asked "Shall I add the lobbies to the root backlog and start with a mock-up of both pages for you to approve?", the owner answered "Yes, mock them up". The two Xerte lobby pages, play_57265 and play_57266, were found empty and unpublished on 2026-12-04, while the Finisher's 0.4.0 waits for its upload (VH-253) and Route Plotter is live; no lobby had been designed, the preview's placeholder being unbranded and English only. The wish lines' text, with the owner's words of 2026-11-30 they carried, is kept verbatim in the item's Notes. The mock-up sits in the ledger, not in `lobby/`, whose test holds that the repository tracks no page there (`scripts/build-lobby.test.mjs`). A section of its own, outside Phase 11 and PLAN-14's order, as UVT-10 was.
+
+**Supersedes:** none
+
+**Deferred:** none
+
 ## 2026-12-03 — UVT-4 — Question 2 answered (b): the register and a table per product and language in `shared/i18n/`, seeded from the Finisher's shipped tables
 
 **Decision:** On the owner's word, "Yes, go with (b)", the register is `shared/i18n/register.json` and its tables `shared/i18n/tables/<product>.<tag>.json`, written together by `scripts/translations.mjs`; the root gate's `translations.mjs check` fails where a table is not as the register gives it and reports the register's lag behind the tools' English without failing; the register is seeded from the Finisher's shipped zh-Hans and ms-MY tables as machine drafts.
