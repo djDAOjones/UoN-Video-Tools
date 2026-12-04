@@ -1,0 +1,575 @@
+/*
+ * UVT-11's mock-up of the real lobbies: the styles both pages share. A
+ * mock-up for the owner's approval, built into nothing. It takes the two
+ * token systems as the Finisher does, the brand's for colour and typeface and
+ * Carbon's for shape, linked by path from where they live today, so it copies
+ * none of them; the build moves what the lobby needs into shared/ (rules,
+ * Always). Every colour here is a role from tokens.brand.css, every size a
+ * token from tokens.carbon.css; the mock-up's own strip names its three
+ * colours once, below, being no part of the design.
+ */
+
+/* Lora, the brand's heading face, as the Finisher loads it. A browser that
+   refuses a font from a file opened straight from disk falls to Georgia, the
+   brand's own substitute; served, the page shows Lora. */
+@font-face {
+  font-family: 'Lora';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../../finisher/src/assets/lora-bold.woff2') format('woff2');
+}
+
+html {
+  color-scheme: light dark;
+  scroll-padding-block: var(--spacing-03);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--layer-00);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: var(--line-height-body);
+}
+
+p,
+li {
+  overflow-wrap: anywhere;
+}
+
+p {
+  max-width: var(--measure);
+}
+
+h1,
+h2 {
+  font-family: var(--font-heading);
+  line-height: var(--line-height-heading);
+}
+
+[lang]:lang(zh) {
+  font-family: var(--font-body);
+}
+
+a {
+  color: var(--interactive);
+  text-decoration: underline;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- The mock-up's own strip: not part of the design ------------------ */
+
+.mockup-strip {
+  /* Fixed in both themes, 16:1 and better: no part of the design. */
+  --mockup-ground: #fff8e1;
+  --mockup-text: #1c1c1c;
+  --mockup-rule: #483700;
+
+  margin: 0;
+  padding: var(--spacing-03) var(--spacing-06);
+  border-bottom: var(--border-width-emphasis) dashed var(--mockup-rule);
+  background: var(--mockup-ground);
+  color: var(--mockup-text);
+  font-size: var(--type-body-compact);
+  max-width: none;
+}
+
+.mockup-strip a {
+  color: var(--uon-brand-blue);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  margin-inline-start: var(--spacing-04);
+}
+
+.mockup-strip a:focus-visible {
+  outline-color: var(--uon-brand-blue);
+}
+
+/* A link the build makes, drawn as a link and said to be a placeholder. */
+.mockup-link {
+  color: var(--interactive);
+  text-decoration: underline;
+}
+
+.mockup-placeholder {
+  font-style: italic;
+}
+
+/* ---- The page frame, as the Finisher draws it ------------------------- */
+
+/* The skip link sits in the header band, so it shows on the blue with the
+   band's white ring, clear of the mock-up's strip above. */
+.band--header {
+  position: relative;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--spacing-05);
+  top: -100%;
+  z-index: 10;
+  padding: var(--spacing-04) var(--spacing-05);
+  background: var(--interactive);
+  color: var(--text-on-interactive);
+  text-decoration: none;
+}
+
+/* Out of sight until focused: above the band it would lie over the strip. */
+.skip-link:not(:focus-visible) {
+  clip-path: inset(50%);
+}
+
+.skip-link:focus-visible {
+  top: var(--spacing-05);
+}
+
+.band {
+  background: var(--layer-00);
+  color: var(--text-primary);
+}
+
+.band-inner {
+  width: 100%;
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: var(--spacing-05) var(--spacing-06);
+  box-sizing: border-box;
+}
+
+.band--header {
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.band--footer {
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.band--header .band-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-05);
+  max-width: none;
+  min-height: calc(var(--uon-logo-height) + 2 * var(--uon-logo-clear));
+  padding: var(--uon-logo-clear) var(--uon-logo-inset);
+}
+
+@media (max-width: 60rem) {
+  .band--header .band-inner {
+    padding-inline: var(--spacing-06);
+  }
+}
+
+.brand-logo {
+  display: block;
+  height: var(--uon-logo-height);
+  width: auto;
+}
+
+/* The page language: the Finisher's segmented switch, three native radios. */
+.segmented {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.segmented > legend {
+  padding: 0;
+  font-weight: var(--type-weight-emphasis);
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.segment {
+  position: relative;
+  flex: none;
+}
+
+.segment + .segment {
+  margin-left: calc(-1 * var(--border-width));
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  padding: var(--spacing-03) var(--spacing-05);
+  border: var(--border-width) solid var(--interactive);
+  color: var(--interactive);
+  font-size: var(--type-body-compact);
+  font-weight: var(--type-weight-emphasis);
+  box-sizing: border-box;
+}
+
+.segment input:checked + .segment-face {
+  background: var(--interactive);
+  color: var(--text-on-interactive);
+}
+
+.segment input:focus-visible + .segment-face {
+  position: relative;
+  z-index: 1;
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+@media (min-width: 34rem) {
+  .language-switcher > legend {
+    float: left;
+    display: flex;
+    align-items: center;
+    min-height: var(--target-min);
+    margin: 0 var(--spacing-04) 0 0;
+  }
+}
+
+/* ---- Main ------------------------------------------------------------- */
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: var(--spacing-07) var(--spacing-06) var(--spacing-09);
+  box-sizing: border-box;
+}
+
+.page-title {
+  margin: 0 0 var(--spacing-05);
+  font-size: var(--type-heading-04);
+}
+
+.lede {
+  margin: 0 0 var(--spacing-07);
+}
+
+/* The machine-translation note, the Finisher's notification in its info
+   form: a rail on the left, the words carrying the state. */
+.notification {
+  margin: 0 0 var(--spacing-07);
+  padding: var(--spacing-05);
+  border: var(--border-width) solid var(--border-subtle);
+  border-left: var(--rail-width) solid var(--interactive);
+  background: var(--layer-01);
+}
+
+.notification-title {
+  margin: 0 0 var(--spacing-02);
+  font-weight: var(--type-weight-heading);
+}
+
+.notification p {
+  margin: 0;
+}
+
+.notification a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+/* ---- The tools: Carbon's clickable tile, one per tool ------------------ */
+
+.tools {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-05);
+  margin: 0 0 var(--spacing-09);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .tools {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tool {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-04);
+  min-height: 11rem;
+  padding: var(--spacing-06);
+  border: var(--border-width) solid var(--border-subtle);
+  background: var(--layer-01);
+  box-sizing: border-box;
+}
+
+.tool-name {
+  margin: 0;
+  font-size: var(--type-heading-03);
+}
+
+/* The name is the link; its box is stretched over the whole tile, so the
+   tile is one target and the name alone says where it goes (2.4.9). */
+.tool-name a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.tool-name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tool-name a:focus-visible {
+  outline: none;
+}
+
+.tool:has(a:focus-visible) {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.tool:has(a):hover {
+  border-color: var(--border-strong);
+  background: var(--layer-02);
+}
+
+.tool:has(a):hover .tool-name a {
+  text-decoration-thickness: var(--border-width-emphasis);
+}
+
+.tool:has(a):active {
+  background: var(--layer-active);
+}
+
+.tool-text {
+  margin: 0;
+  flex: 1;
+}
+
+.tool-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-04);
+}
+
+.tool-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Carbon's tag, read-only. The words say who it is for; the fill only
+   repeats them, so state never rests on colour (1.4.1). */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--spacing-07);
+  padding: 0 var(--spacing-04);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-size: var(--type-body-compact);
+  font-weight: var(--type-weight-emphasis);
+}
+
+.tag--filled {
+  border-color: var(--interactive);
+  background: var(--interactive);
+  color: var(--text-on-interactive);
+}
+
+.tag--soon {
+  border-style: dashed;
+}
+
+/* The arrow keeps the right-hand corner whether or not tags sit beside it. */
+.tool-arrow {
+  margin-inline-start: auto;
+  font-size: var(--type-heading-03);
+  line-height: 1;
+}
+
+/* A tool not yet released: no link, a dashed edge, said in words. */
+.tool--soon {
+  border-style: dashed;
+  background: transparent;
+}
+
+.tool--soon .tool-name {
+  color: var(--text-secondary);
+}
+
+/* ---- A panel, and an address with a button that copies it ------------- */
+
+.panel {
+  border: var(--border-width) solid var(--border-subtle);
+  background: var(--layer-01);
+  padding: var(--spacing-06);
+}
+
+.panel h2 {
+  margin: 0 0 var(--spacing-05);
+  font-size: var(--type-heading-03);
+}
+
+.panel p {
+  margin: 0 0 var(--spacing-05);
+}
+
+/* Carbon's single-line code snippet: the address and a button to copy it. */
+.snippet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  max-width: 40rem;
+}
+
+.snippet-text {
+  flex: 1 1 18rem;
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--spacing-05);
+  border: var(--border-width) solid var(--border-strong);
+  background: var(--layer-02);
+  font-family: var(--font-mono);
+  font-size: var(--type-body-compact);
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+.button {
+  min-height: var(--target-min);
+  padding: 0 var(--spacing-05);
+  border: var(--border-width) solid var(--interactive);
+  background: var(--interactive);
+  color: var(--text-on-interactive);
+  font: inherit;
+  font-weight: var(--type-weight-emphasis);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--interactive-hover);
+  border-color: var(--interactive-hover);
+}
+
+.button:active {
+  background: var(--interactive-active);
+}
+
+.status {
+  min-height: var(--line-height-body);
+  margin: var(--spacing-03) 0 0;
+}
+
+/* ---- Footer ----------------------------------------------------------- */
+
+.band--footer .band-inner {
+  padding-block: var(--spacing-07);
+}
+
+.footer-panel {
+  margin: 0 0 var(--spacing-07);
+  border: var(--border-width) solid var(--border-subtle);
+  background: var(--layer-01);
+}
+
+.footer-panel > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--spacing-03) var(--spacing-05);
+  font-family: var(--font-heading);
+  font-size: var(--type-heading-03);
+  font-weight: var(--type-weight-heading);
+  cursor: pointer;
+  list-style: none;
+}
+
+.footer-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The Finisher's chevron: it points right when shut and down when open. */
+.footer-panel > summary::before {
+  content: '›';
+  display: inline-block;
+  width: var(--spacing-06);
+  font-family: var(--font-body);
+}
+
+.footer-panel[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.footer-panel > div {
+  padding: 0 var(--spacing-05) var(--spacing-05);
+}
+
+.footer-help h2 {
+  margin: 0 0 var(--spacing-05);
+  font-size: var(--type-heading-03);
+}
+
+.footer-help h3 {
+  margin: 0 0 var(--spacing-03);
+  font-size: var(--type-body);
+}
+
+.footer-help-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-contact-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

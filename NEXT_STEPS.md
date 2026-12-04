@@ -59,7 +59,7 @@ what VH-129 changes there.
 
 | Ledger | Folder | Next | Then |
 | --- | --- | --- | --- |
-| UoN Video Tools, `UVT-n` | the root | UVT-5, once the owner names the colleagues | UVT-9, Phase 11's close, after VH-252 |
+| UoN Video Tools, `UVT-n` | the root | UVT-11's build, once the owner approves its mock-up; UVT-5, once the owner names the colleagues | UVT-9, Phase 11's close, after VH-252 |
 | Video Finisher, `VH-n` | `finisher/` | VH-247, its line's `blocked: UVT-4` now paid | VH-250 (from step 3 of 19) to VH-252, after VNG-6 |
 | Video Name Graphics, `VNG-n` | `name-graphics/` | VNG-3, after the owner's Clipchamp check | VNG-4 to VNG-7 |
 
@@ -68,6 +68,10 @@ what VH-129 changes there.
 - **VNG-3's Clipchamp check**: the spike's transparent video and PNG
   opened in Clipchamp, at 4K and HD (Name Graphics' backlog).
 - **UVT-5's colleagues**: who checks zh-Hans and who checks ms-MY.
+- **UVT-11's mock-up of the real lobbies** (2026-12-04): open
+  `project/mockups/lobby-staff.html` in Chrome, see both lobbies, and approve
+  them or say what to change, and whether Name Graphics shows as
+  "Coming soon" until it ships.
 - **VH-14:** the Xerte upload of the Finisher's 0.4.0 (VH-253, tag
   `finisher-v0.4.0`, 2026-12-03): each zip's contents into its Xerte
   project's media folder, the staff edition's to play_56624, the
