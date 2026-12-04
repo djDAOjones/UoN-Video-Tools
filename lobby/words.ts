@@ -4,7 +4,7 @@
 // page, until the colleagues of UVT-5 check them. Each language's words come
 // in three parts: those every lobby shares and those each lobby alone shows,
 // so the student lobby carries none of the staff lobby's (rules, Always).
-import type { Edition, ToolId } from './tools'
+import { EDITION_TOOLS, type Edition, type ToolId } from './tools'
 
 /** The page languages, in the switch's order. */
 export type LanguageTag = 'en-GB' | 'zh-Hans' | 'ms-MY'
@@ -296,4 +296,57 @@ export function toolWords(words: LanguageWords, edition: Edition, id: ToolId): T
   const found = own[id] ?? shared[id]
   if (!found) throw new Error(`no words for ${id} on the ${edition} lobby`)
   return found
+}
+
+/**
+ * One language's words for one lobby, flat, each under the `data-text` key of
+ * the element that shows it, with `title` for the document's title and the
+ * statuses `switched`, `copied` and `copyFailed`: what the page renders in
+ * English and what its script holds for every language. Only the words every
+ * lobby shares and the lobby's own are in it, so the student lobby's carry
+ * nothing of the staff side (rules, Always).
+ *
+ * @param tag the language
+ * @param edition the lobby
+ * @param feedbackAddress where better wording goes, put into its link's words
+ * @returns the words, by key
+ */
+export function pageWords(tag: LanguageTag, edition: Edition, feedbackAddress: string): Readonly<Record<string, string>> {
+  const words = WORDS[tag]
+  const { common } = words
+  const own = edition === 'staff' ? words.staff : words.student
+  const table: Record<string, string> = {
+    skip: common.skip,
+    language: common.language,
+    switched: common.switched,
+    machineTitle: common.machineTitle,
+    machineText: common.machineText,
+    machineLink: common.machineLink.replace('{address}', feedbackAddress),
+    soon: common.soon,
+    statementSummary: common.statementSummary,
+    helpHeading: common.helpHeading,
+    helpQuestion: common.helpQuestion,
+    title: own.title,
+    lede: own.lede,
+    help: own.help,
+  }
+  common.statement.forEach((paragraph, index) => {
+    table[`statement.${index}`] = paragraph
+  })
+  for (const id of EDITION_TOOLS[edition]) {
+    const tool = toolWords(words, edition, id)
+    table[`tool.${id}.name`] = tool.name
+    table[`tool.${id}.text`] = tool.text
+  }
+  if (edition === 'staff') {
+    const { staff } = words
+    table.staffOnly = staff.staffOnly
+    table.everyone = staff.everyone
+    table.shareHeading = staff.shareHeading
+    table.shareText = staff.shareText
+    table.copy = staff.copy
+    table.copied = staff.copied
+    table.copyFailed = staff.copyFailed
+  }
+  return table
 }

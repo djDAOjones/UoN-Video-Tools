@@ -26,7 +26,7 @@ approve before anything is built.
 
 Updated: 2026-12-04
 
-Next step: Step 5 of 7, the page's one script: the language switch, remembered under the shared key and announced, the machine-translation note linking to the Finisher's address, and the Copy address button (Notes, 2026-12-04, the build's steps).
+Next step: Step 6 of 7, the Xerte packages: a new package-lobby script in `scripts/` writing each lobby's flat zip and the one zip with a folder per Xerte site into a git-ignored root `release/`, tested on what it delivers (Notes, 2026-12-04, the build's steps).
 
 Open question: None.
 
@@ -105,3 +105,21 @@ Open question: None.
     - A lobby module that throws as it runs is no longer kept half-loaded.
     - The structure table's count for the Finisher is 15,243.
   - Codex's second review asked for three more, all made: the statement's check also finds text a paragraph clips itself, a probe clipping the fourth paragraph at 320 px failing 1.4.10; a module that fails to compile is no longer cached either; and a comment no longer claims 1.4.4 reads the tiles' words.
+- 2026-12-04 — Step 5, the script:
+  - `lobby/page-script.ts` is the page's one script. The build inlines `startLobby`'s own source, called with that lobby's words in all three languages, its languages and its better-wording links, as JSON that cannot end the element early. It puts the page in the language remembered under the key every tool shares, unannounced; a button press switches the language, remembers it, marks the button current and says the new language. On the staff lobby it shows the Copy address button, which says "Address copied." or, refused, what to do instead. It registers no service worker and sends nothing. Without it the page stays in English, the switch and the button stay hidden, and every link works.
+  - `lobby/words.ts` gives each lobby a flat table of its own words, so the student lobby's script names nothing of the staff side, checked in every language. On a translated page the machine-translation note shows, its link an email to the Finisher's address, its subject the lobby's English name and the language.
+  - The accessibility gate now serves and checks six states: the staff lobby for the preview in all three languages, the staff lobby for Xerte, and the student lobby for Xerte in English and Malay. So every page that is published is checked first, as its statement says. Journeys choose a language and copy the address by keyboard, the copy's refusal made in the page.
+  - The gate's first run of the six states asked for one change, made in the product (decisions, 2026-12-04, step 5): the switch was the Finisher's three radios and is now three buttons in the same look, the current one marked, filled and underlined, its status shown under them as well as said. The pack counts each radio as a Tab stop, lost a radio once checked and timed out measuring it, and read the hidden status as clipped. The pack's limits are a wish line for pm-skills, named in that decision.
+  - Checked by Claude in the built-in browser, the staff lobby built to a scratch folder and served on localhost at 800 px wide: English current at first; 中文 pressed, the page and its title in Chinese, the note shown and the status "页面语言：中文。" under the switch; the focus ring whole round the next button. Not checked by a person, nor with a screen reader, nor on Xerte: whether Xerte serves the inline script as it is is first seen when the owner uploads step 6's package, and without it the page stays in English.
+  - Codex's first review asked for five changes, all made:
+    - The current language is underlined as well as filled, as forced colours take the fill away. Each page checks it under reflow, text spacing, forced colours and both orientations, focus on each button in turn.
+    - Only the latest copy may say how it went, and a language press forgets one still waiting. The journey checks it with the clipboard's answers made to come out of order.
+    - The copy's statuses are checked shown, and whole under reflow, text spacing, forced colours and both orientations; the statement checked closed after every Tab.
+    - The inlined data's escaping and the script's refusals have a test of their own.
+    - The decision names the plan it amends and the keyboard's trade-off; the structure count and the architecture lines are corrected.
+    - Probes: without the underline, 1.4.1 failed with colours forced; with any copy allowed to answer, 4.1.3 and SUP05 failed; without either escape, the new build test failed. Each file was restored and compared.
+  - Codex's second review asked for three changes, all made; its third approved, its one nit, this wording, made after:
+    - The copy and its refusal are each checked shown and whole under reflow, text spacing, forced colours and both orientations on all four staff pages, each in its page's language, not only in English.
+    - The build test holds the inlined text free of any `<` and either line separator.
+    - The decision names the plan it amends on its Supersedes line.
+    - Probe: with the Chinese copy status clipped, 1.4.10 failed at 320 px wide; the status keeps a line's height, so it clips only where it wraps. The file was restored and compared.

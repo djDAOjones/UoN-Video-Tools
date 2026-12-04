@@ -140,7 +140,115 @@ a {
   width: auto;
 }
 
+/* The page language, in the Finisher's segmented look: three buttons, the
+   current one filled, shown by the page's script. Each is its own Tab stop,
+   so the focused one rises over its neighbours' shared edges with the band's
+   white ring; below them, the status shows the new language. */
+.segmented {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.segmented > legend {
+  padding: 0;
+  font-weight: var(--type-weight-emphasis);
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.segment {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: var(--spacing-03) var(--spacing-05);
+  border: var(--border-width) solid var(--interactive);
+  background: transparent;
+  color: var(--interactive);
+  font: inherit;
+  font-size: var(--type-body-compact);
+  font-weight: var(--type-weight-emphasis);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.segment + .segment {
+  margin-inline-start: calc(-1 * var(--border-width));
+}
+
+/* The current one is filled and underlined: the fill is colour, which forced
+   colours take away, so the line marks it too, wherever focus is. */
+.segment[aria-current='true'] {
+  background: var(--interactive);
+  color: var(--text-on-interactive);
+  text-decoration: underline;
+  text-decoration-thickness: var(--focus-width);
+  text-underline-offset: var(--underline-offset);
+}
+
+/* The ring crosses its neighbours, and a current one is filled in the ring's
+   own colour, so a band of the band's blue beyond the ring keeps it seen. */
+.segment:focus-visible {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 calc(var(--focus-room) + var(--focus-width)) var(--layer-00);
+}
+
+.language-status {
+  margin: 0;
+  font-size: var(--type-body-compact);
+}
+
+.language-status:not(:empty) {
+  margin-block-start: var(--spacing-03);
+}
+
+@media (min-width: 34rem) {
+  .language-switcher > legend {
+    float: left;
+    display: flex;
+    align-items: center;
+    min-height: var(--target-min);
+    margin: 0 var(--spacing-04) 0 0;
+  }
+}
+
 /* ---- Main ------------------------------------------------------------- */
+
+/* The machine-translation note, the Finisher's notification in its info
+   form: a rail on the left, the words carrying the state. */
+.notification {
+  margin: 0 0 var(--spacing-07);
+  padding: var(--spacing-05);
+  border: var(--border-width) solid var(--border-subtle);
+  border-left: var(--rail-width) solid var(--interactive);
+  background: var(--layer-01);
+}
+
+.notification p {
+  margin: 0 0 var(--paragraph-space);
+}
+
+.notification p:last-child {
+  margin-bottom: 0;
+}
+
+.notification-title {
+  font-weight: var(--type-weight-heading);
+}
+
+.notification a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
 
 .main {
   flex: 1;
@@ -314,7 +422,8 @@ a {
   margin-bottom: 0;
 }
 
-/* Carbon's single-line code snippet: the address, to select and send on. */
+/* Carbon's single-line code snippet: the address, to select and send on,
+   and the button that copies it, shown by the page's script. */
 .snippet {
   display: flex;
   flex-wrap: wrap;
@@ -334,6 +443,34 @@ a {
   font-size: var(--type-body-compact);
   overflow-wrap: anywhere;
   box-sizing: border-box;
+}
+
+/* Carbon's primary button. */
+.button {
+  min-height: var(--target-min);
+  padding: 0 var(--spacing-05);
+  border: var(--border-width) solid var(--interactive);
+  background: var(--interactive);
+  color: var(--text-on-interactive);
+  font: inherit;
+  font-weight: var(--type-weight-emphasis);
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--interactive-hover);
+  background: var(--interactive-hover);
+}
+
+.button:active {
+  background: var(--interactive-active);
+}
+
+/* The copy's status, said and shown below the address, a line kept for it so
+   nothing moves when it speaks. */
+.panel .copy-status {
+  min-height: calc(var(--line-height-body) * 1em);
+  margin-block-start: var(--spacing-03);
 }
 
 /* ---- Footer ----------------------------------------------------------- */

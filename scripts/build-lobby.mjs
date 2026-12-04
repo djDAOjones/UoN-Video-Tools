@@ -1,8 +1,9 @@
 // The lobbies' pages, rendered at build time (UVT-8, UVT-11). lobby/Lobby.tsx
 // is the markup's one source, with its config and words beside it in lobby/:
 // TypeScript compiles each module for React's automatic runtime, in memory, and
-// react-dom/server renders the component to static HTML, so the page ships no
-// script. The page is one file: Carbon's tokens, the brand's tokens, Lora Bold
+// react-dom/server renders the component to static HTML. The page's one script,
+// inline, is lobby/page-script.ts's own source with this lobby's words in every
+// language; without it the page stays in English. The page is one file: Carbon's tokens, the brand's tokens, Lora Bold
 // with its licence and the lobby's own styles are inlined in one style
 // element, the white logo drawn inline as one path. One edition for one home is built at
 // a time (lobby/tools.ts). Nothing is written in the checkout: the deploy
