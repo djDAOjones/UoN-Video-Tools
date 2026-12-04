@@ -2,11 +2,12 @@
 
 ## Intent
 
-The tools are reaching Xerte: the Finisher's 0.4.0 waits for its
-upload to play_56624 and play_57263 (VH-253), and Route Plotter is live
-at play_56450. The two lobby pages the owner made for them, play_57265
-for staff and play_57266 for students, are empty, and the only lobby is
-the preview's unbranded placeholder. This item builds the real lobbies
+The tools are reaching Xerte: the Finisher's two editions are at
+play_56624 and play_57300 (VH-253, VH-254), and Route Plotter is live
+at play_56450. The two lobby pages the owner made for them, play_57302
+for staff and play_57303 for students since the owner remade them on
+2026-12-04, are empty, and the only lobby is the preview's unbranded
+placeholder. This item builds the real lobbies
 of wish UVT-6.10 with PLAN-14.2's packaging, both promoted here, and
 starts, on the owner's word, with a mock-up of each for the owner to
 approve before anything is built.
@@ -15,6 +16,7 @@ approve before anything is built.
 
 - Step 1: a mock-up of both lobbies in `project/mockups/`, static, built into neither the preview nor a package, opened from the checkout in Chrome; the owner's approval or changes recorded verbatim in Notes before step 2, which writes the build's steps here from the approved mock-up.
 - The content the owner settled on 2026-11-30 (Notes): the staff lobby lists the UoN Staff Video Finisher, the UoN Student Video Finisher at the student site's one copy, Route Plotter and the UoN Name Graphics Generator, each marked staff only or everyone; the student lobby lists the student Finisher, Route Plotter and Name Graphics, and names nothing of the staff side (rules, Always).
+- The Xerte addresses as the owner remade them on 2026-12-04 (Notes): the staff lobby at play_57302, the student lobby at play_57303, the staff Finisher at play_56624, the student Finisher at play_57300, Route Plotter at play_56450; Name Graphics, play_57301, shows unlinked, "Coming soon", until it ships, as the approved mock-up has it.
 - The UoN look as the Finisher draws it, the brand's tokens and Carbon's never collapsed; English, 中文 and Bahasa Malaysia, the two translations marked machine translation until checked (UVT-5); WCAG 2.2 AAA as the profile states it.
 - Each tool opens as the whole window, never inside the lobby's frame: Xerte shows each upload framed, on its own origin (the Finisher's VH-14, 2026-12-03).
 - The build: a staff and a student edition of `lobby/`, a flat Xerte package for each and the one zip with a folder per Xerte site (PLAN-14.2), the tools' addresses per home in config, a test that the student lobby's package names nothing of the staff side, and the one language-preference key in `shared/`.
@@ -24,9 +26,9 @@ approve before anything is built.
 
 Updated: 2026-12-04
 
-Next step: Owner: open `project/mockups/lobby-staff.html` in Chrome, follow its strip to the student lobby, and approve both or say what to change; step 2 then writes the build here from the approved mock-up.
+Next step: Step 3 of 7: the brand's tokens, white logo, Lora Bold and its licence, and the one language-preference key, added to `shared/` in the Finisher's bytes and value, with a root test holding each equal to the Finisher's copy (Notes, 2026-12-04, the build's steps).
 
-Open question: Owner: whether Name Graphics, unreleased, shows as "Coming soon" until it ships, as mocked up, or is left off both lobbies until then.
+Open question: Owner: on a page in Chinese or Malay, where the lobby's "Email better wording" link goes: to the address the Finisher's same link uses, to a feedback form, or nowhere, the note then saying only that the page is a machine translation. Step 4 needs the answer; step 3 does not, so the backlog mark stays `[!]` while the question stands.
 
 ## Context and sources
 
@@ -38,6 +40,7 @@ Open question: Owner: whether Name Graphics, unreleased, shows as "Coming soon" 
 - [WCAG 2.2 AAA](../digests/wcag-2.2-aaa.md), [Carbon](../digests/carbon.md) and [Nielsen](../digests/nielsen.md)
 - [The Xerte framing, read 2026-12-03](../../finisher/project/items/VH-14.md)
 - [The model policy](../model-policy.md)
+- [The Finisher's move to play_57300, 0.4.1](../../finisher/project/items/VH-254.md)
 
 ## Notes
 
@@ -51,3 +54,32 @@ Open question: Owner: whether Name Graphics, unreleased, shows as "Coming soon" 
 - 2026-12-04 — The design row's blind draft: Codex, gpt-6.2-astra at high effort, drafted both lobbies from the record before seeing the mock-up. The differences, settled: (1) Codex had one column of rows, a link, a mark and a line each; the mock-up keeps the tiles, a larger target and the tools seen as a set, and the owner may still choose rows. (2) Codex marked each student entry "Everyone"; the mock-up marks none there, where every entry is for everyone and a mark would say nothing. (3) Codex linked Name Graphics to play_57264, which is empty today; the mock-up shows it unlinked, "Coming soon", the owner's question in Now. (4) Codex gave staff a link to the student lobby; the mock-up gives its address with a Copy button, the staff's task being to send it on. (5) Codex had the switch announced, "Page language: {name}.", and the choice remembered in one shared key; the announcement is taken into the mock-up, the remembering is the build's (criteria). (6) Codex added an email to the learning content team in the footer; the mock-up keeps the Finisher's help line for each edition, the lobbies' own contact for step 2 to settle. (7) Codex's descriptions name the files made; the mock-up's stay plainer. (8) The mock-up has an accessibility statement in the footer, which Codex's draft did not; kept, the build writes it. (9) Codex gave a tool the same line in both lobbies; the mock-up's staff line for the student Finisher says when staff use it, with students, where the student lobby's says what it does for its own readers. (10) Codex put a "Choose a tool" heading over the list; the mock-up makes each tool's name its heading, so a list heading would stand over nothing else, and the lede says "Choose a tool".
 - 2026-12-04 — Codex's review of the first candidate, REQUEST CHANGES: the mock-up moved out of `lobby/` (above); the student page and the shared styles say nothing of the staff side outside the strip; the skip link drawn on the blue band, not over the strip, where its ring had 1.06:1; the help links given their destinations, the email link a labelled placeholder; `lang="en-GB"` on the logo's text and Route Plotter's name; the strip's colours named once; and these Notes' wish dispositions and differences (9) and (10).
 - 2026-12-04 — The gate on the first candidate: the Finisher's lint failed on the two 0.4.0 zips the owner unzipped in `finisher/release/` at 11:54 for the Xerte upload, 3,258 errors in the built app files, none in source; this item touches no Finisher file and the unzipped folders were left alone. Rerun with only those folders left out of the Finisher's lint: the Finisher 2106 passed and 1 skipped, Name Graphics 551, and the root's one failure the test above.
+- 2026-12-04 — The owner's answer to the mock-up, verbatim, in the same chat: "great, yes build them. had a problem with xerte project, here are new links for things. I will need to update all instances and reupload." The owner had been asked to approve both pages or say what to change, and whether Name Graphics shows "Coming soon" until it ships. No change was asked, so both lobbies are built as mocked up, with Name Graphics shown "Coming soon". That is a reading of the owner's words, and the owner can correct it.
+- 2026-12-04 — The new addresses: the owner's six Xerte project records, pasted with those words; their Name, ID and URL lines, verbatim: "Name: UoN Staff Video Finisher", "ID: 56624", "URL: <https://xerte.nottingham.ac.uk/play_56624>"; "Name: Route Plotter", "ID: 56450", "URL: <https://xerte.nottingham.ac.uk/play_56450>"; "Name: UoN Student Video Finisher", "ID: 57300", "URL: <https://xerte.nottingham.ac.uk/play_57300>"; "Name: UoN Name Graphics Generator", "ID: 57301", "URL: <https://xerte.nottingham.ac.uk/play_57301>"; "Name: UoN Staff Video Tools", "ID: 57302", "URL: <https://xerte.nottingham.ac.uk/play_57302>"; "Name: UoN Student Video Tools", "ID: 57303", "URL: <https://xerte.nottingham.ac.uk/play_57303>". The lobbies move from play_57265 and play_57266 to play_57302 and play_57303. The student Finisher moves from play_57263 to play_57300, by the Finisher's VH-254 and its 0.4.1. Name Graphics moves from play_57264 to play_57301. The staff Finisher and Route Plotter keep their pages. The mock-ups and NEXT_STEPS.md now name the new pages; the Notes above keep the old ones, as dated.
+- 2026-12-04 — Step 2 writes the build's steps from the approved mock-up. Each step is its own commit, reviewed by Codex, with the root gate green. Each updates the tests, snapshots and accessibility declarations its own change touches, so no step leaves the gate for a later one to mend:
+  - (3) The brand and the language key in `shared/`:
+    - The Finisher's `tokens.brand.css`, its white logo, Lora Bold and Lora's OFL licence go into a `brand` folder in `shared/`, added in the Finisher's bytes. The one language-preference key, `uon-video-helper:language` (the Finisher's value), goes into `shared/` too, so a choice made in a lobby carries into the Finisher on the same site.
+    - A root test in `scripts/`, outside `shared/`, holds each equal to the Finisher's copy until the Finisher switches. A parent commit retires that comparison just before the Finisher's switch commit lands, so each commit stays green.
+    - In the same step, the mock-ups in `project/mockups/` take the brand tokens, the logo and Lora from `shared/`, so the Finisher's switch cannot break them.
+    - The Finisher's switch is a wish line, raised in its ledger by a commit of its own beside this step. Name Graphics' UoN pack is a changed copy (VNG-2) and stays its own; its take-up of the shared brand and key is already wish VNG-11.4 and the parent's UVT-6.13.
+  - (4) The page, with its gate:
+    - The tools for each edition and home, with their addresses, go in config in `lobby/`. On Xerte the addresses are play_56624, play_57300 and play_56450; Name Graphics is held at play_57301, unlinked and "Coming soon", until it ships. On the preview they are `finisher/`, `finisher-student/` and `name-graphics/` as now, with Route Plotter's Xerte page.
+    - The words in English, 中文 and Bahasa Malaysia come from the mock-up. The "Email better wording" link follows the owner's answer.
+    - `Lobby.tsx` renders one edition for one home as one self-contained page, with the styles, logo and font inlined. Its accessibility statement is written for it, for the owner to review at the close.
+    - `scripts/build-lobby.mjs` takes `--edition` and `--home`. The deploy builds the staff edition for the preview, as the Direction says.
+    - In the same commit, these follow the new page: the build and deploy tests, and the accessibility pack's declarations in `tests/a11y/project.mjs` (reading order, links, targets, title, snapshot and journeys). The test that the repository tracks no page in `lobby/` stays.
+    - New tests: the student page names nothing of the staff side, every tool link opens as the whole window, and each address is the config's.
+  - (5) The page's one script, inline: the language switch, remembered under the shared key and announced, and the Copy address button with its statuses. Without the script the page is in English and every link works.
+    - In the same commit, the build test that forbids a script allows this one, and still forbids event-handler attributes and any service worker's registration.
+    - The accessibility pack declares the radios, the status regions and the copy button, with journeys for choosing a language and copying the address by keyboard. Both editions are served and checked at AAA, every exception recorded.
+  - (6) The Xerte packages: a new script in `scripts/`, package-lobby, writes each lobby's flat zip into a root `release/`, which gets a git ignore rule in this step. It also writes the one zip of PLAN-14.2, with a folder per Xerte site:
+    - the staff lobby, for play_57302;
+    - the student lobby, for play_57303;
+    - the Finisher's two edition zips, given by path and unpacked, for play_56624 and play_57300. The student Finisher appears once.
+    - Route Plotter is not this repository's; Name Graphics joins when it ships.
+    - The tests unpack what is delivered. No entry name or file in the student lobby's package, its inline script included, holds a staff tool's name, a staff address or a staff-only word, in any language. Each site folder in the one zip holds an upload-ready page at its top.
+  - (7) The close:
+    - the architecture record, the README, NEXT_STEPS.md and the trajectory;
+    - a wish line, raised then, to put the lobby's words in the translation register;
+    - a wish line, raised then and triggered by VNG-9, to link Name Graphics at play_57301 in both Xerte lobbies and add its site folder to the one zip;
+    - the link back from each tool, which stays VH-226.8 and VNG-11.3 in the tools' ledgers, its addresses now known.

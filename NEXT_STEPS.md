@@ -59,7 +59,7 @@ what VH-129 changes there.
 
 | Ledger | Folder | Next | Then |
 | --- | --- | --- | --- |
-| UoN Video Tools, `UVT-n` | the root | UVT-11's build, once the owner approves its mock-up; UVT-5, once the owner names the colleagues | UVT-9, Phase 11's close, after VH-252 |
+| UoN Video Tools, `UVT-n` | the root | UVT-11's build, from step 3 of 7, its mock-up approved on 2026-12-04; UVT-5, once the owner names the colleagues | UVT-9, Phase 11's close, after VH-252 |
 | Video Finisher, `VH-n` | `finisher/` | VH-247, its line's `blocked: UVT-4` now paid | VH-250 (from step 3 of 19) to VH-252, after VNG-6 |
 | Video Name Graphics, `VNG-n` | `name-graphics/` | VNG-3, after the owner's Clipchamp check | VNG-4 to VNG-7 |
 
@@ -68,16 +68,15 @@ what VH-129 changes there.
 - **VNG-3's Clipchamp check**: the spike's transparent video and PNG
   opened in Clipchamp, at 4K and HD (Name Graphics' backlog).
 - **UVT-5's colleagues**: who checks zh-Hans and who checks ms-MY.
-- **UVT-11's mock-up of the real lobbies** (2026-12-04): open
-  `project/mockups/lobby-staff.html` in Chrome, see both lobbies, and approve
-  them or say what to change, and whether Name Graphics shows as
-  "Coming soon" until it ships.
-- **VH-14:** the Xerte upload of the Finisher's 0.4.0 (VH-253, tag
-  `finisher-v0.4.0`, 2026-12-03): each zip's contents into its Xerte
-  project's media folder, the staff edition's to play_56624, the
-  student edition's to play_57263.
-- **VH-137:** the accessibility statements' review, not yet had; both
-  last updated on 2 December 2026, their next review by 2 March 2027.
+- **UVT-11's question** (2026-12-04): on a page in Chinese or Malay,
+  where the lobby's "Email better wording" link goes, before step 4.
+- **VH-14:** the Xerte upload of the Finisher's 0.4.1 (VH-254, tag
+  `finisher-v0.4.1`, 2026-12-04): each zip's contents into its Xerte
+  project's media folder, over 0.4.0, the staff edition's to
+  play_56624, the student edition's to play_57300.
+- **VH-137:** the accessibility statements' review, not yet had; the
+  staff statement last updated on 2 December 2026 and the student one
+  on 4 December (VH-254), their next review by 2 March 2027.
 - **The extended accessibility runs** at each phase close, with
   VoiceOver, attended.
 - **The Mac Pro**, when it next takes work: a clone or its OneDrive
