@@ -11,7 +11,7 @@
 ## Direction
 
 A static, browser-only app that makes a name graphic, a lower third
-with a name and one to three lines beneath it, from a short form. It saves a
+with a name and up to three lines beneath it, from a short form. It saves a
 transparent video to lay over other video in Clipchamp, native 4K with
 an HD option, or a still PNG, as small and as cheap to make as the
 format allows; nothing typed leaves the device. Brands are packs
@@ -25,7 +25,7 @@ the unadvertised preview from `main`.
 ## What we are building
 
 A sibling to the UoN Video Finisher. A member of staff or a student
-types a name and one to three lines beneath it, such as a role, a
+types a name and up to three lines beneath it, such as a role, a
 department and the University, picks a style, and saves the graphic.
 The graphic's bar is one height whatever the number of lines
 (PLAN-18). The graphic is made on
@@ -65,8 +65,8 @@ the University.
 ## Open questions
 
 - Which transparent video format Clipchamp keeps, and at what size and cost (VNG-3)
-- How long a graphic runs: the owner's 2023 template fades in over 2 s, holds 6 s and fades out over 1.9 s (PLAN-18); whether every style does, and whether three lines hold longer [guess: set per style]
+- How long a graphic runs: the UoN style fades in over 2 s, holds 6 s and fades out over 1.9 s, the owner's choice (PLAN-18); whether every style does, whether the maker may set it, and whether three lines hold longer [guess: set per style]
 
 ## Signed
 
-- Owner (delegated, not reviewed): Joe, 2026-11-27 — see the parent's PLAN-11, "everything approved"; VNG-14's Carbon lines; PLAN-18's one to three lines and fixed height, on the owner's own words of 2026-12-08
+- Owner (delegated, not reviewed): Joe, 2026-11-27 — see the parent's PLAN-11, "everything approved"; VNG-14's Carbon lines; PLAN-18's up to three lines and fixed height, on the owner's own words and choices of 2026-12-08

@@ -1,7 +1,7 @@
 # Video Name Graphics
 
 A browser-only app that makes a name graphic — a lower third with a name
-and one to three lines beneath it — from a short form, and saves it as a
+and up to three lines beneath it — from a short form, and saves it as a
 transparent video to lay over other video in Clipchamp, or as a still
 PNG. Nothing typed leaves the device.
 

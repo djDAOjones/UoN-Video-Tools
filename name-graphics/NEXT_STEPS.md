@@ -30,26 +30,25 @@ the repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
   The output spike (VNG-3) has its files and waits on the owner's
   Clipchamp check of them; the three languages (VNG-4) are open.
 - The owner has ruled on the graphic (PLAN-18, 2026-12-08): a name and
-  one to three lines beneath it, in a bar of one fixed height, 576 px
+  up to three lines beneath it, in a bar of one fixed height, 576 px
   at 4K; no reliance on a typeface whose licence forbids
   redistribution, so no such font file in the build; the tower alone in
   its square allowed; margins by best practice. How the UoN style draws
-  that is in [`project/items/VNG-7.md`](project/items/VNG-7.md), with three
-  questions for the owner: how three lines are set, where the text
-  sits in the bar, and how long the graphic holds. A fourth, for VNG-5,
-  is asked beside them: whether a name may be saved with no line
-  beneath it.
+  that is in [`project/items/VNG-7.md`](project/items/VNG-7.md), with the
+  owner's four choices of the same day: three lines at the same sizes
+  as one or two, the text centred in the bar, the 2023 template's
+  timing, and a name may be saved with no line beneath it.
 
 ## Next three tasks
 
 1. **VNG-3**, the output spike: the owner tries its files in Clipchamp,
    and the format it keeps transparent closes the item.
 2. **VNG-4**, the three languages, then **VNG-5**, the form, a name and
-   one to three lines beneath it, and **VNG-6**, the first neutral
+   up to three lines beneath it, and **VNG-6**, the first neutral
    style, which builds on VNG-3's format; **VNG-12**, the words in the
    translation register, once VNG-4 has an English table.
-3. **VNG-7**, the UoN style, once the owner has answered its item
-   file's three questions.
+3. **VNG-7**, the UoN style, after VNG-6, whose drawing and saving it
+   builds on.
 
 Code the Finisher already has (the language machinery, the step
 pattern, help and feedback, the Xerte package) moves to `../shared/`
