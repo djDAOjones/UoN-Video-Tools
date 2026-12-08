@@ -20,7 +20,7 @@ const ORIGIN = `http://127.0.0.1:${PORT}`;
 // is the build's id, `v<version>+<date>.<commit>` (src/core/version-line.ts, vite.config.ts), so it is matched by form.
 const READING = [
   'Video Name Graphics',
-  'Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
+  'Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
   'The graphic is made on your device, and nothing you type is uploaded.',
   'This preview cannot make a graphic yet.',
 ];
