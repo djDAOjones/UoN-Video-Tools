@@ -30,24 +30,31 @@ import { describe, expect, it } from 'vitest'
 function writtenRoles(file: string, text: string): string[] {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
   const found: string[] = []
-  // The file's `const` names bound to a literal string, so `const key = 'role'` reads as 'role'; a name the file
-  // declares more than once, in any scope or way, is read as no constant, so a shadowing name cannot hide one
-  // (Codex's step-4 fixes recheck).
-  const constants = new Map<string, string>()
-  const declarations = new Map<string, number>()
-  const gather = (node: ts.Node): void => {
-    if ((ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node) || ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isImportSpecifier(node) || ts.isImportClause(node) || ts.isNamespaceImport(node)) && node.name && ts.isIdentifier(node.name))
-      declarations.set(node.name.text, (declarations.get(node.name.text) ?? 0) + 1)
-    if (ts.isVariableDeclarationList(node) && node.flags & ts.NodeFlags.Const)
-      for (const d of node.declarations) if (ts.isIdentifier(d.name) && d.initializer && (ts.isStringLiteral(d.initializer) || ts.isNoSubstitutionTemplateLiteral(d.initializer))) constants.set(d.name.text, d.initializer.text)
-    ts.forEachChild(node, gather)
+  // A name is read through its nearest binding where it is used, by the compiler's own checker over this file alone,
+  // with no library: a `const` bound to a literal string gives that string; any other binding, an import or a global
+  // gives `<computed>` (Codex's step-4 checks).
+  const host: ts.CompilerHost = {
+    getSourceFile: (name) => (name === file ? source : undefined),
+    getDefaultLibFileName: () => 'lib.d.ts',
+    writeFile: () => undefined,
+    getCurrentDirectory: () => '',
+    getCanonicalFileName: (name) => name,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => '\n',
+    fileExists: (name) => name === file,
+    readFile: (name) => (name === file ? text : undefined),
   }
-  gather(source)
-  for (const [name, count] of declarations) if (count > 1) constants.delete(name)
+  const checker = ts.createProgram([file], { noLib: true, noResolve: true, jsx: ts.JsxEmit.Preserve }, host).getTypeChecker()
+  const constant = (node: ts.Identifier): string | undefined => {
+    const declaration = checker.getSymbolAtLocation(node)?.valueDeclaration
+    if (!declaration || !ts.isVariableDeclaration(declaration) || !(ts.getCombinedNodeFlags(declaration) & ts.NodeFlags.Const)) return undefined
+    const init = declaration.initializer
+    return init && (ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init)) ? init.text : undefined
+  }
   const value = (node: ts.Node | undefined): string => {
     if (node && ts.isJsxExpression(node)) return value(node.expression)
     if (node && (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node))) return value(node.expression)
-    if (node && ts.isIdentifier(node) && constants.has(node.text)) return constants.get(node.text) ?? '<computed>'
+    if (node && ts.isIdentifier(node)) return constant(node) ?? '<computed>'
     return node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) ? node.text : '<computed>'
   }
   const named = (name: ts.Node) => (ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : ts.isComputedPropertyName(name) ? value(name.expression) : '')
@@ -396,6 +403,8 @@ describe('the VoiceOver journeys', () => {
       `e.setAttribute(name, 'button')`,
       `const kind = 'button'; const p = { role: kind }`,
       `function a() { const key = 'role'; e.setAttribute(key, 'button') } function b() { const key = 'lang'; return key }`,
+      `function a() { const status = 'title'; return status } document.body.setAttribute(status, 'button')`,
+      `const key = 'lang'; function a() { const key = 'role'; e.setAttribute(key, 'button') }`,
     ]
     expect(spellings.map((text) => writtenRoles('x.tsx', text))).toEqual([
       ['button'],
@@ -413,7 +422,9 @@ describe('the VoiceOver journeys', () => {
       ['button'],
       ['<computed>'],
       ['button'],
+      ['button'],
       ['<computed>'],
+      ['button'],
     ])
     // A name that is plainly not `role` is not one.
     expect(writtenRoles('x.ts', `const key = 'lang'; const p = { [key]: 'en-GB' }; e.setAttribute('content', 'x'); e.lang = 'en-GB'`)).toEqual([])

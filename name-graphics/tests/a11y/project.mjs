@@ -10,6 +10,13 @@ import { readFileSync } from 'node:fs';
 
 /* global document, window, matchMedia, getComputedStyle, MutationObserver, localStorage -- in the callbacks page.evaluate runs in the browser */
 const PORT = 4181;
+// How long a journey waits for the page, and for the status line to settle after a press or a restore before it is
+// read (VNG-4): the test harness's own waits, chosen to cover a slow machine, not the page's timing.
+const READY_MILLISECONDS = 5_000;
+const STATUS_SETTLE_MILLISECONDS = 500;
+const RESTORE_SETTLE_MILLISECONDS = 1_000;
+// How long the pointer-cancellation journey lets a press, a hold or a release take effect before it looks.
+const POINTER_SETTLE_MILLISECONDS = 300;
 // The Pages base path, as the deploy workflow derives it from the repository's name; serve-build.mjs reads the same.
 const base = process.env.BASE_PATH || '/UoN-Video-Tools/name-graphics/';
 // The origin is where the pack's tools take the page to be served: the extended method tools prefix it to each
@@ -152,7 +159,7 @@ const ratio = (fg, bg) => {
 // leaves the page's own colours, which must then be the scheme's.
 const scheme = (colorScheme) => async ({ page }) => {
   await page.emulateMedia({ colorScheme });
-  await page.waitForFunction((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches, colorScheme, { timeout: 5_000 });
+  await page.waitForFunction((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches, colorScheme, { timeout: READY_MILLISECONDS });
   const { color, ground, forced, system } = await page.evaluate(() => {
     const body = getComputedStyle(document.body);
     const forced = matchMedia('(forced-colors: active)').matches;
@@ -206,7 +213,7 @@ const setup = (tag, colorScheme) => async ({ page }) => {
     await button(page, tag).click();
     await page.reload();
   }
-  if (forgot === true || tag !== 'en-GB') await page.waitForFunction((t) => document.documentElement.lang === t && document.querySelector('h1') !== null, tag, { timeout: 5_000 });
+  if (forgot === true || tag !== 'en-GB') await page.waitForFunction((t) => document.documentElement.lang === t && document.querySelector('h1') !== null, tag, { timeout: READY_MILLISECONDS });
   await scheme(colorScheme)({ page });
 };
 
@@ -450,10 +457,10 @@ export default {
         // Pressed and released on the link: it completes on the up-event.
         await link.focus();
         await pointer.down(x, y);
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(POINTER_SETTLE_MILLISECONDS);
         const onDown = page.url() === start;
         await pointer.up();
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(POINTER_SETTLE_MILLISECONDS);
         const completed = await skipped(page);
         // A language's button the same: moved off before release, the page stays in English; pressed, it changes only
         // on release.
@@ -464,13 +471,13 @@ export default {
           await pointer.down(bx, by);
           await pointer.move(bx, b.y + b.height + 200);
           await pointer.up();
-          await page.waitForTimeout(300);
+          await page.waitForTimeout(POINTER_SETTLE_MILLISECONDS);
           const kept = (await shows(page)).lang === 'en-GB';
           await pointer.down(bx, by);
-          await page.waitForTimeout(300);
+          await page.waitForTimeout(POINTER_SETTLE_MILLISECONDS);
           const held = (await shows(page)).lang === 'en-GB';
           await pointer.up();
-          await page.waitForTimeout(300);
+          await page.waitForTimeout(POINTER_SETTLE_MILLISECONDS);
           language = { abandoned: kept, onDown: held, completed: follows(await shows(page), 'zh-Hans') };
         }
         record('2.5.2', abandoned && onDown && completed && language.abandoned && language.onDown && language.completed, `skip link moved off before release: stayed (${abandoned}); pressed: stayed until release (${onDown}); released on the link: at the content (${completed}); the 中文 button the same: ${JSON.stringify(language)}`);
@@ -518,10 +525,10 @@ export default {
         });
         for (let i = 0; i < 3; i += 1) await tab();
         await page.keyboard.press('Enter');
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(STATUS_SETTLE_MILLISECONDS);
         const press = { said: await page.evaluate(() => window.__vngSaid.filter(Boolean)), drawn: await drawn(), focus: await focused(page), lang: (await shows(page)).lang };
         await page.keyboard.press('Enter');
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(STATUS_SETTLE_MILLISECONDS);
         const repeat = { said: await page.evaluate(() => window.__vngSaid.filter(Boolean)), now: await status.textContent() };
         // The page opened again, watched from before its first script: anything its status shows through start-up.
         await page.addInitScript(() => {
@@ -529,8 +536,8 @@ export default {
           new MutationObserver(() => { const line = document.querySelector('[role="status"]'); if (line?.textContent) window.__vngStartup.push(line.textContent); }).observe(document, { subtree: true, childList: true, characterData: true });
         });
         await page.reload();
-        await page.waitForFunction(() => document.documentElement.lang === 'zh-Hans' && document.querySelector('[role="status"]') !== null, null, { timeout: 5_000 });
-        await page.waitForTimeout(1_000);
+        await page.waitForFunction(() => document.documentElement.lang === 'zh-Hans' && document.querySelector('[role="status"]') !== null, null, { timeout: READY_MILLISECONDS });
+        await page.waitForTimeout(RESTORE_SETTLE_MILLISECONDS);
         const restored = { lang: (await shows(page)).lang, said: await page.evaluate(() => window.__vngStartup), now: await page.getByRole('status').textContent() };
         const once = press.said.length === 1 && press.said[0] === WORDS['zh-Hans'].switched && press.drawn && press.focus === WORDS['zh-Hans'].name && press.lang === 'zh-Hans';
         const silent = repeat.said.length === 1 && repeat.now === '' && restored.lang === 'zh-Hans' && restored.said.length === 0 && restored.now === '';
