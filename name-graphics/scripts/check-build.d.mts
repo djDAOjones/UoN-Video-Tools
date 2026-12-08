@@ -41,3 +41,5 @@ export declare function brandProblems(
   pack: string,
   brands?: string,
 ): string[]
+/** Whether the build in `directory` carries its own pack's language key, quoted in a script it ships (VNG-4). */
+export declare function keyProblems(directory: string, pack: string, brands?: string): string[]

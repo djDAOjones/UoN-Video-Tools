@@ -16,6 +16,8 @@ declare const __BRAND__: {
   readonly name: string | null
   /** The logo's text alternative, where the pack has a logo (`assets/logo.svg`). */
   readonly logo: { readonly alt: string } | null
+  /** Where the page remembers its chosen language in the browser's local store (VNG-4). */
+  readonly languageKey: string
 }
 
 /**

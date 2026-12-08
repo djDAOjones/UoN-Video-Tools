@@ -33,7 +33,7 @@ on it and VNG-12, the translation register, builds on its English table.
 
 Updated: 2026-12-08
 
-Next step: step 3, the pack's `languageKey` and `translationFeedback`; step 2 (the tables, the store, the page reading them) is done, UVT-15 having shipped at 8dad6f54.
+Next step: step 4, the switcher, its status, the note and its link (the address joins `__BRAND__` and `check:build` there, with the built page's restore and `mailto:` checks), and the accessibility pack's states and journeys; steps 2 and 3 are done.
 
 Open question: None.
 
