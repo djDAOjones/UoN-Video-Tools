@@ -34,10 +34,6 @@
 - [~] UVT-13 — RE in Schools' accessibility: the pack's extended run and declarations; the exception for the preview signed by the owner on 2026-12-08 — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
 - [ ] UVT-14 — RE in Schools' own ledger and prefix, its files moved out of this one — since 2026-12-08 — (from: PLAN-17, 2026-12-08) — blocked: the pm-skills upgrade
 
-### The shared language machinery — the owner's word of 2026-12-08
-
-- [~] UVT-15 — The Finisher's language machinery in `shared/core/language/` for Name Graphics' VNG-4: its compiler, its `Intl` writers, the remembered language's routines, the language names and the switcher's segments, in the Finisher's bytes — since 2026-12-08 — (from: VNG-4, 2026-12-08)
-
 ## Next
 
 ## Icebox
