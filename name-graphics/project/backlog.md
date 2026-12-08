@@ -31,9 +31,9 @@
 
 ### Phase 2 — one graphic, end to end
 
-- [ ] VNG-5 — The form: name, one to three lines beneath it, style, size and output, in the Finisher's step pattern — since 2026-11-05
+- [ ] VNG-5 — The form: name, up to three lines beneath it, style, size and output, in the Finisher's step pattern — since 2026-11-05
 - [ ] VNG-6 — The first neutral style drawn and saved as video and as PNG — since 2026-11-05
-- [!] VNG-7 — The UoN pack's style, from the owner's 2023 lower third and rulings (PLAN-18), drawn from the readings in its item file — since 2026-11-05 — blocked: the owner's three choices in its item file (three lines, placement, timing)
+- [ ] VNG-7 — The UoN pack's style, from the owner's 2023 lower third, rulings and choices (PLAN-18), drawn from the readings in its item file — since 2026-11-05
 
 ### The shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 
