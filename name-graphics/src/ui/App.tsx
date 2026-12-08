@@ -4,13 +4,15 @@
  * the header band, the title, the promise and the empty state, and the
  * footer band's version line. The starter's sample form, its model,
  * validation and local-storage adapter are not carried (VNG-14): nothing
- * typed is stored (the rules' Always). English only; VNG-4 adds zh-Hans and
- * ms-MY, VNG-5 the form.
+ * typed is stored (the rules' Always). Its words are the current language's
+ * table (VNG-4, `src/i18n/`); VNG-5 adds the form.
  */
 
 import { Heading, SkipToContent } from '@carbon/react'
 
+import { t } from '../i18n'
 import { brandLogo } from './brand'
+import { useLanguage } from './use-language'
 
 /** What the page shows that is worked out at start-up. */
 export interface AppProps {
@@ -19,8 +21,9 @@ export interface AppProps {
 }
 
 /**
- * The page, mounted once by `src/root.tsx`. Pure: no state, nothing read or
- * written outside the render.
+ * The page, mounted once by `src/root.tsx`, in the current language: it
+ * renders again when the language changes (`useLanguage`), and reads nothing
+ * else outside its props.
  *
  * The header band is deliberately not sticky: a band that follows the scroll
  * can sit on top of the focused control (WCAG 2.4.11), so Carbon's UI shell
@@ -31,11 +34,13 @@ export interface AppProps {
  * is then empty.
  */
 export function App({ version }: AppProps) {
+  useLanguage()
+  const words = t()
   return (
     <>
       {/* Drawn over the header band when focused, so in the band's roles. */}
       <SkipToContent className="on-brand" href="#main">
-        Skip to main content
+        {words.app.skipLink}
       </SkipToContent>
       <header className="band band--header on-brand">
         <div className="band-inner" id="brand-header">
@@ -49,17 +54,14 @@ export function App({ version }: AppProps) {
         {/* The title belongs to the content, not the band, as in the Finisher.
             Outside any Carbon `Section`, so `Heading` is the page's h1; a
             later item's panel in a `Section` gets an h2 by itself. */}
-        <Heading className="page-title">Video Name Graphics</Heading>
+        <Heading className="page-title">{words.app.title}</Heading>
         {/* The promise, then the empty state said rather than left blank
             (UI-STANDARDS.md -> Empty and no-data states). Paragraphs spaced
             by their margins, not a Carbon Stack's gap (src/styles/app.css). */}
         <div className="lede">
-          <p>
-            Make a name graphic for your video: your name, and a second line if you want one, such as your role. Save
-            it as a transparent video to lay over your footage in Clipchamp, or as a still picture.
-          </p>
-          <p>The graphic is made on your device, and nothing you type is uploaded.</p>
-          <p>This preview cannot make a graphic yet.</p>
+          <p>{words.lede.promise}</p>
+          <p>{words.lede.privacy}</p>
+          <p>{words.lede.empty}</p>
         </div>
       </main>
       <footer className="band band--footer on-brand">
