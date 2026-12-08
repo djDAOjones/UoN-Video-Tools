@@ -13,7 +13,8 @@
  * (`<name> translation: <language>`). Nothing typed on the page goes in it
  * (the rules' Always), and no body is prefilled: what to say is the reader's.
  *
- * @param address - The pack's one plain address, held to that shape by `scripts/brand-packs.mjs`.
+ * @param address - The pack's one plain address, held to that shape by `scripts/brand-packs.mjs`; a `%` in it, which
+ *   that shape allows, is written `%25`, so the address the mail program reads is the pack's (Codex's close check).
  * @param title - The page's title in English, whatever language is shown.
  * @param languageName - The language's name in its own language and script.
  * @returns The link, its subject percent-encoded.
@@ -23,5 +24,5 @@ export function translationFeedbackMailto(
   title: string,
   languageName: string,
 ): string {
-  return `mailto:${address}?subject=${encodeURIComponent(`${title} translation: ${languageName}`)}`
+  return `mailto:${address.replaceAll('%', '%25')}?subject=${encodeURIComponent(`${title} translation: ${languageName}`)}`
 }

@@ -13,6 +13,20 @@ import { chromium } from '@playwright/test'
 import { packIds, readPack } from './brand-packs.mjs'
 import { contentType, locate, readBuild } from './serve-files.mjs'
 
+/**
+ * A `mailto:` link's address as a mail program reads it, percent escapes decoded; null where they cannot be.
+ *
+ * @param {string} pathname the link's path, its address as written
+ * @returns {string | null} the address decoded, or null
+ */
+function decoded(pathname) {
+  try {
+    return decodeURIComponent(pathname)
+  } catch {
+    return null
+  }
+}
+
 /** The languages a computer translated, as `src/config/languages.ts` lists them, each with its name in itself. */
 const TRANSLATED = [
   { tag: 'zh-Hans', name: '中文' },
@@ -136,11 +150,11 @@ export async function pageProblems(directory, base, pack, browser, brands) {
         if (translationFeedback !== null && href === null)
           found.push(`the ${tag} note has ${count} link(s), not the one to ${translationFeedback}`)
         if (translationFeedback !== null && href !== null) {
-          const want = `mailto:${translationFeedback}?subject=${encodeURIComponent(`${title} translation: ${name}`)}`
+          const want = `mailto:${translationFeedback.replaceAll('%', '%25')}?subject=${encodeURIComponent(`${title} translation: ${name}`)}`
           const mail = URL.canParse(href) ? new URL(href) : null
           if (
             href !== want ||
-            mail?.pathname !== translationFeedback ||
+            decoded(mail?.pathname ?? '') !== translationFeedback ||
             [...(mail?.searchParams.keys() ?? [])].join() !== 'subject'
           ) {
             found.push(

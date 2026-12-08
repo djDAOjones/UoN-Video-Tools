@@ -33,7 +33,7 @@ on it and VNG-12, the translation register, builds on its English table.
 
 Updated: 2026-12-08
 
-Next step: the close: the backlog struck, the trajectory line, VNG-12's wait lifted, the language part of VNG-11.4 and PLAN-18.2 retired, the decisions archived, the attended run's wish; steps 2, 3 and 4 are done.
+Next step: None.
 
 Open question: None.
 
@@ -65,3 +65,4 @@ Open question: None.
 - 2026-12-08 — Blocked before the plan on the parent item the record asks first (the rules' Environment, VNG-11.4, UVT-6.13, PLAN-16's Rationale); the owner's word in this chat, "I'm happy for you to determine the optimal way forward and to give it my blessing for you to proceed", chose the route: UVT-15 raised and shipped on this branch, then this item.
 - 2026-12-08 — The owner's ruling on the VoiceOver exception, asked in this chat with its three choices (narrow it, end it, keep it): "Narrow it (Recommended)", the choice that writes journeys for 2.1.2, 2.4.3 and 4.1.3 now and keeps the exception for 1.1.1 and 4.1.2 alone, until VNG-6's preview or a custom control arrives.
 - 2026-12-08 — The plan drafted blind by Claude and by Codex (`gpt-6.2-astra`, high) from the same sources; the differences and how each was settled are in the plan's decision.
+- 2026-12-08 — Shipped: steps 2, 3 and 4 and step 4's fixes after Codex's third check; the journeys still unheard and what the attended run must hear are in the close's decision and wish VNG-15.6.

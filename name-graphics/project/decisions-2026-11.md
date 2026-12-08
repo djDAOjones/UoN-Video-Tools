@@ -17,3 +17,41 @@
 **Items:** VNG-1, VNG-2, VNG-3, VNG-4
 
 **Supersedes:** none
+
+## 2026-11-26 — REFRESH-502 — The project runs pm-skills 5.0.2 (build b6a6707), by the refresh route
+
+**Decision:** the project runs pm-skills 5.0.2, build b6a6707 (the tag v5.0.2 of canon, its release folder `pm_skills/`), from 5.0.1 (fd5fb94), by the release's refresh route, in the commit before this record: five files replaced, none of the project's own (`tools/ledger.mjs` and `migrate.mjs`, `verbs/design-review.md` and `intake.md`, and `tools/VERSION` reading 5.0.2); no pack, hook or setting installed; `AGENTS.md`, `CLAUDE.md` and every file under `project/` unchanged by the refresh — because the owner's word of 2026-11-26 sends the installations on 5.0.1 to 5.0.2.
+
+**Rationale:** The route refused nothing and found the 18 files under `project/` byte-equal, the signed files among them. Every installed tool, verb, `AGENTS.md` and `CLAUDE.md` now equals v5.0.2's bytes (26 files). At the base and after the refresh, `node tools/check.mjs` gave 0 failures and 0 warnings and `npm run check` was green, 126 tests. The start read differs only by this item's heading and line and by the empty CLOSED heading, pm-skills 5.0.1's, that 5.0.2's read leaves out. REFRESH-501 kept the repository on one version for the merge with the Finisher; the Finisher takes the same refresh in its own pull request, so both ledgers run 5.0.2 once both merge. Rollback: revert the refresh commit, or the pull request's merge commit.
+
+**Supersedes:** 2026-11-26 — REFRESH-501 — The project runs pm-skills 5.0.1 (build fd5fb94), by the refresh route, after the lab build is restored to the 5.0.0 release
+
+**Deferred:** none
+
+## 2026-11-26 — VNG-11 — Shared, not copied: Name Graphics joins the Finisher in one repository as `name-graphics/`, code two tools need in `shared/`
+
+**Decision:** the project's history is merged into the Finisher's repository, renamed `djDAOjones/UoN-Video-Tools`, as the folder `name-graphics/` with its own ledger; code both tools need moves to `shared/` and is imported by path, not copied and owned; a parent ledger at the root owns `shared/`, and a change there is a parent item that closes only with every tool's gate green — because the owner chose one parent with shared base code on 2026-11-25.
+
+**Rationale:** The owner's words of 2026-11-25, verbatim, are in VNG-11's item file; the plan and the fifteen answers (D1 to D15, "approves everything") are the Finisher's restructure prompt. Nothing shared had drifted since the copy at 27f51dd, and the open backlog names Finisher code five more times (VNG-2, VNG-4, VNG-5, VNG-8, VNG-9), so copying would make every shared fix twice. A throwaway spike on 2026-11-26 proved this project's tree byte-equal under `name-graphics/`, its two SHAs resolving and its gate green on the one root install. Brands stay packs chosen at build time.
+
+**Supersedes:** 2026-11-05 — INTAKE — Video Name Graphics founded as the UoN Video Finisher's sibling: its own repository, code copied and owned, brands as build-time packs
+
+**Deferred:** none
+
+## 2026-11-26 — REFRESH-501 — The project runs pm-skills 5.0.1 (build fd5fb94), by the refresh route, after the lab build is restored to the 5.0.0 release
+
+**Decision:** the project runs pm-skills 5.0.1, build fd5fb94 (the tag v5.0.1 of canon, its release folder `pm_skills/`), as the Finisher does, by the release's refresh route in its own commit (74b5d07), after a commit (9b81e5d) that puts back the 5.0.0 release's own copies over the lab build 4ab66b5 the project was founded on; nothing under `project/` is written — because the owner's decision D8 of 2026-11-25 takes Name Graphics to 5.0.1 before it is merged with the Finisher, so the merged repository holds one pm-skills version.
+
+**Rationale:** The owner named the release on 2026-11-26: "<https://github.com/djDAOjones/PM-Skills>". It was cloned outside OneDrive; its tag v5.0.1 is fd5fb94, the build REFRESH-501 gave the Finisher, and all 26 of the Finisher's installed tool, verb and contract files equal `pm_skills/` there. The lab build 4ab66b5 is in no history of canon: not one of the project's tool files was a blob of it, only `AGENTS.md`. So the route, named any released build as the installed one, refused with 19 reasons, each "a local edit no decision carries ... or restore the pm-skills copy". The restore took the 5.0.0 release (a2a4b37), whose file list is the project's plus `tools/VERSION`; then the route replaced seven files (`tools/VERSION`, `check.mjs`, `harness.mjs`, `ledger.mjs`, `migrate.mjs`, `read.mjs`, `verbs/intake.md`) and found the 17 files under `project/` byte-equal. Both steps ran first on a throwaway clone with the same result. The ledger already passed 5.0.1's checker before either step. At each commit `node tools/check.mjs` gave 0 failures and 0 warnings and `npm run check` was green, 126 tests. A canon v5.0.2 exists; the repository stays on one version, 5.0.1, and a later refresh takes every ledger together. It supersedes INTAKE's "pm-next v3.1 ledger at PM-Skills lab 4ab66b5" and nothing else of it. Rollback: revert 74b5d07, then 9b81e5d.
+
+**Supersedes:** 2026-11-05 — INTAKE — Video Name Graphics founded as the UoN Video Finisher's sibling: its own repository, code copied and owned, brands as build-time packs
+
+**Deferred:** none
+
+## 2026-11-05 — VNG-1 — The seed: the Finisher's tooling, core and shell copied at 27f51dd; the neutral pack a grey ramp; the gate without the neutral-build check until VNG-2
+
+**Decision:** the seed copies the Finisher's dev tooling (its nine dev dependencies, no runtime one), `src/core/` and `tokens.carbon.css` at 27f51dd, cuts `app.css` to the rules the shell's elements use, and gives the neutral pack Carbon's grey ramp for every colour role; `app.css` imports `brands/neutral/tokens.css` directly and the gate is the Finisher's code and docs checks plus the v3 checker — because VNG-1's criteria say so, and the build-time pack choice and the neutral-build check are VNG-2's.
+
+**Rationale:** The neutral pack's rule is "a palette chosen for contrast alone" (brands/README.md); a grey ramp is no organisation's colour, and Carbon's grey steps already sit beside its status ramp in `tokens.carbon.css`. Light: grey-10 page, white panels, grey-100 text, grey-70 secondary (7.1:1 on grey-10, the tightest pair), grey-90 primary; dark and `.on-brand`: grey-100 ground, white text, grey-20 secondary, grey-10 primary; every pair is held by `test/contrast.test.ts`. The neutral band has no logo, so `--brand-logo-height` is the 44 px target floor, room for VNG-4's switcher. `app.css` keeps only rules a shell element uses — skip link, focus, bands, title, lede, version line, the body and title type roles and the forced-colours focus ring — so the item's "Finisher lines 1–475 and the page title, status, mono and forced-colours rules" yielded no status or mono rule: the shell has neither element. Not copied: the Finisher's Xerte build mode (VNG-9), branding-asset plugins, the audio tests' 30 s timeout, `check:placeholders`, `check:build`, `check:memory`. The UoN-only contrast assertions (no black, Nottingham Blue grounds) go with VNG-2's UoN pack. `src/main.ts` is a new cut of the Finisher's: error capture and the version line. `.claude/launch.json` names this project's dev server.
+
+**Supersedes:** none

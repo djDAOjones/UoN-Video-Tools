@@ -21,4 +21,10 @@ describe('the better-wording link', () => {
       'mailto:a@b.org?subject=T%20translation%3A%20Bahasa%20Malaysia',
     )
   })
+
+  it('keeps a percent sign in the address the address, not an escape', () => {
+    const link = translationFeedbackMailto('team%41@example.org', 'T', '中文')
+    expect(link.startsWith('mailto:team%2541@example.org?')).toBe(true)
+    expect(decodeURIComponent(new URL(link).pathname)).toBe('team%41@example.org')
+  })
 })

@@ -27,7 +27,6 @@
 ### Phase 1 — the seed, the brand packs and the output format
 
 - [!] VNG-3 — The output spike: the transparent video Clipchamp keeps, at 4K and HD, its size and time measured, and the PNG — since 2026-11-05 — blocked: the owner's Clipchamp check of the spike's files
-- [~] VNG-4 — The three languages: the Finisher's language machinery and switcher, the page's words in en-GB, zh-Hans and ms-MY — since 2026-11-05
 
 ### Phase 2 — one graphic, end to end
 
@@ -37,7 +36,7 @@
 
 ### The shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 
-- [ ] VNG-12 — Name Graphics' words in the translation register every tool shares — since 2026-11-26 — blocked: UVT-4 and VNG-4's English table
+- [ ] VNG-12 — Name Graphics' words in the translation register every tool shares — since 2026-11-26
 
 ## Next
 
