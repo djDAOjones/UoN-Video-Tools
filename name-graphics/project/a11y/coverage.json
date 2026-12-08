@@ -4,7 +4,7 @@
   "features": {
     "media": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx renders no audio, video or other media: the skip link, the header band, a heading, three paragraphs and the footer's version line"
+      "evidence": "src/ui/App.tsx renders no audio, video or other media: the skip link, the header band with the language switcher, on a translated page the machine-translation note, a heading, three paragraphs and the footer's version line"
     },
     "live-media": {
       "state": "absent",
@@ -16,7 +16,7 @@
     },
     "pdf": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx offers no document or link to one: its one link is the skip link to #main"
+      "evidence": "src/ui/App.tsx offers no document or link to one: its links are the skip link to #main and, in a branded build's translated page, the note's mailto: link (src/ui/machine-note.tsx)"
     },
     "native-ios": {
       "state": "absent",
@@ -32,7 +32,7 @@
     },
     "moving-content": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx is pure and holds no state: nothing moves, scrolls or updates on its own after the one render (src/root.tsx)"
+      "evidence": "nothing moves, scrolls or updates on its own: the page renders again only on a press of the language switcher (src/ui/language-switcher.tsx), the reader's own action"
     },
     "authentication": {
       "state": "absent",
@@ -48,11 +48,11 @@
     },
     "interruptions": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx has no status line, alert or live region; nothing updates after the one render"
+      "evidence": "no alert or pushed update: the one status line (src/ui/language-switcher.tsx) speaks only after the reader's own press that changed the language, never on its own"
     },
     "pointer-gestures": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx's only control is the skip link, activated by a single click or tap"
+      "evidence": "src/ui/App.tsx's controls, the skip link and the three language buttons, each act on a single click or tap"
     },
     "device-motion": {
       "state": "absent",
@@ -60,23 +60,23 @@
     },
     "hover-focus-content": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx shows nothing on hover: no title attribute, tooltip or toggletip; the skip link shows itself on focus, no added content"
+      "evidence": "src/ui/App.tsx shows nothing on hover: no title attribute, tooltip or toggletip; the skip link shows itself on focus, and the language buttons show only their focus outline, no added content"
     },
     "keyboard-shortcuts": {
       "state": "absent",
-      "evidence": "no key handler in src/ or the shared core it loads: the page's only listeners are diagnostics' error and unhandledrejection (shared/core/diagnostics.ts)"
+      "evidence": "no key handler in src/ or the shared core it loads: the language buttons are native buttons, pressed by Enter or Space as any button; the page's only listeners besides React's are diagnostics' error and unhandledrejection (shared/core/diagnostics.ts)"
     },
     "user-input": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx has no form, input or editable region: the form is VNG-5's"
+      "evidence": "src/ui/App.tsx has no form, input or editable region: the language buttons are actions, a choice among three, as on the lobbies (the plan's decision of 2026-12-08); the form is VNG-5's"
     },
     "page-set": {
       "state": "absent",
-      "evidence": "one page: vite.config.ts's one input, index.html"
+      "evidence": "one page: vite.config.ts's one input, index.html; a language change shows the same page in another language, at the same address"
     },
     "languages": {
-      "state": "absent",
-      "evidence": "one language, English, declared by lang=\"en-GB\" on index.html's html element; zh-Hans and ms-MY are VNG-4's"
+      "state": "present",
+      "evidence": "three languages, en-GB, zh-Hans and ms-MY, chosen on the switcher (src/ui/language-switcher.tsx, src/config/languages.ts): <html lang> follows the language shown (src/ui/document-text.ts), and each button names its language in itself with its own lang"
     },
     "canvas": {
       "state": "absent",
@@ -989,10 +989,7 @@
     "3.1.2": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "languages"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []

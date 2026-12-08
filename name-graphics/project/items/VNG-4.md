@@ -33,7 +33,7 @@ on it and VNG-12, the translation register, builds on its English table.
 
 Updated: 2026-12-08
 
-Next step: step 4, the switcher, its status, the note and its link (the address joins `__BRAND__` and `check:build` there, with the built page's restore and `mailto:` checks), and the accessibility pack's states and journeys; steps 2 and 3 are done.
+Next step: the close: the backlog struck, the trajectory line, VNG-12's wait lifted, the language part of VNG-11.4 and PLAN-18.2 retired, the decisions archived, the attended run's wish; steps 2, 3 and 4 are done.
 
 Open question: None.
 

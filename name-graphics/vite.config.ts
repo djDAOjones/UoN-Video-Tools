@@ -66,7 +66,7 @@ function packLicences(folder: string): Plugin {
  */
 export default defineConfig(({ mode }) => {
   const pack = packForMode(mode)
-  const { name, logo, languageKey } = readPack(pack)
+  const { name, logo, languageKey, translationFeedback } = readPack(pack)
   return {
     // A GitHub Pages project site serves from `/<repo>/`, not the root. The
     // deploy workflow sets BASE_PATH; local dev leaves it unset and stays at
@@ -96,7 +96,7 @@ export default defineConfig(({ mode }) => {
       __APP_VERSION__: JSON.stringify(`v${pkg.version}`),
       __BUILD_ID__: JSON.stringify(buildId()),
       // The active pack's data the page uses; its words are the build check's alone.
-      __BRAND__: JSON.stringify({ name, logo, languageKey }),
+      __BRAND__: JSON.stringify({ name, logo, languageKey, translationFeedback }),
     },
     build: {
       target: 'esnext',
