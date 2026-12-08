@@ -6,12 +6,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.app.json && vite build",
+    "build": "tsc --noEmit -p tsconfig.app.json && node scripts/check-media.mjs && vite build && node scripts/private-media.mjs place dist",
     "preview": "vite preview",
     "test": "vitest run --maxWorkers=3",
     "typecheck": "tsc --noEmit -p tsconfig.core.json && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p src/workers && tsc --noEmit -p tsconfig.test.json && node ../scripts/check-projects.mjs --project tsconfig.core.json --project tsconfig.app.json --project src/workers/tsconfig.json --project tsconfig.test.json --entry src/root.tsx",
     "lint": "eslint . --max-warnings 0",
     "check:build": "node scripts/check-build.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run check:build"
+    "check:media": "node scripts/check-media.mjs",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run check:media && npm run check:build"
   }
 }

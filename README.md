@@ -9,7 +9,7 @@ in one repository, `djDAOjones/UoN-Video-Tools`.
 | --- | --- | --- |
 | `finisher/` | The UoN Video Finisher: brands, loudness-normalises and encodes one educational video | `finisher/project/`, IDs `VH-n` |
 | `name-graphics/` | Video Name Graphics: a lower-third name graphic as transparent video or a PNG | `name-graphics/project/`, IDs `VNG-n` |
-| `re-schools/` | The RE in Schools Video Tool: a research project's interview recording trimmed, with its title card, music and partner ending; not published to the preview (`re-schools/README.md`) | the parent's for now (PLAN-17) |
+| `re-schools/` | The RE in Schools Video Tool: a research project's interview recording trimmed, with its title card, music and partner ending; in the repository with placeholder media, the organisations' own kept on disk; not on the preview yet (`re-schools/README.md`) | the parent's for now (PLAN-17) |
 | `shared/` | Code two tools need, imported by path, one copy (`shared/README.md`) | the parent's |
 | `lobby/` | The lobbies: a TSX component rendered at build time to one static page per edition and home (`scripts/build-lobby.mjs`), the staff lobby at the top of the preview, and a staff and a student lobby for Xerte | the parent's |
 
@@ -56,8 +56,10 @@ What comes next, ledger by ledger, is [NEXT_STEPS.md](NEXT_STEPS.md).
 
 ## The preview
 
-Every push to `main` runs every gate, builds each tool into its own
-folder of one GitHub Pages site and puts the staff lobby at the top:
+Every push to `main` runs every gate, builds the Finisher's two editions
+and Name Graphics each into its own folder of one GitHub Pages site and
+puts the staff lobby at the top; the RE in Schools Video Tool is gated and
+not built into it yet:
 
 - the lobby: <https://djdaojones.github.io/UoN-Video-Tools/>
 - the Finisher, staff edition: <https://djdaojones.github.io/UoN-Video-Tools/finisher/>

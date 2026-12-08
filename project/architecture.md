@@ -100,7 +100,7 @@ flowchart LR
 
 - The lobby is static HTML rendered from `lobby/Lobby.tsx`, a page per
   edition and home with one inline script and no service worker: the
-  preview's staff edition links each tool here; Xerte's two link each
+  preview's staff edition links the Finisher and Name Graphics here; Xerte's two link each
   released tool's Xerte page, Name Graphics not until it ships; Route
   Plotter is on Xerte.
 - UoN Video Finisher is a TypeScript app built by Vite that runs in
@@ -114,7 +114,8 @@ flowchart LR
   graphic yet; its own backlog builds the tool, and its own record
   draws it.
 - The RE in Schools Video Tool (UVT-12) is a React page and its
-  render worker, run from a local build, published nowhere (PLAN-17).
+  render worker, run from a local build, published nowhere; its
+  media is on disk, placeholders in git.
 - Staff open the lobby and use both tools, and a student can use
   either on the preview; GitHub Pages serves them all from `main`'s
   build.

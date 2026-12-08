@@ -49,6 +49,9 @@ const PERCENT = 100
 /** Progress is said to a screen reader in steps of this many percent. */
 const ANNOUNCE_STEP_PERCENT = 10
 
+/** Whether this copy holds the repository's placeholder pictures and music, not the project's own. */
+const PLACEHOLDER_MEDIA = __MEDIA_KIND__ === 'placeholder'
+
 /** Whether this browser has the video encoder the tool is built on. */
 const SUPPORTED = typeof VideoEncoder !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
 
@@ -300,6 +303,15 @@ export function App({ version }: AppProps) {
           </p>
           <p>The video is made on this computer. Your recording is not uploaded anywhere.</p>
         </div>
+        {PLACEHOLDER_MEDIA && (
+          <InlineNotification
+            kind="info"
+            lowContrast
+            hideCloseButton
+            title="This copy uses placeholder pictures and music."
+            subtitle="The project’s illustrations, the partners’ logos and the music are not kept in the public repository. Videos for the project are made on the project team’s copy, which has them."
+          />
+        )}
         {!SUPPORTED && (
           <InlineNotification
             kind="error"
