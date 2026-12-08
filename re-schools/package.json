@@ -9,10 +9,23 @@
     "build": "tsc --noEmit -p tsconfig.app.json && node scripts/check-media.mjs && vite build && node scripts/media.mjs place dist",
     "preview": "vite preview",
     "test": "vitest run --maxWorkers=3",
-    "typecheck": "tsc --noEmit -p tsconfig.core.json && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p src/workers && tsc --noEmit -p tsconfig.test.json && node ../scripts/check-projects.mjs --project tsconfig.core.json --project tsconfig.app.json --project src/workers/tsconfig.json --project tsconfig.test.json --entry src/root.tsx",
+    "typecheck": "tsc --noEmit -p tsconfig.core.json && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p src/workers && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tests/a11y && node ../scripts/check-projects.mjs --project tsconfig.core.json --project tsconfig.app.json --project src/workers/tsconfig.json --project tsconfig.test.json --project tests/a11y/tsconfig.json --entry src/root.tsx",
     "lint": "eslint . --max-warnings 0",
     "check:build": "node scripts/check-build.mjs",
     "check:media": "node scripts/check-media.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run check:media && npm run check:build"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run check:media && npm run check:build && npm run a11y",
+    "a11y": "node ../scripts/link-root-install.mjs . && node tools/a11y-run.mjs",
+    "a11y:sample": "node ../scripts/link-root-install.mjs . && node tools/a11y-sample.mjs",
+    "a11y:doctor": "node ../scripts/link-root-install.mjs . && node tools/a11y-doctor.mjs",
+    "a11y:extended": "node ../scripts/link-root-install.mjs . && node tools/a11y-extended.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@guidepup/guidepup": "0.36.4",
+    "@guidepup/setup": "0.29.3",
+    "@playwright/test": "1.56.1",
+    "axe-core": "4.13.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-jsx-a11y": "6.10.2"
   }
 }

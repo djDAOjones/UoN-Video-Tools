@@ -32,7 +32,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-export const TOOLS = ['finisher', 'name-graphics']
+export const TOOLS = ['finisher', 'name-graphics', 're-schools']
 
 const EXACT = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'))

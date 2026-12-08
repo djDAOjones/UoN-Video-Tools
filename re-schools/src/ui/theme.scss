@@ -4,12 +4,16 @@
 // the styles of the components the page renders are compiled. Carbon's tokens are declared again on `.on-brand-blue`,
 // since a custom property's var() is resolved where it is declared and a band re-assigns the roles.
 @use 'sass:map';
-@use '@carbon/react/scss/config' with ($css--font-face: false);
-@use '@carbon/react/scss/type' with ($font-families: (
-  'sans': var(--font-body),
-  'serif': var(--font-body),
-  'mono': var(--font-mono),
-));
+@use '@carbon/react/scss/config' with (
+  $css--font-face: false
+);
+@use '@carbon/react/scss/type' with (
+  $font-families: (
+    'sans': var(--font-body),
+    'serif': var(--font-body),
+    'mono': var(--font-mono),
+  )
+);
 @use '@carbon/react/scss/themes';
 // Carbon token: the pack's role. Hover and other states the pack does not name keep Carbon's white-theme defaults
 // (opaque greys such as layer-hover-01, translucent overlays such as background-hover), no organisation's colour and
@@ -63,8 +67,12 @@ $pack-roles: (
   support-error: var(--support-error),
   support-success: var(--support-success),
   support-warning: var(--support-warning),
+  // The information notice's stripe and icon (UVT-13): the interactive role, which holds 3:1 on the layer in either scheme.
+  support-info: var(--interactive),
 );
-@use '@carbon/react/scss/theme' with ($theme: map.merge(themes.$white, $pack-roles));
+@use '@carbon/react/scss/theme' with (
+  $theme: map.merge(themes.$white, $pack-roles)
+);
 @use '@carbon/react/scss/reset';
 @use '@carbon/react/scss/layout';
 @use '@carbon/react/scss/components/ui-shell/header';
@@ -76,6 +84,7 @@ $pack-roles: (
 @use '@carbon/react/scss/components/file-uploader';
 @use '@carbon/react/scss/components/progress-bar';
 @use '@carbon/react/scss/components/notification';
+@use '@carbon/react/scss/components/slider';
 
 :root,
 .on-brand-blue {
@@ -89,6 +98,13 @@ $pack-roles: (
   --cds-button-tertiary: var(--interactive);
   --cds-button-tertiary-hover: var(--interactive-hover);
   --cds-button-tertiary-active: var(--interactive-active);
+  // The low-contrast notices on the layer role in either scheme (UVT-13): Carbon's tinted grounds are white-theme
+  // values that stayed light in the dark scheme under its white text-primary, unreadable. The kind is still said by
+  // the title, the icon and the stripe in its support colour.
+  --cds-notification-background-error: var(--layer-01);
+  --cds-notification-background-success: var(--layer-01);
+  --cds-notification-background-info: var(--layer-01);
+  --cds-notification-background-warning: var(--layer-01);
 }
 
 :root {
@@ -99,6 +115,16 @@ $pack-roles: (
   // The forms kind's focus outline, 3 px outside the control (WCAG 2.4.12 and 2.4.13): wider than the shared
   // tokens' 2 px rule for the page's own elements, as the starter set it and VNG-15's criterion names it.
   --focus-outline-width: 3px;
+}
+
+// Carbon fades a button's colours over 70 ms when it changes state: Create, enabled by the title just typed, was drawn
+// grey under its white text for that moment, 1.71:1 (UVT-13, WCAG 1.4.3 and 1.4.6); its drop zone and fields fade
+// over 110 ms the same way, the drop zone's words passing 1.05:1 as a job ends. Carbon's parts change at once instead;
+// its selectors outrank a plain one, hence !important.
+[class*='cds--'],
+[class*='cds--']::before,
+[class*='cds--']::after {
+  transition: none !important;
 }
 
 // Focus at 2.4.12 and 2.4.13: the outline outside the control. Carbon's own inset ring changed less than a 2 px
