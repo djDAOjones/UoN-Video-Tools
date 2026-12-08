@@ -11,7 +11,7 @@ import { createServer } from 'node:http'
 import { chromium } from '@playwright/test'
 
 import { packIds, readPack } from './brand-packs.mjs'
-import { contentType, locate, readBuild } from './serve-build.mjs'
+import { contentType, locate, readBuild } from './serve-files.mjs'
 
 /** The languages a computer translated, as `src/config/languages.ts` lists them, each with its name in itself. */
 const TRANSLATED = [

@@ -1,6 +1,6 @@
-// Types for scripts/serve-build.mjs (VNG-15), for the tests project, which imports it to test how the accessibility
-// gate's server answers a request; after scripts/check-build.d.mts. The JSDoc in the script is the source; keep the two
-// equal.
+// Types for scripts/serve-files.mjs (VNG-15's, moved out of scripts/serve-build.mjs by VNG-4), for the tests project,
+// which imports it to test how the accessibility gate's server answers a request; after scripts/check-build.d.mts. The
+// JSDoc in the script is the source; keep the two equal.
 
 /** The type a file in the build is served as, by its extension; an unknown one is plain bytes. */
 export declare function contentType(name: string): string

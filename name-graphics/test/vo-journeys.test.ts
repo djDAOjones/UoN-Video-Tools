@@ -21,24 +21,48 @@ import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Every role a source file writes, read by the TypeScript parser, so no spelling escapes it (Codex's step-4 recheck): a
- * JSX `role` attribute, a property named `role` in an object, and `setAttribute('role', …)`; a value that is not a
- * literal string reads as `<computed>`.
+ * Every role a source file writes, read by the TypeScript parser, so no spelling escapes it (Codex's step-4 rechecks): a
+ * JSX `role` attribute, a property named `role` in an object, an assignment to an element's `role`, and
+ * `setAttribute('role', …)`; a name or value held in a `const` of the same file is read through it. A value that is not
+ * a literal string reads as `<computed>`, and so does any name that cannot be read: a computed key, an element access
+ * or a `setAttribute` whose name is not a literal string, since it may be `role`.
  */
 function writtenRoles(file: string, text: string): string[] {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
   const found: string[] = []
+  // The file's `const` names bound to a literal string, so `const key = 'role'` reads as 'role'; a name the file
+  // declares more than once, in any scope or way, is read as no constant, so a shadowing name cannot hide one
+  // (Codex's step-4 fixes recheck).
+  const constants = new Map<string, string>()
+  const declarations = new Map<string, number>()
+  const gather = (node: ts.Node): void => {
+    if ((ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node) || ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isImportSpecifier(node) || ts.isImportClause(node) || ts.isNamespaceImport(node)) && node.name && ts.isIdentifier(node.name))
+      declarations.set(node.name.text, (declarations.get(node.name.text) ?? 0) + 1)
+    if (ts.isVariableDeclarationList(node) && node.flags & ts.NodeFlags.Const)
+      for (const d of node.declarations) if (ts.isIdentifier(d.name) && d.initializer && (ts.isStringLiteral(d.initializer) || ts.isNoSubstitutionTemplateLiteral(d.initializer))) constants.set(d.name.text, d.initializer.text)
+    ts.forEachChild(node, gather)
+  }
+  gather(source)
+  for (const [name, count] of declarations) if (count > 1) constants.delete(name)
   const value = (node: ts.Node | undefined): string => {
     if (node && ts.isJsxExpression(node)) return value(node.expression)
-    if (node && ts.isParenthesizedExpression(node)) return value(node.expression)
+    if (node && (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node))) return value(node.expression)
+    if (node && ts.isIdentifier(node) && constants.has(node.text)) return constants.get(node.text) ?? '<computed>'
     return node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) ? node.text : '<computed>'
   }
   const named = (name: ts.Node) => (ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : ts.isComputedPropertyName(name) ? value(name.expression) : '')
+  // A name that may be `role`: `role` itself, or one that cannot be read.
+  const mayBeRole = (name: string) => name === 'role' || name === '<computed>'
   const visit = (node: ts.Node): void => {
     if (ts.isJsxAttribute(node) && node.name.getText(source) === 'role') found.push(value(node.initializer))
-    if (ts.isPropertyAssignment(node) && named(node.name) === 'role') found.push(value(node.initializer))
+    if (ts.isPropertyAssignment(node) && mayBeRole(named(node.name))) found.push(named(node.name) === 'role' ? value(node.initializer) : '<computed>')
     if (ts.isShorthandPropertyAssignment(node) && node.name.text === 'role') found.push('<computed>')
-    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'setAttribute' && value(node.arguments[0]) === 'role') found.push(value(node.arguments[1]))
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+      const left = node.left
+      if (ts.isPropertyAccessExpression(left) && left.name.text === 'role') found.push(value(node.right))
+      if (ts.isElementAccessExpression(left) && mayBeRole(value(left.argumentExpression))) found.push(value(left.argumentExpression) === 'role' ? value(node.right) : '<computed>')
+    }
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'setAttribute' && mayBeRole(value(node.arguments[0]))) found.push(value(node.arguments[0]) === 'role' ? value(node.arguments[1]) : '<computed>')
     ts.forEachChild(node, visit)
   }
   visit(source)
@@ -95,6 +119,8 @@ interface Step {
 
 const root = join(import.meta.dirname, '..')
 const ENGINES = ['webkit', 'chromium']
+/** The one pair of VoiceOver journeys declared one per engine, as Tab is Option+Tab in WebKit: each name's engine. */
+const PAIRED: Record<string, string> = { 'tab-order-vo': 'chromium', 'tab-order-vo-webkit': 'webkit' }
 
 /** The pack's tools, by the path the command runs them from. */
 async function tools(): Promise<Tools> {
@@ -132,15 +158,17 @@ describe('the VoiceOver journeys', () => {
       'language-status-vo',
       'language-names-vo',
     ])
-    // Every row claimed in both engines: by one journey declared in both, or, where the key differs, one in each.
-    const engines = new Map<string, Set<string>>()
+    // Every journey declared in both engines, but for the one pair whose key differs by engine, one journey in each:
+    // the two the same journey in all but the key, so no row is claimed in one engine alone (Codex's step-4 third check).
     for (const j of journeys) {
-      expect(j.engines?.length, j.name).toBeGreaterThan(0)
-      for (const e of j.engines ?? []) expect(ENGINES, j.name).toContain(e)
       expect(declared.states).toContain(j.state)
-      for (const id of j.rows) engines.set(id, new Set([...(engines.get(id) ?? []), ...(j.engines ?? [])]))
+      expect(j.engines, j.name).toEqual(PAIRED[j.name] ? [PAIRED[j.name]] : ENGINES)
     }
-    for (const [id, set] of engines) expect([...set].sort(), id).toEqual([...ENGINES].sort())
+    const [chromium, webkit] = Object.keys(PAIRED).map((name) => journeys.find((j) => j.name === name))
+    expect(webkit?.state).toBe(chromium?.state)
+    expect(webkit?.rows).toEqual(chromium?.rows)
+    expect(webkit?.expected).toEqual(chromium?.expected)
+    expect(webkit?.steps.map((s) => String(s.press).replace('Option+', ''))).toEqual(chromium?.steps.map((s) => String(s.press)))
   })
 
   it('claim only rows the coverage file holds applicable', async () => {
@@ -351,8 +379,44 @@ describe('the VoiceOver journeys', () => {
   })
 
   it('find a role however the source spells it', () => {
-    const spellings = [`<b role="button" />`, `<b role={'button'} />`, `<b role={\`button\`} />`, `const p = { 'role': 'button' }`, `const p = { role: 'button' }`, `e.setAttribute('role', 'button')`, `<b role={kind} />`]
-    expect(spellings.map((text) => writtenRoles('x.tsx', text))).toEqual([['button'], ['button'], ['button'], ['button'], ['button'], ['button'], ['<computed>']])
+    const spellings = [
+      `<b role="button" />`,
+      `<b role={'button'} />`,
+      `<b role={\`button\`} />`,
+      `const p = { 'role': 'button' }`,
+      `const p = { role: 'button' }`,
+      `e.setAttribute('role', 'button')`,
+      `<b role={kind} />`,
+      `const key = 'role'; const p = { [key]: 'button' }`,
+      `const p = { [name]: 'button' }`,
+      `e.role = 'button'`,
+      `e['role'] = 'button'`,
+      `e[name] = 'button'`,
+      `const r = 'role'; e.setAttribute(r, 'button')`,
+      `e.setAttribute(name, 'button')`,
+      `const kind = 'button'; const p = { role: kind }`,
+      `function a() { const key = 'role'; e.setAttribute(key, 'button') } function b() { const key = 'lang'; return key }`,
+    ]
+    expect(spellings.map((text) => writtenRoles('x.tsx', text))).toEqual([
+      ['button'],
+      ['button'],
+      ['button'],
+      ['button'],
+      ['button'],
+      ['button'],
+      ['<computed>'],
+      ['button'],
+      ['<computed>'],
+      ['button'],
+      ['button'],
+      ['<computed>'],
+      ['button'],
+      ['<computed>'],
+      ['button'],
+      ['<computed>'],
+    ])
+    // A name that is plainly not `role` is not one.
+    expect(writtenRoles('x.ts', `const key = 'lang'; const p = { [key]: 'en-GB' }; e.setAttribute('content', 'x'); e.lang = 'en-GB'`)).toEqual([])
   })
 
   it('pass the Tab journeys and the status journey only when each press is heard at its own step', async () => {
