@@ -13,10 +13,13 @@
 // before the upload (UVT-10).
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { Buffer } from 'node:buffer'
+import { createHash } from 'node:crypto'
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { renderLobby } from './build-lobby.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
@@ -103,6 +106,8 @@ function buildSteps(text) {
       }
       const [, key, first] = m
       if (key === 'env' || key === 'with') {
+        // An inline mapping (`env: { BASH_ENV: x }`) is a form beyond this layout: refused, never read as empty.
+        if (!/^(#.*)?$/.test(first.trim())) throw new Error(`the workflow's step line ${JSON.stringify(lines[i].trim())} is not in this reader's layout`)
         while (i + 1 < lines.length && (/^ {10}[A-Za-z_][A-Za-z0-9_-]*:/.test(lines[i + 1]) || /^ *(#.*)?$/.test(lines[i + 1]))) {
           const v = lines[(i += 1)].match(/^ {10}([A-Za-z_][A-Za-z0-9_-]*): *(.*)$/)
           if (!v) continue
@@ -234,6 +239,7 @@ test('the clean check, run as CI runs it (bash -e), fails on either dist/ alone 
     ['finisher/dist alone', (d) => mkdirSync(join(d, 'finisher', 'dist'), { recursive: true }), 1],
     ['finisher/dist-student alone', (d) => mkdirSync(join(d, 'finisher', 'dist-student'), { recursive: true }), 1],
     ['name-graphics/dist alone', (d) => mkdirSync(join(d, 'name-graphics', 'dist'), { recursive: true }), 1],
+    ['re-schools/dist alone', (d) => mkdirSync(join(d, 're-schools', 'dist'), { recursive: true }), 1],
     ['an untracked file', (d) => writeFileSync(join(d, 'stray.txt'), ''), 1],
   ]
   for (const [what, make, want] of cases) {
@@ -258,12 +264,15 @@ const SITE = {
   finisher: { run: 'npm run build', dir: 'finisher', out: 'finisher/dist' },
   'finisher-student': { run: 'npm run build:student', dir: 'finisher', out: 'finisher/dist-student' },
   'name-graphics': { run: 'npm run build', dir: 'name-graphics', out: 'name-graphics/dist' },
+  // Not linked from the lobby (wish UVT-12.17): built with the repository's placeholder media (UVT-12).
+  're-schools': { run: 'npm run build', dir: 're-schools', out: 're-schools/dist' },
 }
 const BASE = (folder) => `/\${{ github.event.repository.name }}/${folder}/`
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const buildOf = (folder) => steps.findIndex((s) => s.run === SITE[folder].run && s.dir === SITE[folder].dir)
 const gather = steps.findIndex((s) => /^mkdir _site$/m.test(s.run))
 const titles = steps.findIndex((s) => /check-site-title\.mjs/.test(s.run))
+const media = steps.findIndex((s) => /re-schools\/scripts\/media\.mjs check _site\/re-schools/.test(s.run))
 const configure = steps.findIndex((s) => s.uses.startsWith('actions/configure-pages@'))
 const upload = steps.findIndex((s) => s.uses.startsWith('actions/upload-pages-artifact@'))
 /** A block's commands: its lines, comments and blank lines left out. */
@@ -294,24 +303,29 @@ test("each folder of the site is checked clean, built once by its own command at
   assert.ok(buildOf('finisher') < buildOf('finisher-student'), "the student edition is built after the staff's")
 })
 
-test('between the clean check and the gather, CI runs the three builds and nothing else; the gather runs only its own commands', () => {
+test("between the clean check and the gather, CI runs the site's builds and nothing else; the gather runs only its own commands", () => {
   const between = steps.slice(clean + 1, gather)
   const want = Object.values(SITE).map((s) => `${s.dir}: ${s.run}`).sort()
-  assert.deepEqual(between.map((s) => `${s.dir}: ${s.run}`).sort(), want, 'a step other than the three builds runs between the clean check and the gather')
+  assert.deepEqual(between.map((s) => `${s.dir}: ${s.run}`).sort(), want, "a step other than the site's builds runs between the clean check and the gather")
   const lines = ['mkdir _site', 'node scripts/build-lobby.mjs _site --edition staff --home preview', ...Object.entries(SITE).flatMap(([folder, s]) => [`cp -R ${s.out} _site/${folder}`, `test -s _site/${folder}/index.html`])]
   assert.deepEqual(commands(steps[gather].run).sort(), lines.sort(), 'the gather runs a command of its own beyond the copies and checks')
   assert.equal(commands(steps[titles].run).length, Object.keys(TITLES).length, 'the title check runs a command beyond one per edition')
 })
 
-test('the site is gathered, its titles checked and it is uploaded, each unconditionally, in that order, the upload taking the checked folder', () => {
-  const at = `the gather at ${gather}, the title check at ${titles}, the Pages configuration at ${configure}, the upload at ${upload}`
-  assert.ok(gather !== -1 && titles !== -1 && configure !== -1 && upload !== -1, at)
-  assert.ok(gather < titles && titles < configure && configure < upload, at)
+test("the site is gathered, its titles and RE in Schools' media checked and it is uploaded, each unconditionally, in that order, the upload taking the checked folder", () => {
+  const at = `the gather at ${gather}, the title check at ${titles}, the media check at ${media}, the Pages configuration at ${configure}, the upload at ${upload}`
+  assert.ok(gather !== -1 && titles !== -1 && media !== -1 && configure !== -1 && upload !== -1, at)
+  assert.ok(gather < titles && titles < media && media < configure && configure < upload, at)
   // Nothing runs between the gather, the checks and the upload, so no step can change a gathered or checked page.
   assert.equal(titles, gather + 1, at)
-  assert.equal(configure, titles + 1, at)
+  assert.equal(media, titles + 1, at)
+  assert.equal(configure, media + 1, at)
   assert.equal(upload, configure + 1, at)
-  for (const at of [gather, titles, configure, upload]) {
+  assert.deepEqual(commands(steps[media].run), ['node re-schools/scripts/media.mjs check _site/re-schools re-schools/dist'], 'the media check runs a command beyond its one')
+  // Nothing in its environment, nor anywhere in the workflow, can have bash run a file of its own before the check.
+  assert.deepEqual(steps[media].env, {}, 'the media check is given an environment of its own')
+  assert.doesNotMatch(WORKFLOW, /BASH_ENV|\bENV\b *[:=]/, 'the workflow sets a file for bash to run first')
+  for (const at of [gather, titles, media, configure, upload]) {
     assert.deepEqual(steps[at].guards, [], `step ${at} can be skipped or fail quietly`)
     assert.equal(steps[at].dir, '.', `step ${at} runs away from the root of the checkout`)
   }
@@ -325,6 +339,9 @@ test("the step reader reads a step's env and with blocks, a comment or blank lin
   assert.deepEqual(up.with, { path: 'site' })
   assert.equal(up.uses, 'actions/upload-pages-artifact@abc # v5')
   assert.deepEqual(staff.env, {})
+  for (const inline of ['        env: { BASH_ENV: /tmp/x }', '        with: {path: site}']) {
+    assert.throws(() => buildSteps(['jobs:', '  build:', '    steps:', '      - run: npm run build', inline, ''].join('\n')), /not in this reader's layout/, inline)
+  }
   assert.notEqual(student.env.BASE_PATH, BASE('finisher-student'))
 })
 
@@ -426,7 +443,7 @@ test('the title check, run as CI runs it (bash -e), passes each edition in its f
 
 test("the gather and the title check, run as CI runs them on distinct builds, put each build's page in its own folder of the site; the gather stops on each build gone, without its page or with an empty one", () => {
   const lobbyStub = "import { mkdirSync, writeFileSync } from 'node:fs'\nmkdirSync(process.argv[2], { recursive: true })\nwriteFileSync(process.argv[2] + '/index.html', 'lobby')\n"
-  const builds = { 'finisher/dist': page(TITLES.finisher), 'finisher/dist-student': page(TITLES['finisher-student']), 'name-graphics/dist': page('Video Name Graphics') }
+  const builds = { 'finisher/dist': page(TITLES.finisher), 'finisher/dist-student': page(TITLES['finisher-student']), 'name-graphics/dist': page('Video Name Graphics'), 're-schools/dist': page('RE in Schools Video Tool') }
   /** @type {[string, string | null, number][]} */
   /** @type {[string, string | null, number, 'gone' | 'no-index' | 'empty' | null][]} */
   const cases = [['every build present', null, 0, null]]
@@ -454,5 +471,112 @@ test("the gather and the title check, run as CI runs them on distinct builds, pu
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
+  }
+})
+
+/** A picture's first bytes, as a file renamed would carry them: not text. */
+const PICTURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0xff, 0xfe])
+
+test("RE in Schools' media check, run as CI runs it (bash -e), passes the files Vite wrote and the placeholders alone and stops on anything else in the folder", () => {
+  const tool = fileURLToPath(new URL('../re-schools/', import.meta.url))
+  const mark = (kind) => `<!doctype html><html><head><meta name="re-schools-media" content="${kind}"><title>RE in Schools Video Tool</title></head><body></body></html>`
+  const page = (head) => `<!doctype html><html><head>${head}<title>RE in Schools Video Tool</title></head><body></body></html>`
+  // Each change is made by the build, so its record vouches for it, or after it, as a file put in the gathered folder.
+  /** @type {[string, (site: string) => void, number, 'build' | 'after'][]} */
+  const cases = [
+    ['the placeholders alone', () => {}, 0, 'build'],
+    ["the page's one mark with other quoting and order", (site) => writeFileSync(join(site, 'index.html'), page("<META content='placeholder' NAME=re-schools-media>")), 0, 'build'],
+    ['a file under media/ the manifest does not pin', (site) => writeFileSync(join(site, 'media', 'logos', 'other.png'), 'x'), 1, 'after'],
+    ['a pinned file changed', (site) => writeFileSync(join(site, 'media', 'logos', 'project.png'), 'x'), 1, 'after'],
+    ['a pinned file gone', (site) => rmSync(join(site, 'media', 'music', 'sting-opening.wav')), 1, 'after'],
+    ['a script in assets/ Vite did not write', (site) => writeFileSync(join(site, 'assets', 'extra-abc.js'), 'export const x = 1'), 1, 'after'],
+    ['a stylesheet in assets/ Vite did not write', (site) => writeFileSync(join(site, 'assets', 'extra-abc.css'), 'a{}'), 1, 'after'],
+    ['a script Vite wrote, changed after', (site) => writeFileSync(join(site, 'assets', 'app.js'), 'console.log(2)'), 1, 'after'],
+    ['a script Vite wrote, gone after', (site) => rmSync(join(site, 'assets', 'app.js')), 1, 'after'],
+    ['no record of what Vite wrote', (site) => rmSync(join(site, '..', '..', 're-schools', 'dist.build-record.json')), 1, 'after'],
+    ['a picture beside the page', (site) => writeFileSync(join(site, 'logo.png'), 'x'), 1, 'build'],
+    ['a picture inline in a script', (site) => writeFileSync(join(site, 'assets', 'app.js'), 'const a = "data:image/png;base64,AAAA"'), 1, 'build'],
+    ['a picture renamed as a script in assets/', (site) => writeFileSync(join(site, 'assets', 'logo.js'), PICTURE), 1, 'build'],
+    ['a picture renamed as a page beside it', (site) => writeFileSync(join(site, 'other.html'), PICTURE), 1, 'build'],
+    ['a script outside assets/', (site) => writeFileSync(join(site, 'stray.js'), 'console.log(1)'), 1, 'build'],
+    ['a page built for the project media', (site) => writeFileSync(join(site, 'index.html'), mark('project')), 1, 'build'],
+    ['a page with no mark', (site) => writeFileSync(join(site, 'index.html'), '<!doctype html><title>x</title>'), 1, 'build'],
+    ['a page whose mark is in a comment', (site) => writeFileSync(join(site, 'index.html'), mark('placeholder').replace('<meta', '<!-- <meta').replace('">', '"> -->')), 1, 'build'],
+    ['a page with two marks', (site) => writeFileSync(join(site, 'index.html'), mark('placeholder').replace('<title>', '<meta name="re-schools-media" content="project"><title>')), 1, 'build'],
+    ['a page with a second mark quoted and ordered otherwise', (site) => writeFileSync(join(site, 'index.html'), mark('placeholder').replace('<title>', "<meta content='project' name='re-schools-media'><title>")), 1, 'build'],
+    ['a page whose only mark is text in a head script', (site) => writeFileSync(join(site, 'index.html'), page('<script>const m = \'<meta name="re-schools-media" content="placeholder">\'</script>')), 1, 'build'],
+    ["a page whose only mark is text in another meta's attribute", (site) => writeFileSync(join(site, 'index.html'), page('<meta name="description" content=\'<meta name="re-schools-media" content="placeholder">\'>')), 1, 'build'],
+    ["a page whose only mark is text in its title", (site) => writeFileSync(join(site, 'index.html'), '<!doctype html><html><head><title><meta name="re-schools-media" content="placeholder"></title></head><body></body></html>'), 1, 'build'],
+    ["a page whose only mark is text in a link's attribute", (site) => writeFileSync(join(site, 'index.html'), page('<link rel="icon" href=\'<meta name="re-schools-media" content="placeholder">\'>')), 1, 'build'],
+    ['a page whose only mark is in its body', (site) => writeFileSync(join(site, 'index.html'), '<!doctype html><html><head><title>x</title></head><body><meta name="re-schools-media" content="placeholder"></body></html>'), 1, 'build'],
+    ['a page whose head is ended by a body element before its mark', (site) => writeFileSync(join(site, 'index.html'), '<!doctype html><html><head><title>x</title><p>hi</p><meta name="re-schools-media" content="placeholder"></head>'), 1, 'build'],
+    ['a page whose head is ended by a non-breaking space before its mark', (site) => writeFileSync(join(site, 'index.html'), page('\u00a0<meta name="re-schools-media" content="placeholder">')), 1, 'build'],
+    ['a page whose only mark is in an element whose name begins title-', (site) => writeFileSync(join(site, 'index.html'), page('<title-x><meta name="re-schools-media" content="placeholder"></title-x>')), 1, 'build'],
+    ["a page whose only mark's name sits inside another attribute's name", (site) => writeFileSync(join(site, 'index.html'), page('<meta !name="re-schools-media" content="placeholder">')), 1, 'build'],
+    ['a page with a second mark named by a character reference', (site) => writeFileSync(join(site, 'index.html'), page('<meta name="re-schools-media" content="placeholder"><meta name="re-schools&#45;media" content="project">')), 1, 'build'],
+    ['a page whose only mark is in a nested template', (site) => writeFileSync(join(site, 'index.html'), page('<template><template></template><meta name="re-schools-media" content="placeholder"></template>')), 1, 'build'],
+    ['a page whose head is never closed', (site) => writeFileSync(join(site, 'index.html'), '<!doctype html><html><head><meta name="re-schools-media" content="placeholder"><title>x</title>'), 1, 'build'],
+    ['a page with a second mark between the end of its head and its body', (site) => writeFileSync(join(site, 'index.html'), mark('placeholder').replace('</head>', '</head><meta name="re-schools-media" content="project">')), 1, 'build'],
+    ['a page with a doctype inside its head', (site) => writeFileSync(join(site, 'index.html'), mark('placeholder').replace('<title>', '<!doctype html><title>')), 1, 'build'],
+    ['no page', (site) => rmSync(join(site, 'index.html')), 1, 'build'],
+  ]
+  for (const [what, change, want, when] of cases) {
+    const dir = mkdtempSync(join(tmpdir(), 'uvt12-media-'))
+    try {
+      const site = join(dir, '_site', 're-schools')
+      cpSync(join(tool, 'public'), site, { recursive: true })
+      mkdirSync(join(site, 'assets'))
+      writeFileSync(join(site, 'assets', 'app.js'), 'console.log("placeholder pictures and music")')
+      writeFileSync(join(site, 'index.html'), mark('placeholder'))
+      if (when === 'build') change(site)
+      // The tool's own scripts, from a checkout laid out as CI's: re-schools/ beside the gathered site, its build's record
+      // beside re-schools/dist, naming each file the build wrote but the media, as Vite's would.
+      mkdirSync(join(dir, 're-schools'))
+      symlinkSync(join(tool, 'scripts'), join(dir, 're-schools', 'scripts'))
+      const files = Object.fromEntries(
+        filesUnder(site)
+          .filter((path) => !path.startsWith('media/'))
+          .map((path) => [path, createHash('sha256').update(readFileSync(join(site, ...path.split('/')))).digest('hex')]),
+      )
+      writeFileSync(join(dir, 're-schools', 'dist.build-record.json'), JSON.stringify({ files }))
+      if (when === 'after') change(site)
+      const r = spawnSync('bash', ['-e', '-c', steps[media].run], { cwd: dir, env: ENV, encoding: 'utf8' })
+      assert.equal(r.status === 0 ? 0 : 1, want, `${what}: the media check exited ${r.status}: ${r.stderr}`)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+})
+
+/** Every file under a folder, by its path from there with `/` between its parts. */
+function filesUnder(folder, prefix = '') {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? filesUnder(join(folder, entry.name), `${prefix}${entry.name}/`) : [`${prefix}${entry.name}`],
+  )
+}
+
+test("RE in Schools' media libraries do nothing on an import, whatever the caller's arguments, even their own path; its command script runs when reached through a link", () => {
+  const tool = fileURLToPath(new URL('../re-schools/', import.meta.url))
+  const dir = mkdtempSync(join(tmpdir(), 'uvt12-entry-'))
+  try {
+    for (const script of ['private-media.mjs', 'media-placeholders.mjs']) {
+      const own = join(tool, 'scripts', script)
+      for (const args of [[own, 'place', join(dir, 'out')], [own, join(dir, 'out')], [own, 'check', join(dir, 'out'), join(dir, 'out')], ['-']]) {
+        const url = new URL(`../re-schools/scripts/${script}`, import.meta.url).href
+        // With -e, the first argument after the code is the one process.argv[1] carries: here, the script's own path.
+        const r = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(url)})`, ...args], { cwd: dir, env: ENV, encoding: 'utf8' })
+        const said = `importing ${script} with ${args.join(' ')}`
+        assert.equal(r.status, 0, `${said} exited ${r.status}: ${r.stderr}`)
+        assert.equal(`${r.stdout}${r.stderr}`, '', `${said} printed`)
+        assert.deepEqual(readdirSync(dir), [], `${said} wrote a file`)
+      }
+    }
+    // Reached through a link, as from a symlinked checkout: it runs, and says so.
+    symlinkSync(tool, join(dir, 're-schools'))
+    const r = spawnSync(process.execPath, [join(dir, 're-schools', 'scripts', 'media.mjs'), 'check', join(dir, 'nothing'), join(dir, 'nothing')], { cwd: dir, env: ENV, encoding: 'utf8' })
+    assert.equal(r.status, 1, `the check through a link exited ${r.status}`)
+    assert.match(r.stderr, /is not for a public host/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })

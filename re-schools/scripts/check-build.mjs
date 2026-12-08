@@ -5,7 +5,8 @@
 // That the page and its worker came out. And that the build is one a public
 // host may carry: it is made with `RE_SCHOOLS_MEDIA=placeholder`, as GitHub
 // makes it, and every file in it is then held to `scripts/media-manifest.json`
-// by `buildProblems` in `scripts/private-media.mjs`, as `npm run build` holds its own.
+// and to the record of the files Vite wrote, by `buildProblems` in
+// `scripts/private-media.mjs`, as `npm run build` holds its own.
 // Under `media/` there is exactly the pinned set, each file whole by its
 // SHA-256; any other file is the page, a script, a stylesheet or an import the
 // manifest pins; no script or stylesheet carries a picture, sound, film or
@@ -19,7 +20,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { buildProblems, mediaPins } from './private-media.mjs'
+import { buildProblems, buildRecordPath, mediaPins, readBuildRecord } from './private-media.mjs'
 
 const tool = fileURLToPath(new URL('..', import.meta.url))
 
@@ -33,7 +34,7 @@ try {
   if (built.status !== 0) {
     process.exitCode = built.status ?? 1
   } else {
-    const wrong = buildProblems(out)
+    const wrong = buildProblems(out, readBuildRecord(buildRecordPath(out)))
     const assets = readdirSync(join(out, 'assets'))
     if (!assets.some((name) => /^render\.worker-.*\.js$/.test(name))) wrong.push('the build lacks the render worker')
     if (!assets.some((name) => name.endsWith('.js') && readFileSync(join(out, 'assets', name), 'utf8').includes(PLACEHOLDER_NOTICE))) {
@@ -48,4 +49,5 @@ try {
   }
 } finally {
   rmSync(out, { recursive: true, force: true })
+  rmSync(buildRecordPath(out), { force: true })
 }

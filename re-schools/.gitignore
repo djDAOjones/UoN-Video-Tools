@@ -1,8 +1,9 @@
 # Dependencies: the one install is at the repository's root
 node_modules/
 
-# Build output
+# Build output, and the build's record of the files Vite wrote, kept beside it
 dist/
+*.build-record.json
 
 # The organisations' media, on disk only: the illustrations, logos and music the
 # project has leave to use but this repository has no leave to publish (UVT-12).

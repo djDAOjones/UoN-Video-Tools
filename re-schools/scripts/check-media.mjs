@@ -107,14 +107,14 @@ for (const { path, kind } of inPublic) {
   }
 }
 for (const path of PINNED.keys()) {
-  if (!inPublic.some((entry) => entry.path === path)) problems.push(`public/${path} is missing: run node scripts/media-placeholders.mjs`)
+  if (!inPublic.some((entry) => entry.path === path)) problems.push(`public/${path} is missing: run node scripts/media.mjs placeholders`)
 }
 
 // 2. The pinned placeholders are the drawn ones.
 const drawn = placeholderFiles()
 const pinnedPlaceholders = Object.keys(manifest.placeholders).sort()
 if (pinnedPlaceholders.join('\n') !== [...PLACEHOLDER_PATHS].map((path) => `media/${path}`).sort().join('\n')) {
-  problems.push('scripts/media-manifest.json does not pin exactly the placeholders scripts/media-placeholders.mjs draws: run node scripts/media-placeholders.mjs')
+  problems.push('scripts/media-manifest.json does not pin exactly the placeholders scripts/media-placeholders.mjs draws: run node scripts/media.mjs placeholders')
 }
 for (const [path, bytes] of drawn) {
   const file = join(tool, 'public', 'media', path)
@@ -126,11 +126,11 @@ for (const [path, bytes] of drawn) {
 // The private set's fingerprints, kept in the manifest so the set is known by them wherever its files are.
 const { current: kept, retired } = privateFingerprints()
 if (kept.length !== pinnedPlaceholders.length) {
-  problems.push(`scripts/media-manifest.json keeps ${kept.length} fingerprints of the private set, not ${pinnedPlaceholders.length}: run node scripts/private-media.mjs fingerprint where the set is`)
+  problems.push(`scripts/media-manifest.json keeps ${kept.length} fingerprints of the private set, not ${pinnedPlaceholders.length}: run node scripts/media.mjs fingerprint where the set is`)
 }
 const onDisk = privateMediaSet({})
 if (onDisk.kind === 'project' && [...onDisk.files.values()].some((file) => !kept.includes(gitName(file)))) {
-  problems.push('private-media/ holds a file whose fingerprint scripts/media-manifest.json does not keep: run node scripts/private-media.mjs fingerprint')
+  problems.push('private-media/ holds a file whose fingerprint scripts/media-manifest.json does not keep: run node scripts/media.mjs fingerprint')
 }
 /** Every file in `private-media/` on this disk, but a placing's own folder, which holds copies of pinned files too. */
 const privateEntries = entriesUnder(PRIVATE_MEDIA_DIR)

@@ -6,13 +6,13 @@
  * repository, in place of the repository's placeholders.
  */
 import { execSync } from 'node:child_process'
-import { createReadStream } from 'node:fs'
-import { basename, extname, isAbsolute, relative, resolve, sep } from 'node:path'
+import { createReadStream, rmSync, writeFileSync } from 'node:fs'
+import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { searchForWorkspaceRoot, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 import pkg from './package.json' with { type: 'json' }
-import { fileHash, MEDIA_KIND_META, mediaPins, privateMediaSet, SOURCE_NAME } from './scripts/private-media.mjs'
+import { buildRecordPath, fileHash, MEDIA_KIND_META, mediaPins, privateMediaSet, SOURCE_NAME } from './scripts/private-media.mjs'
 
 /** The commit-pinned build trace, `v<version>+<yyyymmdd>.<sha>`: non-secret, safe to show and copy. */
 function buildId(): string {
@@ -152,9 +152,40 @@ function pinnedImports(): Plugin {
   }
 }
 
+/**
+ * The build's record of the files Vite wrote, each by its path and SHA-256,
+ * kept beside the build's folder and never in it. A folder gathered from the
+ * build is held to it, so a file put there since, whatever its name or bytes,
+ * is named; the media Vite copies from `public/` are held to the manifest
+ * instead. The record is cleared as a build starts, so a build that fails
+ * leaves none to vouch for an older folder.
+ */
+function buildRecord(): Plugin {
+  let record = ''
+  return {
+    name: 're-schools-build-record',
+    apply: 'build',
+    configResolved(config) {
+      record = buildRecordPath(resolve(config.root, config.build.outDir))
+    },
+    buildStart() {
+      rmSync(record, { force: true })
+    },
+    writeBundle(options, bundle) {
+      const dir = options.dir ?? ''
+      const files = Object.fromEntries(
+        Object.keys(bundle)
+          .sort()
+          .map((name) => [name, fileHash(join(dir, ...name.split('/')))]),
+      )
+      writeFileSync(record, `${JSON.stringify({ files }, null, 2)}\n`)
+    },
+  }
+}
+
 export default defineConfig({
   base: process.env['BASE_PATH'] ?? '/',
-  plugins: [privateMedia(), pinnedImports()],
+  plugins: [privateMedia(), pinnedImports(), buildRecord()],
   server: {
     port: Number(process.env['PORT']) || 5175,
     fs: {
