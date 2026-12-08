@@ -3,7 +3,11 @@
 # (VH-226, D14). The Finisher's two editions are two folders, the staff's
 # finisher/ and the student's finisher-student/ (UVT-10). A service worker
 # controls its own folder and everything below it, so no tool's or edition's
-# folder sits inside another's and the lobby registers none.
+# folder sits inside another's and the lobby registers none. The RE in Schools
+# Video Tool is built into re-schools/ with the repository's placeholder
+# pictures and music, checked before the upload: the organisations' own
+# media is on no runner, only on the owner's disk (UVT-12), and the page is
+# published on the owner's signature of UVT-13's exception.
 #
 # The maintainer accepted a public site on 2026-08-25 for piloting — it is
 # unadvertised, and the intended home is an internal server once this is ready
@@ -100,10 +104,13 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/name-graphics/
 
-      # The RE in Schools Video Tool's gate (UVT-12). The tool is gated here
-      # and not published: it is not built into the site below (PLAN-17).
+      # The RE in Schools Video Tool's gate (UVT-12), its media check with
+      # it: the published folder holds placeholders and open-licensed files
+      # alone, or the run stops here.
       - run: npm run check
         working-directory: re-schools
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/re-schools/
 
       # The parent's own checks: the commit-ID check (in this shallow
       # checkout, the newest commit only), the root's lint, types and tests,
@@ -150,6 +157,13 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/name-graphics/
 
+      # With the placeholders: the checkout holds no private-media/ to swap in.
+      - name: Build the RE in Schools Video Tool into re-schools/
+        run: npm run build
+        working-directory: re-schools
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/re-schools/
+
       # The staff lobby's page for the preview is rendered from
       # lobby/Lobby.tsx here, at build time, as one static page with no
       # script (UVT-8, UVT-11).
@@ -160,10 +174,12 @@ jobs:
           cp -R finisher/dist _site/finisher
           cp -R finisher/dist-student _site/finisher-student
           cp -R name-graphics/dist _site/name-graphics
+          cp -R re-schools/dist _site/re-schools
           # Each page the lobby links to is there, not a level too deep (UVT-8).
           test -s _site/finisher/index.html
           test -s _site/finisher-student/index.html
           test -s _site/name-graphics/index.html
+          test -s _site/re-schools/index.html
 
       # Each edition's folder holds that edition (UVT-10): the build writes
       # each page's title, and the title element in the page's head must be
@@ -173,6 +189,14 @@ jobs:
         run: |
           node scripts/check-site-title.mjs _site/finisher/index.html 'UoN Staff Video Finisher'
           node scripts/check-site-title.mjs _site/finisher-student/index.html 'UoN Student Video Finisher'
+
+      # The RE in Schools Video Tool's folder holds its placeholders and
+      # nothing of the organisations' (UVT-12): every file in it held to
+      # re-schools/scripts/media-manifest.json by its SHA-256, no media
+      # inline, and the page's own mark saying it was built for the
+      # placeholders, or the run stops here, before the upload.
+      - name: Check the RE in Schools folder holds the placeholders alone
+        run: node re-schools/scripts/media.mjs check _site/re-schools re-schools/dist
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       # Composite: runs actions/upload-artifact v7.0.0, pinned by SHA inside it.

@@ -26,8 +26,17 @@ export declare function mediaPins(): {
 /** The SHA-256 of a file on disk, as the manifest writes it. */
 export declare function fileHash(file: string): string
 
-/** What stops a build being one a public host may carry, each thing named; none for a build with the placeholders and nothing else. */
-export declare function buildProblems(out: string): string[]
+/** The manifest of what the repository may publish, and the private set's fingerprints. */
+export declare const MANIFEST: string
+
+/** Where a build's record of the files Vite wrote is kept: beside the build's folder, never in it. */
+export declare function buildRecordPath(out: string): string
+
+/** The files a build's record says Vite wrote, each with its SHA-256, or null where there is no record to read. */
+export declare function readBuildRecord(recordFile: string): ReadonlyMap<string, string> | null
+
+/** What stops a build being one a public host may carry, each thing named, the files but the media held to the build's record; none for a build with the placeholders and nothing else. */
+export declare function buildProblems(out: string, record: ReadonlyMap<string, string> | null): string[]
 
 /** A file's name in git, worked out with no git. */
 export declare function gitName(file: string): string
@@ -38,7 +47,7 @@ export declare function privateFingerprints(): { current: string[]; retired: str
 /** The name of the page's mark of which media it was built for. */
 export declare const MEDIA_KIND_META: string
 
-/** Which media a build's page was built for, as its own mark says, or null where it carries none. */
+/** Which media a build's page was built for, as its one meta element of that name in the head says, or null where it has not exactly one or the page has not the plain shape Vite writes. */
 export declare function builtMediaKind(out: string): string | null
 
 /** A folder the placing of the set works in, inside the private folder, by its name. */

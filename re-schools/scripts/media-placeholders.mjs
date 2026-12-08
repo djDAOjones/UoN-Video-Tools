@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // The media placeholders: every file in the tool's media folder that the
 // public repository must not carry (the project's illustrations, the partners'
 // logos and the licensed music) is made here again as a plain stand-in at the
@@ -10,16 +9,12 @@
 // 16-bit mono WAVs. Only Node's own modules are used, so it runs anywhere the
 // tool builds.
 //
-// Run it as `node re-schools/scripts/media-placeholders.mjs [outDir]`; with no
-// folder it writes into `re-schools/public/media` and pins each file it drew,
-// by its SHA-256, in `scripts/media-manifest.json`, which the gate's media
-// check holds the published folder to. Importing it writes nothing.
+// It only draws: `node scripts/media.mjs placeholders [outDir]` writes the
+// set, into `public/media/` by default, and pins each file it drew, by its
+// SHA-256, in `scripts/media-manifest.json`, which the gate's media check
+// holds the published folder to. Importing it writes nothing.
 import { Buffer } from 'node:buffer'
-import { createHash } from 'node:crypto'
 import { crc32, deflateSync, inflateSync } from 'node:zlib'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 // ---------------------------------------------------------------------------
 // Colours
@@ -756,29 +751,4 @@ export function placeholderFiles() {
   }
   if (files.size !== Object.keys(made).length) throw new Error('media-placeholders: a file was made with no listed path')
   return files
-}
-
-// ---------------------------------------------------------------------------
-// Run directly: write the set
-// ---------------------------------------------------------------------------
-
-const scriptPath = fileURLToPath(import.meta.url)
-if (process.argv[1] && resolve(process.argv[1]) === scriptPath) {
-  const ownDir = resolve(dirname(scriptPath), '..', 'public', 'media')
-  const outDir = resolve(process.argv[2] ?? ownDir)
-  const files = placeholderFiles()
-  for (const [path, bytes] of files) {
-    const target = join(outDir, ...path.split('/'))
-    mkdirSync(dirname(target), { recursive: true })
-    writeFileSync(target, bytes)
-  }
-  console.log(`media-placeholders: wrote ${files.size} files to ${outDir}`)
-  if (outDir === ownDir) {
-    // The pins are of the bytes drawn here, never of what was on disk: a file put there by hand cannot pin itself.
-    const manifestPath = join(dirname(scriptPath), 'media-manifest.json')
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-    manifest.placeholders = Object.fromEntries([...files].map(([path, bytes]) => [`media/${path}`, createHash('sha256').update(bytes).digest('hex')]))
-    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
-    console.log(`media-placeholders: pinned ${files.size} files in ${manifestPath}`)
-  }
 }

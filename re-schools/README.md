@@ -83,11 +83,11 @@ Three checks in the gate keep the organisations' files out of GitHub:
 
 - `scripts/media-manifest.json` pins every file `public/` may hold by the
   SHA-256 of the whole file: the 34 placeholders, pinned by
-  `node scripts/media-placeholders.mjs` from the bytes it draws, the two
+  `node scripts/media.mjs placeholders` from the bytes it draws, the two
   faces and their licence, and the one asset the source imports, the
   University's logo in `shared/brand/`. It also keeps the private set's
   fingerprints, the name git would give each file: hashes only, written by
-  `node scripts/private-media.mjs fingerprint` where the set is, so the
+  `node scripts/media.mjs fingerprint` where the set is, so the
   check knows an organisation's file wherever it turns up, even moved out of
   its folder or on a disk that never had it. A file replaced in the set keeps
   its fingerprint there as retired, so run that command after any change to
@@ -105,7 +105,9 @@ Three checks in the gate keep the organisations' files out of GitHub:
   before pushing, not followed by one that removes the file.
 - `npm run check:build` builds as GitHub does and fails where the build holds
   any file but the page, its scripts and styles, the pinned media and the
-  pinned import, or carries media inline; the build itself stops on any file
+  pinned import, or any file Vite did not write, with the bytes it wrote, by
+  the record the build keeps beside its folder (`dist.build-record.json`), or
+  carries media inline; the build itself stops on any file
   the source imports as an asset (`?url`, `?raw`, `?inline`, or any file that
   is not code), for the page or the worker, that the manifest does not pin.
 
@@ -121,8 +123,13 @@ being put in is named by the next check, with what to delete.
 
 A build made with `private-media/` holds the organisations' files: it is for
 the project's team, never a public host. Where it is hosted is the owner's
-decision, not the repository's. The Pages preview does not carry this tool
-yet (wish UVT-12.15).
+decision, not the repository's. The Pages preview carries the tool with its
+placeholders (`/re-schools/`), built on GitHub, where no private folder is,
+and checked before the upload with `node scripts/media.mjs check <dir>
+<buildDir>`: every file held to the manifest and to the build's record of
+what Vite wrote, and the page's own mark saying it was built for the
+placeholders. `scripts/media.mjs` is the one script of these to run; the
+others only do what it asks.
 
 ### What goes in `private-media/`, and where it came from
 

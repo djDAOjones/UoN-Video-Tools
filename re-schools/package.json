@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.app.json && node scripts/check-media.mjs && vite build && node scripts/private-media.mjs place dist",
+    "build": "tsc --noEmit -p tsconfig.app.json && node scripts/check-media.mjs && vite build && node scripts/media.mjs place dist",
     "preview": "vite preview",
     "test": "vitest run --maxWorkers=3",
     "typecheck": "tsc --noEmit -p tsconfig.core.json && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p src/workers && tsc --noEmit -p tsconfig.test.json && node ../scripts/check-projects.mjs --project tsconfig.core.json --project tsconfig.app.json --project src/workers/tsconfig.json --project tsconfig.test.json --entry src/root.tsx",
