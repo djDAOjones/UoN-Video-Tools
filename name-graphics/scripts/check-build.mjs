@@ -40,6 +40,7 @@ import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
 
 import { BRANDS, NEUTRAL, packIds, readPack } from './brand-packs.mjs'
+import { launchBrowser, pageProblems } from './check-pages.mjs'
 
 /** The preview's base path on Pages, as the deploy workflow derives it from the repository's name. */
 export const DEFAULT_BASE = '/UoN-Video-Tools/name-graphics/'
@@ -608,9 +609,7 @@ export function keyProblems(directory, pack, brands = BRANDS) {
 }
 
 /**
- * The command: every pack built in a temporary folder and checked, the folder removed. A function, not run at the top
- * level, so this module has finished loading before it imports the page checks, which import it through
- * serve-build.mjs (VNG-4).
+ * The command: every pack built in a temporary folder and checked, the folder removed, whatever fails (VNG-4).
  */
 async function main() {
   const base = process.env['BASE_PATH'] || DEFAULT_BASE
@@ -626,9 +625,7 @@ async function main() {
     })
   }
   try {
-    // The page checks, imported here rather than above, as they serve a build through serve-build.mjs, which imports
-    // this file; inside the outer `try`, so a browser that cannot start still leaves no folder behind.
-    const { launchBrowser, pageProblems } = await import('./check-pages.mjs')
+    // Inside the outer `try`, so a browser that cannot start still leaves no folder behind.
     const browser = await launchBrowser()
     try {
       /** @type {string[]} */

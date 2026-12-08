@@ -282,7 +282,7 @@ export default {
       // In each language: the content read in order, the note first on a translated page, each block below the one
       // before, then the footer's version line; the switcher's legend before its three buttons in the band (1.3.2). From
       // the top, Tab reaches the skip link, then the three buttons in their order, and no other control, the neutral
-      // note having no link; Shift+Tab goes back through them (2.4.3).
+      // note having no link; Shift+Tab goes back through them, and Tab from the last leaves the page (2.4.3).
       name: 'reading-and-focus-order',
       method: 'j-order',
       rows: ['1.3.2', '2.4.3'],
@@ -302,11 +302,31 @@ export default {
           const back = [];
           for (let i = 0; i < 3; i += 1) { await tab(true); back.push(await focused(page)); }
           const controls = await page.locator(TABBABLE).evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }).length);
-          const ok = JSON.stringify(forward) === JSON.stringify([WORDS[tag].skip, ...NAMES]) && JSON.stringify(back) === JSON.stringify([NAMES[1], NAMES[0], WORDS[tag].skip]) && controls === 4;
-          tabs.push({ tag, forward, back, controls, ok });
+          // Tab from the last button leaves the page, so the page never takes focus round to its start, the evidence the
+          // VoiceOver Tab journeys' unbound fourth press rests on until the attended run binds it (Codex's step-4 checks):
+          // no script prevented the key, and the document itself lost focus, not only the button, which a blur would
+          // also leave on the body. Playwright's Firefox has no browser controls to move on to, so there, as the pack's
+          // `endOfPage` judges it, focus stays on the last button and never left it during the press.
+          await button(page, 'ms-MY').focus();
+          await page.evaluate(() => {
+            window.__vngTab = null;
+            window.__vngLeft = false;
+            window.addEventListener('focusout', () => { window.__vngLeft = true; }, { capture: true, once: true });
+            window.addEventListener('keydown', (e) => { if (e.key === 'Tab') setTimeout(() => { window.__vngTab = e.defaultPrevented; }); }, { capture: true, once: true });
+          });
+          await tab();
+          const exit = await page.evaluate(async () => {
+            await new Promise((r) => setTimeout(r));
+            const a = document.activeElement;
+            return { prevented: window.__vngTab, left: window.__vngLeft, held: a && a !== document.body ? a.textContent.trim() : null, focus: document.hasFocus() };
+          });
+          const firefox = page.context().browser()?.browserType().name() === 'firefox';
+          const out = exit.prevented === false && (firefox ? !exit.left && exit.held === NAMES[2] : exit.held === null && !exit.focus);
+          const ok = JSON.stringify(forward) === JSON.stringify([WORDS[tag].skip, ...NAMES]) && JSON.stringify(back) === JSON.stringify([NAMES[1], NAMES[0], WORDS[tag].skip]) && controls === 4 && out;
+          tabs.push({ tag, forward, back, controls, exit, ok });
         }
         record('1.3.2', orders.every((o) => o.ordered && o.descending), `reading order in each language, note first where translated, each block below the one before, the legend before the buttons: ${JSON.stringify(orders)}`);
-        record('2.4.3', tabs.every((t) => t.ok), `Tab from the top, then Shift+Tab back, in each language: ${JSON.stringify(tabs.map(({ tag, forward, back, controls }) => ({ tag, forward, back, controls })))}; the page opens and closes no content`);
+        record('2.4.3', tabs.every((t) => t.ok), `Tab from the top, then Shift+Tab back, in each language, and Tab from the last button off the page: ${JSON.stringify(tabs.map(({ tag, forward, back, controls, exit }) => ({ tag, forward, back, controls, exit })))}; the page opens and closes no content`);
       },
     },
     {
@@ -471,7 +491,9 @@ export default {
         const live = await page.locator(LIVE).count();
         const status = page.getByRole('status');
         // Drawn: its words' own box more than a pixel each way and inside the line's, at full opacity through every
-        // ancestor, nothing hidden, clipped or cut away on the way up, so a visually hidden line fails.
+        // ancestor, nothing hidden, clipped or cut away on the way up, so a visually hidden line fails. An ancestor whose
+        // overflow is anything but visible (hidden, clip, auto or scroll) cuts the words on that axis at its scrollport,
+        // the box inside its borders and scroll bars (Codex's step-4 third check).
         const drawn = () => status.evaluate((e) => {
           const range = document.createRange();
           range.selectNodeContents(e);
@@ -479,7 +501,11 @@ export default {
           let open = words.width > 1 && words.height > 1 && words.left >= box.left - 1 && words.right <= box.right + 1 && words.top >= box.top - 1 && words.bottom <= box.bottom + 1;
           for (let a = e; a && open; a = a.parentElement) {
             const c = getComputedStyle(a), r = a.getBoundingClientRect();
-            open = c.display !== 'none' && c.visibility === 'visible' && Number(c.opacity) === 1 && c.clipPath === 'none' && (c.clip === 'auto' || c.clip === '') && !(/(hidden|clip)/.test(c.overflowX + c.overflowY) && (r.width <= 1 || r.height <= 1 || words.left < r.left - 1 || words.right > r.right + 1 || words.top < r.top - 1 || words.bottom > r.bottom + 1));
+            const left = r.left + a.clientLeft, top = r.top + a.clientTop, right = left + a.clientWidth, bottom = top + a.clientHeight;
+            const boxed = c.display !== 'inline';
+            const cutX = boxed && c.overflowX !== 'visible' && (a.clientWidth <= 1 || words.left < left - 1 || words.right > right + 1);
+            const cutY = boxed && c.overflowY !== 'visible' && (a.clientHeight <= 1 || words.top < top - 1 || words.bottom > bottom + 1);
+            open = c.display !== 'none' && c.visibility === 'visible' && Number(c.opacity) === 1 && c.clipPath === 'none' && (c.clip === 'auto' || c.clip === '') && !cutX && !cutY;
           }
           return open;
         });
@@ -616,7 +642,11 @@ export default {
         // Every trap fails: held on the last button, the first Shift+Tab reaches 中文; held by both keys, nothing moves;
         // wrapped within the switcher either way, the last Shift+Tab reaches Bahasa Malaysia, not the skip link (Codex's
         // step-4 recheck). What VoiceOver says where the fourth press lands, outside the page, is left unbound until the
-        // attended run's log gives each engine's words (wish VNG-15.6). One journey per engine, as the key differs.
+        // attended run's log gives each engine's words; a page that took focus round to its start there would pass this
+        // journey alone, so the gate's `reading-and-focus-order` proves Tab from the last button leaves the page, the
+        // same page and the browser's own Tab under VoiceOver, and the attended run hears the fourth press in each engine,
+        // a landing on the skip link or any other item of the page failing the journey by the owner's record until its
+        // words are bound (wish VNG-15.6; Codex's step-4 checks). One journey per engine, as the key differs.
         name,
         state: 'light',
         engines: [engine],
