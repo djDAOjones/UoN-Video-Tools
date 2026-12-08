@@ -3,7 +3,8 @@
 Written 2026-11-26, at the close of the UoN Video Tools restructure
 (VNG-11); brought up to date the same day for Phase 13, the full
 pm-skills stack (PLAN-13), on 2026-11-30 for the owner's order
-(PLAN-16), and on 2026-12-01 at Phase 13's close (VNG-15). The live
+(PLAN-16), on 2026-12-01 at Phase 13's close (VNG-15), and on
+2026-12-08 for the owner's design (PLAN-18). The live
 record is the ledger in [`project/`](project/); this page is a short
 summary of it. The order of work across every tool is in
 the repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
@@ -25,19 +26,30 @@ the repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
   VoiceOver rows under the owner's temporary exception, re-ruled at a
   full compliance review once the generator is developed (wish
   VNG-15.6).
-- Phase 1 has its seed (VNG-1); the brand packs, the output spike and the
-  three languages are open.
+- Phase 1 has its seed (VNG-1) and its brand packs (VNG-2, 2026-12-02).
+  The output spike (VNG-3) has its files and waits on the owner's
+  Clipchamp check of them; the three languages (VNG-4) are open.
+- The owner has ruled on the graphic (PLAN-18, 2026-12-08): a name and
+  one to three lines beneath it, in a bar of one fixed height, 576 px
+  at 4K; no reliance on a typeface whose licence forbids
+  redistribution, so no such font file in the build; the tower alone in
+  its square allowed; margins by best practice. How the UoN style draws
+  that is in [`project/items/VNG-7.md`](project/items/VNG-7.md), with three
+  questions for the owner: how three lines are set, where the text
+  sits in the bar, and how long the graphic holds. A fourth, for VNG-5,
+  is asked beside them: whether a name may be saved with no line
+  beneath it.
 
 ## Next three tasks
 
-1. **VNG-2**, the brand packs and the check that the neutral build
-   carries no UoN, on the stack, once the Finisher's VH-129 ships
-   (PLAN-16, the owner's order of 2026-11-30 in the parent's PLAN-14):
-   no wait on the Finisher's rebuild or the parent's UVT-9.
-2. **VNG-3**, the output spike: the transparent video Clipchamp keeps;
-   then VNG-4 to VNG-6.
-3. **VNG-12**, Name Graphics' words in the translation register, after
-   the parent's UVT-4 and once VNG-4 has an English table.
+1. **VNG-3**, the output spike: the owner tries its files in Clipchamp,
+   and the format it keeps transparent closes the item.
+2. **VNG-4**, the three languages, then **VNG-5**, the form, a name and
+   one to three lines beneath it, and **VNG-6**, the first neutral
+   style, which builds on VNG-3's format; **VNG-12**, the words in the
+   translation register, once VNG-4 has an English table.
+3. **VNG-7**, the UoN style, once the owner has answered its item
+   file's three questions.
 
 Code the Finisher already has (the language machinery, the step
 pattern, help and feedback, the Xerte package) moves to `../shared/`

@@ -26,7 +26,12 @@ rules require), and `brand-rules.test.ts` holds those a test can:
   top-left against the window edge, 12 px clear above and below, 20 px
   in (`--brand-logo-*` in `tokens.css`); below 60rem the band takes the
   page's gutter instead, as the Finisher's does (its VH-166); its text
-  alternative is "University of Nottingham" (`pack.json`).
+  alternative is "University of Nottingham" (`pack.json`). One exception,
+  the owner's (PLAN-18, 2026-12-08): in the name graphic alone, in its
+  preview and as saved, the tower stands in its white square without
+  the wordmark; the page's own logo is unchanged. Taking that square
+  from `assets/logo.svg`, nothing redrawn or recoloured, is a session's
+  reading of the owner's "make it optimal" (VNG-7's item file).
 
 ## Its files
 

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7840 7240" font-family="Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Three lines beneath the name: the same sizes on closer lines, the lines a little smaller, or everything at 80% (PLAN-18, for the owner to choose)</title>
+<desc id="d">Six frames of 3840 by 2160 comparing three ways to set three lines beneath the name in the same 576 px bar, each on a grey ground and, with accents and Chinese, on pure white. A: the template's sizes, name 128 px and lines 96 px, 144 px under the name and 120 px between the lines. B: the name at 128 px and the lines at 88 px, 140 px under the name and 128 px between the lines; a line holds about 9% more text than in A. C, the setting first proposed: everything at 80%, name 102 px, lines 77 px, 116 px apart; a line holds about 25% more text than in A. The text is set in the UoN pack's own stack, Arial then its Chinese faces; the PNG rendering beside this file was made in Chrome on macOS, which drew Arial and PingFang SC. The square, the bar and the margins are as in the fixed-height mock-up.</desc>
+<rect width="7840" height="7240" fill="#1b1b1b"/>
+<g transform="translate(40 40)">
+<g transform="translate(0 0)">
+<rect width="3840" height="2160" fill="#6b7076"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1618.0" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
+<text x="900" y="1762.0" font-size="96.0" fill="#ffffff">Role or course</text>
+<text x="900" y="1882.0" font-size="96.0" fill="#ffffff">School or department</text>
+<text x="900" y="2002.0" font-size="96.0" fill="#ffffff">University of Nottingham</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">A. The same sizes as one or two lines, name 128 px, lines 96 px, closer together</text></g>
+<g transform="translate(3920 0)">
+<rect width="3840" height="2160" fill="#ffffff"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1618.0" font-size="128.0" font-weight="700" fill="#ffffff">Ångström Çelik-Żółć</text>
+<text x="900" y="1762.0" font-size="96.0" fill="#ffffff">副教授，人文学院</text>
+<text x="900" y="1882.0" font-size="96.0" fill="#ffffff">Pensyarah Kanan, Fakulti Sains</text>
+<text x="900" y="2002.0" font-size="96.0" fill="#ffffff">University of Nottingham Malaysia</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">A on pure white, with accents and Chinese</text></g>
+<g transform="translate(0 2400)">
+<rect width="3840" height="2160" fill="#6b7076"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1618.0" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
+<text x="900" y="1758.0" font-size="88.0" fill="#ffffff">Role or course</text>
+<text x="900" y="1886.0" font-size="88.0" fill="#ffffff">School or department</text>
+<text x="900" y="2014.0" font-size="88.0" fill="#ffffff">University of Nottingham</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">B. The name the same, the lines a little smaller, 88 px; a line holds about 9% more text</text></g>
+<g transform="translate(3920 2400)">
+<rect width="3840" height="2160" fill="#ffffff"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1618.0" font-size="128.0" font-weight="700" fill="#ffffff">Ångström Çelik-Żółć</text>
+<text x="900" y="1758.0" font-size="88.0" fill="#ffffff">副教授，人文学院</text>
+<text x="900" y="1886.0" font-size="88.0" fill="#ffffff">Pensyarah Kanan, Fakulti Sains</text>
+<text x="900" y="2014.0" font-size="88.0" fill="#ffffff">University of Nottingham Malaysia</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">B on pure white</text></g>
+<g transform="translate(0 4800)">
+<rect width="3840" height="2160" fill="#6b7076"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1626.0" font-size="102.4" font-weight="700" fill="#ffffff">Name Surname</text>
+<text x="900" y="1742.0" font-size="76.8" fill="#ffffff">Role or course</text>
+<text x="900" y="1858.0" font-size="76.8" fill="#ffffff">School or department</text>
+<text x="900" y="1974.0" font-size="76.8" fill="#ffffff">University of Nottingham</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">C. Everything at 80%, as first proposed: name 102 px, lines 77 px; a line holds about 25% more text</text></g>
+<g transform="translate(3920 4800)">
+<rect width="3840" height="2160" fill="#ffffff"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1626.0" font-size="102.4" font-weight="700" fill="#ffffff">Ångström Çelik-Żółć</text>
+<text x="900" y="1742.0" font-size="76.8" fill="#ffffff">副教授，人文学院</text>
+<text x="900" y="1858.0" font-size="76.8" fill="#ffffff">Pensyarah Kanan, Fakulti Sains</text>
+<text x="900" y="1974.0" font-size="76.8" fill="#ffffff">University of Nottingham Malaysia</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">C on pure white</text></g>
+</g>
+</svg>

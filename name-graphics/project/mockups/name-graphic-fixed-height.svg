@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7840 7240" font-family="Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', sans-serif" role="img" aria-labelledby="t d">
+<title id="t">The University's name graphic at one fixed height, with one, two and three lines beneath the name (PLAN-18)</title>
+<desc id="d">Six frames of 3840 by 2160. In each, a white square with the University's tower, 576 px high, stands on EBU R 95's graphics-safe line, 192 px from the left and 108 px from the bottom, and a Nottingham Blue bar at 95% opacity runs from it to the frame's right edge at the same height. The text is set in the UoN pack's own stack, Arial then its Chinese faces; the PNG rendering beside this file was made in Chrome on macOS, which drew Arial. The name is bold white Arial at 128 px, the lines beneath it regular white Arial at 96 px, starting 132 px from the square. Left column, the reading recorded in VNG-7: the text centred in the bar from the top of the name's capitals to the last baseline, on even pixels, with one line and with two lines 144 px apart, and with three lines at the same sizes, 144 px under the name and 120 px between the lines, setting A of the options sheet, the owner's choice open. Right column, for comparison: one line placed as the owner's 2023 template places it, and two lines as the filmed example places them, the name's baseline 205 px below the bar's top in both; and the three-line frame over pure white, a stress case, where the square's edge is lost. A dashed line marks the graphics-safe area, 5% in from each edge; no text passes its right side. Every number is at 3840 by 2160; 1920 by 1080 is half of each.</desc>
+<rect width="7840" height="7240" fill="#1b1b1b"/>
+<g transform="translate(40 40)">
+<g transform="translate(0 0)">
+<rect width="3840" height="2160" fill="#6b7076"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1738.0" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
+<text x="900" y="1882.0" font-size="96.0" fill="#ffffff">University of Nottingham</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">One line, centred: name 128 px, line 96 px, 144 px apart</text></g>
+<g transform="translate(3920 0)">
+<rect width="3840" height="2160" fill="#6b7076"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1680.7" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
+<text x="900" y="1825.5" font-size="96.0" fill="#ffffff">University of Nottingham</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">One line as the 2023 template places it: the name 205 px below the bar's top</text></g>
+<g transform="translate(0 2400)">
+<rect width="3840" height="2160" fill="#6b7076"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1666.0" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
+<text x="900" y="1810.0" font-size="96.0" fill="#ffffff">Role or course</text>
+<text x="900" y="1954.0" font-size="96.0" fill="#ffffff">University of Nottingham</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">Two lines, centred: lines 144 px apart</text></g>
+<g transform="translate(3920 2400)">
+<rect width="3840" height="2160" fill="#6b7076"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1680.7" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
+<text x="900" y="1825.5" font-size="96.0" fill="#ffffff">Role or course</text>
+<text x="900" y="1969.5" font-size="96.0" fill="#ffffff">University of Nottingham</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">Two lines as the example places them, 15 px lower</text></g>
+<g transform="translate(0 4800)">
+<rect width="3840" height="2160" fill="#6b7076"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1618.0" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
+<text x="900" y="1762.0" font-size="96.0" fill="#ffffff">Role or course</text>
+<text x="900" y="1882.0" font-size="96.0" fill="#ffffff">School or department</text>
+<text x="900" y="2002.0" font-size="96.0" fill="#ffffff">University of Nottingham</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">Three lines, setting A of the options sheet; the owner's choice open</text></g>
+<g transform="translate(3920 4800)">
+<rect width="3840" height="2160" fill="#ffffff"/>
+<rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
+<rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<text x="900" y="1618.0" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
+<text x="900" y="1762.0" font-size="96.0" fill="#ffffff">Role or course</text>
+<text x="900" y="1882.0" font-size="96.0" fill="#ffffff">School or department</text>
+<text x="900" y="2002.0" font-size="96.0" fill="#ffffff">University of Nottingham</text>
+<text x="0" y="2280" font-size="84" fill="#ffffff">The same over pure white, a stress case: the square's edge is lost</text></g>
+</g>
+</svg>
