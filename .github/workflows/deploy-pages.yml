@@ -100,6 +100,11 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/name-graphics/
 
+      # The RE in Schools Video Tool's gate (UVT-12). The tool is gated here
+      # and not published: it is not built into the site below (PLAN-17).
+      - run: npm run check
+        working-directory: re-schools
+
       # The parent's own checks: the commit-ID check (in this shallow
       # checkout, the newest commit only), the root's lint, types and tests,
       # the lobby's accessibility gate on a fresh build served at the Pages
@@ -117,6 +122,7 @@ jobs:
           test ! -e finisher/dist
           test ! -e finisher/dist-student
           test ! -e name-graphics/dist
+          test ! -e re-schools/dist
           git status --porcelain --untracked-files=all
           test -z "$(git status --porcelain --untracked-files=all)"
 

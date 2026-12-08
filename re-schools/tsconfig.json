@@ -1,0 +1,7 @@
+// The editor's and ESLint's project: every file, on the widest layer. The gate's
+// typecheck runs the four narrower projects beside this one.
+{
+  "extends": ["../tsconfig.test.json", "../tsconfig.erasable.json"],
+  "include": ["src", "vite.config.ts"],
+  "exclude": ["src/workers"]
+}

@@ -9,7 +9,7 @@
     "node": "^22.19.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
-    "check": "npm run check --prefix finisher && npm run check --prefix name-graphics && npm run check:root",
+    "check": "npm run check --prefix finisher && npm run check --prefix name-graphics && npm run check --prefix re-schools && npm run check:root",
     "check:root": "node scripts/check-commit-ids.mjs && eslint eslint.config.js eslint.base.js eslint.boundaries.js eslint.a11y.mjs lobby scripts shared tests --max-warnings 0 && npm run typecheck && vitest run --config shared/vitest.config.ts && node --test scripts/*.test.mjs && node scripts/translations.mjs check && npm run a11y && node tools/check.mjs",
     "typecheck": "tsc -p shared && tsc -p tsconfig.json && tsc -p tests/a11y && npm run jsdoc",
     "jsdoc": "node scripts/jsdoc-guard.mjs && node tools/jsdoc-ratchet.mjs",

@@ -1,6 +1,6 @@
 # Architecture — UoN Video Tools
 
-Updated: 2026-12-04
+Updated: 2026-12-08
 
 <!-- pm-next architecture record, specification 3.26 — keep this line -->
 
@@ -33,7 +33,7 @@ flowchart LR
   staff(["Person: a member of University staff"])
   student(["Person: a student"])
   owner(["Person: the owner"])
-  system["System: UoN Video Tools<br>a lobby and two browser-only tools, all static files"]
+  system["System: UoN Video Tools<br>a lobby and three browser-only tools, all static files"]
   github["External system: GitHub<br>the repository and its one workflow"]
   pages["External system: GitHub Pages<br>the unadvertised preview from main"]
   staff -->|"opens the lobby and the tools on the preview"| system
@@ -67,13 +67,14 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: UoN Video Tools, containers
-  accDescr: In the viewer's browser the lobby links to each of the Finisher's two editions and to Name Graphics, and GitHub Pages serves all of them; Xerte serves the Finisher's two editions, 0.4.0 when read on 2026-12-04, and serving 0.4.1, Name Graphics and the lobby's staff and student editions, which UVT-11 packages, is planned.
+  accDescr: In the viewer's browser the lobby links to each of the Finisher's two editions and to Name Graphics, and GitHub Pages serves all of them; the RE in Schools Video Tool runs from a local build, linked from no lobby and served by neither home; Xerte serves the Finisher's two editions, 0.4.0 when read on 2026-12-04, and serving 0.4.1, Name Graphics and the lobby's staff and student editions, which UVT-11 packages, is planned.
   staff(["Person: a member of University staff"])
   student(["Person: a student"])
   subgraph boundary["System boundary: UoN Video Tools, in the viewer's browser"]
     lobby["Container: the lobby, staff and student editions<br>a static page per edition and home, rendered at build time from lobby/Lobby.tsx, one inline script"]
     finisher["Container: UoN Video Finisher, staff and student editions<br>one TypeScript source built by Vite once per edition, each in its own folder, its job worker inside it, and on the preview and in 0.4.0 its service worker"]
     names["Container: Video Name Graphics<br>a static page that cannot make a graphic yet"]
+    reschools["Container: RE in Schools Video Tool<br>a React page built by Vite, its render worker inside it; run from a local build, not published, PLAN-17"]
   end
   pages["External system: GitHub Pages"]
   staff -->|"opens"| lobby
@@ -81,6 +82,7 @@ flowchart LR
   lobby -->|"links to its folder"| names
   staff -->|"uses"| finisher
   staff -->|"uses"| names
+  staff -->|"uses, from a local build"| reschools
   student -->|"can use, on the preview"| finisher
   student -->|"can use, on the preview"| names
   pages -->|"serves each from main's build"| lobby
@@ -111,6 +113,8 @@ flowchart LR
 - Video Name Graphics is a static page that says it cannot make a
   graphic yet; its own backlog builds the tool, and its own record
   draws it.
+- The RE in Schools Video Tool (UVT-12) is a React page and its
+  render worker, run from a local build, published nowhere (PLAN-17).
 - Staff open the lobby and use both tools, and a student can use
   either on the preview; GitHub Pages serves them all from `main`'s
   build.
@@ -118,5 +122,5 @@ flowchart LR
   2026-12-04 (VH-254). Planned: 0.4.1 (VH-14), Name Graphics' release
   (VNG-9) and the lobby's two editions (UVT-11); students open the
   student edition.
-- `shared/` is source both tools build in, not a container: it runs
+- `shared/` is source the tools build in, not a container: it runs
   only inside each tool.

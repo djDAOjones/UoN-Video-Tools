@@ -11,7 +11,7 @@ import { boundaries } from './eslint.boundaries.js'
  */
 export default tseslint.config(
   // tools/ is pm-skills' and the a11y pack's, linted upstream
-  { ignores: ['finisher/**', 'name-graphics/**', 'tools/**', 'node_modules/**', '_site/**'] },
+  { ignores: ['finisher/**', 'name-graphics/**', 're-schools/**', 'tools/**', 'node_modules/**', '_site/**'] },
   js.configs.recommended,
   boundaries,
   {

@@ -1,0 +1,6 @@
+// The pure layer: no DOM, no worker scope, no ambient types (the root's core layer).
+{
+  "extends": ["../tsconfig.core.json", "../tsconfig.erasable.json"],
+  "include": ["src/core", "src/config"],
+  "exclude": ["src/**/*.test.ts"]
+}

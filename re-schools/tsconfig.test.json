@@ -1,0 +1,5 @@
+// The tests and the tooling files.
+{
+  "extends": ["../tsconfig.test.json", "../tsconfig.erasable.json"],
+  "include": ["src/**/*.test.ts", "vite.config.ts", "src/vite-env.d.ts"]
+}

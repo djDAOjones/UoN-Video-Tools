@@ -34,6 +34,24 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-08 — UVT-12 — Step 1: release 1 built; the sound kept whole or refused, a file of its own for each video, captions deferred
+**Decision:** Release 1 is built and stays open until the owner has tried it and the repository is private. A recording's sound runs at the rate it is decoded at and is refused, with the words to re-export, where it has more than two channels; each video is written to a file of its own in the browser's storage, held by a lock; captions are not carried yet. Because the second model's review found each could lose sound or hand one tab another's video.
+**Rationale:** Codex's first review of the candidate failed it on three blockers: a 5.1 recording's centre channel dropped, a track declaring half its decoded rate (HE-AAC) losing sound in the mixer, and every tab writing one fixed file in the origin's private storage. Fixed in `re-schools/src/core/source-sound.ts`, `src/workers/pipeline.ts` and `src/media/output-store.ts`: the page names each job's file, holds a Web Lock for it while it shows the video, removes it when the job is let go, and sweeps only names the tool itself writes that no page holds; where the lock is refused the video is made in memory. Cancel ends the worker at once. A time field keeps the exact time behind its text until typed in, so an untouched end keeps the last frame. The picture is held back by the AAC encoder's measured delay (44 ms in Chrome on a Mac), as the Finisher's VH-55 does, by this tool's own probe. WCAG 1.2.2 is not met: no caption track is read or written, recorded as wish UVT-12.12 inside the exception UVT-13 holds for the owner's signature; the reviewer held it no bar to an unpublished step. A surround mix-down is wish UVT-12.13. This session ran on Claude Fable 5.2, which the model policy's table does not name: for the owner to sign or correct.
+**Supersedes:** none
+**Deferred:** UVT-13
+
+## 2026-12-08 — PLAN-17 — A third tool, the RE in Schools Video Tool, in `re-schools/` under this ledger for now: UVT-12 builds its first release
+
+**Decision:** The RE in Schools Video Tool is built as `re-schools/`, a third tool kept in this ledger until its own is founded (UVT-14), on its own render pipeline over Mediabunny with nothing lifted into `shared/`; nothing of it is pushed or published while the repository is public — on the owner's words of 2026-12-08, "proceed with the full app" and "the repo should be private, I can preview locally".
+
+**Rationale:** The owner asked on 2026-12-08 for a tool for the Theology research project's interview videos (Tim Hutchings, RE in Schools): one graded, audio-optimised recording in, trimmed, with the project's title card (an illustration, the project logo, an editable title and subtitle that push up and never shrink), a music sting, and an ending whose partner logos are each selectable, then the University's. Asked how to reach a first milestone sooner, "I need the guys to be able to use something asap, ideally today", and offered a throwaway single-file pilot, the owner answered "proceed with the full app". The owner's other words of that day bind the build: "Close match font is ok" (Source Sans 3, OFL, for Myriad Pro), "we can ask for logos, but we can take from online", "simple but professional", and the input "will be graded and audio optimised", so release 1 passes the recording's sound through and lifts no audio chain. The folder falls to this ledger by the rules' Always ("the rest to UVT"); its own ledger waits for the pm-skills upgrade the owner announced. The tool's files hold third parties' marks and licensed music, so no commit of it is pushed while GitHub shows the repository public; making it private is the owner's switch. Its gate is types, lint, unit tests and a build; the accessibility pack's extended run is the exception UVT-13 holds for the owner's signature. The session ran on Claude Fable 5.2, the model the owner's chat was set to, which the model policy does not name: the owner signs the policy. The concept, scope and estimate are in the owner's document of 2026-12-08, "RE in Schools Video Tool — concept, scope and plan".
+
+**Items:** UVT-12, UVT-13, UVT-14
+
+**Supersedes:** none
+
+**Deferred:** UVT-13, UVT-14
+
 ## 2026-12-04 — UVT-11 — Step 6: the Xerte packages written in Node's zlib, each named for its commit, a folder per Xerte page
 
 **Decision:** `scripts/package-lobby.mjs` writes each lobby's flat zip and, given the Finisher's two zips, the one zip with a folder per Xerte page into the git-ignored `release/`, all or nothing, each zip named for its commit, a dirty tree refused. `scripts/zip.mjs` writes and reads them in Node's own zlib, not the system `zip`, so the packager checks each Finisher zip whole before unpacking it, and nothing is installed.
