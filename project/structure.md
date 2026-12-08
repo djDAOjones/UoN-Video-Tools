@@ -18,6 +18,7 @@
 | `finisher/` | 15,243 | the Video Finisher, its own ledger (VH); not this ledger's |
 | `lobby/` | 5 | the staff and student lobbies (UVT-11): the page's TSX, its tools and addresses per home, its words in three languages, its one inline script (the language switch and the address's Copy button) and its styles |
 | `name-graphics/` | 189 | Video Name Graphics, its own ledger (VNG); not this ledger's |
+| `re-schools/` | 91 | the RE in Schools Video Tool (UVT-12), this ledger's until its own is founded (UVT-14): its config, pure core with tests, canvas drawing, render worker, Carbon page and shipped media; `re-schools/README.md` |
 | `project/` | 32 | this ledger, with its architecture record, the accessibility catalogue and coverage, the JSDoc baseline, and `project/mockups/`, UVT-11's mock-up of the real lobbies, built into nothing |
 | `shared/` | 43 | code two tools need, imported by path: the core modules and their tests, the Carbon tokens, the UoN brand's files and the one language-preference key for the lobbies (UVT-11), the translation register's dev tooling in `shared/i18n/` with the register and its generated tables (UVT-4), and shared/'s own tsconfig, test config and declarations (`shared/README.md`) |
 | `scripts/` | 27 | the root's scripts and their tests: the commit-ID and project checks, the shared brand's comparison with the Finisher's (UVT-11), the lobby's build and server, its Xerte packages with their zip writer and reader, and the lobby tests' shared helpers (UVT-11), the JSDoc guard, the tools' JSDoc runner and root-install link, the translation register's commands (UVT-4), the tests of the import-boundary rule, the ESLint layers and the CI parity |
@@ -27,7 +28,7 @@
 `tools/structure.mjs` stopped on this repository (spawnSync git
 ENOBUFS: the Finisher's 15,000 tracked files overflow its buffer), so
 this table was written by hand on 2026-11-26, again at UVT-6's and UVT-8's closes,
-and its counts again on 2026-12-04 (UVT-11),
+its counts again on 2026-12-04 (UVT-11), and `re-schools/` added on 2026-12-08 (UVT-12),
 counted with git ls-files, tracked and untracked, respecting ignores
 (wish UVT-6.2).
 
@@ -35,4 +36,5 @@ counted with git ls-files, tracked and untracked, respecting ignores
 
 - `package.json` — the root gate, npm run check
 - `.github/workflows/deploy-pages.yml` — the preview
+- `re-schools/src/root.tsx` — the RE in Schools Video Tool's page; `re-schools/src/workers/render.worker.ts` makes its videos
 - `lobby/Lobby.tsx` — each lobby's page, the preview's top page among them, rendered to static HTML at build time by `scripts/build-lobby.mjs` from `lobby/tools.ts` and `lobby/words.ts`

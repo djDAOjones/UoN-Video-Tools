@@ -1,0 +1,17 @@
+{
+  "name": "uon-re-schools-video-tool",
+  "private": true,
+  "version": "0.1.0",
+  "description": "RE in Schools Video Tool: a recording trimmed and given the project's title card, music and partner ending, in the browser",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.app.json && vite build",
+    "preview": "vite preview",
+    "test": "vitest run --maxWorkers=3",
+    "typecheck": "tsc --noEmit -p tsconfig.core.json && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p src/workers && tsc --noEmit -p tsconfig.test.json && node ../scripts/check-projects.mjs --project tsconfig.core.json --project tsconfig.app.json --project src/workers/tsconfig.json --project tsconfig.test.json --entry src/root.tsx",
+    "lint": "eslint . --max-warnings 0",
+    "check:build": "node scripts/check-build.mjs",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run check:build"
+  }
+}

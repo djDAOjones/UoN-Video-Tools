@@ -1,0 +1,6 @@
+// The page: DOM and JSX. The worker's files are tsconfig.worker.json's.
+{
+  "extends": ["../tsconfig.app.json", "../tsconfig.erasable.json"],
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/workers"]
+}

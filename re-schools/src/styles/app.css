@@ -1,0 +1,310 @@
+/*
+ * The page's own styles (UVT-12), after Name Graphics' shell: Carbon's
+ * productive language at AAA targets, every colour a role from the
+ * University's brand tokens and every length a shared token. Loaded after
+ * Carbon's styles (src/ui/theme.scss), so these rules win where both set a
+ * property.
+ */
+
+@import '../../../shared/styles/tokens.carbon.css';
+@import '../../../shared/brand/tokens.brand.css';
+
+:root {
+  /* The header's logo, and the clear space the brand asks around it. */
+  --brand-logo-height: 3rem;
+  /* The preview and the players: wide enough to judge, never wider than the column. */
+  --media-max-width: 48rem;
+  /* A picker tile's width. */
+  --picker-tile-width: 9.5rem;
+  --picker-thumb-height: 6rem;
+  /* The title card's own pale panel (`CARD.panelColour`), so a thumbnail looks as it will on the card. */
+  --card-panel: #d3e9f4;
+  /* Where Carbon's 1rem checkbox box starts in a label as tall as the target floor. */
+  --checkbox-box-start: calc((var(--target-min) - 1rem) / 2);
+  /* 1.4.8's paragraph spacing at AAA: one and a half times the line. */
+  --paragraph-spacing: calc(1.5 * var(--line-height-body) * 1em);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  background: var(--layer-00);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--type-body);
+  font-weight: var(--type-weight-body);
+  line-height: var(--line-height-body);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+p {
+  max-width: var(--measure);
+  margin: 0 0 var(--paragraph-spacing);
+  overflow-wrap: anywhere;
+  line-height: var(--line-height-body);
+}
+
+h1,
+h2 {
+  font-family: var(--font-heading);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--line-height-heading);
+}
+
+/* The bands, top and bottom, in the brand's blue; `.on-brand-blue` re-assigns the roles inside them. */
+.band {
+  background: var(--layer-00);
+  color: var(--text-primary);
+}
+
+.band-inner {
+  width: 100%;
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: var(--spacing-05) var(--spacing-06);
+}
+
+.band--header .band-inner {
+  max-width: none;
+}
+
+.brand-logo {
+  display: block;
+  block-size: var(--brand-logo-height);
+  inline-size: auto;
+}
+
+.version {
+  margin: 0;
+  max-width: none;
+  color: var(--text-secondary);
+  font-size: var(--type-body-compact);
+  font-variant-numeric: tabular-nums;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: var(--spacing-07) var(--spacing-06) var(--spacing-09);
+}
+
+.page-title {
+  margin: 0 0 var(--spacing-05);
+  font-size: var(--type-heading-04);
+  overflow-wrap: break-word;
+}
+
+.lede {
+  margin: 0 0 var(--spacing-07);
+}
+
+/* A step: a titled block, ruled off from the one above. */
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-05);
+  padding-block: var(--spacing-07);
+  border-top: var(--border-width) solid var(--border-divider);
+}
+
+.step > * {
+  margin: 0;
+}
+
+.step h2 {
+  font-size: var(--type-heading-03);
+}
+
+.facts {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.blocked {
+  color: var(--text-primary);
+  font-weight: var(--type-weight-emphasis);
+}
+
+/* The recording's player, the finished video's and the previews: one width. */
+.player,
+.preview-canvas {
+  display: block;
+  width: 100%;
+  max-width: var(--media-max-width);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--uon-brand-blue);
+  border: var(--border-width) solid var(--border-subtle);
+}
+
+.preview-frame {
+  width: 100%;
+  max-width: var(--media-max-width);
+}
+
+.preview,
+.result,
+.progress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-05);
+  width: 100%;
+}
+
+.progress .cds--progress-bar {
+  width: 100%;
+  max-width: var(--media-max-width);
+}
+
+/* Carbon's own drop zone, to the column's width and the 44 px floor. */
+.step .cds--file-browse-btn,
+.step .cds--file__drop-container {
+  max-width: var(--media-max-width);
+  min-block-size: calc(2 * var(--target-min));
+}
+
+.trim-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-06);
+  width: 100%;
+}
+
+.trim-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-03);
+  min-width: var(--field-min-width);
+}
+
+.card-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  width: 100%;
+  max-width: var(--media-max-width);
+}
+
+/* Fieldsets: a plain group with a legend that reads as a label. */
+.picker,
+.choices {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.picker legend,
+.choices legend {
+  margin-block-end: var(--spacing-03);
+  padding: 0;
+  font-weight: var(--type-weight-emphasis);
+}
+
+/*
+ * Each choice is a 44 px target (WCAG 2.5.5): the label is what is clicked,
+ * so the floor is set on it and not on the row around it, its text centred
+ * beside Carbon's box.
+ */
+.step .cds--checkbox-label {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+}
+
+/* Carbon's 1rem box, centred in the taller label, and its tick the same 4.5 px below the box's top as Carbon draws it. */
+.step .cds--checkbox-label::before {
+  inset-block-start: var(--checkbox-box-start);
+}
+
+.step .cds--checkbox-label::after {
+  inset-block-start: calc(var(--checkbox-box-start) + 0.28125rem);
+}
+
+/* Carbon's medium buttons and text fields are 40 px high: every one on the page meets the floor. */
+.step .cds--btn,
+.step .cds--text-input {
+  min-block-size: var(--target-min);
+}
+
+/* The illustration picker: a tile each, the radio itself kept, visible and first in the tile. */
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--picker-tile-width), 1fr));
+  gap: var(--spacing-04);
+  max-width: var(--layout-width);
+}
+
+.picker-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-03);
+  min-block-size: var(--target-min);
+  padding: var(--spacing-03);
+  background: var(--layer-02);
+  border: var(--border-width-emphasis) solid var(--border-divider);
+  cursor: pointer;
+  font-size: var(--type-body-compact);
+}
+
+.picker-option:has(input:checked) {
+  border-color: var(--interactive);
+  background: var(--layer-01);
+  font-weight: var(--type-weight-emphasis);
+}
+
+.picker-option input {
+  inline-size: var(--control-size);
+  block-size: var(--control-size);
+  margin: 0;
+  accent-color: var(--interactive);
+}
+
+.picker-option img,
+.picker-none {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--picker-thumb-height);
+  object-fit: contain;
+  background: var(--card-panel);
+}
+
+.picker-none {
+  background: var(--layer-active);
+}
+
+.save-link {
+  text-decoration: none;
+}
+
+/* Said to a screen reader, not shown. */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

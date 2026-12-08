@@ -1,0 +1,7 @@
+// The render worker's project: the worker scope, no DOM. It sits here so that
+// ESLint's project service, which reads a file's nearest tsconfig.json, types
+// the worker's files as a worker and not as a page.
+{
+  "extends": ["../../../tsconfig.worker.json", "../../../tsconfig.erasable.json"],
+  "include": [".", "../vite-env.d.ts"]
+}

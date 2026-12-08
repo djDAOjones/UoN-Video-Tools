@@ -28,6 +28,12 @@
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
 
+### The RE in Schools Video Tool — the owner's word of 2026-12-08
+
+- [~] UVT-12 — The RE in Schools Video Tool, release 1: one recording trimmed, the project's title card, a sting, the selectable partner ending and the University's, saved as an MP4 — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
+- [!] UVT-13 — RE in Schools' accessibility: the pack's extended run and declarations; until then the exception waits for the owner's signature — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
+- [ ] UVT-14 — RE in Schools' own ledger and prefix, its files moved out of this one — since 2026-12-08 — (from: PLAN-17, 2026-12-08) — blocked: the pm-skills upgrade
+
 ## Next
 
 ## Icebox

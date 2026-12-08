@@ -4,8 +4,8 @@
  * D9, in the parent's rules: `shared/` imports from no tool; no tool imports
  * from another. Each relative or absolute import is resolved against the
  * importing file and judged by the top folder of where it lands: a file in
- * `shared/` may not reach `finisher/` or `name-graphics/`, and a file in one
- * tool may not reach the other. Packages, the importing tool's own folder,
+ * `shared/` may not reach `finisher/`, `name-graphics/` or `re-schools/`
+ * (UVT-12), and a file in one tool may not reach another. Packages, the importing tool's own folder,
  * `shared/` and the root's files (a tool's config extending the root's) are
  * allowed. CSS `@import` is not linted.
  *
@@ -15,7 +15,7 @@
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 
 export const ROOT = import.meta.dirname
-export const TOOLS = ['finisher', 'name-graphics']
+export const TOOLS = ['finisher', 'name-graphics', 're-schools']
 export const SHARED = 'shared'
 
 /** The area an absolute path falls in: a tool's folder, `shared`, `root`, or `outside` the repository. */

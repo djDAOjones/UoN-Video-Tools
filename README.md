@@ -9,6 +9,7 @@ in one repository, `djDAOjones/UoN-Video-Tools`.
 | --- | --- | --- |
 | `finisher/` | The UoN Video Finisher: brands, loudness-normalises and encodes one educational video | `finisher/project/`, IDs `VH-n` |
 | `name-graphics/` | Video Name Graphics: a lower-third name graphic as transparent video or a PNG | `name-graphics/project/`, IDs `VNG-n` |
+| `re-schools/` | The RE in Schools Video Tool: a research project's interview recording trimmed, with its title card, music and partner ending; not published to the preview (`re-schools/README.md`) | the parent's for now (PLAN-17) |
 | `shared/` | Code two tools need, imported by path, one copy (`shared/README.md`) | the parent's |
 | `lobby/` | The lobbies: a TSX component rendered at build time to one static page per edition and home (`scripts/build-lobby.mjs`), the staff lobby at the top of the preview, and a staff and a student lobby for Xerte | the parent's |
 
