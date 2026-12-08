@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## pm-skills 5.1.3 — the owner's word of 2026-12-08
+
+- REFRESH-513 — the project runs pm-skills 5.1.3, canon's tag v5.1.3 at f8b926e, from 5.0.4: nine tools and verbs replaced, tools/land.mjs, tools/drive.mjs and verbs/drive.md added, verbs/control.md removed; no pack, hook, setting or signed file touched; by pull request (2026-12-08) — see decisions
+
 ## The real lobbies — the owner's word of 2026-12-04
 
 - UVT-11 — the real lobbies, mocked up and approved first: a staff and a student lobby for Xerte in the UoN look and three languages, AAA-gated, one page each; each lobby's zip and one zip with a folder per Xerte page, the Finisher's zips checked whole; seven Codex-reviewed steps (2026-12-04) — see decisions
