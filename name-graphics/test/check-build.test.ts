@@ -385,7 +385,7 @@ describe('each build’s own language key (VNG-4)', () => {
   it('passes a build whose script carries its pack’s key, in any of the three quotes', () => {
     const folder = brands()
     expect(keyProblems(neutral('body{}', 'localStorage.getItem("tool:language")'), 'neutral', folder)).toEqual([])
-    expect(keyProblems(neutral('body{}', "const k='acme-tool:language'"), 'acme', folder)).toEqual([])
+    expect(keyProblems(neutral('body{}', "const k='acme-tool:language',a='words@acme.example'"), 'acme', folder)).toEqual([])
     expect(keyProblems(neutral('body{}', 'const k=`tool:language`'), 'neutral', folder)).toEqual([])
   })
 
@@ -397,10 +397,20 @@ describe('each build’s own language key (VNG-4)', () => {
       "the neutral build carries acme's language key acme-tool:language",
     ])
     // Its own key in a settings object, another's in the call that reads the store: both shipped, so a fault.
-    const mixed = 'const s={k:"acme-tool:language"};localStorage.getItem("tool:language")'
+    const mixed = 'const s={k:"acme-tool:language",a:"words@acme.example"};localStorage.getItem("tool:language")'
     expect(keyProblems(neutral('body{}', mixed), 'acme', folder)).toEqual(["the acme build carries neutral's language key tool:language"])
     expect(keyProblems(neutral('/* "tool:language" */', 'console.log(1)'), 'neutral', folder)).toEqual([
       'the neutral build lacks its language key tool:language',
+    ])
+  })
+
+  it('finds a pack’s build lacking its address, and a build carrying another pack’s (VNG-4)', () => {
+    const folder = brands()
+    expect(keyProblems(neutral('body{}', 'const k="acme-tool:language"'), 'acme', folder)).toEqual([
+      'the acme build lacks its address words@acme.example',
+    ])
+    expect(keyProblems(neutral('body{}', 'const k="tool:language",a=`words@acme.example`'), 'neutral', folder)).toEqual([
+      "the neutral build carries acme's address words@acme.example",
     ])
   })
 })

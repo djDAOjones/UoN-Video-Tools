@@ -8,7 +8,11 @@
  * no organisation. No language is guessed from the browser.
  */
 
-import { readLanguagePreference } from '../../../shared/core/language/preference'
+import {
+  readLanguagePreference,
+  writeLanguagePreference,
+} from '../../../shared/core/language/preference'
+import type { LanguageTag } from '../../../shared/core/language/languages'
 import { LANGUAGES_OFFERED } from '../config/languages'
 import { setLanguage } from './index'
 
@@ -37,4 +41,21 @@ export function browserStorage(): Storage | null {
 export function restoreLanguage(key: string, storage: Pick<Storage, 'getItem'> | null = browserStorage()): void {
   const tag = readLanguagePreference(storage, LANGUAGES_OFFERED, key)
   if (tag !== null) setLanguage(tag)
+}
+
+/**
+ * Remembers the language a reader chose on the switcher, under the pack's
+ * key, so the page opens in it next time. A store that refuses, or none, is
+ * ignored: the choice then lasts as long as the page. Never throws.
+ *
+ * @param key - The pack's key, `__BRAND__.languageKey`.
+ * @param tag - The language chosen.
+ * @param storage - The store to write; the browser's by default.
+ */
+export function rememberLanguage(
+  key: string,
+  tag: LanguageTag,
+  storage: Pick<Storage, 'setItem'> | null = browserStorage(),
+): void {
+  writeLanguagePreference(storage, tag, key)
 }

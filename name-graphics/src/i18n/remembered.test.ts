@@ -2,13 +2,14 @@
  * The remembered language (VNG-4): restored under the pack's key before the
  * first render, a language this tool does not offer, a missing store, a
  * store that throws and a `localStorage` that throws on access all leaving
- * the page in English.
+ * the page in English; and written under the same key on a press, a store
+ * that refuses ignored.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { language, setLanguage } from './index'
-import { browserStorage, restoreLanguage } from './remembered'
+import { browserStorage, rememberLanguage, restoreLanguage } from './remembered'
 
 afterEach(() => {
   setLanguage('en-GB')
@@ -60,5 +61,27 @@ describe('the remembered language', () => {
     expect(browserStorage()).toBeNull()
     expect(() => restoreLanguage(KEY)).not.toThrow()
     expect(language()).toBe('en-GB')
+  })
+
+  it('is written under the key given, read back on the next start, and a store that refuses is ignored', () => {
+    const kept = new Map<string, string>()
+    const store: Pick<Storage, 'getItem' | 'setItem'> = {
+      getItem: (key) => kept.get(key) ?? null,
+      setItem: (key, value) => {
+        kept.set(key, value)
+      },
+    }
+    rememberLanguage(KEY, 'ms-MY', store)
+    expect([...kept]).toEqual([[KEY, 'ms-MY']])
+    restoreLanguage(KEY, store)
+    expect(language()).toBe('ms-MY')
+    const refusing = {
+      setItem: () => {
+        throw new DOMException('full', 'QuotaExceededError')
+      },
+    }
+    expect(() => rememberLanguage(KEY, 'zh-Hans', refusing)).not.toThrow()
+    expect(() => rememberLanguage(KEY, 'zh-Hans', null)).not.toThrow()
+    expect(() => rememberLanguage(KEY, 'zh-Hans')).not.toThrow()
   })
 })

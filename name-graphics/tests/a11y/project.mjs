@@ -1,13 +1,14 @@
 // Name Graphics' declarations for the accessibility gate (VNG-15), its own file since the pack wrote its starter
 // (VNG-14), after the root's for the lobby (UVT-8): the seed's one page, served as GitHub Pages serves the preview — a
 // fresh build of src/root.tsx held in memory, its temporary folder removed, at the Pages base path
-// (scripts/serve-build.mjs) — in two states, the light scheme and the dark, each scanned whole; the TSX source its lint
+// (scripts/serve-build.mjs) — in six states, each of its three languages (VNG-4) in the light scheme and the dark, each
+// scanned whole; the TSX source its lint
 // step reads; the reviewed ARIA snapshot; what the adaptations must keep; a journey for each applicable row a journey
 // method checks; and, for the attended extended run alone, the VoiceOver journeys. Features live in
-// project/a11y/coverage.json, every one absent for this page, with its evidence.
+// project/a11y/coverage.json, with their evidence: languages present, every other absent for this page.
 import { readFileSync } from 'node:fs';
 
-/* global document, window, matchMedia, getComputedStyle, MutationObserver -- in the callbacks page.evaluate runs in the browser */
+/* global document, window, matchMedia, getComputedStyle, MutationObserver, localStorage -- in the callbacks page.evaluate runs in the browser */
 const PORT = 4181;
 // The Pages base path, as the deploy workflow derives it from the repository's name; serve-build.mjs reads the same.
 const base = process.env.BASE_PATH || '/UoN-Video-Tools/name-graphics/';
@@ -16,14 +17,64 @@ const base = process.env.BASE_PATH || '/UoN-Video-Tools/name-graphics/';
 // readiness check takes.
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 
-// The page's text in reading order, reviewed against src/ui/App.tsx: what 1.3.2's journey compares. The version line
-// is the build's id, `v<version>+<date>.<commit>` (src/core/version-line.ts, vite.config.ts), so it is matched by form.
-const READING = [
-  'Video Name Graphics',
-  'Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
-  'The graphic is made on your device, and nothing you type is uploaded.',
-  'This preview cannot make a graphic yet.',
-];
+// The page's words in each language it offers, reviewed against src/i18n/en-GB.ts, zh-Hans.ts and ms-MY.ts (VNG-4):
+// its title and description, the skip link, the switcher's legend and what its status says on a change to it, the
+// machine-translation note's title and text (on a translated page alone; the neutral pack has no address, so no link),
+// and the content's three paragraphs. Each language's name is its own, the shared one (shared/core/language/).
+const WORDS = {
+  'en-GB': {
+    name: 'English',
+    title: 'Video Name Graphics',
+    description: 'Make a name graphic for your video, saved as a transparent video for Clipchamp or as a still picture, without uploading anything.',
+    skip: 'Skip to main content',
+    label: 'Page language',
+    switched: 'Page language: English.',
+    note: null,
+    lede: [
+      'Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
+      'The graphic is made on your device, and nothing you type is uploaded.',
+      'This preview cannot make a graphic yet.',
+    ],
+  },
+  'zh-Hans': {
+    name: '中文',
+    title: '视频姓名字幕',
+    description: '为您的视频制作姓名字幕，保存为可在 Clipchamp 中使用的透明视频或静态图片，无需上传任何内容。',
+    skip: '跳至内容',
+    label: '页面语言',
+    switched: '页面语言：中文。',
+    note: ['机器翻译', '本页面由机器从英文翻译而来，部分措辞可能有误。'],
+    lede: [
+      '为您的视频制作姓名字幕：您的姓名，以及（如需要）姓名下方最多三行文字，例如您的职务。可将其保存为透明视频，在 Clipchamp 中叠加在您的视频画面上，也可保存为静态图片。',
+      '字幕在您的设备上制作，您输入的任何内容都不会上传。',
+      '此预览版暂时还不能制作字幕。',
+    ],
+  },
+  'ms-MY': {
+    name: 'Bahasa Malaysia',
+    title: 'Grafik Nama Video',
+    description: 'Buat grafik nama untuk video anda, disimpan sebagai video lut sinar untuk Clipchamp atau sebagai gambar pegun, tanpa memuat naik apa-apa.',
+    skip: 'Langkau ke kandungan utama',
+    label: 'Bahasa halaman',
+    switched: 'Bahasa halaman: Bahasa Malaysia.',
+    note: ['Terjemahan mesin', 'Halaman ini diterjemahkan daripada bahasa Inggeris oleh komputer, jadi beberapa perkataan mungkin tidak tepat.'],
+    lede: [
+      'Buat grafik nama untuk video anda: nama anda, dan sehingga tiga baris di bawahnya jika anda mahu, seperti jawatan anda. Simpan sebagai video lut sinar untuk diletakkan di atas rakaman anda dalam Clipchamp, atau sebagai gambar pegun.',
+      'Grafik ini dibuat pada peranti anda, dan apa-apa yang anda taip tidak dimuat naik.',
+      'Pratonton ini belum boleh membuat grafik.',
+    ],
+  },
+};
+// The switcher's order, and each language's state names, its tag in lower case and the scheme: English's keep the seed's
+// names, light and dark, which the keyboard functions and the VoiceOver journeys name.
+const TAGS = ['en-GB', 'zh-Hans', 'ms-MY'];
+const NAMES = TAGS.map((tag) => WORDS[tag].name);
+const stateName = (tag, colorScheme) => (tag === 'en-GB' ? colorScheme : `${tag.toLowerCase()}-${colorScheme}`);
+// The text of the content and the footer in reading order, the note first on a translated page: what 1.3.2's journey
+// compares. The version line is the build's id, `v<version>+<date>.<commit>` (src/core/version-line.ts, vite.config.ts),
+// so it is matched by form.
+const reading = (tag) => [...(WORDS[tag].note ?? []), WORDS[tag].title, ...WORDS[tag].lede];
+const READING = reading('en-GB');
 const VERSION = /^v\d+\.\d+\.\d+\+\d{8}\.(?:[0-9a-f]+|nogit)$/;
 // What VoiceOver must say, as the report matches whole words in order: the heading as a heading, its role first as
 // VoiceOver speaks it in both engines (the owner's second run, 2026-11-30: speech/01-read-page-vo-webkit.json step 2,
@@ -31,10 +82,11 @@ const VERSION = /^v\d+\.\d+\.\d+\+\d{8}\.(?:[0-9a-f]+|nogit)$/;
 // version line's product part, `v` and package.json's version, the part that stays from build to build.
 const HEADING = `heading level 1 ${READING[0]}`;
 const PRODUCT = `v${JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version}`;
-// The page's one control, which Tab must reach first and alone (2.4.3): Carbon's skip link to the content.
-const SKIP = 'Skip to main content';
-// Anything that takes input, or speaks as a status: none on this page (3.3.5, 4.1.3, SUP05).
-const INPUTS = 'input, select, textarea, button, form, [contenteditable]:not([contenteditable="false"]), [role~="textbox"], [role~="searchbox"], [role~="combobox"], [role~="spinbutton"], [role~="slider"], [role~="switch"], [role~="checkbox"], [role~="radio"], [role~="listbox"], [role~="menu"], [role~="tablist"]';
+// The skip link, which Tab reaches first (2.4.3): Carbon's, to the content.
+const SKIP = WORDS['en-GB'].skip;
+// Anything that takes typed or chosen input: none on this page, whose only controls are the skip link and the three
+// language buttons, each an action (3.3.5).
+const INPUTS = 'input, select, textarea, form, [contenteditable]:not([contenteditable="false"]), [role~="textbox"], [role~="searchbox"], [role~="combobox"], [role~="spinbutton"], [role~="slider"], [role~="switch"], [role~="checkbox"], [role~="radio"], [role~="listbox"], [role~="menu"], [role~="tablist"]';
 const LIVE = '[role~="status"], [role~="alert"], [role~="log"], [role~="progressbar"], [role~="marquee"], [role~="timer"], [aria-live], output';
 
 // The name of the focused element, or null when focus is on the page itself.
@@ -46,8 +98,37 @@ const skipped = (page) => page.evaluate(() => window.location.hash === '#main' &
 // every control there; Tab elsewhere. Declarations cannot import the helpers, which import this file.
 const tabKey = (page, back = false) => `${page.context().browser()?.browserType().name() === 'webkit' && process.platform === 'darwin' ? 'Alt+' : ''}${back ? 'Shift+' : ''}Tab`;
 // The controls in the Tab order, by the pack's walk's own selector and, below, its filter (a box, not hidden): the skip
-// link alone.
+// link and the three language buttons on the neutral page, whose note has no link.
 const TABBABLE = 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+// Everything the page shows in a language, read in the page as it stands: the document's language, title and
+// description, the skip link, the switcher's legend and the button marked current, the heading, the note's words and
+// its links, and the content's paragraphs. `follows` holds it to a language's words, so no part is left in the language
+// before.
+const shows = (page) => page.evaluate(() => ({
+  lang: document.documentElement.lang,
+  title: document.title,
+  description: document.querySelector('meta[name="description"]')?.getAttribute('content') ?? null,
+  skip: document.querySelector('a[href="#main"]')?.textContent.trim() ?? null,
+  label: document.querySelector('header legend')?.textContent.trim() ?? null,
+  current: [...document.querySelectorAll('header button[aria-current="true"]')].map((b) => b.getAttribute('lang')),
+  heading: document.querySelector('h1')?.textContent.trim() ?? null,
+  note: [...document.querySelectorAll('main .notification p')].map((p) => p.textContent.trim()),
+  noteLinks: document.querySelectorAll('main .notification a').length,
+  lede: [...document.querySelectorAll('.lede p')].map((p) => p.textContent.trim()),
+  // Each button's element, name and own language, and every explicit role in the page: native buttons, the status the
+  // one role written (the narrowed exception's 4.1.2, the owner's ruling of 2026-12-08).
+  buttons: [...document.querySelectorAll('header fieldset > div > *')].map((b) => [b.tagName.toLowerCase(), b.textContent.trim(), b.getAttribute('lang')]),
+  roles: [...document.querySelectorAll('#root [role]')].map((e) => e.getAttribute('role')),
+}));
+const follows = (seen, tag) => {
+  const w = WORDS[tag];
+  const natives = JSON.stringify(seen.buttons) === JSON.stringify(TAGS.map((t) => ['button', WORDS[t].name, t])) && JSON.stringify(seen.roles) === JSON.stringify(['status']);
+  return natives && seen.lang === tag && seen.title === w.title && seen.description === w.description && seen.skip === w.skip && seen.label === w.label && JSON.stringify(seen.current) === JSON.stringify([tag]) && seen.heading === w.title && JSON.stringify(seen.note) === JSON.stringify(w.note ?? []) && seen.noteLinks === 0 && JSON.stringify(seen.lede) === JSON.stringify(w.lede);
+};
+// The language switcher's button for a language, by its name.
+const button = (page, tag) => page.getByRole('button', { name: WORDS[tag].name, exact: true });
+// The centre of a control's box, for the pointer adapter, which presses by coordinates.
+const centre = async (locator) => { const b = await locator.boundingBox(); return b ? [b.x + b.width / 2, b.y + b.height / 2, b] : null; };
 // WCAG's contrast ratio of two computed colours, `rgb(r, g, b)` or `rgba(r, g, b, a)`; an unreadable or translucent
 // colour, which would need compositing, gives 0, a failure.
 const ratio = (fg, bg) => {
@@ -93,43 +174,82 @@ const scheme = (colorScheme) => async ({ page }) => {
   if (ratio(color, ground) === 0 || !drawn) throw new Error(`the page is not drawn in the ${colorScheme} scheme${forced ? ` nor in the forced system colours, ${system?.text} on ${system?.canvas}` : ''}: text ${color} on ${ground}`);
 };
 
-// The page's one function, kept under the adaptations: the skip link, reached by Tab and followed by Enter, takes
-// the reader to the content.
-const skip = {
+// The page's two functions, kept under the adaptations: the skip link, reached by Tab and followed by Enter, takes the
+// reader to the content; and a press on another language's button shows the page in it.
+const skip = (tag) => ({
   name: 'skip to the content',
   run: async ({ page }) => {
     await page.keyboard.press(tabKey(page));
-    if ((await focused(page)) !== SKIP) return false;
+    if ((await focused(page)) !== WORDS[tag].skip) return false;
     await page.keyboard.press('Enter');
     return skipped(page);
   },
+});
+const switching = (from) => ({
+  name: 'switch the page language',
+  run: async ({ page }) => {
+    const to = from === 'en-GB' ? 'zh-Hans' : 'en-GB';
+    await button(page, to).click();
+    return follows(await shows(page), to);
+  },
+});
+
+// Each state opens the page with nothing remembered, the origin's store emptied, and, for a translated state, chooses
+// its language on the switcher and opens the page again, so the state is the page as a reader who chose it finds it
+// next time: restored before the first render, the status empty (VNG-4). Then the scheme, as above.
+// An English state opens the page again only where the store held something, a choice made earlier in the same test,
+// so the page it measures is the one a first visit finds; a page with no store, or none of its own, is left as it is.
+const setup = (tag, colorScheme) => async ({ page }) => {
+  const forgot = await page.evaluate(() => { try { const held = localStorage.length > 0; localStorage.clear(); return held; } catch { return false; } });
+  if (forgot === true) await page.reload();
+  if (tag !== 'en-GB') {
+    await button(page, tag).click();
+    await page.reload();
+  }
+  if (forgot === true || tag !== 'en-GB') await page.waitForFunction((t) => document.documentElement.lang === t && document.querySelector('h1') !== null, tag, { timeout: 5_000 });
+  await scheme(colorScheme)({ page });
 };
 
-// Reviewed against src/ui/App.tsx, as `ariaSnapshot()` of the built page reads it, 2026-11-30: the skip link, the
-// header band (an empty banner, the neutral pack has no logo), the main region's heading and three paragraphs, and the
-// footer's version line, matched by form.
-const SNAPSHOT = [
-  '- link "Skip to main content":',
-  '  - /url: "#main"',
-  '- banner',
-  '- main:',
-  '  - heading "Video Name Graphics" [level=1]',
-  ...READING.slice(1).map((p) => `  - paragraph: ${JSON.stringify(p)}`),
-  '- contentinfo:',
-  `  - paragraph: ${VERSION}`,
-].join('\n');
+// Reviewed against src/ui/App.tsx, src/ui/language-switcher.tsx and src/ui/machine-note.tsx, as `ariaSnapshot()` of the
+// built page reads it, 2026-12-08: the skip link; the header band, the neutral pack's without a logo, holding the
+// switcher, a group named by its legend, its three buttons, each named in its own language, and its status, empty on
+// opening; the main region, on a translated page the note first, a region named by its title, its link absent on the
+// neutral page; the heading and three paragraphs; and the footer's version line, matched by form.
+const snapshot = (tag) => {
+  const w = WORDS[tag];
+  return [
+    `- link ${JSON.stringify(w.skip)}:`,
+    '  - /url: "#main"',
+    '- banner:',
+    `  - group ${JSON.stringify(w.label)}:`,
+    `    - text: ${JSON.stringify(w.label)}`,
+    ...NAMES.map((n) => `    - button ${JSON.stringify(n)}`),
+    '    - status',
+    '- main:',
+    ...(w.note ? [`  - region ${JSON.stringify(w.note[0])}:`, ...w.note.map((p) => `    - paragraph: ${JSON.stringify(p)}`)] : []),
+    `  - heading ${JSON.stringify(w.title)} [level=1]`,
+    ...w.lede.map((p) => `  - paragraph: ${JSON.stringify(p)}`),
+    '- contentinfo:',
+    `  - paragraph: ${VERSION}`,
+  ].join('\n');
+};
 
-// The two states share everything but the scheme.
-const state = (name) => ({
-  name,
+// The six states, each language in each scheme, share everything else.
+const state = (tag, colorScheme) => ({
+  name: stateName(tag, colorScheme),
   path: base,
-  setup: scheme(name),
-  snapshot: SNAPSHOT,
+  setup: setup(tag, colorScheme),
+  snapshot: snapshot(tag),
   // The one interaction: Tab reveals the skip link over the header band, which the reduced-motion check samples.
   // Nothing on the page moves on its own (the coverage file's moving-content, absent).
   interactions: [{ name: 'reveal the skip link', run: async ({ page }) => page.keyboard.press(tabKey(page)) }],
-  // Each block on its own: the pack keeps the first element a selector finds.
-  keeps: { content: ['h1', '.lede p:nth-child(1)', '.lede p:nth-child(2)', '.lede p:nth-child(3)', 'footer p'], cues: [], functions: [skip] },
+  // Each block on its own: the pack keeps the first element a selector finds. The shown language's button is the
+  // switcher's cue, filled and underlined.
+  keeps: {
+    content: ['h1', '.lede p:nth-child(1)', '.lede p:nth-child(2)', '.lede p:nth-child(3)', 'footer p', 'header legend', ...(WORDS[tag].note ? ['.notification p:nth-child(1)', '.notification p:nth-child(2)'] : [])],
+    cues: ['header button[aria-current="true"]'],
+    functions: [skip(tag), switching(tag)],
+  },
 });
 
 export default {
@@ -139,44 +259,65 @@ export default {
   // The page's source: the credited jsx-a11y rules judge the markup it is rendered from.
   lint: ['src'],
   houseTarget: 44,
-  states: [state('light'), state('dark')],
-  // The page's function by real keys from the top of the page, in each scheme — Tab to the skip link, then Enter — at
-  // no delay and with the runner's long gap after every key (2.1.1, 2.1.3).
-  keyboardFunctions: ['light', 'dark'].map((s) => ({
-    name: `skip-to-content-${s}`,
-    state: s,
-    steps: [{ press: 'Tab' }, { press: 'Enter' }],
-    check: async ({ page }) => skipped(page),
-  })),
+  states: TAGS.flatMap((tag) => ['light', 'dark'].map((s) => state(tag, s))),
+  // The page's functions by real keys from the top of the page, in each scheme, at no delay and with the runner's long
+  // gap after every key (2.1.1, 2.1.3): Tab to the skip link, then Enter; and Tab past the skip link and English to
+  // 中文, then Enter, which shows the page in it with focus kept on the button.
+  keyboardFunctions: ['light', 'dark'].flatMap((s) => [
+    {
+      name: `skip-to-content-${s}`,
+      state: s,
+      steps: [{ press: 'Tab' }, { press: 'Enter' }],
+      check: async ({ page }) => skipped(page),
+    },
+    {
+      name: `switch-language-${s}`,
+      state: s,
+      steps: [{ press: 'Tab' }, { press: 'Tab' }, { press: 'Tab' }, { press: 'Enter' }],
+      check: async ({ page }) => follows(await shows(page), 'zh-Hans') && (await focused(page)) === WORDS['zh-Hans'].name,
+    },
+  ]),
   journeys: [
     {
+      // In each language: the content read in order, the note first on a translated page, each block below the one
+      // before, then the footer's version line; the switcher's legend before its three buttons in the band (1.3.2). From
+      // the top, Tab reaches the skip link, then the three buttons in their order, and no other control, the neutral
+      // note having no link; Shift+Tab goes back through them (2.4.3).
       name: 'reading-and-focus-order',
       method: 'j-order',
       rows: ['1.3.2', '2.4.3'],
       run: async ({ page, open, record, tab }) => {
-        await open('light');
-        const blocks = await page.locator('main h1, main p, footer p').evaluateAll((els) => els.map((e) => ({ text: e.textContent.trim(), top: e.getBoundingClientRect().top })));
-        const texts = blocks.map((b) => b.text);
-        const descending = blocks.every((b, i) => i === 0 || b.top > blocks[i - 1].top);
-        const ordered = JSON.stringify(texts.slice(0, -1)) === JSON.stringify(READING) && texts.length === READING.length + 1 && VERSION.test(texts.at(-1) ?? '');
-        record('1.3.2', ordered && descending, `reading order ${JSON.stringify(texts)}, each block below the one before: ${descending}`);
-        await tab();
-        const first = await focused(page);
-        // The end of the page is the pack's walk's to find (keyboard.spec.ts), engine by engine; here, the order.
-        const controls = await page.locator(TABBABLE).evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }).length);
-        record('2.4.3', first === SKIP && controls === 1, `Tab from the top reached ${JSON.stringify(first)}, the one control of ${controls} in the Tab order; the page opens and closes no content`);
+        const orders = [];
+        const tabs = [];
+        for (const tag of TAGS) {
+          await open(stateName(tag, 'light'));
+          const blocks = await page.locator('main h1, main p, footer p').evaluateAll((els) => els.map((e) => ({ text: e.textContent.trim(), top: e.getBoundingClientRect().top })));
+          const texts = blocks.map((b) => b.text);
+          const descending = blocks.every((b, i) => i === 0 || b.top > blocks[i - 1].top);
+          const band = await page.locator('header legend, header button').evaluateAll((els) => els.map((e) => e.textContent.trim()));
+          const ordered = JSON.stringify(texts.slice(0, -1)) === JSON.stringify(reading(tag)) && texts.length === reading(tag).length + 1 && VERSION.test(texts.at(-1) ?? '') && JSON.stringify(band) === JSON.stringify([WORDS[tag].label, ...NAMES]);
+          orders.push({ tag, ordered, descending, texts: texts.length });
+          const forward = [];
+          for (let i = 0; i < 4; i += 1) { await tab(); forward.push(await focused(page)); }
+          const back = [];
+          for (let i = 0; i < 3; i += 1) { await tab(true); back.push(await focused(page)); }
+          const controls = await page.locator(TABBABLE).evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }).length);
+          const ok = JSON.stringify(forward) === JSON.stringify([WORDS[tag].skip, ...NAMES]) && JSON.stringify(back) === JSON.stringify([NAMES[1], NAMES[0], WORDS[tag].skip]) && controls === 4;
+          tabs.push({ tag, forward, back, controls, ok });
+        }
+        record('1.3.2', orders.every((o) => o.ordered && o.descending), `reading order in each language, note first where translated, each block below the one before, the legend before the buttons: ${JSON.stringify(orders)}`);
+        record('2.4.3', tabs.every((t) => t.ok), `Tab from the top, then Shift+Tab back, in each language: ${JSON.stringify(tabs.map(({ tag, forward, back, controls }) => ({ tag, forward, back, controls })))}; the page opens and closes no content`);
       },
     },
     {
-      // The page's one task, skipping to the content, by keyboard alone in each scheme (P06, CONF03): focus reaches
-      // the skip link and changes nothing on its own (3.2.5); only Enter moves the reader, focus and all, to the content
-      // on the same page, no change of context. There is no setting to change (3.2.2). The skip link, once Tab draws
-      // it, is measured as drawn: inside the window, its text at 7:1 or more on its own opaque ground in each scheme
-      // (1.4.6's level), a failure of the gate whatever row it would credit, as the contrast method sets it aside
-      // while it is out of sight.
+      // The skip link by keyboard alone in each scheme (P06, CONF03): focus reaches it and changes nothing on its own
+      // (3.2.5); only Enter moves the reader, focus and all, to the content on the same page, no change of context. The
+      // skip link, once Tab draws it, is measured as drawn: inside the window, its text at 7:1 or more on its own opaque
+      // ground in each scheme (1.4.6's level), a failure of the gate whatever row it would credit, as the contrast
+      // method sets it aside while it is out of sight.
       name: 'skip-to-content-by-keyboard',
       method: 'keyboard',
-      rows: ['2.4.3', '3.2.2', '3.2.5', 'P06', 'CONF03'],
+      rows: ['2.4.3', '3.2.5', 'P06', 'CONF03'],
       run: async ({ page, open, record, tab, expect }) => {
         const runs = [];
         for (const s of ['light', 'dark']) {
@@ -206,10 +347,48 @@ export default {
         const reached = runs.every((r) => r.on === SKIP);
         const done = runs.every((r) => r.unchanged && r.moved && r.same);
         record('2.4.3', reached, `Tab reached ${JSON.stringify(runs.map((r) => r.on))}, the reviewed order`);
-        record('3.2.2', (await page.locator(INPUTS).count()) === 0, 'the page has no setting or input to change');
         record('3.2.5', reached && done, `focus alone changed nothing; Enter on the skip link moved focus to the content on the same page, no new page or window: ${JSON.stringify(runs)}`);
         record('P06', reached && done, `the skip link, by keyboard, took the reader and focus to the content in each scheme: ${JSON.stringify(runs)}`);
         record('CONF03', reached && done, 'the one process, skipping to the content, ran every step by keyboard: no third-party step');
+      },
+    },
+    {
+      // The page's one setting, its language (3.2.2): Tab onto a language's button changes nothing; only a press does,
+      // by Enter, by Space or by pointer, and then the page itself follows, in the same document at the same address,
+      // no new page or window: its language, title, description, skip link, legend, heading, note and paragraphs, none
+      // left in the language before, the button pressed marked current and holding focus, by key or by pointer, each
+      // button still a native button in its own language. A press on the language already shown, by key or by pointer,
+      // changes nothing and keeps focus.
+      name: 'switch-language',
+      method: 'keyboard',
+      rows: ['3.2.2'],
+      run: async ({ page, open, record, tab, pointer }) => {
+        await open('light');
+        const start = page.url();
+        const pages = page.context().pages().length;
+        // A mark on the document itself: gone if a press loaded a page.
+        await page.evaluate(() => { window.__vngSame = true; });
+        const same = async () => page.url() === start && page.context().pages().length === pages && (await page.evaluate(() => window.__vngSame === true));
+        // Focus on that very button, not one that reads the same.
+        const holds = (tag) => button(page, tag).evaluate((e) => e === document.activeElement);
+        const steps = [];
+        for (let i = 0; i < 3; i += 1) await tab();
+        steps.push({ step: 'Tab to 中文', on: await focused(page), unchanged: follows(await shows(page), 'en-GB') });
+        await page.keyboard.press('Enter');
+        steps.push({ step: 'Enter on 中文', follows: follows(await shows(page), 'zh-Hans'), kept: await holds('zh-Hans'), same: await same() });
+        await tab();
+        steps.push({ step: 'Tab to Bahasa Malaysia', on: await focused(page), unchanged: follows(await shows(page), 'zh-Hans') });
+        await page.keyboard.press('Space');
+        steps.push({ step: 'Space on Bahasa Malaysia', follows: follows(await shows(page), 'ms-MY'), kept: await holds('ms-MY'), same: await same() });
+        const english = await centre(button(page, 'en-GB'));
+        if (english) await pointer.tap(english[0], english[1]);
+        steps.push({ step: 'pointer on English', follows: follows(await shows(page), 'en-GB'), kept: await holds('en-GB'), same: await same() });
+        if (english) await pointer.tap(english[0], english[1]);
+        steps.push({ step: 'pointer on English, already shown', follows: follows(await shows(page), 'en-GB'), kept: await holds('en-GB'), same: await same() });
+        await page.keyboard.press('Enter');
+        steps.push({ step: 'Enter on English, already shown', follows: follows(await shows(page), 'en-GB'), kept: await holds('en-GB'), same: await same() });
+        const ok = steps[0].on === WORDS['zh-Hans'].name && steps[0].unchanged && steps[2].on === WORDS['ms-MY'].name && steps[2].unchanged && [1, 3, 4, 5, 6].every((i) => steps[i].follows && steps[i].kept && steps[i].same);
+        record('3.2.2', ok, `focus changed nothing; each press showed the whole page in its language in the same document, focus kept: ${JSON.stringify(steps)}`);
       },
     },
     {
@@ -217,10 +396,12 @@ export default {
       method: 'j-routes',
       rows: ['2.4.2'],
       run: async ({ page, open, record }) => {
-        await open('light');
-        const title = await page.title();
-        const heading = (await page.locator('h1').textContent())?.trim();
-        record('2.4.2', title === 'Video Name Graphics' && title === heading, `the one route's title is "${title}", its heading "${heading}"`);
+        const seen = [];
+        for (const tag of TAGS) {
+          await open(stateName(tag, 'light'));
+          seen.push({ tag, title: await page.title(), heading: (await page.locator('h1').textContent())?.trim() });
+        }
+        record('2.4.2', seen.every((x) => x.title === WORDS[x.tag].title && x.title === x.heading), `the one route's title and heading in each language: ${JSON.stringify(seen)}`);
       },
     },
     {
@@ -254,34 +435,89 @@ export default {
         await pointer.up();
         await page.waitForTimeout(300);
         const completed = await skipped(page);
-        record('2.5.2', abandoned && onDown && completed, `moved off before release: stayed (${abandoned}); pressed: stayed until release (${onDown}); released on the link: at the content (${completed})`);
+        // A language's button the same: moved off before release, the page stays in English; pressed, it changes only
+        // on release.
+        const target = await centre(button(page, 'zh-Hans'));
+        let language = { abandoned: false, onDown: false, completed: false };
+        if (target) {
+          const [bx, by, b] = target;
+          await pointer.down(bx, by);
+          await pointer.move(bx, b.y + b.height + 200);
+          await pointer.up();
+          await page.waitForTimeout(300);
+          const kept = (await shows(page)).lang === 'en-GB';
+          await pointer.down(bx, by);
+          await page.waitForTimeout(300);
+          const held = (await shows(page)).lang === 'en-GB';
+          await pointer.up();
+          await page.waitForTimeout(300);
+          language = { abandoned: kept, onDown: held, completed: follows(await shows(page), 'zh-Hans') };
+        }
+        record('2.5.2', abandoned && onDown && completed && language.abandoned && language.onDown && language.completed, `skip link moved off before release: stayed (${abandoned}); pressed: stayed until release (${onDown}); released on the link: at the content (${completed}); the 中文 button the same: ${JSON.stringify(language)}`);
       },
     },
     {
-      name: 'no-input-or-status',
+      // The page's one status message (4.1.3): a visible line with the status role, the page's one live region, empty
+      // on opening; a press that changes the language makes it say "Page language: {name}." in the new language, once,
+      // with focus left on the button pressed; a press on the language already shown, and the language restored when the
+      // page opens again, say nothing. SUP05 is bound to the same press: its result reported, seen and heard. No input
+      // takes typed or chosen text, so no help is due (3.3.5).
+      name: 'language-status',
       method: 'j-forms',
       rows: ['3.3.5', '4.1.3', 'SUP05'],
       run: async ({ page, open, record, tab }) => {
         await open('light');
         const inputs = await page.locator(INPUTS).count();
         const live = await page.locator(LIVE).count();
-        // Watch the page while focus walks it: a status message would change the DOM after load.
-        await page.evaluate(() => {
-          window.__vngChanges = 0;
-          new MutationObserver((m) => { window.__vngChanges += m.length; }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
+        const status = page.getByRole('status');
+        // Drawn: its words' own box more than a pixel each way and inside the line's, at full opacity through every
+        // ancestor, nothing hidden, clipped or cut away on the way up, so a visually hidden line fails.
+        const drawn = () => status.evaluate((e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          const words = range.getBoundingClientRect(), box = e.getBoundingClientRect();
+          let open = words.width > 1 && words.height > 1 && words.left >= box.left - 1 && words.right <= box.right + 1 && words.top >= box.top - 1 && words.bottom <= box.bottom + 1;
+          for (let a = e; a && open; a = a.parentElement) {
+            const c = getComputedStyle(a), r = a.getBoundingClientRect();
+            open = c.display !== 'none' && c.visibility === 'visible' && Number(c.opacity) === 1 && c.clipPath === 'none' && (c.clip === 'auto' || c.clip === '') && !(/(hidden|clip)/.test(c.overflowX + c.overflowY) && (r.width <= 1 || r.height <= 1 || words.left < r.left - 1 || words.right > r.right + 1 || words.top < r.top - 1 || words.bottom > r.bottom + 1));
+          }
+          return open;
         });
-        for (let i = 0; i < 2; i += 1) await tab();
+        const opening = await status.textContent();
+        // Every text the status shows, in turn.
+        await page.evaluate(() => {
+          const line = document.querySelector('[role="status"]');
+          window.__vngSaid = [];
+          new MutationObserver(() => { window.__vngSaid.push(line.textContent); }).observe(line, { subtree: true, childList: true, characterData: true });
+        });
+        for (let i = 0; i < 3; i += 1) await tab();
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(500);
+        const press = { said: await page.evaluate(() => window.__vngSaid.filter(Boolean)), drawn: await drawn(), focus: await focused(page), lang: (await shows(page)).lang };
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(500);
+        const repeat = { said: await page.evaluate(() => window.__vngSaid.filter(Boolean)), now: await status.textContent() };
+        // The page opened again, watched from before its first script: anything its status shows through start-up.
+        await page.addInitScript(() => {
+          window.__vngStartup = [];
+          new MutationObserver(() => { const line = document.querySelector('[role="status"]'); if (line?.textContent) window.__vngStartup.push(line.textContent); }).observe(document, { subtree: true, childList: true, characterData: true });
+        });
+        await page.reload();
+        await page.waitForFunction(() => document.documentElement.lang === 'zh-Hans' && document.querySelector('[role="status"]') !== null, null, { timeout: 5_000 });
         await page.waitForTimeout(1_000);
-        const changes = await page.evaluate(() => window.__vngChanges);
-        record('3.3.5', inputs === 0, `${inputs} input(s) or control(s) that take input, so no help is due`);
-        record('4.1.3', live === 0 && changes === 0, `${live} live region(s), and ${changes} change(s) to the page after load while focus walked it: no status message`);
-        record('SUP05', inputs === 0 && changes === 0, `no input to keep and no task to report: ${inputs} input(s), ${changes} change(s) after load`);
+        const restored = { lang: (await shows(page)).lang, said: await page.evaluate(() => window.__vngStartup), now: await page.getByRole('status').textContent() };
+        const once = press.said.length === 1 && press.said[0] === WORDS['zh-Hans'].switched && press.drawn && press.focus === WORDS['zh-Hans'].name && press.lang === 'zh-Hans';
+        const silent = repeat.said.length === 1 && repeat.now === '' && restored.lang === 'zh-Hans' && restored.said.length === 0 && restored.now === '';
+        const evidence = JSON.stringify({ live, opening, press, repeat, restored });
+        record('3.3.5', inputs === 0, `${inputs} input(s) that take typed or chosen text, so no help is due; the controls are the skip link and three buttons`);
+        record('4.1.3', live === 1 && opening === '' && once && silent, `one visible status line, said once on the press that changed the language, focus kept, and nothing on a repeat or a restore: ${evidence}`);
+        record('SUP05', once, `the press that changed the language reported its result in the status line: ${JSON.stringify(press)}`);
       },
     },
   ],
   // Extended depth, read by `npm run a11y:extended` alone, never by the gate: the VoiceOver journeys of the owner's
-  // attended session (docs/extended.md), each declared in WebKit and Chromium, from the light state, since the scheme
-  // changes nothing VoiceOver says. Each claims only rows the coverage file holds applicable: 2.4.1 is not, for one
+  // attended session (docs/extended.md), each row claimed in WebKit and Chromium (the Tab journeys one per engine, as
+  // their key differs), from the light state, since the scheme changes nothing VoiceOver says. Each claims only rows the coverage file holds applicable: 2.4.1 is not, for one
   // page. The phrases are the page's own words and VoiceOver's heading level; the first live run is their first
   // reading, and a phrase changed after it names the speech log it was changed from (docs/extended.md, the setup's
   // step 4). No media and nothing flashes (the coverage file's features). test/vo-journeys.test.ts holds that the
@@ -293,13 +529,14 @@ export default {
         // The page read item by item from where VoiceOver enters it, as spoken: the heading, the three paragraphs and
         // then the footer's version line, by its product version, in the reviewed order (1.3.2), the page usable as a
         // VoiceOver reader moves through it (CONF04). The heading is heard as a heading, never as the page's title,
-        // which entering the web content may speak. Ten moves pass the version line however VoiceOver splits the
-        // header band and the landmarks.
+        // which entering the web content may speak. Ten moves passed the version line on the seed's page; the header
+        // band now holds the switcher, its group, legend, three buttons and empty status (VNG-4), so sixteen moves
+        // pass it however VoiceOver splits the band and the landmarks.
         name: 'read-page-vo',
         state: 'light',
         engines: ['webkit', 'chromium'],
         rows: ['1.3.2', 'CONF04'],
-        steps: Array.from({ length: 10 }, () => ({ next: true })),
+        steps: Array.from({ length: 16 }, () => ({ next: true })),
         expected: [HEADING, 'Make a name graphic for your video', 'nothing you type is uploaded', READING[3], PRODUCT],
       },
       {
@@ -315,8 +552,9 @@ export default {
       {
         // The page's landmarks through VoiceOver's landmark move (Guidepup's nextLandmark, VoiceOver's next auto web
         // spot), from the skip link where VoiceOver enters: a move reaches the main landmark and its heading (1.3.1).
-        // VoiceOver passes over the header band's banner, empty while the neutral pack has no logo, so nothing in it is
-        // lost: the first live reading, speech/03-landmarks-vo-webkit.json of 2026-11-30, heard the first move speak
+        // VoiceOver passed over the header band's banner while it was empty; it now holds the switcher (VNG-4), so a
+        // move may stop on the banner first, and three moves still reach main (wish VNG-15.5 hears the banner itself
+        // once a run's speech log gives its words): the first live reading, speech/03-landmarks-vo-webkit.json of 2026-11-30, heard the first move speak
         // "main heading level 1 Video Name Graphics" and the second "Last landmark main". Until the sixth run the
         // phrase was bound to the first move; now it is heard from any of three: VoiceOver's first landmark move
         // sometimes says "Landmark not found" on this page, which has its main landmark, and its next move reaches main
@@ -363,16 +601,62 @@ export default {
         steps: [{ act: true }],
         expected: [{ phrase: 'link', step: 0 }, { phrase: HEADING, step: 1 }],
       },
+      // The narrowed exception's journeys (the owner's ruling of 2026-12-08, project/decisions.md): VoiceOver's own
+      // reading of the Tab order, of leaving the controls by Tab, and of the status message, which the page now has.
+      // Their phrases are the page's words, unheard until the owner's attended extended run before Phase 1 closes (wish
+      // VNG-15.6), whose speech logs then confirm or correct them.
+      ...[
+        { engine: 'chromium', key: 'Tab', name: 'tab-order-vo' },
+        { engine: 'webkit', key: 'Option+Tab', name: 'tab-order-vo-webkit' },
+      ].map(({ engine, key, name }) => ({
+        // From the skip link, where VoiceOver enters, Tab (Option+Tab in WebKit, which reaches every control there, as
+        // the gate's own walk presses it) reaches the three language buttons in their order, each heard by its name at
+        // its own press (2.4.3); a fourth press moves on past the last control, and Shift+Tab comes back through the
+        // three buttons to the skip link, each heard at its own press: so focus leaves the switcher both ways (2.1.2).
+        // Every trap fails: held on the last button, the first Shift+Tab reaches 中文; held by both keys, nothing moves;
+        // wrapped within the switcher either way, the last Shift+Tab reaches Bahasa Malaysia, not the skip link (Codex's
+        // step-4 recheck). What VoiceOver says where the fourth press lands, outside the page, is left unbound until the
+        // attended run's log gives each engine's words (wish VNG-15.6). One journey per engine, as the key differs.
+        name,
+        state: 'light',
+        engines: [engine],
+        rows: ['2.1.2', '2.4.3'],
+        steps: [...Array.from({ length: 4 }, () => ({ press: key })), ...Array.from({ length: 4 }, () => ({ press: key.replace('Tab', 'Shift+Tab') }))],
+        expected: [{ phrase: 'link', step: 0 }, { phrase: NAMES[0], step: 1 }, { phrase: NAMES[1], step: 2 }, { phrase: NAMES[2], step: 3 }, { phrase: NAMES[2], step: 5 }, { phrase: NAMES[1], step: 6 }, { phrase: NAMES[0], step: 7 }, { phrase: SKIP, step: 8 }],
+      })),
+      {
+        // The status message (4.1.3, SUP05): from the skip link, VoiceOver's find-next-control command reaches the three
+        // buttons in turn; pressing Bahasa Malaysia with VoiceOver's own action shows the page in it, and what that
+        // press made VoiceOver say holds the status, in the new language, without moving to it. Malay, whose words
+        // VoiceOver separates by spaces, as the report's matcher does.
+        name: 'language-status-vo',
+        state: 'light',
+        engines: ['webkit', 'chromium'],
+        rows: ['4.1.3', 'SUP05'],
+        steps: [...Array.from({ length: 3 }, () => ({ perform: 'findNextControl' })), { act: true }],
+        expected: [{ phrase: NAMES[2], step: 3 }, { phrase: WORDS['ms-MY'].switched.replace(/[.:]/g, ''), step: 4 }],
+      },
+      {
+        // Language of parts (3.1.2): each language's name on its button carries its own `lang`, so VoiceOver reads 中文
+        // and Bahasa Malaysia as those languages on an English page. The log is text: it proves each name was read where
+        // it stands; the voice it was read in is the owner's to hear at the attended run.
+        name: 'language-names-vo',
+        state: 'light',
+        engines: ['webkit', 'chromium'],
+        rows: ['3.1.2'],
+        steps: Array.from({ length: 3 }, () => ({ perform: 'findNextControl' })),
+        expected: NAMES.map((phrase, i) => ({ phrase, step: i + 1 })),
+      },
     ],
   },
   // The records the report cannot compute; each grounded in a note.
   records: {
-    date: '2026-11-30',
+    date: '2026-12-08',
     rows: {
-      P09: { state: 'pass', note: 'this was the page\'s first run, so every state and journey ran: the light and the dark scheme' },
-      P10: { state: 'pass', note: 'no open finding from the standard run; the extended run is at Phase 13\'s close with the owner attending (VNG-15)' },
+      P09: { state: 'pass', note: 'the page gained its first controls and status, the language switcher (VNG-4), so every state and journey ran: each of the three languages in the light and the dark scheme' },
+      P10: { state: 'pass', note: 'no open finding from the standard run; the narrowed exception\'s VoiceOver journeys are first heard at the owner\'s attended extended run before Phase 1 closes (wish VNG-15.6)' },
     },
   },
   // The sampling, by hand through `npm run a11y:sample`: the one route, listed, so nothing is walked.
-  sample: { routes: [base], maxStates: 5, engines: ['chromium'] },
+  sample: { routes: [base], maxStates: 6, engines: ['chromium'] },
 };
