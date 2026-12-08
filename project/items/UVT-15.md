@@ -29,7 +29,7 @@ this item's plan decision records. Now, on the owner's word of 2026-12-08.
 
 Updated: 2026-12-08
 
-Next step: step 2, the code and its tests added, reviewed by Codex before it lands.
+Next step: None — shipped 2026-12-08 (step 2 at 11ff54f1, wish VH-254.2 at b6054777, UVT-6.13 narrowed); Name Graphics' VNG-4 takes the code up, and the Finisher's switch is its wish VH-254.2.
 
 Open question: None.
 
