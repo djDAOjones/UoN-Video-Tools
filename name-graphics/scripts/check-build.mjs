@@ -572,6 +572,35 @@ export function brandProblems(directory, base, pack, brands = BRANDS) {
   return found
 }
 
+/**
+ * Whether the build in `directory` carries its own pack's language key
+ * (VNG-4), as a quoted string in a script it ships (in any of JavaScript's
+ * three quotes, as the minifier chooses): the page remembers the
+ * reader's language under that key, so a build carrying another key, or
+ * none, would forget it or share it with the wrong pages; so is a build
+ * carrying another pack's key beside its own, which a script could read.
+ *
+ * @param {string} directory the build's folder
+ * @param {string} pack the brand pack it was built for
+ * @param {string} [brands] the packs' folder
+ * @returns {string[]} the problems found
+ */
+export function keyProblems(directory, pack, brands = BRANDS) {
+  const scripts = files(directory)
+    .filter((name) => /\.m?js$/i.test(name))
+    .map((name) => readFileSync(join(directory, name), 'utf8'))
+  /** @param {string} key @returns {boolean} */
+  const ships = (key) => [JSON.stringify(key), `'${key}'`, `\`${key}\``].some((q) => scripts.some((text) => text.includes(q)))
+  const { languageKey } = readPack(pack, brands)
+  /** @type {string[]} */
+  const found = ships(languageKey) ? [] : [`the ${pack} build lacks its language key ${languageKey}`]
+  for (const id of packIds(brands).filter((other) => other !== pack)) {
+    const key = readPack(id, brands).languageKey
+    if (key !== languageKey && ships(key)) found.push(`the ${pack} build carries ${id}'s language key ${key}`)
+  }
+  return found
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const base = process.env['BASE_PATH'] || DEFAULT_BASE
   const ids = packIds()
@@ -591,12 +620,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     for (const id of ids) {
       const folder = join(directory, id)
       buildInto(folder, base, id)
-      found.push(...[...problems(folder, base, id), ...brandProblems(folder, base, id)].map((problem) => `${id}: ${problem}`))
+      found.push(
+        ...[...problems(folder, base, id), ...brandProblems(folder, base, id), ...keyProblems(folder, id)].map((problem) => `${id}: ${problem}`),
+      )
     }
     for (const problem of found) console.error(`check:build: ${problem}`)
     console.log(
       found.length === 0
-        ? `check:build: every pack builds at ${base} (${ids.join(', ')}), the neutral build carries no other pack's marks, each other carries its own; checked in a temporary folder`
+        ? `check:build: every pack builds at ${base} (${ids.join(', ')}), the neutral build carries no other pack's marks, each other carries its own, each its own language key; checked in a temporary folder`
         : `check:build: ${found.length} problem(s)`,
     )
     if (found.length > 0) process.exitCode = 1

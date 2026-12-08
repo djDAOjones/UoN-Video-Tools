@@ -9,6 +9,10 @@ export interface BrandPack {
   logo: { alt: string } | null
   /** What no other pack's build may carry, besides the name. */
   words: string[]
+  /** Where the page remembers its chosen language in the browser's local store (VNG-4). */
+  languageKey: string
+  /** The address better wording for a machine-translated page goes to, or null where the pack has none (VNG-4). */
+  translationFeedback: string | null
 }
 /** This tool's packs' folder. */
 export declare const BRANDS: string
