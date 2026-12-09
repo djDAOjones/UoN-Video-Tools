@@ -7,6 +7,9 @@ node_modules/
 # The lobbies' Xerte packages, made by `npm run package:lobby` (UVT-11)
 /release/
 
+# RE in Schools' Xerte package and any zip of it, which carry the organisations' media (UVT-18), wherever one lands
+*re-schools-video-tool*.zip
+
 # Editor / OS
 .DS_Store
 *.swp

@@ -1,8 +1,10 @@
 # Dependencies: the one install is at the repository's root
 node_modules/
 
-# Build output, and the build's record of the files Vite wrote, kept beside it
+# Build output, and the build's record of the files Vite wrote, kept beside it;
+# dist-xerte/ is the flat Xerte build, `vite build --mode xerte` (UVT-18)
 dist/
+dist-xerte/
 *.build-record.json
 
 # The organisations' media, on disk only: the illustrations, logos and music the
