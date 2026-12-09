@@ -119,6 +119,169 @@ h1 {
   }
 }
 
+/*
+ * The page language switcher (VNG-4), the lobbies' segmented buttons
+ * (`lobby/lobby.css`, the parent's UVT-11): three buttons, the shown one
+ * filled. Each is its own Tab stop, so the focused one rises over its
+ * neighbours' shared edges with a ring of the band's own ground beyond its
+ * outline; below them, the status shows the new language.
+ */
+:root {
+  --underline-offset: 0.2em;
+}
+
+.segmented {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.segmented > legend {
+  padding: 0;
+  font-weight: var(--type-weight-emphasis);
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.segment {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: var(--spacing-03) var(--spacing-05);
+  border: var(--border-width) solid var(--interactive);
+  background: transparent;
+  color: var(--interactive);
+  font: inherit;
+  font-size: var(--type-body-compact);
+  font-weight: var(--type-weight-emphasis);
+  cursor: pointer;
+}
+
+.segment + .segment {
+  margin-inline-start: calc(-1 * var(--border-width));
+}
+
+/* The shown one is filled and underlined: the fill is colour, which forced
+   colours take away, so the line marks it too, wherever focus is. */
+.segment[aria-current='true'] {
+  background: var(--interactive);
+  color: var(--text-on-interactive);
+  text-decoration: underline;
+  text-decoration-thickness: var(--focus-width);
+  text-underline-offset: var(--underline-offset);
+}
+
+/* The outline crosses its neighbours, and a shown one is filled in the
+   outline's own colour, so a ring of the band's ground beyond it keeps it seen. */
+.segment:focus-visible {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-outline-width)) var(--layer-00);
+}
+
+/* Held down, each takes the other's look, so the press shows whichever is
+   pressed: the plain one filled, the shown one emptied; both pairs are the
+   resting pairs, at 7:1 (UI-STANDARDS.md, Operable). */
+.segment:active {
+  background: var(--interactive);
+  color: var(--text-on-interactive);
+}
+
+.segment[aria-current='true']:active {
+  background: transparent;
+  color: var(--interactive);
+}
+
+/* Forced colours take a fill away, so the segments paint themselves in the
+   theme's system colours, never a token: each a button, the shown one the
+   theme's chosen pair, the held one inverted; the ring beyond the outline
+   the theme's ground (UI-STANDARDS.md, Perceivable). */
+@media (forced-colors: active) {
+  .segment {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .segment[aria-current='true'] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .segment:active {
+    border-color: ButtonText;
+    background: ButtonText;
+    color: ButtonFace;
+  }
+
+  .segment[aria-current='true']:active {
+    border-color: Highlight;
+    background: HighlightText;
+    color: Highlight;
+  }
+
+  .segment:focus-visible {
+    box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-outline-width)) Canvas;
+  }
+}
+
+.language-status {
+  margin: 0;
+  font-size: var(--type-body-compact);
+}
+
+.language-status:not(:empty) {
+  margin-block-start: var(--spacing-03);
+}
+
+@media (min-width: 34rem) {
+  .language-switcher > legend {
+    float: left;
+    display: flex;
+    align-items: center;
+    min-height: var(--target-min);
+    margin: 0 var(--spacing-04) 0 0;
+  }
+}
+
+/* The machine-translation note (VNG-4), the Finisher's notification in its
+   info form, as the lobbies draw it: a rail on the left, the words carrying
+   the state. */
+.notification {
+  margin: 0 0 var(--spacing-07);
+  padding: var(--spacing-05);
+  border: var(--border-width) solid var(--border-subtle);
+  border-left: var(--rail-width) solid var(--interactive);
+  background: var(--layer-01);
+}
+
+.notification p {
+  margin: 0 0 var(--paragraph-spacing);
+}
+
+.notification p:last-child {
+  margin-bottom: 0;
+}
+
+.notification-title {
+  font-weight: var(--type-weight-heading);
+}
+
+.notification a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
 /* The page's name, on the content's left edge. */
 .page-title {
   margin: 0 0 var(--spacing-05);

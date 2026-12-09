@@ -4,19 +4,77 @@
  * never reads. The invariant: the extended command's own reader of those
  * declarations (`extendedDeclarations` in `tools/a11y-extended.mjs`, the check
  * `npm run a11y:extended` makes before its doctor can start VoiceOver) accepts
- * them, each declared in WebKit and Chromium on a state the gate runs,
- * claiming only rows the coverage file holds applicable; and the report's own
+ * them, each row claimed in WebKit and Chromium on a state the gate runs,
+ * claiming only rows the coverage file holds applicable, none the owner's
+ * narrowed exception keeps; and the report's own
  * matcher (`unheard` and `holds` in `tools/a11y-report.mjs`) passes the skip
  * journey only when the press itself spoke the content's heading, never the
  * page's title or the link again. Nothing here starts VoiceOver: that is the
  * owner's attended run.
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+
+/**
+ * Every role a source file writes, read by the TypeScript parser, so no spelling escapes it (Codex's step-4 rechecks): a
+ * JSX `role` attribute, a property named `role` in an object, an assignment to an element's `role`, and
+ * `setAttribute('role', …)`; a name or value held in a `const` of the same file is read through it. A value that is not
+ * a literal string reads as `<computed>`, and so does any name that cannot be read: a computed key, an element access
+ * or a `setAttribute` whose name is not a literal string, since it may be `role`.
+ */
+function writtenRoles(file: string, text: string): string[] {
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+  const found: string[] = []
+  // A name is read through its nearest binding where it is used, by the compiler's own checker over this file alone,
+  // with no library: a `const` bound to a literal string gives that string; any other binding, an import or a global
+  // gives `<computed>` (Codex's step-4 checks).
+  const host: ts.CompilerHost = {
+    getSourceFile: (name) => (name === file ? source : undefined),
+    getDefaultLibFileName: () => 'lib.d.ts',
+    writeFile: () => undefined,
+    getCurrentDirectory: () => '',
+    getCanonicalFileName: (name) => name,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => '\n',
+    fileExists: (name) => name === file,
+    readFile: (name) => (name === file ? text : undefined),
+  }
+  const checker = ts.createProgram([file], { noLib: true, noResolve: true, jsx: ts.JsxEmit.Preserve }, host).getTypeChecker()
+  const constant = (node: ts.Identifier): string | undefined => {
+    const declaration = checker.getSymbolAtLocation(node)?.valueDeclaration
+    if (!declaration || !ts.isVariableDeclaration(declaration) || !(ts.getCombinedNodeFlags(declaration) & ts.NodeFlags.Const)) return undefined
+    const init = declaration.initializer
+    return init && (ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init)) ? init.text : undefined
+  }
+  const value = (node: ts.Node | undefined): string => {
+    if (node && ts.isJsxExpression(node)) return value(node.expression)
+    if (node && (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node))) return value(node.expression)
+    if (node && ts.isIdentifier(node)) return constant(node) ?? '<computed>'
+    return node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) ? node.text : '<computed>'
+  }
+  const named = (name: ts.Node) => (ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : ts.isComputedPropertyName(name) ? value(name.expression) : '')
+  // A name that may be `role`: `role` itself, or one that cannot be read.
+  const mayBeRole = (name: string) => name === 'role' || name === '<computed>'
+  const visit = (node: ts.Node): void => {
+    if (ts.isJsxAttribute(node) && node.name.getText(source) === 'role') found.push(value(node.initializer))
+    if (ts.isPropertyAssignment(node) && mayBeRole(named(node.name))) found.push(named(node.name) === 'role' ? value(node.initializer) : '<computed>')
+    if (ts.isShorthandPropertyAssignment(node) && node.name.text === 'role') found.push('<computed>')
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+      const left = node.left
+      if (ts.isPropertyAccessExpression(left) && left.name.text === 'role') found.push(value(node.right))
+      if (ts.isElementAccessExpression(left) && mayBeRole(value(left.argumentExpression))) found.push(value(left.argumentExpression) === 'role' ? value(node.right) : '<computed>')
+    }
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'setAttribute' && mayBeRole(value(node.arguments[0]))) found.push(value(node.arguments[0]) === 'role' ? value(node.arguments[1]) : '<computed>')
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return found
+}
 
 /** A VoiceOver journey as the extended tool reads it. */
 interface VoJourney {
@@ -68,6 +126,8 @@ interface Step {
 
 const root = join(import.meta.dirname, '..')
 const ENGINES = ['webkit', 'chromium']
+/** The one pair of VoiceOver journeys declared one per engine, as Tab is Option+Tab in WebKit: each name's engine. */
+const PAIRED: Record<string, string> = { 'tab-order-vo': 'chromium', 'tab-order-vo-webkit': 'webkit' }
 
 /** The pack's tools, by the path the command runs them from. */
 async function tools(): Promise<Tools> {
@@ -100,11 +160,22 @@ describe('the VoiceOver journeys', () => {
       'landmarks-vo',
       'skip-link-name-vo',
       'skip-link-vo',
+      'tab-order-vo',
+      'tab-order-vo-webkit',
+      'language-status-vo',
+      'language-names-vo',
     ])
+    // Every journey declared in both engines, but for the one pair whose key differs by engine, one journey in each:
+    // the two the same journey in all but the key, so no row is claimed in one engine alone (Codex's step-4 third check).
     for (const j of journeys) {
-      expect(j.engines, j.name).toEqual(ENGINES)
       expect(declared.states).toContain(j.state)
+      expect(j.engines, j.name).toEqual(PAIRED[j.name] ? [PAIRED[j.name]] : ENGINES)
     }
+    const [chromium, webkit] = Object.keys(PAIRED).map((name) => journeys.find((j) => j.name === name))
+    expect(webkit?.state).toBe(chromium?.state)
+    expect(webkit?.rows).toEqual(chromium?.rows)
+    expect(webkit?.expected).toEqual(chromium?.expected)
+    expect(webkit?.steps.map((s) => String(s.press).replace('Option+', ''))).toEqual(chromium?.steps.map((s) => String(s.press)))
   })
 
   it('claim only rows the coverage file holds applicable', async () => {
@@ -281,25 +352,128 @@ describe('the VoiceOver journeys', () => {
     expect(judge('skip-link-vo', [entry([heading]), step(1, 'act', [heading])])).toBe(0)
   })
 
-  // The owner's temporary exception (project/decisions.md, 2026-12-01): no journey claims VoiceOver for 1.1.1, 2.1.2,
-  // 2.4.3, 4.1.2 or 4.1.3 while the page has nothing to prove them by, a graphic, a second or custom control, or a status
-  // message. The gate proves the built page matches each state's reviewed snapshot, so a snapshot that gains any other
-  // role, or a second link, ends the exception here: re-rule it with the owner (wish VNG-15.6) before changing this test.
-  // The gate's journeys catch a second Tab stop, an input or a live region; a decorative image, which the snapshot
-  // omits, or a control shown only after an interaction is caught by neither (Codex's round 31).
-  it("hold the page to the owner's temporary VoiceOver exception, until it is re-ruled", async () => {
+  // The owner's temporary exception, narrowed by the owner's ruling of 2026-12-08 (project/decisions.md, VNG-4): no
+  // journey claims VoiceOver for 1.1.1 or 4.1.2 while the page has nothing to prove them by, no graphic and no custom
+  // control, the language switcher's buttons native; 2.1.2, 2.4.3 and 4.1.3 now have their journeys, in both engines.
+  // The gate proves the built page matches each state's reviewed snapshot, so a snapshot that gains an image or any role
+  // beyond these ends the exception here: re-rule it with the owner (wish VNG-15.6) before changing this test. A
+  // `role` written in the page's source on anything but the status line would make a native control a custom one. A
+  // decorative image, which the snapshot omits, or a control shown only after an interaction is caught by neither
+  // (Codex's round 31).
+  it("hold the page to the owner's narrowed VoiceOver exception, until it is re-ruled", async () => {
     const { project } = await read()
-    const present = ['link', '/url', 'banner', 'main', 'heading', 'paragraph', 'contentinfo']
-    const excepted = ['1.1.1', '2.1.2', '2.4.3', '4.1.2', '4.1.3']
+    const present = ['link', '/url', 'banner', 'group', 'text', 'button', 'status', 'main', 'region', 'heading', 'paragraph', 'contentinfo']
+    const excepted = ['1.1.1', '4.1.2']
+    const heard = ['2.1.2', '2.4.3', '4.1.3']
     expect(project.states.length).toBeGreaterThan(0)
     for (const state of project.states) {
       const roles = (state.snapshot ?? '').split('\n').map((l) => /^\s*- (\/url|[a-z]+)/.exec(l)?.[1] ?? l.trim())
       const others = roles.filter((r) => !present.includes(r))
-      expect(others, `${state.name}: re-rule the exception (decision of 2026-12-01, wish VNG-15.6)`).toEqual([])
-      expect(roles.filter((r) => r === 'link'), `${state.name}: a second link ends the exception: re-rule it (decision of 2026-12-01, wish VNG-15.6)`).toHaveLength(1)
+      expect(others, `${state.name}: re-rule the exception (the owner's ruling of 2026-12-08, wish VNG-15.6)`).toEqual([])
     }
-    for (const j of project.extended?.voJourneys ?? [])
-      for (const id of excepted) expect(j.rows, `${j.name} claims ${id}: re-rule the exception first (decision of 2026-12-01, wish VNG-15.6)`).not.toContain(id)
+    // Every role the page's own source writes, in any file under src/: the status line's alone. The gate's journeys
+    // hold the rendered page to the same, its buttons native (`follows` in tests/a11y/project.mjs).
+    const sources = readdirSync(join(root, 'src'), { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
+    const roles = sources.flatMap((f) => writtenRoles(f, readFileSync(join(root, 'src', f), 'utf8')))
+    expect(roles, 'a role in the page source makes a custom control: re-rule the exception first').toEqual(['status'])
+    const journeys = project.extended?.voJourneys ?? []
+    for (const j of journeys)
+      for (const id of excepted) expect(j.rows, `${j.name} claims ${id}: re-rule the exception first (the owner's ruling of 2026-12-08, wish VNG-15.6)`).not.toContain(id)
+    for (const id of heard) {
+      const engines = journeys.filter((j) => j.rows.includes(id)).flatMap((j) => j.engines ?? [])
+      expect([...new Set(engines)].sort(), `${id} has its VoiceOver journey in both engines`).toEqual([...ENGINES].sort())
+    }
+  })
+
+  it('find a role however the source spells it', () => {
+    const spellings = [
+      `<b role="button" />`,
+      `<b role={'button'} />`,
+      `<b role={\`button\`} />`,
+      `const p = { 'role': 'button' }`,
+      `const p = { role: 'button' }`,
+      `e.setAttribute('role', 'button')`,
+      `<b role={kind} />`,
+      `const key = 'role'; const p = { [key]: 'button' }`,
+      `const p = { [name]: 'button' }`,
+      `e.role = 'button'`,
+      `e['role'] = 'button'`,
+      `e[name] = 'button'`,
+      `const r = 'role'; e.setAttribute(r, 'button')`,
+      `e.setAttribute(name, 'button')`,
+      `const kind = 'button'; const p = { role: kind }`,
+      `function a() { const key = 'role'; e.setAttribute(key, 'button') } function b() { const key = 'lang'; return key }`,
+      `function a() { const status = 'title'; return status } document.body.setAttribute(status, 'button')`,
+      `const key = 'lang'; function a() { const key = 'role'; e.setAttribute(key, 'button') }`,
+    ]
+    expect(spellings.map((text) => writtenRoles('x.tsx', text))).toEqual([
+      ['button'],
+      ['button'],
+      ['button'],
+      ['button'],
+      ['button'],
+      ['button'],
+      ['<computed>'],
+      ['button'],
+      ['<computed>'],
+      ['button'],
+      ['button'],
+      ['<computed>'],
+      ['button'],
+      ['<computed>'],
+      ['button'],
+      ['button'],
+      ['<computed>'],
+      ['button'],
+    ])
+    // A name that is plainly not `role` is not one.
+    expect(writtenRoles('x.ts', `const key = 'lang'; const p = { [key]: 'en-GB' }; e.setAttribute('content', 'x'); e.lang = 'en-GB'`)).toEqual([])
+  })
+
+  it('pass the Tab journeys and the status journey only when each press is heard at its own step', async () => {
+    const { t, project } = await read()
+    const named = (name: string) => {
+      const j = project.extended?.voJourneys?.find((x) => x.name === name)
+      if (!j) throw new Error(`no ${name} journey is declared`)
+      return j
+    }
+    const judge = (name: string, heard: string[][]) => {
+      const kinds = named(name).steps.map((s) => Object.keys(s)[0] ?? '')
+      const log: Step[] = heard.map((h, n) => ({ step: n, kind: n ? (kinds[n - 1] ?? '') : 'entry', heard: h }))
+      return t.unheard(
+        named(name).expected,
+        log.flatMap((s) => s.heard),
+        log,
+      )
+    }
+    const link = ['link Skip to main content']
+    for (const name of ['tab-order-vo', 'tab-order-vo-webkit']) {
+      expect(named(name).steps.map((s) => Object.values(s)[0])).toEqual(
+        name.endsWith('webkit')
+          ? [...Array<string>(4).fill('Option+Tab'), ...Array<string>(4).fill('Option+Shift+Tab')]
+          : [...Array<string>(4).fill('Tab'), ...Array<string>(4).fill('Shift+Tab')],
+      )
+      const english = ['English, current, button']
+      const chinese = ['中文, button']
+      const malay = ['Bahasa Malaysia, button']
+      const skip = ['link Skip to main content']
+      expect(judge(name, [link, english, chinese, malay, ['toolbar'], malay, chinese, english, skip])).toBe(-1)
+      // Held on the last button by the fourth press: the first Shift+Tab reaches 中文, not Bahasa Malaysia again.
+      expect(judge(name, [link, english, chinese, malay, malay, chinese, english, skip, []])).not.toBe(-1)
+      expect(judge(name, [link, english, chinese, malay, [], chinese, english, skip, []])).not.toBe(-1)
+      // Held by both keys (Codex's step-4 review): Bahasa Malaysia at every later press fails.
+      expect(judge(name, [link, english, chinese, malay, malay, malay, malay, malay, malay])).not.toBe(-1)
+      expect(judge(name, [link, english, chinese, malay, [], [], [], [], []])).not.toBe(-1)
+      // Wrapped within the switcher both ways (Codex's step-4 recheck): the last Shift+Tab reaches Bahasa Malaysia.
+      expect(judge(name, [link, english, chinese, malay, english, malay, chinese, english, malay])).not.toBe(-1)
+      // A button skipped fails.
+      expect(judge(name, [link, english, malay, [], [], [], [], [], []])).toBe(2)
+    }
+    // The status, heard in the press's own speech, in Malay.
+    const status = 'Bahasa halaman: Bahasa Malaysia.'
+    expect(judge('language-status-vo', [link, ['English'], ['中文'], ['Bahasa Malaysia, button'], ['Bahasa Malaysia, current, button', status]])).toBe(-1)
+    expect(judge('language-status-vo', [link, ['English'], ['中文'], ['Bahasa Malaysia, button'], ['Bahasa Malaysia, current, button']])).toBe(1)
+    expect(judge('language-names-vo', [link, ['English, current, button'], ['中文, button'], ['Bahasa Malaysia, button']])).toBe(-1)
   })
 
   it('leave the main role to the gate snapshot, which the landmark phrase cannot tell from a region', async () => {

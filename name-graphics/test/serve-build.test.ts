@@ -1,6 +1,6 @@
 /**
- * The accessibility gate's server (VNG-15, `scripts/serve-build.mjs`): how
- * it answers a request from a build held in memory, as GitHub Pages serves
+ * The accessibility gate's server (VNG-15, `scripts/serve-build.mjs`, its
+ * answers in `scripts/serve-files.mjs`): how it answers a request from a build held in memory, as GitHub Pages serves
  * the preview. The invariant: a request is answered from the build under the
  * base path alone — its root and the base without its slash redirect to the
  * base, a folder without its slash to the folder, anything else outside the
@@ -14,7 +14,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { temporaryFolder } from '../scripts/check-build.mjs'
-import { contentType, locate, readBuild } from '../scripts/serve-build.mjs'
+import { contentType, locate, readBuild } from '../scripts/serve-files.mjs'
 
 const base = '/UoN-Video-Tools/name-graphics/'
 const files = new Map<string, string>([

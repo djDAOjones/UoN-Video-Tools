@@ -1,5 +1,5 @@
 {
-  "entry": ["src/root.tsx", "src/spike/output.ts", "eslint.a11y.mjs", "tests/a11y/**/*.{ts,mjs}", "tools/*.mjs"],
+  "entry": ["src/root.tsx", "src/spike/output.ts", "eslint.a11y.mjs", "tests/a11y/**/*.{ts,mjs}", "tools/*.mjs", "scripts/serve-build.mjs"],
   "project": ["src/**/*.{ts,tsx,scss}", "test/**/*.ts", "brands/*/*.ts", "tests/**/*.{ts,mjs}", "tools/*.mjs", "scripts/*.mjs"],
   "playwright": false,
   "ignoreBinaries": ["ffprobe", "ffmpeg"],

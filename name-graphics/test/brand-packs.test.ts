@@ -30,20 +30,37 @@ function brands(packs: Record<string, Record<string, string>>): string {
   return folder
 }
 
-const neutral = { 'pack.json': '{ "name": null, "logo": null, "words": [] }', 'tokens.css': ':root {}' }
+/** What every pack's `pack.json` holds besides its organisation's data (VNG-4). */
+const settings = { languageKey: 'tool:language', translationFeedback: null }
+const neutral = {
+  'pack.json': JSON.stringify({ name: null, logo: null, words: [], ...settings }),
+  'tokens.css': ':root {}',
+}
 const other = (pack: object, logo = true) => ({
   'pack.json': JSON.stringify(pack),
   'tokens.css': ':root {}',
   ...(logo ? { 'assets/logo.svg': '<svg/>' } : {}),
 })
-const org = { name: 'Example Org', logo: { alt: 'Example Org' }, words: ['Example'] }
+const org = {
+  name: 'Example Org',
+  logo: { alt: 'Example Org' },
+  words: ['Example'],
+  languageKey: 'example-tool:language',
+  translationFeedback: 'words@example.org',
+}
 
 describe('the packs', () => {
   it('finds this repository’s packs, the neutral one among them, each with its data', () => {
     const ids = packIds()
     expect(ids).toContain(NEUTRAL)
     for (const id of ids) expect(() => readPack(id)).not.toThrow()
-    expect(readPack(NEUTRAL)).toEqual({ name: null, logo: null, words: [] })
+    expect(readPack(NEUTRAL)).toEqual({
+      name: null,
+      logo: null,
+      words: [],
+      languageKey: 'video-name-graphics:language',
+      translationFeedback: null,
+    })
   })
 
   it('finds every pack in a folder, sorted, a file beside them not one', () => {
@@ -105,12 +122,33 @@ describe('a pack’s data', () => {
     expect(() => readPack('org', folder({ ...org, logo: { alt: 'x', src: 'y' } }))).toThrow('logo is { alt } or null')
   })
 
-  it('holds the neutral pack to no organisation, no logo and no words', () => {
-    const named = { ...neutral, 'pack.json': '{ "name": "Example Org", "logo": null, "words": [] }' }
+  it('holds the language key and the address for better wording to their shapes (VNG-4)', () => {
+    const folder = (pack: object) => brands({ neutral, org: other(pack) })
+    const without = (key: string) => Object.fromEntries(Object.entries(org).filter(([k]) => k !== key))
+    expect(() => readPack('org', folder(without('languageKey')))).toThrow('languageKey is a non-empty string with no space')
+    for (const languageKey of ['', 'tool language', 3]) {
+      expect(() => readPack('org', folder({ ...org, languageKey }))).toThrow('languageKey is a non-empty string with no space')
+    }
+    for (const translationFeedback of ['words', 'a b@c.org', 'words@example.org?body=draft', 'a@b.org,c@d.org', 'words@example.org&cc=x@y.org', 'words@-example.org', 'words..team@example.org', '.words@example.org', 'words@example-.org']) {
+      expect(() => readPack('org', folder({ ...org, translationFeedback }))).toThrow('translationFeedback is one email address')
+    }
+    for (const pack of [without('translationFeedback')]) {
+      expect(() => readPack('org', folder(pack))).toThrow('translationFeedback is one email address')
+    }
+    expect(readPack('org', folder({ ...org, translationFeedback: null })).translationFeedback).toBeNull()
+    expect(readPack('org', folder({ ...org, translationFeedback: 'first.last+words@mail.example-org.ac.uk' })).translationFeedback).toBe(
+      'first.last+words@mail.example-org.ac.uk',
+    )
+  })
+
+  it('holds the neutral pack to no organisation, no logo, no words and no address', () => {
+    const named = { ...neutral, 'pack.json': JSON.stringify({ name: 'Example Org', logo: null, words: [], ...settings }) }
     expect(() => readPack(NEUTRAL, brands({ neutral: named }))).toThrow('the neutral pack names no organisation')
-    const marked = other({ name: null, logo: { alt: 'Example Org' }, words: [] })
+    const marked = other({ name: null, logo: { alt: 'Example Org' }, words: [], ...settings })
     expect(() => readPack(NEUTRAL, brands({ neutral: marked }))).toThrow('the neutral pack names no organisation')
-    const worded = { ...neutral, 'pack.json': '{ "name": null, "logo": null, "words": ["Example"] }' }
+    const worded = { ...neutral, 'pack.json': JSON.stringify({ name: null, logo: null, words: ['Example'], ...settings }) }
     expect(() => readPack(NEUTRAL, brands({ neutral: worded }))).toThrow('the neutral pack names no organisation')
+    const addressed = { ...neutral, 'pack.json': JSON.stringify({ name: null, logo: null, words: [], ...settings, translationFeedback: 'words@example.org' }) }
+    expect(() => readPack(NEUTRAL, brands({ neutral: addressed }))).toThrow('the neutral pack names no organisation')
   })
 })

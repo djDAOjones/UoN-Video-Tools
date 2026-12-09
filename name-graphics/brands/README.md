@@ -16,7 +16,12 @@ Every folder here is a pack, and the build stops if one lacks its
 
 - `pack.json` — the organisation's `name` (`null` in the neutral pack),
   its `logo`'s text alternative (`{ "alt": … }`, or `null` where the
-  pack has none) and its `words`, what no other pack's build may carry
+  pack has none), its `words`, what no other pack's build may carry,
+  its `languageKey`, where the page remembers its language (VNG-4: a
+  branded pack's may be the key its other pages share; the neutral pack's
+  names no one), and its `translationFeedback`, the address better
+  wording for a machine-translated page goes to (`null` in the neutral
+  pack)
 - `tokens.css` — the palette and the colour roles the page uses, in
   light, dark and the header band (UI-STANDARDS.md → Token systems)
 - `assets/` — the logo, `logo.svg`, and fonts, if the pack has any
