@@ -26,7 +26,7 @@ this is it, on the owner's word to Name Graphics' orchestrator on
 
 Updated: 2026-12-09
 
-Next step: step 2, the adapter, the joins, the snapshot and the seed, with their tests and the written register and tables.
+Next step: the close: every tool's gate and the root's green, then the keeper's merge; Name Graphics' VNG-12 step 3 follows on origin's main.
 
 Open question: None.
 
@@ -44,3 +44,4 @@ Open question: None.
 ## Notes
 
 - 2026-12-09 — Opened by VNG-12's chat under Name Graphics' orchestrator, on the owner's word "VNG-12 next" (2026-12-09). The plan was drafted blind by Claude Opus 5.5 and Codex `gpt-6.2-astra`, both high; Name Graphics' plan decision records the drafts' differences and how each was settled.
+- 2026-12-09 — Step 2: on a disposable copy of the register at `48e8867a`, the seed wrote 538 rows (5 added, 6 carried), Name Graphics' two tables and the Finisher's four byte for byte; a second seed changed nothing; all 22 texts and the snapshot's 11 Englishes equal VNG-4's tables and English table; a zh-Hans request asked 538 rows, the joined ones shown for both tools. The same seed, run on the register, is this step's.

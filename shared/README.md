@@ -12,8 +12,9 @@ parent's ledger (`../project/`, IDs `UVT-n`).
 - `i18n/` is dev tooling for the translation register (UVT-4), run in
   Node: no page imports it. `i18n/register.json`, the register, and
   `i18n/tables/`, a table per product and language for the tools to read
-  (VH-247, VNG-12), are written by the root's `scripts/translations.mjs`,
-  never by hand; the root gate's `translations.mjs check` fails where a
+  (VH-247, VNG-12), are written by the root's `scripts/translations.mjs`
+  from every tool's rows (the Finisher's and, since UVT-17, Name
+  Graphics'), never by hand; the root gate's `translations.mjs check` fails where a
   table is not as the register gives it.
 - `shared/` imports from no tool; no tool imports from another. The ESLint
   rule `uvt/boundaries` (`../eslint.boundaries.js`) fails a crossing.
@@ -36,4 +37,6 @@ parent's ledger (`../project/`, IDs `UVT-n`).
 | `i18n/merge.ts`, with its test: a returned request's answers taken into the register, every other row reported, comments never stored | new (UVT-4) | the root's `scripts/translations.mjs` |
 | `i18n/seed.ts`, with its test: a tool's shipped table taken in as machine drafts, each beside the English it was made from | new (UVT-4) | the root's `scripts/translations.mjs` |
 | `i18n/tables.ts`, with its test: the register's table per product and language, each message by its tool's own key with its text and status | new (UVT-4) | the root's `scripts/translations.mjs` |
-| `i18n/register.json` and `i18n/tables/*.json`: the register, seeded from the Finisher's shipped zh-Hans and ms-MY tables on 2026-12-03, and its tables | generated (UVT-4) | the tools, from VH-247 and VNG-12; until then the Finisher ships its own tables, the same words |
+| `i18n/register.json` and `i18n/tables/*.json`: the register, seeded from the Finisher's shipped zh-Hans and ms-MY tables on 2026-12-03 and from Name Graphics' snapshot below on 2026-12-09, and its tables: the Finisher's editions' four, `finisher-staff.<tag>.json` and `finisher-student.<tag>.json`, and Name Graphics' two, `name-graphics.zh-Hans.json` and `name-graphics.ms-MY.json` (UVT-17) | generated (UVT-4, UVT-17) | the tools, from VH-247 and VNG-12; until then the Finisher and Name Graphics ship their own tables, the same words |
+| `i18n/joins.json`: the rows two tools share, each a Finisher message and a Name Graphics one with the same English and meaning, `shared:<key>`; six today, the skip link, the switcher's label and status and the machine-translation note | new (UVT-17), written by hand after checking both Englishes, which `refresh` refuses to join where they differ | the root's `scripts/translations.mjs` |
+| `i18n/seeds/name-graphics-vng-4.json`: Name Graphics' zh-Hans and ms-MY drafts as VNG-4 shipped them, each with the English it was made from, frozen | generated from Name Graphics' tables at `48e8867a` (UVT-17) | the root's `seed`, after the Finisher's drafts |
