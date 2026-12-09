@@ -1,18 +1,19 @@
 /**
- * The translator's sheet (VH-105): one row per message in the English table,
- * keyed by its dotted path, with where it shows on the page, notes that keep
- * a translation's placeholders and variants straight, and an empty column
- * per language. `scripts/strings-sheet.mjs` writes it as .csv and .xlsx; a
- * filled sheet comes back through {@link parseCsv} and becomes a table.
+ * The Finisher's rows for the translation register every tool shares
+ * (VH-105, VH-247): one row per message in the English table, keyed by its
+ * dotted path, with where it shows on the page, notes that keep a
+ * translation's placeholders and variants straight, and whether it is drawn
+ * into the video. The root's `scripts/translations.mjs` reads
+ * {@link sheetRows} into the register, which writes the Chinese and Malay
+ * tables the page reads (`register-tables.ts`); the request a colleague
+ * fills is the root's too.
  *
  * Dev tooling only — nothing in the app imports this — and pure, so the rows
- * and the CSV round trip are tested in Node.
+ * are tested in Node.
  */
 
-import type { LanguageTag } from '../config/languages'
 import { isCountGroup, placeholdersOf } from './compile'
 import { enGB } from './en-GB'
-import type { Messages } from './index'
 
 /** One message: its key and its English. */
 export interface Message {
@@ -562,12 +563,25 @@ const NOTES: Readonly<Record<string, string>> = {
     'The words of a link on a line of its own, so they must say alone who it is for, where it goes and that it opens in a new tab: use the same words for "new tab" as footer.contact.creators. "Self Service" is the name of the University’s own help website: keep it as it is. "Students:" says who the link is for; use the same pattern as "Staff:" in footer.contact.creators.',
 }
 
-/** A row of the translator's sheet. */
+/**
+ * The words drawn into the finished video, by key or the prefix of their
+ * keys: the title card's labels and the closing card's words (VH-247). The
+ * register marks them drawn, since a change there changes the rendered video.
+ */
+export const DRAWN_WORDS: readonly string[] = ['titleCard.card', 'closing.internalWords']
+
+/** Whether a key is `prefix` or lies under it. */
+const under = (key: string, prefix: string): boolean =>
+  key === prefix || key.startsWith(`${prefix}.`)
+
+/** A row of the translator's sheet, as the translation register takes it (VH-247). */
 export interface SheetRow {
   readonly key: string
   readonly where: string
   readonly english: string
   readonly notes: string
+  /** Drawn into the finished video ({@link DRAWN_WORDS}). */
+  readonly drawn: boolean
 }
 
 /** Where a key shows, by the longest prefix in {@link WHERE}. */
@@ -598,163 +612,12 @@ export function sheetRows(): SheetRow[] {
           '.',
       )
     }
-    return { key, where: whereShown(key), english, notes: notes.join(' ') }
+    return {
+      key,
+      where: whereShown(key),
+      english,
+      notes: notes.join(' '),
+      drawn: DRAWN_WORDS.some((prefix) => under(key, prefix)),
+    }
   })
-}
-
-/**
- * The languages the sheet carries a column for, by column heading, each with
- * the `meta` its table is written with — set here, never translated: Chinese
- * joins facts and sentences with full-width marks and no gap; Malay as English.
- */
-export const SHEET_LANGUAGES = [
-  {
-    tag: 'zh-Hans',
-    heading: 'Chinese (Simplified)',
-    googleCode: 'zh-CN',
-    meta: {
-      locale: 'zh-Hans',
-      durationList: 'narrow',
-      separators: { list: '，', series: '；', sentences: '' },
-    },
-  },
-  {
-    tag: 'ms-MY',
-    heading: 'Bahasa Malaysia',
-    googleCode: 'ms',
-    meta: {
-      locale: 'ms-MY',
-      durationList: 'narrow',
-      separators: { list: ', ', series: '; ', sentences: ' ' },
-    },
-  },
-] as const satisfies readonly {
-  readonly tag: LanguageTag
-  readonly heading: string
-  readonly googleCode: string
-  readonly meta: Messages['meta']
-}[]
-
-/** The filled sheet the zh-Hans and ms-MY tables are generated from (`scripts/strings-table.mjs`). */
-export const FILLED_SHEET = 'reviews/2026-10-18/VH-105-strings-filled.csv'
-
-/** The sheet's column headings, in order. */
-export const SHEET_HEADINGS = [
-  'key',
-  'where it shows on the page',
-  'English',
-  'notes',
-  ...SHEET_LANGUAGES.map(({ heading }) => heading),
-] as const
-
-/** A cell for CSV: quoted when it holds a comma, a quote or a line break. */
-function csvCell(text: string): string {
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
-}
-
-/**
- * The sheet as CSV — UTF-8 with a byte-order mark, so Excel opens Chinese
- * correctly, and CRLF line ends, as RFC 4180 has them.
- */
-export function toCsv(rows: readonly (readonly string[])[]): string {
-  return `\uFEFF${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}\r\n`
-}
-
-/** The sheet's rows as cells, headings first, with the language columns empty. */
-export function sheetCells(): string[][] {
-  return [
-    [...SHEET_HEADINGS],
-    ...sheetRows().map((row) => [
-      row.key,
-      row.where,
-      row.english,
-      row.notes,
-      ...SHEET_LANGUAGES.map(() => ''),
-    ]),
-  ]
-}
-
-/**
- * CSV back into rows of cells: RFC 4180 quoting, either line end, a leading
- * byte-order mark ignored. What Google Sheets, Excel and Numbers write.
- */
-export function parseCsv(text: string): string[][] {
-  const rows: string[][] = []
-  let row: string[] = []
-  let cell = ''
-  let quoted = false
-  const source = text.startsWith('\uFEFF') ? text.slice(1) : text
-  for (let index = 0; index < source.length; index++) {
-    const char = source[index]!
-    if (quoted) {
-      if (char === '"' && source[index + 1] === '"') {
-        cell += '"'
-        index++
-      } else if (char === '"') quoted = false
-      else cell += char
-    } else if (char === '"') quoted = true
-    else if (char === ',') {
-      row.push(cell)
-      cell = ''
-    } else if (char === '\n' || char === '\r') {
-      if (char === '\r' && source[index + 1] === '\n') index++
-      row.push(cell)
-      rows.push(row)
-      row = []
-      cell = ''
-    } else cell += char
-  }
-  if (cell !== '' || row.length > 0) {
-    row.push(cell)
-    rows.push(row)
-  }
-  return rows
-}
-
-/** A filled sheet's translations in one language column, by key. Throws when the sheet has no such column. */
-export function translationsFrom(
-  cells: readonly (readonly string[])[],
-  heading: string,
-): Map<string, string> {
-  const [headings = [], ...rows] = cells
-  const keyColumn = headings.indexOf('key')
-  const column = headings.indexOf(heading)
-  if (keyColumn < 0 || column < 0) throw new Error(`The sheet has no "key" or "${heading}" column.`)
-  return new Map(
-    rows.filter((row) => row[keyColumn]).map((row) => [row[keyColumn]!, row[column] ?? '']),
-  )
-}
-
-/** English's structure, `meta` left out, with each message replaced by its translation, collecting the keys left blank. */
-function translate(
-  node: object,
-  prefix: string,
-  translations: ReadonlyMap<string, string>,
-  missing: string[],
-): unknown {
-  const entries = Object.entries(node)
-    .filter(([key]) => prefix !== '' || key !== 'meta')
-    .map(([key, value]): [string, unknown] => {
-      const path = prefix ? `${prefix}.${key}` : key
-      if (typeof value !== 'string')
-        return [key, translate(value as object, path, translations, missing)]
-      const text = translations.get(path) ?? ''
-      if (text.trim() === '') missing.push(path)
-      return [key, text]
-    })
-  return Array.isArray(node) ? entries.map(([, value]) => value) : Object.fromEntries(entries)
-}
-
-/**
- * A language table from a filled sheet's translations: English's keys, in
- * English's order, with the language's own `meta`. A key the sheet leaves
- * blank or lacks comes back in `missing`, so the caller refuses a partial table.
- */
-export function tableFrom(
-  translations: ReadonlyMap<string, string>,
-  meta: Messages['meta'],
-): { readonly table: Messages; readonly missing: readonly string[] } {
-  const missing: string[] = []
-  const table = { meta, ...(translate(enGB, '', translations, missing) as object) } as Messages
-  return { table, missing }
 }

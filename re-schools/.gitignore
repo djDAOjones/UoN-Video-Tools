@@ -9,3 +9,7 @@ dist/
 # project has leave to use but this repository has no leave to publish (UVT-12).
 # The repository tracks placeholders at the same paths under public/media/.
 private-media/
+
+# The test recording copied here for the extended run's media inventory, and removed
+# after (UVT-13 step 3); the media check refuses media anywhere else in this folder.
+a11y-media/

@@ -40,6 +40,7 @@ import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
 
 import { BRANDS, NEUTRAL, packIds, readPack } from './brand-packs.mjs'
+import { launchBrowser, pageProblems } from './check-pages.mjs'
 
 /** The preview's base path on Pages, as the deploy workflow derives it from the repository's name. */
 export const DEFAULT_BASE = '/UoN-Video-Tools/name-graphics/'
@@ -572,7 +573,45 @@ export function brandProblems(directory, base, pack, brands = BRANDS) {
   return found
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+/**
+ * Whether the build in `directory` carries its own pack's language key and
+ * its address for better wording (VNG-4), each as a quoted string in a script
+ * it ships (in any of JavaScript's three quotes, as the minifier chooses): the
+ * page remembers the reader's language under that key, so a build carrying
+ * another key, or none, would forget it or share it with the wrong pages; so
+ * is a build carrying another pack's key beside its own, which a script could
+ * read. The address is the note's link; a pack with none has no link, and
+ * no build may carry another pack's.
+ *
+ * @param {string} directory the build's folder
+ * @param {string} pack the brand pack it was built for
+ * @param {string} [brands] the packs' folder
+ * @returns {string[]} the problems found
+ */
+export function keyProblems(directory, pack, brands = BRANDS) {
+  const scripts = files(directory)
+    .filter((name) => /\.m?js$/i.test(name))
+    .map((name) => readFileSync(join(directory, name), 'utf8'))
+  /** @param {string} key @returns {boolean} */
+  const ships = (key) => [JSON.stringify(key), `'${key}'`, `\`${key}\``].some((q) => scripts.some((text) => text.includes(q)))
+  const { languageKey, translationFeedback } = readPack(pack, brands)
+  /** @type {string[]} */
+  const found = ships(languageKey) ? [] : [`the ${pack} build lacks its language key ${languageKey}`]
+  if (translationFeedback !== null && !ships(translationFeedback)) found.push(`the ${pack} build lacks its address ${translationFeedback}`)
+  for (const id of packIds(brands).filter((other) => other !== pack)) {
+    const other = readPack(id, brands)
+    if (other.languageKey !== languageKey && ships(other.languageKey)) found.push(`the ${pack} build carries ${id}'s language key ${other.languageKey}`)
+    if (other.translationFeedback !== null && other.translationFeedback !== translationFeedback && ships(other.translationFeedback)) {
+      found.push(`the ${pack} build carries ${id}'s address ${other.translationFeedback}`)
+    }
+  }
+  return found
+}
+
+/**
+ * The command: every pack built in a temporary folder and checked, the folder removed, whatever fails (VNG-4).
+ */
+async function main() {
   const base = process.env['BASE_PATH'] || DEFAULT_BASE
   const ids = packIds()
   const directory = temporaryFolder('vng-check-build-')
@@ -586,21 +625,38 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     })
   }
   try {
-    /** @type {string[]} */
-    const found = []
-    for (const id of ids) {
-      const folder = join(directory, id)
-      buildInto(folder, base, id)
-      found.push(...[...problems(folder, base, id), ...brandProblems(folder, base, id)].map((problem) => `${id}: ${problem}`))
+    // Inside the outer `try`, so a browser that cannot start still leaves no folder behind.
+    const browser = await launchBrowser()
+    try {
+      /** @type {string[]} */
+      const found = []
+      for (const id of ids) {
+        const folder = join(directory, id)
+        buildInto(folder, base, id)
+        found.push(
+          ...[...problems(folder, base, id), ...brandProblems(folder, base, id), ...keyProblems(folder, id), ...(await pageProblems(folder, base, id, browser))].map(
+            (problem) => `${id}: ${problem}`,
+          ),
+        )
+      }
+      for (const problem of found) console.error(`check:build: ${problem}`)
+      console.log(
+        found.length === 0
+          ? `check:build: every pack builds at ${base} (${ids.join(', ')}), the neutral build carries no other pack's marks, each other carries its own, each its own language key and address, and each page restores its own key's choice, stores a new one and links its note as its pack says; checked in a temporary folder`
+          : `check:build: ${found.length} problem(s)`,
+      )
+      if (found.length > 0) process.exitCode = 1
+    } finally {
+      await browser.close()
     }
-    for (const problem of found) console.error(`check:build: ${problem}`)
-    console.log(
-      found.length === 0
-        ? `check:build: every pack builds at ${base} (${ids.join(', ')}), the neutral build carries no other pack's marks, each other carries its own; checked in a temporary folder`
-        : `check:build: ${found.length} problem(s)`,
-    )
-    if (found.length > 0) process.exitCode = 1
   } finally {
     clean()
   }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error)
+    process.exitCode = 1
+  })
 }

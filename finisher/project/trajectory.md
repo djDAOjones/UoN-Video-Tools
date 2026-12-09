@@ -8,6 +8,11 @@
      items the canon record shipped before the migration, in v3's form;
      their why is in the frozen canon decision log (history.md). -->
 
+## Staff and student editions, and the shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
+
+- VH-129 — two editions from one source: staff and student builds by Vite's mode, the student's without the official endings or a word naming the staff side, each with its own name, help link, feedback form and statement, both on the preview (2026-12-02) — see decisions
+- VH-247 — the Finisher's Chinese and Malay read from the register's tables through a thin loader, English leading, the machine-translation note by each table's review; its own tables and sheet scripts retired, its rows, editions and drawn words read by the register (2026-12-09) — see decisions
+
 ## pm-skills 5.1.3 — the owner's word of 2026-12-08
 
 - REFRESH-513 — the project runs pm-skills 5.1.3, canon's tag v5.1.3 at f8b926e, from 5.0.4: nine tools and verbs replaced, tools/land.mjs, tools/drive.mjs and verbs/drive.md added, verbs/control.md removed; no pack, hook, setting or signed file touched; by pull request (2026-12-08) — see decisions
@@ -31,10 +36,6 @@
 ## pm-skills 5.0.4 — the owner's word of 2026-12-02
 
 - REFRESH-504 — the project runs pm-skills 5.0.4, canon's tag v5.0.4 at 71967d6: the version stamp and two verbs replaced as a set (control and orchestrate made to last past a compaction), none of the project's own, tools/jsdoc-ratchet.mjs and tests/a11y/tsconfig.json kept by decision, no pack, hook or setting, no signed file touched, by pull request (2026-12-02) — see decisions
-
-## Staff and student editions, and the shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
-
-- VH-129 — two editions from one source: staff and student builds by Vite's mode, the student's without the official endings or a word naming the staff side, each with its own name, help link, feedback form and statement, both on the preview (2026-12-02) — see decisions
 
 ## Phase 12 — The full pm-skills stack: the Finisher rebuilt on it — the owner's word of 2026-11-26
 

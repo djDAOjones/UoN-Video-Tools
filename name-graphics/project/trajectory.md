@@ -17,14 +17,15 @@
 
 - REFRESH-513 — the project runs pm-skills 5.1.3, canon's tag v5.1.3 at f8b926e, from 5.0.4: nine tools and verbs replaced, tools/land.mjs, tools/drive.mjs and verbs/drive.md added, verbs/control.md removed; no pack, hook, setting or signed file touched; by pull request (2026-12-08) — see decisions
 
-## pm-skills 5.0.4 — the owner's word of 2026-12-02
-
-- REFRESH-504 — the project runs pm-skills 5.0.4, canon's tag v5.0.4 at 71967d6: the version stamp and two verbs replaced as a set (control and orchestrate made to last past a compaction), none of the project's own, tools/jsdoc-ratchet.mjs, tests/a11y/tsconfig.json and VNG-15's added lines in two accessibility tools kept by decision, no pack, hook or setting, no signed file touched, by pull request (2026-12-02) — see decisions
-
 ## Phase 1 — the seed, the brand packs and the output format
 
 - VNG-1 — the seed: the Finisher's tooling, core and tokens copied at 27f51dd, the neutral pack's grey palette at AAA, a page shell, the gate green and the preview deployed (2026-11-05) — see decisions
 - VNG-2 — brand packs chosen by Vite's mode, the UoN pack copied from the Finisher, and the neutral-build check in the gate (2026-12-02) — see decisions
+- VNG-4 — the page in en-GB, zh-Hans and ms-MY on the shared language machinery, its switcher, status and machine-translation note, each pack's key and address checked in its built page, six states at AAA, the VoiceOver exception narrowed (2026-12-08) — see decisions
+
+## pm-skills 5.0.4 — the owner's word of 2026-12-02
+
+- REFRESH-504 — the project runs pm-skills 5.0.4, canon's tag v5.0.4 at 71967d6: the version stamp and two verbs replaced as a set (control and orchestrate made to last past a compaction), none of the project's own, tools/jsdoc-ratchet.mjs, tests/a11y/tsconfig.json and VNG-15's added lines in two accessibility tools kept by decision, no pack, hook or setting, no signed file touched, by pull request (2026-12-02) — see decisions
 
 ## Phase 13 — The full pm-skills stack: Name Graphics rebuilt on it, the pilot — the owner's word of 2026-11-26
 

@@ -21,6 +21,7 @@ import {
   type Edition,
 } from './src/config/edition-build'
 import { editionHtmlFor } from './src/config/edition-html'
+import { STAFF_ONLY_KEYS } from './src/config/staff-words'
 import {
   isBrandingMaster,
   OFFLINE_FILES_FILE,
@@ -194,6 +195,28 @@ function emitOfflineCache(
 
 // IBM Plex's font files for Carbon's Sass (`src/ui/theme.scss`), bundled from
 // the root's install, none fetched (the app-opinion digest).
+/**
+ * The translation register's tables in the student edition (VH-247): every
+ * staff edition's own message deleted from each before bundling, so a key
+ * made staff-only before the register is refreshed never reaches a student
+ * bundle. See `src/i18n/register-tables.ts`.
+ */
+function studentTables(edition: Edition): Plugin {
+  return {
+    name: 'student-tables',
+    enforce: 'pre',
+    transform(code, id) {
+      if (edition !== 'student' || !REGISTER_TABLE.test(id)) return
+      const table = JSON.parse(code) as { messages: Record<string, unknown> }
+      for (const key of STAFF_ONLY_KEYS) delete table.messages[key]
+      return { code: JSON.stringify(table), map: null }
+    },
+  }
+}
+
+/** A generated table of the translation register, `shared/i18n/tables/*.json`. */
+const REGISTER_TABLE = /[\\/]shared[\\/]i18n[\\/]tables[\\/][^\\/]+\.json$/
+
 const plex = resolve(import.meta.dirname, '../node_modules/@ibm/plex')
 
 export default defineConfig(({ mode }) => {
@@ -216,6 +239,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       editionPage(edition),
+      studentTables(edition),
       // The README, and the record of the words drawn into the internal tails (VH-126).
       // And, in the student's site, the official tails (VH-129).
       excludeFromBuild([
@@ -234,6 +258,10 @@ export default defineConfig(({ mode }) => {
     // Off for Xerte, where `emitBrandingFlat` ships the masters instead.
     publicDir: xerte ? false : 'public',
     resolve: { alias: { '~@ibm/plex': plex } },
+    // The translation register's tables (VH-247) as object literals, each
+    // message a string literal `check-build` can find, rather than one
+    // `JSON.parse` payload.
+    json: { stringify: false, namedExports: false },
     server: {
       // Honour PORT when something upstream assigns one (preview tooling, a
       // container, a shared machine). Falls back to Vite's default otherwise,

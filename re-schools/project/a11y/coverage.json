@@ -1,0 +1,1115 @@
+{
+  "catalogue": 1,
+  "level": "AAA",
+  "features": {
+    "media": {
+      "state": "present",
+      "evidence": "src/ui/App.tsx:559 the trim step's player (src/ui/Player.tsx: the page's own Play button, position slider and time, no browser controls) plays the chosen recording, with its sound; src/ui/App.tsx:881 the finished video plays in the same player; a video made carries the tool's own media as chosen: the title card and ending drawn over it and the stings under them (src/config/assets.ts:76, public/media/music/). Neither player carries captions yet: wish UVT-12.12, under the exception the owner signed on 2026-12-08 (UVT-12, step 3)"
+    },
+    "live-media": {
+      "state": "absent",
+      "evidence": "no getUserMedia or live stream in src/ (grep, 2026-12-08); both players play local files, the chosen recording and the video made from it (src/ui/App.tsx:559, :881)"
+    },
+    "autoplay-audio": {
+      "state": "absent",
+      "evidence": "src/ui/Player.tsx:68 preload=\"metadata\" and no autoplay attribute (grep, 2026-12-08); the previews are silent canvases that move only when their button is pressed (src/ui/ScenePreview.tsx:68)"
+    },
+    "pdf": {
+      "state": "absent",
+      "evidence": "no PDF offered: the one file the page gives is the MP4 the user makes (src/ui/App.tsx:883)"
+    },
+    "native-ios": {
+      "state": "absent",
+      "evidence": "a web page only: index.html, the one entry vite.config.ts builds; PLAN-17, a browser-only tool"
+    },
+    "native-android": {
+      "state": "absent",
+      "evidence": "a web page only: index.html, the one entry vite.config.ts builds; PLAN-17, a browser-only tool"
+    },
+    "flashing": {
+      "state": "absent",
+      "evidence": "the tool's authored motion is fades, slides and slight growth over 0.5 s to 0.9 s (src/config/timing.ts:2-66), in the previews and the video made; nothing blinks or flashes; the page's own transitions stop under reduced motion (src/ui/theme.scss:171)"
+    },
+    "moving-content": {
+      "state": "present",
+      "evidence": "src/ui/App.tsx:839 the progress bar and its percentage update on their own while a video is made; src/ui/ScenePreview.tsx:49 a preview, once its button is pressed, plays for a few seconds and stops"
+    },
+    "authentication": {
+      "state": "absent",
+      "evidence": "no sign-in, account or server: the video is made in the browser and the recording is not uploaded (src/ui/App.tsx:471)"
+    },
+    "multi-step": {
+      "state": "present",
+      "evidence": "five numbered steps on one page, src/ui/App.tsx:497 (step 1, the recording) to :787 (step 5, create the video)"
+    },
+    "timers": {
+      "state": "absent",
+      "evidence": "no time limit or session in src/ (no setTimeout or setInterval, grep, 2026-12-08); a finished video stays until another is made or the tab closes"
+    },
+    "interruptions": {
+      "state": "present",
+      "evidence": "src/ui/App.tsx:788 a status region says the job's progress in steps of ten percent, and its end, while a video is made; Announce progress (:794) turns the tens off, so it says only that the video is being made, then its end"
+    },
+    "pointer-gestures": {
+      "state": "present",
+      "evidence": "dragging: step 1's drop zone takes a recording dragged onto it (src/ui/App.tsx:500), with a click or a key opening the file chooser instead (the same control)"
+    },
+    "device-motion": {
+      "state": "absent",
+      "evidence": "no devicemotion or deviceorientation listener in src/ or the shared core it loads (grep, 2026-12-08)"
+    },
+    "hover-focus-content": {
+      "state": "absent",
+      "evidence": "nothing shows on hover: no tooltip or toggletip (Carbon's slider tooltip is not drawn, src/styles/app.css), and the title attributes in src/ui/App.tsx are Carbon InlineNotification's title prop, its visible heading; the skip link shows itself on focus, no added content"
+    },
+    "keyboard-shortcuts": {
+      "state": "absent",
+      "evidence": "no key handler in src/ (no onKey or keydown, grep, 2026-12-08): every key is a control's own"
+    },
+    "user-input": {
+      "state": "present",
+      "evidence": "the recording's file input (src/ui/App.tsx:500), the trim times (:590, :609), the card's title and subtitle (:649, :659), the illustration's buttons (:678), the steps' checkboxes (:638 on) and the players' position sliders (src/ui/Player.tsx)"
+    },
+    "page-set": {
+      "state": "absent",
+      "evidence": "one page: index.html, the one entry vite.config.ts builds"
+    },
+    "languages": {
+      "state": "absent",
+      "evidence": "one language, English, declared by lang=\"en-GB\" on index.html's html element; the partners' names are English"
+    },
+    "canvas": {
+      "state": "present",
+      "evidence": "src/ui/ScenePreview.tsx:65 each preview of the title card and the ending is drawn on a canvas, hidden from assistive technology, its description shown as text under it (:67)"
+    },
+    "exports": {
+      "state": "present",
+      "evidence": "the finished MP4 is saved for people to use: src/ui/App.tsx:883 \"Save the video\" downloads it"
+    }
+  },
+  "rows": {
+    "1.1.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "live-media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.7": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.8": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.2.9": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "live-media"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.3.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.3.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.3.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.3.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.3.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.3.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "autoplay-audio"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.7": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.8": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.9": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.10": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.11": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.12": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "1.4.13": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "hover-focus-content"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.1.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.1.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.1.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.1.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "keyboard-shortcuts"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "timers"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "timers"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "authentication",
+          "timers"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.2.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "timers"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.3.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "flashing"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.3.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "flashing"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.3.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.7": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.8": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.9": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.10": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.11": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.12": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.4.13": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.5.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.5.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.5.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.5.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "device-motion"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.5.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.5.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.5.7": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "2.5.8": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.1.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.1.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "languages"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.1.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.1.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.1.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.1.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.2.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.2.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.2.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.2.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.2.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.2.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "page-set"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.1": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.4": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.5": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.6": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.7": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.8": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "authentication"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "3.3.9": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "authentication"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "4.1.2": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "4.1.3": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P01": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P02": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P03": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P04": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P05": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P06": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P07": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P08": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P09": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P10": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "P11": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "SUP01": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "SUP02": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "SUP03": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "SUP04": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "SUP05": {
+      "adoption": "advisory",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "CONF01": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "CONF02": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "CONF03": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "CONF04": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "CONF05": {
+      "adoption": "required",
+      "applicability": {
+        "state": "applicable"
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N01": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N02": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N03": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N04": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N05": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N06": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N07": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    },
+    "N08": {
+      "adoption": "required",
+      "applicability": {
+        "state": "not_applicable",
+        "absent": [
+          "native-ios",
+          "native-android"
+        ]
+      },
+      "evidence": [],
+      "results": []
+    }
+  },
+  "runs": {
+    "extended": null
+  }
+}

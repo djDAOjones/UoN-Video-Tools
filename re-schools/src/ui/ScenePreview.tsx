@@ -14,7 +14,7 @@ export type DrawFrame = (surface: Surface, width: number, height: number, timeSe
 
 /** A preview's content. */
 export interface ScenePreviewProps {
-  /** What the canvas shows, said for someone who cannot see it. */
+  /** What the canvas shows, in words, shown under it and read in its place. */
   readonly description: string
   /** The frame at a time, or null while there is nothing to draw. */
   readonly draw: DrawFrame | null
@@ -59,9 +59,12 @@ export function ScenePreview({ description, draw, restSeconds, playFromSeconds, 
 
   return (
     <div className="preview">
-      <div className="preview-frame" role="img" aria-label={description}>
+      {/* The picture is the description's to say, in words everyone sees (UVT-13): the canvas, a picture of the user's
+          own card in the project's colours, is hidden from assistive technology, which reads the line under it. */}
+      <div className="preview-frame">
         <canvas ref={canvas} className="preview-canvas" width={PREVIEW.widthPx} height={PREVIEW.heightPx} aria-hidden="true" />
       </div>
+      <p className="preview-description">{description}</p>
       <Button kind="tertiary" size="md" disabled={draw === null} onClick={() => setPlaying((now) => !now)}>
         {playing ? 'Stop' : playLabel}
       </Button>

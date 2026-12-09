@@ -110,7 +110,7 @@
       }
     },
     {
-      "id": "finisher:app.skipLink",
+      "id": "shared:app.skipLink",
       "uses": [
         {
           "tool": "finisher",
@@ -118,6 +118,16 @@
           "products": [
             "finisher-staff",
             "finisher-student"
+          ],
+          "where": "A link at the very top, seen when moving through the page with the Tab key",
+          "note": "",
+          "drawn": false
+        },
+        {
+          "tool": "name-graphics",
+          "key": "app.skipLink",
+          "products": [
+            "name-graphics"
           ],
           "where": "A link at the very top, seen when moving through the page with the Tab key",
           "note": "",
@@ -145,7 +155,7 @@
       }
     },
     {
-      "id": "finisher:language.label",
+      "id": "shared:language.label",
       "uses": [
         {
           "tool": "finisher",
@@ -156,6 +166,16 @@
           ],
           "where": "The label over the language switcher at the top of the page",
           "note": "The label over the language switcher, also read out by screen readers.",
+          "drawn": false
+        },
+        {
+          "tool": "name-graphics",
+          "key": "language.label",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "The label over the three language buttons at the top of the page",
+          "note": "The label over the language buttons, also read out by screen readers.",
           "drawn": false
         }
       ],
@@ -180,7 +200,7 @@
       }
     },
     {
-      "id": "finisher:language.switched",
+      "id": "shared:language.switched",
       "uses": [
         {
           "tool": "finisher",
@@ -191,6 +211,16 @@
           ],
           "where": "Not shown: read out by screen readers when the language changes",
           "note": "Keep {name} as written: {name} is a name: a language's own name, or the user's file name.",
+          "drawn": false
+        },
+        {
+          "tool": "name-graphics",
+          "key": "language.switched",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Under the language buttons, shown and read out by screen readers when the language changes",
+          "note": "Keep {name} as written: {name} is a language’s own name, such as 中文 or Bahasa Malaysia.",
           "drawn": false
         }
       ],
@@ -215,7 +245,7 @@
       }
     },
     {
-      "id": "finisher:language.machine.title",
+      "id": "shared:language.machine.title",
       "uses": [
         {
           "tool": "finisher",
@@ -225,6 +255,16 @@
             "finisher-student"
           ],
           "where": "Under the language switcher, only when the page is in Chinese or Malay: the note that a computer translated it",
+          "note": "The heading of the note, so no full stop.",
+          "drawn": false
+        },
+        {
+          "tool": "name-graphics",
+          "key": "language.machine.title",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "At the top of the page’s content, only when the page is in Chinese or Malay: the note that a computer translated it",
           "note": "The heading of the note, so no full stop.",
           "drawn": false
         }
@@ -250,7 +290,7 @@
       }
     },
     {
-      "id": "finisher:language.machine.text",
+      "id": "shared:language.machine.text",
       "uses": [
         {
           "tool": "finisher",
@@ -260,6 +300,16 @@
             "finisher-student"
           ],
           "where": "Under the language switcher, only when the page is in Chinese or Malay: the note that a computer translated it",
+          "note": "",
+          "drawn": false
+        },
+        {
+          "tool": "name-graphics",
+          "key": "language.machine.text",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "At the top of the page’s content, only when the page is in Chinese or Malay: the note that a computer translated it",
           "note": "",
           "drawn": false
         }
@@ -285,7 +335,7 @@
       }
     },
     {
-      "id": "finisher:language.machine.link",
+      "id": "shared:language.machine.link",
       "uses": [
         {
           "tool": "finisher",
@@ -296,6 +346,16 @@
           ],
           "where": "Under the language switcher, only when the page is in Chinese or Malay: the note that a computer translated it",
           "note": "The words of a link that opens an email to the maintainer, with your language in its subject. Keep {address} as written: {address} is an email address.",
+          "drawn": false
+        },
+        {
+          "tool": "name-graphics",
+          "key": "language.machine.link",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "At the top of the page’s content, only when the page is in Chinese or Malay: the note that a computer translated it",
+          "note": "The words of a link that opens an email to the address it names. Keep {address} as written: {address} is an email address.",
           "drawn": false
         }
       ],
@@ -18648,6 +18708,176 @@
           "reviewed": null,
           "fingerprint": "c183320fc4b73562f754a9749c1c9a6f1c180592a54a96ac18e5086f2f9683b0",
           "english": "{count} channels",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:app.title",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "app.title",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "The page heading, and the title in the browser tab",
+          "note": "The product’s name. A name graphic is a lower third: a bar with a person’s name, alone or with up to three lines beneath it, laid over a video.",
+          "drawn": false
+        }
+      ],
+      "english": "Video Name Graphics",
+      "fingerprint": "700efa515ee9defc40f6d75dcaa1573fb55513cec89d4b2585ad1c5045b53c7d",
+      "changed": "2026-12-09",
+      "translations": {
+        "zh-Hans": {
+          "text": "视频姓名字幕",
+          "reviewed": null,
+          "fingerprint": "700efa515ee9defc40f6d75dcaa1573fb55513cec89d4b2585ad1c5045b53c7d",
+          "english": "Video Name Graphics",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Grafik Nama Video",
+          "reviewed": null,
+          "fingerprint": "700efa515ee9defc40f6d75dcaa1573fb55513cec89d4b2585ad1c5045b53c7d",
+          "english": "Video Name Graphics",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:app.description",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "app.description",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Not shown on the page: its description for search engines and link previews",
+          "note": "Clipchamp is the name of a video editor: keep it as it is.",
+          "drawn": false
+        }
+      ],
+      "english": "Make a name graphic for your video, saved as a transparent video for Clipchamp or as a still picture, without uploading anything.",
+      "fingerprint": "ab143837bd65e98bcf3c3272ee178044515faaa0f58516581931bd689b2626d2",
+      "changed": "2026-12-09",
+      "translations": {
+        "zh-Hans": {
+          "text": "为您的视频制作姓名字幕，保存为可在 Clipchamp 中使用的透明视频或静态图片，无需上传任何内容。",
+          "reviewed": null,
+          "fingerprint": "ab143837bd65e98bcf3c3272ee178044515faaa0f58516581931bd689b2626d2",
+          "english": "Make a name graphic for your video, saved as a transparent video for Clipchamp or as a still picture, without uploading anything.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Buat grafik nama untuk video anda, disimpan sebagai video lut sinar untuk Clipchamp atau sebagai gambar pegun, tanpa memuat naik apa-apa.",
+          "reviewed": null,
+          "fingerprint": "ab143837bd65e98bcf3c3272ee178044515faaa0f58516581931bd689b2626d2",
+          "english": "Make a name graphic for your video, saved as a transparent video for Clipchamp or as a still picture, without uploading anything.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:lede.promise",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "lede.promise",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "The first paragraph of the page: what the tool makes",
+          "note": "A name graphic is a lower third: a bar with a person’s name, alone or with up to three lines beneath it, laid over a video. Clipchamp is the name of a video editor: keep it as it is.",
+          "drawn": false
+        }
+      ],
+      "english": "Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.",
+      "fingerprint": "55c8579d02178096ba78a73900a96374a58a1b1135fdbf3563d08e705751ce6c",
+      "changed": "2026-12-09",
+      "translations": {
+        "zh-Hans": {
+          "text": "为您的视频制作姓名字幕：您的姓名，以及（如需要）姓名下方最多三行文字，例如您的职务。可将其保存为透明视频，在 Clipchamp 中叠加在您的视频画面上，也可保存为静态图片。",
+          "reviewed": null,
+          "fingerprint": "55c8579d02178096ba78a73900a96374a58a1b1135fdbf3563d08e705751ce6c",
+          "english": "Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Buat grafik nama untuk video anda: nama anda, dan sehingga tiga baris di bawahnya jika anda mahu, seperti jawatan anda. Simpan sebagai video lut sinar untuk diletakkan di atas rakaman anda dalam Clipchamp, atau sebagai gambar pegun.",
+          "reviewed": null,
+          "fingerprint": "55c8579d02178096ba78a73900a96374a58a1b1135fdbf3563d08e705751ce6c",
+          "english": "Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:lede.privacy",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "lede.privacy",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "The second paragraph of the page: what happens to what you type",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "The graphic is made on your device, and nothing you type is uploaded.",
+      "fingerprint": "cc5e7b16d1ac5e552afdd0b7e203607fc33e3801209885babab12df709eba9c6",
+      "changed": "2026-12-09",
+      "translations": {
+        "zh-Hans": {
+          "text": "字幕在您的设备上制作，您输入的任何内容都不会上传。",
+          "reviewed": null,
+          "fingerprint": "cc5e7b16d1ac5e552afdd0b7e203607fc33e3801209885babab12df709eba9c6",
+          "english": "The graphic is made on your device, and nothing you type is uploaded.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Grafik ini dibuat pada peranti anda, dan apa-apa yang anda taip tidak dimuat naik.",
+          "reviewed": null,
+          "fingerprint": "cc5e7b16d1ac5e552afdd0b7e203607fc33e3801209885babab12df709eba9c6",
+          "english": "The graphic is made on your device, and nothing you type is uploaded.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:lede.empty",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "lede.empty",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "The third paragraph of the page, until the page can make a graphic",
+          "note": "Said where the form will be, until it is built.",
+          "drawn": false
+        }
+      ],
+      "english": "This preview cannot make a graphic yet.",
+      "fingerprint": "b457dd74228d3f5501f9c9a59609e287739b00919f0347eced7898b632371a92",
+      "changed": "2026-12-09",
+      "translations": {
+        "zh-Hans": {
+          "text": "此预览版暂时还不能制作字幕。",
+          "reviewed": null,
+          "fingerprint": "b457dd74228d3f5501f9c9a59609e287739b00919f0347eced7898b632371a92",
+          "english": "This preview cannot make a graphic yet.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Pratonton ini belum boleh membuat grafik.",
+          "reviewed": null,
+          "fingerprint": "b457dd74228d3f5501f9c9a59609e287739b00919f0347eced7898b632371a92",
+          "english": "This preview cannot make a graphic yet.",
           "status": "machine"
         }
       }

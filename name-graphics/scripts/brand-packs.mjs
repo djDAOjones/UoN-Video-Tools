@@ -40,6 +40,8 @@ const RESERVED = [...VITE_MODES, 'local']
  * @property {string | null} name the organisation's name, or null for no organisation's
  * @property {{ alt: string } | null} logo the logo's text alternative, the image `assets/logo.svg`; null where the pack has none
  * @property {string[]} words what no other pack's build may carry, besides the name
+ * @property {string} languageKey where the page remembers its chosen language in the browser's local store (VNG-4)
+ * @property {string | null} translationFeedback the address better wording for a machine-translated page goes to, or null where the pack has none (VNG-4)
  */
 
 /**
@@ -82,7 +84,9 @@ export function packForMode(mode, ids = packIds()) {
 
 /**
  * A pack's data, read from its `pack.json` and held to its shape: a logo
- * declared only where its image is there, and an image only where declared.
+ * declared only where its image is there, and an image only where declared;
+ * a language key with no space in it; one plain address (a `mailto:` link's
+ * recipient, so no query that could add a body) or null for better wording.
  *
  * @param {string} id the pack's id
  * @param {string} [folder] the packs' folder
@@ -94,10 +98,14 @@ export function readPack(id, folder = BRANDS) {
   const data = JSON.parse(readFileSync(join(folder, id, 'pack.json'), 'utf8'))
   const fail = (/** @type {string} */ why) => new Error(`${where}: ${why}`)
   if (typeof data !== 'object' || data === null || Array.isArray(data)) throw fail('not an object')
-  const { name, logo, words, ...rest } = /** @type {Record<string, unknown>} */ (data)
+  const { name, logo, words, languageKey, translationFeedback, ...rest } = /** @type {Record<string, unknown>} */ (data)
   if (Object.keys(rest).length > 0) throw fail(`unknown keys ${Object.keys(rest).join(', ')}`)
   if (name !== null && (typeof name !== 'string' || name.trim() === '')) throw fail('name is a non-empty string or null')
   if (!Array.isArray(words) || !words.every((w) => typeof w === 'string' && w.trim() !== '')) throw fail('words is a list of non-empty strings')
+  if (typeof languageKey !== 'string' || !/^\S+$/.test(languageKey)) throw fail('languageKey is a non-empty string with no space')
+  if (translationFeedback !== null && (typeof translationFeedback !== 'string' || !/^[A-Za-z0-9_%+-]+(\.[A-Za-z0-9_%+-]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/.test(translationFeedback))) {
+    throw fail('translationFeedback is one email address, nothing after it, or null')
+  }
   const image = statSync(join(folder, id, 'assets', 'logo.svg'), { throwIfNoEntry: false })?.isFile() === true
   if (logo === null) {
     if (image) throw fail('logo is null, but assets/logo.svg is there')
@@ -107,8 +115,8 @@ export function readPack(id, folder = BRANDS) {
     if (typeof alt !== 'string' || alt.trim() === '') throw fail('logo.alt is a non-empty string')
     if (!image) throw fail('logo is declared, but assets/logo.svg is not there')
   }
-  if (id === NEUTRAL && (name !== null || logo !== null || words.length > 0)) {
-    throw fail('the neutral pack names no organisation, has no logo and has no words')
+  if (id === NEUTRAL && (name !== null || logo !== null || words.length > 0 || translationFeedback !== null)) {
+    throw fail('the neutral pack names no organisation, has no logo, no words and no address')
   }
-  return /** @type {BrandPack} */ ({ name, logo, words })
+  return /** @type {BrandPack} */ ({ name, logo, words, languageKey, translationFeedback })
 }

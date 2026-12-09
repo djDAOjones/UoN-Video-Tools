@@ -1,7 +1,8 @@
 /**
  * The choices kept between visits (UVT-12), in this browser alone: the
  * card's text and picture, the music and the ending's logos, so the next
- * video in a series starts from the last one's. Nothing is uploaded.
+ * video in a series starts from the last one's, and whether progress is
+ * announced (UVT-13). Nothing is uploaded.
  */
 import { DEFAULT_ILLUSTRATION_ID, ILLUSTRATIONS, PARTNERS, type PartnerId } from '../config/assets'
 
@@ -17,6 +18,8 @@ export interface Settings {
   readonly partnerIds: readonly PartnerId[]
   readonly hasUonCard: boolean
   readonly closingMusic: boolean
+  /** Whether a screen reader is told how far the video has got as it is made; the outcome is said either way (UVT-13, WCAG 2.2.4). */
+  readonly announceProgress: boolean
 }
 
 /** The choices a first visit starts from: everything on, the example video's picture. */
@@ -30,6 +33,7 @@ export const DEFAULT_SETTINGS: Settings = {
   partnerIds: PARTNERS.map((partner) => partner.id),
   hasUonCard: true,
   closingMusic: true,
+  announceProgress: true,
 }
 
 /** The key the choices are kept under; the number changes with their shape. */
@@ -77,6 +81,7 @@ export function loadSettings(): Settings {
       : DEFAULT_SETTINGS.partnerIds,
     hasUonCard: flag('hasUonCard'),
     closingMusic: flag('closingMusic'),
+    announceProgress: flag('announceProgress'),
   }
 }
 

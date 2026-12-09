@@ -14,7 +14,7 @@ import { deflateSync } from 'node:zlib'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { brandProblems, packMarks, problems, temporaryFolder } from '../scripts/check-build.mjs'
+import { brandProblems, keyProblems, packMarks, problems, temporaryFolder } from '../scripts/check-build.mjs'
 
 const base = '/UoN-Video-Tools/name-graphics/'
 const made: string[] = []
@@ -158,10 +158,19 @@ function brands(neutral = ':root { --neutral-grey: #161616; }', alone = false): 
     mkdirSync(dirname(join(folder, name)), { recursive: true })
     writeFileSync(join(folder, name), data)
   }
-  write('neutral/pack.json', JSON.stringify({ name: null, logo: null, words: [] }))
+  write('neutral/pack.json', JSON.stringify({ name: null, logo: null, words: [], languageKey: 'tool:language', translationFeedback: null }))
   write('neutral/tokens.css', neutral)
   if (alone) return folder
-  write('acme/pack.json', JSON.stringify({ name: 'Acme University', logo: { alt: 'Acme University' }, words: ['Acme', 'AU'] }))
+  write(
+    'acme/pack.json',
+    JSON.stringify({
+      name: 'Acme University',
+      logo: { alt: 'Acme University' },
+      words: ['Acme', 'AU'],
+      languageKey: 'acme-tool:language',
+      translationFeedback: 'words@acme.example',
+    }),
+  )
   write('acme/tokens.css', acmeTokens)
   write('acme/assets/logo.svg', logo)
   write('acme/assets/face.woff2', face)
@@ -369,5 +378,39 @@ describe('the brand packs in the build check (VNG-2)', () => {
     expect(problems(other, base, 'acme', folder)).toEqual(expect.arrayContaining(['a font file is bundled: assets/other.woff2', 'assets/more.css declares a font face']))
     const plex = acme([], { 'assets/plex.css': "@font-face{font-family:'IBM Plex Sans';src:url(x)}" })
     expect(problems(plex, base, 'acme', folder)).toEqual(expect.arrayContaining(['assets/plex.css declares a font face', 'assets/plex.css names IBM Plex']))
+  })
+})
+
+describe('each build’s own language key (VNG-4)', () => {
+  it('passes a build whose script carries its pack’s key, in any of the three quotes', () => {
+    const folder = brands()
+    expect(keyProblems(neutral('body{}', 'localStorage.getItem("tool:language")'), 'neutral', folder)).toEqual([])
+    expect(keyProblems(neutral('body{}', "const k='acme-tool:language',a='words@acme.example'"), 'acme', folder)).toEqual([])
+    expect(keyProblems(neutral('body{}', 'const k=`tool:language`'), 'neutral', folder)).toEqual([])
+  })
+
+  it('finds a build that lacks its key, carries another pack’s, or names it only in a stylesheet', () => {
+    const folder = brands()
+    expect(keyProblems(neutral(), 'neutral', folder)).toEqual(['the neutral build lacks its language key tool:language'])
+    expect(keyProblems(neutral('body{}', 'const k="acme-tool:language"'), 'neutral', folder)).toEqual([
+      'the neutral build lacks its language key tool:language',
+      "the neutral build carries acme's language key acme-tool:language",
+    ])
+    // Its own key in a settings object, another's in the call that reads the store: both shipped, so a fault.
+    const mixed = 'const s={k:"acme-tool:language",a:"words@acme.example"};localStorage.getItem("tool:language")'
+    expect(keyProblems(neutral('body{}', mixed), 'acme', folder)).toEqual(["the acme build carries neutral's language key tool:language"])
+    expect(keyProblems(neutral('/* "tool:language" */', 'console.log(1)'), 'neutral', folder)).toEqual([
+      'the neutral build lacks its language key tool:language',
+    ])
+  })
+
+  it('finds a pack’s build lacking its address, and a build carrying another pack’s (VNG-4)', () => {
+    const folder = brands()
+    expect(keyProblems(neutral('body{}', 'const k="acme-tool:language"'), 'acme', folder)).toEqual([
+      'the acme build lacks its address words@acme.example',
+    ])
+    expect(keyProblems(neutral('body{}', 'const k="tool:language",a=`words@acme.example`'), 'neutral', folder)).toEqual([
+      "the neutral build carries acme's address words@acme.example",
+    ])
   })
 })

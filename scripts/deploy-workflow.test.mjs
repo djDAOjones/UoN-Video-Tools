@@ -225,6 +225,15 @@ test('check:root runs the accessibility gate, and CI installs its browser first,
   assert.match(steps[install].run, /PLAYWRIGHT_BROWSERS_PATH="\$RUNNER_TEMP\/ms-playwright" npm exec --no -- playwright install/)
 })
 
+test("RE in Schools' gate runs its accessibility pack, and CI installs the pack's browser before that gate (UVT-13)", () => {
+  const tool = JSON.parse(readFileSync(new URL('../re-schools/package.json', import.meta.url), 'utf8'))
+  assert.match(tool.scripts.check, /&& npm run a11y(?: &&|$)/, "re-schools' check runs npm run a11y")
+  const install = steps.findIndex((s) => /playwright install\b.*--only-shell chromium/.test(s.run))
+  const gate = stepOf({ run: 'npm run check', dir: 're-schools' })
+  assert.ok(gate !== -1, "CI never runs re-schools' check from its folder")
+  assert.ok(install !== -1 && install < gate, "the browser is installed before re-schools' check")
+})
+
 test('the checkout is checked clean after the gate, before the first build', () => {
   const lastGate = Math.max(...gateCommands(pkg.scripts.check).map(stepOf))
   assert.ok(clean > lastGate && clean < firstBuild, `the clean check sits at ${clean}, the gate ends at ${lastGate}, the first build at ${firstBuild}`)
