@@ -9,9 +9,19 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { DEFAULT_LANGUAGE, type LanguageTag } from '../config/languages'
 import { enGB } from './en-GB'
-import { language, locale, onLanguageChange, sentenceGap, setLanguage, t } from './index'
-import { msMY } from './ms-MY'
-import { zhHans } from './zh-Hans'
+import {
+  language,
+  LANGUAGE_TABLES,
+  locale,
+  onLanguageChange,
+  sentenceGap,
+  setLanguage,
+  t,
+} from './index'
+
+// The tables the page shows, read from the translation register (VH-247).
+const zhHans = LANGUAGE_TABLES['zh-Hans']!
+const msMY = LANGUAGE_TABLES['ms-MY']!
 
 const stops: Array<() => void> = []
 

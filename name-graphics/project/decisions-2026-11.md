@@ -7,3 +7,61 @@
 **Rationale:** The owner asked for a sibling to the Finisher that makes lower thirds, keeps its simple, accessible form and look, and ports to a non-UoN context. A separate repository keeps the Finisher's brief ("a conveyor with one cut… nothing else") and its pending Xerte release untouched, and makes "carries no UoN branding" provable in a default build. A fork would carry the Finisher's history, record, media pipeline and EBU suite; a shared package or monorepo is premature with two consumers and would add a dependency to both. Copied files name their Finisher commit (27f51dd at founding); a shared package is reconsidered when a third app needs one. Installed from the lab's `lab/next-v31` at 4ab66b5 by `git archive`, its tools and verbs byte-identical to the Finisher's. The owner's answers in session: Handoff, Network, Secrets and standards as the Finisher's; signatures delegated, not reviewed, until the owner signs. Digests: carbon, nielsen, node and wcag-2.2-aaa are the lab's at 4ab66b5, each dated by its own header, not re-fetched; carbon gains the brand-pack typeface rule; house-conventions is the Finisher's at 27f51dd with its DSP and loudness rules dropped. The Session line is the template's 350k, which the Finisher's later planning also used. Settings: `.claude/settings.json` is the Finisher's, the session hooks only, as its own decision of October left it after the sandbox blocked Chrome and local ports; `.claude/settings.intake.json` is `tools/harness.mjs`'s; the Codex profile and hooks and the post-commit hook carry absolute paths, so they are regenerated in each checkout and ignored, not committed.
 
 **Supersedes:** none
+
+## 2026-11-05 — PLAN-1 — Phases 1 and 2: the seed, the brand packs and the output format, then one graphic end to end
+
+**Decision:** Phase 1 is VNG-1 to VNG-4, the seed, the brand packs, the output spike and the three languages; Phase 2 is VNG-5 to VNG-7, one graphic end to end; the release items VNG-8 and VNG-9 follow — because the owner approved this order on 2026-11-05.
+
+**Rationale:** The output format carries the project's one real technical risk: Clipchamp's help pages list MP4, MOV and WebM as accepted formats but say nothing about transparency (searched 2026-11-05), so the format is settled by a spike a person checks in Clipchamp before any style is drawn. The brand seam comes before the first style so that no style is written against one brand. VNG-7 waits for the owner's design source; the owner's earlier lower-third projects sit in `2_Projects/Side Projects/` (2016-10-17 UoN Lower Third, 2017-09-09 UoN New Branding Lower 3rd AE) and may be it.
+
+**Items:** VNG-1, VNG-2, VNG-3, VNG-4
+
+**Supersedes:** none
+
+## 2026-11-26 — REFRESH-502 — The project runs pm-skills 5.0.2 (build b6a6707), by the refresh route
+
+**Decision:** the project runs pm-skills 5.0.2, build b6a6707 (the tag v5.0.2 of canon, its release folder `pm_skills/`), from 5.0.1 (fd5fb94), by the release's refresh route, in the commit before this record: five files replaced, none of the project's own (`tools/ledger.mjs` and `migrate.mjs`, `verbs/design-review.md` and `intake.md`, and `tools/VERSION` reading 5.0.2); no pack, hook or setting installed; `AGENTS.md`, `CLAUDE.md` and every file under `project/` unchanged by the refresh — because the owner's word of 2026-11-26 sends the installations on 5.0.1 to 5.0.2.
+
+**Rationale:** The route refused nothing and found the 18 files under `project/` byte-equal, the signed files among them. Every installed tool, verb, `AGENTS.md` and `CLAUDE.md` now equals v5.0.2's bytes (26 files). At the base and after the refresh, `node tools/check.mjs` gave 0 failures and 0 warnings and `npm run check` was green, 126 tests. The start read differs only by this item's heading and line and by the empty CLOSED heading, pm-skills 5.0.1's, that 5.0.2's read leaves out. REFRESH-501 kept the repository on one version for the merge with the Finisher; the Finisher takes the same refresh in its own pull request, so both ledgers run 5.0.2 once both merge. Rollback: revert the refresh commit, or the pull request's merge commit.
+
+**Supersedes:** 2026-11-26 — REFRESH-501 — The project runs pm-skills 5.0.1 (build fd5fb94), by the refresh route, after the lab build is restored to the 5.0.0 release
+
+**Deferred:** none
+
+## 2026-11-26 — VNG-11 — Shared, not copied: Name Graphics joins the Finisher in one repository as `name-graphics/`, code two tools need in `shared/`
+
+**Decision:** the project's history is merged into the Finisher's repository, renamed `djDAOjones/UoN-Video-Tools`, as the folder `name-graphics/` with its own ledger; code both tools need moves to `shared/` and is imported by path, not copied and owned; a parent ledger at the root owns `shared/`, and a change there is a parent item that closes only with every tool's gate green — because the owner chose one parent with shared base code on 2026-11-25.
+
+**Rationale:** The owner's words of 2026-11-25, verbatim, are in VNG-11's item file; the plan and the fifteen answers (D1 to D15, "approves everything") are the Finisher's restructure prompt. Nothing shared had drifted since the copy at 27f51dd, and the open backlog names Finisher code five more times (VNG-2, VNG-4, VNG-5, VNG-8, VNG-9), so copying would make every shared fix twice. A throwaway spike on 2026-11-26 proved this project's tree byte-equal under `name-graphics/`, its two SHAs resolving and its gate green on the one root install. Brands stay packs chosen at build time.
+
+**Supersedes:** 2026-11-05 — INTAKE — Video Name Graphics founded as the UoN Video Finisher's sibling: its own repository, code copied and owned, brands as build-time packs
+
+**Deferred:** none
+
+## 2026-11-26 — REFRESH-501 — The project runs pm-skills 5.0.1 (build fd5fb94), by the refresh route, after the lab build is restored to the 5.0.0 release
+
+**Decision:** the project runs pm-skills 5.0.1, build fd5fb94 (the tag v5.0.1 of canon, its release folder `pm_skills/`), as the Finisher does, by the release's refresh route in its own commit (74b5d07), after a commit (9b81e5d) that puts back the 5.0.0 release's own copies over the lab build 4ab66b5 the project was founded on; nothing under `project/` is written — because the owner's decision D8 of 2026-11-25 takes Name Graphics to 5.0.1 before it is merged with the Finisher, so the merged repository holds one pm-skills version.
+
+**Rationale:** The owner named the release on 2026-11-26: "<https://github.com/djDAOjones/PM-Skills>". It was cloned outside OneDrive; its tag v5.0.1 is fd5fb94, the build REFRESH-501 gave the Finisher, and all 26 of the Finisher's installed tool, verb and contract files equal `pm_skills/` there. The lab build 4ab66b5 is in no history of canon: not one of the project's tool files was a blob of it, only `AGENTS.md`. So the route, named any released build as the installed one, refused with 19 reasons, each "a local edit no decision carries ... or restore the pm-skills copy". The restore took the 5.0.0 release (a2a4b37), whose file list is the project's plus `tools/VERSION`; then the route replaced seven files (`tools/VERSION`, `check.mjs`, `harness.mjs`, `ledger.mjs`, `migrate.mjs`, `read.mjs`, `verbs/intake.md`) and found the 17 files under `project/` byte-equal. Both steps ran first on a throwaway clone with the same result. The ledger already passed 5.0.1's checker before either step. At each commit `node tools/check.mjs` gave 0 failures and 0 warnings and `npm run check` was green, 126 tests. A canon v5.0.2 exists; the repository stays on one version, 5.0.1, and a later refresh takes every ledger together. It supersedes INTAKE's "pm-next v3.1 ledger at PM-Skills lab 4ab66b5" and nothing else of it. Rollback: revert 74b5d07, then 9b81e5d.
+
+**Supersedes:** 2026-11-05 — INTAKE — Video Name Graphics founded as the UoN Video Finisher's sibling: its own repository, code copied and owned, brands as build-time packs
+
+**Deferred:** none
+
+## 2026-11-05 — VNG-1 — The seed: the Finisher's tooling, core and shell copied at 27f51dd; the neutral pack a grey ramp; the gate without the neutral-build check until VNG-2
+
+**Decision:** the seed copies the Finisher's dev tooling (its nine dev dependencies, no runtime one), `src/core/` and `tokens.carbon.css` at 27f51dd, cuts `app.css` to the rules the shell's elements use, and gives the neutral pack Carbon's grey ramp for every colour role; `app.css` imports `brands/neutral/tokens.css` directly and the gate is the Finisher's code and docs checks plus the v3 checker — because VNG-1's criteria say so, and the build-time pack choice and the neutral-build check are VNG-2's.
+
+**Rationale:** The neutral pack's rule is "a palette chosen for contrast alone" (brands/README.md); a grey ramp is no organisation's colour, and Carbon's grey steps already sit beside its status ramp in `tokens.carbon.css`. Light: grey-10 page, white panels, grey-100 text, grey-70 secondary (7.1:1 on grey-10, the tightest pair), grey-90 primary; dark and `.on-brand`: grey-100 ground, white text, grey-20 secondary, grey-10 primary; every pair is held by `test/contrast.test.ts`. The neutral band has no logo, so `--brand-logo-height` is the 44 px target floor, room for VNG-4's switcher. `app.css` keeps only rules a shell element uses — skip link, focus, bands, title, lede, version line, the body and title type roles and the forced-colours focus ring — so the item's "Finisher lines 1–475 and the page title, status, mono and forced-colours rules" yielded no status or mono rule: the shell has neither element. Not copied: the Finisher's Xerte build mode (VNG-9), branding-asset plugins, the audio tests' 30 s timeout, `check:placeholders`, `check:build`, `check:memory`. The UoN-only contrast assertions (no black, Nottingham Blue grounds) go with VNG-2's UoN pack. `src/main.ts` is a new cut of the Finisher's: error capture and the version line. `.claude/launch.json` names this project's dev server.
+
+**Supersedes:** none
+
+## 2026-11-26 — VNG-11 — One install at the repository's root: no lockfile or dev dependencies here, the dev tools at the root lockfile's versions
+
+**Decision:** the project keeps no lockfile, dependencies or `node_modules` of its own: its nine dev dependencies, same packages and ranges as before, come from the one install at the repository's root, whose lockfile is the Finisher's; so its dev tools move to the versions that lockfile resolved (73 packages differ, for example eslint 10.14.0 to 10.9.1, vite 8.3.6 to 8.2.2, vitest 4.1.12 to 4.1.11, typescript-eslint 8.72.1 to 8.68.0), and its own deploy workflow goes, the repository's one workflow building this tool into `name-graphics/` of the preview — because one repository has one install and one lockfile (D3), and the owner chose the Finisher's.
+
+**Rationale:** The owner's answer on the lockfile, 2026-11-26, verbatim: "do as you reccomend re the lockfile, let me know if you need me to do it, but I prefer you do it". The recommendation, raised after stage 1 found the two lockfiles resolved the same ranges on different days: the Finisher's lockfile becomes the root's, byte for byte but for its root entry's name and version, because the Finisher's 0.3.1 was released on those versions; this project takes them and records it here. The project has no runtime dependency, so only its dev tools change; ten packages were this lockfile's only and four are the root's only (`mediabunny` and what it brings). The spike of 2026-11-26 ran this project's gate green on those versions. The package keeps its name, version and scripts. The parent folder has no contract and no hooks until its ledger is founded; the root's dependencies are then the parent's.
+
+**Supersedes:** none
+
+**Deferred:** none

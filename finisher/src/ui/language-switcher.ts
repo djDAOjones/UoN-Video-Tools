@@ -20,8 +20,8 @@
 
 import type { Edition } from '../config/edition'
 import { TRANSLATION_FEEDBACK_ADDRESS, translationFeedbackSubject } from '../config/feedback'
-import { LANGUAGE_NAMES, MACHINE_TRANSLATED, type LanguageTag } from '../config/languages'
-import { language, t } from '../i18n'
+import { LANGUAGE_NAMES, type LanguageTag } from '../config/languages'
+import { language, MACHINE_TRANSLATED, t } from '../i18n'
 import { notification } from './notification'
 
 /** One segment of the switcher. */

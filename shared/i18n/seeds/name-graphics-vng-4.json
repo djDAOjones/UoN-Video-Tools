@@ -1,0 +1,62 @@
+[
+  {
+    "tool": "name-graphics",
+    "tag": "zh-Hans",
+    "texts": {
+      "app.title": "视频姓名字幕",
+      "app.description": "为您的视频制作姓名字幕，保存为可在 Clipchamp 中使用的透明视频或静态图片，无需上传任何内容。",
+      "app.skipLink": "跳至内容",
+      "language.label": "页面语言",
+      "language.switched": "页面语言：{name}。",
+      "language.machine.title": "机器翻译",
+      "language.machine.text": "本页面由机器从英文翻译而来，部分措辞可能有误。",
+      "language.machine.link": "发送电子邮件至 {address}，提出更好的措辞",
+      "lede.promise": "为您的视频制作姓名字幕：您的姓名，以及（如需要）姓名下方最多三行文字，例如您的职务。可将其保存为透明视频，在 Clipchamp 中叠加在您的视频画面上，也可保存为静态图片。",
+      "lede.privacy": "字幕在您的设备上制作，您输入的任何内容都不会上传。",
+      "lede.empty": "此预览版暂时还不能制作字幕。"
+    },
+    "madeFrom": {
+      "app.title": "Video Name Graphics",
+      "app.description": "Make a name graphic for your video, saved as a transparent video for Clipchamp or as a still picture, without uploading anything.",
+      "app.skipLink": "Skip to main content",
+      "language.label": "Page language",
+      "language.switched": "Page language: {name}.",
+      "language.machine.title": "Machine translation",
+      "language.machine.text": "A computer translated this page from English, so some words may be wrong.",
+      "language.machine.link": "Email better wording to {address}",
+      "lede.promise": "Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.",
+      "lede.privacy": "The graphic is made on your device, and nothing you type is uploaded.",
+      "lede.empty": "This preview cannot make a graphic yet."
+    }
+  },
+  {
+    "tool": "name-graphics",
+    "tag": "ms-MY",
+    "texts": {
+      "app.title": "Grafik Nama Video",
+      "app.description": "Buat grafik nama untuk video anda, disimpan sebagai video lut sinar untuk Clipchamp atau sebagai gambar pegun, tanpa memuat naik apa-apa.",
+      "app.skipLink": "Langkau ke kandungan utama",
+      "language.label": "Bahasa halaman",
+      "language.switched": "Bahasa halaman: {name}.",
+      "language.machine.title": "Terjemahan mesin",
+      "language.machine.text": "Halaman ini diterjemahkan daripada bahasa Inggeris oleh komputer, jadi beberapa perkataan mungkin tidak tepat.",
+      "language.machine.link": "Cadangkan perkataan yang lebih baik melalui e-mel ke {address}",
+      "lede.promise": "Buat grafik nama untuk video anda: nama anda, dan sehingga tiga baris di bawahnya jika anda mahu, seperti jawatan anda. Simpan sebagai video lut sinar untuk diletakkan di atas rakaman anda dalam Clipchamp, atau sebagai gambar pegun.",
+      "lede.privacy": "Grafik ini dibuat pada peranti anda, dan apa-apa yang anda taip tidak dimuat naik.",
+      "lede.empty": "Pratonton ini belum boleh membuat grafik."
+    },
+    "madeFrom": {
+      "app.title": "Video Name Graphics",
+      "app.description": "Make a name graphic for your video, saved as a transparent video for Clipchamp or as a still picture, without uploading anything.",
+      "app.skipLink": "Skip to main content",
+      "language.label": "Page language",
+      "language.switched": "Page language: {name}.",
+      "language.machine.title": "Machine translation",
+      "language.machine.text": "A computer translated this page from English, so some words may be wrong.",
+      "language.machine.link": "Email better wording to {address}",
+      "lede.promise": "Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.",
+      "lede.privacy": "The graphic is made on your device, and nothing you type is uploaded.",
+      "lede.empty": "This preview cannot make a graphic yet."
+    }
+  }
+]

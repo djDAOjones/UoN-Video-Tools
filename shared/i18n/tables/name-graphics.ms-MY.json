@@ -1,0 +1,52 @@
+{
+  "about": "Written from register.json by scripts/translations.mjs at the root: never edit it by hand.",
+  "product": "name-graphics",
+  "language": "ms-MY",
+  "reviewed": false,
+  "messages": {
+    "app.skipLink": {
+      "text": "Langkau ke kandungan utama",
+      "status": "machine"
+    },
+    "language.label": {
+      "text": "Bahasa halaman",
+      "status": "machine"
+    },
+    "language.switched": {
+      "text": "Bahasa halaman: {name}.",
+      "status": "machine"
+    },
+    "language.machine.title": {
+      "text": "Terjemahan mesin",
+      "status": "machine"
+    },
+    "language.machine.text": {
+      "text": "Halaman ini diterjemahkan daripada bahasa Inggeris oleh komputer, jadi beberapa perkataan mungkin tidak tepat.",
+      "status": "machine"
+    },
+    "language.machine.link": {
+      "text": "Cadangkan perkataan yang lebih baik melalui e-mel ke {address}",
+      "status": "machine"
+    },
+    "app.title": {
+      "text": "Grafik Nama Video",
+      "status": "machine"
+    },
+    "app.description": {
+      "text": "Buat grafik nama untuk video anda, disimpan sebagai video lut sinar untuk Clipchamp atau sebagai gambar pegun, tanpa memuat naik apa-apa.",
+      "status": "machine"
+    },
+    "lede.promise": {
+      "text": "Buat grafik nama untuk video anda: nama anda, dan sehingga tiga baris di bawahnya jika anda mahu, seperti jawatan anda. Simpan sebagai video lut sinar untuk diletakkan di atas rakaman anda dalam Clipchamp, atau sebagai gambar pegun.",
+      "status": "machine"
+    },
+    "lede.privacy": {
+      "text": "Grafik ini dibuat pada peranti anda, dan apa-apa yang anda taip tidak dimuat naik.",
+      "status": "machine"
+    },
+    "lede.empty": {
+      "text": "Pratonton ini belum boleh membuat grafik.",
+      "status": "machine"
+    }
+  }
+}

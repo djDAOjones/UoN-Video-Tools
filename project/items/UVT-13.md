@@ -47,21 +47,23 @@ and recorded, so the preview's exception holds for captions alone.
 
 1. The plan: this file, the backlog line in progress, the plan's
    decision, Codex's blind draft settled.
-2. The pack installed: tools, harness, catalogue, coverage file,
-   `eslint.a11y.mjs`, the server (`serve-a11y.mjs`, port 4182), the scripts, the link script naming `re-schools`, the
-   harness linted and type-checked; `project.mjs` declaring the page
-   before a recording, its snapshots reviewed; `npm run a11y` in the
-   tool's `check`, held there by `scripts/deploy-workflow.test.mjs`;
-   failures fixed in the page. Every state light and dark, each proving the scheme it is drawn in.
-3. The recording's states: the test recording made in the pack's
-   browser, first proved read (length and frame as made, playing,
-   seeking, Create enabled); a recording read, refused, a trim refused, the title card
-   refused, the render refused, the assets failed, working and Cancel
-   by a held worker, the finished states by a labelled stand-in
-   worker; post-interaction snapshots; keyboard functions and
-   recovery journeys (a trim corrected, Create again after Cancel);
-   failures fixed.
-4. `npm run a11y:sample` and any state it finds; `a11y:doctor`; the
+2. The pack installed and every state declared (the plan's steps 2
+   and 3 as one, since the pack's gate fails each applicable row no
+   journey claims, and most need a recording): tools, harness,
+   catalogue, coverage file, `eslint.a11y.mjs`, the server
+   (`serve-a11y.mjs`, port 4182), the scripts, the link script naming
+   `re-schools`, the harness linted and type-checked; `npm run a11y`
+   in the tool's `check`, held there by
+   `scripts/deploy-workflow.test.mjs`; the test recording made in the
+   pack's browser, first proved read (length and frame as made,
+   Create enabled); the page before a recording, a recording read,
+   refused, a trim and the title card refused, the render refused, the
+   assets failed, working and Cancel by a held worker, the finished
+   states by a labelled stand-in worker; post-interaction snapshots;
+   keyboard functions and journeys, recovery included (a trim
+   corrected, Create again after Cancel); failures fixed in the page.
+   Every state light and dark, each proving the scheme it is drawn in.
+3. `npm run a11y:sample` and any state it finds; `a11y:doctor`; the
    owner's attended `npm run a11y:extended`, the recording copied into
    an ignored folder for the media inventory and removed after; the run
    kept where the media check allows, its proposal handled as the
@@ -69,13 +71,72 @@ and recorded, so the preview's exception holds for captions alone.
    completeness recorded, the release decision left to the owner; the
    close.
 
+   Done unattended (step 3, prep): the sample and `a11y:doctor
+   --no-canary` (Notes); SUP05 checked by a new j-forms journey; five
+   VoiceOver journeys and the media item declared in
+   `tests/a11y/project.mjs`, valid but not yet heard. Of 85 applicable
+   rows, 32 stay unverified after the gate. The owner's sitting, in
+   `re-schools/`, VoiceOver free and nothing else speaking: two full
+   attended runs of about 30 minutes each and a short VoiceOver-only
+   one, mostly hands off, with the session's work between them.
+
+   - [ ] Decide where the run is kept. Its bundle
+     (a11y-evidence/, a folder per date) holds PNG and text files, which
+     `check:media` refuses in `re-schools/`. (a) Allow that path, and
+     only it, for those kinds, in the working-tree and git checks, so
+     the proposal can be applied (recommended); (b) keep the run
+     outside the repository, record its outcome and digest, apply no
+     proposal and advance no date, a decision against the acceptance
+     criteria, which ask for the bundle kept.
+   - [ ] Decide on the media rows. With the test recording declared,
+     the media method passes 1.2.1 and fails 1.2.2, 1.2.3, 1.2.5 and
+     1.2.8 (no captions, description or alternative). 1.2.2 is under
+     the signed exception; 1.2.3, 1.2.5 and 1.2.8 need an exception
+     or a feature.
+   - [ ] Chrome trial with a real recording, on the live page: choose
+     it, type a title, pick an illustration, Create, play the result
+     to the end, save it and open the saved MP4. Say pass or fail
+     for the whole task (P06, CONF03), the music under speech
+     (1.4.7) and the judgement rows 1.3.3, 1.4.5, 1.4.9, 2.4.10,
+     3.1.3 to 3.1.6 and CONF01, and whether participant testing
+     (P08) was done. The session records P06, CONF03 and CONF01 here
+     (no sheet takes them) and writes the sheet and participation
+     files.
+   - [ ] Copy the test recording in, kept until the final full run ends:
+     `mkdir -p a11y-media && cp "$TMPDIR/uon-video-tools-a11y/re-schools-vp9-opus-640x360-6s-25fps.mp4" a11y-media/recording.mp4`
+   - [ ] First run, the first reading: `npm run a11y:extended`. Its
+     own doctor speaks the canary; then hands off while VoiceOver
+     runs nine passes (five journeys, Tab in Chromium only). Its suite
+     fails: no journey yet claims the required 4.1.2, 4.1.3 or P06,
+     so they read not run. Firefox and WebKit may also fail the
+     render's refusal and WebKit's Tab (wishes UVT-13.6, UVT-13.7).
+   - [ ] Between the runs, the session: the speech logs read and any
+     phrase fixed, naming its log; journeys written for 4.1.2 (an
+     illustration chosen, its new state said), 4.1.3 and SUP05 (the
+     render's status said) and P06 (the whole task with VoiceOver);
+     the AI review's candidates (SUP01) and the results folder.
+   - [ ] Reading of the new journeys, with the owner:
+     `npm run a11y:extended -- --only vo`, and their phrases fixed
+     from its logs. A narrowed run always exits non-zero: judge it
+     by its speech logs.
+   - [ ] Final run:
+     `npm run a11y:extended -- --results <the session's folder>`.
+   - [ ] `rm -rf a11y-media`.
+
+   Then the session: the proposal applied and the run kept (or (b)),
+   the outcome recorded, the close. Unverified after it by design:
+   ten record rows (P01 to P05, P07, P09 to P11, CONF02); 1.2.6,
+   1.2.7, P08 and CONF05's human part, which need people or
+   platforms the owner lacks; and the judgement rows, whose sheet is
+   shown but never counted.
+
 ## Now
 
 Updated: 2026-12-08
 
-Next step: Step 2, the pack installed and the page before a recording declared.
+Next step: Step 3, the owner's sitting, the checklist under Steps, item 3; the sample and the doctor are done.
 
-Open question: None until step 4, when the attended VoiceOver run needs the owner at the screen and keyboard.
+Open question: The checklist's first two lines, where the run is kept and the media rows 1.2.3, 1.2.5 and 1.2.8; the owner deferred the sitting on 2026-12-08.
 
 ## Context and sources
 
@@ -90,3 +151,5 @@ Open question: None until step 4, when the attended VoiceOver run needs the owne
 ## Notes
 
 - 2026-12-08 — Started from the orchestrating session's brief. Found: the fixture must run with no system ffmpeg (CI installs with `--ignore-scripts`, and the pinned ubuntu-24.04 image lists none today), so the Finisher's ffmpeg fixtures are no model; `re-schools/scripts/check-media.mjs` refuses any media file in `re-schools/` outside the pinned `public/` set; the pack's Chromium headless shell plays no H.264 or AAC and refuses H.264 encode. So the test recording is made in the pack's browser at run time (WebCodecs VP9 and Opus, muxed by the installed Mediabunny into an MP4) and a video cannot be finished there: the render's refusal is a real state, the finished ones need a stand-in worker. Codex's review of the plan found the page's dark scheme (`shared/brand/tokens.brand.css`), so every state is light and dark. `a11y:doctor --no-canary` at the root: engines, touch, media, flash capture and ai-review ready; VoiceOver awaits the canary; veraPDF, the iOS audit, Android and the native journey blocked.
+- 2026-12-08 — Step 2. The pack's Tab walk counts each radio of a group as a stop (wish UVT-11.1) and reads a `<video controls>` as focus held (a new wish for pm-skills); the Finisher's radio groups fail it too, so they were no model. The owner chose the illustrations as buttons and the players with Carbon's own controls (decision, step 2). The plan's steps 2 and 3 merged, so the plan has three steps. The owner had P06 and CONF03 credited with the stand-in labelled, the real video checked in their Chrome trial (step 3), and sent Codex's recheck should-fixes to the wish list. The pack settles no raster or canvas graphic, so the owner had the page changed ("Yes, go with (a)"): the logo drawn inline as one path, as the lobby does, each preview's description shown as text, and Carbon's warning "!" cut out in the notification's ground.
+- 2026-12-08 — Step 3, the unattended half. `npm run a11y:sample` first refused its config, copied from Name Graphics (`maxStates: 5` against twenty declared states); it now walks the page two clicks deep. Its first walk inherited the last declared state's route refusing the media, so the previews never drew and each click on them timed out; each state now clears what another state's steps left, the media-failed state opens first and a state that leaves nothing last, and the pack's habit is wish UVT-13.9. The clean walk: 13 states, the twenty declared as ten trees (light and dark differ in no role or name) and three undeclared, a preview playing, left so with the reason in `project.mjs`; 50 relations failed, every one the skip link above the window, which the default render itself reads as covered (wish UVT-13.8); the media-failed state unstable, its notice naming the browser's first error (wish UVT-13.10). `a11y:doctor --no-canary`: engines, touch, media, flash capture and AI review ready; vo blocked until its canary is heard; pdf, the iOS audit, Android and the native journey blocked, their features absent. SUP05 was unverified only because no journey claimed it: `work-kept-through-errors` (j-forms) now does. The extended declarations were missing: five VoiceOver journeys and the test recording's media item added, checked by the extended command's own validator, not yet heard. Codex's review 8 failed the first draft: four journeys left seven required vo rows unclaimed and credited P06 by a skip link, the checklist predicted the wrong media outcomes, put the AI review after the only run and offered a bundle kept outside the repository as if a proposal could still be applied. Its recheck (9) failed the answer: a bound phrase pair one keypress cannot give twice, plain Tab in WebKit, a native checkbox for 4.1.2, and a first run that cannot read journeys not yet written. Settled: five journeys, Tab in Chromium only; 4.1.2, 4.1.3, SUP05 and P06 written by the session between the runs and read in a short VoiceOver-only run before the final one. The bundle path the command names, a11y-evidence/, a folder per date,, would hold PNG and text files, which the media check refuses in this folder: the owner's choice before the run is kept.

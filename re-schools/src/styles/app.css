@@ -19,8 +19,6 @@
   --picker-thumb-height: 6rem;
   /* The title card's own pale panel (`CARD.panelColour`), so a thumbnail looks as it will on the card. */
   --card-panel: #d3e9f4;
-  /* Where Carbon's 1rem checkbox box starts in a label as tall as the target floor. */
-  --checkbox-box-start: calc((var(--target-min) - 1rem) / 2);
   /* 1.4.8's paragraph spacing at AAA: one and a half times the line. */
   --paragraph-spacing: calc(1.5 * var(--line-height-body) * 1em);
 }
@@ -29,6 +27,12 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* A control Tab scrolls into view stops short of the window's edge, so its focus outline is drawn whole (WCAG 2.4.12):
+   a picture tile brought in at the bottom was left with its outline, and its last fraction of a pixel, off screen. */
+:where(a[href], button, input, select, textarea, [tabindex]) {
+  scroll-margin-block: var(--spacing-06);
 }
 
 html {
@@ -142,6 +146,68 @@ h2 {
   font-weight: var(--type-weight-emphasis);
 }
 
+/* A player's own controls under its picture (UVT-13): the button, the position slider and the time. */
+.player-block,
+.player-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-04);
+  width: 100%;
+  max-width: var(--media-max-width);
+}
+
+.player-controls .cds--form-item,
+.player-controls .cds--slider-container {
+  width: 100%;
+}
+
+/* Carbon's slider with room for its handle at the 44 px target (WCAG 2.5.5): the handle's box is the target, its 20 px
+   dot drawn inside, and it neither grows on hover nor on focus, where the page's outline marks it. Carbon's 200 px
+   least width is let go, so the slider and its end labels fit a 320 px window (WCAG 1.4.10). */
+.player-position .cds--slider {
+  min-inline-size: 0;
+  padding-block: calc(var(--target-min) / 2);
+}
+
+.player-position .cds--slider__thumb-wrapper {
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+}
+
+.player-position .cds--slider__thumb,
+.player-position .cds--slider__thumb:hover,
+.player-position .cds--slider__thumb:focus,
+.player-position .cds--slider__thumb:active {
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Carbon draws the handle's value in a tooltip on hover and focus when the slider has no number field; the time is
+   already shown beside it as text, so the tooltip is not drawn and nothing appears on hover (WCAG 1.4.13). */
+.player-position .cds--slider__thumb-wrapper .cds--popover {
+  display: none;
+}
+
+/* The track and its filled part in the page's roles, visible in either scheme: Carbon's are white-theme values, its
+   filled part near-black on the dark page (1.17:1). */
+.player-position .cds--slider__track {
+  background: var(--border-strong);
+}
+
+.player-position .cds--slider__filled-track {
+  background: var(--interactive);
+}
+
+.player-position .cds--slider__thumb::before {
+  position: absolute;
+  inset: calc(50% - var(--control-size) / 2);
+  border-radius: 50%;
+  background: var(--interactive);
+  content: '';
+}
+
 /* The recording's player, the finished video's and the previews: one width. */
 .player,
 .preview-canvas {
@@ -159,6 +225,12 @@ h2 {
   max-width: var(--media-max-width);
 }
 
+/* What the preview shows, in words, under it: the canvas is hidden from assistive technology (UVT-13). */
+.preview-description {
+  margin: 0;
+  font-size: var(--type-body-compact);
+}
+
 .preview,
 .result,
 .progress {
@@ -172,6 +244,21 @@ h2 {
 .progress .cds--progress-bar {
   width: 100%;
   max-width: var(--media-max-width);
+}
+
+/* Carbon's progress bar keeps a live region of its own, cut to one pixel, that says "Loading": a second voice beside
+   the page's status line, which alone says the job's progress and which Announce progress quiets (WCAG 2.2.4). The
+   status line is the one announcer (UVT-13). */
+.progress .cds--progress-bar__helper-text > .cds--visually-hidden {
+  display: none;
+}
+
+/* Carbon's drop zone keeps a hidden file input with a visually hidden label of the same words: a second, unfocusable
+   control of the same name to a screen reader, and a label cut to one pixel. The zone's button, which opens the same
+   chooser, is the one control (UVT-13); the input still takes the file. */
+.step .cds--file__drop-container ~ .cds--visually-hidden,
+.step .cds--file__drop-container ~ .cds--file-input {
+  display: none;
 }
 
 /* Carbon's own drop zone, to the column's width and the 44 px floor. */
@@ -222,23 +309,61 @@ h2 {
 }
 
 /*
- * Each choice is a 44 px target (WCAG 2.5.5): the label is what is clicked,
- * so the floor is set on it and not on the row around it, its text centred
- * beside Carbon's box.
+ * Carbon's checkbox with its own input shown, as the Finisher draws its checkboxes, at the 44 px target (WCAG 2.5.5)
+ * (UVT-13). Carbon hides the input in a clipped 1 px box and draws a 16 px box on the label: the accessibility gate
+ * measured the input as a 1 × 1 px target, its focus hidden, no edge at 3:1 and no change of state with colours forced.
+ * The system's own box is drawn instead, in the interactive colour, its focus the page's outline; the label beside it
+ * is still a target that ticks it, and the helper text sits on a line of its own below.
  */
-.step .cds--checkbox-label {
+.step .cds--checkbox-wrapper {
   display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-04);
+}
+
+.step .cds--checkbox {
+  position: static;
+  flex: none;
+  overflow: visible;
+  margin: 0;
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+  clip: auto;
+  white-space: normal;
+  accent-color: var(--interactive);
+  cursor: pointer;
+}
+
+.step .cds--checkbox:disabled {
+  cursor: not-allowed;
+}
+
+.step .cds--checkbox-label {
+  flex: 1 1 0;
   align-items: center;
   min-block-size: var(--target-min);
+  padding-inline-start: 0;
 }
 
-/* Carbon's 1rem box, centred in the taller label, and its tick the same 4.5 px below the box's top as Carbon draws it. */
-.step .cds--checkbox-label::before {
-  inset-block-start: var(--checkbox-box-start);
-}
-
+.step .cds--checkbox-label::before,
 .step .cds--checkbox-label::after {
-  inset-block-start: calc(var(--checkbox-box-start) + 0.28125rem);
+  content: none;
+}
+
+.step .cds--checkbox-label-text {
+  padding-inline-start: 0;
+}
+
+.step .cds--checkbox-wrapper .cds--form__helper-text {
+  flex-basis: 100%;
+}
+
+/* Carbon's mark on a refused field, drawn inside the field's own box as part of it: a click on it reaches the field it
+   sits in, as a click anywhere else in the box does (UVT-13). */
+.step .cds--text-input__invalid-icon {
+  pointer-events: none;
 }
 
 /* Carbon's medium buttons and text fields are 40 px high: every one on the page meets the floor. */
@@ -247,7 +372,7 @@ h2 {
   min-block-size: var(--target-min);
 }
 
-/* The illustration picker: a tile each, the radio itself kept, visible and first in the tile. */
+/* The illustration picker: a button each, as the lobby's language switch (UVT-11, UVT-13), the chosen one marked. */
 .picker-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--picker-tile-width), 1fr));
@@ -259,25 +384,40 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-03);
+  inline-size: 100%;
   min-block-size: var(--target-min);
+  margin: 0;
   padding: var(--spacing-03);
   background: var(--layer-02);
   border: var(--border-width-emphasis) solid var(--border-divider);
+  color: var(--text-primary);
   cursor: pointer;
+  font: inherit;
   font-size: var(--type-body-compact);
+  text-align: start;
 }
 
-.picker-option:has(input:checked) {
+.picker-option[aria-current='true'] {
   border-color: var(--interactive);
   background: var(--layer-01);
   font-weight: var(--type-weight-emphasis);
 }
 
-.picker-option input {
-  inline-size: var(--control-size);
-  block-size: var(--control-size);
-  margin: 0;
-  accent-color: var(--interactive);
+.picker-option:disabled {
+  cursor: not-allowed;
+}
+
+/* The word that marks the chosen illustration where its stripe and weight alone would be missed (WCAG 1.4.1), on a
+   line under the tile, outside its button, so the button is named by its label alone (2.5.3) and nothing covers its
+   focus outline (2.4.12). */
+.picker-chosen {
+  display: block;
+  margin-block-start: var(--spacing-03);
+  font-size: var(--type-body-compact);
+  font-weight: var(--type-weight-emphasis);
+  text-decoration: underline;
+  text-decoration-thickness: var(--focus-width);
+  text-underline-offset: var(--spacing-01);
 }
 
 .picker-option img,
@@ -297,14 +437,42 @@ h2 {
   text-decoration: none;
 }
 
-/* Said to a screen reader, not shown. */
+/* The question before an unsaved video is let go (UVT-13): on the layer, marked by the interactive stripe. */
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  width: 100%;
+  max-width: var(--media-max-width);
+  padding: var(--spacing-05);
+  background: var(--layer-01);
+  border-inline-start: 3px solid var(--interactive);
+}
+
+.question-title {
+  font-weight: var(--type-weight-emphasis);
+}
+
+.question-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-05);
+}
+
+/* Said to a screen reader, not shown: laid out whole in a narrow column, so none of its text is cut off, and clipped to
+   nothing where it sits (UVT-13), out of the flow, so it moves nothing. */
 .visually-hidden {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inset-inline-start: 0;
+  inline-size: 20ch;
+  margin: 0;
   padding: 0;
-  overflow: hidden;
   clip-path: inset(50%);
-  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Carbon draws a warning's "!" in black over the warning colour, 1.8:1 on the light scheme's dark yellow (WCAG 1.4.11):
+   it is cut out of the mark in the notification's own ground instead, clear of the mark in both schemes (UVT-13). */
+.cds--inline-notification--warning .cds--inline-notification__icon path[opacity='0'] {
+  fill: var(--layer-01);
 }

@@ -47,10 +47,11 @@ Beside this order, holding nothing in it: **the translation
 register**. **UVT-4** shipped on 2026-12-03: the register and a table
 per product and language are in `shared/i18n/`, seeded with machine
 drafts of the Finisher's 533 messages, VH-129's words among them.
-**VH-247**, the Finisher reading its tables from there, no longer waits
-on it; **UVT-5**, the colleagues' first round, waits only on the owner
+**VH-247** shipped on 2026-12-09, its parent **UVT-16** with it: the
+Finisher reads its Chinese and Malay from there; **UVT-5**, the colleagues' first round, waits only on the owner
 naming who checks each language. **VNG-12**, Name Graphics' words,
-joins a later round, once VNG-4 has an English table.
+are in the register since UVT-17 on 2026-12-09; its page reading the
+tables comes next.
 
 Beside it too: **UVT-11**, the real lobbies, shipped on 2026-12-04: a
 staff and a student lobby for Xerte, packaged with the Finisher's 0.4.1 in
@@ -66,7 +67,7 @@ what VH-129 changes there.
 | Ledger | Folder | Next | Then |
 | --- | --- | --- | --- |
 | UoN Video Tools, `UVT-n` | the root | UVT-5, once the owner names the colleagues | UVT-9, Phase 11's close, after VH-252 |
-| Video Finisher, `VH-n` | `finisher/` | VH-247, its line's `blocked: UVT-4` now paid | VH-250 (from step 3 of 19) to VH-252, after VNG-6 |
+| Video Finisher, `VH-n` | `finisher/` | None in flight: VH-247 shipped on 2026-12-09 | VH-250 (from step 3 of 19) to VH-252, after VNG-6 |
 | Video Name Graphics, `VNG-n` | `name-graphics/` | VNG-3, after the owner's Clipchamp check | VNG-4 to VNG-7 |
 
 ## The owner's own

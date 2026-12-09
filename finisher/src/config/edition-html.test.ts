@@ -10,12 +10,15 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { enGB } from '../i18n/en-GB'
-import { msMY } from '../i18n/ms-MY'
-import { zhHans } from '../i18n/zh-Hans'
+import { LANGUAGE_TABLES } from '../i18n/index'
 import { EDITION_ADDRESSES, EDITION_NAMES } from './edition-build'
 import { APP_PAGE_PATH, coversSentence, editionHtml, editionHtmlFor } from './edition-html'
 import { FEEDBACK_FORM_URLS, HELP_LINKS, STUDENT_EDITION_URL } from './feedback'
 import { STAFF_ONLY_KEYS } from './staff-words'
+
+// The tables the page shows, read from the translation register (VH-247).
+const zhHans = LANGUAGE_TABLES['zh-Hans']!
+const msMY = LANGUAGE_TABLES['ms-MY']!
 
 const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
 

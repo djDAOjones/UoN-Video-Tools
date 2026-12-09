@@ -6,39 +6,38 @@
  * here before `check-build` builds the bundles.
  */
 
-import { readFileSync } from 'node:fs'
-
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import {
-  guardedTableSource,
-  placeholdersOf,
-  tableModule,
-} from '../../scripts/strings-table-source.mjs'
-import {
-  FILLED_SHEET,
-  messagesOf,
-  parseCsv,
-  SHEET_LANGUAGES,
-  tableFrom,
-  translationsFrom,
-} from '../i18n/sheet'
+import { messagesOf } from '../i18n/sheet'
 import { STAFF_ONLY_KEYS } from './staff-words'
 
-/** Every table and the staff edition's config values, as `edition` loads them. */
+/**
+ * A message's placeholders alone, space-separated, or `''` for one with none:
+ * what a staff-only message is in the student edition's English table.
+ */
+const placeholdersOf = (value: string): string =>
+  (value.match(/\{[A-Za-z][A-Za-z0-9]*\}/g) ?? []).join(' ')
+
+/**
+ * Every table the page shows, the translated ones read from the translation
+ * register (VH-247), and the staff edition's config values, as `edition`
+ * loads them.
+ */
 async function loaded(edition: 'staff' | 'student') {
   vi.stubGlobal('__EDITION__', edition)
   vi.resetModules()
   const { enGB } = await import('../i18n/en-GB')
-  const { msMY } = await import('../i18n/ms-MY')
-  const { zhHans } = await import('../i18n/zh-Hans')
+  const { LANGUAGE_TABLES } = await import('../i18n/index')
   const { EDITION_ADDRESSES, EDITION_NAMES } = await import('./edition-build')
   const { CREATORS_TEAM_URL, FEEDBACK_FORM_URLS } = await import('./feedback')
   const messages = (table: object) =>
     new Map(messagesOf(table).map(({ key, english }) => [key, english]))
   return {
-    objects: { 'ms-MY': msMY, 'zh-Hans': zhHans },
-    tables: { 'en-GB': messages(enGB), 'ms-MY': messages(msMY), 'zh-Hans': messages(zhHans) },
+    tables: {
+      'en-GB': messages(enGB),
+      'ms-MY': messages(LANGUAGE_TABLES['ms-MY']!),
+      'zh-Hans': messages(LANGUAGE_TABLES['zh-Hans']!),
+    },
     config: [EDITION_NAMES.staff, EDITION_ADDRESSES.staff, CREATORS_TEAM_URL, FEEDBACK_FORM_URLS.staff],
   }
 }
@@ -63,58 +62,12 @@ describe('the staff edition’s own words (VH-129)', () => {
     for (const [tag, table] of Object.entries(student.tables)) {
       const changed = [...table].filter(([key, text]) => staff.tables[tag as 'en-GB']?.get(key) !== text)
       expect(changed.map(([key]) => key).sort(), tag).toEqual([...STAFF_ONLY_KEYS].sort())
-      // What is left is the message's placeholders alone, so a template stays one.
+      // What is left is English's placeholders alone, so a template stays one:
+      // the student table has no staff word, so the loader shows English's (VH-247).
       for (const [key, text] of changed) {
-        expect(text, `${tag} ${key}`).toBe(placeholdersOf(staff.tables[tag as 'en-GB'].get(key)!))
+        expect(text, `${tag} ${key}`).toBe(placeholdersOf(staff.tables['en-GB'].get(key)!))
       }
     }
     expect(student.config).toEqual(['', '', '', ''])
-  })
-
-  it('is what the table generator writes, in both editions (codex-2)', async () => {
-    const staff = await loaded('staff')
-    const student = await loaded('student')
-    // The guard as either edition reads it, so the source parses as JSON.
-    const as = (source: string, side: 1 | 2) =>
-      JSON.parse(
-        source.replace(
-          /STAFF_WORDS \? ("(?:[^"\\]|\\.)*") : ("(?:[^"\\]|\\.)*")/g,
-          (_guard, ...sides: string[]) => sides[side - 1]!,
-        ),
-      ) as object
-    for (const tag of ['ms-MY', 'zh-Hans'] as const) {
-      const source = guardedTableSource(staff.objects[tag], STAFF_ONLY_KEYS)
-      expect(source.match(/STAFF_WORDS \?/g), tag).toHaveLength(STAFF_ONLY_KEYS.length)
-      expect(as(source, 1), tag).toEqual(staff.objects[tag])
-      expect(as(source, 2), tag).toEqual(student.objects[tag])
-    }
-  })
-
-  it('is, byte for byte, what the generator writes from the filled sheet (codex-3)', async () => {
-    const cells = parseCsv(readFileSync(new URL(`../../${FILLED_SHEET}`, import.meta.url), 'utf8'))
-    for (const { tag, heading, meta } of SHEET_LANGUAGES) {
-      const { table } = tableFrom(translationsFrom(cells, heading), meta)
-      const written = await tableModule({
-        tag,
-        heading,
-        source: FILLED_SHEET,
-        table,
-        staffOnlyKeys: STAFF_ONLY_KEYS,
-      })
-      expect(written, tag).toBe(readFileSync(new URL(`../i18n/${tag}.ts`, import.meta.url), 'utf8'))
-    }
-  })
-
-  it('falls back to the placeholders the compiler reads, and no other braces (codex-3)', () => {
-    expect(placeholdersOf('{_id} {0} then {name}, {count2} {}')).toBe('{name} {count2}')
-    expect(placeholdersOf('No placeholder')).toBe('')
-  })
-
-  it('refuses a message holding a NUL, and only that (codex-3)', () => {
-    const table = { app: { title: { staff: 'Staff' } } }
-    expect(() => guardedTableSource({ ...table, note: 'a\u0000b' }, ['app.title.staff'])).toThrow('NUL')
-    expect(guardedTableSource({ ...table, note: 'a \\u0000 b' }, ['app.title.staff'])).toContain(
-      'STAFF_WORDS ? "Staff" : ""',
-    )
   })
 })
