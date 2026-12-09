@@ -128,6 +128,8 @@ async function chooseAgain(page) {
   await input.setInputFiles(await recording(page))
 }
 const TITLE = 'Studying Nonreligion'
+// The page's heading as VoiceOver says it, role first (Name Graphics' runs, 2026-11-30, both engines).
+const VO_HEADING = 'heading level 1 RE in Schools Video Tool'
 const SUBTITLE = 'An interview'
 
 // ---- The render worker's stand-ins ----------------------------------------------------------------------------------
@@ -139,11 +141,22 @@ const FINISHING = `self.onmessage = async (event) => {
 };`
 const STEPPING =
   "self.onmessage = () => { let share = 0; setInterval(() => { share = Math.min(0.95, share + 0.05); self.postMessage({ type: 'progress', share }); }, 200); };"
+// The pages a state's steps left a route on. The next state opened in the same page clears it and loads the page
+// again (the sampler opens every declared state in one page and then walks it; a journey may open several states); a
+// page the gate opens for one state has none (UVT-13 step 3).
+const ROUTED = new WeakSet()
 // The page's request for its worker answered by a stand-in, labelled as one in each state that uses it.
-const standIn = (page, body) =>
-  page.route('**/assets/render.worker-*.js', (route) =>
+const standIn = (page, body) => {
+  ROUTED.add(page)
+  return page.route('**/assets/render.worker-*.js', (route) =>
     route.fulfill({ contentType: 'text/javascript', body }),
   )
+}
+// The tool's own pictures and music refused by the server.
+const blockMedia = (page) => {
+  ROUTED.add(page)
+  return page.route('**/media/**', (route) => route.abort())
+}
 // The download each page's Save started, if any.
 const SAVED = new WeakMap()
 const create = (page) => page.getByRole('button', { name: /^Create (the video|it again)$/ }).click()
@@ -220,8 +233,16 @@ const scheme = async (page, colorScheme) => {
 
 // Each state opens as a first visit: the page keeps its choices in this browser (src/ui/settings.ts), so a check that
 // reopens a state in the same page after changing one would otherwise find it changed. A page with choices kept has
-// them cleared and is loaded again.
+// them cleared and is loaded again, and one with a route or a listener another state's steps left has it removed.
 const firstVisit = async (page) => {
+  page.removeAllListeners('filechooser')
+  page.removeAllListeners('download')
+  SAVED.delete(page)
+  if (ROUTED.has(page)) {
+    ROUTED.delete(page)
+    await page.unrouteAll({ behavior: 'ignoreErrors' })
+    await page.reload()
+  }
   if (await page.evaluate(() => localStorage.length)) {
     await page.evaluate(() => localStorage.clear())
     await page.reload()
@@ -320,7 +341,7 @@ const STEPS = {
   },
   // The tool's own pictures and music refused by the server.
   'assets-failed': async (page) => {
-    await page.route('**/media/**', (route) => route.abort())
+    await blockMedia(page)
     await page.reload()
     await page
       .getByText(/did not load/)
@@ -914,7 +935,14 @@ const state = (kind, colorScheme) => ({
   interactions: INTERACTIONS[kind] ?? [untickCard(kind)],
   keeps: { content: CONTENT, cues: [], functions: FUNCTIONS[kind] ?? [] },
 })
-const states = Object.keys(STEPS).flatMap((kind) => ['light', 'dark'].map((s) => state(kind, s)))
+// The media's failure first, so the last state the sampler opens before its walk leaves no route that refuses the
+// media (UVT-13 step 3).
+const KINDS = ['assets-failed', ...Object.keys(STEPS).filter((kind) => kind !== 'assets-failed')]
+// The sampler walks from the state it opened last, by its address alone: unreadable-light leaves no route, listener
+// or kept choice, and the light scheme, so it comes last (Codex's review 8, UVT-13 step 3).
+const LAST = 'unreadable-light'
+const every = KINDS.flatMap((kind) => ['light', 'dark'].map((s) => state(kind, s)))
+const states = [...every.filter((s) => s.name !== LAST), ...every.filter((s) => s.name === LAST)]
 
 // ---- Keyboard functions and journeys --------------------------------------------------------------------------------
 
@@ -1510,6 +1538,54 @@ const journeys = [
     },
   },
   {
+    // What the user typed and chose outlives the render's refusal and the tool's own media failing to load, and the
+    // making's progress and its result are each said in the status line (UVT-13 step 3).
+    name: 'work-kept-through-errors',
+    method: 'j-forms',
+    rows: ['SUP05'],
+    run: async ({ page, open, record }) => {
+      const typed = async () => [
+        await page.locator('#card-title').inputValue(),
+        await page.locator('#card-subtitle').inputValue(),
+      ]
+      // The real worker's refusal: this browser makes no H.264.
+      await open(LIGHT('read'))
+      await page.locator('#trim-start').fill('0:01')
+      await create(page)
+      await page.getByText('The video could not be made.').first().waitFor({ timeout: 20_000 })
+      const refusal = {
+        typed: (await typed()).join('; '),
+        start: await page.locator('#trim-start').inputValue(),
+        recording: await page.locator('.facts', { hasText: FACTS }).isVisible(),
+        again: await createButton(page).isEnabled(),
+      }
+      const keptRefused =
+        refusal.typed === `${TITLE}; ${SUBTITLE}` &&
+        refusal.start === '0:01' &&
+        refusal.recording &&
+        refusal.again
+      // Progress (the HELD stand-in) and the result (the FINISHING one), each in the status line.
+      await open(LIGHT('working'))
+      const progress = await status(page)
+      await open(LIGHT('done'))
+      const result = await status(page)
+      // The tool's own pictures and music refused by the server, and the page loaded again over the finished choices.
+      await blockMedia(page)
+      await page.reload()
+      await page
+        .getByText(/did not load/)
+        .first()
+        .waitFor({ timeout: 10_000 })
+      const afterFetch = (await typed()).join('; ')
+      const reported = progress === 'Creating the video: 40 percent.' && result === READY
+      record(
+        'SUP05',
+        keptRefused && afterFetch === `${TITLE}; ${SUBTITLE}` && reported,
+        `after the render was refused the card, the start and the recording read ${JSON.stringify(refusal)}; with the media failing to load the card read ${afterFetch}; progress said "${progress.trim()}", the result "${result.trim()}"`,
+      )
+    },
+  },
+  {
     name: 'progress-quiet-and-stop',
     method: 'j-timing',
     rows: ['2.2.2', '2.2.4'],
@@ -1736,6 +1812,99 @@ export default {
   states,
   keyboardFunctions,
   journeys,
+  // Extended depth, read by `npm run a11y:extended` alone, never by the gate (UVT-13 step 3). The VoiceOver journeys of
+  // the owner's attended session (docs/extended.md), in WebKit and Chromium from the light first visit, since the
+  // scheme changes nothing VoiceOver says: Name Graphics' four, which its runs settled, on this page's own words, and
+  // one by Tab. None is heard yet: the first live run is their first reading, and a phrase changed after it names the
+  // speech log it was changed from. The heading is spoken role first, as Name Graphics' runs heard it in both engines.
+  // No journey yet claims 4.1.2 (the illustration picker's state), 4.1.3 and SUP05 (a status said) or P06 (the whole
+  // task with VoiceOver): the session adds them before the item's second attended run (its step 3).
+  extended: {
+    voJourneys: [
+      {
+        // The page read item by item from where VoiceOver enters it: the logo by its alternative (1.1.1), the heading,
+        // the two paragraphs, the placeholder notice and the first two steps' headings, in the reviewed order (1.3.2),
+        // past the first step's button with nothing holding the reader (2.1.2), usable as a VoiceOver reader moves
+        // through it (CONF04). Sixteen moves pass the second step however VoiceOver splits the banner and landmarks.
+        name: 'read-page-vo',
+        state: 'empty-light',
+        engines: ['webkit', 'chromium'],
+        rows: ['1.1.1', '1.3.2', '2.1.2', 'CONF04'],
+        steps: Array.from({ length: 16 }, () => ({ next: true })),
+        expected: [
+          'University of Nottingham',
+          VO_HEADING,
+          'Finish an interview recording',
+          'Your recording is not uploaded anywhere',
+          'placeholder pictures and music',
+          '1. Choose your recording',
+          '2. Keep the part you want',
+        ],
+      },
+      {
+        // The page's title found by VoiceOver's heading command, spoken as a heading of the first level (1.3.1).
+        name: 'heading-vo',
+        state: 'empty-light',
+        engines: ['webkit', 'chromium'],
+        rows: ['1.3.1'],
+        steps: [{ perform: 'findNextHeading' }],
+        expected: [{ phrase: VO_HEADING, step: 1 }],
+      },
+      {
+        // The skip link's visible label spoken as its name where VoiceOver enters on it (2.5.3); the wait captures
+        // nothing.
+        name: 'skip-link-name-vo',
+        state: 'empty-light',
+        engines: ['webkit', 'chromium'],
+        rows: ['2.5.3'],
+        steps: [{ wait: 500 }],
+        expected: [{ phrase: 'Skip to main content', step: 0 }],
+      },
+      {
+        // The skip link pressed by VoiceOver's own action: what the press made VoiceOver say is the main heading, where
+        // the link put focus (2.1.1, 2.1.3), a control usable with VoiceOver (CONF04). A press that did nothing leaves
+        // VoiceOver on the link, so the journey fails.
+        name: 'skip-link-vo',
+        state: 'empty-light',
+        engines: ['webkit', 'chromium'],
+        rows: ['2.1.1', '2.1.3', 'CONF04'],
+        steps: [{ act: true }],
+        expected: [
+          { phrase: 'link', step: 0 },
+          { phrase: VO_HEADING, step: 1 },
+        ],
+      },
+      {
+        // Tab from the top of the page, VoiceOver following focus: the skip link, the drop zone and the title card's
+        // checkbox in the reviewed order (2.4.3), each left by the next Tab (2.1.2), and on the Title field the empty
+        // title's error with its correction (3.3.1, 3.3.3), one phrase for the one entry a press makes. Chromium only:
+        // WebKit on macOS reaches buttons by Option+Tab (wish UVT-13.6).
+        name: 'tab-order-vo',
+        state: 'empty-light',
+        engines: ['chromium'],
+        rows: ['2.1.2', '2.4.3', '3.3.1', '3.3.3'],
+        steps: Array.from({ length: 4 }, () => ({ press: 'Tab' })),
+        expected: [
+          { phrase: 'Skip to main content', step: 1 },
+          { phrase: 'Drag a recording here, or click to choose one', step: 2 },
+          { phrase: 'Open the video with the title card', step: 3 },
+          { phrase: 'Type a title for the card', step: 4 },
+        ],
+      },
+    ],
+    // The test recording the page plays in step 2, for the media method's inventory: the pack's browser makes it at
+    // run time (FIXTURE_FILE), and the owner's session copies it into the git-ignored a11y-media/ folder before the
+    // run and removes it after, as the media check refuses a media file anywhere else in the tool's folder. It carries
+    // no captions, under the owner's signed exception (wish UVT-12.12).
+    media: [
+      {
+        name: 'recording-player',
+        state: 'read-light',
+        file: 'a11y-media/recording.mp4',
+        player: 'video.player',
+      },
+    ],
+  },
   // The records the report cannot compute; each grounded in a note.
   records: {
     date: '2026-12-08',
@@ -1750,5 +1919,20 @@ export default {
       },
     },
   },
-  sample: { routes: [base], maxStates: 5, engines: ['chromium'] },
+  // The sampler holds every declared state whole (twenty, ten trees, as light and dark differ in no role or name) and
+  // walks the one page from its address, two clicks deep, for states nobody declared; a recording is chosen through a
+  // file chooser, which the walk does not operate, so the states after a recording are the declared ones. The cap fits
+  // the declared states, a state of each new kind and the top-up, each rendered seven times. The clean walk, on
+  // 2026-12-08, found three states undeclared, left so: the opening's preview, the ending's or both playing, each a
+  // few seconds with its Play button become Stop, which play-the-opening-by-enter and pointer-abandon check; the sampler
+  // drew one of the three by its seed and judged it under its adaptations (UVT-13 step 3).
+  sample: {
+    entries: [base],
+    depth: 2,
+    maxStates: 40,
+    maxActions: 25,
+    topUp: 0.1,
+    cap: 280,
+    engines: ['chromium'],
+  },
 }
