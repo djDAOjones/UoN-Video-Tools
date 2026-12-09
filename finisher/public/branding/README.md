@@ -78,8 +78,9 @@ node scripts/build-branding.mjs --only internal
 `{language}` is `en-gb`, `zh-hans` or `ms-my`. Twelve files, 2.26 MB.
 
 - **The words are the tables'**: each language's `closing.internalWords`, so a
-  translation is corrected through the sheet (`scripts/strings-table.mjs`),
-  never typed into the script. `closing-internal-words.json` records what each
+  translation is corrected through the translation register every tool
+  shares (the root's `scripts/translations.mjs`, VH-247), never typed into the
+  script. `closing-internal-words.json` records what each
   language's tails were built with, and `test/closing-assets.test.ts` holds it
   to the tables: a corrected translation fails the gate until its tails are
   rebuilt (`--languages ms-MY` rebuilds one). The record is not published.
