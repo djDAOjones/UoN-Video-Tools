@@ -41,7 +41,7 @@ The release awaiting its Xerte upload (PLAN-6) is VH-254's cut, 0.4.1, a zip for
 
 ### Staff and student editions, and the shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 
-- [!] VH-247 — The Finisher's words in the translation register every tool shares, the student edition's with them — since 2026-11-26 — blocked: UVT-16, the parent's adapter, before step 3
+- [ ] VH-247 — The Finisher's words in the translation register every tool shares, the student edition's with them — since 2026-11-26
 
 ### Phase 7 — a second design, UX and accessibility pass, with Codex astra as partner, before the cut — CLOSED 2026-10-24
 

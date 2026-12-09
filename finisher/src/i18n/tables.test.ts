@@ -1,8 +1,8 @@
 /**
  * VH-105: every table has every message English has and keeps its
  * placeholders; the compiled API fills them in the table's own locale; the
- * page's static bindings all name a message; and the translator's sheet maps
- * onto the table row for row, and back.
+ * page's static bindings all name a message; and the rows the translation
+ * register takes (VH-247) map onto the English table row for row.
  */
 
 import { readFileSync } from 'node:fs'
@@ -14,22 +14,7 @@ import { attributeBindings, messageAt } from './bind'
 import { compile, isCountGroup, placeholdersOf } from './compile'
 import { enGB } from './en-GB'
 import { LANGUAGE_TABLES, t } from './index'
-import { msMY } from './ms-MY'
-import {
-  FILLED_SHEET,
-  messagesOf,
-  parseCsv,
-  sheetCells,
-  sheetRows,
-  SHEET_HEADINGS,
-  SHEET_LANGUAGES,
-  tableFrom,
-  toCsv,
-  translationsFrom,
-} from './sheet'
-import { zhHans } from './zh-Hans'
-
-const HISTORICAL = { 'zh-Hans': zhHans, 'ms-MY': msMY } as const
+import { messagesOf, sheetRows } from './sheet'
 
 const english = messagesOf(enGB)
 const translated = Object.entries(LANGUAGE_TABLES).filter(([tag]) => tag !== 'en-GB')
@@ -184,79 +169,6 @@ describe('the translator’s sheet', () => {
       expect(keys.has(key), key).toBe(true)
     }
   })
-
-  it('comes back from CSV exactly as it went out, quotes, commas and Chinese included', () => {
-    const cells = [
-      ...sheetCells(),
-      ['k', 'w', 'He said "no", then left.\r\nNext line', 'n', '中文，带逗号', 'Bahasa'],
-    ]
-    expect(parseCsv(toCsv(cells))).toEqual(cells)
-    expect(parseCsv(toCsv(cells))[0]).toEqual([...SHEET_HEADINGS])
-  })
-})
-
-describe('a filled sheet', () => {
-  const [chinese, malay] = SHEET_LANGUAGES
-  /** The sheet as sent, with the Chinese column filled by `fill` and the Malay left empty. */
-  const filled = (fill: (english: string) => string): string[][] =>
-    sheetCells().map((row, index) => (index === 0 ? row : [...row.slice(0, 4), fill(row[2]!), '']))
-
-  it('becomes a table with English’s keys in English’s order, and the language’s own meta', () => {
-    const { table, missing } = tableFrom(
-      translationsFrom(
-        filled((text) => text),
-        chinese.heading,
-      ),
-      enGB.meta,
-    )
-    expect(missing).toEqual([])
-    expect(table).toEqual(enGB)
-    expect(messagesOf(table)).toEqual(english)
-    expect(
-      tableFrom(
-        translationsFrom(
-          filled((text) => text),
-          chinese.heading,
-        ),
-        chinese.meta,
-      ).table.meta,
-    ).toEqual(chinese.meta)
-  })
-
-  it('names every row it leaves blank, so no partial table is written', () => {
-    const cells = filled((text) => text)
-    cells[1]![4] = '  '
-    expect(tableFrom(translationsFrom(cells, chinese.heading), chinese.meta).missing).toEqual([
-      english[0]!.key,
-    ])
-    expect(tableFrom(translationsFrom(cells, malay.heading), malay.meta).missing).toHaveLength(
-      english.length,
-    )
-  })
-
-  it('refuses a sheet without the language’s column', () => {
-    expect(() =>
-      translationsFrom(
-        [
-          ['key', 'English'],
-          ['app.title.staff', 'UoN Staff Video Finisher'],
-        ],
-        chinese.heading,
-      ),
-    ).toThrow(chinese.heading)
-  })
-
-  // The historical generated modules, no longer shown, are the root's seed
-  // input until the parent's adapter moves off them (VH-247, wish VH-247.2).
-  it.each(SHEET_LANGUAGES.map((language) => [language.tag, language] as const))(
-    'the historical %s module is the filled sheet, regenerated',
-    (tag, { heading, meta }) => {
-      const cells = parseCsv(
-        readFileSync(new URL(`../../${FILLED_SHEET}`, import.meta.url), 'utf8'),
-      )
-      expect(HISTORICAL[tag]).toEqual(tableFrom(translationsFrom(cells, heading), meta).table)
-    },
-  )
 })
 
 // VH-142: form and naming are shared even while translations await colleagues.
@@ -447,19 +359,13 @@ describe('too little in a whole video, in the owner’s words (VH-213)', () => {
 })
 
 describe("the promises in the title's panel and the switch below step 1 (VH-216, VH-229)", () => {
-  it('says where the promises and the switch sit, in the sheet and the filled sheet (VH-216, VH-229)', () => {
-    const [heading, ...rows] = parseCsv(
-      readFileSync(new URL(`../../${FILLED_SHEET}`, import.meta.url), 'utf8'),
-    )
-    const where = heading!.indexOf('where it shows on the page')
-    const notes = heading!.indexOf('notes')
+  it('says where the promises and the switch sit, in the rows the register takes (VH-216, VH-229, VH-247)', () => {
     const moved = sheetRows().filter(({ key }) => /^(lede\.promises|lede\.formatHelp|videoKind)\b/.test(key))
     const panel = 'In the panel the "?" beside the page heading opens'
     // VH-129: Other video's side and its line under the switch.
     expect(moved.length).toBe(15)
     for (const row of moved) {
       expect(row.where.startsWith(panel) || row.where.startsWith('Below Step 1: '), row.key).toBe(true)
-      expect(rows.find((cells) => cells[0] === row.key)![where], row.key).toBe(row.where)
     }
     // The privacy line goes with the promises (VH-229); the browser note stays under the heading.
     const row = (key: string) => sheetRows().find((sheetRow) => sheetRow.key === key)!
@@ -468,7 +374,6 @@ describe("the promises in the title's panel and the switch below step 1 (VH-216,
     expect(row('browserNote.notPassed').where).toMatch(/^Under the page heading: /)
     const job = row('progress.job')
     expect(job.notes).toContain('the video type below Step 1')
-    expect(rows.find((cells) => cells[0] === 'progress.job')![notes]).toBe(job.notes)
   })
 })
 
@@ -488,15 +393,9 @@ describe('heavy limiting’s advice, in the owner’s words (VH-212)', () => {
     expect(table.warnings.heavyLimiting.detail).not.toContain(was)
   })
 
-  it('carries the clause and its translator’s note into the filled sheet', () => {
-    const key = 'warnings.heavyLimiting.detail'
-    const [heading, ...rows] = parseCsv(
-      readFileSync(new URL(`../../${FILLED_SHEET}`, import.meta.url), 'utf8'),
-    )
-    const filled = rows.find((cells) => cells[0] === key)!
-    const row = sheetRows().find((sheetRow) => sheetRow.key === key)!
-    expect(filled[heading!.indexOf('English')]).toBe(row.english)
-    expect(filled[heading!.indexOf('notes')]).toBe(row.notes)
+  it('carries the clause and its translator’s note into the register’s row (VH-247)', () => {
+    const row = sheetRows().find(({ key }) => key === 'warnings.heavyLimiting.detail')!
+    expect(row.english).toBe(enGB.warnings.heavyLimiting.detail)
     expect(row.notes).toContain('before you use it')
   })
 })
@@ -504,7 +403,7 @@ describe('heavy limiting’s advice, in the owner’s words (VH-212)', () => {
 describe('a file cut short, in the owner’s words (VH-231)', () => {
   // His "Yes, as drafted" to VH-231.1 (the VH-231 Raised decision, 2026-11-05):
   // the item's words; the Chinese and Malay machine drafts, as the item holds
-  // them, marked so in the filled sheet until the native check (VH-231.1).
+  // them, machine drafts in the register until a colleague's review (VH-231.1).
   const OWNER = {
     'en-GB': { trim: 'Keeping {kept}.', record: '{kept}, from {from} to {to}' },
     'zh-Hans': { trim: '保留 {kept}。', record: '{kept}，从 {from} 到 {to}' },
@@ -528,18 +427,10 @@ describe('a file cut short, in the owner’s words (VH-231)', () => {
     },
   )
 
-  it('carries both rows, their notes and the machine-draft mark into the filled sheet', () => {
-    const [heading, ...rows] = parseCsv(
-      readFileSync(new URL(`../../${FILLED_SHEET}`, import.meta.url), 'utf8'),
-    )
+  it('carries both rows and their notes into the rows the register takes (VH-247)', () => {
     for (const key of ['trim.keepingCut', 'result.keptCut']) {
-      const filled = rows.find((cells) => cells[0] === key)!
       const row = sheetRows().find((sheetRow) => sheetRow.key === key)!
-      expect(filled[heading!.indexOf('English')], key).toBe(row.english)
-      expect(filled[heading!.indexOf('notes')], key).toBe(row.notes)
-      expect(filled[heading!.indexOf('changed by the agent')], key).toBe(
-        'VH-231: Chinese and Malay drafted by the agent',
-      )
+      expect(row.english, key).toBe(messageAt(enGB, key))
       expect(row.notes, key).toContain('warnings.cutShort')
     }
   })
