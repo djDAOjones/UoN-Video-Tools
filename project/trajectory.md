@@ -23,9 +23,9 @@
 
 - UVT-15 — the Finisher's language machinery in `shared/core/language/` for Name Graphics' VNG-4: its compiler and `Intl` writers byte for byte, the remembered language's routines with the key passed, the language names and the switcher's segments, a root test holding them to the Finisher's until its switch, wish VH-254.2; two Codex-reviewed steps (2026-12-08) — see decisions
 
-## pm-skills 5.1.3 — the owner's word of 2026-12-08
+## pm-skills 5.1.4 — the owner's word of 2026-12-08
 
-- REFRESH-513 — the project runs pm-skills 5.1.3, canon's tag v5.1.3 at f8b926e, from 5.0.4: nine tools and verbs replaced, tools/land.mjs, tools/drive.mjs and verbs/drive.md added, verbs/control.md removed; no pack, hook, setting or signed file touched; by pull request (2026-12-08) — see decisions
+- REFRESH-513 — the project runs pm-skills 5.1.4, canon's build 07dc1f5, from 5.0.4 through 5.1.3: nine tools and verbs replaced, tools/land.mjs, tools/drive.mjs and verbs/drive.md added, verbs/control.md removed; no pack, hook, setting or signed file touched; by pull request (2026-12-08) — see decisions
 
 ## The real lobbies — the owner's word of 2026-12-04
 
