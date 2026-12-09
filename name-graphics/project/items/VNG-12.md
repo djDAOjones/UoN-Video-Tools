@@ -12,12 +12,24 @@ Name Graphics is to speak en-GB, zh-Hans and ms-MY (VNG-4). On the owner's word 
 - The zh-Hans and ms-MY tables are written from the register by the parent's script, never by hand; each language shows the machine-translation note until its rows are reviewed.
 - `npm run check` green from `name-graphics/` and from the root.
 
+## Now
+
+Updated: 2026-12-09
+
+Next step: step 2, `src/i18n/sheet.ts` giving the register Name Graphics' rows; then the parent's UVT-17 (decisions, 2026-12-09 — VNG-12 — The plan).
+
+Open question: None.
+
 ## Context and sources
 
 - [VNG-4, the three languages](../backlog.md)
 - [The parent's register, written down for stage 6 to open](../../../RESTRUCTURE-LOG.md)
 - [PLAN-2](../decisions.md)
+- [The plan, 2026-12-09](../decisions.md)
+- [The register's model](../../../shared/i18n/register.ts)
+- [The root's register commands](../../../scripts/translations.mjs)
 
 ## Notes
 
 - 2026-11-26 — Opened on the owner's word: "I have collegues willing to help with translation - how should that be managed accross apps? a single excel for all the apps with a field for which app(s)?" Answers: the register is the parent's, after stage 6; colleagues get change-only requests (decisions, PLAN-2). Name Graphics' words can join a later round than the Finisher's first; only what changed is asked for.
+- 2026-12-09 — Started on the owner's word to the orchestrator, "VNG-12 next". The plan drafted blind by Claude Opus 5.5 and Codex `gpt-6.2-astra`, both high; the differences and how each was settled are in the plan's decision.
