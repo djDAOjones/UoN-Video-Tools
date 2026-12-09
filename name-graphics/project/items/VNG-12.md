@@ -16,7 +16,7 @@ Name Graphics is to speak en-GB, zh-Hans and ms-MY (VNG-4). On the owner's word 
 
 Updated: 2026-12-09
 
-Next step: step 2, `src/i18n/sheet.ts` giving the register Name Graphics' rows; then the parent's UVT-17 (decisions, 2026-12-09 — VNG-12 — The plan).
+Next step: step 3, the page reading the register's tables, once the parent's UVT-17 has read the rows step 2 gives and is on origin's main (decisions, 2026-12-09 — VNG-12 — The plan).
 
 Open question: None.
 
