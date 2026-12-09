@@ -14,6 +14,7 @@ import { attributeBindings, messageAt } from './bind'
 import { compile, isCountGroup, placeholdersOf } from './compile'
 import { enGB } from './en-GB'
 import { LANGUAGE_TABLES, t } from './index'
+import { msMY } from './ms-MY'
 import {
   FILLED_SHEET,
   messagesOf,
@@ -26,6 +27,9 @@ import {
   toCsv,
   translationsFrom,
 } from './sheet'
+import { zhHans } from './zh-Hans'
+
+const HISTORICAL = { 'zh-Hans': zhHans, 'ms-MY': msMY } as const
 
 const english = messagesOf(enGB)
 const translated = Object.entries(LANGUAGE_TABLES).filter(([tag]) => tag !== 'en-GB')
@@ -147,6 +151,26 @@ describe('the translator’s sheet', () => {
     }
   })
 
+  it('marks the words drawn into the video, and only those (VH-247)', () => {
+    expect(
+      sheetRows()
+        .filter(({ drawn }) => drawn)
+        .map(({ key }) => key),
+    ).toEqual([
+      'titleCard.card.module',
+      'titleCard.card.convenor',
+      'titleCard.card.ids.one',
+      'titleCard.card.ids.other',
+      'titleCard.card.running',
+      'titleCard.card.made',
+      'titleCard.card.madeValue',
+      'closing.internalWords',
+    ])
+    for (const row of sheetRows().filter(({ drawn }) => drawn)) {
+      expect(row.where, row.key).toMatch(/^Not on the page: drawn on the finished video itself/)
+    }
+  })
+
   it('gives each choice its own row: colour, animation, end and count', () => {
     const keys = new Set(sheetRows().map(({ key }) => key))
     for (const key of [
@@ -222,13 +246,15 @@ describe('a filled sheet', () => {
     ).toThrow(chinese.heading)
   })
 
+  // The historical generated modules, no longer shown, are the root's seed
+  // input until the parent's adapter moves off them (VH-247, wish VH-247.2).
   it.each(SHEET_LANGUAGES.map((language) => [language.tag, language] as const))(
-    'the %s table is the filled sheet, regenerated',
+    'the historical %s module is the filled sheet, regenerated',
     (tag, { heading, meta }) => {
       const cells = parseCsv(
         readFileSync(new URL(`../../${FILLED_SHEET}`, import.meta.url), 'utf8'),
       )
-      expect(LANGUAGE_TABLES[tag]).toEqual(tableFrom(translationsFrom(cells, heading), meta).table)
+      expect(HISTORICAL[tag]).toEqual(tableFrom(translationsFrom(cells, heading), meta).table)
     },
   )
 })

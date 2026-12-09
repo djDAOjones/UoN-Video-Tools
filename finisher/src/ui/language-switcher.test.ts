@@ -9,12 +9,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { TRANSLATION_FEEDBACK_ADDRESS } from '../config/feedback'
-import {
-  LANGUAGE_NAMES,
-  LANGUAGES_OFFERED,
-  MACHINE_TRANSLATED,
-  type LanguageTag,
-} from '../config/languages'
+import { LANGUAGE_NAMES, LANGUAGES_OFFERED, type LanguageTag } from '../config/languages'
 import { languageOptions, languageSegments, translationFeedbackMailto } from './language-switcher'
 
 describe('languageOptions', () => {
@@ -50,9 +45,8 @@ describe('translationFeedbackMailto', () => {
     return { to, fields: new Map(new URLSearchParams(query)) }
   }
 
-  it('goes to the address in the config, for every machine-translated language', () => {
-    expect(MACHINE_TRANSLATED.length).toBeGreaterThan(0)
-    for (const tag of MACHINE_TRANSLATED) {
+  it('goes to the address in the config, for every translated language', () => {
+    for (const tag of ['zh-Hans', 'ms-MY'] as const satisfies readonly LanguageTag[]) {
       expect(parts(translationFeedbackMailto(tag)).to, tag).toBe(TRANSLATION_FEEDBACK_ADDRESS)
     }
   })

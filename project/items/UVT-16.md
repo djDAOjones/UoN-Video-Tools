@@ -24,7 +24,7 @@ opened on the owner's word in chat on the root on 2026-12-08, "Yes, start VH-247
 
 Updated: 2026-12-09
 
-Next step: step 2, the adapter and the seed switched, with their tests, landing once VH-247's step 2 is on origin/main.
+Next step: the close. Step 2 landed on VH-247's step 2 (`9ee56b5f`); its handoff through the real Finisher on 2026-12-09: `check` in step, a seed with `--today 2026-12-03` into a register not there before wrote a register and four tables byte-equal to the committed ones, and a second seed changed nothing.
 
 Open question: None.
 

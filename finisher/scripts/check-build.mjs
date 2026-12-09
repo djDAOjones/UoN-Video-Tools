@@ -216,11 +216,10 @@ async function staffWords() {
   const define = { __EDITION__: JSON.stringify('staff') }
   const load = async (path) => (await runnerImport(path, { logLevel: 'error', define })).module
   const { STAFF_ONLY_KEYS } = await load('/src/config/staff-words.ts')
-  const tables = [
-    (await load('/src/i18n/en-GB.ts')).enGB,
-    (await load('/src/i18n/ms-MY.ts')).msMY,
-    (await load('/src/i18n/zh-Hans.ts')).zhHans,
-  ]
+  // The tables the staff page shows, the translated ones read from the
+  // translation register (VH-247).
+  const { LANGUAGE_TABLES } = await load('/src/i18n/index.ts')
+  const tables = Object.values(LANGUAGE_TABLES)
   const { EDITION_ADDRESSES, EDITION_NAMES } = await load('/src/config/edition-build.ts')
   const { CREATORS_TEAM_URL, FEEDBACK_FORM_URLS } = await load('/src/config/feedback.ts')
   const whole = new Set()
