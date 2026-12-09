@@ -14,15 +14,19 @@
 import {
   AudioSampleSink,
   AudioSampleSource,
+  BlobSource,
   EncodedPacketSink,
+  EncodedVideoPacketSource,
+  Input,
+  Mp4InputFormat,
   Mp4OutputFormat,
   Output,
   VideoSample,
   VideoSampleSink,
   VideoSampleSource,
   type AudioSample,
-  type Input,
   type InputVideoTrack,
+  type MetadataTags,
 } from 'mediabunny'
 
 import { detectProductionWarnings, type AudioWarning } from '../audio/warnings'
@@ -46,7 +50,7 @@ import {
   type AudioPlan,
   type KeptSilence,
 } from './audio-plan'
-import { toSample } from './audio-frames'
+import { toPlanar, toSample } from './audio-frames'
 import {
   BrandingRenderer,
   closingTimeline,
@@ -133,6 +137,22 @@ export interface PipelineResult {
    * time against it before the file is kept or offered (VH-215).
    */
   readonly madeSeconds: number | null
+  /**
+   * Makes the file again with its sound turned down by `trimDb` after the
+   * limiter and its picture's packets copied as they are, then removes the
+   * file it replaces from the workspace; `null` when the file carries no
+   * sound. Called again, it remakes from the source at the new trim and copies
+   * the picture from the last remake.
+   * For a finished file a little over the true-peak ceiling (VH-255): the
+   * sound is remade from the source by the same chain, never decoded from
+   * the finished AAC and encoded a second time. The caller checks the new
+   * file again. `onAlive` is called for every picture packet copied and every
+   * sound block made, for the caller to throttle, so a long remake is never
+   * mistaken for a wedged worker (VH-51).
+   */
+  readonly remakeSoundQuieter:
+    | ((trimDb: number, signal?: AbortSignal, onAlive?: () => void) => Promise<File>)
+    | null
 }
 
 /**
@@ -483,7 +503,8 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     })
   }
 
-  const outputFile = await workspace.createFile(`output-${preset.id}.mp4`)
+  const outputName = `output-${preset.id}.mp4`
+  const outputFile = await workspace.createFile(outputName)
 
   const output = new Output({
     // Explicit, always. Left undefined, Mediabunny may choose 'in-memory',
@@ -518,10 +539,13 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
   // Spec 8.3.4: preserve creation metadata where the muxer supports it.
   // Mediabunny reads and writes file-level tags even though it cannot see
   // subtitle tracks, so this much genuinely survives.
+  /** Kept for a remade file (VH-255), which carries the same tags. */
+  let carriedTags: MetadataTags | null = null
   try {
     const tags = await input.getMetadataTags()
     if (tags && Object.keys(tags).length > 0) {
       output.setMetadataTags(tags)
+      carriedTags = tags
       log.debug('pipeline', 'metadata tags carried over', { keys: Object.keys(tags).length })
     }
   } catch (cause) {
@@ -535,6 +559,8 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
   }
 
   let audioSource: AudioSampleSource | null = null
+  /** The config `audioSource` encodes with; a remade sound uses the same. */
+  let audioConfig: ReturnType<typeof audioEncodingConfigFor> | null = null
   /**
    * The AAC encoder's own delay, cancelled by moving the PICTURE later rather
    * than the sound earlier (VH-55).
@@ -548,7 +574,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
    */
   let videoDelaySeconds = 0
   if (audioTrack && audioPlan) {
-    const audioConfig = audioEncodingConfigFor(preset, audioPlan.channelCount)
+    audioConfig = audioEncodingConfigFor(preset, audioPlan.channelCount)
     audioSource = new AudioSampleSource(audioConfig)
     output.addAudioTrack(audioSource, audioMetadata)
 
@@ -746,16 +772,45 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     videoSource.close()
   }
 
-  const feedAudio = async (): Promise<void> => {
-    if (!audioTrack || !audioSource || !audioPlan) return
+  /**
+   * The sound lane, into `target`. A `trimDb` above zero turns everything it
+   * emits down by that much, after the chain and its limiter, so every peak
+   * the limiter held comes down with the rest (VH-255); the first encode
+   * passes zero and emits exactly what it always did.
+   */
+  const feedSound = async (
+    target: AudioSampleSource,
+    trimDb: number,
+    laneSignal: AbortSignal,
+    /**
+     * Called once per block emitted, the title card's silence, branding, a
+     * gap's filled silence and the flush included, so a long remake can say
+     * it is alive (Codex, VH-255).
+     */
+    onBlock?: () => void,
+  ): Promise<void> => {
+    if (!audioTrack || !audioPlan) return
+    const trimFactor = trimDb > 0 ? 10 ** (-trimDb / 20) : 1
 
     // Audio goes where the source put it. The encoder's delay is cancelled on
     // the picture's side now (VH-55), so nothing here moves and nothing here
     // is discarded.
     const emit = async (sample: AudioSample): Promise<void> => {
+      let fed = sample
       try {
-        await audioSource.add(sample)
+        if (trimFactor !== 1) {
+          const channels = toPlanar(sample, sample.numberOfChannels)
+          for (const plane of channels) {
+            for (let index = 0; index < plane.length; index++) plane[index]! *= trimFactor
+          }
+          fed = toSample(channels, sample.sampleRate, sample.timestamp)
+        }
+        await target.add(fed)
+        // Every block emitted, the card's silence and branding included.
+        onBlock?.()
       } finally {
+        // Each closed once: the sample handed in, and its trimmed copy if made.
+        if (fed !== sample) fed.close()
         sample.close()
       }
     }
@@ -812,11 +867,12 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
       ? sink.samples(keptRange.startSeconds, keptRange.endSeconds)
       : sink.samples()
     for await (const sample of samples) {
-      throwIfAborted(laneSignal)
       const heardUntil = Math.min(keptEnd, sample.timestamp + sample.duration)
       if (soundEndSeconds === null || heardUntil > soundEndSeconds) soundEndSeconds = heardUntil
       let processed: Iterable<AudioSample>
       try {
+        // Inside the `try`, so a cancel landing here still closes the sample.
+        throwIfAborted(laneSignal)
         processed = processContent.process(sample)
       } finally {
         sample.close()
@@ -833,7 +889,10 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     if (closing) {
       await feedBrandingAudio(closing, emit, closingOffset, { fadeIn: true, fadeOut: false }, laneSignal)
     }
-    audioSource.close()
+    target.close()
+  }
+  const feedAudio = async (): Promise<void> => {
+    if (audioSource) await feedSound(audioSource, 0, laneSignal)
   }
 
   try {
@@ -884,6 +943,93 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
       // Whether a card was on, and nothing of what it says (VH-127).
       titleCard: titleCard !== null,
     })
+    /**
+     * The sound made again, quieter, beside the picture already made
+     * (VH-255). The picture's packets are copied in decode order with the
+     * timestamps the first encode gave them, the encoder's delay included,
+     * so nothing in the picture is decoded or encoded a second time; the
+     * sound lane runs exactly as before but for its trim. On success the file
+     * it replaces is removed, so the workspace holds one finished file.
+     */
+    let latestFile = file
+    let latestName = outputName
+    let remakes = 0
+    const remakeSoundQuieter = async (
+      trimDb: number,
+      remakeSignal?: AbortSignal,
+      onAlive?: () => void,
+    ): Promise<File> => {
+      if (!audioConfig) throw new Error('The file carries no sound to remake')
+      throwIfAborted(remakeSignal)
+      remakes++
+      const remadeName = `output-${preset.id}-quieter-${remakes}.mp4`
+      const remadeFile = await workspace.createFile(remadeName)
+      const remade = new Output({
+        // Named, as above: never 'in-memory'.
+        format: new Mp4OutputFormat({ fastStart: false }),
+        target: remadeFile.target,
+      })
+      const remakeLanes = new AbortController()
+      const abortRemake = (): void => {
+        remakeLanes.abort()
+      }
+      remakeSignal?.addEventListener('abort', abortRemake, { once: true })
+      if (remakeSignal?.aborted) abortRemake()
+      const made = new Input({ formats: [new Mp4InputFormat()], source: new BlobSource(latestFile) })
+      try {
+        const madeVideo = await made.getPrimaryVideoTrack()
+        const madeCodec = madeVideo ? await madeVideo.getCodec() : null
+        if (!madeVideo || !madeCodec) throw new Error('The finished picture could not be read back')
+        const pictureSource = new EncodedVideoPacketSource(madeCodec)
+        remade.addVideoTrack(pictureSource, { frameRate: shape.frameRate, ...videoMetadata })
+        if (carriedTags) remade.setMetadataTags(carriedTags)
+        const soundSource = new AudioSampleSource(audioConfig)
+        remade.addAudioTrack(soundSource, audioMetadata)
+        await remade.start()
+
+        const copyPicture = async (): Promise<void> => {
+          const decoderConfig = await madeVideo.getDecoderConfig()
+          let first = true
+          for await (const packet of new EncodedPacketSink(madeVideo).packets()) {
+            throwIfAborted(remakeLanes.signal)
+            await pictureSource.add(packet, first && decoderConfig ? { decoderConfig } : undefined)
+            first = false
+            onAlive?.()
+          }
+          pictureSource.close()
+        }
+        await settleLanes(
+          [
+            copyPicture,
+            () =>
+              feedSound(soundSource, trimDb, remakeLanes.signal, onAlive),
+          ],
+          abortRemake,
+        )
+        throwIfAborted(remakeSignal)
+        await remade.finalize()
+        const quieter = await remadeFile.finish()
+        await workspace.removeFile(latestName)
+        latestFile = quieter
+        latestName = remadeName
+        log.info('pipeline', 'sound remade quieter; picture copied', {
+          trimDb: Math.round(trimDb * 100) / 100,
+          outputBytes: quieter.size,
+        })
+        return quieter
+      } catch (cause) {
+        try {
+          await remade.cancel()
+        } catch {
+          // Already finalized or never started. Nothing to undo.
+        }
+        throw cause
+      } finally {
+        made.dispose()
+        remakeSignal?.removeEventListener('abort', abortRemake)
+      }
+    }
+
     const outputWarnings = detectProductionWarnings({
       limiterBiteLu: audioPlan?.limiterBiteLu ?? null,
       metadataCarried,
@@ -902,6 +1048,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
         soundEndSeconds,
         keptRange?.startSeconds ?? 0,
       ),
+      remakeSoundQuieter: audioSource ? remakeSoundQuieter : null,
     }
   } catch (cause) {
     // Abandon the output so no writer is left holding a file the caller is

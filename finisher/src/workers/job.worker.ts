@@ -21,12 +21,14 @@ import {
 } from '../config/presets'
 import {
   detectFinishedWarnings,
+  detectOutputWarning,
   detectSourceWarnings,
   type AudioWarning,
 } from '../audio/warnings'
+import { INTEGRATED_TOLERANCE_LU, PEAK_RESCUE, TARGET_INTEGRATED_LUFS } from '../config/audio'
 import { officialClosingRefused, type BrandingChoice } from '../config/branding'
 import { EDITION } from '../config/edition'
-import { MADE_LENGTH_LOG_ROUNDING_SCALE } from '../config/thresholds'
+import { MADE_LENGTH_LOG_ROUNDING_SCALE, REMAKE_ALIVE_INTERVAL_MS } from '../config/thresholds'
 import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
 import {
   canEncodeAudio,
@@ -51,7 +53,7 @@ import {
 } from '../media/kept-range'
 import { OpfsWorkspace, sweepOrphanedJobs } from '../media/opfs'
 import { requireReadableOutputVideo } from '../media/output-integrity'
-import { verifyOutputAudio } from '../media/output-verification'
+import { peakRescueTrimDb, verifyOutputAudio } from '../media/output-verification'
 import { JobFailureError, classifyFailure, failureReasonFor, type FailureCode } from './failure'
 import {
   CancelledError,
@@ -310,6 +312,17 @@ async function handleProcess(
     // the file — 100%" used to precede checks that can still refuse the file
     // (U-07): 100% is the main thread's to say, once the file is ready.
     post({ kind: 'stage', id, stage: 'checking', fraction: 0 })
+    // From here the checks, and any peak rescue's remakes, say they are alive
+    // by the clock, whatever their pace (VH-255): one clock from this post,
+    // so a long first check and a rescue after it never add up past the
+    // silence limit.
+    let saidAt = performance.now()
+    const alive = (): void => {
+      const now = performance.now()
+      if (now - saidAt < REMAKE_ALIVE_INTERVAL_MS) return
+      saidAt = now
+      post({ kind: 'stage', id, stage: 'checking', fraction: 0 })
+    }
     // Cancel used to stop being heard the moment the pipeline returned, and
     // this walks the whole finished file again — long enough on an hour-long
     // lecture for the user to press Cancel and be told the video was ready.
@@ -328,15 +341,63 @@ async function handleProcess(
     }
 
     const checkTrack = await check.getPrimaryAudioTrack()
+    /** The file kept: the one made, or its remake with the sound turned down. */
+    let finishedFile = result.file
     // What the pipeline put in the file, not what the source had: a trim can
     // keep a part with no sound, and that file has none to verify (VH-95).
     if (result.audioIncluded) {
-      const measured = checkTrack ? await analyseOutputAudio(checkTrack, signal) : null
+      let measured = checkTrack ? await analyseOutputAudio(checkTrack, signal, alive) : null
       // A cancelled traversal stops early and returns a partial measurement,
       // which would then fail the contract and be reported as a broken output
       // rather than as the cancellation it is.
       throwIfAborted(signal)
-      const verification = verifyOutputAudio(measured)
+      let verification = verifyOutputAudio(measured)
+
+      // Over the peak ceiling and nothing else wrong, by no more than the
+      // owner's allowance: the sound is made again from the source, turned
+      // down after the limiter, beside the picture already made — never the
+      // whole job again, which would come out the same (VH-255). The encode's
+      // overshoot moves from run to run, so a remake still over is made again
+      // with what it still measured added, within the same allowance.
+      let trimmedDb = 0
+      for (let attempt = 0; attempt < PEAK_RESCUE.attempts; attempt++) {
+        if (verification.ok || verification.code !== 'true-peak-exceeded') break
+        if (!measured || !result.remakeSoundQuieter) break
+        const trimDb = peakRescueTrimDb(measured, trimmedDb)
+        if (trimDb === null) break
+        log.info('worker', 'output over the peak ceiling; remaking its sound quieter', {
+          integratedLufs: Math.round(measured.integratedLufs * 100) / 100,
+          truePeakDbtp: Math.round(measured.truePeakDbtp * 100) / 100,
+          trimDb: Math.round(trimDb * 100) / 100,
+          attempt: attempt + 1,
+        })
+        finishedFile = await result.remakeSoundQuieter(trimDb, signal, alive)
+        trimmedDb = trimDb
+        throwIfAborted(signal)
+        const recheck = openInput(finishedFile)
+        try {
+          try {
+            await requireReadableOutputVideo(recheck, signal)
+          } catch (cause) {
+            if (cause instanceof CancelledError || signal.aborted) throw cause
+            throw new JobFailureError('output-unreadable', 'The remade video could not be read back', { cause })
+          }
+          const recheckTrack = await recheck.getPrimaryAudioTrack()
+          measured = recheckTrack ? await analyseOutputAudio(recheckTrack, signal, alive) : null
+        } finally {
+          recheck.dispose()
+        }
+        throwIfAborted(signal)
+        // The owner's wider loudness allowance; the ceiling is the same.
+        verification = verifyOutputAudio(measured, PEAK_RESCUE.loudnessToleranceLu)
+      }
+      // A rescued file quieter than the usual level by more than spec 5.4's
+      // row allows says so, in the words that row already has.
+      const missed =
+        trimmedDb > 0 && verification.ok && measured
+          ? detectOutputWarning(measured.integratedLufs, TARGET_INTEGRATED_LUFS)
+          : null
+      if (missed) outputWarnings.push(missed)
       if (!verification.ok) {
         log.warn('worker', 'output failed verification', {
           code: verification.code,
@@ -351,7 +412,10 @@ async function handleProcess(
       log.info('worker', 'output verified', {
         integratedLufs: Math.round(measured!.integratedLufs * 100) / 100,
         truePeakDbtp: Math.round(measured!.truePeakDbtp * 100) / 100,
-        onTarget: true,
+        // The contract's own tolerance: a rescued file inside the owner's wider
+        // allowance but off it is not on target, and its warning says so.
+        onTarget: Math.abs(measured!.integratedLufs - TARGET_INTEGRATED_LUFS) <= INTEGRATED_TOLERANCE_LU,
+        soundTrimmedDb: trimmedDb > 0 ? Math.round(trimmedDb * 100) / 100 : null,
       })
     } else {
       log.info('worker', 'output verified', {
@@ -367,7 +431,7 @@ async function handleProcess(
       kind: 'processed',
       id,
       jobId,
-      file: result.file,
+      file: finishedFile,
       brandingApplied: result.brandingApplied,
       brandingRequested: options.branding,
       closingModeApplied: result.closingMode,

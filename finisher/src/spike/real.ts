@@ -10,12 +10,15 @@
  * refuses to build while any remain, because they are real lectures.
  */
 
-import { TARGET_INTEGRATED_LUFS, TRUE_PEAK_CEILING_DBTP } from '../config/audio'
+import { EncodedPacketSink } from 'mediabunny'
+
+import { PEAK_RESCUE, TARGET_INTEGRATED_LUFS, TRUE_PEAK_CEILING_DBTP } from '../config/audio'
 import { resolveBrandingBase } from '../config/branding'
 import { PRESETS, outputShapeFor } from '../config/presets'
 import { measureLoudness } from '../acceptance/measure'
 import { inspectFile, openInput } from '../media/inspect'
 import { OpfsWorkspace } from '../media/opfs'
+import { peakRescueTrimDb, verifyOutputAudio } from '../media/output-verification'
 import { runPipeline } from '../media/pipeline'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
@@ -36,6 +39,9 @@ const name = query.get('file') ?? 'mac-powerpoint-600tb.mp4'
 // full URL is taken as it is, for a fixture served from somewhere else.
 const url = /^(\/|https?:)/.test(name) ? name : `/spike/${name}`
 const presetId = query.get('preset') === 'smaller' ? 'smaller' : 'best'
+// `&trim=0.5` forces VH-255's peak rescue on the finished file, whatever it
+// measured, so the remake is exercised on a machine whose encoder never needs it.
+const forcedTrimDb = Number(query.get('trim') ?? '')
 const mb = (bytes: number): string => `${(bytes / 1048576).toFixed(1)} MB`
 
 let workspace: OpfsWorkspace | null = null
@@ -101,7 +107,8 @@ try {
     const onTarget = Math.abs(after.integratedLufs - TARGET_INTEGRATED_LUFS) <= 0.5
     const peakOk = after.truePeakDbtp <= TRUE_PEAK_CEILING_DBTP
     if (!onTarget) failures++
-    if (!peakOk) failures++
+    // With a rescue forced, the file judged is the rescued one, below.
+    if (!peakOk && !(forcedTrimDb > 0)) failures++
     say(
       `      loudness ${after.integratedLufs.toFixed(3)} LUFS ` +
         `(target ${TARGET_INTEGRATED_LUFS} ±0.5) ${onTarget ? 'PASS' : 'FAIL'}`,
@@ -110,6 +117,82 @@ try {
       `      true peak ${after.truePeakDbtp.toFixed(2)} dBTP ` +
         `(ceiling ${TRUE_PEAK_CEILING_DBTP}) ${peakOk ? 'PASS' : 'FAIL'}`,
     )
+  }
+
+  if (after && forcedTrimDb > 0 && result.remakeSoundQuieter) {
+    /**
+     * Each packet's SHA-256 with its type, timestamp and duration, in decode
+     * order: two pictures are the same only if every entry is. A list of
+     * digests, not the bytes, so a long file is never held.
+     */
+    const pictureOf = async (made: File): Promise<string[]> => {
+      const input = openInput(made)
+      const entries: string[] = []
+      try {
+        const track = await input.getPrimaryVideoTrack()
+        if (track) {
+          for await (const packet of new EncodedPacketSink(track).packets()) {
+            const digest = new Uint8Array(
+              await crypto.subtle.digest('SHA-256', packet.data.slice()),
+            )
+            entries.push(
+              `${packet.type} ${packet.timestamp} ${packet.duration} ${digest.join(',')}`,
+            )
+          }
+        }
+      } finally {
+        input.dispose()
+      }
+      return entries
+    }
+    // Read before the remake, which removes the first file from the workspace.
+    const before = await pictureOf(result.file)
+    // The worker's loop (VH-255), its first trim forced: each remake still
+    // over the ceiling is made again with what it still measured added.
+    let trimmedDb = forcedTrimDb
+    let remade = await result.remakeSoundQuieter(trimmedDb)
+    let again = await measureLoudness(remade)
+    for (let attempt = 1; ; attempt++) {
+      if (!again) break
+      const loudnessDrop = after.integratedLufs - again.integratedLufs
+      const peakDrop = after.truePeakDbtp - again.truePeakDbtp
+      // The loudness falls by the trim, one for one, or the sound was not
+      // turned down; the peak moves with the encode's overshoot as well, so it
+      // is reported, and the rescued file is judged by the output check below.
+      // Above zero as well: a trim smaller than the tolerance must still show.
+      const dropOk =
+        loudnessDrop > 0 && Math.abs(loudnessDrop - trimmedDb) <= PEAK_RESCUE.spikeDropToleranceLu
+      if (!dropOk) failures++
+      say(
+        `rescue ${attempt}: sound remade ${trimmedDb.toFixed(2)} dB quieter, ${mb(remade.size)}\n` +
+          `      loudness ${again.integratedLufs.toFixed(3)} LUFS (down ${loudnessDrop.toFixed(3)}) ${dropOk ? 'PASS' : 'FAIL'}, ` +
+          `true peak ${again.truePeakDbtp.toFixed(2)} dBTP (down ${peakDrop.toFixed(2)})`,
+      )
+      if (attempt >= PEAK_RESCUE.attempts || again.truePeakDbtp <= TRUE_PEAK_CEILING_DBTP) break
+      const next = peakRescueTrimDb(again, trimmedDb)
+      if (next === null) break
+      trimmedDb = next
+      remade = await result.remakeSoundQuieter(trimmedDb)
+      again = await measureLoudness(remade)
+    }
+    const verdict = verifyOutputAudio(again, PEAK_RESCUE.loudnessToleranceLu)
+    if (!verdict.ok) failures++
+    say(
+      `      the rescued file ${verdict.ok ? 'passes the output check PASS' : `fails: ${verdict.code} FAIL`}`,
+    )
+    const remadePicture = await pictureOf(remade)
+    const samePicture =
+      before.length === remadePicture.length &&
+      before.every((entry, index) => entry === remadePicture[index])
+    if (!samePicture) failures++
+    say(
+      `      picture ${remadePicture.length} packets, each digest and time against the first file's ` +
+        `${before.length} ${samePicture ? 'PASS' : 'FAIL'}`,
+    )
+  }
+  if (forcedTrimDb > 0 && !(after && result.remakeSoundQuieter)) {
+    failures++
+    say('rescue: FAIL — a trim was asked for, and the file has no sound to remake')
   }
 
   say(`      branding applied: closing=${result.brandingApplied.closing}`)
