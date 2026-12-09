@@ -20,7 +20,7 @@
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
 
-### pm-skills 5.1.3 — the owner's word of 2026-12-08 — CLOSED 2026-12-08
+### pm-skills 5.1.4 — the owner's word of 2026-12-08 — CLOSED 2026-12-08
 
 ### The UoN Video Tools restructure — the owner's word of 2026-11-25 — CLOSED 2026-11-26
 
