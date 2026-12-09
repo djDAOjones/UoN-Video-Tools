@@ -231,6 +231,51 @@ export const LIMITER = {
 } as const
 
 /**
+ * Rescuing a finished file a little over the ceiling (VH-255).
+ *
+ * The codec probe samples the programme, and on a hot master its windows can
+ * miss the peaks the encode overshoots most: a Resolve master at -0.2 dBTP
+ * was refused on Windows Chrome, and on macOS the probe read 0.11 and 0.40 dB
+ * where the finished files showed about 0.20 and 0.57. Such a file has its
+ * sound made again from the source, turned down after the limiter by the
+ * measured excess plus a margin, its picture copied; then checked again.
+ *
+ * The trim costs loudness one for one, so the allowance is a loudness one:
+ * the owner's, 2026-12-09, "inconsistencies of 1 to 1.5 dB are acceptable".
+ */
+export const PEAK_RESCUE = {
+  /** The most the finished sound may be turned down, in dB. */
+  maximumTrimDb: 1.5,
+  /**
+   * Added to the excess. The encode's overshoot is not the same from one run
+   * to the next: on the reported master at the smaller size, a 0.6 dB trim
+   * lowered the loudness by 0.602 LU but the true peak by only 0.30 dB
+   * (2026-12-09), as the same lecture once overshot by 1.19 and 1.41 dB on two
+   * runs a tenth of a decibel apart (`CODEC_PROBE`).
+   */
+  marginDb: 0.3,
+  /**
+   * How many times the sound may be remade, each trim the last plus what the
+   * last remake still measured over, and never past `maximumTrimDb`. Each is
+   * one pass over the sound and a copy of the picture: seconds, not minutes.
+   */
+  attempts: 3,
+  /** How far from the target a rescued file's loudness may land, in LU. */
+  loudnessToleranceLu: 1.5,
+  /**
+   * Floating-point slack on those two inclusive limits: 1.1 + 0.4 sums to
+   * 1.5000000000000002, which must still count as 1.5 (Codex, VH-255).
+   */
+  roundingSlackDb: 1e-9,
+  /**
+   * How closely a remake's loudness must fall by its trim for the dev spike
+   * to count it done: a flat gain moves loudness one for one, and Chrome's
+   * AAC moved it 0.600 and 0.602 LU for a 0.6 dB trim (2026-12-09).
+   */
+  spikeDropToleranceLu: 0.05,
+} as const
+
+/**
  * Decision D3, answered: a hard cut with a short fade at each branding/content
  * boundary (spec section 4.4) — simplest, most predictable, and impossible to
  * get audibly wrong. The branding is silent, so there is no bed to crossfade

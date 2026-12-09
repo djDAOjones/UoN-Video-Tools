@@ -358,6 +358,16 @@ export class OpfsWorkspace {
   }
 
   /**
+   * Removes one finished file from this job's directory: the first file once
+   * a remade one has replaced it (VH-255), so a retained job holds one. Its
+   * handle was closed by `finish`, which is what lets it go.
+   */
+  async removeFile(name: string): Promise<void> {
+    if (this.disposed) return
+    await this.directory.removeEntry(name)
+  }
+
+  /**
    * Releases every handle and removes this job's directory.
    *
    * Safe to call more than once, and safe to call on the cancel path — which

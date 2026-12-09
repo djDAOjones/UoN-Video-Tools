@@ -303,12 +303,14 @@ export async function analyseSourceAudio(
 export async function analyseOutputAudio(
   track: InputAudioTrack,
   signal?: AbortSignal,
+  /** Called for every sample read, so a long check can say it is alive (VH-255). */
+  onSample?: () => void,
 ): Promise<AudioAnalysis> {
   const [sampleRate, channelCount] = await Promise.all([
     track.getSampleRate(),
     track.getNumberOfChannels(),
   ])
-  return (await traverse(track, sampleRate, channelCount, null, signal, null, false)).analysis
+  return (await traverse(track, sampleRate, channelCount, null, signal, null, false, onSample)).analysis
 }
 
 /**

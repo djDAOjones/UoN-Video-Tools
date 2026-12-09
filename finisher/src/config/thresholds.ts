@@ -37,6 +37,15 @@ export const STORAGE_HEADROOM_MULTIPLE = 2.5
 export const WORKER_SILENCE_LIMIT_MS = 120_000
 
 /**
+ * How often a peak rescue says it is alive while it remakes and rechecks the
+ * sound, in milliseconds of work (VH-255). Timed, not counted: a gap's filled
+ * silence can take a quarter of a second a block on a slow machine, and a
+ * count of blocks then outlasted the silence limit above (Codex's recheck).
+ * A twenty-fourth of that limit.
+ */
+export const REMAKE_ALIVE_INTERVAL_MS = 5_000
+
+/**
  * How long the worker waits for a save to finish reading before it disposes
  * that job's scratch anyway.
  *
