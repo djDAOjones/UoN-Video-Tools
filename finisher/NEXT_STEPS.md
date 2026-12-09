@@ -3,8 +3,8 @@
 Written 2026-11-12 during a repository tidy; brought up to date on
 2026-11-26 for Phase 12, the full pm-skills stack (PLAN-12), and on
 2026-11-27 at VH-249's close, on 2026-11-30 for the owner's order
-(PLAN-15), on 2026-12-03 at the 0.4.0 cut (VH-253), and on 2026-12-04
-at the 0.4.1 cut (VH-254). The
+(PLAN-15), on 2026-12-03 at the 0.4.0 cut (VH-253), on 2026-12-04
+at the 0.4.1 cut (VH-254), and on 2026-12-09 at the 0.4.2 cut (VH-256). The
 live record is the ledger in [`project/`](project/); this page is a short
 summary of it. The order of work across every tool is in the
 repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
@@ -31,6 +31,12 @@ repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
   student edition's new Xerte home, play_57300. The upload is the
   owner's (VH-14): read on 2026-12-04, both Xerte pages served the two
   editions of 0.4.0 by their titles.
+- Release 0.4.2 is cut (VH-256, 2026-12-09): tag `finisher-v0.4.2`, a
+  zip for each edition from the tag. It is 0.4.1 with VH-247's Chinese
+  and Malay read from the shared register (the page unchanged) and
+  VH-255's peak rescue: a finished video a little over −2.0 dBTP has its
+  sound remade quieter, its picture copied, instead of being refused.
+  The upload is the owner's (VH-14).
 - Heavy work (walks, GPU work) runs on the Mac Pro (PLAN-8), which needs
   the new path set up when it next takes work (D15).
 
@@ -64,4 +70,4 @@ repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
    file states, wish VH-249.5) and VH-252. **The 26 accepted points**
    of the owner's sheet (PLAN-9) follow the phase.
 3. The owner's own, holding neither: VH-14 (the Xerte upload of
-   0.4.1's two zips) and VH-137 (the statement's review).
+   0.4.2's two zips) and VH-137 (the statement's review).
