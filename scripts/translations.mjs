@@ -10,9 +10,9 @@
 // Each reads the register, `shared/i18n/register.json` (or `--register`), and
 // the joins of rows two tools share, `shared/i18n/joins.json` (or `--joins`),
 // an absent joins file meaning none. The tools' rows are read from the tools
-// themselves: the Finisher's from its translator's sheet, `sheetRows()`, its
-// editions from `STAFF_ONLY_KEYS` and its drawn words listed below, until
-// VH-247 moves both into the Finisher; Name Graphics' from its own
+// themselves: the Finisher's from its translator's sheet, `sheetRows()`, each
+// row saying whether it is drawn into the video, and its editions from
+// `STAFF_ONLY_KEYS` (UVT-16); Name Graphics' from its own
 // `src/i18n/sheet.ts`, `sheetRows()`, each row with its own `drawn`, every
 // one shown in its one product (UVT-17). `--sources`, a JSON array of source
 // rows, stands in for them, and `--drafts` for the seed's drafts, in tests.
@@ -28,12 +28,13 @@
 // those it was asked for and its placeholders the English's, marked reviewed
 // with the day; every other row is reported, and comments are printed, never
 // stored. `seed` refreshes, then gives each of the Finisher's rows not yet
-// translated its shipped table's text as a machine draft, made from the
-// English its filled sheet holds for it (decisions, 2026-12-03), and each of
-// Name Graphics' its draft in the frozen snapshot of VNG-4's tables (UVT-17).
-// Each refuses to drop every row of a tool that gives none, the sign of a
-// broken source rather than a tool emptied. Every check comes before any
-// write: a refusal writes nothing.
+// translated a machine draft, its text and the English it was made from both
+// read from the Finisher's frozen filled sheet, the evidence the register was
+// seeded from on 2026-12-03 (decisions, 2026-12-03 and 2026-12-09), and each
+// of Name Graphics' its draft in the frozen snapshot of VNG-4's tables
+// (UVT-17). Each refuses to drop every row of a tool that gives none, the
+// sign of a broken source rather than a tool emptied. Every check comes
+// before any write: a refusal writes nothing.
 //
 // Every write of the register also writes its tables, one per product and
 // language, into `tables/` beside it (shared/i18n/tables.ts), and removes a
@@ -80,12 +81,20 @@ In tests, --sources <rows.json> stands in for the tools' rows and, for seed, --d
 const FINISHER = join(ROOT, 'finisher')
 
 /**
- * The Finisher's words drawn into the video, by key or the prefix of its keys:
- * the title card's labels and the closing card's words, whose sheet rows say
- * "Not on the page: drawn on the finished video itself". Listed here until
- * VH-247 moves it into the Finisher (decisions, 2026-12-03).
+ * The Finisher's filled sheet, from its folder: the colleagues' sheet of
+ * 2026-10-18 with the machine drafts its tables shipped, frozen evidence the
+ * seed reads and never writes (decisions, 2026-12-09).
  */
-export const FINISHER_DRAWN = ['titleCard.card', 'closing.internalWords']
+export const FILLED_SHEET = 'reviews/2026-10-18/VH-105-strings-filled.csv'
+
+/** The filled sheet's English column, the English each draft was made from. */
+export const SHEET_ENGLISH = 'English'
+
+/** The filled sheet's column of each language's drafts, by its tag. */
+export const SHEET_LANGUAGES = new Map([
+  ['zh-Hans', 'Chinese (Simplified)'],
+  ['ms-MY', 'Bahasa Malaysia'],
+])
 
 /** The tools' folders, each its own ledger's: the register, its tables and a request are never written inside one. */
 const TOOL_FOLDERS = ['finisher', 'name-graphics']
@@ -293,6 +302,9 @@ const loadMerge = async () => /** @type {typeof import('../shared/i18n/merge')} 
 /** @returns {Promise<typeof import('../shared/i18n/read-workbook')>} */
 const loadReader = async () => /** @type {typeof import('../shared/i18n/read-workbook')} */ (await load('read-workbook.ts'))
 
+/** @returns {Promise<typeof import('../shared/i18n/csv')>} */
+const loadCsv = async () => /** @type {typeof import('../shared/i18n/csv')} */ (await load('csv.ts'))
+
 /** @returns {Promise<typeof import('../shared/i18n/seed')>} */
 const loadSeed = async () => /** @type {typeof import('../shared/i18n/seed')} */ (await load('seed.ts'))
 
@@ -303,12 +315,18 @@ const loadTables = async () => /** @type {typeof import('../shared/i18n/tables')
  * What the root reads of the Finisher's translator's sheet, `src/i18n/sheet.ts`.
  *
  * @typedef {object} FinisherSheet
- * @property {() => { key: string, where: string, english: string, notes: string }[]} sheetRows a row per English message, in the table's order
- * @property {(table: object) => { key: string, english: string }[]} messagesOf every message of a table, by key
- * @property {(text: string) => string[][]} parseCsv
- * @property {(cells: readonly (readonly string[])[], heading: string) => Map<string, string>} translationsFrom a column of the filled sheet, by key
- * @property {readonly { tag: string, heading: string }[]} SHEET_LANGUAGES
- * @property {string} FILLED_SHEET the filled sheet's path, from the Finisher's folder
+ * @property {() => FinisherRow[]} sheetRows a row per English message, in the table's order
+ */
+
+/**
+ * One of the Finisher's rows as its sheet gives it.
+ *
+ * @typedef {object} FinisherRow
+ * @property {string} key
+ * @property {string} where where it shows
+ * @property {string} english
+ * @property {string} notes the translator's note
+ * @property {unknown} [drawn] whether it is drawn into the video: a boolean, or the row is out of step
  */
 
 /**
@@ -328,7 +346,6 @@ async function finisherModule(path) {
  * @typedef {object} Finisher
  * @property {() => Promise<FinisherSheet>} sheet its translator's sheet, `src/i18n/sheet.ts`
  * @property {() => Promise<unknown>} staff its staff edition's own keys, `STAFF_ONLY_KEYS`
- * @property {(tag: string) => Promise<unknown>} table its shipped table in a language, `src/i18n/<tag>.ts`
  * @property {(path: string) => string | null} filled the filled sheet's text, by its path from the Finisher's folder
  */
 
@@ -336,7 +353,6 @@ async function finisherModule(path) {
 const THE_FINISHER = {
   sheet: async () => /** @type {FinisherSheet} */ (/** @type {unknown} */ (await finisherModule('/src/i18n/sheet.ts'))),
   staff: async () => (await finisherModule('/src/config/staff-words.ts')).STAFF_ONLY_KEYS,
-  table: async (tag) => (await finisherModule(`/src/i18n/${tag}.ts`))[exportName(tag)],
   filled: (path) => textOf(join(FINISHER, path)),
 }
 
@@ -361,38 +377,37 @@ async function fromFinisher(what, read) {
 
 /**
  * The Finisher's rows as the register takes them, from its sheet's rows and
- * its staff words: each message with where it shows and its note, the staff
- * edition's own words shown in that edition alone, and the words drawn into
- * the video, `drawn` by key or prefix, marked so. `notes` names where the
- * lists here have fallen out of step with the Finisher: a staff word or a
- * drawn prefix that names no message. A write refuses them; `check` reports
- * them, so a key the Finisher renames never waits on the root.
+ * its staff words: each message with where it shows, its note and whether it
+ * is drawn into the video, as its row says, the staff edition's own words
+ * shown in that edition alone. `notes` names where the Finisher is out of
+ * step with the register: a staff word that names no message, or a row that
+ * does not say whether it is drawn, taken as not drawn. A write refuses them;
+ * `check` reports them, so a key the Finisher renames never waits on the root.
  *
- * @param {readonly { key: string, where: string, english: string, notes: string }[]} rows the sheet's rows
+ * @param {readonly FinisherRow[]} rows the sheet's rows
  * @param {readonly string[]} staff the staff edition's own keys
- * @param {readonly string[]} [drawn] the drawn words' keys or prefixes
  * @returns {{ rows: import('../shared/i18n/register').SourceRow[], notes: string[] }}
  */
-export function finisherRows(rows, staff, drawn = FINISHER_DRAWN) {
-  const under = (/** @type {string} */ key, /** @type {string} */ prefix) => key === prefix || key.startsWith(`${prefix}.`)
+export function finisherRows(rows, staff) {
   const keys = new Set(rows.map(({ key }) => key))
+  const unsaid = rows.filter(({ drawn }) => typeof drawn !== 'boolean')
   const notes = [
     ...staff.filter((key) => !keys.has(key)).map((key) => `the Finisher's staff word ${key} is no message of its English table`),
-    ...drawn.filter((prefix) => !rows.some(({ key }) => under(key, prefix))).map((prefix) => `the drawn words ${prefix} name no message of the Finisher's English table`),
+    ...(unsaid.length === 0 ? [] : [`${unsaid.length} of the Finisher's rows, ${unsaid[0]?.key} the first, do not say whether they are drawn into the video`]),
   ]
   /** @type {import('../shared/i18n/register').Product[]} */
   const staffOnly = ['finisher-staff']
   /** @type {import('../shared/i18n/register').Product[]} */
   const both = ['finisher-staff', 'finisher-student']
   return {
-    rows: rows.map(({ key, where, english, notes: note }) => ({
+    rows: rows.map(({ key, where, english, notes: note, drawn }) => ({
       tool: /** @type {const} */ ('finisher'),
       key,
       english,
       products: staff.includes(key) ? staffOnly : both,
       where,
       note,
-      drawn: drawn.some((prefix) => under(key, prefix)),
+      drawn: drawn === true,
     })),
     notes,
   }
@@ -538,15 +553,38 @@ export async function toolDrafts(languages, finisher = THE_FINISHER, snapshot = 
   return [...(await finisherDrafts(languages, finisher)), ...nameGraphicsDrafts(languages, snapshot)]
 }
 
-/** `zh-Hans` → `zhHans`: a translated table's export, as the Finisher names it. */
-const exportName = (/** @type {string} */ tag) => tag.replace(/-(.)/g, (_dash, /** @type {string} */ letter) => letter.toUpperCase())
+/**
+ * One column of a sheet by its heading, each row's cell by its key; refused
+ * where the sheet has no such column or holds a key twice.
+ *
+ * @param {readonly (readonly string[])[]} cells the sheet, its first row the headings
+ * @param {string} heading
+ * @returns {Map<string, string>}
+ * @throws {Refusal}
+ */
+function sheetColumn(cells, heading) {
+  const [headings = [], ...rows] = cells
+  const keyAt = headings.indexOf('key')
+  const at = headings.indexOf(heading)
+  if (keyAt < 0 || at < 0) throw new Refusal(`the Finisher's filled sheet ${FILLED_SHEET} has no "key" or "${heading}" column`)
+  /** @type {Map<string, string>} */
+  const column = new Map()
+  for (const row of rows) {
+    const key = row[keyAt]
+    if (!key) continue
+    if (column.has(key)) throw new Refusal(`the Finisher's filled sheet ${FILLED_SHEET} holds ${key} twice`)
+    column.set(key, row[at] ?? '')
+  }
+  return column
+}
 
 /**
- * The Finisher's shipped drafts in each of the languages: the text of its
- * table `src/i18n/<tag>.ts`, and the English it was made from, the filled
- * sheet's English column. A language the sheet has no column for, or a table
- * whose text is not the sheet's, is refused: the seed takes only what the
- * Finisher's own test holds its tables to.
+ * The Finisher's machine drafts in each of the languages, and the English
+ * each was made from, all read from its frozen filled sheet, which holds the
+ * drafts its tables shipped (decisions, 2026-12-09). A language the sheet has
+ * no column for is refused; `seed` refuses a draft missing, blank or naming
+ * no row, so once the Finisher's keys move on from the sheet's it refuses:
+ * it has seeded the register, and the colleagues' reviews carry it on.
  *
  * @param {readonly string[]} languages
  * @param {Finisher} [finisher] given only by a test
@@ -555,25 +593,16 @@ const exportName = (/** @type {string} */ tag) => tag.replace(/-(.)/g, (_dash, /
  */
 export async function finisherDrafts(languages, finisher = THE_FINISHER) {
   return fromFinisher('drafts', async () => {
-    const sheet = await finisher.sheet()
-    const text = finisher.filled(sheet.FILLED_SHEET)
-    if (text === null) throw new Refusal(`the Finisher's filled sheet ${sheet.FILLED_SHEET} does not exist`)
-    const cells = sheet.parseCsv(text)
-    const madeFrom = sheet.translationsFrom(cells, 'English')
-    /** @type {import('../shared/i18n/seed').Drafts[]} */
-    const drafts = []
-    for (const tag of languages) {
-      const column = sheet.SHEET_LANGUAGES.find((language) => language.tag === tag)
-      if (!column) throw new Refusal(`the Finisher's sheet has no column for ${tag}`)
-      const table = await finisher.table(tag)
-      if (table === null || typeof table !== 'object') throw new Refusal(`the Finisher's src/i18n/${tag}.ts has no table ${exportName(tag)}`)
-      const texts = new Map(sheet.messagesOf(table).map(({ key, english }) => [key, english]))
-      const sheetTexts = sheet.translationsFrom(cells, column.heading)
-      const differ = [...texts].find(([key, draft]) => sheetTexts.get(key) !== draft)
-      if (differ) throw new Refusal(`the Finisher's ${tag} table and its filled sheet differ at ${differ[0]}: regenerate the table first`)
-      drafts.push({ tool: 'finisher', tag, texts, madeFrom })
-    }
-    return drafts
+    const text = finisher.filled(FILLED_SHEET)
+    if (text === null) throw new Refusal(`the Finisher's filled sheet ${FILLED_SHEET} does not exist`)
+    const { parseCsv } = await loadCsv()
+    const cells = parseCsv(text)
+    const madeFrom = sheetColumn(cells, SHEET_ENGLISH)
+    return languages.map((tag) => {
+      const heading = SHEET_LANGUAGES.get(tag)
+      if (heading === undefined) throw new Refusal(`the Finisher's filled sheet has no column for ${tag}`)
+      return { tool: /** @type {const} */ ('finisher'), tag, texts: sheetColumn(cells, heading), madeFrom }
+    })
   })
 }
 
@@ -1163,7 +1192,7 @@ export async function run(argv, cwd = process.cwd(), tools = {}) {
   }
 
   const { rows: sources, notes } = await sourcesNow()
-  if (notes.length > 0) throw new Refusal(`${notes.join('; ')}: mend each at its source first: Name Graphics' rows in its src/i18n/sheet.ts; the Finisher's staff words in its src/config/staff-words.ts, its drawn words in FINISHER_DRAWN here`)
+  if (notes.length > 0) throw new Refusal(`${notes.join('; ')}: mend each at its source first: Name Graphics' rows in its src/i18n/sheet.ts; the Finisher's rows in its src/i18n/sheet.ts and its staff words in its src/config/staff-words.ts`)
 
   const [tag = '', second = ''] = positional
   if ((command === 'request' || command === 'merge') && !register.languages.includes(tag)) throw new Refusal(`the register does not translate into ${tag}`)
