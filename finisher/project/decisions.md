@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-09 — VH-256 — The cut: 0.4.2, VH-255's peak rescue for the Xerte upload, a zip per edition
+
+**Decision:** The release is 0.4.2, a patch, tagged `finisher-v0.4.2`, a Xerte zip per edition built from the tag, cut from `lane/VH-255` on the owner's word of 2026-12-09 ("where is the updated video finisher zip so I can upload to xerte (produce if not yet made)"); VH-14 now waits on 0.4.2's two zips, and shared-code work is paused on the owner's word ("other chats are focusing on this").
+
+**Rationale:** The fix the owner wants uploaded is VH-255 (`28fd4146`), not yet on `main`; 0.4.1 holds neither it nor VH-247. A patch by DEV-INFRASTRUCTURE.md's bump rule. The Finisher on `origin/main` (`a1b3b747`) differs from `4f6c096c` only in VH-247's item file and the shared register's Name Graphics rows, which the Finisher does not read, so the tag holds what `main` holds plus VH-255. The merge of `lane/VH-255` into `main`, which publishes the preview, is the owner's to call while other chats work there.
+
+**Supersedes:** 2026-12-04 — VH-254 — The cut: 0.4.1, the student edition at its new Xerte home, play_57300
+
+**Deferred:** VH-14
+
 ## 2026-12-09 — VH-255 — Shipped: the peak rescue remakes the sound with a 0.3 dB margin, up to three times, the picture copied
 
 **Decision:** VH-255 closes with the plan's rescue changed in two ways the measurements asked for: the margin is 0.3 dB, not 0.1, and a remake still over the ceiling is made again, its trim the last plus what it still measured over, up to three remakes and never past 1.5 dB in all; a rescued file more than 1 LU from target carries the existing "not quite at the usual level" warning.
@@ -466,15 +476,5 @@
 **Supersedes:** 2026-11-25 — PLAN-9 — Phase 9: the overnight UX loops, what a fresh analysis found mended in existing words
 
 **Items:** VH-238, VH-241, VH-239, VH-240, VH-242, VH-244, VH-243
-
-**Deferred:** none
-
-## 2026-11-25 — VH-240 — Closes: step 6 keeps its height while the device check runs again
-
-**Decision:** VH-240 closes as a fix: a re-check of the same file holds step 6 at the height it had, by an inline `min-height` measured at the change and given up when the check's answer is painted; nothing stale is shown, no word or element; the step and the page no longer bounce 422 px; Create is still off the page for the check's second or so.
-
-**Rationale:** The Decision in full: `src/ui/height-hold.ts`, new and pure, with nine Node tests on a stand-in element, gives `hold()`, which sets the element's inline `min-height` to its measured border-box height unless a hold already stands, and `release()`, which takes it off. `src/main.ts` makes one for `#step-create`: the output choice, `commitTrim` and Check again take the hold before they withdraw the verdict; a `finally` on `runPreflight` gives it up after what the check found is painted, if that check is still the current one; so do both trim-problem paths, Stop the check, a new file's choosing and, belt and braces, `beginJob`. A file's first check holds nothing. The height is measured, so no number is written; no CSS, key, element or `index.html` line. VH-124's rule stands: the verdict, the estimate and the audio note are withdrawn as before, and only the room is kept. Why: analyst A's A-01 (`reviews/2026-11-25/ux-loop-1/A-novice-journey.md`), UI-STANDARDS' layout stability. Measured in Chrome on the MacBook Pro by the builder, sampled through a re-check (`reviews/2026-11-25/phase-9/VH-240-evidence.md`): at 1280 × 900 on `talk-30s.mp4` the step's height 605 → 183 → 605 px and the page's scroll height 3917 → 3495 → 3917 before, constant 605 and 3917 after; at 1280 × 1300 scrolled to the foot, `scrollY` 2617 → 2195 → 2617 before, constant after; at 375 × 812, 813 → 183 → 813 before, constant after; the same on `silent-10s.mp4` and in zh-Hans and ms-MY; no verdict or audio text in the DOM during any check; `#status`'s announcements and focus as before; the hold given up at a verdict, a warning, Stop, a new file mid-check, a language switch, a trim problem, and kept at 605 px through five changes mid-check. Not produced, reasoned from the `finally`: a block verdict; the check's failure was simulated in the page. For the owner, not built because it changes what a check shows: Create is still off the page for 0.33 to 1.25 s, the held room an empty panel; keeping it visible and disabled would close that (wish VH-240.1). No walk on the Mac Pro; no second model (PLAN-9); the diff read whole by the orchestrator. Digest rules applied: UI-STANDARDS Empty and no-data states (loading keeps the layout still); Nielsen 1; WCAG 2.4.3 untouched (focus as before); house conventions (the rule in a pure module with its test, no literal).
-
-**Supersedes:** none
 
 **Deferred:** none
