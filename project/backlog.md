@@ -25,7 +25,6 @@
 ### The shared translation register — the owner's word of 2026-11-26
 
 - [~] UVT-16 — The root's Finisher adapter off what VH-247 retires: each row's own `drawn`, the seed from the frozen filled sheet — since 2026-12-09 — (from: VH-247, 2026-12-09)
-- [~] UVT-17 — Name Graphics in the register: the root reads its rows, joins six with the Finisher's, takes VNG-4's drafts in — since 2026-12-09 — (from: VNG-12, 2026-12-09)
 - [!] UVT-5 — The colleagues' first round: who checks zh-Hans and ms-MY, the first request, the answers merged — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: the owner's choice of colleagues
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
