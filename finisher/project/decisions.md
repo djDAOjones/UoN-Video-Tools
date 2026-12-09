@@ -478,13 +478,3 @@
 **Supersedes:** none
 
 **Deferred:** none
-
-## 2026-11-25 — VH-242 — Closes: the record caught up after the cut, the hosting lines, the placeholder check and the next steps
-
-**Decision:** VH-242 closes: DEV-INFRASTRUCTURE.md says Xerte is the public home and GitHub Pages the unadvertised preview, the placeholder check skips a worktree inside the checkout, and NEXT_STEPS.md says where the project stands; no product file — two wishes paid.
-
-**Rationale:** DEV-INFRASTRUCTURE.md's Deployment section said the intended home was an internal server and that D5 remained open, and its Xerte package section called Xerte the intended home; four passages now say what the brief, the profile and D5's answer say (PLAN-6, 2026-10-22): two homes, Xerte the public one by the owner's flat upload from each release, Pages the preview from `main`. The file is not a protected path, and the checker counts it 4,462 words of its 4,600. `scripts/check-placeholders.mjs` skips the path `.claude/worktrees` and only that, by a `SKIP_PATHS` set beside `SKIP_DIRS`: proved with a probe file holding a marker, clean inside that folder and failing in a sibling folder under `.claude`, both removed. Analyst C notes the same hole in ESLint's and Vitest's excludes; not taken, since tonight's gates run in a scratch worktree outside the checkout (wish VH-242.1). NEXT_STEPS.md, the tidy's summary page, takes the 0.3.0 cut, Phase 9 and the three tasks now next. No file under `src/`. Wishes VH-162.1 and VH-147.1 are paid and retired. Gateless on the owner's word of 2026-11-25 (PLAN-9); written by the orchestrator. Digest rule applied: house conventions (documentation true to the record; a script's exclusion named and reasoned).
-
-**Supersedes:** none
-
-**Deferred:** none
