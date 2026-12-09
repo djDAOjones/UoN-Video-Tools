@@ -7,9 +7,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { enGB } from './en-GB'
-import { language, onLanguageChange, setLanguage, t } from './index'
-import { msMY } from './ms-MY'
-import { zhHans } from './zh-Hans'
+import { LANGUAGE_TABLES, language, onLanguageChange, setLanguage, t } from './index'
 
 afterEach(() => setLanguage('en-GB'))
 
@@ -22,12 +20,14 @@ describe('the current language', () => {
   it('shows every message in the language chosen, its placeholders filled', () => {
     setLanguage('zh-Hans')
     expect(language()).toBe('zh-Hans')
-    expect(t().app.skipLink).toBe(zhHans.app.skipLink)
-    expect(t().language.switched({ name: '中文' })).toBe('页面语言：中文。')
+    expect(t().app.skipLink).toBe(LANGUAGE_TABLES['zh-Hans'].app.skipLink)
+    expect(t().language.switched({ name: '中文' })).toBe(
+      LANGUAGE_TABLES['zh-Hans'].language.switched.replaceAll('{name}', '中文'),
+    )
     setLanguage('ms-MY')
-    expect(t().lede.privacy).toBe(msMY.lede.privacy)
+    expect(t().lede.privacy).toBe(LANGUAGE_TABLES['ms-MY'].lede.privacy)
     expect(t().language.switched({ name: 'Bahasa Malaysia' })).toBe(
-      'Bahasa halaman: Bahasa Malaysia.',
+      LANGUAGE_TABLES['ms-MY'].language.switched.replaceAll('{name}', 'Bahasa Malaysia'),
     )
   })
 

@@ -24,53 +24,62 @@ const base = process.env.BASE_PATH || '/UoN-Video-Tools/name-graphics/';
 // readiness check takes.
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 
-// The page's words in each language it offers, reviewed against src/i18n/en-GB.ts, zh-Hans.ts and ms-MY.ts (VNG-4):
-// its title and description, the skip link, the switcher's legend and what its status says on a change to it, the
-// machine-translation note's title and text (on a translated page alone; the neutral pack has no address, so no link),
-// and the content's three paragraphs. Each language's name is its own, the shared one (shared/core/language/).
+// The page's words in each language it offers (VNG-4): its title and description, the skip link, the switcher's legend
+// and what its status says on a change to it, the machine-translation note's title and text (on a translated page
+// alone, while its table is unreviewed; the neutral pack has no address, so no link), and the content's three
+// paragraphs. English's are reviewed against src/i18n/en-GB.ts; Chinese and Malay are read from the register's tables,
+// shared/i18n/tables/name-graphics.<tag>.json (VNG-12), as src/i18n/register-tables.ts reads them: the table's text
+// where it has some, not blank, with English's placeholder names, English's otherwise. Each language's name is its own,
+// the shared one (shared/core/language/).
+const ENGLISH = {
+  name: 'English',
+  title: 'Video Name Graphics',
+  description: 'Make a name graphic for your video, saved as a transparent video for Clipchamp or as a still picture, without uploading anything.',
+  skip: 'Skip to main content',
+  label: 'Page language',
+  switched: 'Page language: {name}.',
+  machine: ['Machine translation', 'A computer translated this page from English, so some words may be wrong.'],
+  lede: [
+    'Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
+    'The graphic is made on your device, and nothing you type is uploaded.',
+    'This preview cannot make a graphic yet.',
+  ],
+};
+// A placeholder by the shared compiler's grammar (shared/core/language/compile.ts): `{name}`, a letter then letters or digits.
+const placeholderNames = (text) => [...new Set([...text.matchAll(/\{([A-Za-z][A-Za-z0-9]*)\}/g)].map((m) => m[1]))].sort().join(' ');
+/** A language's words from its register table, each English's where the table has none to give. */
+function wordsIn(tag, name) {
+  const table = JSON.parse(readFileSync(new URL(`../../../shared/i18n/tables/name-graphics.${tag}.json`, import.meta.url), 'utf8'));
+  const text = (key, english) => {
+    const given = Object.hasOwn(table.messages, key) ? table.messages[key]?.text : undefined;
+    // Its spaces collapsed and trimmed, as the browser reads a title and as `shows`, `focused` and the journeys read the
+    // page's text: the register keeps a translator's spaces as they were typed.
+    return (typeof given === 'string' && given.trim() !== '' && placeholderNames(given) === placeholderNames(english) ? given : english).replace(/\s+/g, ' ').trim();
+  };
+  return {
+    name,
+    title: text('app.title', ENGLISH.title),
+    description: text('app.description', ENGLISH.description),
+    skip: text('app.skipLink', ENGLISH.skip),
+    label: text('language.label', ENGLISH.label),
+    switched: text('language.switched', ENGLISH.switched).replaceAll('{name}', name),
+    note: table.reviewed ? null : [text('language.machine.title', ENGLISH.machine[0]), text('language.machine.text', ENGLISH.machine[1])],
+    lede: [text('lede.promise', ENGLISH.lede[0]), text('lede.privacy', ENGLISH.lede[1]), text('lede.empty', ENGLISH.lede[2])],
+  };
+}
 const WORDS = {
   'en-GB': {
-    name: 'English',
-    title: 'Video Name Graphics',
-    description: 'Make a name graphic for your video, saved as a transparent video for Clipchamp or as a still picture, without uploading anything.',
-    skip: 'Skip to main content',
-    label: 'Page language',
-    switched: 'Page language: English.',
+    name: ENGLISH.name,
+    title: ENGLISH.title,
+    description: ENGLISH.description,
+    skip: ENGLISH.skip,
+    label: ENGLISH.label,
+    switched: ENGLISH.switched.replaceAll('{name}', ENGLISH.name),
     note: null,
-    lede: [
-      'Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
-      'The graphic is made on your device, and nothing you type is uploaded.',
-      'This preview cannot make a graphic yet.',
-    ],
+    lede: ENGLISH.lede,
   },
-  'zh-Hans': {
-    name: '中文',
-    title: '视频姓名字幕',
-    description: '为您的视频制作姓名字幕，保存为可在 Clipchamp 中使用的透明视频或静态图片，无需上传任何内容。',
-    skip: '跳至内容',
-    label: '页面语言',
-    switched: '页面语言：中文。',
-    note: ['机器翻译', '本页面由机器从英文翻译而来，部分措辞可能有误。'],
-    lede: [
-      '为您的视频制作姓名字幕：您的姓名，以及（如需要）姓名下方最多三行文字，例如您的职务。可将其保存为透明视频，在 Clipchamp 中叠加在您的视频画面上，也可保存为静态图片。',
-      '字幕在您的设备上制作，您输入的任何内容都不会上传。',
-      '此预览版暂时还不能制作字幕。',
-    ],
-  },
-  'ms-MY': {
-    name: 'Bahasa Malaysia',
-    title: 'Grafik Nama Video',
-    description: 'Buat grafik nama untuk video anda, disimpan sebagai video lut sinar untuk Clipchamp atau sebagai gambar pegun, tanpa memuat naik apa-apa.',
-    skip: 'Langkau ke kandungan utama',
-    label: 'Bahasa halaman',
-    switched: 'Bahasa halaman: Bahasa Malaysia.',
-    note: ['Terjemahan mesin', 'Halaman ini diterjemahkan daripada bahasa Inggeris oleh komputer, jadi beberapa perkataan mungkin tidak tepat.'],
-    lede: [
-      'Buat grafik nama untuk video anda: nama anda, dan sehingga tiga baris di bawahnya jika anda mahu, seperti jawatan anda. Simpan sebagai video lut sinar untuk diletakkan di atas rakaman anda dalam Clipchamp, atau sebagai gambar pegun.',
-      'Grafik ini dibuat pada peranti anda, dan apa-apa yang anda taip tidak dimuat naik.',
-      'Pratonton ini belum boleh membuat grafik.',
-    ],
-  },
+  'zh-Hans': wordsIn('zh-Hans', '中文'),
+  'ms-MY': wordsIn('ms-MY', 'Bahasa Malaysia'),
 };
 // The switcher's order, and each language's state names, its tag in lower case and the scheme: English's keep the seed's
 // names, light and dark, which the keyboard functions and the VoiceOver journeys name.
@@ -97,7 +106,7 @@ const INPUTS = 'input, select, textarea, form, [contenteditable]:not([contentedi
 const LIVE = '[role~="status"], [role~="alert"], [role~="log"], [role~="progressbar"], [role~="marquee"], [role~="timer"], [aria-live], output';
 
 // The name of the focused element, or null when focus is on the page itself.
-const focused = (page) => page.evaluate(() => (document.activeElement && document.activeElement !== document.body ? document.activeElement.textContent.trim() : null));
+const focused = (page) => page.evaluate(() => (document.activeElement && document.activeElement !== document.body ? document.activeElement.textContent.replace(/\s+/g, ' ').trim() : null));
 // Whether the skip link has done its work: the content is the page's target, at the address's fragment, and holds
 // focus, so the next Tab goes on from the content (src/ui/App.tsx gives main tabindex -1).
 const skipped = (page) => page.evaluate(() => window.location.hash === '#main' && document.querySelector('main#main:target') !== null && document.activeElement === document.querySelector('main#main'));
@@ -113,18 +122,18 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([type=hidden]):not(
 // before.
 const shows = (page) => page.evaluate(() => ({
   lang: document.documentElement.lang,
-  title: document.title,
-  description: document.querySelector('meta[name="description"]')?.getAttribute('content') ?? null,
-  skip: document.querySelector('a[href="#main"]')?.textContent.trim() ?? null,
-  label: document.querySelector('header legend')?.textContent.trim() ?? null,
+  title: document.title.replace(/\s+/g, ' ').trim(),
+  description: document.querySelector('meta[name="description"]')?.getAttribute('content')?.replace(/\s+/g, ' ').trim() ?? null,
+  skip: document.querySelector('a[href="#main"]')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
+  label: document.querySelector('header legend')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
   current: [...document.querySelectorAll('header button[aria-current="true"]')].map((b) => b.getAttribute('lang')),
-  heading: document.querySelector('h1')?.textContent.trim() ?? null,
-  note: [...document.querySelectorAll('main .notification p')].map((p) => p.textContent.trim()),
+  heading: document.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
+  note: [...document.querySelectorAll('main .notification p')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
   noteLinks: document.querySelectorAll('main .notification a').length,
-  lede: [...document.querySelectorAll('.lede p')].map((p) => p.textContent.trim()),
+  lede: [...document.querySelectorAll('.lede p')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
   // Each button's element, name and own language, and every explicit role in the page: native buttons, the status the
   // one role written (the narrowed exception's 4.1.2, the owner's ruling of 2026-12-08).
-  buttons: [...document.querySelectorAll('header fieldset > div > *')].map((b) => [b.tagName.toLowerCase(), b.textContent.trim(), b.getAttribute('lang')]),
+  buttons: [...document.querySelectorAll('header fieldset > div > *')].map((b) => [b.tagName.toLowerCase(), b.textContent.replace(/\s+/g, ' ').trim(), b.getAttribute('lang')]),
   roles: [...document.querySelectorAll('#root [role]')].map((e) => e.getAttribute('role')),
 }));
 const follows = (seen, tag) => {
@@ -222,19 +231,21 @@ const setup = (tag, colorScheme) => async ({ page }) => {
 // switcher, a group named by its legend, its three buttons, each named in its own language, and its status, empty on
 // opening; the main region, on a translated page the note first, a region named by its title, its link absent on the
 // neutral page; the heading and three paragraphs; and the footer's version line, matched by form.
+// A role and its name, the whole quoted for YAML, so a name the register gives with a colon in it stays one key.
+const named = (role, name, rest = '') => `'${`${role} ${JSON.stringify(name)}${rest}`.replaceAll("'", "''")}'`;
 const snapshot = (tag) => {
   const w = WORDS[tag];
   return [
-    `- link ${JSON.stringify(w.skip)}:`,
+    `- ${named('link', w.skip)}:`,
     '  - /url: "#main"',
     '- banner:',
-    `  - group ${JSON.stringify(w.label)}:`,
+    `  - ${named('group', w.label)}:`,
     `    - text: ${JSON.stringify(w.label)}`,
-    ...NAMES.map((n) => `    - button ${JSON.stringify(n)}`),
+    ...NAMES.map((n) => `    - ${named('button', n)}`),
     '    - status',
     '- main:',
-    ...(w.note ? [`  - region ${JSON.stringify(w.note[0])}:`, ...w.note.map((p) => `    - paragraph: ${JSON.stringify(p)}`)] : []),
-    `  - heading ${JSON.stringify(w.title)} [level=1]`,
+    ...(w.note ? [`  - ${named('region', w.note[0])}:`, ...w.note.map((p) => `    - paragraph: ${JSON.stringify(p)}`)] : []),
+    `  - ${named('heading', w.title, ' [level=1]')}`,
     ...w.lede.map((p) => `  - paragraph: ${JSON.stringify(p)}`),
     '- contentinfo:',
     `  - paragraph: ${VERSION}`,
@@ -298,10 +309,10 @@ export default {
         const tabs = [];
         for (const tag of TAGS) {
           await open(stateName(tag, 'light'));
-          const blocks = await page.locator('main h1, main p, footer p').evaluateAll((els) => els.map((e) => ({ text: e.textContent.trim(), top: e.getBoundingClientRect().top })));
+          const blocks = await page.locator('main h1, main p, footer p').evaluateAll((els) => els.map((e) => ({ text: e.textContent.replace(/\s+/g, ' ').trim(), top: e.getBoundingClientRect().top })));
           const texts = blocks.map((b) => b.text);
           const descending = blocks.every((b, i) => i === 0 || b.top > blocks[i - 1].top);
-          const band = await page.locator('header legend, header button').evaluateAll((els) => els.map((e) => e.textContent.trim()));
+          const band = await page.locator('header legend, header button').evaluateAll((els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
           const ordered = JSON.stringify(texts.slice(0, -1)) === JSON.stringify(reading(tag)) && texts.length === reading(tag).length + 1 && VERSION.test(texts.at(-1) ?? '') && JSON.stringify(band) === JSON.stringify([WORDS[tag].label, ...NAMES]);
           orders.push({ tag, ordered, descending, texts: texts.length });
           const forward = [];
@@ -325,7 +336,7 @@ export default {
           const exit = await page.evaluate(async () => {
             await new Promise((r) => setTimeout(r));
             const a = document.activeElement;
-            return { prevented: window.__vngTab, left: window.__vngLeft, held: a && a !== document.body ? a.textContent.trim() : null, focus: document.hasFocus() };
+            return { prevented: window.__vngTab, left: window.__vngLeft, held: a && a !== document.body ? a.textContent.replace(/\s+/g, ' ').trim() : null, focus: document.hasFocus() };
           });
           const firefox = page.context().browser()?.browserType().name() === 'firefox';
           const out = exit.prevented === false && (firefox ? !exit.left && exit.held === NAMES[2] : exit.held === null && !exit.focus);
@@ -426,7 +437,7 @@ export default {
         const seen = [];
         for (const tag of TAGS) {
           await open(stateName(tag, 'light'));
-          seen.push({ tag, title: await page.title(), heading: (await page.locator('h1').textContent())?.trim() });
+          seen.push({ tag, title: (await page.title()).replace(/\s+/g, ' ').trim(), heading: (await page.locator('h1').textContent())?.replace(/\s+/g, ' ').trim() });
         }
         record('2.4.2', seen.every((x) => x.title === WORDS[x.tag].title && x.title === x.heading), `the one route's title and heading in each language: ${JSON.stringify(seen)}`);
       },
@@ -539,7 +550,7 @@ export default {
         await page.waitForFunction(() => document.documentElement.lang === 'zh-Hans' && document.querySelector('[role="status"]') !== null, null, { timeout: READY_MILLISECONDS });
         await page.waitForTimeout(RESTORE_SETTLE_MILLISECONDS);
         const restored = { lang: (await shows(page)).lang, said: await page.evaluate(() => window.__vngStartup), now: await page.getByRole('status').textContent() };
-        const once = press.said.length === 1 && press.said[0] === WORDS['zh-Hans'].switched && press.drawn && press.focus === WORDS['zh-Hans'].name && press.lang === 'zh-Hans';
+        const once = press.said.length === 1 && press.said[0]?.replace(/\s+/g, ' ').trim() === WORDS['zh-Hans'].switched && press.drawn && press.focus === WORDS['zh-Hans'].name && press.lang === 'zh-Hans';
         const silent = repeat.said.length === 1 && repeat.now === '' && restored.lang === 'zh-Hans' && restored.said.length === 0 && restored.now === '';
         const evidence = JSON.stringify({ live, opening, press, repeat, restored });
         record('3.3.5', inputs === 0, `${inputs} input(s) that take typed or chosen text, so no help is due; the controls are the skip link and three buttons`);
@@ -665,13 +676,13 @@ export default {
         // The status message (4.1.3, SUP05): from the skip link, VoiceOver's find-next-control command reaches the three
         // buttons in turn; pressing Bahasa Malaysia with VoiceOver's own action shows the page in it, and what that
         // press made VoiceOver say holds the status, in the new language, without moving to it. Malay, whose words
-        // VoiceOver separates by spaces, as the report's matcher does.
+        // VoiceOver separates by spaces, as the report's matcher does; its punctuation the matcher's word boundary.
         name: 'language-status-vo',
         state: 'light',
         engines: ['webkit', 'chromium'],
         rows: ['4.1.3', 'SUP05'],
         steps: [...Array.from({ length: 3 }, () => ({ perform: 'findNextControl' })), { act: true }],
-        expected: [{ phrase: NAMES[2], step: 3 }, { phrase: WORDS['ms-MY'].switched.replace(/[.:]/g, ''), step: 4 }],
+        expected: [{ phrase: NAMES[2], step: 3 }, { phrase: WORDS['ms-MY'].switched, step: 4 }],
       },
       {
         // Language of parts (3.1.2): each language's name on its button carries its own `lang`, so VoiceOver reads 中文
