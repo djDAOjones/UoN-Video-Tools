@@ -2,10 +2,12 @@
 // switcher the accessibility gate cannot reach, as it serves the neutral build alone (wish VNG-2.1). Each build is
 // served from its folder at the base path, as GitHub Pages serves the preview, and driven in the root's Chromium
 // (@playwright/test's, the one the gate uses): a choice seeded under the pack's own key is restored, unannounced, and
-// one under another pack's key is not; and in each machine-translated language, chosen on the switcher, the note's
-// link is the pack's `mailto:` (its address, a subject naming the page and the language, percent-encoded, no body),
-// the Tab stop after the third button and back, or, where the pack has no address, absent.
+// one under another pack's key is not; and in each translated language, chosen on the switcher, the note shows while
+// its register table is unreviewed (VNG-12), and its link is the pack's `mailto:` (its address, a subject naming the
+// page and the language, percent-encoded, no body), the Tab stop after the third button and back, or, where the pack
+// has no address, absent.
 
+import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 
 import { chromium } from '@playwright/test'
@@ -27,10 +29,25 @@ function decoded(pathname) {
   }
 }
 
-/** The languages a computer translated, as `src/config/languages.ts` lists them, each with its name in itself. */
+/**
+ * Whether a language's register table (`shared/i18n/tables/name-graphics.<tag>.json`, VNG-12) is unreviewed, so its
+ * page shows the machine-translation note, as `src/i18n/register-tables.ts` rules.
+ *
+ * @param {string} tag the language
+ * @returns {boolean} true while a colleague has not reviewed every message
+ */
+const unreviewed = (tag) =>
+  JSON.parse(
+    readFileSync(
+      new URL(`../../shared/i18n/tables/name-graphics.${tag}.json`, import.meta.url),
+      'utf8',
+    ),
+  ).reviewed !== true
+
+/** The translated languages, each with its name in itself and whether its page shows the note. */
 const TRANSLATED = [
-  { tag: 'zh-Hans', name: '中文' },
-  { tag: 'ms-MY', name: 'Bahasa Malaysia' },
+  { tag: 'zh-Hans', name: '中文', note: unreviewed('zh-Hans') },
+  { tag: 'ms-MY', name: 'Bahasa Malaysia', note: unreviewed('ms-MY') },
 ]
 
 /**
@@ -123,7 +140,7 @@ export async function pageProblems(directory, base, pack, browser, brands) {
     }
     // Each translation, chosen on the switcher: the choice stored under the pack's key and restored when the page opens
     // again; its note, and the note's link where the pack has an address, reached by Tab from the top of the page.
-    for (const { tag, name } of TRANSLATED) {
+    for (const { tag, name, note } of TRANSLATED) {
       const { page, done } = await fresh()
       try {
         const title = await page.title()
@@ -142,12 +159,19 @@ export async function pageProblems(directory, base, pack, browser, brands) {
             `pressing ${name} stored ${JSON.stringify(stored)} under ${languageKey}, and the page opened again as ${JSON.stringify(again)}`,
           )
         }
+        const notes = await page.locator('main .notification').count()
+        if (notes !== (note ? 1 : 0))
+          found.push(
+            `the ${tag} page shows ${notes} machine-translation note(s), not ${note ? 1 : 0}`,
+          )
         const links = page.locator('main .notification a')
         const count = await links.count()
         const href = count === 1 ? ((await links.first().getAttribute('href')) ?? '') : null
-        if (translationFeedback === null && count !== 0)
-          found.push(`the ${tag} note has ${count} link(s), though the pack has no address`)
-        if (translationFeedback !== null && href === null)
+        if ((translationFeedback === null || !note) && count !== 0)
+          found.push(
+            `the ${tag} note has ${count} link(s), though the pack has no address or the page no note`,
+          )
+        if (note && translationFeedback !== null && href === null)
           found.push(`the ${tag} note has ${count} link(s), not the one to ${translationFeedback}`)
         if (translationFeedback !== null && href !== null) {
           const want = `mailto:${translationFeedback.replaceAll('%', '%25')}?subject=${encodeURIComponent(`${title} translation: ${name}`)}`

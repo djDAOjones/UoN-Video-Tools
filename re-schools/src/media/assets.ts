@@ -5,7 +5,7 @@
  * tool runs from any folder.
  */
 import uonLogoUrl from '../../../shared/brand/uon-logo-white.svg?url'
-import { FONT_PATHS, LOGO_RASTER_WIDTH_PX, MUSIC_PATHS, PARTNERS, PROJECT_LOGO_PATH, type Illustration, type PartnerId } from '../config/assets'
+import { FONT_PATHS, LOGO_RASTER_WIDTH_PX, mediaFile, MUSIC_PATHS, PARTNERS, PROJECT_LOGO_PATH, type Illustration, type PartnerId } from '../config/assets'
 import { registerFonts } from '../render/surface'
 
 /** Everything the page draws with and sends to the worker, but the illustration, which follows the user's choice. */
@@ -19,9 +19,12 @@ export interface LoadedAssets {
   readonly closingMusic: ArrayBuffer
 }
 
-/** A media path's full address, from the page's own. */
+/**
+ * A media path's full address, from the page's own. In the flat Xerte build
+ * (UVT-18) the file sits beside the page under its flat name.
+ */
 export function assetUrl(path: string): string {
-  return new URL(path, document.baseURI).href
+  return new URL(mediaFile(path, __MEDIA_FLAT_NAMES__), document.baseURI).href
 }
 
 /** A file's bytes; a missing file is an error that names it. */

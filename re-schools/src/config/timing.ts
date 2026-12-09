@@ -35,8 +35,8 @@ export const ENDING_ENTRANCE = {
   /** The first partner's logo; each later one starts `partnerStaggerSeconds` after the one before. */
   partner: { startSeconds: 0.6, lengthSeconds: 0.5 },
   partnerStaggerSeconds: 0.15,
+  /** The University's logo fades in at its one size: its brand allows a fade or a push, never a scale. */
   uonLogo: { startSeconds: 0.3, lengthSeconds: 0.7 },
-  uonFromScale: 0.96,
   /** How far a logo rises as it arrives, as a fraction of the frame's height. */
   rise: 0.012,
 } as const

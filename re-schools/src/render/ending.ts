@@ -90,7 +90,10 @@ export function drawPartnerCard(
 }
 
 /**
- * Draw the University's card: its white logo on Nottingham Blue.
+ * Draw the University's card: its white logo on Nottingham Blue. The
+ * University's brand allows its mark to fade or push, never to scale, as the
+ * Finisher's closings do (UVT-18, step 2): the card fades in over the one
+ * before, then the logo fades in at its one size, where it stays.
  *
  * @param surface - Where to draw.
  * @param width - The frame's width in pixels.
@@ -105,8 +108,7 @@ export function drawUonCard(surface: Surface, width: number, height: number, log
   surface.fillStyle = ENDING.uonGroundColour
   surface.fillRect(0, 0, width, height)
   const arrived = easeOutCubic(progress(timeSeconds, ENDING_ENTRANCE.uonLogo.startSeconds, ENDING_ENTRANCE.uonLogo.lengthSeconds))
-  const scale = ENDING_ENTRANCE.uonFromScale + (1 - ENDING_ENTRANCE.uonFromScale) * arrived
-  const logoWidth = ENDING.uonLogo.width * width * scale
+  const logoWidth = ENDING.uonLogo.width * width
   const logoHeight = logo.width > 0 ? (logoWidth * logo.height) / logo.width : 0
   surface.globalAlpha = opacity * arrived
   surface.drawImage(logo, ENDING.uonLogo.centreX * width - logoWidth / 2, ENDING.uonLogo.centreY * height - logoHeight / 2, logoWidth, logoHeight)

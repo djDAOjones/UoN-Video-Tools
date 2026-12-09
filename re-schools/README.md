@@ -131,6 +131,28 @@ what Vite wrote, and the page's own mark saying it was built for the
 placeholders. `scripts/media.mjs` is the one script of these to run; the
 others only do what it asks.
 
+### The Xerte package
+
+Xerte is the tool's primary home (UVT-18). From a clean checkout with
+`private-media/` whole:
+
+```bash
+npm run package:xerte
+```
+
+It builds `dist-xerte/` with `vite build --mode xerte` (`npm run
+build:xerte`), as the Finisher builds its own: relocatable (`base: './'`)
+and flat, every file beside `index.html`, each media file under its path
+with `-` for `/` (`media-thumbs-ill-01.png`), which the page reads. The
+build keeps its placeholders; the zip alone gets the organisations' files
+in their place, after the same checks as `npm run build`'s, adapted to the
+flat names. A `README-HOSTING.txt` goes beside them, and the zip is written
+to the root's `release/`, named for the build id. It refuses a dirty tree,
+a missing or incomplete `private-media/`, and any folder. The zip holds the
+organisations' media: it is for the owner's upload to Xerte by hand, never
+for git, GitHub or Pages. `npm run check:build` checks the flat build too,
+with placeholders.
+
 ### What goes in `private-media/`, and where it came from
 
 | Files | Source | Note |
