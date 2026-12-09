@@ -562,12 +562,25 @@ const NOTES: Readonly<Record<string, string>> = {
     'The words of a link on a line of its own, so they must say alone who it is for, where it goes and that it opens in a new tab: use the same words for "new tab" as footer.contact.creators. "Self Service" is the name of the University’s own help website: keep it as it is. "Students:" says who the link is for; use the same pattern as "Staff:" in footer.contact.creators.',
 }
 
-/** A row of the translator's sheet. */
+/**
+ * The words drawn into the finished video, by key or the prefix of their
+ * keys: the title card's labels and the closing card's words (VH-247). The
+ * register marks them drawn, since a change there changes the rendered video.
+ */
+export const DRAWN_WORDS: readonly string[] = ['titleCard.card', 'closing.internalWords']
+
+/** Whether a key is `prefix` or lies under it. */
+const under = (key: string, prefix: string): boolean =>
+  key === prefix || key.startsWith(`${prefix}.`)
+
+/** A row of the translator's sheet, as the translation register takes it (VH-247). */
 export interface SheetRow {
   readonly key: string
   readonly where: string
   readonly english: string
   readonly notes: string
+  /** Drawn into the finished video ({@link DRAWN_WORDS}). */
+  readonly drawn: boolean
 }
 
 /** Where a key shows, by the longest prefix in {@link WHERE}. */
@@ -598,7 +611,13 @@ export function sheetRows(): SheetRow[] {
           '.',
       )
     }
-    return { key, where: whereShown(key), english, notes: notes.join(' ') }
+    return {
+      key,
+      where: whereShown(key),
+      english,
+      notes: notes.join(' '),
+      drawn: DRAWN_WORDS.some((prefix) => under(key, prefix)),
+    }
   })
 }
 

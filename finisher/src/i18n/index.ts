@@ -12,8 +12,9 @@
 import { DEFAULT_LANGUAGE, type LanguageTag } from '../config/languages'
 import { compile, type Compiled, type Shape } from './compile'
 import { enGB } from './en-GB'
-import { msMY } from './ms-MY'
-import { zhHans } from './zh-Hans'
+import { fromRegister, LANGUAGE_META, MACHINE_TRANSLATED, REGISTER_TABLES } from './register-tables'
+
+export { MACHINE_TRANSLATED }
 
 /** The shape every table must have: English's keys, each message a string with English's placeholders. */
 export type Messages = Shape<typeof enGB>
@@ -22,15 +23,16 @@ export type Messages = Shape<typeof enGB>
 export type PageText = Compiled<typeof enGB>
 
 /**
- * Every table the app has, by tag. A language with no table here falls back
+ * Every table the app has, by tag: English its own, Chinese and Malay read
+ * from the translation register's tables (VH-247). A language with no table here falls back
  * to English rather than failing: a missing table is a build-time fact the
  * completeness test reports, never a blank page. Having a table is not being
  * offered: `LANGUAGES_OFFERED` turns a language on.
  */
 export const LANGUAGE_TABLES: Readonly<Partial<Record<LanguageTag, Messages>>> = {
   'en-GB': enGB,
-  'zh-Hans': zhHans,
-  'ms-MY': msMY,
+  'zh-Hans': fromRegister(enGB, REGISTER_TABLES['zh-Hans'], LANGUAGE_META['zh-Hans']),
+  'ms-MY': fromRegister(enGB, REGISTER_TABLES['ms-MY'], LANGUAGE_META['ms-MY']),
 }
 
 const compiled = new Map<LanguageTag, PageText>()
