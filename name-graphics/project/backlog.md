@@ -36,8 +36,6 @@
 
 ### The shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 
-- [~] VNG-12 — Name Graphics' words in the translation register every tool shares — since 2026-11-26
-
 ## Next
 
 The public release.

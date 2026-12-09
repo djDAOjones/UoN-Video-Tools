@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## The shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
+
+- VNG-12 — Name Graphics' words in the translation register every tool shares: its rows from `src/i18n/sheet.ts`, six joined with the Finisher's by the parent's UVT-17, none drawn, and the page reading its Chinese and Malay from the register's tables through a thin loader, the machine-translation note by each table's `reviewed`, its hand-written tables deleted (2026-12-09) — see decisions
+
 ## Phase 1 — the seed, the brand packs and the output format
 
 - VNG-1 — the seed: the Finisher's tooling, core and tokens copied at 27f51dd, the neutral pack's grey palette at AAA, a page shell, the gate green and the preview deployed (2026-11-05) — see decisions
