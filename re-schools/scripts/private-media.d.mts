@@ -36,7 +36,13 @@ export declare function buildRecordPath(out: string): string
 export declare function readBuildRecord(recordFile: string): ReadonlyMap<string, string> | null
 
 /** What stops a build being one a public host may carry, each thing named, the files but the media held to the build's record; none for a build with the placeholders and nothing else. */
-export declare function buildProblems(out: string, record: ReadonlyMap<string, string> | null): string[]
+export declare function buildProblems(out: string, record: ReadonlyMap<string, string> | null, layout?: { flat?: boolean }): string[]
+
+/** A media file's name in the flat Xerte build: its path from the page's folder with each `/` a `-` (UVT-18). */
+export declare function flatMediaName(path: string): string
+
+/** The flat names of media paths, each path with its own, no two the same with case ignored. */
+export declare function flatMediaNames(paths: Iterable<string>): Map<string, string>
 
 /** A file's name in git, worked out with no git. */
 export declare function gitName(file: string): string
@@ -50,5 +56,20 @@ export declare const MEDIA_KIND_META: string
 /** Which media a build's page was built for, as its one meta element of that name in the head says, or null where it has not exactly one or the page has not the plain shape Vite writes. */
 export declare function builtMediaKind(out: string): string | null
 
+/** Which media a page was built for, read from its text as `builtMediaKind` reads a build's page. */
+export declare function pageMediaKind(page: string): string | null
+
 /** A folder the placing of the set works in, inside the private folder, by its name. */
 export declare const PLACING_PREFIX: string
+
+/** The folders this tool's builds are written to. */
+export declare const BUILD_FOLDERS: readonly string[]
+
+/** Whether a server of this tool refuses an address: the private folder, or any of its build folders, whatever the case. */
+export declare function refusedAddress(path: string, where: { base: string; root: string; outName: string }): boolean
+
+/** One line of `git ls-files -s -z`, split at its first tab only. */
+export declare function indexEntry(entry: string): { mode: string; name: string; path: string }
+
+/** The name of a zip of this tool made with the organisations' media. */
+export declare const PACKAGE_NAME: RegExp

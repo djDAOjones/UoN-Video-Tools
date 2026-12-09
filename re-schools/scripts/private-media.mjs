@@ -14,7 +14,7 @@
 // run with the files to put right, so no half set is ever served or built.
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
+import { join, posix, resolve, sep } from 'node:path'
 import { TextDecoder } from 'node:util'
 import { fileURLToPath } from 'node:url'
 
@@ -46,6 +46,48 @@ export function readBuildRecord(recordFile) {
   } catch {
     return null
   }
+}
+
+/** The folders this tool's builds are written to: the Pages build's and the flat Xerte build's (UVT-18). */
+export const BUILD_FOLDERS = ['dist', 'dist-xerte']
+
+/**
+ * Whether a server of this tool refuses an address, whatever its case: one
+ * that names the private folder, or any of this tool's build folders (the
+ * one this run writes and every other), from the page's own address or by
+ * its place on this disk as `/@fs/` reads it. So a dev server in one mode
+ * never gives out a build made in the other.
+ * @param {string} path the address's path, decoded
+ * @param {{ base: string, root: string, outName: string }} where the server's base, the tool's folder's name and this run's build folder's name
+ * @returns {boolean} whether it is refused
+ */
+export function refusedAddress(path, { base, root, outName }) {
+  // Read as the file system will be asked: backslashes as slashes, and `.`, `..` and doubled slashes resolved, so an
+  // address that names a build folder the long way round is refused as the short one is.
+  const lower = posix.normalize(`/${path.replaceAll('\\', '/')}`).toLowerCase()
+  const names = new Set([outName, ...BUILD_FOLDERS].map((name) => name.toLowerCase()))
+  if (lower.includes('private-media')) return true
+  return [...names].some((name) => lower.startsWith(`${base}${name}/`.toLowerCase()) || lower.includes(`/${root}/${name}/`.toLowerCase()))
+}
+
+/**
+ * The name of a zip of this tool made with the organisations' media: the
+ * Xerte package's (`uon-re-schools-video-tool-<build id>-xerte.zip`) and any
+ * earlier copy's. The media check refuses one staged or in a commit anywhere
+ * in the repository, and git ignores it everywhere.
+ */
+export const PACKAGE_NAME = /(?:^|\/)[^/]*re-schools-video-tool[^/]*\.zip$/i
+
+/**
+ * One line of `git ls-files -s -z`, `mode name stage<TAB>path`: split at its
+ * first tab only, since a path may hold tabs of its own.
+ * @param {string} entry the line
+ * @returns {{ mode: string, name: string, path: string }} its mode, git name and whole path
+ */
+export function indexEntry(entry) {
+  const tab = entry.indexOf('\t')
+  const [mode = '', name = ''] = (tab === -1 ? entry : entry.slice(0, tab)).split(' ')
+  return { mode, name, path: tab === -1 ? '' : entry.slice(tab + 1) }
 }
 
 /** The folder that holds the organisations' media on this disk. */
@@ -101,6 +143,46 @@ const INLINE_MEDIA = /data:(?:image|audio|video|font|application)\//i
 /** Where the build writes its scripts and styles. */
 const BUILT_TEXT_PLACE = /^assets\/[^/]+\.(?:js|css)$/
 
+/** Where the flat Xerte build writes them: beside the page. */
+const FLAT_TEXT_PLACE = /^[^/]+\.(?:js|css)$/
+
+/** A media path the flat build can name: under `media/`, each part of letters, digits, dots, hyphens and underscores. */
+const FLAT_NAMEABLE = /^media(?:\/[A-Za-z0-9_][A-Za-z0-9._-]*)+$/
+
+/**
+ * A media file's name in the flat Xerte build (UVT-18), where every file sits
+ * beside the page: its path with each `/` a `-`, so
+ * `media/illustrations/ill-01.png` is `media-illustrations-ill-01.png` and
+ * its thumbnail `media-thumbs-ill-01.png`.
+ * @param {string} path the file's path from the page's folder, under `media/`
+ * @returns {string} its flat name
+ * @throws {Error} for a path not under `media/` or not plainly named
+ */
+export function flatMediaName(path) {
+  if (!FLAT_NAMEABLE.test(path)) throw new Error(`${path} is not a media path the flat build can name`)
+  return path.split('/').join('-')
+}
+
+/**
+ * The flat names of media paths, each path with its own: no two the same,
+ * case ignored, as Xerte's disk and the owner's may ignore it.
+ * @param {Iterable<string>} paths the paths, each under `media/`
+ * @returns {Map<string, string>} each path with its flat name, in the paths' order
+ * @throws {Error} for a path `flatMediaName` refuses, or two paths whose flat names are one
+ */
+export function flatMediaNames(paths) {
+  const names = new Map()
+  const taken = new Map()
+  for (const path of paths) {
+    const name = flatMediaName(path)
+    const other = taken.get(name.toLowerCase())
+    if (other !== undefined && other !== path) throw new Error(`${other} and ${path} have one flat name, ${name}`)
+    taken.set(name.toLowerCase(), path)
+    names.set(path, name)
+  }
+  return names
+}
+
 /** A file's bytes as text, or null where they are not: not UTF-8, or holding a NUL, as a picture or a sound does. */
 function asText(bytes) {
   try {
@@ -125,13 +207,23 @@ export const PLACING_PREFIX = '.placing-'
  * Every file but the pinned media must also be one the build's record says
  * Vite wrote, with the same bytes, and every file the record names must be
  * there.
+ * The Xerte build (UVT-18) is flat: every file beside the page, the media
+ * under their flat names (`flatMediaName`) and the scripts and styles at the
+ * top, and a file in a folder is named.
  * @param {string} out the build's folder
  * @param {ReadonlyMap<string, string> | null} record what Vite wrote, from `readBuildRecord`
+ * @param {{ flat?: boolean }} [layout] `flat` for the Xerte build
  * @returns {string[]} each thing wrong, none for a build with the placeholders and nothing else
  */
-export function buildProblems(out, record) {
-  const { published, imports } = mediaPins()
-  const pinnedImports = new Set(imports.values())
+export function buildProblems(out, record, { flat = false } = {}) {
+  const pins = mediaPins()
+  const pinnedImports = new Set(pins.imports.values())
+  // Each pinned file by where the build holds it: under media/, or beside the page by its flat name.
+  const published = flat
+    ? new Map([...flatMediaNames(pins.published.keys())].map(([path, name]) => [name, pins.published.get(path) ?? '']))
+    : pins.published
+  const isMedia = flat ? (/** @type {string} */ path) => published.has(path) : (/** @type {string} */ path) => path.startsWith('media/')
+  const textPlace = flat ? FLAT_TEXT_PLACE : BUILT_TEXT_PLACE
   let entries = []
   try {
     if (!lstatSync(join(out, 'index.html')).isFile()) return [`${out} has no index.html: it is not a finished build`]
@@ -149,16 +241,17 @@ export function buildProblems(out, record) {
       continue
     }
     const file = join(out, ...path.split('/'))
+    if (flat && path.includes('/')) wrong.push(`${path} is in a folder, and the Xerte build is flat`)
     // Whatever it is called and wherever it sits: a file of the private set, now or before, by its fingerprint.
     if (organisations.has(gitName(file))) wrong.push(`${path} is one of the organisations' files`)
-    if (!path.startsWith('media/') && record !== null && record.get(path) !== fileHash(file)) {
+    if (!isMedia(path) && record !== null && record.get(path) !== fileHash(file)) {
       wrong.push(`${path} is not a file the build's record says Vite wrote, with these bytes`)
     }
-    if (path.startsWith('media/')) {
+    if (isMedia(path)) {
       if (published.get(path) !== fileHash(file)) wrong.push(`${path} is not a file scripts/media-manifest.json pins`)
     } else if (TEXT_NAME.test(path)) {
-      // The build writes its page at the top and its scripts and styles in assets/, each as text.
-      if (path !== 'index.html' && !BUILT_TEXT_PLACE.test(path)) wrong.push(`${path} is not where the build writes its page, scripts and styles`)
+      // The build writes its page at the top and its scripts and styles in assets/, or beside the page in the flat build, each as text.
+      if (path !== 'index.html' && !textPlace.test(path)) wrong.push(`${path} is not where the build writes its page, scripts and styles`)
       const text = asText(readFileSync(file))
       if (text === null) wrong.push(`${path} is not text: a file renamed, not one the build wrote`)
       else if (INLINE_MEDIA.test(text)) wrong.push(`${path} carries media inline`)
@@ -211,6 +304,16 @@ export function builtMediaKind(out) {
   } catch {
     return null
   }
+  return pageMediaKind(page)
+}
+
+/**
+ * Which media a page was built for, as its own mark says, read from its text:
+ * as `builtMediaKind` reads a build's page.
+ * @param {string} page the page's text
+ * @returns {string | null} `project`, `placeholder`, or null where the head has not exactly one such meta element
+ */
+export function pageMediaKind(page) {
   // Read only where the page has the plain shape Vite writes, so no reading of it here can differ from the browser's:
   // the doctype and the html start tag before an explicit head; in the head, with only HTML's whitespace between them,
   // meta, link and base tags, a title of plain text and scripts with no content, each tag's attributes read whole;

@@ -6,13 +6,14 @@
  * repository, in place of the repository's placeholders.
  */
 import { execSync } from 'node:child_process'
-import { createReadStream, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { createReadStream, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { searchForWorkspaceRoot, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 import pkg from './package.json' with { type: 'json' }
-import { buildRecordPath, fileHash, MEDIA_KIND_META, mediaPins, privateMediaSet, SOURCE_NAME } from './scripts/private-media.mjs'
+import { BUILD_FOLDERS, buildRecordPath, fileHash, flatMediaNames, MEDIA_KIND_META, mediaPins, privateMediaSet, refusedAddress, SOURCE_NAME } from './scripts/private-media.mjs'
 
 /** The commit-pinned build trace, `v<version>+<yyyymmdd>.<sha>`: non-secret, safe to show and copy. */
 function buildId(): string {
@@ -48,9 +49,6 @@ const LOOPBACK_HOSTS: ReadonlySet<string | boolean | undefined> = new Set([undef
 /** The media types served from the folder. */
 const MEDIA_TYPES: Readonly<Record<string, string>> = { '.png': 'image/png', '.svg': 'image/svg+xml', '.wav': 'audio/wav' }
 
-/** The folder's name, as an address would carry it. */
-const PRIVATE_FOLDER = 'private-media'
-
 /** The answer to an address that names the private folder or a build's. */
 const FORBIDDEN = 403
 
@@ -78,16 +76,14 @@ const ASSET_QUERIES = ['url', 'raw', 'inline', 'no-inline'] as const
  */
 function privateMedia(): Plugin {
   let base = '/'
-  let refusedStart = ''
-  let refusedAnywhere: readonly string[] = []
+  let where = { base, root: '', outName: '' }
   return {
     name: 're-schools-private-media',
     configResolved(config) {
       base = config.base
-      const outName = basename(resolve(config.root, config.build.outDir)).toLowerCase()
-      // The build folder, named from the page's own address, and by its place on this disk as `/@fs/` reads it.
-      refusedStart = `${base}${outName}/`.toLowerCase()
-      refusedAnywhere = [`/${basename(config.root)}/${outName}/`.toLowerCase(), PRIVATE_FOLDER]
+      // Every build folder, this run's and the other mode's (UVT-18), named from the page's own address and by its place
+      // on this disk as `/@fs/` reads it.
+      where = { base, root: basename(config.root), outName: basename(resolve(config.root, config.build.outDir)) }
     },
     configureServer(server) {
       if (!LOOPBACK_HOSTS.has(server.config.server.host)) throw new Error(NETWORK_REFUSED)
@@ -99,8 +95,7 @@ function privateMedia(): Plugin {
           // Not an address this server reads: left to Vite.
         }
         // Whatever its case, as this disk's file system reads names.
-        const lower = path.toLowerCase()
-        if (lower.startsWith(refusedStart) || refusedAnywhere.some((part) => lower.includes(part))) {
+        if (refusedAddress(path, where)) {
           response.statusCode = FORBIDDEN
           response.end()
           return
@@ -183,38 +178,95 @@ function buildRecord(): Plugin {
   }
 }
 
-export default defineConfig({
-  base: process.env['BASE_PATH'] ?? '/',
-  plugins: [privateMedia(), pinnedImports(), buildRecord()],
-  server: {
-    port: Number(process.env['PORT']) || 5175,
-    fs: {
-      allow: [searchForWorkspaceRoot(import.meta.dirname), resolve(import.meta.dirname, '../shared')],
+/**
+ * The pinned media beside the page under their flat names, for the Xerte
+ * build (UVT-18): `publicDir` is off there, so nothing else under `public/`
+ * reaches it. Each file is the placeholder or open file the manifest pins;
+ * `scripts/package-xerte.mjs` puts the organisations' own in the zip in
+ * their place, never in this folder.
+ */
+function emitMediaFlat(names: ReadonlyMap<string, string>): Plugin {
+  let root = import.meta.dirname
+  return {
+    name: 're-schools-media-flat',
+    apply: 'build',
+    configResolved(config) {
+      root = config.root
     },
-  },
-  define: {
-    __APP_VERSION__: JSON.stringify(`v${pkg.version}`),
-    __BUILD_ID__: JSON.stringify(buildId()),
-    // Which media this copy holds, so a copy with placeholders says so on its page.
-    __MEDIA_KIND__: JSON.stringify(MEDIA.kind),
-  },
-  worker: { format: 'es', plugins: () => [pinnedImports()] },
-  // The worker's one library, found before the first video is made: found late, the dev server reloads the page.
-  optimizeDeps: { include: ['mediabunny'] },
-  build: {
-    target: 'esnext',
-    sourcemap: false,
-    rollupOptions: {
-      input: { app: 'index.html' },
+    generateBundle() {
+      const pins = mediaPins().published
+      for (const [path, fileName] of names) {
+        // Read once and held to its pin before it is written, so `vite build --mode xerte` alone emits only pinned bytes.
+        const source = readFileSync(resolve(root, 'public', ...path.split('/')))
+        if (createHash('sha256').update(source).digest('hex') !== pins.get(path)) this.error(`public/${path} is not the file scripts/media-manifest.json pins: the Xerte build emits only pinned media`)
+        this.emitFile({ type: 'asset', fileName, source })
+      }
     },
-  },
-  test: {
-    environment: 'node',
-    pool: 'forks',
-    maxWorkers: 3,
-    allowOnly: false,
-    passWithNoTests: false,
-    // The shared modules this tool imports are tested under its build values too, as in every tool that imports them.
-    include: ['src/**/*.test.ts', '../shared/core/**/*.test.ts'],
-  },
+  }
+}
+
+/** Vite 8.2.2's own `server.fs.deny`, which a list in the configuration replaces rather than extends. */
+const VITE_DENIED = ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**']
+
+/** A path as a glob that matches it alone: each character a glob reads as special, escaped. */
+function globEscaped(path: string): string {
+  return path.split(sep).join('/').replace(/[*?[\]{}()!+@|\\]/g, '\\$&')
+}
+
+/** The mode of the Xerte build, `vite build --mode xerte`. */
+const XERTE_MODE = 'xerte'
+
+export default defineConfig(({ mode }) => {
+  // The Xerte package (UVT-18), as the Finisher's: relocatable, because Xerte serves an upload from a folder whose
+  // address is not known until it exists; and flat, every file beside `index.html`, as Xerte takes an upload. The
+  // media take flat names, an illustration and its thumbnail each its own, which the page reads through
+  // `__MEDIA_FLAT_NAMES__`. The render worker loads nothing by address: the page sends it every file's bytes.
+  const xerte = mode === XERTE_MODE
+  const flatNames = xerte ? flatMediaNames(mediaPins().published.keys()) : null
+  return {
+    base: xerte ? './' : (process.env['BASE_PATH'] ?? '/'),
+    publicDir: xerte ? false : 'public',
+    plugins: [privateMedia(), pinnedImports(), buildRecord(), ...(flatNames === null ? [] : [emitMediaFlat(flatNames)])],
+    server: {
+      port: Number(process.env['PORT']) || 5175,
+      fs: {
+        allow: [searchForWorkspaceRoot(import.meta.dirname), resolve(import.meta.dirname, '../shared')],
+        // Vite's own refusals, which a list here replaces, and this tool's private folder and both its build folders
+        // (UVT-18), each by its own place on this disk, never a name another package's files share (Vite's client is in
+        // its `dist/`): behind the address check `privateMedia()` makes first.
+        deny: [...VITE_DENIED, ...['private-media', ...BUILD_FOLDERS].map((name) => `${globEscaped(resolve(import.meta.dirname, name))}/**`)],
+      },
+    },
+    define: {
+      __APP_VERSION__: JSON.stringify(`v${pkg.version}`),
+      __BUILD_ID__: JSON.stringify(buildId()),
+      // Which media this copy holds, so a copy with placeholders says so on its page.
+      __MEDIA_KIND__: JSON.stringify(MEDIA.kind),
+      // Each media path's flat name in the Xerte build; null where the media keep their folders.
+      __MEDIA_FLAT_NAMES__: JSON.stringify(flatNames === null ? null : Object.fromEntries(flatNames)),
+    },
+    worker: { format: 'es', plugins: () => [pinnedImports()] },
+    // The worker's one library, found before the first video is made: found late, the dev server reloads the page.
+    optimizeDeps: { include: ['mediabunny'] },
+    build: {
+      target: 'esnext',
+      // The Xerte build's own folder, so it never stands in for the preview's; `--outDir` overrides.
+      outDir: xerte ? 'dist-xerte' : 'dist',
+      // Flat for Xerte: the scripts and styles beside `index.html` rather than in `assets/`.
+      assetsDir: xerte ? '' : 'assets',
+      sourcemap: false,
+      rollupOptions: {
+        input: { app: 'index.html' },
+      },
+    },
+    test: {
+      environment: 'node',
+      pool: 'forks',
+      maxWorkers: 3,
+      allowOnly: false,
+      passWithNoTests: false,
+      // The shared modules this tool imports are tested under its build values too, as in every tool that imports them.
+      include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs', '../shared/core/**/*.test.ts'],
+    },
+  }
 })
