@@ -16,8 +16,9 @@ export const STAFF_WORDS: boolean = typeof __EDITION__ === 'undefined' || __EDIT
 
 /**
  * The staff edition's own messages, by key, in every table: each written
- * `STAFF_WORDS ? value : fallback`. `scripts/strings-table.mjs` writes the
- * guard on each when it regenerates a translated table;
+ * `STAFF_WORDS ? value : fallback` in the English table; the student
+ * edition's translated tables leave them out, and `vite.config.ts` strips
+ * them from a student table before bundling (VH-247);
  * `staff-words.test.ts` holds every table to it in both editions;
  * `check-build` holds each value present in the staff edition's shipped text
  * and absent from the student's.
