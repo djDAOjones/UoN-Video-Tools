@@ -25,11 +25,17 @@ import {
 } from '../i18n/sheet'
 import { STAFF_ONLY_KEYS } from './staff-words'
 
-/** Every table and the staff edition's config values, as `edition` loads them. */
+/**
+ * Every table the page shows, read from the translation register for the
+ * translated languages (VH-247), the historical generated modules the root's
+ * seed still reads, and the staff edition's config values, as `edition`
+ * loads them.
+ */
 async function loaded(edition: 'staff' | 'student') {
   vi.stubGlobal('__EDITION__', edition)
   vi.resetModules()
   const { enGB } = await import('../i18n/en-GB')
+  const { LANGUAGE_TABLES } = await import('../i18n/index')
   const { msMY } = await import('../i18n/ms-MY')
   const { zhHans } = await import('../i18n/zh-Hans')
   const { EDITION_ADDRESSES, EDITION_NAMES } = await import('./edition-build')
@@ -38,7 +44,11 @@ async function loaded(edition: 'staff' | 'student') {
     new Map(messagesOf(table).map(({ key, english }) => [key, english]))
   return {
     objects: { 'ms-MY': msMY, 'zh-Hans': zhHans },
-    tables: { 'en-GB': messages(enGB), 'ms-MY': messages(msMY), 'zh-Hans': messages(zhHans) },
+    tables: {
+      'en-GB': messages(enGB),
+      'ms-MY': messages(LANGUAGE_TABLES['ms-MY']!),
+      'zh-Hans': messages(LANGUAGE_TABLES['zh-Hans']!),
+    },
     config: [EDITION_NAMES.staff, EDITION_ADDRESSES.staff, CREATORS_TEAM_URL, FEEDBACK_FORM_URLS.staff],
   }
 }
@@ -63,9 +73,10 @@ describe('the staff edition’s own words (VH-129)', () => {
     for (const [tag, table] of Object.entries(student.tables)) {
       const changed = [...table].filter(([key, text]) => staff.tables[tag as 'en-GB']?.get(key) !== text)
       expect(changed.map(([key]) => key).sort(), tag).toEqual([...STAFF_ONLY_KEYS].sort())
-      // What is left is the message's placeholders alone, so a template stays one.
+      // What is left is English's placeholders alone, so a template stays one:
+      // the student table has no staff word, so the loader shows English's (VH-247).
       for (const [key, text] of changed) {
-        expect(text, `${tag} ${key}`).toBe(placeholdersOf(staff.tables[tag as 'en-GB'].get(key)!))
+        expect(text, `${tag} ${key}`).toBe(placeholdersOf(staff.tables['en-GB'].get(key)!))
       }
     }
     expect(student.config).toEqual(['', '', '', ''])

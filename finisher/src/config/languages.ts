@@ -7,6 +7,9 @@
  * chose on 2026-10-18 to offer them live, marked on the page as machine
  * translation, and to have a native-speaking colleague at each campus check
  * the live page rather than sign off a sheet first (decisions, 2026-10-18).
+ * Their words come from the translation register every tool shares, and a
+ * language's machine-translation note goes when its table is wholly reviewed
+ * (`src/i18n/register-tables.ts`, VH-247).
  */
 
 /** BCP 47 tags, as `document.documentElement.lang` and `Intl` take them. */
@@ -35,13 +38,6 @@ export const LANGUAGE_NAMES: Readonly<Record<LanguageTag, string>> = {
  * that remembered it falls back to English (`readLanguagePreference`).
  */
 export const LANGUAGES_OFFERED: readonly LanguageTag[] = ['en-GB', 'zh-Hans', 'ms-MY']
-
-/**
- * The languages whose tables a computer translated, each marked so on the
- * page with an email link for better wording (decisions, 2026-10-18). A
- * language comes off this list when its campus colleague has checked it.
- */
-export const MACHINE_TRANSLATED: readonly LanguageTag[] = ['zh-Hans', 'ms-MY']
 
 /** Where the chosen language is remembered, in this browser only. Nothing about it leaves the device. */
 export const LANGUAGE_PREFERENCE_KEY = 'uon-video-helper:language'

@@ -13,9 +13,12 @@
 import { describe, expect, it } from 'vitest'
 
 import { enGB } from '../i18n/en-GB'
-import { msMY } from '../i18n/ms-MY'
-import { zhHans } from '../i18n/zh-Hans'
+import { LANGUAGE_TABLES } from '../i18n/index'
 import { createPreviewRefusal, firstSentence, type SaidNode } from './preview-refusal'
+
+// The tables the page shows, read from the translation register (VH-247).
+const zhHans = LANGUAGE_TABLES['zh-Hans']!
+const msMY = LANGUAGE_TABLES['ms-MY']!
 
 /** Each table's message, the first sentence kept byte for byte, and the sentence removed with the gap before it. */
 const tables = [
