@@ -856,79 +856,56 @@ test('no run writes inside a tool’s folder, by link, by a name in another case
   assert.ok(!existsSync(nowhere))
 })
 
-test('the Finisher’s rows: the staff edition’s words in that edition alone, the words drawn into the video marked by key or prefix, and a list out of step named, not thrown', () => {
+test('the Finisher’s rows: the staff edition’s words in that edition alone, each row drawn into the video as it says, and a staff word or a row out of step named, not thrown', () => {
   const sheet = [
-    { key: 'app.title.staff', where: 'heading', english: 'UoN Staff Video Finisher', notes: 'a name' },
-    { key: 'titleCard.card.made', where: 'drawn', english: 'Made', notes: '' },
-    { key: 'titleCard.cardinal', where: 'page', english: 'Cardinal', notes: '' },
-    { key: 'closing.internalWords', where: 'drawn', english: 'Internal', notes: '' },
+    { key: 'app.title.staff', where: 'heading', english: 'UoN Staff Video Finisher', notes: 'a name', drawn: false },
+    // Each row as it says, never by its key: the flags here are not the old prefix list's.
+    { key: 'titleCard.card.made', where: 'page', english: 'Made', notes: '', drawn: false },
+    { key: 'titleCard.cardinal', where: 'drawn', english: 'Cardinal', notes: '', drawn: true },
+    { key: 'closing.internalWords', where: 'drawn', english: 'Internal', notes: '', drawn: true },
   ]
   const { rows, notes } = finisherRows(sheet, ['app.title.staff'])
   assert.deepEqual(notes, [])
   assert.deepEqual(rows[0], { tool: 'finisher', key: 'app.title.staff', english: 'UoN Staff Video Finisher', products: ['finisher-staff'], where: 'heading', note: 'a name', drawn: false })
-  assert.deepEqual(rows.map(({ products, drawn }) => [products.length, drawn]), [[1, false], [2, true], [2, false], [2, true]])
-  assert.deepEqual(finisherRows(sheet, ['app.title.gone'], ['titleCard.card', 'closing.words']).notes, [
+  assert.deepEqual(rows.map(({ products, drawn }) => [products.length, drawn]), [[1, false], [2, false], [2, true], [2, true]])
+  const unsaid = sheet.map(({ drawn, ...row }, index) => (index === 0 ? row : { ...row, drawn: index === 1 ? 'yes' : drawn }))
+  const out = finisherRows(unsaid, ['app.title.gone'])
+  assert.deepEqual(out.notes, [
     "the Finisher's staff word app.title.gone is no message of its English table",
-    "the drawn words closing.words name no message of the Finisher's English table",
+    "2 of the Finisher's rows, app.title.staff the first, do not say whether they are drawn into the video",
   ])
+  assert.deepEqual(out.rows.map(({ drawn }) => drawn), [false, false, true, true])
 })
 
 /**
- * A Finisher of the test's own: a sheet of three messages in two languages, `more` replacing any part.
+ * A Finisher of the test's own: four rows, and a filled sheet of three in two languages, `more` replacing any part.
  *
  * @param {Record<string, unknown>} [more]
  * @returns {import('./translations.mjs').Finisher}
  */
 function fakeFinisher(more = {}) {
   const rows = [
-    { key: 'app.title.staff', where: 'heading', english: 'Staff Finisher', notes: '' },
-    { key: 'language.label', where: 'switcher', english: 'Language', notes: '' },
-    { key: 'closing.internalWords', where: 'drawn', english: 'Internal', notes: '' },
-    { key: 'titleCard.card.made', where: 'drawn', english: 'Made', notes: '' },
+    { key: 'app.title.staff', where: 'heading', english: 'Staff Finisher', notes: '', drawn: false },
+    { key: 'language.label', where: 'switcher', english: 'Language', notes: '', drawn: false },
+    { key: 'closing.internalWords', where: 'drawn', english: 'Internal', notes: '', drawn: true },
+    { key: 'titleCard.card.made', where: 'drawn', english: 'Made', notes: '', drawn: true },
   ]
   const filled = [
-    ['key', 'English', 'Chinese (Simplified)', 'Bahasa Malaysia'],
-    ['app.title.staff', 'Staff Finisher', '教职员工', 'Kakitangan'],
-    ['language.label', 'Lang', '语言', 'Bahasa'],
-    ['closing.internalWords', 'Internal', '内部', 'Dalaman'],
+    ['key', 'where it shows on the page', 'English', 'notes', 'Chinese (Simplified)', 'Bahasa Malaysia'],
+    ['app.title.staff', 'heading', 'Staff Finisher', '', '教职员工', 'Kakitangan'],
+    ['language.label', 'switcher', 'Lang', 'a "quoted", note', '语言', 'Bahasa'],
+    ['closing.internalWords', 'drawn', 'Internal', '', '内部', 'Dalaman'],
   ]
-  /** @type {(column: number) => object} */
-  const table = (column) => ({ app: { title: { staff: filled[1]?.[column] } }, language: { label: filled[2]?.[column] }, closing: { internalWords: filled[3]?.[column] } })
-  /** @type {import('./translations.mjs').FinisherSheet} */
-  const sheet = {
-    sheetRows: () => rows,
-    messagesOf: (/** @type {object} */ node) => {
-      /** @type {{ key: string, english: string }[]} */
-      const out = []
-      const walk = (/** @type {unknown} */ at, /** @type {string} */ prefix) => {
-        if (typeof at === 'string') out.push({ key: prefix, english: at })
-        else if (at && typeof at === 'object') for (const [key, value] of Object.entries(at)) walk(value, prefix ? `${prefix}.${key}` : key)
-      }
-      walk(node, '')
-      return out
-    },
-    parseCsv: (/** @type {string} */ text) => text.split('\n').filter(Boolean).map((line) => line.split(',')),
-    translationsFrom: (/** @type {readonly (readonly string[])[]} */ cells, /** @type {string} */ heading) => {
-      const at = cells[0]?.indexOf(heading) ?? -1
-      if (at < 0) throw new Error(`no column ${heading}`)
-      return new Map(cells.slice(1).map((row) => [row[0] ?? '', row[at] ?? '']))
-    },
-    SHEET_LANGUAGES: [
-      { tag: 'zh-Hans', heading: 'Chinese (Simplified)' },
-      { tag: 'ms-MY', heading: 'Bahasa Malaysia' },
-    ],
-    FILLED_SHEET: 'reviews/filled.csv',
-  }
+  const cell = (/** @type {string} */ text) => (/[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text)
   return {
-    sheet: async () => sheet,
+    sheet: async () => ({ sheetRows: () => rows }),
     staff: async () => ['app.title.staff'],
-    table: async (/** @type {string} */ tag) => table(tag === 'zh-Hans' ? 2 : 3),
-    filled: () => filled.map((row) => row.join(',')).join('\n'),
+    filled: (/** @type {string} */ path) => (path === 'reviews/2026-10-18/VH-105-strings-filled.csv' ? `\uFEFF${filled.map((row) => row.map(cell).join(',')).join('\r\n')}\r\n` : null),
     ...more,
   }
 }
 
-test('the Finisher’s rows and drafts are read through one adapter: every message a draft in each language with the English it was made from, any fault in reading it a refusal', async () => {
+test('the Finisher’s rows and drafts are read through one adapter: each filled-sheet row a draft in each language with the English it was made from, both from the frozen filled sheet, any fault in reading it a refusal', async () => {
   const { rows, notes } = await finisherSources(fakeFinisher())
   assert.deepEqual(notes, [])
   assert.deepEqual(rows.map(({ key, products, drawn }) => [key, products.length, drawn]), [['app.title.staff', 1, false], ['language.label', 2, false], ['closing.internalWords', 2, true], ['titleCard.card.made', 2, true]])
@@ -937,19 +914,29 @@ test('the Finisher’s rows and drafts are read through one adapter: every messa
     ['finisher', 'zh-Hans', { 'app.title.staff': '教职员工', 'language.label': '语言', 'closing.internalWords': '内部' }],
     ['finisher', 'ms-MY', { 'app.title.staff': 'Kakitangan', 'language.label': 'Bahasa', 'closing.internalWords': 'Dalaman' }],
   ])
-  assert.equal(drafts[0]?.madeFrom.get('language.label'), 'Lang')
+  assert.deepEqual(Object.fromEntries(drafts[0]?.madeFrom ?? []), { 'app.title.staff': 'Staff Finisher', 'language.label': 'Lang', 'closing.internalWords': 'Internal' })
 
   const refused = (/** @type {RegExp} */ why) => (/** @type {unknown} */ error) => error instanceof Refusal && why.test(error.message)
   const broken = () => {
     throw new Error('the sheet broke')
   }
-  const sheetOf = async (/** @type {Record<string, unknown>} */ part) => ({ ...(await fakeFinisher().sheet()), ...part })
-  await assert.rejects(finisherSources(fakeFinisher({ sheet: () => sheetOf({ sheetRows: broken }) })), refused(/the Finisher's rows cannot be read: the sheet broke/))
+  const sheetText = /** @type {(path: string) => string} */ (fakeFinisher().filled)
+  const withSheet = (/** @type {(text: string) => string} */ change) => fakeFinisher({ filled: (/** @type {string} */ path) => change(sheetText(path)) })
+  await assert.rejects(finisherSources(fakeFinisher({ sheet: async () => ({ sheetRows: broken }) })), refused(/the Finisher's rows cannot be read: the sheet broke/))
   await assert.rejects(finisherSources(fakeFinisher({ sheet: async () => broken() })), refused(/the Finisher's rows cannot be read: the sheet broke/))
   await assert.rejects(finisherSources(fakeFinisher({ staff: async () => 'app.title.staff' })), refused(/STAFF_ONLY_KEYS is not a list of keys/))
   await assert.rejects(finisherDrafts(['fr'], fakeFinisher()), refused(/has no column for fr/))
-  await assert.rejects(finisherDrafts(['zh-Hans'], fakeFinisher({ filled: () => null })), refused(/filled sheet reviews\/filled\.csv does not exist/))
-  await assert.rejects(finisherDrafts(['zh-Hans'], fakeFinisher({ table: async () => undefined })), refused(/has no table zhHans/))
-  await assert.rejects(finisherDrafts(['zh-Hans'], fakeFinisher({ table: async () => ({ language: { label: '別' } }) })), refused(/zh-Hans table and its filled sheet differ at language\.label/))
-  await assert.rejects(finisherDrafts(['zh-Hans'], fakeFinisher({ sheet: () => sheetOf({ parseCsv: broken }) })), refused(/the Finisher's drafts cannot be read: the sheet broke/))
+  await assert.rejects(finisherDrafts(['zh-Hans'], fakeFinisher({ filled: () => null })), refused(/filled sheet reviews\/2026-10-18\/VH-105-strings-filled\.csv does not exist/))
+  await assert.rejects(finisherDrafts(['ms-MY'], withSheet((text) => text.replace('Bahasa Malaysia', 'Malay'))), refused(/has no "key" or "Bahasa Malaysia" column/))
+  await assert.rejects(finisherDrafts(['zh-Hans'], withSheet((text) => text.replace('English', 'Inggeris'))), refused(/has no "key" or "English" column/))
+  await assert.rejects(finisherDrafts(['zh-Hans'], withSheet((text) => `${text}language.label,x,y,,z,w\r\n`)), refused(/holds language\.label twice/))
+  await assert.rejects(finisherDrafts(['zh-Hans'], fakeFinisher({ filled: broken })), refused(/the Finisher's drafts cannot be read: the sheet broke/))
+})
+
+test('a seed from the filled sheet refuses, writing nothing, where the sheet has no draft for one of the Finisher’s rows', async (t) => {
+  const dir = folder(t, (await finisherSources(fakeFinisher())).rows)
+  const drafts = await finisherDrafts(['zh-Hans', 'ms-MY'], fakeFinisher())
+  writeFileSync(join(dir, 'drafts.json'), JSON.stringify(drafts.map(({ texts, madeFrom, ...rest }) => ({ ...rest, texts: Object.fromEntries(texts), madeFrom: Object.fromEntries(madeFrom) }))))
+  await assert.rejects(run(['seed', ...ARGS, '--drafts', 'drafts.json', '--today', '2026-12-03'], dir), (error) => error instanceof Refusal && /zh-Hans has no draft for finisher:titleCard\.card\.made/.test(error.message))
+  assert.deepEqual(readdirSync(dir).sort(), ['drafts.json', 'sources.json'])
 })
