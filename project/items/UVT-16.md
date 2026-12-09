@@ -24,7 +24,7 @@ opened on the owner's word in chat on the root on 2026-12-08, "Yes, start VH-247
 
 Updated: 2026-12-09
 
-Next step: the close. Step 2 landed on VH-247's step 2 (`9ee56b5f`); its handoff through the real Finisher on 2026-12-09: `check` in step, a seed with `--today 2026-12-03` into a register not there before wrote a register and four tables byte-equal to the committed ones, and a second seed changed nothing.
+Next step: None.
 
 Open question: None.
 
@@ -34,3 +34,8 @@ Open question: None.
 - project/decisions.md — UVT-4, 2026-12-03: the register, answer (b), the seed
 - The Finisher's decisions, 2026-12-09, VH-247 — The plan (`a035cb34`, on VH-247's lane branch)
 - project/items/UVT-4.md
+
+## Notes
+
+- 2026-12-09 — Opened on VH-247's request from its lane, under the owner's word in chat on the root on 2026-12-08, which is in force for this item: "Yes, start VH-247". Earlier, on 2026-12-03, in force for the shared work: "I am blocked on VNG items as I cant do clipchamp right now. is it possible you develop other items for the shared codebase? please undertake continuous work as I am going to bed". No other instruction of the owner's is recorded for it.
+- 2026-12-09 — Shipped: the plan `48e8867a`, step 2 `a46e3582` on VH-247's step 2 `9ee56b5f`. The handoff through the real Finisher: `check` in step; a seed with `--today 2026-12-03` into a register not there before wrote a register and four tables byte-equal to the committed ones; a second seed changed nothing. VH-247's step 3 (`e68e8cc3`) then deleted the Finisher's shipped tables and sheet routines, and VH-247 closed at `4f6c096c`. Open: its wishes in project/wish-list.md — `shared/README.md`'s rows once VH-247 closes, the gates' fixed ports, and UVT-11's two path warnings.
