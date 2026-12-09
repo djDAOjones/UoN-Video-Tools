@@ -1,19 +1,33 @@
 /**
- * The page's three tables (VNG-4), after the Finisher's `tables.test.ts`
+ * The page's three tables as it shows them (VNG-4), Chinese and Malay loaded
+ * from the register's tables (VNG-12), after the Finisher's `tables.test.ts`
  * (VH-105): each holds English's keys in English's order, each message
- * English's placeholders, none empty and none left in English by mistake,
- * and each table says the locale of its tag. Read as the translation register
- * will read them (`messagesOf`, VNG-12), so what passes here is what it gets.
+ * English's placeholders, none empty, and each table says the locale of its
+ * tag. None is left in English by mistake: every message the language's
+ * register table gives a fitting translation for shows it; one it has none
+ * for yet shows in English until it does (the parent's answer (b),
+ * 2026-12-03).
  */
 
 import { describe, expect, it } from 'vitest'
 
 import { messagesOf, placeholdersOf } from '../../../shared/i18n/messages'
+import malay from '../../../shared/i18n/tables/name-graphics.ms-MY.json'
+import chinese from '../../../shared/i18n/tables/name-graphics.zh-Hans.json'
 import { enGB } from './en-GB'
 import { LANGUAGE_TABLES } from './index'
+import { fits } from './register-tables'
 
 const english = messagesOf(enGB)
 const translations = Object.entries(LANGUAGE_TABLES).filter(([tag]) => tag !== 'en-GB')
+
+/** Each language's generated table, by tag. */
+const generated: Readonly<
+  Record<string, { readonly messages: Readonly<Record<string, { readonly text: string }>> }>
+> = {
+  'zh-Hans': chinese,
+  'ms-MY': malay,
+}
 
 describe('the English table', () => {
   it('is the source the register reads: every message keyed, none empty, meta left out', () => {
@@ -42,7 +56,7 @@ describe('the English table', () => {
   })
 })
 
-describe.each(translations)('the %s table', (_tag, table) => {
+describe.each(translations)('the %s table', (tag, table) => {
   const messages = messagesOf(table)
 
   it('has English’s keys, in English’s order', () => {
@@ -56,13 +70,17 @@ describe.each(translations)('the %s table', (_tag, table) => {
     for (const { key, english: text } of messages) expect(text.trim(), key).not.toBe('')
   })
 
-  it('fills every message, with no English left untranslated by mistake', () => {
+  it('leaves no message in English where its register table gives a translation that fits', () => {
+    const given = generated[tag]?.messages ?? {}
     const untranslated = messages
-      .filter((m, index) => m.english === english[index]?.english)
+      .filter((m, index) => {
+        const source = english[index]?.english ?? ''
+        const text = Object.hasOwn(given, m.key) ? given[m.key]?.text : undefined
+        return fits(text, source) && text !== source && m.english === source
+      })
       .map((m) => m.key)
     expect(untranslated).toEqual([])
   })
-
 })
 
 describe.each(Object.entries(LANGUAGE_TABLES))('the %s table, English among them', (tag, table) => {

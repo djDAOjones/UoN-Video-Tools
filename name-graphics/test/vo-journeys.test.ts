@@ -20,6 +20,8 @@ import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
+import { LANGUAGE_TABLES } from '../src/i18n'
+
 /**
  * Every role a source file writes, read by the TypeScript parser, so no spelling escapes it (Codex's step-4 rechecks): a
  * JSX `role` attribute, a property named `role` in an object, an assignment to an element's `role`, and
@@ -367,7 +369,8 @@ describe('the VoiceOver journeys', () => {
     const heard = ['2.1.2', '2.4.3', '4.1.3']
     expect(project.states.length).toBeGreaterThan(0)
     for (const state of project.states) {
-      const roles = (state.snapshot ?? '').split('\n').map((l) => /^\s*- (\/url|[a-z]+)/.exec(l)?.[1] ?? l.trim())
+      // A role's line may be quoted whole for YAML (`named` in tests/a11y/project.mjs, VNG-12).
+      const roles = (state.snapshot ?? '').split('\n').map((l) => /^\s*- '?(\/url|[a-z]+)/.exec(l)?.[1] ?? l.trim())
       const others = roles.filter((r) => !present.includes(r))
       expect(others, `${state.name}: re-rule the exception (the owner's ruling of 2026-12-08, wish VNG-15.6)`).toEqual([])
     }
@@ -469,8 +472,8 @@ describe('the VoiceOver journeys', () => {
       // A button skipped fails.
       expect(judge(name, [link, english, malay, [], [], [], [], [], []])).toBe(2)
     }
-    // The status, heard in the press's own speech, in Malay.
-    const status = 'Bahasa halaman: Bahasa Malaysia.'
+    // The status, heard in the press's own speech, in Malay as the page shows it (VNG-12: from the register's table).
+    const status = LANGUAGE_TABLES['ms-MY'].language.switched.replaceAll('{name}', 'Bahasa Malaysia')
     expect(judge('language-status-vo', [link, ['English'], ['中文'], ['Bahasa Malaysia, button'], ['Bahasa Malaysia, current, button', status]])).toBe(-1)
     expect(judge('language-status-vo', [link, ['English'], ['中文'], ['Bahasa Malaysia, button'], ['Bahasa Malaysia, current, button']])).toBe(1)
     expect(judge('language-names-vo', [link, ['English, current, button'], ['中文, button'], ['Bahasa Malaysia, button']])).toBe(-1)
