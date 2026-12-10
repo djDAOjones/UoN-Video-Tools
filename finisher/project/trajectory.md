@@ -13,6 +13,10 @@
 - VH-129 — two editions from one source: staff and student builds by Vite's mode, the student's without the official endings or a word naming the staff side, each with its own name, help link, feedback form and statement, both on the preview (2026-12-02) — see decisions
 - VH-247 — the Finisher's Chinese and Malay read from the register's tables through a thin loader, English leading, the machine-translation note by each table's review; its own tables and sheet scripts retired, its rows, editions and drawn words read by the register (2026-12-09) — see decisions
 
+## pm-skills 5.1.4 — the owner's word of 2026-12-08
+
+- REFRESH-513 — the project runs pm-skills 5.1.4, canon's build 07dc1f5, from 5.0.4 through 5.1.3: nine tools and verbs replaced, tools/land.mjs, tools/drive.mjs and verbs/drive.md added, verbs/control.md removed; no pack, hook, setting or signed file touched; by pull request (2026-12-08) — see decisions
+
 ## Phase 6 — the public release: the feedback form, the statement, the cut, Xerte
 
 - VH-160 — a link to the feedback form on its own line under Send feedback, "(new tab)" in all three languages, its plain address from config, no "Leave site?"; checked in Chrome at 1280, 375 and 320 px, light, dark and forced colours (2026-10-22) — see decisions

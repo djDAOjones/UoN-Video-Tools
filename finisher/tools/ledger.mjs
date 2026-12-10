@@ -84,6 +84,30 @@ export const sections = (s) => new Map([...active(s).matchAll(/^## ([^\n]+)\n([\
   .map((m) => [m[1], m[2].trim()]));
 export const field = (s, name) => (active(s).match(new RegExp(`^- ${name}: (.+(?:\\n[ \\t]+\\S.*)*)`, 'm')) || [])[1]?.replace(/\n\s+/g, ' ') || '';
 export const fieldLines = (s, name) => [...active(s).matchAll(new RegExp(`^- ${name}:(.*)$`, 'gm'))].map((m) => m[1].trim());
+// Whether any list item `- <name>:` still carries a [his: …] question anywhere Markdown renders inside it: its own line,
+// a line under it (indented, or not indented and continuing its paragraph), and an indented paragraph after a blank line
+// with that paragraph's own continuations. `field` stops at a blank line and reads indented lines only, so a question there
+// would pass unseen. The item ends at a line, not indented, that starts a block a paragraph gives way to (a list item, a
+// heading, a quote, a fence, a rule), and after a blank line at a line indented less than the item's text. Where the rules
+// are finer than this (an HTML block), the reader takes the line in: a question it should not have seen refuses, which is
+// the safe way to be wrong.
+export function pending(s, name) {
+  const lines = active(s).split('\n'), head = new RegExp(`^- ${name}:`);
+  const gives = /^ ?(?:[-*+]|1[.)])[ \t]+\S|^ {0,3}(?:#{1,6}(?:[ \t]|$)|>|```|~~~|(?:[-*_][ \t]*){3,}$)/;
+  for (let i = 0; i < lines.length; i++) {
+    if (!head.test(lines[i])) continue;
+    const item = [lines[i]];
+    for (let j = i + 1, blank = false; j < lines.length; j++) {
+      const l = lines[j];
+      if (!l.trim()) { blank = true; continue; }
+      const indented = /^(?: {2,}|\t)/.test(l);
+      if (blank ? !indented : !indented && gives.test(l)) break;
+      item.push(l); blank = false;
+    }
+    if (item.some((l) => /\[his:/i.test(l))) return true;
+  }
+  return false;
+}
 // The Push and Network lines (3.5): three Push routes, three Network values; listed hosts must name at least one host.
 export function pushRoute(line) {
   if (/\b(?:never|no|not|cannot|\w+n['’]t)\s+(?:\w+\s+)?push/i.test(line)) return ''; // any negated push: "must not push", "does not push", "won't push"
@@ -103,6 +127,86 @@ export function networkChoice(line) {
   const hosts = kind === 'listed' ? [...line.replace(/^listed hosts?:?\s*/i, '').matchAll(/[A-Za-z0-9*][A-Za-z0-9.*-]*\.[A-Za-z0-9-]+/g)].map((m) => m[0]) : [];
   return kind === 'listed' && !hosts.length ? null : { kind, hosts };
 }
+// The landing lines (3.30). The profile's Landing line is absent, and the harness lands, or reads owner-operated, and the
+// owner does; any other value, or a second line, is no route. A rules-file line `- Merge commit: REL-*, HOTFIX-1 — why`
+// makes the landing of a matching item a merge commit: each pattern is an ID, or an ID's leading words and `-*`.
+export const landingRoute = (lines) => !lines.length ? 'harness' : lines.length === 1 && lines[0] === 'owner-operated' ? 'owner' : '';
+// The profile's Sandbox line (3.30): the owner's word that this project's gate cannot run inside a harness's sandbox, as one
+// that drives Chromium cannot on macOS, on which the settings generator lets the gate out. One line, one wording:
+// true with it, false with none, null where a line reads any other way or still carries a [his: …] question, which is the
+// owner's word not yet given.
+export const gateOutside = (profile) => { const n = fieldLines(profile, 'Sandbox').length, line = field(profile, 'Sandbox'); return !n ? false : n === 1 && !pending(profile, 'Sandbox') && /^the gate runs outside it(?: — \S.*)?$/.test(line) ? true : null; };
+// The profile's Landing checks line (3.30) says what a landing waits for where the tool holds the conditions itself:
+// `none`, or the checks' names as GitHub shows them on a commit, each in backticks, since a name may hold a comma. Null
+// where there is no line: the tool does not guess. False for a second line, a name outside backticks, a name said twice
+// or padded with spaces, or one of the tool's own two statuses, which it posts itself and never waits for.
+export const LANDING_STATUSES = ['pm-skills/checked', 'pm-skills/landing'];
+export function landingChecks(profile) {
+  const lines = fieldLines(profile, 'Landing checks'), v = field(profile, 'Landing checks');
+  if (!lines.length) return null;
+  if (lines.length > 1) return false;
+  if (v === 'none') return [];
+  if (!/^`[^`]+`(?:, `[^`]+`)*$/.test(v)) return false;
+  const names = [...v.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+  return names.some((n) => n !== n.trim() || LANDING_STATUSES.includes(n)) || new Set(names).size !== names.length ? false : names;
+}
+const MERGE_PATTERN = new RegExp(`^(?:${ID}|[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\\*)$`);
+export function mergeCommitRule(line) {
+  const m = line.match(/^(.+?) — (\S.*)$/), patterns = m ? m[1].split(/,\s*/) : [];
+  return m && patterns.every((p) => MERGE_PATTERN.test(p)) ? { patterns, reason: m[2] } : null;
+}
+export const mergeCommitFor = (rules, id) => fieldLines(rules, 'Merge commit').map(mergeCommitRule).filter(Boolean)
+  .find((r) => r.patterns.some((p) => p.endsWith('*') ? id.startsWith(p.slice(0, -1)) : p === id)) || null;
+// A rules-file line `- Second model: codex <model>` names the model the landing's second check runs on, one line a client;
+// with none the client's own default answers. Codex's line may end with the effort the model reasons at, one word of
+// letters as that client names it (`- Second model: codex <model> <effort>`), kept as `effort`: a setting each machine
+// otherwise holds for itself. Null where a line is malformed or a client is named twice. The name is
+// passed to the client as one argument, so it begins with a letter or a digit, never a dash.
+export function secondModels(lines) {
+  const out = {};
+  for (const l of lines) {
+    const m = l.match(/^(claude|codex) ([A-Za-z0-9]\S*)(?: ([a-z]+))?$/i), k = m?.[1].toLowerCase();
+    if (!m || out[k] || (m[3] && k !== 'codex')) return null;
+    out[k] = m[2]; if (m[3]) out.effort = m[3].toLowerCase();
+  }
+  return out;
+}
+// The drive lines (3.31), each optional and of one value: `- Drive: stop-after-item` ends a run after each item it
+// closes or parks; `- Assumptions: ask` has a session park a reversible choice inside the item's scope as it parks any
+// other question. True where the line is there, false where it is not, null for any other wording or a second line.
+const oneValue = (profile, name, value) => { const l = fieldLines(profile, name); return !l.length ? false : l.length === 1 && l[0] === value ? true : null; };
+export const driveStops = (profile) => oneValue(profile, 'Drive', 'stop-after-item');
+export const assumptionsAsk = (profile) => oneValue(profile, 'Assumptions', 'ask');
+// A backlog line's one grammar, read by every tool that reads one (3.31): mark, ID, title, since, then in this order and
+// each optional, the provenance, the mark of a line that waits for the owner's plan, and the blocker.
+export const BACKLOG_ITEM = `- \\[( |~|!)\\] (${ID}) — (.+?) — since (${DATE})(?: — \\(from: (${ID}), (${DATE})\\))?(?: — (plan: owner))?(?: — blocked: (.+))?`;
+export function backlogItem(line) {
+  const m = String(line).match(new RegExp(`^${BACKLOG_ITEM}$`, 'u'));
+  return m ? { mark: m[1], id: m[2], title: m[3], since: m[4], fromId: m[5] || '', fromDate: m[6] || '', from: m[5] ? `${m[5]}, ${m[6]}` : '', plan: !!m[7], blocked: m[8] || '' } : null;
+}
+// Where a parked item's unfinished work is kept (3.31) is the end of its line's blocker, `; its work is on <branch> at
+// <commit, in full>` or `; no work was begun`: written by `drive.mjs park`, held to by `land.mjs` for every notice, and
+// read from the default branch's own tree, so every clone reads the same however a notice was merged. KEPT is a POSIX
+// extended expression, as `git log -G` takes one.
+export const KEPT = '; (its work is on ([^ ]+) at ([0-9a-f]{40,64})|no work was begun)$';
+export const keptLine = (work, checkpoint) => (work ? `its work is on ${work} at ${checkpoint}` : 'no work was begun');
+export const keptAt = (item) => { const m = String(item?.blocked || '').match(new RegExp(KEPT)); return m ? { work: m[2] || '', checkpoint: m[3] || '' } : null; };
+// An assumption (3.31) is a field of the decision entry that makes it, `**Assumption:** <ID>.A<n> — <choice> — undo:
+// <how>`, one field an assumption, its ID the entry's own item, a full stop, `A` and a number; the owner's review is a
+// later entry's `**Reviewed:** <ID>.A<n>[, …]`, quoting him. `**Next reviewed:** <date>` on an entry says he was shown
+// every line under Next that day and marked those that wait for his plan.
+export const ASSUMPTION_ID = `${ID}\\.A[1-9][0-9]*`;
+// The PLAN-N Items lists that no other PLAN-N Items list supersedes, directly or through entries between, newest first:
+// the lists that govern Phase N, for the checker's closed phases and for a drive that is about to close one (3.31).
+export function standingPlans(entries, n) {
+  const byHead = new Map(entries.map((e) => [e.head, e])), plans = entries.filter((e) => e.id === `PLAN-${n}` && e.items), replaced = new Set();
+  for (const e of plans) {
+    const seen = new Set([e.head]); let ref = e.supersedes;
+    while (byHead.has(ref) && !seen.has(ref)) { seen.add(ref); const r = byHead.get(ref); if (r.id === e.id && r.items) replaced.add(ref); ref = r.supersedes; }
+  }
+  return plans.filter((e) => !replaced.has(e.head)).sort((a, b) => b.date.localeCompare(a.date));
+}
+export const BRAKE = 5; // a drive starts no new item at this many assumptions the owner has not reviewed
 // Hard budgets (3.4), the profile's Budget line overriding each by name; a raise is the owner's recorded decision.
 export const DEFAULT_BUDGETS = { total: 4000, contract: 500, profile: 400, rules: 600, direction: 150, backlog: 1000, slice: 1000, trajectory: 300 };
 export const RULES_ALWAYS_GUIDELINE = 400, BRIEF_GUIDELINE = 1500;
@@ -121,7 +225,7 @@ export function options(values = []) {
   for (let i = 2; i < process.argv.length; i++) {
     const name = process.argv[i].replace(/^--/, '');
     if (!process.argv[i].startsWith('--') || !allowed.has(name)) throw Error(`unknown option: ${process.argv[i]}`);
-    if (['audit-prose', 'print', 'force', 'hooks-only', 'open', 'quiet', 'verbose'].includes(name)) result[name] = true;
+    if (['audit-prose', 'print', 'force', 'hooks-only', 'widen', 'open', 'quiet', 'verbose'].includes(name)) result[name] = true;
     else {
       const value = process.argv[++i];
       if (!value || value.startsWith('--')) throw Error(`--${name} requires a value`);
@@ -131,10 +235,18 @@ export function options(values = []) {
   result.root = resolve(result.root);
   return result;
 }
+// A decisions file as it is written: what precedes its first entry, then each entry's own text, fences and comments
+// whole. An entry begins at a line that starts `## ` outside any comment or fence, as active() reads the file; the
+// pieces joined are the file.
+export function decisionBlocks(text) {
+  const src = text.replace(/\r\n/g, '\n').split('\n'), starts = active(text).split('\n').flatMap((l, i) => (l.startsWith('## ') ? [i] : []));
+  const cut = (a, b) => src.slice(a, b).join('\n') + (b < src.length ? '\n' : '');
+  return { preamble: cut(0, starts[0] ?? src.length), blocks: starts.map((a, k) => cut(a, starts[k + 1] ?? src.length)) };
+}
 export function decisionEntries(text, file, fail = () => {}) {
-  const body = active(text);
+  const body = active(text), spans = decisionBlocks(text).blocks;
   const entries = [];
-  for (const block of body.split(/^(?=## )/m).filter((s) => s.startsWith('## '))) {
+  for (const [k, block] of body.split(/^(?=## )/m).filter((s) => s.startsWith('## ')).entries()) { // raw is the entry as the tools read it, span as it is written
     const head = block.split('\n')[0].slice(3);
     const m = head.match(new RegExp(`^(${DATE}) — (${ID}) — (.+)$`));
     if (!m || !validDate(m[1])) { fail(`${file}: invalid decision heading: ${head}`); continue; }
@@ -146,7 +258,18 @@ export function decisionEntries(text, file, fail = () => {}) {
       if (k === 'Supersedes') fields.supersedes = fields.supersedes.replace(/\n[ \t]*/g, ' ');
       if (matches.length && (!fields[k.toLowerCase()] || /^\{.*\}$/.test(fields[k.toLowerCase()]))) fail(`${file}: ${head}: empty ${k}`);
     }
-    entries.push({ raw: block, head, date: m[1], id: m[2], title: m[3], file, ...fields });
+    // The drive's fields (3.31), each optional: any number of Assumption fields, one Reviewed, one Next reviewed.
+    const many = (k) => [...block.matchAll(new RegExp(`^\\*\\*${k}:\\*\\*([^\\n]*(?:\\n(?!\\*\\*|## )[^\\n]*)*)`, 'gm'))].map((x) => x[1].replace(/\s*\n\s*/g, ' ').trim());
+    const assumptions = [];
+    for (const text of many('Assumption')) {
+      const a = text.match(new RegExp(`^(${ASSUMPTION_ID}) — (\\S.*?) — undo: (\\S.*)$`));
+      if (!a || a[1].slice(0, a[1].lastIndexOf('.')) !== m[2]) fail(`${file}: ${head}: an Assumption field must read "**Assumption:** ${m[2]}.A<n> — <choice> — undo: <how>", its ID the entry's own (3.31)`);
+      else assumptions.push({ id: a[1], choice: a[2], undo: a[3], head, date: m[1] });
+    }
+    const seen = many('Reviewed'), dated = many('Next reviewed');
+    if (seen.length > 1 || seen.some((t) => !new RegExp(`^${ASSUMPTION_ID}(?:, ${ASSUMPTION_ID})*$`).test(t))) fail(`${file}: ${head}: a Reviewed field must read "**Reviewed:** <ID>.A<n>[, <ID>.A<n>]", once (3.31)`);
+    if (dated.length > 1 || dated.some((t) => !validDate(t))) fail(`${file}: ${head}: a Next reviewed field must read "**Next reviewed:** <YYYY-MM-DD>", once (3.31)`);
+    entries.push({ raw: block, span: spans[k], head, date: m[1], id: m[2], title: m[3], file, ...fields, assumptions, reviewed: seen.length === 1 && !/[^A-Z0-9., -]/.test(seen[0]) ? seen[0].split(', ') : [], nextReviewed: dated.length === 1 && validDate(dated[0]) ? dated[0] : '' });
   }
   return entries;
 }
@@ -469,6 +592,14 @@ export function inspect(root, { auditProse = false, checkDate = '' } = {}) {
   if (/claude/i.test(field(profile, 'Harness')) && /codex/i.test(field(profile, 'Harness')) && !field(profile, 'Handoff')) fail('project/profile.md: two harnesses need a Handoff line');
   if (!pushRoute(field(profile, 'Push'))) fail('project/profile.md: the Push line must say that the harness pushes to the project\'s origin or to a named host, or that it is owner-operated (3.5)');
   if (!networkChoice(field(profile, 'Network'))) fail('project/profile.md: the Network line must be closed, listed hosts with at least one host name, or open (3.5)');
+  if (!landingRoute(fieldLines(profile, 'Landing'))) fail('project/profile.md: the Landing line, where there is one, must read "- Landing: owner-operated", once; with no line the harness lands (3.30)');
+  if (landingChecks(profile) === false) fail('project/profile.md: the Landing checks line, where there is one, must read "- Landing checks: none", or name each check in backticks, "- Landing checks: `<name>`, `<name>`", once (3.30)');
+  if (gateOutside(profile) === null) fail('project/profile.md: the Sandbox line, where there is one, must read "- Sandbox: the gate runs outside it", once, with " — <why>" after it if anything (3.30)');
+  if (gateOutside(profile) === true && (fieldLines(profile, 'Gate').length !== 1 || pending(profile, 'Gate'))) fail('project/profile.md: the Sandbox line lets the gate out, so the profile needs one Gate line, answered, with no [his: …] question on it (3.30)');
+  if (driveStops(profile) === null) fail('project/profile.md: the Drive line, where there is one, must read "- Drive: stop-after-item", once (3.31)');
+  if (assumptionsAsk(profile) === null) fail('project/profile.md: the Assumptions line, where there is one, must read "- Assumptions: ask", once (3.31)');
+  for (const line of fieldLines(rules, 'Merge commit')) if (!mergeCommitRule(line)) fail(`project/rules.md: a Merge commit line must read "- Merge commit: <ID or ID-*>[, <ID or ID-*>] — <reason>" (3.30): ${line}`);
+  if (!secondModels(fieldLines(rules, 'Second model'))) fail('project/rules.md: a Second model line must read "- Second model: claude <model>" or "- Second model: codex <model>", one line a client, Codex\'s with or without an effort word after the model (3.30)');
   const secrets = field(profile, 'Secrets');
   if (!secrets || /\{[^}]*\}/.test(secrets) || /placeholder/i.test(secrets)) fail('project/profile.md: the Secrets line is a required choice; "none held" is allowed, a placeholder is not (3.8)');
   const sessionLines = fieldLines(profile, 'Session');
@@ -501,7 +632,6 @@ export function inspect(root, { auditProse = false, checkDate = '' } = {}) {
   }
 
   const milestones = [], open = new Map(); let ms, ph;
-  const itemRe = new RegExp(`^- \\[( |~|!)\\] (${ID}) — (.+?) — since (${DATE})(?: — \\(from: (${ID}), (${DATE})\\))?(?: — blocked: (.+))?$`);
   for (const [lineIndex, line] of active(backlog).split('\n').entries()) {
     const loc = `project/backlog.md:${lineIndex + 1}`;
     let m;
@@ -512,15 +642,15 @@ export function inspect(root, { auditProse = false, checkDate = '' } = {}) {
       if (!ms) fail(`${loc}: phase outside milestone`);
       ph = { name: m[1], items: [] }; ms?.phases.push(ph);
     } else if (/^\s*[-*+] /.test(line)) {
-      m = line.match(itemRe);
+      m = backlogItem(line);
       if (!m) { fail(`${loc}: backlog line does not parse: ${line}`); continue; }
       if (!ms) { fail(`${loc}: item outside milestone`); continue; }
-      if (!validDate(m[4]) || (m[6] && !validDate(m[6]))) fail(`${loc}: invalid date`);
-      if (/— since |— \(from:/.test(m[3])) fail(`${loc}: repeated item metadata`);
-      if (open.has(m[2])) fail(`${loc}: duplicate ID ${m[2]}`);
+      if (!validDate(m.since) || (m.fromDate && !validDate(m.fromDate))) fail(`${loc}: invalid date`);
+      if (/— since |— \(from:|— plan: owner/.test(m.title)) fail(`${loc}: repeated item metadata`);
+      if (open.has(m.id)) fail(`${loc}: duplicate ID ${m.id}`);
       if (/ — CLOSED /.test(ph?.name || '')) fail(`${loc}: open item in a closed phase`);
       if (!ph) { ph = { name: '', items: [] }; ms.phases.push(ph); }
-      const item = { mark: m[1], id: m[2], title: m[3], since: m[4], from: m[5] ? `${m[5]}, ${m[6]}` : '', blocked: m[7] || '', milestone: ms.name, phase: ph.name };
+      const item = { mark: m.mark, id: m.id, title: m.title, since: m.since, from: m.from, plan: m.plan, blocked: m.blocked, milestone: ms.name, phase: ph.name };
       open.set(item.id, item); ph.items.push(item);
     }
   }
@@ -607,6 +737,15 @@ export function inspect(root, { auditProse = false, checkDate = '' } = {}) {
       if (!retired.has(id) || e.date < retired.get(id).date) retired.set(id, { id, head: e.head, date: e.date });
     }
   }
+  // The drive's record (3.31): every assumption, live or archived, and those no Reviewed field names. At the brake's
+  // number the checker warns, never fails: a close is not blocked, a drive starts nothing new.
+  const assumptions = all.flatMap((e) => e.assumptions), assumed = new Set(), reviewedIds = new Set(all.flatMap((e) => e.reviewed));
+  for (const a of assumptions) { if (assumed.has(a.id)) fail(`graph: ${a.head}: assumption ${a.id} is written twice; IDs are permanent, so the later takes the item's next unused number (3.31)`); assumed.add(a.id); }
+  for (const e of all) for (const id of e.reviewed) if (!assumed.has(id)) fail(`graph: ${e.head}: Reviewed names ${id}, which no entry assumes (3.31)`);
+  const unreviewed = assumptions.filter((a) => !reviewedIds.has(a.id));
+  if (unreviewed.length >= BRAKE) warn(`project/decisions.md: ${unreviewed.length} assumptions the owner has not reviewed (${unreviewed.map((a) => a.id).join(', ')}); at ${BRAKE} a drive starts no new item: he reviews them, and a later entry names each on a Reviewed field, quoting him (3.31)`);
+  else if (unreviewed.length) info.push(`project/decisions.md: ${unreviewed.length} assumption${unreviewed.length === 1 ? ' waits' : 's wait'} for the owner's review (${unreviewed.map((a) => a.id).join(', ')}); at ${BRAKE} a drive starts no new item (3.31)`);
+  const nextReviewed = all.map((e) => e.nextReviewed).filter(Boolean).sort().at(-1) || '';
   const known = (id) => isId(id) && (open.has(id) || shipped.has(id) || retired.has(id));
   for (const e of all) {
     if (e.supersedes !== 'none' && (!heads.has(e.supersedes) || e.supersedes === e.head)) fail(`graph: ${e.head}: Supersedes must name an exact different live or archived heading`);
@@ -634,12 +773,7 @@ export function inspect(root, { auditProse = false, checkDate = '' } = {}) {
     const closed = phase.name.match(new RegExp(`^Phase (\\d+) — .+ — CLOSED (${DATE})$`));
     if (!closed) continue;
     if (!validDate(closed[2])) fail(`backlog: invalid phase-close date ${closed[2]}`);
-    const plans = all.filter((e) => e.id === `PLAN-${closed[1]}` && e.items), replaced = new Set();
-    for (const e of plans) {
-      const seen = new Set([e.head]); let ref = e.supersedes;
-      while (byHead.has(ref) && !seen.has(ref)) { seen.add(ref); const r = byHead.get(ref); if (r.id === e.id && r.items) replaced.add(ref); ref = r.supersedes; }
-    }
-    const standing = plans.filter((e) => !replaced.has(e.head)).sort((a, b) => b.date.localeCompare(a.date));
+    const standing = standingPlans(all, closed[1]);
     const members = (e) => [...new Set(e.items.split(/,\s*/))].sort().join(', ');
     if (!standing.length) fail(`backlog: closed Phase ${closed[1]} needs a PLAN-${closed[1]} Items list`);
     else if (new Set(standing.map(members)).size > 1) fail(`backlog: closed Phase ${closed[1]} has ${standing.length} PLAN-${closed[1]} Items lists that no other supersedes, naming different items: ${standing.map((e) => e.head).join('; ')} — a later list supersedes the earlier by its Supersedes line`);
@@ -780,10 +914,14 @@ export function inspect(root, { auditProse = false, checkDate = '' } = {}) {
     if (probe.marked) { sources.set('project/architecture.md', archBytes); archRecord = probe; }
     else if (probe.fenced) info.push(`project/architecture.md: not read as the architecture record (3.26): it lacks the mark line, though a level holds a mermaid fence; if it is the record, restore the line ${ARCHITECTURE_MARK}`);
   }
+  // The model policy (3.6), where one is kept: the owner signs it, as its By-task row says; until then the checker warns.
+  // Read apart from the sources, so a view's fingerprint is what it was.
+  let policy = null; try { policy = readFileSync(P('model-policy.md'), 'utf8'); } catch { /* none kept */ }
+  if (policy !== null && !signature(policy)) warn('project/model-policy.md: the model policy is not signed; the owner signs it in its ## Signed section, "- Owner: <name>, <YYYY-MM-DD>." (3.6, 3.31)');
   const needsOwner = [...open.values()].filter((i) => i.mark === '!');
   if (needsOwner.length) info.push(`needs the owner: ${needsOwner.map((i) => i.id).join(', ')} (already recorded)`);
   const delegated = signatures.filter((s) => s.delegated);
   if (delegated.length) info.push(`delegated signatures needing the owner's review: ${delegated.map((s) => s.file).join(', ')}`);
   if (['profile', 'brief', 'rules'].every((n) => fails.includes(`project/${n}.md: unresolved template placeholder`))) fails.unshift('not set up yet: follow verbs/intake.md, which fills the template and takes the owner\'s review; the failures below are its to mend'); // the three files still the template: a fresh install, before intake
-  return { fails, warns, info, files, milestones, open, shipped, retired, decisions: live, slice, archives, wish: wish.map((s) => s.slice(2)), tphases, trajectoryRead, recall: recalls.sort((a, b) => b.date.localeCompare(a.date))[0], digests, items, hotWords, counts, budgets, routed, signatures, session: session ? Number(session[1]) * 1000 : 0, today, sources, a11y, app, architecture: archRecord };
+  return { fails, warns, info, files, milestones, open, shipped, retired, decisions: live, slice, archives, wish: wish.map((s) => s.slice(2)), tphases, trajectoryRead, recall: recalls.sort((a, b) => b.date.localeCompare(a.date))[0], digests, items, hotWords, counts, budgets, routed, signatures, session: session ? Number(session[1]) * 1000 : 0, today, sources, a11y, app, architecture: archRecord, assumptions, unreviewed, nextReviewed, drive: { stops: driveStops(profile) === true, ask: assumptionsAsk(profile) === true } };
 }
