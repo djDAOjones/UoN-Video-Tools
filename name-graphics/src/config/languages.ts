@@ -13,10 +13,3 @@ import type { LanguageTag } from '../../../shared/core/language/languages'
  * (`readLanguagePreference`).
  */
 export const LANGUAGES_OFFERED: readonly LanguageTag[] = ['en-GB', 'zh-Hans', 'ms-MY']
-
-/**
- * The languages a computer translated, which the page marks so with the
- * Finisher's note (its decision of 2026-10-18) until a colleague checks them
- * (the parent's UVT-5). Never English, the source.
- */
-export const MACHINE_TRANSLATED: readonly LanguageTag[] = ['zh-Hans', 'ms-MY']

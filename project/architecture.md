@@ -67,7 +67,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: UoN Video Tools, containers
-  accDescr: In the viewer's browser the lobby links to each of the Finisher's two editions and to Name Graphics, and GitHub Pages serves all of them; the RE in Schools Video Tool, linked from no lobby, is served by GitHub Pages with placeholder media and used from a local build with the project's own; Xerte serves the Finisher's two editions, 0.4.0 when read on 2026-12-04, and serving 0.4.1, Name Graphics and the lobby's staff and student editions, which UVT-11 packages, is planned.
+  accDescr: In the viewer's browser the lobby links to each of the Finisher's two editions and to Name Graphics, and GitHub Pages serves all of them; the RE in Schools Video Tool, linked from no lobby, is served by GitHub Pages with placeholder media, and planned on Xerte with the project's own, UVT-18; Xerte serves the Finisher's two editions, 0.4.0 when read on 2026-12-04, and serving 0.4.1, Name Graphics and the lobby's staff and student editions, which UVT-11 packages, is planned.
   staff(["Person: a member of University staff"])
   student(["Person: a student"])
   subgraph boundary["System boundary: UoN Video Tools, in the viewer's browser"]

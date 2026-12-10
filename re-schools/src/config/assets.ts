@@ -1,7 +1,8 @@
 /**
  * The media the tool ships with (UVT-12): the project's illustrations and
  * logo, the partners' logos, the card's two faces and the music. Each path is
- * relative to the page's own address.
+ * relative to the page's own address; the flat Xerte build (UVT-18) serves
+ * each under a flat name of its own instead, `mediaFile` says which.
  */
 
 /** One of the project's illustrations, drawn for "Introducing Religion and Worldviews". */
@@ -81,3 +82,28 @@ export const MUSIC_PATHS = {
 
 /** The width a logo is drawn to memory at, in pixels: enough for a 2160p frame. */
 export const LOGO_RASTER_WIDTH_PX = 1600
+
+/**
+ * The file a media path is served as: the path itself, or, in the flat Xerte
+ * build (UVT-18), the flat name the build gives it. A path the flat build
+ * names no file for is an error that names it, never a guess.
+ * @param path the media path, from the page's folder
+ * @param flatNames the flat build's names, or null where the media keep their folders
+ */
+export function mediaFile(path: string, flatNames: Readonly<Record<string, string>> | null): string {
+  if (flatNames === null) return path
+  const name = Object.hasOwn(flatNames, path) ? flatNames[path] : undefined
+  if (name === undefined) throw new Error(`this build has no file for ${path}`)
+  return name
+}
+
+/** Every media path the page asks for, each once. */
+export function mediaPaths(): string[] {
+  return [
+    ...ILLUSTRATIONS.flatMap((illustration) => [illustration.path, illustration.thumbPath]),
+    ...PARTNERS.map((partner) => partner.path),
+    PROJECT_LOGO_PATH,
+    ...Object.values(FONT_PATHS),
+    ...Object.values(MUSIC_PATHS),
+  ]
+}

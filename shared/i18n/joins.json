@@ -1,0 +1,8 @@
+{
+  "shared:app.skipLink": ["finisher:app.skipLink", "name-graphics:app.skipLink"],
+  "shared:language.label": ["finisher:language.label", "name-graphics:language.label"],
+  "shared:language.switched": ["finisher:language.switched", "name-graphics:language.switched"],
+  "shared:language.machine.title": ["finisher:language.machine.title", "name-graphics:language.machine.title"],
+  "shared:language.machine.text": ["finisher:language.machine.text", "name-graphics:language.machine.text"],
+  "shared:language.machine.link": ["finisher:language.machine.link", "name-graphics:language.machine.link"]
+}

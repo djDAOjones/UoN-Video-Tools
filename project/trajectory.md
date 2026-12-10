@@ -13,6 +13,12 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## The shared translation register — the owner's word of 2026-11-26
+
+- UVT-4 — the translation register in `shared/i18n/`: the Finisher's sheet routines copied in, a register of rows keyed by tool and joined by an explicit map, change-only request workbooks per language and their merge, then, on the owner's answer (b), `register.json` seeded with 533 machine drafts per language from the Finisher's shipped tables and a table per product and language written beside it, the root gate failing a table out of step and reporting lag; five Codex-reviewed steps; VH-247 and VNG-12 take the tables up (2026-12-03) — see decisions
+- UVT-17 — Name Graphics' words in the register: the root reads its rows, six joined with the Finisher's, VNG-4's drafts taken in from a frozen snapshot, 538 rows and Name Graphics' two tables written by the script; two Codex-reviewed steps (2026-12-09) — see decisions
+- UVT-16 — the root reads each Finisher row's own `drawn`, `FINISHER_DRAWN` retired, and seeds from the frozen filled sheet alone, a fresh seed byte-equal; two Codex-reviewed steps between VH-247's steps 2 and 3 (2026-12-09) — see decisions
+
 ## The shared language machinery — the owner's word of 2026-12-08
 
 - UVT-15 — the Finisher's language machinery in `shared/core/language/` for Name Graphics' VNG-4: its compiler and `Intl` writers byte for byte, the remembered language's routines with the key passed, the language names and the switcher's segments, a root test holding them to the Finisher's until its switch, wish VH-254.2; two Codex-reviewed steps (2026-12-08) — see decisions
@@ -20,10 +26,6 @@
 ## The real lobbies — the owner's word of 2026-12-04
 
 - UVT-11 — the real lobbies, mocked up and approved first: a staff and a student lobby for Xerte in the UoN look and three languages, AAA-gated, one page each; each lobby's zip and one zip with a folder per Xerte page, the Finisher's zips checked whole; seven Codex-reviewed steps (2026-12-04) — see decisions
-
-## The shared translation register — the owner's word of 2026-11-26
-
-- UVT-4 — the translation register in `shared/i18n/`: the Finisher's sheet routines copied in, a register of rows keyed by tool and joined by an explicit map, change-only request workbooks per language and their merge, then, on the owner's answer (b), `register.json` seeded with 533 machine drafts per language from the Finisher's shipped tables and a table per product and language written beside it, the root gate failing a table out of step and reporting lag; five Codex-reviewed steps; VH-247 and VNG-12 take the tables up (2026-12-03) — see decisions
 
 ## pm-skills 5.0.4 — the owner's word of 2026-12-02
 
