@@ -55,3 +55,25 @@
 **Rationale:** The neutral pack's rule is "a palette chosen for contrast alone" (brands/README.md); a grey ramp is no organisation's colour, and Carbon's grey steps already sit beside its status ramp in `tokens.carbon.css`. Light: grey-10 page, white panels, grey-100 text, grey-70 secondary (7.1:1 on grey-10, the tightest pair), grey-90 primary; dark and `.on-brand`: grey-100 ground, white text, grey-20 secondary, grey-10 primary; every pair is held by `test/contrast.test.ts`. The neutral band has no logo, so `--brand-logo-height` is the 44 px target floor, room for VNG-4's switcher. `app.css` keeps only rules a shell element uses — skip link, focus, bands, title, lede, version line, the body and title type roles and the forced-colours focus ring — so the item's "Finisher lines 1–475 and the page title, status, mono and forced-colours rules" yielded no status or mono rule: the shell has neither element. Not copied: the Finisher's Xerte build mode (VNG-9), branding-asset plugins, the audio tests' 30 s timeout, `check:placeholders`, `check:build`, `check:memory`. The UoN-only contrast assertions (no black, Nottingham Blue grounds) go with VNG-2's UoN pack. `src/main.ts` is a new cut of the Finisher's: error capture and the version line. `.claude/launch.json` names this project's dev server.
 
 **Supersedes:** none
+
+## 2026-11-26 — VNG-11 — One install at the repository's root: no lockfile or dev dependencies here, the dev tools at the root lockfile's versions
+
+**Decision:** the project keeps no lockfile, dependencies or `node_modules` of its own: its nine dev dependencies, same packages and ranges as before, come from the one install at the repository's root, whose lockfile is the Finisher's; so its dev tools move to the versions that lockfile resolved (73 packages differ, for example eslint 10.14.0 to 10.9.1, vite 8.3.6 to 8.2.2, vitest 4.1.12 to 4.1.11, typescript-eslint 8.72.1 to 8.68.0), and its own deploy workflow goes, the repository's one workflow building this tool into `name-graphics/` of the preview — because one repository has one install and one lockfile (D3), and the owner chose the Finisher's.
+
+**Rationale:** The owner's answer on the lockfile, 2026-11-26, verbatim: "do as you reccomend re the lockfile, let me know if you need me to do it, but I prefer you do it". The recommendation, raised after stage 1 found the two lockfiles resolved the same ranges on different days: the Finisher's lockfile becomes the root's, byte for byte but for its root entry's name and version, because the Finisher's 0.3.1 was released on those versions; this project takes them and records it here. The project has no runtime dependency, so only its dev tools change; ten packages were this lockfile's only and four are the root's only (`mediabunny` and what it brings). The spike of 2026-11-26 ran this project's gate green on those versions. The package keeps its name, version and scripts. The parent folder has no contract and no hooks until its ledger is founded; the root's dependencies are then the parent's.
+
+**Supersedes:** none
+
+**Deferred:** none
+
+## 2026-11-26 — PLAN-2 — Name Graphics' words to join a translation register every tool shares, after pm-skills 5.0.3 and the parent ledger
+
+**Decision:** VNG-12 opens under Current, blocked on the parent ledger's translation register (stage 6) and VNG-4's English table: the register is the parent's, one record of every tool's words kept in the repository and built from the code, with a column for which tools use each row, from which each colleague gets a workbook of only their language's new, changed and unreviewed rows — on the owner's word of 2026-11-26.
+
+**Rationale:** The owner's words in chat, 2026-11-26, asked how colleagues' translation help "should … be managed accross apps? a single excel for all the apps with a field for which app(s)? it would be good to date translation so updated translation requests are only requested on parts needed", to be done "fairly soon, after the pm skills update to 5.0.3". He chose "Stage 6 first (Recommended)" for where the shared work lives and "Requests of changes only (Recommended)" for how colleagues receive it. Each row keeps the English it was translated from by date and fingerprint, so a changed string, and only that, goes in the next request. The Finisher's PLAN-10 of the same date opens its half (VH-247) and moves its student edition out of the Icebox; the parent's items are written in RESTRUCTURE-LOG.md, "Stages 6 and 7". VNG-4 is not re-scoped: it builds the language machinery, and this item points its tables at the register.
+
+**Supersedes:** none
+
+**Items:** VNG-12
+
+**Deferred:** VNG-12

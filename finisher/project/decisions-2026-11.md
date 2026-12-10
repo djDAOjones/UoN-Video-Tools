@@ -498,3 +498,15 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** none
 
 **Deferred:** none
+
+## 2026-11-25 — PLAN-9 — VH-244, two absent regression tests, joins Phase 9 before its close
+
+**Decision:** Phase 9's items are the six of the first entry and VH-244, two regression tests the wish list asks for, before VH-243's close — because the fixes landed with hours of the night left, the tests touch no page, and analyst C's triage found both an agent's to write.
+
+**Rationale:** The first entry's five fix items are shipped (VH-238, VH-241, VH-239, VH-240, VH-242) and VH-243's second analysis is running. VH-244 takes two wish lines whole: VH-193.2 — promoted to VH-244 — the limiter's bite paths correct by a kept probe and pinned by no test; VH-215.3 — promoted to VH-244 — the release guard tested as a predicate only, never through the worker. No product file changes, so nothing a walk reads moves. The other lines C judged an agent's are done (VH-233.1, VH-236.1, VH-162.1, VH-147.1) or left: VH-235.1, the worker's other `/ 1000`, "for the next change to the worker" by its own words, and no change to the worker is made tonight. The list is restated whole, as a later Items list is read as the whole list. Gateless on the owner's word of 2026-11-25 (the VH-204 entry).
+
+**Supersedes:** 2026-11-25 — PLAN-9 — Phase 9: the overnight UX loops, what a fresh analysis found mended in existing words
+
+**Items:** VH-238, VH-241, VH-239, VH-240, VH-242, VH-244, VH-243
+
+**Deferred:** none

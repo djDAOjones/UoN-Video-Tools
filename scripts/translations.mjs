@@ -12,9 +12,10 @@
 // an absent joins file meaning none. The tools' rows are read from the tools
 // themselves: the Finisher's from its translator's sheet, `sheetRows()`, each
 // row saying whether it is drawn into the video, and its editions from
-// `STAFF_ONLY_KEYS` (UVT-16); Name Graphics has no English table yet
-// (VNG-4), so none. `--sources`, a JSON array of source rows, stands in for
-// them, and `--drafts` for the seed's drafts, in tests.
+// `STAFF_ONLY_KEYS` (UVT-16); Name Graphics' from its own
+// `src/i18n/sheet.ts`, `sheetRows()`, each row with its own `drawn`, every
+// one shown in its one product (UVT-17). `--sources`, a JSON array of source
+// rows, stands in for them, and `--drafts` for the seed's drafts, in tests.
 //
 // `refresh` rebuilds the register's English half from the rows and writes it,
 // a new register where there is none. `request` does the same first, so a
@@ -29,10 +30,11 @@
 // stored. `seed` refreshes, then gives each of the Finisher's rows not yet
 // translated a machine draft, its text and the English it was made from both
 // read from the Finisher's frozen filled sheet, the evidence the register was
-// seeded from on 2026-12-03 (decisions, 2026-12-03 and 2026-12-09). Each refuses
-// to drop every row of a tool that gives none, the sign of a broken source
-// rather than a tool emptied. Every check comes before any write: a refusal
-// writes nothing.
+// seeded from on 2026-12-03 (decisions, 2026-12-03 and 2026-12-09), and each
+// of Name Graphics' its draft in the frozen snapshot of VNG-4's tables
+// (UVT-17). Each refuses to drop every row of a tool that gives none, the
+// sign of a broken source rather than a tool emptied. Every check comes
+// before any write: a refusal writes nothing.
 //
 // Every write of the register also writes its tables, one per product and
 // language, into `tables/` beside it (shared/i18n/tables.ts), and removes a
@@ -73,7 +75,7 @@ const USAGE = `usage:
   node scripts/translations.mjs merge <tag> <returned .xlsx or .csv> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
   node scripts/translations.mjs seed [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
   node scripts/translations.mjs check [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
-In tests, --sources <rows.json> stands in for the tools' rows and, for seed, --drafts <drafts.json> for the Finisher's tables.`
+In tests, --sources <rows.json> stands in for the tools' rows and, for seed, --drafts <drafts.json> for the tools' drafts.`
 
 /** The Finisher's folder, whose words are read through Vite's module runner. */
 const FINISHER = join(ROOT, 'finisher')
@@ -426,6 +428,129 @@ export async function finisherSources(finisher = THE_FINISHER) {
     if (!Array.isArray(staff) || staff.some((key) => typeof key !== 'string')) throw new Refusal("the Finisher's STAFF_ONLY_KEYS is not a list of keys")
     return finisherRows(sheet.sheetRows(), staff)
   })
+}
+
+/** Name Graphics' folder, whose words are read through Vite's module runner (UVT-17). */
+const NAME_GRAPHICS = join(ROOT, 'name-graphics')
+
+/**
+ * What the root reads of Name Graphics: its rows for the register, `src/i18n/sheet.ts`'s `sheetRows()`; a test gives its own.
+ *
+ * @typedef {object} NameGraphics
+ * @property {() => Promise<unknown>} rows its rows, as `sheetRows()` gives them
+ */
+
+/** @type {NameGraphics} */
+const THE_NAME_GRAPHICS = {
+  rows: async () => {
+    const { module } = await runnerImport('/src/i18n/sheet.ts', { root: NAME_GRAPHICS, configFile: false, logLevel: 'error' })
+    const { sheetRows } = /** @type {{ sheetRows?: unknown }} */ (module)
+    if (typeof sheetRows !== 'function') throw new Refusal("Name Graphics' src/i18n/sheet.ts has no sheetRows()")
+    return sheetRows()
+  },
+}
+
+/**
+ * Name Graphics' rows as the register takes them: each message with where it
+ * shows, its note and its own `drawn`, shown in Name Graphics' one product.
+ * `notes` names a row the register cannot take as given, one that is not
+ * `{ key, where, english, notes, drawn }` with `drawn` true or false: a write
+ * refuses it, `check` reports it, as for the Finisher's lists.
+ *
+ * @param {unknown} rows `sheetRows()`'s rows
+ * @returns {{ rows: import('../shared/i18n/register').SourceRow[], notes: string[] }}
+ */
+export function nameGraphicsRows(rows) {
+  if (!Array.isArray(rows)) return { rows: [], notes: ["Name Graphics' sheetRows() is not a list of rows"] }
+  /** @type {import('../shared/i18n/register').SourceRow[]} */
+  const taken = []
+  /** @type {string[]} */
+  const notes = []
+  for (const [index, row] of rows.entries()) {
+    const fields = row !== null && typeof row === 'object' ? /** @type {Record<string, unknown>} */ (row) : {}
+    const { key, where, english, notes: note, drawn } = fields
+    const label = `Name Graphics' row ${typeof key === 'string' ? key : index + 1} in its src/i18n/sheet.ts`
+    if (typeof key !== 'string' || typeof where !== 'string' || typeof english !== 'string' || typeof note !== 'string') {
+      notes.push(`${label} is not { key, where, english, notes, drawn }`)
+      continue
+    }
+    if (typeof drawn !== 'boolean') {
+      notes.push(`${label} has no drawn mark, true or false`)
+      continue
+    }
+    taken.push({ tool: /** @type {const} */ ('name-graphics'), key, english, products: ['name-graphics'], where, note, drawn })
+  }
+  return { rows: taken, notes }
+}
+
+/**
+ * Name Graphics' rows read from Name Graphics through {@link nameGraphicsRows}.
+ *
+ * @param {NameGraphics} [nameGraphics] given only by a test
+ * @returns {Promise<{ rows: import('../shared/i18n/register').SourceRow[], notes: string[] }>}
+ * @throws {Refusal} where Name Graphics cannot be read
+ */
+export async function nameGraphicsSources(nameGraphics = THE_NAME_GRAPHICS) {
+  try {
+    return nameGraphicsRows(await nameGraphics.rows())
+  } catch (error) {
+    if (error instanceof Refusal) throw error
+    throw new Refusal(`Name Graphics' rows cannot be read: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
+
+/** Name Graphics' drafts as VNG-4 shipped them, frozen beside the register: its tables at `48e8867a`, each draft with the English it was made from (UVT-17). */
+const NAME_GRAPHICS_DRAFTS = 'shared/i18n/seeds/name-graphics-vng-4.json'
+
+/**
+ * Name Graphics' drafts in each of the languages, from the frozen snapshot
+ * of the tables VNG-4 shipped, so a seed has them after Name Graphics reads
+ * the register's tables in their place (VNG-12). A snapshot missing, not the
+ * seed's drafts, holding another tool's or none for a language, is refused.
+ *
+ * @param {readonly string[]} languages
+ * @param {string} [path] the snapshot, given only by a test
+ * @returns {import('../shared/i18n/seed').Drafts[]}
+ * @throws {Refusal}
+ */
+export function nameGraphicsDrafts(languages, path = join(ROOT, NAME_GRAPHICS_DRAFTS)) {
+  const text = textOf(path)
+  if (text === null) throw new Refusal(`Name Graphics' drafts ${path} do not exist`)
+  const all = draftsOf(parsed(text, path), path)
+  const other = all.find((each) => each.tool !== 'name-graphics')
+  if (other) throw new Refusal(`${path} holds ${other.tool}'s drafts, not Name Graphics' alone`)
+  return languages.map((tag) => {
+    const found = all.filter((each) => each.tag === tag)
+    if (found.length !== 1) throw new Refusal(`${path} holds ${found.length === 0 ? 'no' : 'more than one set of'} drafts for ${tag}`)
+    return /** @type {import('../shared/i18n/seed').Drafts} */ (found[0])
+  })
+}
+
+/**
+ * Every tool's rows now, the Finisher's then Name Graphics', and where any is out of step.
+ *
+ * @param {Finisher} [finisher] given only by a test
+ * @param {NameGraphics} [nameGraphics] given only by a test
+ * @returns {Promise<{ rows: import('../shared/i18n/register').SourceRow[], notes: string[] }>}
+ * @throws {Refusal} where a tool cannot be read
+ */
+export async function toolSources(finisher = THE_FINISHER, nameGraphics = THE_NAME_GRAPHICS) {
+  const fromFinisher = await finisherSources(finisher)
+  const fromNameGraphics = await nameGraphicsSources(nameGraphics)
+  return { rows: [...fromFinisher.rows, ...fromNameGraphics.rows], notes: [...fromFinisher.notes, ...fromNameGraphics.notes] }
+}
+
+/**
+ * Every tool's drafts in each of the languages, the Finisher's then Name Graphics', in the order a seed takes them.
+ *
+ * @param {readonly string[]} languages
+ * @param {Finisher} [finisher] given only by a test
+ * @param {string} [snapshot] Name Graphics' drafts, given only by a test
+ * @returns {Promise<import('../shared/i18n/seed').Drafts[]>}
+ * @throws {Refusal}
+ */
+export async function toolDrafts(languages, finisher = THE_FINISHER, snapshot = join(ROOT, NAME_GRAPHICS_DRAFTS)) {
+  return [...(await finisherDrafts(languages, finisher)), ...nameGraphicsDrafts(languages, snapshot)]
 }
 
 /**
@@ -968,10 +1093,11 @@ function draftsOf(value, path) {
  *
  * @param {readonly string[]} argv
  * @param {string} [cwd] the folder relative paths are read from
+ * @param {{ finisher?: Finisher, nameGraphics?: NameGraphics, snapshot?: string }} [tools] the tools and Name Graphics' drafts, given only by a test
  * @returns {Promise<string[]>}
  * @throws {UsageError | Refusal}
  */
-export async function run(argv, cwd = process.cwd()) {
+export async function run(argv, cwd = process.cwd(), tools = {}) {
   const { command, positional, options } = parseArgs(argv)
   const at = (/** @type {string} */ path) => resolve(cwd, path)
   const model = await loadRegister()
@@ -1000,7 +1126,7 @@ export async function run(argv, cwd = process.cwd()) {
    * @returns {Promise<{ rows: import('../shared/i18n/register').SourceRow[], notes: string[] }>}
    */
   const sourcesNow = async () => {
-    if (!options.sources) return finisherSources()
+    if (!options.sources) return toolSources(tools.finisher, tools.nameGraphics)
     const sourcesPath = at(options.sources)
     const sourcesText = textOf(sourcesPath)
     if (sourcesText === null) throw new Refusal(`${sourcesPath} does not exist`)
@@ -1044,25 +1170,29 @@ export async function run(argv, cwd = process.cwd()) {
     }
     const head = `check: ${registerPath}: sound, ${register.rows.length} rows; ${tablesOf(register).length} tables, each as the register gives it`
     // The lag is reported, never a failure: a tool's English edit never waits on the register.
+    // A source's notes are said whether or not the refresh then succeeds: a joined row the register cannot take is named where it is wrong.
+    /** @type {string[]} */
+    let noted = []
     try {
       const { rows, notes } = await sourcesNow()
+      noted = notes.map((note) => `check: ${note}: every write refuses until it is mended`)
       const { register: next, report } = refreshed(rows)
       const { added, carried, changed, dropped } = report
       return [
         head,
-        ...notes.map((note) => `check: ${note}: every write refuses until the Finisher's rows are in step`),
+        ...noted,
         !sameAsRead(next)
           ? `check: the register lags the tools' English: ${added.length} to add, ${carried.length} to carry, ${changed.length} changed, ${dropped.length} to drop; run refresh to take them in`
           : "check: the register is in step with the tools' English",
       ]
     } catch (error) {
       if (!(error instanceof Refusal)) throw error
-      return [head, `check: the register cannot be refreshed from the tools' English now, and every write refuses until it can: ${error.message}`]
+      return [head, ...noted, `check: the register cannot be refreshed from the tools' English now, and every write refuses until it can: ${error.message}`]
     }
   }
 
   const { rows: sources, notes } = await sourcesNow()
-  if (notes.length > 0) throw new Refusal(`${notes.join('; ')}: the Finisher's rows must be in step first`)
+  if (notes.length > 0) throw new Refusal(`${notes.join('; ')}: mend each at its source first: Name Graphics' rows in its src/i18n/sheet.ts; the Finisher's rows in its src/i18n/sheet.ts and its staff words in its src/config/staff-words.ts`)
 
   const [tag = '', second = ''] = positional
   if ((command === 'request' || command === 'merge') && !register.languages.includes(tag)) throw new Refusal(`the register does not translate into ${tag}`)
@@ -1084,7 +1214,7 @@ export async function run(argv, cwd = process.cwd()) {
       const draftsText = textOf(draftsPath)
       if (draftsText === null) throw new Refusal(`${draftsPath} does not exist`)
       drafts = draftsOf(parsed(draftsText, draftsPath), draftsPath)
-    } else drafts = await finisherDrafts(register.languages)
+    } else drafts = await toolDrafts(register.languages, tools.finisher, tools.snapshot)
   }
 
   const after = refreshed(sources)

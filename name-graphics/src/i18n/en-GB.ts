@@ -2,17 +2,17 @@
  * Every word the page shows, in English (VNG-4): the title, the skip link,
  * the language switcher's label, what it says and the machine-translation
  * note, the content's three paragraphs, and the description the page gives
- * of itself. The other tables are typed against this one (`Messages`), so a
- * key English has and another lacks is a type error, and `tables.test.ts`
- * fails on it at run time too.
+ * of itself. It is the shape of every language: Chinese and Malay are read
+ * from the translation register's tables on it (`register-tables.ts`,
+ * VNG-12), each message English's own until the register has one to give.
  *
  * Data only, after the Finisher's `src/i18n/en-GB.ts` (VH-105): every leaf a
  * whole message under a stable dotted key, a parameter a `{name}`
  * placeholder that the shared compiler (`shared/core/language/compile.ts`)
- * fills. The translation register (VNG-12) reads it by `messagesOf`, keyed by
- * these keys, so a key renamed here orphans its translations: change a key
- * only with the other tables in the same commit. Where the English is the
- * Finisher's, the key is the Finisher's too, so the register can show both
+ * fills. The translation register reads it through `sheet.ts`, keyed by
+ * these keys, so a key renamed here orphans its translations in the
+ * register: the page shows English for it. Where the English is the
+ * Finisher's, the key is the Finisher's too, so the register shows both
  * tools one row.
  *
  * Copy rules (the Finisher's, VH-114): sentence case; a complete sentence ends

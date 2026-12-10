@@ -6,15 +6,16 @@
  * switcher's, and React reads the language through `useLanguage`
  * (`src/ui/use-language.ts`), so the page renders again when it changes.
  *
- * Unlike the Finisher's, every table is present, so no language falls back
- * to English; and the page has no video with a language of its own.
+ * Chinese and Malay come from the translation register every tool shares
+ * (VNG-12), through `register-tables.ts`: each message the register's, or
+ * English's where the register has none to give yet. The page has no video
+ * with a language of its own.
  */
 
 import { compile, type Compiled, type Shape } from '../../../shared/core/language/compile'
 import { DEFAULT_LANGUAGE, type LanguageTag } from '../../../shared/core/language/languages'
 import { enGB } from './en-GB'
-import { msMY } from './ms-MY'
-import { zhHans } from './zh-Hans'
+import { fromRegister, REGISTER_TABLES } from './register-tables'
 
 /** The shape every table must have: English's keys, each message a string with English's placeholders. */
 export type Messages = Shape<typeof enGB>
@@ -30,8 +31,8 @@ export type PageText = Omit<Compiled<typeof enGB>, 'meta'> & {
 /** Every table, by tag. Having a table is not being offered: `LANGUAGES_OFFERED` (`src/config/languages.ts`) turns a language on. */
 export const LANGUAGE_TABLES: Readonly<Record<LanguageTag, Messages>> = {
   'en-GB': enGB,
-  'zh-Hans': zhHans,
-  'ms-MY': msMY,
+  'zh-Hans': fromRegister('zh-Hans', REGISTER_TABLES['zh-Hans']),
+  'ms-MY': fromRegister('ms-MY', REGISTER_TABLES['ms-MY']),
 }
 
 const compiled = new Map<LanguageTag, PageText>()

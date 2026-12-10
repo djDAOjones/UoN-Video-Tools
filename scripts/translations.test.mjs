@@ -1,7 +1,8 @@
 // Tests for the translation register's commands (UVT-4), run by `node --test` in the root gate: the command line,
 // a refresh writing and rewriting a register, a request refreshing first so a reviewed row whose English has changed
 // is asked for, a merge taking a returned request's answers, a seed taking shipped drafts, the tables written with the
-// register and checked against it, the Finisher's rows read from the Finisher, and each refusal writing nothing.
+// register and checked against it, the Finisher's rows read from the Finisher, Name Graphics' from Name Graphics with its
+// drafts from their frozen snapshot, and a message of each joined in one row (UVT-17), and each refusal writing nothing.
 // Every run here names a register in a folder of its own: none writes the repository's.
 import { Buffer } from 'node:buffer'
 import { test } from 'node:test'
@@ -13,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { crc32 } from 'node:zlib'
 import { runnerImport } from 'vite'
-import { commit, finisherDrafts, finisherRows, finisherSources, parseArgs, Refusal, ROOT, run, stage, UsageError, writeNew } from './translations.mjs'
+import { commit, finisherDrafts, finisherRows, finisherSources, nameGraphicsDrafts, nameGraphicsRows, nameGraphicsSources, parseArgs, Refusal, ROOT, run, stage, UsageError, writeNew } from './translations.mjs'
 
 const SCRIPT = join(ROOT, 'scripts', 'translations.mjs')
 
@@ -939,4 +940,135 @@ test('a seed from the filled sheet refuses, writing nothing, where the sheet has
   writeFileSync(join(dir, 'drafts.json'), JSON.stringify(drafts.map(({ texts, madeFrom, ...rest }) => ({ ...rest, texts: Object.fromEntries(texts), madeFrom: Object.fromEntries(madeFrom) }))))
   await assert.rejects(run(['seed', ...ARGS, '--drafts', 'drafts.json', '--today', '2026-12-03'], dir), (error) => error instanceof Refusal && /zh-Hans has no draft for finisher:titleCard\.card\.made/.test(error.message))
   assert.deepEqual(readdirSync(dir).sort(), ['drafts.json', 'sources.json'])
+})
+
+test('Name Graphics’ rows: each in its one product with its own drawn mark, and a row the register cannot take named, not thrown', () => {
+  const sheet = [
+    { key: 'app.title', where: 'heading', english: 'Video Name Graphics', notes: 'a name', drawn: false },
+    { key: 'graphic.label', where: 'drawn', english: 'Speaker', notes: '', drawn: true },
+  ]
+  const { rows, notes } = nameGraphicsRows(sheet)
+  assert.deepEqual(notes, [])
+  assert.deepEqual(rows, [
+    { tool: 'name-graphics', key: 'app.title', english: 'Video Name Graphics', products: ['name-graphics'], where: 'heading', note: 'a name', drawn: false },
+    { tool: 'name-graphics', key: 'graphic.label', english: 'Speaker', products: ['name-graphics'], where: 'drawn', note: '', drawn: true },
+  ])
+  const broken = nameGraphicsRows([{ key: 'a', where: 'w', english: 'A', notes: '' }, { key: 'b', where: 'w', english: 2, notes: '', drawn: false }, null, ...sheet])
+  assert.deepEqual(broken.notes, [
+    "Name Graphics' row a in its src/i18n/sheet.ts has no drawn mark, true or false",
+    "Name Graphics' row b in its src/i18n/sheet.ts is not { key, where, english, notes, drawn }",
+    "Name Graphics' row 3 in its src/i18n/sheet.ts is not { key, where, english, notes, drawn }",
+  ])
+  assert.equal(broken.rows.length, 2)
+  assert.deepEqual(nameGraphicsRows('rows').notes, ["Name Graphics' sheetRows() is not a list of rows"])
+})
+
+test('Name Graphics’ rows are read through one adapter, any fault in reading them a refusal; its own sheet gives every message of its English table', async () => {
+  const { rows, notes } = await nameGraphicsSources({ rows: async () => [{ key: 'app.title', where: 'heading', english: 'Video Name Graphics', notes: '', drawn: false }] })
+  assert.deepEqual([rows.map(({ key }) => key), notes], [['app.title'], []])
+  await assert.rejects(nameGraphicsSources({ rows: async () => { throw new Error('the sheet broke') } }), (error) => error instanceof Refusal && /Name Graphics' rows cannot be read: the sheet broke/.test(error.message))
+  const real = await nameGraphicsSources()
+  assert.deepEqual(real.notes, [])
+  const { module } = await runnerImport('/shared/i18n/messages.ts', { root: ROOT, configFile: false, logLevel: 'error' })
+  const { enGB } = (await runnerImport('/src/i18n/en-GB.ts', { root: join(ROOT, 'name-graphics'), configFile: false, logLevel: 'error' })).module
+  assert.deepEqual(real.rows.map(({ key, english }) => [key, english]), module.messagesOf(enGB).map((/** @type {{ key: string, english: string }} */ { key, english }) => [key, english]))
+})
+
+test('a join makes one row of a Finisher message and a Name Graphics one with the same English: the Finisher’s translation carried, written into both tools’ tables under each one’s key', async (t) => {
+  const dir = folder(t, [source('language.label', 'Page language'), source('language.label', 'Page language', { tool: 'name-graphics', products: ['name-graphics'] })])
+  writeFileSync(join(dir, 'drafts.json'), JSON.stringify([{ tool: 'finisher', tag: 'zh-Hans', texts: { 'language.label': '页面语言' }, madeFrom: { 'language.label': 'Page language' } }]))
+  // Seeded apart first, as the register was before Name Graphics joined: the Finisher's row alone translated.
+  writeFileSync(join(dir, 'apart.json'), JSON.stringify([source('language.label', 'Page language')]))
+  await run(['seed', '--sources', 'apart.json', '--register', 'register.json', '--joins', 'joins.json', '--drafts', 'drafts.json', '--today', '2026-12-03'], dir)
+  writeFileSync(join(dir, 'joins.json'), JSON.stringify({ 'shared:language.label': ['finisher:language.label', 'name-graphics:language.label'] }))
+  const lines = await run(['refresh', ...ARGS, '--today', '2026-12-09'], dir)
+  assert.match(lines[0] ?? '', /: 1 rows; 0 added, 1 carried, 0 changed, 0 dropped$/)
+  const [row] = register(dir).rows
+  assert.equal(register(dir).rows.length, 1)
+  assert.equal(row.id, 'shared:language.label')
+  assert.deepEqual(row.uses.map((/** @type {{ tool: string }} */ use) => use.tool), ['finisher', 'name-graphics'])
+  assert.equal(row.changed, '2026-12-03')
+  assert.equal(row.translations['zh-Hans'].text, '页面语言')
+  const table = (/** @type {string} */ name) => JSON.parse(readFileSync(join(dir, 'tables', name), 'utf8')).messages
+  assert.deepEqual(table('name-graphics.zh-Hans.json'), { 'language.label': { text: '页面语言', status: 'machine' } })
+  assert.deepEqual(table('finisher-staff.zh-Hans.json'), table('name-graphics.zh-Hans.json'))
+  // A join whose two Englishes differ is refused, nothing written.
+  writeFileSync(join(dir, 'sources.json'), JSON.stringify([source('language.label', 'Page language'), source('language.label', 'Language', { tool: 'name-graphics', products: ['name-graphics'] })]))
+  const before = readFileSync(join(dir, 'register.json'), 'utf8')
+  await assert.rejects(run(['refresh', ...ARGS], dir), (error) => error instanceof Refusal && /holds two Englishes/.test(error.message))
+  assert.equal(readFileSync(join(dir, 'register.json'), 'utf8'), before)
+})
+
+test('Name Graphics’ drafts come from the frozen snapshot of VNG-4’s tables, one set per language; a snapshot missing, of another tool’s or short of a language is refused', (t) => {
+  const real = nameGraphicsDrafts(['zh-Hans', 'ms-MY'])
+  assert.deepEqual(real.map(({ tool, tag, texts, madeFrom }) => [tool, tag, texts.size, madeFrom.size]), [['name-graphics', 'zh-Hans', 11, 11], ['name-graphics', 'ms-MY', 11, 11]])
+  assert.equal(real[0]?.madeFrom.get('language.switched'), 'Page language: {name}.')
+  const dir = mkdtempSync(join(tmpdir(), 'uvt-translations-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const at = (/** @type {string} */ name, /** @type {unknown} */ value) => {
+    writeFileSync(join(dir, name), JSON.stringify(value))
+    return join(dir, name)
+  }
+  const one = (/** @type {string} */ tool, /** @type {string} */ tag) => ({ tool, tag, texts: { 'app.title': 'x' }, madeFrom: { 'app.title': 'Video Name Graphics' } })
+  const refused = (/** @type {RegExp} */ pattern) => (/** @type {unknown} */ error) => error instanceof Refusal && pattern.test(error.message)
+  assert.throws(() => nameGraphicsDrafts(['zh-Hans'], join(dir, 'none.json')), refused(/drafts .*none\.json do not exist/))
+  assert.throws(() => nameGraphicsDrafts(['zh-Hans'], at('other.json', [one('finisher', 'zh-Hans')])), refused(/holds finisher's drafts, not Name Graphics' alone/))
+  assert.throws(() => nameGraphicsDrafts(['zh-Hans', 'ms-MY'], at('short.json', [one('name-graphics', 'zh-Hans')])), refused(/holds no drafts for ms-MY/))
+  assert.throws(() => nameGraphicsDrafts(['zh-Hans'], at('twice.json', [one('name-graphics', 'zh-Hans'), one('name-graphics', 'zh-Hans')])), refused(/more than one set of drafts for zh-Hans/))
+  assert.throws(() => nameGraphicsDrafts(['zh-Hans'], at('shape.json', { tool: 'name-graphics' })), refused(/is not a list of drafts/))
+  assert.throws(() => nameGraphicsDrafts(['zh-Hans'], dir), refused(/cannot be read: .*EISDIR/))
+})
+
+test('a joined Name Graphics row the register cannot take is named where it is wrong: check says so and passes, every write refuses naming Name Graphics’ sheet', async (t) => {
+  const dir = folder(t, [source('language.label', 'Language'), source('app.title.staff', 'Staff Finisher', { products: ['finisher-staff'] }), source('closing.internalWords', 'Internal', { drawn: true }), source('titleCard.card.made', 'Made', { drawn: true })])
+  await run(['refresh', ...ARGS, '--today', '2026-12-03'], dir)
+  writeFileSync(join(dir, 'joins.json'), JSON.stringify({ 'shared:language.label': ['finisher:language.label', 'name-graphics:language.label'] }))
+  const tools = { finisher: fakeFinisher(), nameGraphics: { rows: async () => [{ key: 'language.label', where: 'w', english: 'Language', notes: '', drawn: 'no' }] } }
+  const without = ['--register', 'register.json', '--joins', 'joins.json']
+  const lines = await run(['check', ...without], dir, tools)
+  assert.equal(lines[1], "check: Name Graphics' row language.label in its src/i18n/sheet.ts has no drawn mark, true or false: every write refuses until it is mended")
+  assert.match(lines[2] ?? '', /cannot be refreshed .*the join shared:language\.label names name-graphics:language\.label, which no tool gives/)
+  const before = readFileSync(join(dir, 'register.json'), 'utf8')
+  await assert.rejects(run(['refresh', ...without], dir, tools), (error) => error instanceof Refusal && /row language\.label in its src\/i18n\/sheet\.ts has no drawn mark.*Name Graphics' rows in its src\/i18n\/sheet\.ts/.test(error.message))
+  assert.equal(readFileSync(join(dir, 'register.json'), 'utf8'), before)
+})
+
+test('a seed reads both tools and Name Graphics’ snapshot: its own rows take the snapshot’s drafts, a joined row the Finisher’s, which was seeded first', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'uvt-translations-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  writeFileSync(join(dir, 'joins.json'), JSON.stringify({ 'shared:language.label': ['finisher:language.label', 'name-graphics:language.label'] }))
+  // The fake Finisher, its filled sheet giving its fourth message a draft too, so each of its rows has one.
+  const sheetText = /** @type {(path: string) => string | null} */ (fakeFinisher().filled)
+  const finisher = fakeFinisher({
+    filled: (/** @type {string} */ path) => {
+      const text = sheetText(path)
+      return text === null ? null : `${text}titleCard.card.made,drawn,Made,,制作,Dibuat\r\n`
+    },
+  })
+  const nameGraphics = {
+    rows: async () => [
+      { key: 'language.label', where: 'buttons', english: 'Language', notes: '', drawn: false },
+      { key: 'lede.empty', where: 'content', english: 'Empty', notes: '', drawn: false },
+    ],
+  }
+  const drafts = (/** @type {string} */ label, /** @type {string} */ empty) => ({ 'language.label': label, 'lede.empty': empty })
+  const madeFrom = { 'language.label': 'Language', 'lede.empty': 'Empty' }
+  writeFileSync(join(dir, 'snapshot.json'), JSON.stringify([
+    { tool: 'name-graphics', tag: 'zh-Hans', texts: drafts('名图语言', '空'), madeFrom },
+    { tool: 'name-graphics', tag: 'ms-MY', texts: drafts('Bahasa NG', 'Kosong'), madeFrom },
+  ]))
+  const lines = await run(['seed', '--register', 'register.json', '--joins', 'joins.json', '--today', '2026-12-09'], dir, { finisher, nameGraphics, snapshot: join(dir, 'snapshot.json') })
+  assert.ok(lines.includes('seed: name-graphics zh-Hans: 1 drafts taken, 0 of them made from English changed since; 1 rows already translated, kept'), lines.join('\n'))
+  const made = /** @type {import('../shared/i18n/register').Register} */ (register(dir))
+  const row = (/** @type {string} */ id) => made.rows.find((each) => each.id === id)
+  assert.deepEqual(made.rows.map(({ id }) => id), ['finisher:app.title.staff', 'shared:language.label', 'finisher:closing.internalWords', 'finisher:titleCard.card.made', 'name-graphics:lede.empty'])
+  assert.deepEqual([row('shared:language.label')?.translations['zh-Hans']?.text, row('shared:language.label')?.translations['ms-MY']?.text], ['语言', 'Bahasa'])
+  assert.deepEqual([row('name-graphics:lede.empty')?.translations['zh-Hans']?.text, row('name-graphics:lede.empty')?.translations['ms-MY']?.text], ['空', 'Kosong'])
+  const table = JSON.parse(readFileSync(join(dir, 'tables', 'name-graphics.zh-Hans.json'), 'utf8'))
+  assert.deepEqual(Object.keys(table.messages), ['language.label', 'lede.empty'])
+  // A snapshot of the wrong tool is refused, nothing written.
+  const before = readFileSync(join(dir, 'register.json'), 'utf8')
+  writeFileSync(join(dir, 'snapshot.json'), JSON.stringify([{ tool: 'finisher', tag: 'zh-Hans', texts: {}, madeFrom: {} }]))
+  await assert.rejects(run(['seed', '--register', 'register.json', '--joins', 'joins.json'], dir, { finisher, nameGraphics, snapshot: join(dir, 'snapshot.json') }), (error) => error instanceof Refusal && /holds finisher's drafts/.test(error.message))
+  assert.equal(readFileSync(join(dir, 'register.json'), 'utf8'), before)
 })

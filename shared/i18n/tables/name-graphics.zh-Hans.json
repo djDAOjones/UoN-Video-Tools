@@ -1,0 +1,52 @@
+{
+  "about": "Written from register.json by scripts/translations.mjs at the root: never edit it by hand.",
+  "product": "name-graphics",
+  "language": "zh-Hans",
+  "reviewed": false,
+  "messages": {
+    "app.skipLink": {
+      "text": "跳至内容",
+      "status": "machine"
+    },
+    "language.label": {
+      "text": "页面语言",
+      "status": "machine"
+    },
+    "language.switched": {
+      "text": "页面语言：{name}。",
+      "status": "machine"
+    },
+    "language.machine.title": {
+      "text": "机器翻译",
+      "status": "machine"
+    },
+    "language.machine.text": {
+      "text": "本页面由机器从英文翻译而来，部分措辞可能有误。",
+      "status": "machine"
+    },
+    "language.machine.link": {
+      "text": "发送电子邮件至 {address}，提出更好的措辞",
+      "status": "machine"
+    },
+    "app.title": {
+      "text": "视频姓名字幕",
+      "status": "machine"
+    },
+    "app.description": {
+      "text": "为您的视频制作姓名字幕，保存为可在 Clipchamp 中使用的透明视频或静态图片，无需上传任何内容。",
+      "status": "machine"
+    },
+    "lede.promise": {
+      "text": "为您的视频制作姓名字幕：您的姓名，以及（如需要）姓名下方最多三行文字，例如您的职务。可将其保存为透明视频，在 Clipchamp 中叠加在您的视频画面上，也可保存为静态图片。",
+      "status": "machine"
+    },
+    "lede.privacy": {
+      "text": "字幕在您的设备上制作，您输入的任何内容都不会上传。",
+      "status": "machine"
+    },
+    "lede.empty": {
+      "text": "此预览版暂时还不能制作字幕。",
+      "status": "machine"
+    }
+  }
+}

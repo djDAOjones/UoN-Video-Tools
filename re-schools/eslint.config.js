@@ -10,7 +10,7 @@ import { A11Y_HARNESS_FILES, layers, toolConfig } from '../eslint.base.js' // th
  */
 export default toolConfig({
   tsconfigRootDir: import.meta.dirname,
-  ignores: ['dist/**', 'node_modules/**', 'public/**', 'tools/**'],
+  ignores: ['dist/**', 'dist-xerte/**', 'node_modules/**', 'public/**', 'tools/**'],
   layers: [
     layers.escapes(),
     layers.jsxA11y(),

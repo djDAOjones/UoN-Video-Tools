@@ -10,6 +10,13 @@ declare const __BUILD_ID__: string
  * holds the repository's placeholders.
  */
 declare const __MEDIA_KIND__: 'project' | 'placeholder'
+/**
+ * Injected by `define` in `vite.config.ts`: in the flat Xerte build (UVT-18),
+ * each media path (`media/thumbs/ill-01.png`) with the name its file has
+ * beside the page (`media-thumbs-ill-01.png`); null where the media keep
+ * their folders.
+ */
+declare const __MEDIA_FLAT_NAMES__: Readonly<Record<string, string>> | null
 
 /**
  * File System Access API: not in TypeScript's DOM library at the version this

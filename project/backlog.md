@@ -24,7 +24,6 @@
 
 ### The shared translation register — the owner's word of 2026-11-26
 
-- [~] UVT-16 — The root's Finisher adapter off what VH-247 retires: each row's own `drawn`, the seed from the frozen filled sheet — since 2026-12-09 — (from: VH-247, 2026-12-09)
 - [!] UVT-5 — The colleagues' first round: who checks zh-Hans and ms-MY, the first request, the answers merged — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: the owner's choice of colleagues
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
@@ -33,6 +32,7 @@
 
 - [~] UVT-12 — The RE in Schools Video Tool, release 1: one recording trimmed, the project's title card, a sting, the selectable partner ending and the University's, saved as an MP4 — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
 - [~] UVT-13 — RE in Schools' accessibility: the pack's extended run and declarations; the exception for the preview signed by the owner on 2026-12-08 — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
+- [~] UVT-18 — RE in Schools on Xerte, its primary home: the flat build and `npm run package:xerte`'s zip with the organisations' media, uploaded by the owner by hand — since 2026-12-09
 - [ ] UVT-14 — RE in Schools' own ledger and prefix, its files moved out of this one — since 2026-12-08 — (from: PLAN-17, 2026-12-08) — blocked: the pm-skills upgrade
 
 ## Next

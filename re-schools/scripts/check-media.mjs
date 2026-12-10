@@ -16,7 +16,8 @@
 //      format, and no link.
 //   4. Git's side: nothing under `private-media/` is tracked or left
 //      unignored; and no file staged, and no file in a commit not yet on a
-//      remote, is a file of the private set anywhere in the repository, or,
+//      remote, is a file of the private set or a package of this tool
+//      (a `re-schools-video-tool` zip, UVT-18) anywhere in the repository, or,
 //      in this tool's folder, anything but source or a pinned file. The set
 //      is known by the fingerprints the manifest keeps, hashes only, so a
 //      file moved out of the folder is still known, and by `private-media/`
@@ -34,7 +35,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { decodePng, decodeWav, PLACEHOLDER_PATHS, placeholderFiles } from './media-placeholders.mjs'
-import { gitName, PLACING_PREFIX, PRIVATE_MEDIA_DIR, privateFingerprints, privateMediaSet, SOURCE_NAME } from './private-media.mjs'
+import { gitName, indexEntry, PACKAGE_NAME, PLACING_PREFIX, PRIVATE_MEDIA_DIR, privateFingerprints, privateMediaSet, SOURCE_NAME } from './private-media.mjs'
 
 const tool = fileURLToPath(new URL('..', import.meta.url))
 const manifest = JSON.parse(readFileSync(join(tool, 'scripts', 'media-manifest.json'), 'utf8'))
@@ -45,8 +46,8 @@ const PINNED = new Map([...Object.entries(manifest.open), ...Object.entries(mani
 /** A placeholder sound may differ from the drawn one by this much a sample: one platform's rounding from another's. */
 const SAMPLE_TOLERANCE = 1
 
-/** The folders of the tool that are not its source: the install, a build, and the private media itself. */
-const NOT_SOURCE = new Set(['node_modules', 'dist', 'private-media', 'public'])
+/** The folders of the tool that are not its source: the install, the two builds, and the private media itself. */
+const NOT_SOURCE = new Set(['node_modules', 'dist', 'dist-xerte', 'private-media', 'public'])
 
 /** Git's modes for a link and for another repository. */
 const LINK_MODES = new Set(['120000', '160000'])
@@ -203,6 +204,8 @@ if (filesOnly) {
       reported.add(problem)
     }
     if (privateNames.has(name)) said(`${where}: ${path} is a file of private-media/`)
+    // A zip of this tool made with the organisations' media, the Xerte package among them (UVT-18), wherever it is.
+    if (PACKAGE_NAME.test(path)) said(`${where}: ${path} is a package of this tool, which carries the organisations' media`)
     if (prefix === '' || !path.startsWith(prefix)) return
     const own = path.slice(prefix.length)
     if (own.startsWith('private-media/')) said(`${where}: ${path} is under private-media/`)
@@ -214,8 +217,7 @@ if (filesOnly) {
 
   // What is staged, across the repository: `mode name stage<TAB>path`.
   for (const entry of parts(git(['ls-files', '-s', '-z'], { cwd: top === '' ? tool : top }))) {
-    const [meta = '', path = ''] = entry.split('\t')
-    const [mode = '', name = ''] = meta.split(' ')
+    const { mode, name, path } = indexEntry(entry)
     look(mode, name, path, 'staged')
   }
 
