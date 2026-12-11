@@ -510,3 +510,13 @@ Each walk records its machine. Two questions remain for the owner:
 **Items:** VH-238, VH-241, VH-239, VH-240, VH-242, VH-244, VH-243
 
 **Deferred:** none
+
+## 2026-11-25 — VH-244 — Closes: two absent regression tests written, the limiter's bite at the plan level and the release guard through the worker
+
+**Decision:** VH-244 closes: eleven tests in three new files pin the limiter's bite paths through the real `planAudio` and the release guard through the job worker's own module; no product file changes, one test helper gains an optional level — two wishes paid.
+
+**Rationale:** `src/media/audio-plan-bite.test.ts` (five tests) and `src/audio/gain-solve.test.ts` (two) pay wish VH-193.2: no figure for digital silence; no figure, and the solver's stop, when a limited pass measures no level (`gain-solve.ts`'s non-finite guard, `audio-plan.ts`'s null); and the bite measured again under a ceiling the encode lowered, taken from the chain's own loudness, never the loudness after the codec. `src/workers/job.worker.test.ts` (four) pays wish VH-215.3: the worker's module is booted with `self` stood in and its heavy parts mocked, a Student submission whose encode's length prints other than its card is refused with one `failed` reply, code `unknown`, no `processed`, the workspace disposed once before the reply and a later `discard` disposing nothing more; the mirror case is let go and kept; a job with no Submission card is held to nothing; it is the first test to import the worker. `test/helpers/pcm-mp4.ts` gains an optional `level`, a tone or silence; without it its output is as before. No file under `src/` but the tests. The builder's runs: the three files three times, 11 of 11 each, the slowest test 175 ms; `src/media`, `src/workers` and the solver's tests 441 of 441; the note is `reviews/2026-11-25/phase-9/VH-244-evidence.md`. Named there: nothing retained is read through `discard` and the dispose count, the protocol having no query for it; OPFS, the encode's own made length and the real worker boundary are stood in; two assertions rest on log wording; each test's bite on its product line is reasoned, no product code mutated. No protected audio file changes, so the EBU harness is as it was. Gateless on the owner's word of 2026-11-25 (PLAN-9); no second model; the test list and the helper's diff read by the orchestrator. Digest rule applied: house conventions (a regression pinned by a test at the level it lives; tests fast and deterministic).
+
+**Supersedes:** none
+
+**Deferred:** none

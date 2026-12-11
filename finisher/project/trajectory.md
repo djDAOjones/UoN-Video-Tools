@@ -31,6 +31,10 @@
 - VH-255 — a finished file failing only on true peak has its sound remade from the source, turned down after the limiter by the excess plus 0.3 dB, its picture copied byte for byte, and is kept once it checks under −2.0 dBTP; up to three remakes, the trim never past 1.5 dB in all, the loudness within 1.5 LU, the usual-level warning past 1 LU (2026-12-09) — see decisions
 - VH-256 — 0.4.2 cut on the owner's word, "produce if not yet made": VH-255's peak rescue and VH-247's register tables; the version by `npm version`, tag `finisher-v0.4.2`, a Xerte zip per edition from the tag (2026-12-09) — see decisions
 
+## pm-skills 5.1.4 — the owner's word of 2026-12-08
+
+- REFRESH-513 — the project runs pm-skills 5.1.4, canon's build 07dc1f5, from 5.0.4 through 5.1.3: nine tools and verbs replaced, tools/land.mjs, tools/drive.mjs and verbs/drive.md added, verbs/control.md removed; no pack, hook, setting or signed file touched; by pull request (2026-12-08) — see decisions
+
 ## pm-skills 5.0.4 — the owner's word of 2026-12-02
 
 - REFRESH-504 — the project runs pm-skills 5.0.4, canon's tag v5.0.4 at 71967d6: the version stamp and two verbs replaced as a set (control and orchestrate made to last past a compaction), none of the project's own, tools/jsdoc-ratchet.mjs and tests/a11y/tsconfig.json kept by decision, no pack, hook or setting, no signed file touched, by pull request (2026-12-02) — see decisions

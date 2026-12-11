@@ -17,6 +17,10 @@
 
 - VNG-12 — Name Graphics' words in the translation register every tool shares: its rows from `src/i18n/sheet.ts`, six joined with the Finisher's by the parent's UVT-17, none drawn, and the page reading its Chinese and Malay from the register's tables through a thin loader, the machine-translation note by each table's `reviewed`, its hand-written tables deleted (2026-12-09) — see decisions
 
+## pm-skills 5.1.4 — the owner's word of 2026-12-08
+
+- REFRESH-513 — the project runs pm-skills 5.1.4, canon's build 07dc1f5, from 5.0.4 through 5.1.3: nine tools and verbs replaced, tools/land.mjs, tools/drive.mjs and verbs/drive.md added, verbs/control.md removed; no pack, hook, setting or signed file touched; by pull request (2026-12-08) — see decisions
+
 ## Phase 1 — the seed, the brand packs and the output format
 
 - VNG-1 — the seed: the Finisher's tooling, core and tokens copied at 27f51dd, the neutral pack's grey palette at AAA, a page shell, the gate green and the preview deployed (2026-11-05) — see decisions

@@ -55,6 +55,8 @@ The release awaiting its Xerte upload (PLAN-6) is VH-256's cut, 0.4.2, a zip for
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
 
+### pm-skills 5.1.4 — the owner's word of 2026-12-08 — CLOSED 2026-12-08
+
 ### Standing — the owner's, never phase-gated
 
 - [!] VH-M2 — Measure the device envelope — since 2026-08-24 — blocked: the owner's own work — a canon [maintainer] item
