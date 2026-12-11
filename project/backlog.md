@@ -25,6 +25,7 @@
 ### The shared translation register — the owner's word of 2026-11-26
 
 - [!] UVT-5 — The colleagues' first round: who checks zh-Hans and ms-MY, the first request, the answers merged — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: the owner's choice of colleagues
+- [~] UVT-19 — The translators' page: a self-contained HTML request, emailed, that keeps their work through long sessions and returns their answers to `merge`; returned files kept privately as the history — since 2026-12-11
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
 
