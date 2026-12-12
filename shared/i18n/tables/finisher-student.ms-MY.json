@@ -496,10 +496,6 @@
       "text": "Serahan kerja kursus sentiasa mempunyai kad tajuk.",
       "status": "machine"
     },
-    "titleCard.forOther": {
-      "text": "Hanya serahan kerja kursus mempunyai kad tajuk.",
-      "status": "machine"
-    },
     "titleCard.fieldsRule": {
       "text": "Taip tajuk, jabatan atau pengarang untuk membuat kad.",
       "status": "machine"
@@ -526,6 +522,18 @@
     },
     "titleCard.correctToContinue": {
       "text": "Betulkan kad tajuk dalam langkah 3 untuk meneruskan.",
+      "status": "machine"
+    },
+    "titleCard.other.subheading": {
+      "text": "Subtajuk",
+      "status": "machine"
+    },
+    "titleCard.other.fieldsRule": {
+      "text": "Taip tajuk atau subtajuk untuk membuat kad.",
+      "status": "machine"
+    },
+    "titleCard.other.empty": {
+      "text": "Taip tajuk atau subtajuk, atau nyahtanda Tambah kad tajuk.",
       "status": "machine"
     },
     "titleCard.submission.fieldsRule": {
@@ -1038,6 +1046,10 @@
     },
     "result.summaryWithCard.submission": {
       "text": "Dibuat daripada {name}: kad serahan {seconds} saat, kemudian {part}, {output}, {closing}.",
+      "status": "machine"
+    },
+    "result.summaryWithCard.other": {
+      "text": "Dibuat daripada {name}: kad tajuk {seconds} saat, kemudian {part}, {output}, {closing}.",
       "status": "machine"
     },
     "result.videoLanguage": {

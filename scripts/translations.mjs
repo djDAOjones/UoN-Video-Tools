@@ -5,6 +5,7 @@
 //   node scripts/translations.mjs request <tag> <out folder> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
 //   node scripts/translations.mjs merge <tag> <returned .xlsx or .csv> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
 //   node scripts/translations.mjs seed [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+//   node scripts/translations.mjs draft <drafts .json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
 //   node scripts/translations.mjs check [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
 //
 // Each reads the register, `shared/i18n/register.json` (or `--register`), and
@@ -32,7 +33,12 @@
 // read from the Finisher's frozen filled sheet, the evidence the register was
 // seeded from on 2026-12-03 (decisions, 2026-12-03 and 2026-12-09), and each
 // of Name Graphics' its draft in the frozen snapshot of VNG-4's tables
-// (UVT-17). Each refuses to drop every row of a tool that gives none, the
+// (UVT-17). `draft` refreshes, then gives machine drafts only to the rows a
+// frozen drafts file names, each not yet translated, unreviewed, for messages
+// a tool adds after its seed: kept beside the register in `seeds/`, as
+// VNG-4's snapshot is, so a draft's evidence stays, and the colleagues' next
+// request asks for them (UVT-20). Each refuses to drop every row of a tool
+// that gives none, the
 // sign of a broken source rather than a tool emptied. Every check comes
 // before any write: a refusal writes nothing.
 //
@@ -68,12 +74,13 @@ const REGISTER = 'shared/i18n/register.json'
 const JOINS = 'shared/i18n/joins.json'
 const OPTIONS = ['sources', 'drafts', 'register', 'joins', 'today']
 /** Each command's count of positional arguments. */
-const COMMANDS = /** @type {const} */ ({ refresh: 0, request: 2, merge: 2, seed: 0, check: 0 })
+const COMMANDS = /** @type {const} */ ({ refresh: 0, request: 2, merge: 2, seed: 0, draft: 1, check: 0 })
 const USAGE = `usage:
   node scripts/translations.mjs refresh [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
   node scripts/translations.mjs request <tag> <out folder> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
   node scripts/translations.mjs merge <tag> <returned .xlsx or .csv> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
   node scripts/translations.mjs seed [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
+  node scripts/translations.mjs draft <drafts .json> [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
   node scripts/translations.mjs check [--register <file>] [--joins <file>] [--today YYYY-MM-DD]
 In tests, --sources <rows.json> stands in for the tools' rows and, for seed, --drafts <drafts.json> for the tools' drafts.`
 
@@ -1069,20 +1076,57 @@ async function seeded(refreshed, drafts) {
 }
 
 /**
- * The seed's drafts from `--drafts`: a JSON array of `{ tool, tag, texts,
- * madeFrom }`, the last two objects by key.
+ * The drafts a frozen drafts file names, given to the register's rows not yet
+ * translated (UVT-20), nothing written; the register and the lines it reports.
+ *
+ * @param {import('../shared/i18n/register').Register} refreshed
+ * @param {readonly import('../shared/i18n/seed').Drafts[]} drafts
+ * @returns {Promise<{ register: import('../shared/i18n/register').Register, lines: string[] }>}
+ * @throws {Refusal}
+ */
+async function drafted(refreshed, drafts) {
+  const { draft } = await loadSeed()
+  let register = refreshed
+  /** @type {string[]} */
+  const lines = []
+  for (const each of drafts) {
+    /** @type {ReturnType<typeof draft>} */
+    let result
+    try {
+      result = draft(register, each)
+    } catch (error) {
+      throw new Refusal(error instanceof Error ? error.message : String(error))
+    }
+    register = result.register
+    const { seeded: given, outdated, kept } = result.report
+    lines.push(`draft: ${each.tool} ${each.tag}: ${given.length} drafts taken, ${outdated.length} of them made from English changed since; ${kept.length} rows already translated, kept`)
+  }
+  return { register, lines }
+}
+
+/**
+ * The seed's drafts from `--drafts`, or a frozen drafts file for `draft`: a
+ * JSON array of `{ tool, tag, texts, madeFrom }`, the last two objects by key.
+ * Where `strict`, as for `draft`, a value that is not text refuses the file
+ * rather than being passed over, so a malformed file writes nothing (UVT-20).
  *
  * @param {unknown} value
  * @param {string} path
+ * @param {boolean} [strict]
  * @returns {import('../shared/i18n/seed').Drafts[]}
  * @throws {Refusal}
  */
-function draftsOf(value, path) {
+function draftsOf(value, path, strict = false) {
   const record = (/** @type {unknown} */ field) => field !== null && typeof field === 'object' && !Array.isArray(field)
   if (!Array.isArray(value)) throw new Refusal(`${path} is not a list of drafts`)
   return value.map((each, at) => {
     if (!record(each) || !record(each.texts) || !record(each.madeFrom) || typeof each.tool !== 'string' || typeof each.tag !== 'string')
       throw new Refusal(`${path}: drafts ${at} is not { tool, tag, texts, madeFrom }`)
+    if (strict)
+      for (const field of /** @type {const} */ (['texts', 'madeFrom'])) {
+        const bad = Object.entries(each[field]).find((entry) => typeof entry[1] !== 'string')
+        if (bad) throw new Refusal(`${path}: drafts ${at} has ${field}.${bad[0]} that is not text`)
+      }
     const strings = (/** @type {object} */ map) => new Map(Object.entries(map).filter((entry) => typeof entry[1] === 'string'))
     return { tool: each.tool, tag: each.tag, texts: strings(each.texts), madeFrom: strings(each.madeFrom) }
   })
@@ -1215,6 +1259,12 @@ export async function run(argv, cwd = process.cwd(), tools = {}) {
       if (draftsText === null) throw new Refusal(`${draftsPath} does not exist`)
       drafts = draftsOf(parsed(draftsText, draftsPath), draftsPath)
     } else drafts = await toolDrafts(register.languages, tools.finisher, tools.snapshot)
+  } else if (command === 'draft') {
+    const draftsPath = at(tag)
+    const draftsText = textOf(draftsPath)
+    if (draftsText === null) throw new Refusal(`${draftsPath} does not exist`)
+    drafts = draftsOf(parsed(draftsText, draftsPath), draftsPath, true)
+    if (drafts.length === 0) throw new Refusal(`${draftsPath} holds no drafts`)
   }
 
   const after = refreshed(sources)
@@ -1232,6 +1282,10 @@ export async function run(argv, cwd = process.cwd(), tools = {}) {
     details = done.lines
   } else if (command === 'seed') {
     const done = await seeded(after.register, drafts)
+    result = done.register
+    details = done.lines
+  } else if (command === 'draft') {
+    const done = await drafted(after.register, drafts)
     result = done.register
     details = done.lines
   }

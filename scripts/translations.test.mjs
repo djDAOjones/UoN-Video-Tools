@@ -52,7 +52,7 @@ const sha = (text) => createHash('sha256').update(text, 'utf8').digest('hex')
 
 const ARGS = ['--sources', 'sources.json', '--register', 'register.json', '--joins', 'joins.json']
 
-test('the command line: five commands, their arguments, and five options each given once, --drafts for seed alone', () => {
+test('the command line: six commands, their arguments, and five options each given once, --drafts for seed alone', () => {
   assert.deepEqual(parseArgs(['refresh', '--sources', 's.json']), { command: 'refresh', positional: [], options: { sources: 's.json' } })
   assert.deepEqual(parseArgs(['request', 'zh-Hans', 'out', '--sources', 's.json', '--today', '2026-12-03']), {
     command: 'request',
@@ -73,6 +73,9 @@ test('the command line: five commands, their arguments, and five options each gi
   assert.equal(parseArgs(['check']).command, 'check')
   assert.throws(() => parseArgs(['check', 'x']), /check takes 0 argument/)
   assert.throws(() => parseArgs(['refresh', '--drafts', 'd.json']), /--drafts is for seed alone/)
+  assert.deepEqual(parseArgs(['draft', 'later.json']).positional, ['later.json'])
+  assert.throws(() => parseArgs(['draft']), /draft takes 1 argument/)
+  assert.throws(() => parseArgs(['draft', 'later.json', '--drafts', 'd.json']), /--drafts is for seed alone/)
   assert.throws(() => parseArgs(['toString']), /no command "toString"/)
 })
 
@@ -655,6 +658,40 @@ test('a seed takes each row’s shipped draft as a machine translation and write
     'seed: finisher ms-MY: 0 drafts taken, 0 of them made from English changed since; 1 rows already translated, kept',
   ])
   assert.deepEqual({ ...snapshot(dir), 'drafts.json': '' }, { ...settled, 'drafts.json': '' })
+})
+
+test('draft gives machine drafts only to the rows its file names, unreviewed, writing the tables; a row translated is kept; a file out of step writes nothing (UVT-20)', async (t) => {
+  const dir = folder(t)
+  await assert.rejects(run(['draft', 'later.json', ...ARGS], dir), (error) => error instanceof Refusal && /does not exist: run refresh or seed/.test(error.message))
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  const before = snapshot(dir)
+
+  await assert.rejects(run(['draft', 'later.json', ...ARGS], dir), (error) => error instanceof Refusal && /later\.json does not exist/.test(error.message))
+  writeFileSync(join(dir, 'later.json'), JSON.stringify([]))
+  await assert.rejects(run(['draft', 'later.json', ...ARGS], dir), (error) => error instanceof Refusal && /holds no drafts/.test(error.message))
+  writeFileSync(join(dir, 'later.json'), JSON.stringify([{ tool: 'finisher', tag: 'zh-Hans', texts: { gone: '没了' }, madeFrom: { gone: 'Gone' } }]))
+  await assert.rejects(run(['draft', 'later.json', ...ARGS], dir), (error) => error instanceof Refusal && /finisher:gone, which the register has no row for/.test(error.message))
+  writeFileSync(join(dir, 'later.json'), JSON.stringify([{ tool: 'finisher', tag: 'zh-Hans', texts: { 'language.label': '语言', gone: null }, madeFrom: { 'language.label': 'Language' } }]))
+  await assert.rejects(run(['draft', 'later.json', ...ARGS], dir), (error) => error instanceof Refusal && /has texts\.gone that is not text/.test(error.message))
+  assert.deepEqual({ ...snapshot(dir), 'later.json': '' }, { ...before, 'later.json': '' })
+
+  const later = [{ tool: 'finisher', tag: 'zh-Hans', texts: { 'language.label': '语言' }, madeFrom: { 'language.label': 'Language' } }]
+  writeFileSync(join(dir, 'later.json'), JSON.stringify(later))
+  const lines = await run(['draft', 'later.json', ...ARGS, '--today', '2026-12-11'], dir)
+  assert.deepEqual(lines.slice(1), [
+    'draft: finisher zh-Hans: 1 drafts taken, 0 of them made from English changed since; 0 rows already translated, kept',
+    `tables: ${join(dir, 'tables')}: 2 written, 0 removed`,
+  ])
+  const row = register(dir).rows.find((/** @type {{ id: string }} */ each) => each.id === 'finisher:language.label')
+  assert.deepEqual(row.translations, { 'zh-Hans': { text: '语言', status: 'machine', reviewed: null, fingerprint: sha('Language'), english: 'Language' } })
+  const table = JSON.parse(readFileSync(join(dir, 'tables', 'finisher-student.zh-Hans.json'), 'utf8'))
+  assert.equal(table.reviewed, false)
+
+  const settled = snapshot(dir)
+  writeFileSync(join(dir, 'later.json'), JSON.stringify([{ ...later[0], texts: { 'language.label': '另一个' } }]))
+  const again = await run(['draft', 'later.json', ...ARGS, '--today', '2026-12-12'], dir)
+  assert.deepEqual(again.slice(1), ['draft: finisher zh-Hans: 0 drafts taken, 0 of them made from English changed since; 1 rows already translated, kept'])
+  assert.deepEqual({ ...snapshot(dir), 'later.json': '' }, { ...settled, 'later.json': '' })
 })
 
 test('check writes nothing: it passes tables as the register gives them, refuses one changed, missing or not the register’s, and reports the lag behind the tools without failing', async (t) => {

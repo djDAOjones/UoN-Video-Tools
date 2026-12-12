@@ -844,7 +844,7 @@
             "finisher-student"
           ],
           "where": "Below Step 1: in the student edition, the switch between a coursework submission and another video",
-          "note": "The student edition's side for a video that is not coursework: it has no title card.",
+          "note": "The student edition's side for a video that is not coursework: it may have a plain title card.",
           "drawn": false
         }
       ],
@@ -4473,41 +4473,6 @@
       }
     },
     {
-      "id": "finisher:titleCard.forOther",
-      "uses": [
-        {
-          "tool": "finisher",
-          "key": "titleCard.forOther",
-          "products": [
-            "finisher-staff",
-            "finisher-student"
-          ],
-          "where": "Step 3, Title card: the checkbox and the four fields for the card shown before the video",
-          "note": "Why the checkbox titleCard.add is unticked and cannot be ticked under videoKind.options.other. Use the same words for \"coursework submission\" as videoKind.options.submission and for \"title card\" as steps.titleCard.",
-          "drawn": false
-        }
-      ],
-      "english": "Only a coursework submission has a title card.",
-      "fingerprint": "b0c4d545d646797b1c158efffadc96b76f2639444016b3b238a839ab29073a30",
-      "changed": "2026-12-03",
-      "translations": {
-        "zh-Hans": {
-          "text": "只有课程作业提交才带有标题卡。",
-          "reviewed": null,
-          "fingerprint": "b0c4d545d646797b1c158efffadc96b76f2639444016b3b238a839ab29073a30",
-          "english": "Only a coursework submission has a title card.",
-          "status": "machine"
-        },
-        "ms-MY": {
-          "text": "Hanya serahan kerja kursus mempunyai kad tajuk.",
-          "reviewed": null,
-          "fingerprint": "b0c4d545d646797b1c158efffadc96b76f2639444016b3b238a839ab29073a30",
-          "english": "Only a coursework submission has a title card.",
-          "status": "machine"
-        }
-      }
-    },
-    {
       "id": "finisher:titleCard.fieldsRule",
       "uses": [
         {
@@ -4748,6 +4713,111 @@
           "reviewed": null,
           "fingerprint": "f8f69f673b95bc31962e2955f52facc9f712b932cdcdd4bf186247fbbbd3c8d2",
           "english": "Correct the title card in step 3 to continue.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "finisher:titleCard.other.subheading",
+      "uses": [
+        {
+          "tool": "finisher",
+          "key": "titleCard.other.subheading",
+          "products": [
+            "finisher-staff",
+            "finisher-student"
+          ],
+          "where": "Step 3, Title card, for another video: the checkbox and the two fields for a plain card shown before the video",
+          "note": "The label over a field the user types a line under the title in. The card shows only what is typed, never this label.",
+          "drawn": false
+        }
+      ],
+      "english": "Subheading",
+      "fingerprint": "f593a11d4a56b178f469b1bf0eb813cec278ae47cd4fcce39a8d09576135341d",
+      "changed": "2026-12-11",
+      "translations": {
+        "zh-Hans": {
+          "text": "副标题",
+          "reviewed": null,
+          "fingerprint": "f593a11d4a56b178f469b1bf0eb813cec278ae47cd4fcce39a8d09576135341d",
+          "english": "Subheading",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Subtajuk",
+          "reviewed": null,
+          "fingerprint": "f593a11d4a56b178f469b1bf0eb813cec278ae47cd4fcce39a8d09576135341d",
+          "english": "Subheading",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "finisher:titleCard.other.fieldsRule",
+      "uses": [
+        {
+          "tool": "finisher",
+          "key": "titleCard.other.fieldsRule",
+          "products": [
+            "finisher-staff",
+            "finisher-student"
+          ],
+          "where": "Step 3, Title card, for another video: the checkbox and the two fields for a plain card shown before the video",
+          "note": "For a video that is not coursework: a card needs a title or a subheading; nothing is filled in for them. Use the same words as titleCard.title and titleCard.other.subheading.",
+          "drawn": false
+        }
+      ],
+      "english": "Type a title or subheading to make a card.",
+      "fingerprint": "9746efbdbbd02f7540d20f77e96250f530188bb513bd55e9e93459a4bc4055e9",
+      "changed": "2026-12-11",
+      "translations": {
+        "zh-Hans": {
+          "text": "请填写标题或副标题，即可制作卡片。",
+          "reviewed": null,
+          "fingerprint": "9746efbdbbd02f7540d20f77e96250f530188bb513bd55e9e93459a4bc4055e9",
+          "english": "Type a title or subheading to make a card.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Taip tajuk atau subtajuk untuk membuat kad.",
+          "reviewed": null,
+          "fingerprint": "9746efbdbbd02f7540d20f77e96250f530188bb513bd55e9e93459a4bc4055e9",
+          "english": "Type a title or subheading to make a card.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "finisher:titleCard.other.empty",
+      "uses": [
+        {
+          "tool": "finisher",
+          "key": "titleCard.other.empty",
+          "products": [
+            "finisher-staff",
+            "finisher-student"
+          ],
+          "where": "Step 3: the error beside the Add a title card checkbox, when Create is pressed",
+          "note": "Names the checkbox titleCard.add; use the same words. Use the same words as titleCard.title and titleCard.other.subheading.",
+          "drawn": false
+        }
+      ],
+      "english": "Type a title or subheading, or untick Add a title card.",
+      "fingerprint": "f7d7f4ae49a2e30bf4081dd5bfecc5778839ba88a5d35fee46ef653102f01ae3",
+      "changed": "2026-12-11",
+      "translations": {
+        "zh-Hans": {
+          "text": "请填写标题或副标题，或取消勾选“添加标题卡”。",
+          "reviewed": null,
+          "fingerprint": "f7d7f4ae49a2e30bf4081dd5bfecc5778839ba88a5d35fee46ef653102f01ae3",
+          "english": "Type a title or subheading, or untick Add a title card.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Taip tajuk atau subtajuk, atau nyahtanda Tambah kad tajuk.",
+          "reviewed": null,
+          "fingerprint": "f7d7f4ae49a2e30bf4081dd5bfecc5778839ba88a5d35fee46ef653102f01ae3",
+          "english": "Type a title or subheading, or untick Add a title card.",
           "status": "machine"
         }
       }
@@ -9262,6 +9332,41 @@
           "reviewed": null,
           "fingerprint": "3f2d014ca8ff869d592c0483a07377d837acddd16b780a4c687d127e6b0222ba",
           "english": "Made from {name}: a {seconds}-second submission card, then {part}, {output}, {closing}.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "finisher:result.summaryWithCard.other",
+      "uses": [
+        {
+          "tool": "finisher",
+          "key": "result.summaryWithCard.other",
+          "products": [
+            "finisher-staff",
+            "finisher-student"
+          ],
+          "where": "Step 6: the finished video and its one-line summary, when the video has a title card",
+          "note": "The plain card a video that is not coursework opens with. Use the same words for \"title card\" as steps.titleCard. Keep {name}, {seconds}, {part}, {output}, {closing} as written: {name} is a name: a language's own name, or the user's file name; {seconds} is a number of seconds; {part} is what part of the video was kept, from result.keptWhole, result.keptPart or result.keptCut; {output} is the output chosen, from preset.inRecord; {closing} is how the video closes, from result.closing….",
+          "drawn": false
+        }
+      ],
+      "english": "Made from {name}: a {seconds}-second title card, then {part}, {output}, {closing}.",
+      "fingerprint": "3b127506ed632a75fda5603f1a50cc27dce14f3152644fd3df820a62e3d82b87",
+      "changed": "2026-12-11",
+      "translations": {
+        "zh-Hans": {
+          "text": "由 {name} 构成：{seconds} 秒的标题卡，随后是{part}、{output}、{closing}。",
+          "reviewed": null,
+          "fingerprint": "3b127506ed632a75fda5603f1a50cc27dce14f3152644fd3df820a62e3d82b87",
+          "english": "Made from {name}: a {seconds}-second title card, then {part}, {output}, {closing}.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Dibuat daripada {name}: kad tajuk {seconds} saat, kemudian {part}, {output}, {closing}.",
+          "reviewed": null,
+          "fingerprint": "3b127506ed632a75fda5603f1a50cc27dce14f3152644fd3df820a62e3d82b87",
+          "english": "Made from {name}: a {seconds}-second title card, then {part}, {output}, {closing}.",
           "status": "machine"
         }
       }
