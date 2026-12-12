@@ -20,9 +20,13 @@ import {
   cutToColumns,
   dateOnLanguageChange,
   dateOnTick,
+  emptyCardText,
   holdToColumns,
   isCardEmpty,
   firstSubmissionProblem,
+  optionalCardFields,
+  optionalCardText,
+  PLAIN_CARD_FIELDS,
   refusalText,
   studentIdsHelperLines,
   studentIdTokens,
@@ -138,16 +142,50 @@ describe('the box on each side of the switch (gating)', () => {
     }
   })
 
-  it('Other video unticks and locks it and says why, whatever the staff card held (VH-129)', () => {
-    for (const held of [true, false]) {
-      expect(titleCardBoxState('other', held)).toEqual({
-        checked: false,
-        disabled: true,
-        reason: 'Only a coursework submission has a title card.',
-      })
+  it('Other video shows what was chosen, unlocked, with no reason (VH-257)', () => {
+    expect(titleCardBoxState('other', true)).toEqual({ checked: true, disabled: false, reason: null })
+    expect(titleCardBoxState('other', false)).toEqual({ checked: false, disabled: false, reason: null })
+  })
+})
+
+describe('Other video’s plain card: a title and a subheading, nothing filled in (VH-257)', () => {
+  it('shows Title and the field labelled Subheading alone; a staff video all four; a submission none of them', () => {
+    expect(optionalCardFields('other')).toEqual(['title', 'department'])
+    expect(optionalCardFields('other')).toBe(PLAIN_CARD_FIELDS)
+    expect(optionalCardFields('staff')).toEqual(['title', 'department', 'authors', 'date'])
+    expect(optionalCardFields('submission')).toEqual([])
+  })
+
+  it('sends the title and subheading alone, so a hidden author or filled date is never drawn', () => {
+    const typed: StaffCardText = { title: 'Field trip', department: 'Ruddington', authors: 'A. Student', date: '11 December 2026' }
+    expect(optionalCardText('other', typed)).toEqual({ title: 'Field trip', department: 'Ruddington', authors: '', date: '' })
+    expect(optionalCardText('staff', typed)).toBe(typed)
+  })
+
+  it('is made from a title or a subheading alone, as the staff layout, with no labels', () => {
+    const assets: TitleCardAssets = { headingFontUrl: null, cjkFontStack: 'sans-serif', colours: { ground: '#10263B', ink: '#FFFFFF' } }
+    const subheadingOnly = optionalCardText('other', { ...EMPTY, department: 'A walk round campus', date: '11 December 2026' })
+    expect(titleCardRequest(true, subheadingOnly, assets)?.text).toEqual({ title: '', department: 'A walk round campus', authors: '', date: '' })
+    expect(titleCardRequest(true, optionalCardText('other', { ...EMPTY, date: '11 December 2026' }), assets)).toBeNull()
+    expect(titleCardRequest(false, optionalCardText('other', { ...EMPTY, title: 'Field trip' }), assets)).toBeNull()
+  })
+
+  it('refuses an empty card as the staff card does, in its own words', () => {
+    expect(cardStop(true, optionalCardText('other', { ...EMPTY, date: '11 December 2026' }), null)).toEqual({ at: 'empty' })
+    expect(emptyCardText('other')).toBe('Type a title or subheading, or untick Add a title card.')
+    expect(emptyCardText('staff')).toBe(t().titleCard.empty)
+  })
+
+  it('says its rule while ticked, and nothing while unticked', () => {
+    expect(titleCardRuleText('other', true)).toBe('Type a title or subheading to make a card.')
+    expect(titleCardRuleText('other', false)).toBeNull()
+  })
+
+  it('draws none of a submission’s labels and fills in nothing', () => {
+    const words = [t().titleCard.other.subheading, t().titleCard.other.fieldsRule, t().titleCard.other.empty].join(' ')
+    for (const label of Object.values(t().titleCard.card)) {
+      if (typeof label === 'string') expect(words).not.toContain(label)
     }
-    expect(titleCardRuleText('other', true)).toBeNull()
-    expect(t().titleCard.forOther).toContain(t().videoKind.options.submission.toLowerCase())
   })
 })
 

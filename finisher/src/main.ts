@@ -192,6 +192,9 @@ import {
   dateOnLanguageChange,
   dateOnTick,
   checkStudentIds,
+  emptyCardText,
+  optionalCardFields,
+  optionalCardText,
   firstSubmissionProblem,
   holdToColumns,
   refusalText,
@@ -464,6 +467,14 @@ const titleCardReason = required<HTMLParagraphElement>('#title-card-reason')
 const titleCardRule = required<HTMLParagraphElement>('#title-card-rule')
 const titleCardEmptyError = required<HTMLParagraphElement>('#title-card-empty-error')
 const titleCardFields = required<HTMLDivElement>('#title-card-fields')
+/** Department's label and the Subheading label that takes its place under Other video (VH-257). */
+const titleCardDepartmentLabel = required<HTMLSpanElement>('#title-card-department-label')
+const titleCardSubheadingLabel = required<HTMLSpanElement>('#title-card-subheading-label')
+/** The fields Other video's plain card hides, each with its label, error and helper (VH-257). */
+const titleCardFieldWrappers: Readonly<Partial<Record<StaffCardField, HTMLDivElement>>> = {
+  authors: required<HTMLDivElement>('#title-card-authors-field'),
+  date: required<HTMLDivElement>('#title-card-date-field'),
+}
 /** Each of the card's fields and the error line beside it, in the card's order (VH-127). */
 const titleCardInputs = Object.fromEntries(
   STAFF_CARD_FIELDS.map((field) => [
@@ -628,8 +639,9 @@ function paintQuoting(element: HTMLElement, text: string, wordsLanguage: Languag
 let staffInternal = CLOSING_CONTROL_DEFAULTS.internal
 
 /**
- * Whether the staff video's "Add a title card" box is ticked, kept while a
- * student submission locks it off, and put back on the way back (VH-127).
+ * Whether the optional card's "Add a title card" box is ticked, a staff
+ * video's or Other video's (VH-257), kept while a student submission locks
+ * it, and put back on the way back (VH-127).
  */
 let staffTitleCard = false
 /** The date the page last filled, so a change of video language refills only a date still as filled. */
@@ -2818,17 +2830,17 @@ function brandToken(name: string): string {
 
 /** The four fields as typed. */
 function typedCard(): StaffCardText {
-  return {
+  return optionalCardText(chosenVideoKind(), {
     title: titleCardInputs.title.input.value,
     department: titleCardInputs.department.input.value,
     authors: titleCardInputs.authors.input.value,
     date: titleCardInputs.date.input.value,
-  }
+  })
 }
 
-/** True while a staff video's box is ticked: the one state in which a staff card is made. */
+/** True while a staff video's or Other video's box is ticked: the one state in which the optional card is made. */
 function titleCardIsOn(): boolean {
-  return chosenVideoKind() === 'staff' && titleCardOn.checked
+  return chosenVideoKind() !== 'submission' && titleCardOn.checked
 }
 
 /** Submission's four fields as typed (VH-128). */
@@ -2960,7 +2972,7 @@ function paintTitleCardErrors(): void {
     // An empty card's refusal marks Title, where focus goes; its line is in Title's description (VH-157).
     markInvalid(input, refusal !== null || (field === 'title' && cardEmptyRefused))
   }
-  paintLine(titleCardEmptyError, cardEmptyRefused ? t().titleCard.empty : null)
+  paintLine(titleCardEmptyError, cardEmptyRefused ? emptyCardText(chosenVideoKind()) : null)
 
   const problems = currentSubmissionProblems()
   if (firstSubmissionProblem(problems) === null) submissionRefused = false
@@ -3002,7 +3014,8 @@ function paintSubmissionFilled(): void {
 
 /**
  * The box on this side of the switch, its reason when locked, and the side's
- * fields: the staff card's while its box is ticked, Submission's always.
+ * fields: the staff card's, or Other video's plain two, while its box is
+ * ticked; Submission's always.
  */
 function syncTitleCard(): void {
   const kind = chosenVideoKind()
@@ -3014,7 +3027,13 @@ function syncTitleCard(): void {
   if (kind === 'staff' && box.checked) {
     paintHelperLines(titleCardRule, [t().titleCard.fieldsRule, t().titleCard.fieldsRuleNext])
   }
-  titleCardFields.hidden = kind !== 'staff' || !box.checked
+  titleCardFields.hidden = kind === 'submission' || !box.checked
+  const shown = optionalCardFields(kind)
+  for (const [field, wrapper] of Object.entries(titleCardFieldWrappers)) {
+    wrapper.hidden = !shown.includes(field as StaffCardField)
+  }
+  titleCardDepartmentLabel.hidden = kind === 'other'
+  titleCardSubheadingLabel.hidden = kind !== 'other'
   submissionCardFields.hidden = kind !== 'submission'
   paintTitleCardErrors()
 }
@@ -3062,11 +3081,13 @@ show(submissionIdsHelper, () => {
   paintHelperLines(submissionIdsHelper, studentIdsHelperLines())
 })
 
-// Only a staff video's box is the user's to change. Ticking fills the date.
+// A staff video's box and Other video's are the user's to change. Ticking a
+// staff video's fills the date; Other video's fills nothing (VH-257).
 titleCardOn.addEventListener('change', () => {
-  if (chosenVideoKind() !== 'staff') return
+  const kind = chosenVideoKind()
+  if (kind === 'submission') return
   staffTitleCard = titleCardOn.checked
-  if (staffTitleCard) fillCardDate(dateOnTick)
+  if (staffTitleCard && kind === 'staff') fillCardDate(dateOnTick)
   syncTitleCard()
   // The question beneath, if one is showing, was asked about another job.
   withdrawDiscardQuestion()

@@ -286,7 +286,6 @@ export const enGB = {
     dateHelperNext: 'You can change it or clear it.',
     /** Why the box is ticked and locked, naming the side of the switch that locks it (VH-128). */
     forSubmission: 'A coursework submission always has a title card.',
-    forOther: 'Only a coursework submission has a title card.',
     /** Under the box while the staff card's fields show: what a card needs, before Create says it (VH-140). */
     fieldsRule: 'Type a title, department, or authors to make a card.',
     fieldsRuleNext: 'The date is filled in for you.',
@@ -300,6 +299,15 @@ export const enGB = {
     /** Beside the box, when Create is pressed with the box ticked and every field empty. */
     empty: 'Type a title, department, or authors, or untick Add a title card.',
     correctToContinue: 'Correct the title card in step 3 to continue.',
+    /** Other video's plain card (VH-257): a title and a subheading, nothing filled in. */
+    other: {
+      /** The label over the second field; the card draws only what is typed. */
+      subheading: 'Subheading',
+      /** Under the box while the two fields show: what a card needs, before Create says it. */
+      fieldsRule: 'Type a title or subheading to make a card.',
+      /** Beside the box, when Create is pressed with the box ticked and both fields empty. */
+      empty: 'Type a title or subheading, or untick Add a title card.',
+    },
     /** Submission's four fields on the page (VH-128); the card draws its own labels, from `card`. */
     submission: {
       /** Under the box, before the four fields: every one is needed, before Create says so (VH-140). */
@@ -519,6 +527,7 @@ export const enGB = {
         : '{name} {seconds} {part} {output} {closing}',
       submission:
         'Made from {name}: a {seconds}-second submission card, then {part}, {output}, {closing}.',
+      other: 'Made from {name}: a {seconds}-second title card, then {part}, {output}, {closing}.',
     },
     /**
      * Follows the record when the video's own words are in another language

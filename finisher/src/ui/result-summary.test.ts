@@ -187,16 +187,17 @@ describe('the running job’s own type and language, with its progress (VH-140, 
     )
   })
 
-  it('names an Other video’s record with no card, and never a card for one (VH-129)', () => {
-    // The record alone: that `main.ts` fixes it at Create, sends no card and
-    // keeps it while the switch moves has no DOM harness here, and is the
-    // person's check in Chrome (codex-8).
+  it('names an Other video’s record with no card, and its plain title card when it has one (VH-129, VH-257)', () => {
+    // The record alone: that `main.ts` fixes it at Create, sends the card
+    // only while ticked and keeps it while the switch moves has no DOM
+    // harness here, and is the person's check in Chrome (codex-8).
     const other: JobRecord = { ...whole, videoKind: 'other', titleCard: false, closing: { ...CLOSING_CONTROL_DEFAULTS, internal: true } }
     expect(runningJobText(other)).toBe('This video: Other video. Video language: English.')
     expect(jobSummaryText(other)).not.toMatch(/card, then/)
     expect(jobSummaryText(other)).toBe(jobSummaryText({ ...other, videoKind: 'submission' }))
-    // Never a card's words for Other video, even from a record that says one.
-    expect(jobSummaryText({ ...other, titleCard: true })).toBe(jobSummaryText(other))
+    const withCard = jobSummaryText({ ...other, titleCard: true })
+    expect(withCard).toMatch(/a 5-second title card, then/)
+    expect(withCard).not.toMatch(/submission|staff/)
   })
 
   it('names them in the page’s words, the language by its own name, in every language', () => {
