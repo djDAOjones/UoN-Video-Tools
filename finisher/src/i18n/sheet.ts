@@ -126,6 +126,11 @@ const WHERE: ReadonlyArray<readonly [string, string]> = [
     'titleCard.card',
     "Not on the page: drawn on the finished video itself, on a student submission's title card, as a label before what the student typed",
   ],
+  [
+    'titleCard.other',
+    'Step 3, Title card, for another video: the checkbox and the two fields for a plain card shown before the video',
+  ],
+  ['titleCard.other.empty', 'Step 3: the error beside the Add a title card checkbox, when Create is pressed'],
   ['titleCard.full', 'Step 3: beside a field when what was typed reached its limit'],
   ['titleCard.refused', 'Step 3: the error beside a field whose words do not fit on the card'],
   ['titleCard.empty', 'Step 3: the error beside the Add a title card checkbox, when Create is pressed'],
@@ -405,8 +410,6 @@ const NOTES: Readonly<Record<string, string>> = {
     'Use the same words for "video language" as videoLanguage.label.',
   'titleCard.forSubmission':
     'Why the checkbox titleCard.add is ticked and cannot be unticked. Use the same words for "coursework submission" as videoKind.options.submission.',
-  'titleCard.forOther':
-    'Why the checkbox titleCard.add is unticked and cannot be ticked under videoKind.options.other. Use the same words for "coursework submission" as videoKind.options.submission and for "title card" as steps.titleCard.',
   'titleCard.fieldsRule':
     'For a staff video: a card needs at least one of the four fields, and the app fills the date when the box is ticked.',
   'titleCard.submission.fieldsRule':
@@ -423,6 +426,12 @@ const NOTES: Readonly<Record<string, string>> = {
     'Drawn after titleCard.card.made. It must say plainly that {date} is not the date the work was submitted.',
   'titleCard.empty':
     'Names the checkbox titleCard.add; use the same words.',
+  'titleCard.other.subheading':
+    'The label over a field the user types a line under the title in. The card shows only what is typed, never this label.',
+  'titleCard.other.fieldsRule':
+    'For a video that is not coursework: a card needs a title or a subheading; nothing is filled in for them. Use the same words as titleCard.title and titleCard.other.subheading.',
+  'titleCard.other.empty':
+    'Names the checkbox titleCard.add; use the same words. Use the same words as titleCard.title and titleCard.other.subheading.',
   'titleCard.correctToContinue':
     'Said under the Create button. Use the same words for "title card" as steps.titleCard.',
   'failure.titleCardRefused.next':
@@ -436,7 +445,7 @@ const NOTES: Readonly<Record<string, string>> = {
   'videoKind.options.submission':
     'A video a student submits for assessment as coursework; it always has a title card.',
   'videoKind.options.other':
-    'The student edition\'s side for a video that is not coursework: it has no title card.',
+    'The student edition\'s side for a video that is not coursework: it may have a plain title card.',
   'closing.internalLabel':
     'The label of a checkbox that adds the words of closing.internalWords to the closing card. Use the same words.',
   'closing.internalWords':
@@ -496,6 +505,8 @@ const NOTES: Readonly<Record<string, string>> = {
     'The card a staff video opens with. Use the same words for "staff" as videoKind.options.staff and for "title card" as steps.titleCard.',
   'result.summaryWithCard.submission':
     'The card a student submission opens with. Use the same words for "submission" as videoKind.options.submission.',
+  'result.summaryWithCard.other':
+    'The plain card a video that is not coursework opens with. Use the same words for "title card" as steps.titleCard.',
   'result.videoLanguage':
     'Follows the summary when the words the app drew into the video are in another language than the page. Use the same words as videoLanguage.label.',
   'progress.job':

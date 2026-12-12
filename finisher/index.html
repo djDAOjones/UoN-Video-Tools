@@ -310,7 +310,9 @@
                while it is ticked, and unticking keeps what was typed. A
                student submission ticks and locks it, with its reason, shows
                Submission's fields and keeps the optional card for the way back
-               (VH-128). Each field's limit is held
+               (VH-128). Under Other video the box is the user's and shows
+               Title and, labelled Subheading, the department's field alone,
+               nothing filled in (VH-257). Each field's limit is held
                in the card's columns by `title-card-step.ts`, not by
                `maxlength`; its error sits beside it, announced, as Trim's. -->
           <!-- Painted from the table with TITLE_CARD_SECONDS; this is the no-script English. -->
@@ -342,20 +344,23 @@
               </div>
             </div>
             <div class="field">
-              <label class="label" for="title-card-department" data-i18n="titleCard.department">Department</label>
+              <label class="label" for="title-card-department">
+                <span id="title-card-department-label" data-i18n="titleCard.department">Department</span>
+                <span id="title-card-subheading-label" data-i18n="titleCard.other.subheading" hidden>Subheading</span>
+              </label>
               <input class="text-input" type="text" id="title-card-department" autocomplete="off" aria-describedby="title-card-department-error" />
               <div aria-live="polite">
                 <p class="field-error" id="title-card-department-error" hidden></p>
               </div>
             </div>
-            <div class="field">
+            <div class="field" id="title-card-authors-field">
               <label class="label" for="title-card-authors" data-i18n="titleCard.authors">Authors</label>
               <input class="text-input" type="text" id="title-card-authors" autocomplete="off" aria-describedby="title-card-authors-error" />
               <div aria-live="polite">
                 <p class="field-error" id="title-card-authors-error" hidden></p>
               </div>
             </div>
-            <div class="field">
+            <div class="field" id="title-card-date-field">
               <label class="label" for="title-card-date" data-i18n="titleCard.date">Date</label>
               <input
                 class="text-input"

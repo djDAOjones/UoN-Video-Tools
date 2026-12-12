@@ -8,7 +8,7 @@
  * remembered in this browser, as the language is; a submission may have no
  * closing, and whenever it has one, that closing is Internal use only; a
  * staff video keeps Internal use only as a toggle. The title cards that sit
- * under each side are VH-127's and VH-128's.
+ * under each side are VH-127's, VH-128's and VH-257's.
  */
 
 import type { ClosingControls } from './branding'
@@ -22,7 +22,8 @@ export const VIDEO_KINDS: readonly VideoKind[] = ['staff', 'submission', 'other'
 /**
  * Each edition's sides, its default first (VH-129, answers 4 and 5): the
  * staff edition has staff videos only, and so no switch; the student edition
- * Coursework submission, with its card, or Other video, with none.
+ * Coursework submission, with its card, or Other video, whose plain card
+ * is optional (VH-257).
  */
 export const VIDEO_KINDS_BY_EDITION: Readonly<Record<Edition, readonly VideoKind[]>> = {
   staff: ['staff'],
@@ -33,9 +34,6 @@ export const VIDEO_KINDS_BY_EDITION: Readonly<Record<Edition, readonly VideoKind
 export function defaultVideoKind(edition: Edition = EDITION): VideoKind {
   return VIDEO_KINDS_BY_EDITION[edition][0]!
 }
-
-/** A side that carries a title card: Other video never does (VH-129). */
-export type CardVideoKind = Exclude<VideoKind, 'other'>
 
 /** Where the chosen side is remembered, in this browser only. Nothing about it leaves the device. */
 export const VIDEO_KIND_PREFERENCE_KEY = 'uon-video-helper:video-kind'

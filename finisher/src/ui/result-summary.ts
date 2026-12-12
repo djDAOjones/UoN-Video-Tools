@@ -199,9 +199,9 @@ export function jobSummaryText(record: JobRecord, made: KeptRange | null = null)
     output: t().preset.inRecord[record.presetId],
     closing: closingChoiceText(record.closing, record.wordsLanguage),
   }
-  // Other video never has a card (VH-129), whatever the record's flag says.
+  // Each side names its own card; Other video's is plain (VH-257).
   const summary =
-    record.titleCard && record.videoKind !== 'other'
+    record.titleCard
       ? t().result.summaryWithCard[record.videoKind]({ ...parts, seconds: TITLE_CARD_SECONDS })
       : t().result.summary(parts)
   // Read when painted, so a change of the page's language names it, or stops.

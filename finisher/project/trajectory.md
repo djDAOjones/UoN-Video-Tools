@@ -8,11 +8,6 @@
      items the canon record shipped before the migration, in v3's form;
      their why is in the frozen canon decision log (history.md). -->
 
-## Staff and student editions, and the shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
-
-- VH-129 — two editions from one source: staff and student builds by Vite's mode, the student's without the official endings or a word naming the staff side, each with its own name, help link, feedback form and statement, both on the preview (2026-12-02) — see decisions
-- VH-247 — the Finisher's Chinese and Malay read from the register's tables through a thin loader, English leading, the machine-translation note by each table's review; its own tables and sheet scripts retired, its rows, editions and drawn words read by the register (2026-12-09) — see decisions
-
 ## Phase 6 — the public release: the feedback form, the statement, the cut, Xerte
 
 - VH-160 — a link to the feedback form on its own line under Send feedback, "(new tab)" in all three languages, its plain address from config, no "Leave site?"; checked in Chrome at 1280, 375 and 320 px, light, dark and forced colours (2026-10-22) — see decisions
@@ -30,6 +25,12 @@
 - VH-254 — the student edition moved to play_57300 on the owner's word; 0.4.1, tag `finisher-v0.4.1`, a Xerte zip per edition from the tag (2026-12-04) — see decisions
 - VH-255 — a finished file failing only on true peak has its sound remade from the source, turned down after the limiter by the excess plus 0.3 dB, its picture copied byte for byte, and is kept once it checks under −2.0 dBTP; up to three remakes, the trim never past 1.5 dB in all, the loudness within 1.5 LU, the usual-level warning past 1 LU (2026-12-09) — see decisions
 - VH-256 — 0.4.2 cut on the owner's word, "produce if not yet made": VH-255's peak rescue and VH-247's register tables; the version by `npm version`, tag `finisher-v0.4.2`, a Xerte zip per edition from the tag (2026-12-09) — see decisions
+- VH-257 — hotfix: Other video in the student edition may open with a plain title card, Title and Subheading, nothing filled in, drawn by the staff card's layout; the box the student's, unticked at first; an empty card refused in its own words; checked in Chrome on the student dev page, a card made and drawn (2026-12-11) — see decisions
+
+## Staff and student editions, and the shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
+
+- VH-129 — two editions from one source: staff and student builds by Vite's mode, the student's without the official endings or a word naming the staff side, each with its own name, help link, feedback form and statement, both on the preview (2026-12-02) — see decisions
+- VH-247 — the Finisher's Chinese and Malay read from the register's tables through a thin loader, English leading, the machine-translation note by each table's review; its own tables and sheet scripts retired, its rows, editions and drawn words read by the register (2026-12-09) — see decisions
 
 ## pm-skills 5.1.4 — the owner's word of 2026-12-08
 

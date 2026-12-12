@@ -86,7 +86,7 @@ After the release.
 - [ ] VH-27 — EBU Tech 3341 cases 7 and 8 — since 2026-10-01
 - [ ] VH-82 — `inspectFile` runs three times per job — since 2026-08-28
 - [ ] VH-28 — TypeScript 7 — since 2026-10-01 — blocked: typescript-eslint supporting >=6.1.0
-- [ ] VH-29 — Full embedded-subtitle extraction — since 2026-10-01
+- [ ] VH-29 — Full embedded-subheading extraction — since 2026-10-01
 - [ ] VH-117 — The 4K branding path's cost — since 2026-10-01
 - [ ] VH-118 — `BEST_SOURCE_BLEND` has nothing measured behind it — since 2026-10-01
 - [ ] VH-119 — Skip true peak in the B and B′ planning passes — since 2026-10-01

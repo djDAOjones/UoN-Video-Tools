@@ -1,5 +1,6 @@
 /**
- * Step 3, the title card: the staff video's (VH-127) and Submission (VH-128).
+ * Step 3, the title card: the staff video's (VH-127), Submission (VH-128)
+ * and Other video's plain card, a title and a subheading (VH-257).
  * What the page decides about it, pure, so it is tested in Node.
  *
  * Each field's limit is held in columns, as the card's fit counts them, not
@@ -7,10 +8,13 @@
  * twice the room the card has for it. Ticking the box fills the date; a
  * change of video language refills it only while it still says what was
  * filled. A student submission ticks and locks the box, shows Submission's
- * fields, and keeps what the staff card held for the way back. The staff
- * request carries a card only when the box is ticked and a field holds text;
- * Submission's always, once its four fields are put right. What is typed is
- * the user's own: nothing here logs it.
+ * fields, and keeps what the staff card held for the way back. Other video's
+ * box is the user's, as a staff video's is, and its card is the staff card's
+ * title and department fields, labelled Title and Subheading, with nothing
+ * filled in: the student edition has no staff side, so they are free there.
+ * The staff and plain requests carry a card only when the box is ticked and
+ * a field holds text; Submission's always, once its four fields are put
+ * right. What is typed is the user's own: nothing here logs it.
  */
 
 import { STUDENT_IDS_MAX, STUDENT_ID_DIGITS, STUDENT_ID_FOLD, STUDENT_ID_PATTERN } from '../config/cards'
@@ -102,16 +106,44 @@ export interface TitleCardBoxState {
 }
 
 /**
- * The box on each side of the switch. A staff video's holds what the user
- * last chose for it. A student submission's is ticked and locked, because
- * a submission always has its card (VH-128), as the closing's "Internal use
- * only" box is; the staff card's tick and fields are kept for the way back.
- * Other video's is unticked and locked: it has no card (VH-129).
+ * The box on each side of the switch. A staff video's, and Other video's
+ * (VH-257), holds what the user last chose for its optional card. A student
+ * submission's is ticked and locked, because a submission always has its
+ * card (VH-128), as the closing's "Internal use only" box is; the optional
+ * card's tick and fields are kept for the way back.
  */
-export function titleCardBoxState(kind: VideoKind, staffChecked: boolean): TitleCardBoxState {
+export function titleCardBoxState(kind: VideoKind, optionalChecked: boolean): TitleCardBoxState {
   if (kind === 'submission') return { checked: true, disabled: true, reason: t().titleCard.forSubmission }
-  if (kind === 'other') return { checked: false, disabled: true, reason: t().titleCard.forOther }
-  return { checked: staffChecked, disabled: false, reason: null }
+  return { checked: optionalChecked, disabled: false, reason: null }
+}
+
+/** Other video's two fields: the staff card's title, and its department as the subheading (VH-257). */
+export const PLAIN_CARD_FIELDS: readonly StaffCardField[] = ['title', 'department']
+
+/**
+ * The optional card's fields each side shows while its box is ticked: a
+ * staff video's four, and Other video's plain two, Title and the field it
+ * labels Subheading (VH-257). A submission shows its own, never these.
+ */
+export function optionalCardFields(kind: VideoKind): readonly StaffCardField[] {
+  if (kind === 'other') return PLAIN_CARD_FIELDS
+  if (kind === 'staff') return STAFF_CARD_FIELDS
+  return []
+}
+
+/**
+ * The optional card as the side sends it: as typed under a staff video;
+ * under Other video, the title and subheading alone, the hidden fields sent
+ * empty, so nothing the page once filled is drawn (VH-257).
+ */
+export function optionalCardText(kind: VideoKind, typed: StaffCardText): StaffCardText {
+  if (kind !== 'other') return typed
+  return { title: typed.title, department: typed.department, authors: '', date: '' }
+}
+
+/** The line beside the box when Create is pressed on an optional card with nothing typed. */
+export function emptyCardText(kind: VideoKind): string {
+  return kind === 'other' ? t().titleCard.other.empty : t().titleCard.empty
 }
 
 /**
@@ -119,13 +151,15 @@ export function titleCardBoxState(kind: VideoKind, staffChecked: boolean): Title
  * refuses it (VH-140, audit V-06; WCAG 3.3.2): under a student submission,
  * that all four fields are needed; under a staff video, while its fields
  * show, that a title, department or authors makes a card and the date is
- * filled in (VH-157). `null` while
- * the staff box is unticked, when no field shows to need anything.
+ * filled in (VH-157); under Other video, that a title or subheading does
+ * (VH-257). `null` while the optional box is unticked, when no field shows
+ * to need anything.
  */
-export function titleCardRuleText(kind: VideoKind, staffChecked: boolean): string | null {
+export function titleCardRuleText(kind: VideoKind, optionalChecked: boolean): string | null {
   if (kind === 'submission') return t().titleCard.submission.fieldsRule
-  if (kind === 'other') return null
-  return staffChecked ? [t().titleCard.fieldsRule, t().titleCard.fieldsRuleNext].join(sentenceGap()) : null
+  if (!optionalChecked) return null
+  if (kind === 'other') return t().titleCard.other.fieldsRule
+  return [t().titleCard.fieldsRule, t().titleCard.fieldsRuleNext].join(sentenceGap())
 }
 
 /**
