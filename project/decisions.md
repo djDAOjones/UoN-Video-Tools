@@ -44,6 +44,16 @@
 
 **Deferred:** none
 
+## 2026-12-12 — UVT-21 — The deploy's commit check leaves a merge at the newest out, as merges are; the deploy itself checks no merged commit
+
+**Decision:** In a shallow checkout without the founding commit, `scripts/check-commit-ids.mjs` checks nothing when HEAD is a merge, read from HEAD's raw commit object, and otherwise HEAD alone only when its parent was fetched (`HEAD^` resolves), none when not; its git ignores an inherited GIT_DIR. Because walking past a merge judged a commit cut from its history, failing two deploys on commits the whole history passes.
+
+**Rationale:** The deploy's checkout is fetch-depth 2, and the old check was `git log --no-merges -1 HEAD`. Run 48577049926, on 9df33c15 ("Merge pull request #11"), judged 65c7d46a, REFRESH-513's branch tip, whose parent was not fetched, so every file looked added: three ledgers. Run 48777896575, on 57051dba (VH-255's merge), judged 9df33c15, parentless at the shallow boundary and so not seen as a merge: no ID. The local gate passed all 206 commits. The owner's words in chat, 2026-12-12: "open and fix, the ussual codex astra max effort verification". A raw commit object keeps its `parent` lines however shallow the clone, so a depth-one merge is a merge too. `main(argv, root)` is exported so the tests run it on throwaway repositories with real shallow fetches reproducing both histories, the old walk's choice asserted in each; the old script fails on both. Its git drops `git rev-parse --local-env-vars`, as `scripts/check-projects.mjs` does, so a hook's GIT_DIR cannot point it at another repository; a test fails without it. **Coverage, clarifying UVT-1,** whose shallow case alone this supersedes, the rest standing: the deploy now checks one commit at most, HEAD, and only when HEAD is an ordinary commit whose parent was fetched; with a merge at HEAD, or HEAD's parent missing, it checks none. The old walk did reach a merged branch's tip, but cut from its parent, so its verdict was wrong. An ID-less or two-ledger commit merged into `main` is therefore caught only by a gate run on the whole history, the local gate before a push or after a pull. Codex also noted, pre-existing and not changed: an explicit `--range`, or BASE present in a shallow clone, still walks history and can misread a merge at the shallow boundary; neither happens in the deploy or a full checkout. Digest rules applied: jsdoc (1), the exported `main` documented; house conventions, ES modules with imports at the top.
+
+**Supersedes:** 2026-11-26 — UVT-1 — The ID-folder check and the import-boundary rule in every gate: a root script and an ESLint rule of our own, no dependency
+
+**Deferred:** none
+
 ## 2026-12-11 — UVT-20 — The plan: `draft <file>` gives machine drafts to the rows a frozen drafts file names, unreviewed; VH-257's four first
 
 **Decision:** The register gains `draft <file>`: it refreshes, then gives each row the file names, not yet translated, its machine draft and the English it was made from, `reviewed` null, refusing a key with no row; VH-257's four messages are drafted in Chinese and Malay from `shared/i18n/seeds/finisher-vh-257.json`. Because the owner asked for the hotfix translated now, "how can we do this properly without waiting?", and `merge` would mark a machine draft as a colleague's review.

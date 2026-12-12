@@ -17,6 +17,10 @@
 
 - REFRESH-515 — the project runs pm-skills 5.1.5, canon's tag v5.1.5 at 036fc63, from 5.1.4: tools/land.mjs, verbs/close.md, the stamp and the accessibility pack's a11y-run.mjs and a11y-sample.mjs replaced; a landing here runs `check <ID> --fresh`, the gate reading commit IDs from Git's history; no hook, setting or signed file touched; by pull request (2026-12-12) — see decisions
 
+## The deploy's commit check — the owner's word of 2026-12-12
+
+- UVT-21 — the deploy's shallow commit-ID check leaves a merge at the newest out instead of judging a commit cut from its history, which had failed two deploys; real shallow clones in its tests (2026-12-12) — see decisions
+
 ## The shared translation register — the owner's word of 2026-11-26
 
 - UVT-4 — the translation register in `shared/i18n/`: the Finisher's sheet routines copied in, a register of rows keyed by tool and joined by an explicit map, change-only request workbooks per language and their merge, then, on the owner's answer (b), `register.json` seeded with 533 machine drafts per language from the Finisher's shipped tables and a table per product and language written beside it, the root gate failing a table out of step and reporting lag; five Codex-reviewed steps; VH-247 and VNG-12 take the tables up (2026-12-03) — see decisions

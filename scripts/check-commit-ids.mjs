@@ -13,10 +13,16 @@
  * left out (their own commits are checked). The restructure's founding
  * commits, before it, are the rules' one exception. In a shallow clone that
  * lacks `BASE` (the deploy workflow's checkout), only HEAD is checked, and
- * the output says so. A commit that broke the rule and stays in history is
+ * the output says so; a merge at HEAD there is left out as merges are, its
+ * own commits checked where the history is whole (UVT-21), as walking past
+ * it would judge a branch commit cut from its parent, every file then
+ * looking added, or a merge cut from its parents with no ID in its subject.
+ * Merge-ness is read from HEAD's raw commit object, which a shallow clone
+ * does not rewrite. A commit that broke the rule and stays in history is
  * listed in `EXCEPTIONS` with the decision that keeps it.
  *
  * Usage: node scripts/check-commit-ids.mjs [--range A..B]
+ * (`main(argv, root)` takes another repository, for the tests.)
  * Exit 0 every commit matches; 1 one or more do not; 2 a usage or git error.
  */
 import { execFileSync } from 'node:child_process'
@@ -70,14 +76,23 @@ export function judge(subject, files, named) {
   return null
 }
 
-const git = (...args) =>
-  execFileSync('git', args, {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 1 << 28,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
-const has = (rev) => {
+/** A git runner in one repository, returning stdout; no inherited variable (a hook's GIT_DIR) points it elsewhere. */
+function gitIn(root) {
+  const env = { ...process.env }
+  const local = execFileSync('git', ['rev-parse', '--local-env-vars'], { encoding: 'utf8' })
+  for (const name of local.split('\n').filter(Boolean)) delete env[name]
+  return (...args) =>
+    execFileSync('git', args, {
+      cwd: root,
+      env,
+      encoding: 'utf8',
+      maxBuffer: 1 << 28,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+}
+
+/** Whether a revision names a commit present in the repository. */
+function has(git, rev) {
   try {
     git('cat-file', '-e', `${rev}^{commit}`)
     return true
@@ -86,8 +101,16 @@ const has = (rev) => {
   }
 }
 
+/** How many parents HEAD's raw commit object names, which a shallow clone leaves as written. */
+function parentsOfHead(git) {
+  return git('cat-file', 'commit', 'HEAD')
+    .split('\n\n')[0]
+    .split('\n')
+    .filter((line) => line.startsWith('parent ')).length
+}
+
 /** The commits to check, oldest first: [{ sha, subject, files }]. */
-function commits(...revs) {
+function commits(git, ...revs) {
   const out = git(
     'log',
     '--reverse',
@@ -107,7 +130,8 @@ function commits(...revs) {
     })
 }
 
-function named(ledger, id) {
+/** Whether a ledger's record, at HEAD, names the ID. */
+function named(git, ledger, id) {
   try {
     git('grep', '-q', '-w', '-F', '-e', id, 'HEAD', '--', ledger.record)
     return true
@@ -116,7 +140,14 @@ function named(ledger, id) {
   }
 }
 
-function main(argv) {
+/**
+ * Checks the commits and prints each failure and a summary.
+ * @param {string[]} argv the arguments after the script's path
+ * @param {string} [root] the repository to check, this one by default
+ * @returns {number} the exit code: 0 every commit matches, 1 not, 2 a usage error
+ */
+export function main(argv, root = ROOT) {
+  const git = gitIn(root)
   let range
   const i = argv.indexOf('--range')
   if (i >= 0) {
@@ -127,17 +158,26 @@ function main(argv) {
     }
   }
   let note = ''
-  if (!range) {
-    if (has(BASE)) range = `${BASE}..HEAD`
-    else if (has('HEAD^')) note = ' (a shallow clone without the founding commit: the newest only)'
-    else note = " (a shallow clone without the newest commit's parent: nothing to compare, none)"
+  let list
+  if (range) list = commits(git, range)
+  else if (has(git, BASE)) list = commits(git, `${BASE}..HEAD`)
+  else if (parentsOfHead(git) > 1) {
+    // Merges are left out; walking past one would judge a commit cut from its history.
+    note =
+      ' (a shallow clone without the founding commit, the newest a merge: left out as merges are, none)'
+    list = []
+  } else if (has(git, 'HEAD^')) {
+    note = ' (a shallow clone without the founding commit: the newest only)'
+    list = commits(git, '--no-walk', 'HEAD')
+  } else {
+    // Without its parent a commit shows every file as added, so none is judged then.
+    note = " (a shallow clone without the newest commit's parent: nothing to compare, none)"
+    list = []
   }
-  // Without its parent a commit shows every file as added, so none is judged then.
-  const list = range ? commits(range) : note.endsWith('none)') ? [] : commits('-1', 'HEAD')
   const failures = []
   for (const c of list) {
     if (EXCEPTIONS.has(c.sha)) continue
-    const why = judge(c.subject, c.files, named)
+    const why = judge(c.subject, c.files, (ledger, id) => named(git, ledger, id))
     if (why) failures.push(`${c.sha.slice(0, 8)} ${c.subject.slice(0, 72)}\n  ${why}`)
   }
   for (const f of failures) console.error(`FAIL  ${f}`)
