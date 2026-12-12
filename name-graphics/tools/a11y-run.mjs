@@ -30,8 +30,11 @@ const real = (p) => { try { return realpathSync(p); } catch { return resolve(p);
 
 // The environment every child gets: the caller's, without Git's variables (a hook's GIT_DIR would redirect Git).
 export function childEnv(env = process.env) {
-  return Object.fromEntries(Object.entries(env).filter(([k]) => !k.startsWith('GIT_') && !k.startsWith('A11Y_')));
+  return Object.fromEntries(Object.entries(env).filter(([k]) => !k.startsWith('GIT_') && (!k.startsWith('A11Y_') || k === PORT_VAR)));
 }
+// The one variable of the pack's that the caller sets and every child keeps (A11Y-LINT-ONCE): the preview's port, which
+// the starter project.mjs reads, so that a spec that loads the declarations in a child sees the port the run was given.
+export const PORT_VAR = 'A11Y_PORT';
 
 export function parseArgs(argv) {
   // Nothing passes through to Playwright but a test filter: its configuration, output and reporters stay the pack's.
@@ -141,6 +144,43 @@ export function browserMissing(root, env = process.env) {
   return existsSync(join(dir, 'INSTALLATION_COMPLETE')) ? '' : `Chromium headless shell revision ${b.revision} is not installed in ${base}; install it on the owner's word, never from the gate`;
 }
 
+// The effective configuration of every file the lint read, from one process (A11Y-LINT-ONCE): the project's own ESLint,
+// its Node API, asked file by file what `--print-config` prints, the jsx-a11y rules alone. To 5.1.4 the step started
+// ESLint once a file for that, 964 s of one project's gate over 216 files. The file list goes in on stdin; the answer
+// is one JSON line, a rules object, null (ESLint gives no configuration: an ignored file) or an error for each file.
+// The API is taken only where ESLint itself chooses the class for the project's kind of configuration, as its command
+// line does (`loadESLint`, ESLint 8.57 and later). An older ESLint answers "older", and is read as it was: its command
+// line, once a file, so that no class of the API's is ever asked about a configuration the command line does not use.
+const CONFIGS = `
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+const files = JSON.parse(await new Promise((done) => { let s = ''; process.stdin.setEncoding('utf8').on('data', (d) => { s += d; }).on('end', () => done(s)); }));
+const api = createRequire(join(process.cwd(), 'package.json'))('eslint');
+if (typeof api.loadESLint !== 'function') { process.stdout.write('"older"'); process.exit(0); }
+const ESLint = await api.loadESLint({ cwd: process.cwd() });
+const eslint = new ESLint({ cwd: process.cwd() }), out = [];
+for (const f of files) {
+  try { const c = await eslint.calculateConfigForFile(f); out.push(c ? { rules: Object.fromEntries(Object.entries(c.rules || {}).filter(([k]) => k.startsWith('jsx-a11y/'))) } : null); } catch (e) { out.push({ error: String(e && e.message || e).split('\\n')[0] }); }
+}
+process.stdout.write(JSON.stringify(out));
+`;
+// One process for every file; the list of answers in the files' order, or a string saying why there is none.
+export function effectiveConfigs(root, files, env = childEnv()) {
+  // ESLint's own script is the process's first argument, as where the command line runs: a configuration that reads it
+  // to tell a run of the command line from an editor's sees the same here.
+  const bin = join(root, 'node_modules/eslint/bin/eslint.js');
+  const r = spawnSync(process.execPath, ['--input-type=module', '--eval', CONFIGS, bin], { cwd: root, input: JSON.stringify(files), encoding: 'utf8', env, maxBuffer: 256 << 20 });
+  let out = null;
+  try { out = r.status === 0 ? JSON.parse(r.stdout) : null; } catch { /* said below */ }
+  if (out === 'older') {
+    return files.map((f) => {
+      const cfg = spawnSync(process.execPath, [bin, '--print-config', f], { cwd: root, encoding: 'utf8', env, maxBuffer: 16 << 20 });
+      try { return { rules: JSON.parse(cfg.stdout).rules || {} }; } catch { return { error: firstLine(cfg.stderr) }; }
+    });
+  }
+  return Array.isArray(out) && out.length === files.length ? out : firstLine(r.stderr || r.error?.message || r.stdout || `exit ${r.status}`);
+}
+
 // The lint step: ESLint with the project's own configuration over the declared source, each credited row failed by
 // an error from a rule credited to it, and not run where a credited rule is off in the effective configuration.
 export async function lintMethod(root, project, date, env = childEnv()) {
@@ -167,10 +207,11 @@ export async function lintMethod(root, project, date, env = childEnv()) {
   // file, or applied to no file read, does not run.
   const onIn = new Map(), offFor = new Map(), ruleNames = Object.values(credits).flat();
   for (const rule of ruleNames) onIn.set(rule, new Set());
-  for (const f of results) {
-    const cfg = spawnSync(process.execPath, [bin, '--print-config', f.filePath], { cwd: root, encoding: 'utf8', env, maxBuffer: 16 << 20 });
-    let active;
-    try { active = JSON.parse(cfg.stdout).rules || {}; } catch { return all('error', `ESLint could not print the effective configuration of ${relative(root, f.filePath)}: ${firstLine(cfg.stderr)}`); }
+  const configs = effectiveConfigs(root, results.map((f) => f.filePath), env);
+  if (typeof configs === 'string') return all('error', `ESLint could not print the effective configuration of the ${results.length} file(s) read: ${configs}`);
+  for (const [i, f] of results.entries()) {
+    if (!configs[i]?.rules) return all('error', `ESLint could not print the effective configuration of ${relative(root, f.filePath)}: ${configs[i]?.error || 'it gives the file none'}`);
+    const active = configs[i].rules;
     for (const rule of ruleNames) {
       const v = active[`jsx-a11y/${rule}`];
       if (v === undefined) continue;
