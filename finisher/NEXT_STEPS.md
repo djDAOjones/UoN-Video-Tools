@@ -42,7 +42,9 @@ repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
   zip for each edition from the tag. It is 0.4.2 with VH-257's plain
   title card for Other video in the student edition, a title and a
   subheading, nothing filled in, its Chinese and Malay drafted by
-  UVT-20. It replaces 0.4.2 for the upload, which is the owner's (VH-14).
+  UVT-20. It replaced 0.4.2, which was never uploaded. On Xerte since
+  2026-12-12, uploaded on the owner's word through their signed-in
+  browser, each page checked live to Save; VH-14 closed with it.
 - Heavy work (walks, GPU work) runs on the Mac Pro (PLAN-8), which needs
   the new path set up when it next takes work (D15).
 
@@ -75,5 +77,4 @@ repository's [`NEXT_STEPS.md`](../NEXT_STEPS.md).
    step 3; then VH-251 (both editions, with a browser that opens the
    file states, wish VH-249.5) and VH-252. **The 26 accepted points**
    of the owner's sheet (PLAN-9) follow the phase.
-3. The owner's own, holding neither: VH-14 (the Xerte upload of
-   0.4.3's two zips) and VH-137 (the statement's review).
+3. The owner's own, holding neither: VH-137 (the statement's review).

@@ -14,7 +14,7 @@
 
 ## Current
 
-The release awaiting its Xerte upload (PLAN-6) is VH-258's cut, 0.4.3, a zip for each edition: 0.4.2 with VH-257's plain title card for Other video.
+No release awaits its Xerte upload (PLAN-6): VH-258's cut, 0.4.3, is on both pages since 2026-12-12, and VH-14 is closed; a later cut's upload is the owner's word.
 
 ### Band 7 — measured, not yet fixed — CLOSED 2026-10-20
 
@@ -31,7 +31,6 @@ The release awaiting its Xerte upload (PLAN-6) is VH-258's cut, 0.4.3, a zip for
 ### Phase 6 — the public release: the feedback form, the statement, the cut, Xerte
 
 - [!] VH-137 — The accessibility statement's review, due 2026-11-18, with its contradictions and its two lists corrected — since 2026-10-20 — (from: VH-130, 2026-10-18) — blocked: the owner's review and the further tests chosen
-- [!] VH-14 — Deployment: the release on Xerte, the public home, and GitHub Pages kept as the unadvertised preview — since 2026-08-24 — blocked: the owner's own work, the Xerte upload of VH-258's two 0.4.3 zips, the staff edition's to play_56624 and the student edition's to play_57300 — a canon [maintainer] item
 
 ### Phase 12 — The full pm-skills stack: the Finisher rebuilt on it — the owner's word of 2026-11-26
 
@@ -88,7 +87,7 @@ After the release.
 - [ ] VH-27 — EBU Tech 3341 cases 7 and 8 — since 2026-10-01
 - [ ] VH-82 — `inspectFile` runs three times per job — since 2026-08-28
 - [ ] VH-28 — TypeScript 7 — since 2026-10-01 — blocked: typescript-eslint supporting >=6.1.0
-- [ ] VH-29 — Full embedded-subheading extraction — since 2026-10-01
+- [ ] VH-29 — Full embedded-subtitle extraction — since 2026-10-01
 - [ ] VH-117 — The 4K branding path's cost — since 2026-10-01
 - [ ] VH-118 — `BEST_SOURCE_BLEND` has nothing measured behind it — since 2026-10-01
 - [ ] VH-119 — Skip true peak in the B and B′ planning passes — since 2026-10-01

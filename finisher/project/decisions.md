@@ -34,6 +34,16 @@
 
 **Deferred:** none
 
+## 2026-12-12 — VH-14 — Shipped: 0.4.3 on both Xerte pages, uploaded through the owner's signed-in browser, each checked live to Save
+
+**Decision:** 0.4.3 is on both Xerte pages, uploaded on the owner's word of 2026-12-12 ("do what we need to do to get this item live"; "signed in, go ahead") by Claude in the owner's signed-in Chrome, through each project's media browser: per page the eight files that differ from 0.4.1, `index.html` last, each read back byte for byte; 0.4.1's four unused bundles stay, wish VH-14.1. VH-14 closes at the release, as PLAN-6 set. Because the pages served 0.4.1, so neither VH-255's rescue nor VH-257's hotfix was live.
+
+**Rationale:** A diff of the unpacked 0.4.1 and 0.4.3 packages left 28 of 36 staff and 24 of 32 student files identical; `index.html` last means the live page never names a file not yet there. The media browser follows its own address, read from the editor's call, and each folder was checked by its files before any upload. Checked in Chrome at each page's address, the first criterion: the version line `v0.4.3+20261212.45fc1ab1`; every listed asset loaded from the page with no 404, 24 staff closings and 20 student; a job of a 7 MB sample ran to "Save the video", not pressed, which would write to the owner's disk. On the student page, Other video with a typed title and subheading made a video opening on that plain card, no labels or date.
+
+**Supersedes:** none
+
+**Deferred:** none
+
 ## 2026-12-12 — VH-258 — The cut: 0.4.3, VH-257's plain title card for Other video, a zip per edition
 
 **Decision:** The release is 0.4.3, a patch, tagged `finisher-v0.4.3` on `main`, a Xerte zip per edition built from a clean worktree of the tag, on the owner's word of 2026-12-12 ("Yes, cut 0.4.3"); it replaces 0.4.2 for the upload, and VH-14 now waits on 0.4.3's two zips.
@@ -466,13 +476,3 @@
 **Supersedes:** none
 
 **Deferred:** VH-246
-
-## 2026-11-25 — VH-246 — Opened from wish PLAN-9.36: the third analysis's leftovers, mended in existing words, F-04 first
-
-**Decision:** VH-246 is opened under Next from wish PLAN-9.36, the five points Phase 9 left, to be mended one at a time in existing words, tokens and components only — on the owner's overnight word, since Phase 9 is closed and each point is a defect a fresh reading found, not a new word or default.
-
-**Rationale:** The owner's word of 2026-11-25, as the VH-204 entry quotes it: "do loops of UX analysis to try and hone things", without his input. Phase 9 opened its items on that word under PLAN-9 and VH-244 joined it by a decision; Phase 9 is now closed, so this item stands alone under Next rather than reopening it. The rule is Phase 9's: no new word, control or default; a point whose mend needs a choice of the owner's, such as where focus lands, stays in the wish, said plainly. Order: F-04, F-03, F-02, the held card, then `overscroll-behavior`, likely nothing to mend. F-04 is mended in this commit (item Notes). Built by a night sub-chat on a branch, not pushed; the night orchestrator gates and merges.
-
-**Supersedes:** none
-
-**Deferred:** none
