@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-12 — UVT-22 — The repository's history rewritten to remove a name the owner excluded
+
+**Decision:** Every branch and tag is rewritten with `git-filter-repo` so that no commit holds a name the owner excluded or its indirect references: the lines reworded where they stand, commit IDs kept as written, a map kept privately; the old GitHub repository is renamed, private, and the rewritten history published under its name; the old copies are set aside for the owner to delete; `BASE` names the rewritten founding commit. An exception to "never edit an old entry" and to each ledger's own commits, for these lines alone.
+**Rationale:** The owner asked on 2026-12-12 for the name and its indirect references to be removed from the whole history, and for the rewrite to waste no work, checked by Codex throughout. Answering four questions from Codex's first check, they chose to delete and recreate the repository, as GitHub Support does not purge non-sensitive data and keeps old commits under the pull requests; to keep the old IDs with a private map, as re-pointing would alter tested build strings and evidence, and a published map would lead to GitHub's old copies; to scrub the indirect references too; and the old copies' work kept, then the copies deleted. On 2026-12-16 the owner took up Claude's recommendation to swap and set aside rather than delete and recreate, as it hides the old history at once, can be undone at every step and needs no deletion script; the deletions stay the owner's, last. Each copy's unique commits, stash, reflog entries and working files are kept as private `rescue/` branches. Rehearsed on scratch clones; the tenth rehearsal rewrote 1,058 of 1,159 commits, rescues included, each changed file and message equal to the rules applied, byte for byte. Codex's August undo checkpoints are kept the same way. Eleven rewritten merge commits, ten on `main`, lose GitHub's signatures.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-12 — REFRESH-515 — The project takes pm-skills 5.1.5 by the refresh route: five files replaced, the record kept
 
 **Decision:** The project runs pm-skills 5.1.5, build 036fc63, from 5.1.4 (07dc1f5) by the release's refresh route: the landing tool, the close verb, the stamp and the accessibility pack's `a11y-run.mjs` and `a11y-sample.mjs` replaced, the project's own files and settings kept. A landing here runs `node tools/land.mjs check <ID> --fresh`, since the gate checks commit IDs from `git log BASE..HEAD`. Because the owner asked for it on 2026-12-12.

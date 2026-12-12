@@ -24,3 +24,6 @@ node_modules/
 # The status page this ledger makes
 /project/view.html
 /project/view.site/
+
+# The old-to-new commit map of UVT-22, kept privately
+/.history-map/

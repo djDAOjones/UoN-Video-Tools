@@ -31,7 +31,7 @@ import { dirname, resolve } from 'node:path'
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 /** The parent ledger's founding commit, "INTAKE: the parent's ledger founded …". */
-export const BASE = '11af3017d961643d23ea33295430fb7e25275e75'
+export const BASE = '70d8af06efe2ffc70ffe5fd6be37200cb2a8cb6a'
 /** Commits kept although they break the rule: full SHA → the decision that keeps it. */
 export const EXCEPTIONS = new Map()
 
