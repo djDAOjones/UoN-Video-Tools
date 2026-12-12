@@ -31,9 +31,7 @@
 
 ### pm-skills 5.1.4 — the owner's word of 2026-12-08 — CLOSED 2026-12-08
 
-### pm-skills 5.1.5 — the owner's word of 2026-12-12
-
-- [~] REFRESH-515 — The project takes pm-skills 5.1.5 by the refresh — since 2026-12-12
+### pm-skills 5.1.5 — the owner's word of 2026-12-12 — CLOSED 2026-12-12
 
 ### The RE in Schools Video Tool — the owner's word of 2026-12-08
 
