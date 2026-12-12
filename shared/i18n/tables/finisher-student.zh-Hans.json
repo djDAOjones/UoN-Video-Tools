@@ -496,10 +496,6 @@
       "text": "课程作业提交始终带有标题卡。",
       "status": "machine"
     },
-    "titleCard.forOther": {
-      "text": "只有课程作业提交才带有标题卡。",
-      "status": "machine"
-    },
     "titleCard.fieldsRule": {
       "text": "请填写标题、院系或作者，即可制作卡片。",
       "status": "machine"
@@ -526,6 +522,18 @@
     },
     "titleCard.correctToContinue": {
       "text": "在步骤 3 中更正标题卡，即可继续。",
+      "status": "machine"
+    },
+    "titleCard.other.subheading": {
+      "text": "副标题",
+      "status": "machine"
+    },
+    "titleCard.other.fieldsRule": {
+      "text": "请填写标题或副标题，即可制作卡片。",
+      "status": "machine"
+    },
+    "titleCard.other.empty": {
+      "text": "请填写标题或副标题，或取消勾选“添加标题卡”。",
       "status": "machine"
     },
     "titleCard.submission.fieldsRule": {
@@ -1038,6 +1046,10 @@
     },
     "result.summaryWithCard.submission": {
       "text": "由 {name} 构成：{seconds} 秒的学生提交作品卡，随后是{part}、{output}、{closing}。",
+      "status": "machine"
+    },
+    "result.summaryWithCard.other": {
+      "text": "由 {name} 构成：{seconds} 秒的标题卡，随后是{part}、{output}、{closing}。",
       "status": "machine"
     },
     "result.videoLanguage": {

@@ -1,0 +1,34 @@
+[
+  {
+    "tool": "finisher",
+    "tag": "zh-Hans",
+    "texts": {
+      "titleCard.other.subheading": "副标题",
+      "titleCard.other.fieldsRule": "请填写标题或副标题，即可制作卡片。",
+      "titleCard.other.empty": "请填写标题或副标题，或取消勾选“添加标题卡”。",
+      "result.summaryWithCard.other": "由 {name} 构成：{seconds} 秒的标题卡，随后是{part}、{output}、{closing}。"
+    },
+    "madeFrom": {
+      "titleCard.other.subheading": "Subheading",
+      "titleCard.other.fieldsRule": "Type a title or subheading to make a card.",
+      "titleCard.other.empty": "Type a title or subheading, or untick Add a title card.",
+      "result.summaryWithCard.other": "Made from {name}: a {seconds}-second title card, then {part}, {output}, {closing}."
+    }
+  },
+  {
+    "tool": "finisher",
+    "tag": "ms-MY",
+    "texts": {
+      "titleCard.other.subheading": "Subtajuk",
+      "titleCard.other.fieldsRule": "Taip tajuk atau subtajuk untuk membuat kad.",
+      "titleCard.other.empty": "Taip tajuk atau subtajuk, atau nyahtanda Tambah kad tajuk.",
+      "result.summaryWithCard.other": "Dibuat daripada {name}: kad tajuk {seconds} saat, kemudian {part}, {output}, {closing}."
+    },
+    "madeFrom": {
+      "titleCard.other.subheading": "Subheading",
+      "titleCard.other.fieldsRule": "Type a title or subheading to make a card.",
+      "titleCard.other.empty": "Type a title or subheading, or untick Add a title card.",
+      "result.summaryWithCard.other": "Made from {name}: a {seconds}-second title card, then {part}, {output}, {closing}."
+    }
+  }
+]
