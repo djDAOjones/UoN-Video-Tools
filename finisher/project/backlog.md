@@ -57,9 +57,7 @@ The release awaiting its Xerte upload (PLAN-6) is VH-258's cut, 0.4.3, a zip for
 
 ### pm-skills 5.1.4 — the owner's word of 2026-12-08 — CLOSED 2026-12-08
 
-### pm-skills 5.1.5 — the owner's word of 2026-12-12
-
-- [~] REFRESH-515 — The project takes pm-skills 5.1.5 by the refresh — since 2026-12-12
+### pm-skills 5.1.5 — the owner's word of 2026-12-12 — CLOSED 2026-12-12
 
 ### Standing — the owner's, never phase-gated
 
