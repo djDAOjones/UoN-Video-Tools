@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-12 — VH-258 — The cut: 0.4.3, VH-257's plain title card for Other video, a zip per edition
+
+**Decision:** The release is 0.4.3, a patch, tagged `finisher-v0.4.3` on `main`, a Xerte zip per edition built from a clean worktree of the tag, on the owner's word of 2026-12-12 ("Yes, cut 0.4.3"); it replaces 0.4.2 for the upload, and VH-14 now waits on 0.4.3's two zips.
+
+**Rationale:** 0.4.2 holds VH-255's peak rescue; 0.4.3 adds VH-257's hotfix, with UVT-20's Chinese and Malay drafts, both already on `main` and the preview. A patch by DEV-INFRASTRUCTURE.md's bump rule. The packager refuses a dirty tree, and this checkout holds a foreign uncommitted line, reported and never committed, so the zips come from a worktree of the tag.
+
+**Supersedes:** 2026-12-09 — VH-256 — The cut: 0.4.2, VH-255's peak rescue for the Xerte upload, a zip per edition
+
+**Deferred:** VH-14
+
 ## 2026-12-11 — VH-257 — Shipped: Other video may open with a plain title card, a title and a subheading, drawn by the staff card's layout
 
 **Decision:** In the student edition, Other video's "Add a title card" box is the student's, unticked at first; ticked, it shows Title and Subheading, empty, drawn with no labels, date or running time — the owner's word of 2026-12-11, "just a title and subtitle without any preset text".
@@ -466,13 +476,3 @@
 **Supersedes:** none
 
 **Deferred:** VH-161
-
-## 2026-11-25 — VH-245 — The cut: 0.3.1, Phase 9's fixes released on the owner's word, the statement unchanged
-
-**Decision:** VH-245 closes: the release is 0.3.1, a patch that carries Phase 9's fixes and nothing else, tagged `v0.3.1`, its Xerte zip built from the tag; no point of the owner's sheet is in it and the statement is unchanged, its review VH-137's — on the owner's word of 2026-11-25, "Cut 0.3.1".
-
-**Rationale:** The owner's word in chat on 2026-11-25, whole, in answer to the close of the overnight run and its question of which release should go to Xerte: "Cut 0.3.1". The item's first criterion asked for his word after his look at the preview and his answers to the points of the sheet he wants in the cut: the word is given and no point is answered, so none is in the cut; the 33 points stay wish lines PLAN-9.1 to PLAN-9.33, his. A patch by DEV-INFRASTRUCTURE.md's bump rule ("patch for fixes"): the product since `v0.3.0` is VH-238 to VH-243's fixes, every one in existing words, and VH-244's tests; no dependency changes, `package.json` and the lockfile's root moved by `npm version`. The accessibility statement is as VH-204 left it: VH-137's review has not happened, so the page goes out saying "We will review it again by 18 November 2026", a date now past, and wishes VH-192.1 and VH-194.2 stand; he was told so before this word, in the sheet and in the run's last message. What the cut has not had, said to him with it: the Mac Pro's walk (wish PLAN-9.35), a second model's check, the native chooser's two readings (wishes VH-238.1 and PLAN-9.37), a real phone, a screen reader. The head of `main` it is cut from, 482cbda, published the preview green. Nothing claims v1 or full conformance. Digest rule applied: house conventions (the two-part version identity, the product version from `package.json`).
-
-**Supersedes:** none
-
-**Deferred:** VH-137, VH-14

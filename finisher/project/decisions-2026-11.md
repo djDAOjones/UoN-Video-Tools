@@ -530,3 +530,13 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** none
 
 **Deferred:** VH-137, VH-245
+
+## 2026-11-25 — VH-245 — The cut: 0.3.1, Phase 9's fixes released on the owner's word, the statement unchanged
+
+**Decision:** VH-245 closes: the release is 0.3.1, a patch that carries Phase 9's fixes and nothing else, tagged `v0.3.1`, its Xerte zip built from the tag; no point of the owner's sheet is in it and the statement is unchanged, its review VH-137's — on the owner's word of 2026-11-25, "Cut 0.3.1".
+
+**Rationale:** The owner's word in chat on 2026-11-25, whole, in answer to the close of the overnight run and its question of which release should go to Xerte: "Cut 0.3.1". The item's first criterion asked for his word after his look at the preview and his answers to the points of the sheet he wants in the cut: the word is given and no point is answered, so none is in the cut; the 33 points stay wish lines PLAN-9.1 to PLAN-9.33, his. A patch by DEV-INFRASTRUCTURE.md's bump rule ("patch for fixes"): the product since `v0.3.0` is VH-238 to VH-243's fixes, every one in existing words, and VH-244's tests; no dependency changes, `package.json` and the lockfile's root moved by `npm version`. The accessibility statement is as VH-204 left it: VH-137's review has not happened, so the page goes out saying "We will review it again by 18 November 2026", a date now past, and wishes VH-192.1 and VH-194.2 stand; he was told so before this word, in the sheet and in the run's last message. What the cut has not had, said to him with it: the Mac Pro's walk (wish PLAN-9.35), a second model's check, the native chooser's two readings (wishes VH-238.1 and PLAN-9.37), a real phone, a screen reader. The head of `main` it is cut from, 482cbda, published the preview green. Nothing claims v1 or full conformance. Digest rule applied: house conventions (the two-part version identity, the product version from `package.json`).
+
+**Supersedes:** none
+
+**Deferred:** VH-137, VH-14

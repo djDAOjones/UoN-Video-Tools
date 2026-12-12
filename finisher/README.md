@@ -27,8 +27,9 @@ student edition), built from `main` on every push. The public home is Xerte
 <https://xerte.nottingham.ac.uk/play_57300> since the owner remade its
 Xerte project on 2026-12-04. 0.4.0 (VH-253) was the first release that
 holds the two editions, a zip for each; 0.4.1 (VH-254) carries the student
-edition's new address; 0.4.2 (VH-256), whose upload is pending, rescues a
-finished video a little over the peak ceiling (VH-255). The MVP
+edition's new address; 0.4.2 (VH-256) rescues a finished video a little
+over the peak ceiling (VH-255); 0.4.3 (VH-258), whose upload is pending,
+lets Other video open with a plain title card (VH-257). The MVP
 shipped 2026-08-25: a real recording goes in and a branded, correctly-levelled
 MP4 comes out, entirely on the user's device.
 
