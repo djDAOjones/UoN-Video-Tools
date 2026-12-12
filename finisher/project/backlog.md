@@ -14,7 +14,7 @@
 
 ## Current
 
-The release awaiting its Xerte upload (PLAN-6) is VH-256's cut, 0.4.2, a zip for each edition: 0.4.1 with VH-247's register tables and VH-255's peak rescue.
+The release awaiting its Xerte upload (PLAN-6) is VH-258's cut, 0.4.3, a zip for each edition: 0.4.2 with VH-257's plain title card for Other video.
 
 ### Band 7 — measured, not yet fixed — CLOSED 2026-10-20
 
@@ -31,7 +31,7 @@ The release awaiting its Xerte upload (PLAN-6) is VH-256's cut, 0.4.2, a zip for
 ### Phase 6 — the public release: the feedback form, the statement, the cut, Xerte
 
 - [!] VH-137 — The accessibility statement's review, due 2026-11-18, with its contradictions and its two lists corrected — since 2026-10-20 — (from: VH-130, 2026-10-18) — blocked: the owner's review and the further tests chosen
-- [!] VH-14 — Deployment: the release on Xerte, the public home, and GitHub Pages kept as the unadvertised preview — since 2026-08-24 — blocked: the owner's own work, the Xerte upload of VH-256's two 0.4.2 zips, the staff edition's to play_56624 and the student edition's to play_57300 — a canon [maintainer] item
+- [!] VH-14 — Deployment: the release on Xerte, the public home, and GitHub Pages kept as the unadvertised preview — since 2026-08-24 — blocked: the owner's own work, the Xerte upload of VH-258's two 0.4.3 zips, the staff edition's to play_56624 and the student edition's to play_57300 — a canon [maintainer] item
 
 ### Phase 12 — The full pm-skills stack: the Finisher rebuilt on it — the owner's word of 2026-11-26
 

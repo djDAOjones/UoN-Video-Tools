@@ -26,6 +26,7 @@
 - VH-255 — a finished file failing only on true peak has its sound remade from the source, turned down after the limiter by the excess plus 0.3 dB, its picture copied byte for byte, and is kept once it checks under −2.0 dBTP; up to three remakes, the trim never past 1.5 dB in all, the loudness within 1.5 LU, the usual-level warning past 1 LU (2026-12-09) — see decisions
 - VH-256 — 0.4.2 cut on the owner's word, "produce if not yet made": VH-255's peak rescue and VH-247's register tables; the version by `npm version`, tag `finisher-v0.4.2`, a Xerte zip per edition from the tag (2026-12-09) — see decisions
 - VH-257 — hotfix: Other video in the student edition may open with a plain title card, Title and Subheading, nothing filled in, drawn by the staff card's layout; the box the student's, unticked at first; an empty card refused in its own words; checked in Chrome on the student dev page, a card made and drawn (2026-12-11) — see decisions
+- VH-258 — 0.4.3 cut on the owner's word, "Yes, cut 0.4.3": VH-257's plain title card for Other video with UVT-20's Chinese and Malay; the version by `npm version`, tag `finisher-v0.4.3`, a Xerte zip per edition from a clean worktree of the tag (2026-12-12) — see decisions
 
 ## Staff and student editions, and the shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 
