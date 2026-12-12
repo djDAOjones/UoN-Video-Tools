@@ -19,6 +19,13 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-12 — REFRESH-515 — The project takes pm-skills 5.1.5 by the refresh route: five files replaced, the record kept
+
+**Decision:** The project runs pm-skills 5.1.5, build 036fc63, from 5.1.4 (07dc1f5) by the release's refresh route: the landing tool, the close verb, the stamp and the accessibility pack's `a11y-run.mjs` and `a11y-sample.mjs` replaced; the project's own files, VNG-15's two pack tools among them, and settings kept. Because the owner asked for it on 2026-12-12.
+**Rationale:** The owner's words, typed in canon's planning chat on 2026-12-12, in one sentence that ends: "afterwards then please start another chat using opus (high) with codex astra (max) verification to refresh all projects to 5.1.5". The route: 5.1.5's Upgrade action 1 and the shipped README's "Refresh to a later 5.x", from build 07dc1f5, the source a clone of canon at the tag v5.1.5 outside the repository, rehearsed first in a scratch worktree and discarded. The tool's own line: "written: 5 replaced (tools/VERSION, tools/a11y-run.mjs, tools/a11y-sample.mjs, tools/land.mjs, verbs/close.md)". It kept four files, each by its line of 2026-12-02 ("kept by decision: tests/a11y/tsconfig.json (its own line); tools/a11y-touch.mjs (a local edit already holding the build's change); tools/a11y-vo.mjs (a local edit already holding the build's change); tools/jsdoc-ratchet.mjs (its own line)"), merged none and refused none, found 39 files under project/ byte-equal, and did not write `tests/a11y/project.mjs`. What 5.1.5 changes here (ONE-GATE, A11Y-LINT-ONCE): a close's step 5 runs the gate once, by `node tools/land.mjs check <ID> --staged`, which records a green run under the staged tree, the base and the gate's command, and the landing's `check` then stands on that run and does not run the gate again; the accessibility pack's lint step reads every file's ESLint configuration in one process; and the pack's starter `tests/a11y/project.mjs` takes its port from `A11Y_PORT`, which the refresh never writes, so this installation's file keeps its fixed port, nothing requiring a change. This gate decides on files and reads no commit history, so a landing here may stand on the close's recorded run; the root's `check <ID> --fresh` (the parent's REFRESH-515 entry, canon's wish ONE-GATE.7) is for the root's gate, which checks commit IDs from Git's history. The `- Landing checks:` line, the settings and the Second model line stay the owner's, as wish REFRESH-513.2 says. The contract and the record's templates do not change. No hook, setting or signed file changes. Rollback: `git revert --no-edit` of the refresh commit, or revert the pull request's merge commit; nothing outside the repository changes.
+**Supersedes:** 2026-12-08 — REFRESH-513 — The project takes pm-skills 5.1.4 by the refresh route: nine files replaced, three added, one removed, the record kept
+**Deferred:** none
+
 ## 2026-12-09 — VNG-12 — VNG-12 ships: Name Graphics' words in the register every tool shares, its page reading the register's tables; the milestone's phase close the owner's
 
 **Decision:** VNG-12 ships, its criteria met: Name Graphics' eleven messages are rows of the parent's register, six joined with the Finisher's, none drawn, and the page reads its Chinese and Malay from the register's two tables through `src/i18n/register-tables.ts`, the note by each table's `reviewed`; the milestone stays open, its phase close and any extended run before it the owner's to call, as the Finisher's VH-247 left its own.
@@ -345,13 +352,3 @@
 **Supersedes:** none
 
 **Deferred:** VNG-13
-
-## 2026-11-26 — VNG-11 — D9's rule in the rules file, signed: every file belongs to one ledger by its folder, in place of the sibling line
-
-**Decision:** the rules file carries D9's rule, word for word as in the parent's rules and the Finisher's, in its Environment in place of the line naming the sibling UoN Video Finisher as the source of copied code, which the move made untrue; the Signed line names the owner's signature of 2026-11-26 — on the owner's word of 2026-11-26, "Yes, sign both (Recommended)".
-
-**Rationale:** D9's words are the restructure prompt's Owner decisions table, accepted on 2026-11-25, and the first Always line of the parent's rules file; this file's copy was compared with both. The dropped line named the old sibling folder and copied code, which "2026-11-26 — VNG-11 — Shared, not copied" already replaced as a decision; the restructure log at the repository's root, stage 6, step 1, has the owner's answer. The Signed line was the INTAKE's delegated signature of 2026-11-05; the owner signed this file in that answer. The rules file is now 546 words of 600; the checker warns that Always, with its Environment, is 425 words against a guideline of 400, inside the hard budget, so the warning stands until stage 7 of the restructure, which reviews this file's sibling lines under this item. No standard is touched.
-
-**Supersedes:** none
-
-**Deferred:** VNG-11

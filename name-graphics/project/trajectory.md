@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## pm-skills 5.1.5 — the owner's word of 2026-12-12
+
+- REFRESH-515 — the project runs pm-skills 5.1.5, canon's tag v5.1.5 at 036fc63, from 5.1.4: tools/land.mjs, verbs/close.md, the stamp and the accessibility pack's a11y-run.mjs and a11y-sample.mjs replaced; no hook, setting or signed file touched; by pull request (2026-12-12) — see decisions
+
 ## The shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 
 - VNG-12 — Name Graphics' words in the translation register every tool shares: its rows from `src/i18n/sheet.ts`, six joined with the Finisher's by the parent's UVT-17, none drawn, and the page reading its Chinese and Malay from the register's tables through a thin loader, the machine-translation note by each table's `reviewed`, its hand-written tables deleted (2026-12-09) — see decisions
