@@ -56,6 +56,8 @@ No release awaits its Xerte upload (PLAN-6): VH-258's cut, 0.4.3, is on both pag
 
 ### pm-skills 5.1.4 — the owner's word of 2026-12-08 — CLOSED 2026-12-08
 
+### pm-skills 5.1.5 — the owner's word of 2026-12-12 — CLOSED 2026-12-12
+
 ### Standing — the owner's, never phase-gated
 
 - [!] VH-M2 — Measure the device envelope — since 2026-08-24 — blocked: the owner's own work — a canon [maintainer] item

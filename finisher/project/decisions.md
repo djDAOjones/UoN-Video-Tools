@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-12 — REFRESH-515 — The project takes pm-skills 5.1.5 by the refresh route: five files replaced, the record kept
+
+**Decision:** The project runs pm-skills 5.1.5, build 036fc63, from 5.1.4 (07dc1f5) by the release's refresh route: the landing tool, the close verb, the stamp and the accessibility pack's `a11y-run.mjs` and `a11y-sample.mjs` replaced; the project's own files and settings kept; nothing under project/ and no hook, setting or signed file touched. Because the owner asked for it on 2026-12-12.
+
+**Rationale:** The owner's words, typed in canon's planning chat on 2026-12-12, in one sentence that ends: "afterwards then please start another chat using opus (high) with codex astra (max) verification to refresh all projects to 5.1.5". The route: 5.1.5's Upgrade action 1 and the shipped README's "Refresh to a later 5.x", from build 07dc1f5, the source a clone of canon at the tag v5.1.5 outside the repository, rehearsed first in a scratch worktree and discarded. The tool's own line: "written: 5 replaced (tools/VERSION, tools/a11y-run.mjs, tools/a11y-sample.mjs, tools/land.mjs, verbs/close.md)". It kept two files, each by its line of 2026-12-02 ("kept by decision: tests/a11y/tsconfig.json (its own line); tools/jsdoc-ratchet.mjs (its own line)"), merged none and refused none, found 187 files under project/ byte-equal, and did not write `tests/a11y/project.mjs`. What 5.1.5 changes here (ONE-GATE, A11Y-LINT-ONCE): a close's step 5 runs the gate once, by `node tools/land.mjs check <ID> --staged`, which records a green run under the staged tree, the base and the gate's command, and the landing's `check` then stands on that run and does not run the gate again; the accessibility pack's lint step reads every file's ESLint configuration in one process; and the pack's starter `tests/a11y/project.mjs` takes its port from `A11Y_PORT`, which the refresh never writes, so this installation's file keeps its fixed port, nothing requiring a change. This gate decides on files: the Git history it reads (the memory check's scan of commit messages for lite closes, the stock checker's commit counts and its scan for a reused wish ID, an informational commit counter) only warns or informs and never fails, and the build id names HEAD's short SHA without a check on it; so a landing here may stand on the close's recorded run, and the root's `check <ID> --fresh` (the parent's REFRESH-515 entry, canon's wish ONE-GATE.7) is for the root's gate, which checks commit IDs from Git's history. `npm run check` here does not run the accessibility pack (`npm run a11y` is outside it), so the two pack tools are replaced but not run by this gate. The `- Landing checks:` line, the settings and the Second model line stay the owner's, as wish REFRESH-513.1 says. The contract and the record's templates do not change. No hook, setting or signed file changes. Rollback: one pull request that restores all three installations together, one ID-prefixed commit per ledger with its record saying so, since the rules file keeps the three on one version and the root's commit-ID check allows no commit across ledgers; nothing outside the repository changes.
+
+**Supersedes:** 2026-12-08 — REFRESH-513 — The project takes pm-skills 5.1.4 by the refresh route: nine files replaced, three added, one removed, the record kept
+
+**Deferred:** none
+
 ## 2026-12-12 — VH-14 — Shipped: 0.4.3 on both Xerte pages, uploaded through the owner's signed-in browser, each checked live to Save
 
 **Decision:** 0.4.3 is on both Xerte pages, uploaded on the owner's word of 2026-12-12 ("do what we need to do to get this item live"; "signed in, go ahead") by Claude in the owner's signed-in Chrome, through each project's media browser: per page the eight files that differ from 0.4.1, `index.html` last, each read back byte for byte; 0.4.1's four unused bundles stay, wish VH-14.1. VH-14 closes at the release, as PLAN-6 set. Because the pages served 0.4.1, so neither VH-255's rescue nor VH-257's hotfix was live.
@@ -466,13 +476,3 @@
 **Supersedes:** none
 
 **Deferred:** VH-246
-
-## 2026-11-25 — VH-246 — Opened from wish PLAN-9.36: the third analysis's leftovers, mended in existing words, F-04 first
-
-**Decision:** VH-246 is opened under Next from wish PLAN-9.36, the five points Phase 9 left, to be mended one at a time in existing words, tokens and components only — on the owner's overnight word, since Phase 9 is closed and each point is a defect a fresh reading found, not a new word or default.
-
-**Rationale:** The owner's word of 2026-11-25, as the VH-204 entry quotes it: "do loops of UX analysis to try and hone things", without his input. Phase 9 opened its items on that word under PLAN-9 and VH-244 joined it by a decision; Phase 9 is now closed, so this item stands alone under Next rather than reopening it. The rule is Phase 9's: no new word, control or default; a point whose mend needs a choice of the owner's, such as where focus lands, stays in the wish, said plainly. Order: F-04, F-03, F-02, the held card, then `overscroll-behavior`, likely nothing to mend. F-04 is mended in this commit (item Notes). Built by a night sub-chat on a branch, not pushed; the night orchestrator gates and merges.
-
-**Supersedes:** none
-
-**Deferred:** none

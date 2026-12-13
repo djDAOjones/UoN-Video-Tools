@@ -550,3 +550,13 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** none
 
 **Deferred:** VH-161
+
+## 2026-11-25 — VH-246 — Opened from wish PLAN-9.36: the third analysis's leftovers, mended in existing words, F-04 first
+
+**Decision:** VH-246 is opened under Next from wish PLAN-9.36, the five points Phase 9 left, to be mended one at a time in existing words, tokens and components only — on the owner's overnight word, since Phase 9 is closed and each point is a defect a fresh reading found, not a new word or default.
+
+**Rationale:** The owner's word of 2026-11-25, as the VH-204 entry quotes it: "do loops of UX analysis to try and hone things", without his input. Phase 9 opened its items on that word under PLAN-9 and VH-244 joined it by a decision; Phase 9 is now closed, so this item stands alone under Next rather than reopening it. The rule is Phase 9's: no new word, control or default; a point whose mend needs a choice of the owner's, such as where focus lands, stays in the wish, said plainly. Order: F-04, F-03, F-02, the held card, then `overscroll-behavior`, likely nothing to mend. F-04 is mended in this commit (item Notes). Built by a night sub-chat on a branch, not pushed; the night orchestrator gates and merges.
+
+**Supersedes:** none
+
+**Deferred:** none

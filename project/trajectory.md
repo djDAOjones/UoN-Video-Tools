@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## pm-skills 5.1.5 — the owner's word of 2026-12-12
+
+- REFRESH-515 — the project runs pm-skills 5.1.5, canon's tag v5.1.5 at 036fc63, from 5.1.4: tools/land.mjs, verbs/close.md, the stamp and the accessibility pack's a11y-run.mjs and a11y-sample.mjs replaced; a landing here runs `check <ID> --fresh`, the gate reading commit IDs from Git's history; no hook, setting or signed file touched; by pull request (2026-12-12) — see decisions
+
 ## The deploy's commit check — the owner's word of 2026-12-12
 
 - UVT-21 — the deploy's shallow commit-ID check leaves a merge at the newest out instead of judging a commit cut from its history, which had failed two deploys; real shallow clones in its tests (2026-12-12) — see decisions

@@ -26,8 +26,9 @@ lines from HEAD. Finish the record before checking and committing.
    nothing remains.
 3. At phase close, follow Phase close.
 4. Follow Whole-phase stop wherever a whole-phase run stops.
-5. Stage, then run the profile's gate and `node tools/check.mjs` after
-   all edits. Structural and budget failures block close. If over
+5. Stage, then run the profile's gate by `node tools/land.mjs check
+   <ID> --staged`, which records the run so that the landing does not
+   repeat it, and `node tools/check.mjs` after all edits. Structural and budget failures block close. If over
    budget, follow Over-budget trim. Answer each removed-line flag
    before committing. Fix other warnings or link one existing
    follow-up; INFO messages create no work. Above 45 live decisions,
@@ -35,7 +36,8 @@ lines from HEAD. Finish the record before checking and committing.
    edits. Use the checker's messages for budget escalation, trace
    dispositions and Session-end grammar.
 6. Commit as `ID: summary` with
-   `Verify:` stating the gate result and harness. A second model
+   `Verify:` stating that run's result, as made now or as the
+   recorded run the step named, and the harness. A second model
    checking the work is briefed from the record — the item's criteria
    (its file, otherwise its backlog line), the diff, the rules file's
    Always section and any routed document the task fires — not from
