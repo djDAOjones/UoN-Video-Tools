@@ -32,6 +32,7 @@
 - VH-257 — hotfix: Other video in the student edition may open with a plain title card, Title and Subheading, nothing filled in, drawn by the staff card's layout; the box the student's, unticked at first; an empty card refused in its own words; checked in Chrome on the student dev page, a card made and drawn (2026-12-11) — see decisions
 - VH-258 — 0.4.3 cut on the owner's word, "Yes, cut 0.4.3": VH-257's plain title card for Other video with UVT-20's Chinese and Malay; the version by `npm version`, tag `finisher-v0.4.3`, a Xerte zip per edition from a clean worktree of the tag (2026-12-12) — see decisions
 - VH-14 — 0.4.3 live on both Xerte pages, uploaded on the owner's word through their signed-in browser, the eight changed files per page and `index.html` last; each page checked in Chrome: the version line, every closing with no 404, a job to Save, and the student page's plain title card made (2026-12-12) — see decisions
+- VH-259 — the specification caught up on the owner's approval: the two editions, Other video's plain card and the peak remake, ten edits word for word from the draft; its budget raised to 8,500 (2026-12-13) — see decisions
 
 ## Staff and student editions, and the shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 

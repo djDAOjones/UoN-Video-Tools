@@ -12,7 +12,7 @@ a human decision are in [`03-open-decisions.md`](03-open-decisions.md).
 ## 1. Purpose
 
 A self-contained web app that lets non-technical University of Nottingham
-staff take a recorded educational video and produce a consistent,
+staff, and students (§2), take a recorded educational video and produce a consistent,
 correctly-levelled, correctly-branded MP4 — without installing software,
 without uploading media anywhere, and without understanding encoding.
 
@@ -27,10 +27,14 @@ It solves three problems in one pass:
 
 - **Primary user:** UoN academic and professional-services staff, novice
   level, on a managed or personal laptop.
-- **Also students** (PLAN-1, VH-131): a student handing in a video as
-  coursework. A switch below step 1, "Staff video" or "Student
-  submission", says which; it opens on Staff video and is remembered in
-  this browser.
+- **Also students** (PLAN-1, VH-131, VH-129): a student handing in a
+  video as coursework, or making another. Students have their own
+  edition, built from the same source with its own name, help link,
+  feedback form and statement; the staff edition makes staff videos
+  only and has no switch. The student edition's switch below step 1
+  reads "Coursework submission" or "Other video", opening on Coursework
+  submission unless this browser last chose Other video. Where this
+  specification says Student submission, read Coursework submission.
 - **Languages** (VH-132): someone may read the page in one of its three
   languages and make a video for viewers who read another.
 - **Typical source material:** Teams/Zoom recordings, PowerPoint
@@ -96,8 +100,9 @@ onto its three boundary modes.
 **Internal use only.** A checkbox under the closing controls gives the same
 closing with the words "Internal use only" building in under the logo, in the
 video's language (§9.1). It changes no timing: the same onset, the same 4 s
-card, the same seconds added. On a student submission it is always on: a
-submission may have no closing, but any closing it has carries the words.
+card, the same seconds added. In the student edition it is always on, on
+either side: a student's video may have no closing, but any closing it has
+carries the words.
 
 **Title card.** A staff video can open with a title card (§9.1, step 3):
 white text on Nottingham Blue, no logo and no labels, held for 5 s in whole
@@ -116,8 +121,10 @@ moves the closing by them, and nothing else: the trim, the closing and the
 loudness, measured on the source alone (§5), are unchanged, and the 100 ms
 audio fade (§4.4) applies at the join. The size and time estimates always
 count it, so the box moves neither. Its words go into the picture only, never
-the log, the diagnostics, the file's name or its metadata. A student
-submission has its own, below.
+the log, the diagnostics, the file's name or its metadata. Other video, in
+the student edition, may open with a plain card instead (VH-257): Title and
+Subheading, held to 100 and 80 columns, drawn as this card's title and first
+plain line. A student submission has its own, below.
 
 **Submission.** A student submission always opens with its own title card
 (VH-128). It is drawn, held, joined, fitted and refused as the staff card is,
@@ -155,7 +162,9 @@ A build step converts the masters into what the browser actually fetches:
 | Tail, 1.00–5.00 s | H.264, MP4 | 4 (colour × 1080p/2160p) | Fade and Slide are byte-identical after the build, within a colour |
 | Internal tail, 1.00–5.00 s | H.264, MP4 | 12 (language × colour × 1080p/2160p) | The tail with the words wiping in with the wordmark; the onsets are shared |
 
-Twenty-four files, 3.0 MB in total. The tails are H.264 deliberately: the default
+Twenty-four files, 3.0 MB in total, in the staff edition. The student
+edition ships twenty, in its site and its offline list alike: no plain tail,
+since its every closing carries the words. The tails are H.264 deliberately: the default
 boundary mode uses the tail alone, so branding still works in a browser that
 cannot decode transparency.
 
@@ -300,6 +309,14 @@ margin for a lossy-to-lossy chain.
    the same probe measures that job's encode overshooting by more than
    0.5 dB, the limiter holds the measured overshoot plus 0.5 dB below it
    instead, up to 3 dB.
+
+   A finished file failing only on true peak has its sound made again from
+   the source (VH-255), turned down after the limiter by its excess over
+   −2.0 dBTP plus 0.3 dB, its picture copied. A remake still over is made
+   again, the trim the last plus its own excess plus 0.3 dB, up to three
+   remakes. It is kept at or under −2.0 dBTP and within 1.5 LU of
+   −16 LUFS; refused when the trim would pass 1.5 dB in all or the loudness
+   would leave 1.5 LU.
 
 ### 5.3 Validation
 
@@ -585,9 +602,9 @@ diagnostics bundle stay English.
 
 ### 9.1 Workflow
 
-The screen is six numbered steps (VH-91, VH-96, VH-127). Below step 1, a switch
-chooses "Staff video" or "Student submission" (VH-131, VH-216). It opens on Staff video,
-is remembered in this browser and is never locked, so switching keeps the video,
+The screen is six numbered steps (VH-91, VH-96, VH-127). In the student edition a switch
+below step 1 chooses "Coursework submission" or "Other video" (VH-131, VH-216, VH-129),
+opening as §2 says. It is never locked, so switching keeps the video,
 the trim, every choice, a running job and a result. In step 3, "Video language"
 chooses the language of the words the app adds to the video (VH-132, VH-182.2).
 It shows the page's language until someone picks one, then keeps the pick when
@@ -596,7 +613,7 @@ its start. While a video is made or shown, a line under the switch says a change
 is for the next video (VH-140). Step 1 is there from the start; steps 2–6 appear once a
 video has been read, and each holds a safe default, so a staff video left alone
 keeps the whole video, with no title card, a clean-cut blue closing and the
-larger file.
+larger file; the student edition starts on the smaller file at every load.
 
 1. **Choose a video** — file picker or drag-and-drop. The app reads the file
    and says "Video read.", adding a bold "No audio." only when there is no
@@ -611,7 +628,9 @@ larger file.
    kept must be at least 3 s. The preview plays the original — the
    sound not yet levelled, the closing not yet added — and the step says so.
 3. **Title card** (optional for a staff video) — an "Add a title card" box, off
-   at first, shows Title, Department, Authors and Date while ticked (§4.1).
+   at first, shows Title, Department, Authors and Date while ticked (§4.1);
+   under Other video it shows Title and Subheading, nothing filled in, and
+   Create refuses it ticked with both empty.
    Ticking fills the date with today's date in the video's language; a change of
    video language refills it while it still says what was filled, and a typed
    date is kept. Each field stops at its limit and says so; unticking keeps what
@@ -843,7 +862,8 @@ v1 is complete when:
 2. Measured integrated loudness of the output content is **−16 ±0.5 LUFS**
    and true peak never exceeds −2.0 dBTP, across the full test corpus. On a
    trimmed job the content measured is the part kept, levelled on that part
-   alone.
+   alone. A file remade for its peak (§5.2, step 6) is held to ±1.5 LU, and
+   the page says so beyond ±1 LU.
 3. The loudness meter matches **EBU Tech 3341** reference values within
    ±0.1 LU.
 4. No audible pumping on a deliberately variable-level test recording,

@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-13 — VH-259 — Shipped: the specification caught up with the two editions, Other video's plain card and the peak remake, on the owner's approval
+
+**Decision:** `docs/01-specification.md` takes the owner-approved draft `reviews/2026-12-13/spec-catch-up-draft.md` word for word. The ten edits span §1, §2, §4.1 twice, §4.2, §5.2 step 6, §9.1 three times and §13 criterion 2, and retire the wish lines VH-129.6, VH-257.1 and VH-255.2. `project/rules.md`'s budget for the specification rises from 8,200 to 8,500 words, for 8,439 now; this supersedes VH-206's decision in its 8,200-word cap only.
+
+**Rationale:** The owner's words in chat on 2026-12-13, whole, in answer to "Are the 10 specification changes in the draft approved, and should I raise the word limit to 8,500?": "Approved, raise to 8,500". The owner had been told that the specification was at 8,189 of 8,200 words and that the edits bring it to 8,439. The draft carries all three lines in one pass because VH-257.1's Other video needs the student edition, VH-129.6, to be in the specification first. A rule "where this specification says Student submission, read Coursework submission" saves rewriting §9.1's later uses. The facts come from the shipped source and the record: the switch labels from `src/i18n/en-GB.ts`, twenty student masters from VH-129.6, the remake from VH-255's decision. The budget follows VH-206's precedent of 2026-10-27, a raise for approved rows on the owner's word.
+
+**Supersedes:** 2026-10-27 — VH-206 — The spec's budget raised from 8,100 to 8,200 words for three approved rows, on the owner's word
+
+**Deferred:** none
+
 ## 2026-12-12 — REFRESH-515 — The project takes pm-skills 5.1.5 by the refresh route: five files replaced, the record kept
 
 **Decision:** The project runs pm-skills 5.1.5, build 036fc63, from 5.1.4 (07dc1f5) by the release's refresh route: the landing tool, the close verb, the stamp and the accessibility pack's `a11y-run.mjs` and `a11y-sample.mjs` replaced; the project's own files and settings kept; nothing under project/ and no hook, setting or signed file touched. Because the owner asked for it on 2026-12-12.
@@ -466,13 +476,3 @@
 **Supersedes:** none
 
 **Deferred:** VH-226
-
-## 2026-11-25 — VH-246 — Paused with F-04 mended and four points left: development paused on the owner's word, the night's loose ends tied
-
-**Decision:** Development pauses on the owner's word of 2026-11-25: VH-246 goes from in progress to open, blocked on the owner's word to resume, with F-04 mended and F-03, F-02, the held card and `overscroll-behavior` left in wish PLAN-9.36; the night's six chats are archived and the branches already merged into `main` deleted, on the owner's answers.
-
-**Rationale:** The owner in chat, 2026-11-25: "lets wrap things up / tie up loose ends, and pause dev for a bit". The overnight run had stopped: its last commit, 1c3bf0d, is on `origin/main`, none of its six chats was running, and the owner said they were finished, which released the handover the night parent had claimed at 08:14 UTC. The census before the pause: `main` level with `origin/main` and clean, no worktree, no stash, no enabled scheduled task; `node tools/check.mjs` 0 failures, 0 warnings. `main` is ahead of the release: VH-161's service worker and VH-246's F-04 mend landed after `v0.3.1`, and the 0.3.1 zip holds no `sw.js`, so VH-161's check on Xerte needs a later cut; its backlog line and NEXT_STEPS.md say so. Branches: five local `claude/` branches and two on GitHub, `pm/5.0.1` and `pm/v31-refresh-4`, held no commit not on `main` and are deleted; three tracking refs whose branches GitHub no longer held are pruned; the three WIP copies of shipped items, `claude/vh-140-wip`, `wip/2026-11-12-vh221` and `wip/2026-11-12-vh223`, are kept locally and unpushed, on the owner's answer. What waits on the owner is unchanged: the Xerte upload (VH-14), the statement's review (VH-137), the sheet's 33 points and the folder's rename (VH-226). No product file.
-
-**Supersedes:** none
-
-**Deferred:** VH-246
