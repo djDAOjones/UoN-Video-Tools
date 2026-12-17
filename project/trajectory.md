@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## pm-skills 5.1.6 — the owner's word of 2026-12-17
+
+- REFRESH-516 — the project runs pm-skills 5.1.6, canon's tag v5.1.6 at 9da1a07, from 5.1.5: seven tools, four verbs and the stamp replaced, the project's own model policy kept; a landing here still runs `check <ID> --fresh`; no hook, setting or signed file touched; by pull request (2026-12-17) — see decisions
+
 ## The repository's history — the owner's word of 2026-12-12
 
 - UVT-22 — every branch and tag rewritten to remove a name the owner excluded, commit IDs kept as written with a private map; the clean history published under the original name, the old repository renamed and private, the main checkout and its nine worktrees swapped onto it, the old copies set aside for the owner to delete (2026-12-17) — see decisions
