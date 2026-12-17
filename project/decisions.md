@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-17 — UVT-22 — Closed: the clean history is the repository; any older clone is cloned again
+
+**Decision:** The rewritten history, published on 2026-12-17, is the repository; the main checkout and its worktrees are on it. Any clone, worktree or bundle made earlier is never pushed or merged from: it is deleted and cloned again.
+**Rationale:** A push from an old copy would bring the removed history back; the copies on this Mac were set aside with pushing turned off, and only the owner can account for copies elsewhere. The old repository, `UoN-Video-Tools-old-history`, stays private until the owner deletes it, wish UVT-22.2; until then GitHub's former names for this project, UoN-Video-Finisher and UoN-Video-Helper, lead to it. Commit IDs in the record keep their old values; the private map in the git-ignored `.history-map/` gives the new ones. Every check after publication passed.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-12 — UVT-22 — The repository's history rewritten to remove a name the owner excluded
 
 **Decision:** Every branch and tag is rewritten with `git-filter-repo` so that no commit holds a name the owner excluded or its indirect references: the lines reworded where they stand, commit IDs kept as written, a map kept privately; the old GitHub repository is renamed, private, and the rewritten history published under its name; the old copies are set aside for the owner to delete; `BASE` names the rewritten founding commit. An exception to "never edit an old entry" and to each ledger's own commits, for these lines alone.

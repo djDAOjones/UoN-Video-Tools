@@ -24,9 +24,9 @@ last. No one's work is lost, and Codex checks every step at its highest effort.
 
 ## Now
 
-Updated: 2026-12-16
+Updated: 2026-12-17
 
-Next step: the final run on this commit and Codex's check of it and of the swap (`gpt-6.2-astra`, max); the old copies set aside; then the owner's go-ahead to publish and to swap the main checkout.
+Next step: none; closed. The owner's deletions are wish UVT-22.2.
 
 Open question: None.
 
@@ -51,3 +51,4 @@ Open question: None.
 - 2026-12-14 — Codex (gpt-6.2-astra, max) on the eighth, ninth and tenth rehearsals: the history passed each time, the tenth with all 1,159 commits and 228 refs reconstructed; changes required each time, in the ninth and tenth rounds only for the scripts that would have deleted the old copies. The Mac restarted during the eleventh rehearsal.
 - 2026-12-16 — The approach changed on Claude's recommendation, which the owner accepted: nothing is deleted by a session. The GitHub repository was made private at 23:39, which hides the old history at once; the old copies are moved, not deleted, so the deletion scripts and their disk scan are dropped; the old repository is renamed, not deleted, before the clean one takes its name; the main checkout's `.git` is swapped, not scrubbed in place. The swap, a stop part way and its undo were tested on a copy of the repository with two worktrees.
 - 2026-12-17 — Codex (gpt-6.2-astra, max) reviewed the swap's plan and scripts over eight rounds until it approved; every finding was taken, and the swap and the publication were each tested offline on scratch copies. Its checks of the rewritten history found it complete; at its request this record now describes the owner's requests in general terms. One rewritten commit loses a signature its content did not need to lose; this is kept as the documented signature loss, as recomputing its descendants would change every later ID again.
+- 2026-12-17 — Published and swapped on the owner's go-ahead. The old repository was renamed `UoN-Video-Tools-old-history`, private, and the clean history published under the original name, compared before it was made public; the deploy of `main` passed. The first swap of the main checkout stopped at its own check when OneDrive touched four files just after they were written, their content correct; it was undone, everything as before, and the check now refreshes a few times; the second swap completed. Every check after publication passed: no old object in the main checkout or on GitHub, old commit pages gone, every worktree at its new commit, the owner's unsaved line kept. GitHub's former names for this project lead to the old repository until the owner deletes it; the copies set aside cannot push to it.
