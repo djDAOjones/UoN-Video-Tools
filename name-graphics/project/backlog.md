@@ -24,9 +24,7 @@
 
 ### pm-skills 5.1.5 — the owner's word of 2026-12-12 — CLOSED 2026-12-12
 
-### pm-skills 5.1.6 — the owner's word of 2026-12-17
-
-- [~] REFRESH-516 — The project takes pm-skills 5.1.6 by the refresh — since 2026-12-17
+### pm-skills 5.1.6 — the owner's word of 2026-12-17 — CLOSED 2026-12-17
 
 ### The UoN Video Tools restructure — the owner's word of 2026-11-25 — CLOSED 2026-11-26
 
