@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## pm-skills 5.1.6 — the owner's word of 2026-12-17
+
+- REFRESH-516 — the project runs pm-skills 5.1.6, canon's tag v5.1.6 at 9da1a07, from 5.1.5: seven tools, four verbs and the stamp replaced, VNG-15's two pack tools and the project's own model policy kept; no hook, setting or signed file touched; by pull request (2026-12-17) — see decisions
+
 ## pm-skills 5.1.5 — the owner's word of 2026-12-12
 
 - REFRESH-515 — the project runs pm-skills 5.1.5, canon's tag v5.1.5 at 036fc63, from 5.1.4: tools/land.mjs, verbs/close.md, the stamp and the accessibility pack's a11y-run.mjs and a11y-sample.mjs replaced; no hook, setting or signed file touched; by pull request (2026-12-12) — see decisions
