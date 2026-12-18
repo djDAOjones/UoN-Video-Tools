@@ -56,7 +56,8 @@ lines from HEAD. Finish the record before checking and committing.
    owner's to him, that line in your last message. Push or merge no
    other way, never to an upstream the project does not own. In a
    session the owner-started runner opened, the runner pushes instead,
-   between sessions, after its checks.
+   between sessions, after its checks; under its `--drive`, the
+   session lands as this step says, and the runner pushes nothing.
 
 If the owner is needed, retain an open `[!]` line with the blocker.
 Never mark unfinished work shipped or invent signatures or results.
