@@ -570,3 +570,13 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** none
 
 **Deferred:** VH-246
+
+## 2026-11-25 — PLAN-9 — The owner's answer to the sheet: every recommendation accepted, each item built from it checked by Codex, after the restructure
+
+**Decision:** The owner accepts every recommendation of the overnight sheet, `reviews/2026-11-25/owner-sheet-2026-11-25.md`, and wants each item built from it checked by Codex: 26 points are accepted to build, wishes PLAN-9.1 to PLAN-9.17, PLAN-9.19 to PLAN-9.21 and PLAN-9.24 to PLAN-9.29, A5 as the warning before leaving; seven wait on the check their recommendation names, PLAN-9.18, PLAN-9.22, PLAN-9.23 and PLAN-9.30 to PLAN-9.33; none is built before the UoN Video Tools restructure (VH-226).
+
+**Rationale:** The owner in chat, 2026-11-25, after reading the sheet: "I accept everything, but want codex checks." Each point carries a recommendation, so accepting everything takes each as written, as read back to the owner in the same chat: a plain yes for 26; for A5 the warning, not keeping the fields; for B12 a pass over the words with the owner; for C4 the owner's glance at the reordered card first; for C5 a "maybe" only; for D7 a person listening first; for D8 a trace on a slow laptop first; for D9 the owner's glance on a phone; for D10 the phone walk (VH-113). The Chinese and Malay of each new sentence are machine drafts for the campus colleagues, as before. Codex checks need a `project/model-policy.md` and Codex's hooks by `tools/harness.mjs`, neither set up yet; the restructure prompt, `UoN-Video-Tools-restructure-prompt.md`, untracked at the checkout's root until its stage 4 commits it, lists both to set up before the 26 are built. The owner then asked for the restructure first, "before we start", and development stays paused until it is done. The wish lines stand as the work's record until a phase plans them. No product file.
+
+**Supersedes:** none
+
+**Deferred:** VH-226

@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-17 — REFRESH-516 — The project takes pm-skills 5.1.6 by the refresh route: twelve files replaced, the record kept
+
+**Decision:** The project runs pm-skills 5.1.6, build 9da1a07, from 5.1.5 (036fc63) by the release's refresh route: seven tools, four verbs and the stamp replaced; the project's own files, its model policy and settings kept. Because the owner asked for it on 2026-12-17.
+
+**Rationale:** The owner's words of 2026-12-17: "when 5.1.6  is ready, roll out to all projects, using opus with high effort". The route: 5.1.6's Upgrade action 1, from a clone of canon at the tag v5.1.6 outside the repository. The tool's own line: "written: 12 replaced (tools/VERSION, tools/brief.mjs, tools/drive.mjs, tools/harness.mjs, tools/land.mjs, tools/lanes.mjs, tools/migrate.mjs, tools/run.mjs, verbs/close.md, verbs/drive.md, verbs/intake.md, verbs/plan.md)". It kept tests/a11y/tsconfig.json and tools/jsdoc-ratchet.mjs by their lines of 2026-12-02 and "project/model-policy.md: the project's own policy, kept as it is", merged and refused none, and wrote nothing under project/. What 5.1.6 changes here: a commit landed by `tools/land.mjs` carries a Cost paragraph the tool writes (ITEM-COST); where two closes meet only in this ledger's `decisions.md` or `trajectory.md`, `land.mjs check` joins them by union (RECORD-UNION), which needs Git 2.38 and no `pre-merge-commit`, `prepare-commit-msg` or `commit-msg` hook: the repository has no `.githooks/` or `.husky/` and no `core.hooksPath`, a checkout's own `.git/hooks` being its owner's to check, and both files are ordinary (100644); an item line that carries a `— step:` tag is routed to the policy's row for that step (MODEL-ROUTING), and untagged lines, all of today's, work as before; the runner's `--drive` is off unless asked and not yet proven (DRIVE-UNATTENDED); new Claude settings deny `gh`, `git fetch`, `git pull` and a push only where the profile's Network and Push lines call for it (PUSH-OPEN). This refresh changes no settings; any settings step is the owner's and is handed to him separately at the end of the round. This gate decides on files, as REFRESH-515's entry says, so a landing here may stand on the close's recorded run. The three installations take 5.1.6 by three pull requests, one per ledger, the root's and Name Graphics' REFRESH-516 the other two; the rules file's one version for all three holds once all three are merged. No hook, setting or signed file changes. Rollback: revert the refresh commit by `git revert --no-commit` and a commit titled with this ledger's ID, since a plain `git revert` titles it `Revert …`, which the root's commit-ID check refuses; the other two installations' refresh commits are reverted the same way, each in its own ledger's commit, since the rules file keeps the three on one version.
+
+**Supersedes:** 2026-12-12 — REFRESH-515 — The project takes pm-skills 5.1.5 by the refresh route: five files replaced, the record kept
+
+**Deferred:** none
+
 ## 2026-12-13 — VH-259 — Shipped: the specification caught up with the two editions, Other video's plain card and the peak remake, on the owner's approval
 
 **Decision:** `docs/01-specification.md` takes the owner-approved draft `reviews/2026-12-13/spec-catch-up-draft.md` word for word. The ten edits span §1, §2, §4.1 twice, §4.2, §5.2 step 6, §9.1 three times and §13 criterion 2, and retire the wish lines VH-129.6, VH-257.1 and VH-255.2. `project/rules.md`'s budget for the specification rises from 8,200 to 8,500 words, for 8,439 now; this supersedes VH-206's decision in its 8,200-word cap only.
@@ -466,13 +476,3 @@
 **Supersedes:** 2026-10-05 — V3-CONFIRM — The OneDrive working copy, corrected after Codex's check
 
 **Deferred:** none
-
-## 2026-11-25 — PLAN-9 — The owner's answer to the sheet: every recommendation accepted, each item built from it checked by Codex, after the restructure
-
-**Decision:** The owner accepts every recommendation of the overnight sheet, `reviews/2026-11-25/owner-sheet-2026-11-25.md`, and wants each item built from it checked by Codex: 26 points are accepted to build, wishes PLAN-9.1 to PLAN-9.17, PLAN-9.19 to PLAN-9.21 and PLAN-9.24 to PLAN-9.29, A5 as the warning before leaving; seven wait on the check their recommendation names, PLAN-9.18, PLAN-9.22, PLAN-9.23 and PLAN-9.30 to PLAN-9.33; none is built before the UoN Video Tools restructure (VH-226).
-
-**Rationale:** The owner in chat, 2026-11-25, after reading the sheet: "I accept everything, but want codex checks." Each point carries a recommendation, so accepting everything takes each as written, as read back to the owner in the same chat: a plain yes for 26; for A5 the warning, not keeping the fields; for B12 a pass over the words with the owner; for C4 the owner's glance at the reordered card first; for C5 a "maybe" only; for D7 a person listening first; for D8 a trace on a slow laptop first; for D9 the owner's glance on a phone; for D10 the phone walk (VH-113). The Chinese and Malay of each new sentence are machine drafts for the campus colleagues, as before. Codex checks need a `project/model-policy.md` and Codex's hooks by `tools/harness.mjs`, neither set up yet; the restructure prompt, `UoN-Video-Tools-restructure-prompt.md`, untracked at the checkout's root until its stage 4 commits it, lists both to set up before the 26 are built. The owner then asked for the restructure first, "before we start", and development stays paused until it is done. The wish lines stand as the work's record until a phase plans them. No product file.
-
-**Supersedes:** none
-
-**Deferred:** VH-226

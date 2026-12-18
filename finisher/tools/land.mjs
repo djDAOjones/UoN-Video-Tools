@@ -158,8 +158,8 @@ const NO_GATE = 'the profile\'s Gate line names no command in backticks, so noth
 function gateRecord(shared, prefix, T, B, gate) {
   const file = join(shared, 'pm-skills', 'gate', `${createHash('sha256').update(JSON.stringify([prefix, T, B, gate])).digest('hex').slice(0, 32)}.json`);
   return {
-    read: () => { try { const r = JSON.parse(readFileSync(file, 'utf8')); return r && r.v === 1 && r.tree === T && r.base === B && r.gate === gate && (r.by === 'staged' || r.by === 'check') && new RegExp(`^${ID}$`).test(r.id) && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(r.at) ? r : null; } catch { return null; } },
-    write: (by, id) => { const r = { v: 1, tree: T, base: B, gate, by, id, at: new Date().toISOString() }, tmp = `${file}.${process.pid}.tmp`; mkdirSync(dirname(file), { recursive: true }); writeFileSync(tmp, JSON.stringify(r) + '\n'); renameSync(tmp, file); return r; },
+    read: () => { try { const r = JSON.parse(readFileSync(file, 'utf8')); return r && r.v === 1 && r.tree === T && r.base === B && r.gate === gate && (r.by === 'staged' || r.by === 'check') && new RegExp(`^${ID}$`).test(r.id) && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(r.at) && (r.secs === undefined || (Number.isInteger(r.secs) && r.secs >= 0)) ? r : null; } catch { return null; } },
+    write: (by, id, secs) => { const r = { v: 1, tree: T, base: B, gate, by, id, at: new Date().toISOString(), ...(Number.isInteger(secs) && secs >= 0 ? { secs } : {}) }, tmp = `${file}.${process.pid}.tmp`; mkdirSync(dirname(file), { recursive: true }); writeFileSync(tmp, JSON.stringify(r) + '\n'); renameSync(tmp, file); return r; },
     // No record there is the removal done. Any other refusal stops the call: a record that outlived its removal would stand in for the run that was to replace it.
     drop: () => { try { unlinkSync(file); } catch (e) { if (e.code !== 'ENOENT') stop(5, `the gate's recorded run could not be removed (${file}: ${e.code}), so it would outlive the run that was to replace it: make ${dirname(file)} writable, then call again`); } },
   };
@@ -594,7 +594,7 @@ function begin(id, step) {
     const C = c[0], title = c[2], text = must('read the close commit', 'show', '-s', '--format=%B', C).replace(/\s+$/, ''), [, ...rest] = text.split('\n');
     const paras = rest.join('\n').trim() ? rest.join('\n').trim().split(/\n{2,}/) : [], trailers = paras.length && paras.at(-1).split('\n').every((l) => /^(?:Co-authored-by|Signed-off-by): /i.test(l)) ? paras.pop() : '';
     const [an, ae, ad] = must('read the close commit\'s author', 'show', '-s', '--format=%an%x1f%ae%x1f%aI', C).split('\x1f');
-    return { C, title, text, body: [...paras, ...(trailers ? [trailers] : [])].join('\n\n'), message: (...own) => [title, ...paras, own.join('\n'), ...(trailers ? [trailers] : [])].join('\n\n') + '\n', who: { GIT_AUTHOR_NAME: an, GIT_AUTHOR_EMAIL: ae, GIT_AUTHOR_DATE: ad } };
+    return { C, title, text, body: [...paras, ...(trailers ? [trailers] : [])].join('\n\n'), message: (...own) => [title, ...paras, own.join('\n'), ...(trailers ? [trailers] : [])].join('\n\n') + '\n', costed: (cost, ...own) => [title, ...paras, own.join('\n'), cost, ...(trailers ? [trailers] : [])].join('\n\n') + '\n', who: { GIT_AUTHOR_NAME: an, GIT_AUTHOR_EMAIL: ae, GIT_AUTHOR_DATE: ad } };
   };
   // Landed already, by an earlier call that stopped before its cleanup, or by GitHub while this session was away?
   x.landed = (B, c, T) => lines(must('read the base', 'log', '--first-parent', '-n', '100', '--format=%H%x1f%T%x1f%s', B)).map((l) => l.split('\x1f')).find(([h, tree, s]) => tree === T && s === c.title && git('merge-base', '--is-ancestor', h, 'HEAD').status !== 0)?.[0] || '';
@@ -606,6 +606,48 @@ function begin(id, step) {
   x.verify = (H, T, B, base, run = null) => {
     const cite = run?.reused && new RegExp(`^${ID}$`).test(run.id || '') ? (run.by === 'staged' ? `the close's recorded run on this tree and base (tools/land.mjs check ${run.id} --staged)` : `an earlier check's recorded run on this tree and base, made by tools/land.mjs for ${run.id}`) : '';
     return `Verify: tools/land.mjs — the gate (${x.gate})${cite ? ` green by ${cite}, not run again; the checker and the commit check` : ', the checker and the commit check'} green on head ${H}, tree ${short(T)} over ${base} at ${short(B)}`;
+  };
+  // ITEM-COST (3.30): what the change is and what it cost, read where the tool lands it. Lines changed are the tree's
+  // difference from the base it was checked on, binary files counting none and a file moved unchanged counting none, whatever
+  // the clone's rename setting; an optional profile line `- Size warning: <n> lines` draws a warning, never a refusal, before
+  // the second check's first round. A figure the tool cannot read is said to be unmeasured: the line never stops a landing.
+  x.size = (B, T) => { const r = git('diff', '--numstat', '-M', B, T); if (r.status) return null; let n = 0, f = 0; for (const l of lines(r.out)) { const [a, d] = l.split('\t'); f += 1; n += (Number(a) || 0) + (Number(d) || 0); } return { lines: n, files: f }; };
+  x.sizeWarn = (B, T) => {
+    const limit = Number(field(read('project/profile.md'), 'Size warning').match(/^(\d+) lines?(?:\s|$)/)?.[1]); if (!(limit > 0)) return;
+    const size = x.size(B, T); if (!size) return say(`warning: ${id}'s size could not be measured, so the profile's Size warning line of ${limit} lines could not be read against it: Git could not read the difference from the base`);
+    const { lines: n, files } = size; if (n > limit) say(`warning: ${id} changes ${n} lines in ${files} file${files === 1 ? '' : 's'}, over the ${limit} lines the profile's Size warning line names; a change this size has taken many rounds of the second check: split it if it can be`);
+  };
+  x.cost = (B, T, { round = 0, name = '', run = null } = {}) => {
+    const v = (() => { try { return readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'VERSION'), 'utf8').trim(); } catch { return ''; } })(), size = x.size(B, T);
+    const parks = (() => { // the park notices on the item's record, read without the record's own stops: a count that cannot be read is said so
+      const ref = record(id, 'notice').ref, ls = git('ls-remote', 'origin', ref); if (ls.status) return null;
+      const tip = ls.out.split('\t')[0].trim(); if (!tip) return 0;
+      if (git('fetch', '-q', 'origin', `+${ref}:${ref}`).status) return null;
+      const log = git('log', '--reverse', '--format=%B%x00', tip); if (log.status) return null;
+      try { return new Set(log.out.split('\0').map((e) => e.trim()).filter(Boolean).map((e) => JSON.parse(e)).filter((e) => e.t === 'notice' && e.kind === 'park').map((e) => e.n)).size; } catch { return null; }
+    })();
+    const gateWords = run?.secs === undefined ? 'gate time not recorded' : `gate ${run.secs} s${run.reused ? ` (the ${run.by === 'staged' ? "close's" : "earlier check's"} recorded run)` : ''}`;
+    return `Cost: product ${/^\d+\.\d+\.\d+$/.test(v) ? v : 'unknown'}; second model ${name || 'none'}; rounds ${round}; ${gateWords}; ${size ? `changed ${size.lines} line${size.lines === 1 ? '' : 's'} in ${size.files} file${size.files === 1 ? '' : 's'}` : 'size not measured'}; ${parks === null ? 'parks not measured' : `parks ${parks}`}`;
+  };
+  // RECORD-UNION (3.30): two closes meet in the record's two append files. Git is asked for the merge before any is made.
+  // Where those files, or one of them, are its only conflicts, their union (tools/lanes.mjs) goes into the tree Git merged
+  // and the commit is built from that: no merge is left half made, so there is none to abort, and the caller moves the
+  // branch forward onto it. Any other conflict, or a refusal by the union, returns the sentence that stops the check. []
+  // where Git reports no conflict, is too old to be asked, or would run a hook on the commit: the merge is made as before.
+  x.join = (B, base, branch, says) => {
+    if (['pre-merge-commit', 'prepare-commit-msg', 'commit-msg'].some((h) => existsSync(resolve(top, git('rev-parse', '--git-path', `hooks/${h}`).out.trim())))) return [];
+    const H = must('read HEAD', 'rev-parse', 'HEAD'), ahead = git('merge-tree', '--write-tree', '-z', H, B); if (ahead.status !== 1) return [];
+    const [tree, ...rest] = ahead.out.split('\0'), end = rest.indexOf(''), rows = rest.slice(0, end), files = [...new Set(rows.map((r) => r.slice(r.indexOf('\t') + 1)))];
+    const by = (why) => ['', '', `origin's ${base} moved and does not merge cleanly into ${branch} (${files.slice(0, 3).join(', ') || 'a conflict Git names no file for'}${why}): merge it by hand, close again, then check`];
+    const ours = ['project/decisions.md', 'project/trajectory.md'].filter((f) => files.includes(`${x.prefix}${f}`));
+    if (!files.length || ours.length < files.length || rows.some((r) => !r.startsWith('100644 ')) || rest.slice(end + 1).some((n) => /^CONFLICT \((?!contents?\))/.test(n))) return by('');
+    const index = { env: { GIT_INDEX_FILE: join(x.dir, 'union.index') } }, made = (what, r) => { if (r.status) stop(5, `Git could not ${what}: ${first(r.err)}`); return r.out.trim(); };
+    made('read the merged tree', run('git', ['read-tree', tree], index));
+    for (const f of ours) {
+      const u = run(process.execPath, [join(root, 'tools/lanes.mjs'), '--root', root, 'union', f, '--with', B]); if (u.status) return by(`; ${first(u.err)}`);
+      made('place the union', run('git', ['update-index', '--cacheinfo', `100644,${made('keep the union', run('git', ['hash-object', '-w', '--stdin'], { input: u.out }))},${x.prefix}${f}`], index));
+    }
+    return [made('build the merge', git('commit-tree', made('write the joined tree', run('git', ['write-tree'], index)), '-p', H, '-p', B, ...says)), ours.join(' and ')];
   };
   // The head a landing commit says it was built from, in the tool's own line, the last of that shape; '' where the
   // owner merged by hand and GitHub wrote the message.
@@ -646,13 +688,13 @@ function gateStep(id) {
   const had = kept && !opt.fresh ? kept.read() : null, on = `tree ${short(T)}${B ? ` over ${base} at ${short(B)}` : ''}`;
   if (had) { say(`the gate (\`${gate}\`) is not run again for ${id}: it is green on ${on} by ${whose(had)}`); return 0; }
   const log = join(shared, 'pm-skills', 'gate', `${id}.log`);
-  const g = run(gate, [], { cwd: root, shell: true });
+  const t0 = Date.now(), g = run(gate, [], { cwd: root, shell: true }), secs = Math.round((Date.now() - t0) / 1000);
   try { mkdirSync(dirname(log), { recursive: true }); writeFileSync(log, g.out + g.err); } catch (e) { stop(5, `this shell cannot write to Git's own directory (${e.code || e.message}), where the gate's run is recorded: run it where Git can commit`); }
   if (g.status) kept?.drop(); // a run that is red, or cut short, takes the pass on its key with it
   if (g.status) stop(2, `the gate is red on the staged tree (\`${gate}\`, exit ${g.status}): ${last(g.err || g.out)}; its output is in ${log}`);
   if (seen('after the gate ran') !== before) stop(2, `the index or the head changed while the gate ran, so its run is of no one tree and nothing is recorded: stage what the close commit will hold, then check --staged again`);
   if (!kept) { say(`the gate (\`${gate}\`) is green on ${on}, run now for ${id}; this checkout knows no default branch of origin's, so the run is not recorded, and the landing's check will run the gate itself`); return 0; }
-  let r; try { r = kept.write('staged', id); } catch (e) { stop(5, `this shell cannot write to Git's own directory (${e.code || e.message}), where the gate's run is recorded: run it where Git can commit`); }
+  let r; try { r = kept.write('staged', id, secs); } catch (e) { stop(5, `this shell cannot write to Git's own directory (${e.code || e.message}), where the gate's run is recorded: run it where Git can commit`); }
   say(`the gate (\`${gate}\`) is green on ${on}, run now for ${id} and recorded at ${r.at}: commit this tree, and the landing's check will not run the gate on it again`);
   return 0;
 }
@@ -691,6 +733,7 @@ function check(id) {
   const end = sessionEnd(c.text).end;
   if (end && end.next !== 'none' && lines(must('read the base', 'log', '--format=%s', `${c.C}..${B}`)).some((s) => s.startsWith(`${end.next}: `))) stop(2, `origin's ${base} already holds work titled ${end.next}, which ${id}'s Session-end line names as next: close again with a current line, then check`);
   if (git('merge-base', '--is-ancestor', B, 'HEAD').status !== 0) {
+    const says = ['-m', `${id}: origin's ${base} merged in before landing`, '-m', 'Verify: none of its own — an integration merge by tools/land.mjs; the landing\'s checks run on its tree'], [joined, what, refused] = x.join(B, base, branch, says);
     // Git overwrites an ignored file with one a merge brings, and its switch against that holds only for a fast-forward:
     // a file origin's branch now tracks, here as local data Git does not track, stops the merge instead.
     // What a path the base adds would replace here: a file Git does not track at the path itself, or standing where one
@@ -705,11 +748,12 @@ function check(id) {
       }
       return '';
     };
-    const inWay = [...new Set(must('list what the base adds', 'diff', '--no-renames', '--name-only', '--diff-filter=A', '-z', 'HEAD', baseRef).split('\0').filter(Boolean).map(blocks).filter(Boolean))], one = inWay.length === 1;
+    const inWay = [...new Set(must('list what the base adds', 'diff', '--no-renames', '--name-only', '--diff-filter=A', '-z', 'HEAD', B).split('\0').filter(Boolean).map(blocks).filter(Boolean))], one = inWay.length === 1;
     if (inWay.length) stop(2, `origin's ${base} now tracks a file at or under ${inWay.slice(0, 3).join(', ')}${inWay.length > 3 ? ` and ${inWay.length - 3} more` : ''}, which ${one ? 'is' : 'are'} here as local data Git does not track, and a merge would overwrite ${one ? 'it' : 'them'}: move ${one ? 'it' : 'them'} aside, then check`);
-    const m = git('merge', '-q', '--no-ff', '-m', `${id}: origin's ${base} merged in before landing`, '-m', 'Verify: none of its own — an integration merge by tools/land.mjs; the landing\'s checks run on its tree', baseRef);
+    if (refused) stop(2, refused); // after that check: a merge by hand would overwrite the same file
+    const m = joined ? git('merge', '-q', '--ff-only', '--no-overwrite-ignore', joined) : git('merge', '-q', '--no-ff', ...says, B);
     if (m.status) { const files = lines(git('diff', '--name-only', '--diff-filter=U').out); git('merge', '--abort'); stop(2, `origin's ${base} moved and does not merge cleanly into ${branch} (${files.slice(0, 3).join(', ') || first(m.err + m.out)}): merge it by hand, close again, then check`); }
-    say(`origin's ${base} had moved: merged in, and every check runs on the new tree`);
+    say(`origin's ${base} had moved: merged in${joined ? `, ${what} joined by the union,` : ','} and every check runs on the new tree`);
     c = x.close(B);
   }
   const H = must('read HEAD', 'rev-parse', 'HEAD'), T = must('read the tree', 'rev-parse', 'HEAD^{tree}');
@@ -724,11 +768,13 @@ function check(id) {
   // perhaps changed it: the key holds the command of the tree checked. A run on record for the key stands, the
   // close's own or an earlier check's, and the gate is not run again; `--fresh` runs it whatever is recorded.
   x.gate = gateOf(read('project/profile.md')); if (!x.gate) stop(2, NO_GATE);
+  x.sizeWarn(B, T);
   const kept = gateRecord(x.shared, x.prefix, T, B, x.gate); if (opt.fresh) kept.drop(); // a run asked for afresh stands on nothing earlier, however it ends
   const had = opt.fresh ? null : kept.read();
+  let secs; // the seconds of the gate run made here, written on the record and on the landing's Cost line (ITEM-COST)
   if (had) say(`the gate (\`${x.gate}\`) is not run again: it is green on tree ${short(T)} over ${base} at ${short(B)} by ${whose(had)}`);
   else {
-    const g = run(x.gate, [], { cwd: root, shell: true });
+    const t0 = Date.now(), g = run(x.gate, [], { cwd: root, shell: true }); secs = Math.round((Date.now() - t0) / 1000);
     writeFileSync(join(x.dir, 'gate.log'), g.out + g.err);
     if (g.status) kept.drop(); // a run that is red, or cut short, takes the pass on its key with it
     if (g.status) stop(2, `the gate is red on the tree to land (\`${x.gate}\`, exit ${g.status}): ${last(g.err || g.out)}`);
@@ -737,8 +783,8 @@ function check(id) {
   // The commit check reads the ledger from these files, so the checkout must be the tree the landing commit holds.
   x.checker(['--commit', x.build(c, c.message(x.verify(H, T, B, base, had && { ...had, reused: true })), T, B, H)], 'the commit check fails on the landing commit');
   x.clean('after its checks'); if (must('read HEAD', 'rev-parse', 'HEAD') !== H) stop(2, 'the head moved while its checks ran: check again');
-  const ran = had || kept.write('check', id); // recorded only now, the tree and the head seen unchanged after the run
-  writeFileSync(join(x.dir, 'pass.json'), JSON.stringify({ v: 1, id, c: c.C, b: B, h: H, tree: T, method: x.method, gate: x.gate, at: new Date().toISOString(), run: { by: ran.by, id: ran.id, at: ran.at, reused: !!had } }) + '\n');
+  const ran = had || kept.write('check', id, secs); // recorded only now, the tree and the head seen unchanged after the run
+  writeFileSync(join(x.dir, 'pass.json'), JSON.stringify({ v: 1, id, c: c.C, b: B, h: H, tree: T, method: x.method, gate: x.gate, at: new Date().toISOString(), run: { by: ran.by, id: ran.id, at: ran.at, reused: !!had, ...(ran.secs !== undefined ? { secs: ran.secs } : {}) } }) + '\n');
   x.noteRun((s) => { if (!s.green.includes(T)) s.green.push(T); }); // the tree that lands is this one: a drive does not run the gate on it again
   say(`the gate, the checker and the commit check are green on tree ${short(T)}${crossing.paths.length ? `; it changes ${crossing.paths[0]}${crossing.paths.length > 1 ? ` and ${crossing.paths.length - 1} more` : ''}, which only the owner lands` : ''}: now \`node tools/land.mjs land ${id}${x.notice ? ' --notice' : ''}\``);
   return 0;
@@ -900,7 +946,8 @@ function land(id) {
     const mine = git('rev-parse', '-q', '--verify', `refs/heads/${base}`).out.trim();
     if (mine && git('merge-base', '--is-ancestor', mine, baseRef).status !== 0) pending.push(`the local ${base} could not be fast-forwarded to origin's: it holds commits origin's does not`);
     else {
-      const co = git('checkout', '-q', '--no-overwrite-ignore', '-B', base, baseRef);
+      // --no-track leaves the upstream the branch has and writes none: Git's configuration may be closed to a sandboxed session.
+      const co = git('checkout', '-q', '--no-overwrite-ignore', '--no-track', '-B', base, baseRef);
       if (co.status && /checked out at|used by worktree/i.test(co.err)) { const d = git('checkout', '-q', '--no-overwrite-ignore', '--detach', baseRef); if (d.status) pending.push(`this checkout could not leave ${branch}: ${first(d.err)}`); else detached = true; }
       else if (co.status) pending.push(`this checkout could not switch to ${base}: ${first(co.err)}`);
     }
@@ -953,7 +1000,8 @@ function land(id) {
   if (crossing.secret) stop(4, SECRET(id, crossing.secret));
   // A pass stands on the run of the gate it names, and only while that run is on record: a later run of that tree, base
   // and command that went red, or was asked for afresh, took the record, and the pass goes with it, whatever run came after.
-  if (gateRecord(x.shared, x.prefix, T, B, x.gate).read()?.at !== pass.run?.at || !pass.run?.at) stop(2, `the gate's run that ${id}'s pass stood on is no longer on record, a later run of the same tree having failed, been cut short or replaced it: run \`node tools/land.mjs check ${id}${flag}\` again, then land`);
+  const onRecord = gateRecord(x.shared, x.prefix, T, B, x.gate).read();
+  if (onRecord?.at !== pass.run?.at || !pass.run?.at) stop(2, `the gate's run that ${id}'s pass stood on is no longer on record, a later run of the same tree having failed, been cut short or replaced it: run \`node tools/land.mjs check ${id}${flag}\` again, then land`);
   const verify = x.verify(H, T, B, base, pass.run); const unchanged = (when) => { x.clean(when); if (must('read HEAD', 'rev-parse', 'HEAD') !== H) stop(2, `the head moved ${when}: ${again}`); };
 
   // A notice (3.31). The record says what this one is: a notice begun and not yet landed is carried on, its rounds
@@ -1099,6 +1147,7 @@ function land(id) {
           if (s.waiting) { readArmed(); ending = null; disarmAll(true, `CI has not passed on this head (${s.waiting})`); ending = atEnd; }
         }
         tip = rec.append(tip, { t: 'reserve', n, key, b: B, h: H, tree: T }); if (!tip) continue;
+        if (nth === 1) x.sizeWarn(B, T);
         startReview(reviewer, want, effort, brief(id, { B, H, T, method, prefix: x.prefix, notice, message: c.message(verify), round: nth, of: ROUNDS }), x.dir, n);
         say(`the second check by ${name}, round ${nth} of ${ROUNDS}, has started`);
       }
@@ -1120,7 +1169,7 @@ function land(id) {
     unchanged('while the second check ran');
   }
   if (crossing.paths.length) stop(4, `${id} changes ${crossing.paths.slice(0, 4).join(', ')}${crossing.paths.length > 4 ? ` and ${crossing.paths.length - 4} more` : ''}, which only the owner lands: it is checked${pr ? ` and ${pr.html_url} is open for him` : ' and waits on its branch'}`);
-  const M = c.message(verify, ...(both ? [`Checked: ${name} — approve — round ${approval.round} of ${approval.of}, started by tools/land.mjs, on head ${short(H)}, tree ${short(T)}`] : []));
+  const M = c.costed(x.cost(B, T, { round: approval?.round || 0, name: both ? name : '', run: onRecord.secs !== undefined ? { ...pass.run, secs: onRecord.secs } : pass.run }), verify, ...(both ? [`Checked: ${name} — approve — round ${approval.round} of ${approval.of}, started by tools/land.mjs, on head ${short(H)}, tree ${short(T)}`] : []));
 
   // CI on the head, on every GitHub route: what the profile declares, and whatever else has reported there, a check
   // GitHub does not require among it, which still holds the landing while red or running.
