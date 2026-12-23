@@ -20,7 +20,7 @@ lane ... with no test deleted or skipped. It is paid on every landing."
 
 Updated: 2026-12-23
 
-Next step: find what in RE in Schools' accessibility run cannot share a machine with itself (the server, the recording, focus, timings), then run the tests on more than one worker.
+Next step: stage 1, four tests at once in RE in Schools, landed; CI's step times read from its deploy, set beside run 51261051238's, and the item closed.
 
 Open question: None.
 
@@ -35,3 +35,4 @@ Open question: None.
 ## Notes
 
 - 2026-12-23 — Measured from CI run 51261051238 (`e61a585a`): the Finisher 55 s, Name Graphics 113 s, RE in Schools 799 s, the root 151 s. In RE in Schools the lint step before the tests takes 37 s, its runner an older copy that starts ESLint once a file where the root's (5.1.7) starts it once; the 305 tests take 12.4 minutes on one worker (`workers: 1`).
+- 2026-12-23 — Stage 1. Four workers, `fullyParallel`, the count in the tool's own `playwright.config.ts`; the newer runner and sampler; the test recording linked to its name, never replaced; `A11Y_PORT`; a state no longer always loaded twice. Three green runs running on the owner's busy Mac, 201, 191 and 198 s against 590 to 828 s with one worker, row for row the same; one unexplained hang before the last change (decision, stage 1). Left for later: the other two runs (wish UVT-24.1) and the pack's own setting (UVT-24.2).
