@@ -137,13 +137,15 @@ function readByFfmpeg(file, frame, size, points) {
   return { ground: at(points.ground), bar: at(points.bar), accent: at(points.accent) }
 }
 
-/** Launches this machine's Chrome, or Playwright's Chromium where Chrome is absent, saying which. */
+/** Launches this machine's Chrome, or Playwright's Chromium where Playwright finds no Chrome, saying which and why; a Chrome it finds that will not start is an error. */
 async function launch() {
   try {
     return { browser: await chromium.launch({ channel: 'chrome' }), which: 'Google Chrome (the machine’s own)' }
   } catch (error) {
     const reason = error instanceof Error ? error.message.split('\n')[0] : String(error)
-    return { browser: await chromium.launch(), which: `Playwright’s Chromium (Chrome not launched: ${reason})` }
+    // Playwright's words for a browser it cannot find, one it may not open among them: hence the record's own words.
+    if (!reason.includes('is not found')) throw error
+    return { browser: await chromium.launch(), which: `Playwright’s Chromium (Playwright found no Chrome: ${reason})` }
   }
 }
 
@@ -183,7 +185,7 @@ function report(record) {
     '| --- | --- | ---: | ---: | --- | ---: | --- |',
     ...rows,
     '',
-    `The check reads the alpha (0 to 255) at three places, the ground, the bar's body and the accent, in the held frame (${record.heldSeconds} s) and the frame halfway through the fade (${record.fadeSeconds} s). A place passes inside its range: held, ground ${span(e.held.ranges.ground)}, bar ${span(e.held.ranges.bar)} (due ${e.held.due.bar}), accent ${span(e.held.ranges.accent)}; fading, ground ${span(e.fading.ranges.ground)}, bar ${span(e.fading.ranges.bar)} (due ${e.fading.due.bar}), accent ${span(e.fading.ranges.accent)} (due ${e.fading.due.accent}). A fading place may read between the values of the frames either side, as a lossy encoder may hold a flat area a frame late, plus ${e.middleTolerance}; a steady or opaque place within ${e.endTolerance}. The verdict reads through mediabunny with the decoder hint named (a hint, not a decoder); the held frame read with the hint \`no-preference\`, as a page taking WebCodecs' default gets it, is recorded beside it.`,
+    `The check reads the alpha (0 to 255) at three places, the ground, the bar's body and the accent, in the held frame (${record.heldSeconds} s) and the frame halfway through the fade (${record.fadeSeconds} s). A place passes inside its range: held, ground ${span(e.held.ranges.ground)}, bar ${span(e.held.ranges.bar)} (due ${e.held.due.bar}), accent ${span(e.held.ranges.accent)}; fading, ground ${span(e.fading.ranges.ground)}, bar ${span(e.fading.ranges.bar)} (due ${e.fading.due.bar}), accent ${span(e.fading.ranges.accent)} (due ${e.fading.due.accent}). A fading place may read between the values of the frames either side, as a lossy encoder may hold a flat area a frame late, plus ${e.middleTolerance}; the held bar, partly transparent, within ${e.middleTolerance} of its due value; the ground, in every frame, and the held accent, opaque, within ${e.endTolerance}. The verdict reads through mediabunny with the decoder hint named (a hint, not a decoder); the held frame read with the hint \`no-preference\`, as a page taking WebCodecs' default gets it, is recorded beside it.`,
     '',
     '| File | Verdict’s hint | Held | Fading | Held, `no-preference` | ffprobe |',
     '| --- | --- | --- | --- | --- | --- |',

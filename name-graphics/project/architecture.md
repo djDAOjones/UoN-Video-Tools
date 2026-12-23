@@ -1,6 +1,6 @@
 # Architecture — Video Name Graphics
 
-Updated: 2026-11-27
+Updated: 2026-12-23
 
 <!-- pm-next architecture record, specification 3.26 — keep this line -->
 
@@ -37,7 +37,7 @@ flowchart LR
   maker -->|"opens the page"| system
   pages -->|"serves the page"| system
   subgraph planned["Planned, not yet built"]
-    encoders["External system: the browser's encoders<br>which ones is VNG-3's to settle, VNG-6 uses them"]
+    encoders["External system: the browser's encoders<br>VP9 for the video and its canvas's PNG, VNG-6"]
     xerte["External system: Xerte<br>the public home, VNG-9"]
     clipchamp["External system: Clipchamp<br>where a person lays the graphic over video"]
   end
@@ -55,9 +55,9 @@ flowchart LR
 - GitHub Pages serves that page as the unadvertised preview, built from
   `main` by the repository's one workflow.
 - Planned, not yet built: the page asks the browser's own encoders to
-  make the graphic as transparent video or a still PNG; which encoders,
-  WebCodecs a candidate for the video, is VNG-3's to settle, and VNG-6
-  uses them; nothing typed leaves the device.
+  make the graphic as transparent video, VP9 in WebM by WebCodecs through
+  mediabunny, or a still PNG by the canvas (VNG-3's decision); VNG-6
+  builds it; nothing typed leaves the device.
 - Planned: the owner uploads each release to Xerte, the public home,
   which then serves the page (VNG-9).
 - Planned: the person takes the saved file to Clipchamp and

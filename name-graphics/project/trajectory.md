@@ -13,6 +13,13 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## Phase 1 — the seed, the brand packs and the output format
+
+- VNG-1 — the seed: the Finisher's tooling, core and tokens copied at 27f51dd, the neutral pack's grey palette at AAA, a page shell, the gate green and the preview deployed (2026-11-05) — see decisions
+- VNG-2 — brand packs chosen by Vite's mode, the UoN pack copied from the Finisher, and the neutral-build check in the gate (2026-12-02) — see decisions
+- VNG-4 — the page in en-GB, zh-Hans and ms-MY on the shared language machinery, its switcher, status and machine-translation note, each pack's key and address checked in its built page, six states at AAA, the VoiceOver exception narrowed (2026-12-08) — see decisions
+- VNG-3 — the output's format decided on the owner's Clipchamp check: transparent video as VP9 in WebM at 3840 × 2160 and 1920 × 1080, the still as PNG, each candidate's size and time measured by a dev-only spike; AV1 failed (2026-12-23) — see decisions
+
 ## pm-skills 5.1.7 — the owner's word of 2026-12-23
 
 - REFRESH-517 — the project runs pm-skills 5.1.7, canon's ca80af0, from 5.1.6: the intake verb and the stamp replaced; VNG-15's two pack tools kept; the JSDoc type check and digest kept, their upkeep now the project's; no hook, setting or signed file touched (2026-12-23) — see decisions
@@ -32,12 +39,6 @@
 ## pm-skills 5.1.4 — the owner's word of 2026-12-08
 
 - REFRESH-513 — the project runs pm-skills 5.1.4, canon's build 07dc1f5, from 5.0.4 through 5.1.3: nine tools and verbs replaced, tools/land.mjs, tools/drive.mjs and verbs/drive.md added, verbs/control.md removed; no pack, hook, setting or signed file touched; by pull request (2026-12-08) — see decisions
-
-## Phase 1 — the seed, the brand packs and the output format
-
-- VNG-1 — the seed: the Finisher's tooling, core and tokens copied at 27f51dd, the neutral pack's grey palette at AAA, a page shell, the gate green and the preview deployed (2026-11-05) — see decisions
-- VNG-2 — brand packs chosen by Vite's mode, the UoN pack copied from the Finisher, and the neutral-build check in the gate (2026-12-02) — see decisions
-- VNG-4 — the page in en-GB, zh-Hans and ms-MY on the shared language machinery, its switcher, status and machine-translation note, each pack's key and address checked in its built page, six states at AAA, the VoiceOver exception narrowed (2026-12-08) — see decisions
 
 ## pm-skills 5.0.4 — the owner's word of 2026-12-02
 
