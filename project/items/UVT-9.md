@@ -33,3 +33,4 @@ Open question: None.
 
 - 2026-11-26 — Opened by PLAN-11 after Codex's review of the draft plan found that switching the shared defaults on in UVT-7 would break the Finisher's gate (25 compiler errors, 10 lint errors) in files a parent commit cannot change.
 - 2026-11-30 — PLAN-14: VH-129 and Name Graphics' build come before the Finisher's rebuild and this close; the `NEXT_STEPS.md` criterion reworded, since VH-129 no longer waits here.
+- 2026-12-23 — For this item's rewrite of `NEXT_STEPS.md`: the page still has VNG-3 waiting on the owner's Clipchamp check (the order's point 2, the table's Name Graphics row, the first line of "The owner's own"). The owner answered on 2026-12-23, and Name Graphics' decision of that day, VNG-3, names the format. The page, last changed on 2026-12-09, names none of RE in Schools' items nor UVT-19.
