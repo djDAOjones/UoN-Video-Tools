@@ -152,6 +152,19 @@ describe('text too long for the style', () => {
     expect(fitForm(form, STYLE, joining)).toMatchObject({ problems: [{ kind: 'too-long', row: 0, over: 'x' }] })
   })
 
+  it('finds the longest start of a first word that is itself too long, though a shorter one is wider', () => {
+    // Codex's case of 2026-12-23, in Arial at 96 px: the ink through the word's last letters, against 3,200 px.
+    const start = 'م'.repeat(81)
+    const widths: Readonly<Record<string, number>> = { بدلت: 3208.27, بدلتا: 3185.25, 'بدلتا!': 3211.92 }
+    const arabic: MeasureInk = (text) => {
+      const rest = text.slice(start.length)
+      const rightPx = widths[rest] ?? (rest.length > 6 ? 3300 : 3100 + rest.length)
+      return { leftPx: 0, rightPx, abovePx: 70, belowPx: 20 }
+    }
+    const form = { name: 'Jo', lines: [`${start}بدلتا! أ`, '', ''] as const }
+    expect(fitForm(form, STYLE, arabic)).toMatchObject({ problems: [{ kind: 'too-long', row: 0, over: '! أ' }] })
+  })
+
   it('keeps an accent typed after a space with its space', () => {
     expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} \u0301x`)).toMatchObject({ problems: [{ over: ' \u0301x' }] })
   })

@@ -80,7 +80,11 @@ function isInside(ink: Ink, style: GraphicStyle): boolean {
   return style.textStartPx - ink.leftPx >= style.inkLeftPx && style.textStartPx + ink.rightPx <= style.inkRightPx
 }
 
-/** The most of a count that fits, 0 to the count itself, by halving. */
+/**
+ * The most of a count that fits, 0 to the count itself: by halving, then by
+ * looking on, from as far again back to there, for one more that does, since a
+ * joined letter can make a longer start the narrower.
+ */
 function mostThatFits(count: number, fits: (many: number) => boolean): number {
   let kept = 0
   let refused = count + 1
@@ -89,6 +93,7 @@ function mostThatFits(count: number, fits: (many: number) => boolean): number {
     if (fits(middle)) kept = middle
     else refused = middle
   }
+  for (let many = Math.min(count, 2 * kept + 1); many > kept; many -= 1) if (fits(many)) return many
   return kept
 }
 
