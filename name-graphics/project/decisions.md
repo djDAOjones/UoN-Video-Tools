@@ -19,6 +19,17 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-23 — VNG-5 — The plan: the form's rules and fit in the core first, then the page in the Finisher's step pattern, nothing moved to `shared/`
+
+**Decision:** VNG-5 lands in stages: the form's data, its rules and the measured layout in `src/core/` with the neutral style's text room in its pack; then the three steps on the page with their accessibility declarations; then the close. No code moves to `shared/` first: the Finisher's steps are plain HTML and Name Graphics is React, so only the pattern is followed.
+**Rationale:** The criteria are in `project/items/VNG-5.md`, from the backlog line, the brief and PLAN-18; Codex's blind draft and how each difference was settled are in its Notes. The page cannot say what does not fit without a style's numbers, so the neutral style's bar, text room, face and baselines are set here and its drawing, colours and timing stay VNG-6's. PLAN-18 left a right-to-left line's place to this plan: it starts at the left with the others. The form's Chinese and Malay need the parent (wish VNG-5.1).
+**Assumption:** VNG-5.A1 — the step pattern is built here in React and nothing moves to `shared/` first (wish VNG-11.4) — undo: a parent item lifts `src/ui/step.tsx` and `src/ui/choice.tsx`.
+**Assumption:** VNG-5.A2 — the neutral style takes the UoN style's one height, sizes, baselines and 12 px of clear ink, its bar inside the graphics-safe area and its text one em in — undo: change `brands/neutral/styles.ts`.
+**Assumption:** VNG-5.A3 — the form has no field for how long the graphic holds, and the neutral style is to share the owner's timing whatever the number of lines (wish PLAN-18.9) — undo: a field in step 3, or a time in the style.
+**Assumption:** VNG-5.A4 — the VoiceOver exception ends for 4.1.2 with the first text field, by its own terms, its journey heard at the attended run — undo: the owner's re-ruling.
+**Supersedes:** none
+**Deferred:** VNG-6
+
 ## 2026-12-23 — REFRESH-517 — The project takes pm-skills 5.1.7 by the refresh route: two files replaced, the JSDoc type check kept as the project's own
 
 **Decision:** The project runs pm-skills 5.1.7, build ca80af0, from 5.1.6 (9da1a07) by the release's refresh route: the intake verb and the stamp replaced; the project's own files, VNG-15's two pack tools and the JSDoc type check and digest among them, and settings kept. The JSDoc type check's upkeep is now the project's. Because the owner asked for it on 2026-12-23.
@@ -336,13 +347,3 @@
 **Rationale:** The parent's PLAN-11 of 2026-11-26 holds the owner's words, his answers and the trial, and orders the work across the ledgers: after the parent's UVT-7 lays Set 1, the Node range, the base configs and the signed constraints at the root, VNG-14 may run beside the parent's UVT-8 and the Finisher's VH-249, their folders apart; VNG-15 waits for VNG-14 and for UVT-8, which installs Playwright's browser in CI for the accessibility command VNG-15 puts in this gate. Name Graphics takes every pack that fits in full: the accessibility pack at extended depth, level AAA; the app opinion's forms kind (the brief's "a short form"), with React and @carbon/react as runtime dependencies, superseding the rules file's runtime-dependency line, the profile's Carbon line ("never the packages"), the brief's Carbon line and `UI-STANDARDS.md`'s "never installed as a package" once VNG-14 rewrites and signs them, delegated on the owner's "everything approved"; JSDoc on its script; the architecture record on the owner's "retrofit everything in full", though the tool is one container; no promptfoo. The phase is numbered 13 for its plan's ID, as the checker finds a closed phase's plan by its number. It goes first because it is still a seed: the stack is proved on the root's one install at small cost; the pilot proves the tooling, the theme and the accessibility gate, not the language switcher or the step pattern, which stay with VNG-4 and VNG-5. VNG-2 to VNG-9 then build on the stack; VNG-2 to VNG-7 carry "blocked: VNG-15 and the parent's UVT-9", the whole retrofit first as PLAN-11 orders, so no session starts one while the Finisher's rebuild is still running. Wish VNG-11.2 is promoted to VNG-14 (the model policy, the Codex hooks written by hand and checked in a fresh checkout). Codex's review of the draft plan (gpt-6.2-astra, 2026-11-26) shaped the items: the pack's configs merged, never beside Name Graphics' own; the starter's local-storage persistence kept out; the brand pack owning colour and type; the pilot proving the tooling and theme, not the Finisher's behaviour; this ledger's own extended run and close. Its review of the record added the dependency on UVT-8, the same-basename trap (the trial's `src/main.tsx` dropped for the `src/main.ts` beside it, not the install's fault), the five typecheck projects, `UI-STANDARDS.md` among the signed edits, the architecture record's planned interactions told apart from what the seed runs, and the Codex hooks' fresh-checkout check.
 **Supersedes:** none
 **Deferred:** VNG-2, VNG-3, VNG-4
-
-## 2026-11-26 — VNG-11 — The brief signed by the owner, in place of INTAKE's delegated signature
-
-**Decision:** the brief's Signed line becomes "Owner: Joe, 2026-11-26.", so the profile, rules and brief all carry the owner's own signature, none delegated — on the owner's word of 2026-11-26, "Sign profile and brief (Recommended)".
-
-**Rationale:** INTAKE (2026-11-05) signed the three files "Owner (delegated, not reviewed)" until the owner signed them. The rules file was signed on 2026-11-26 with D9's rule, and the profile at VNG-11's close, "The profile's Repository and Harness lines after the move, signed", which this answer also covers; the brief's text is unchanged, only its signature. Wish VNG-11.5 — retired — paid. No standard is touched.
-
-**Supersedes:** none
-
-**Deferred:** none
