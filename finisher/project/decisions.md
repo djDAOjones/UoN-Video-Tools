@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-23 — REFRESH-517 — The project takes pm-skills 5.1.7 by the refresh route: two files replaced, the JSDoc type check kept as the project's own
+
+**Decision:** The project runs pm-skills 5.1.7, build ca80af0, from 5.1.6 (9da1a07) by the release's refresh route: the intake verb and the stamp replaced; the project's own files, its JSDoc type check and digest among them, and settings kept. The JSDoc type check's upkeep is now the project's. Because the owner asked for it on 2026-12-23.
+
+**Rationale:** The owner's words of 2026-12-23: "then upgrade all projects". The route: 5.1.7's Upgrade action 1, from a clone of canon at ca80af0 outside the repository. The tool's own line: "written: 2 replaced (tools/VERSION, verbs/intake.md)". It kept tests/a11y/tsconfig.json and tools/jsdoc-ratchet.mjs by their lines of 2026-12-02 and "project/model-policy.md: the project's own policy, kept as it is", merged and refused none, and wrote nothing under project/. What 5.1.7 changes: the intake verb now offers a house digest for doc comments in JavaScript and TypeScript, and the product's JSDoc type check is retired. The Finisher has TypeScript source and `.mjs` scripts of its own. This ledger adopted the type check and the earlier digest, and keeps all of it as its own files, unchanged: the ratchet `tools/jsdoc-ratchet.mjs`, byte for byte as before the refresh, `tsconfig.jsdoc.json`, the baseline `project/jsdoc-baseline.json`, its step in `npm run typecheck`, run by the root's `scripts/jsdoc-ratchet.mjs`, the profile's lines and the digest `project/digests/jsdoc.md`. Their upkeep is now the project's: pm-skills ships no later copy, the last being at its tag v5.1.6. Taking the new digest would be the owner's decision, not made by this item. This gate decides on files, as REFRESH-515's entry says, so a landing here may stand on the close's recorded run. This refresh changes no settings. The three installations take 5.1.7 on one branch, one set of commits per ledger, the root's and Name Graphics' REFRESH-517 the other two, since the rules file keeps the three on one version. Rollback: as REFRESH-516's entry says, `git revert --no-commit` of each ledger's refresh commit, each in a commit titled with that ledger's ID.
+
+**Supersedes:** 2026-12-17 — REFRESH-516 — The project takes pm-skills 5.1.6 by the refresh route: twelve files replaced, the record kept
+
+**Deferred:** none
+
 ## 2026-12-17 — REFRESH-516 — The project takes pm-skills 5.1.6 by the refresh route: twelve files replaced, the record kept
 
 **Decision:** The project runs pm-skills 5.1.6, build 9da1a07, from 5.1.5 (036fc63) by the release's refresh route: seven tools, four verbs and the stamp replaced; the project's own files, its model policy and settings kept. Because the owner asked for it on 2026-12-17.
@@ -466,13 +476,3 @@
 **Supersedes:** 2026-10-28 — PLAN-8 — VH-225 raised: the app renamed UoN Video Finisher, before VH-203, on the owner's word
 
 **Deferred:** VH-129
-
-## 2026-11-26 — VH-226 — The working copy becomes `finisher/` inside the UoN Video Tools folder, still the pinned OneDrive checkout
-
-**Decision:** the working copy moves with the restructure from `2_Projects/2026-08-24 UoN Video Helper` to `finisher/` inside `2_Projects/2026-08-24 UoN Video Tools`, whose root is the repository's; it stays the owner's OneDrive checkout, pinned with Always Keep on This Device, `core.fileMode` false, a change no session made reported and never committed — because the owner chose to keep it on OneDrive (D2, 2026-11-25).
-
-**Rationale:** D2's answer: "Yes, pinned with 'Always keep on this device' as the decision of 2026-10-05 says. Moving off OneDrive is a separate question, not mixed into this." The move is one `mv` on the same drive, so OneDrive sees a rename, not 15,000 new files; the pin is set again on the parent folder.
-
-**Supersedes:** 2026-10-05 — V3-CONFIRM — The OneDrive working copy, corrected after Codex's check
-
-**Deferred:** none

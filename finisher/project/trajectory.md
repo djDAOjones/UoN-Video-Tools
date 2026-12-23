@@ -8,6 +8,10 @@
      items the canon record shipped before the migration, in v3's form;
      their why is in the frozen canon decision log (history.md). -->
 
+## Outside the phases — pm-skills 5.1.7, the owner's word of 2026-12-23
+
+- REFRESH-517 — the project runs pm-skills 5.1.7, canon's ca80af0, from 5.1.6: the intake verb and the stamp replaced; the JSDoc type check and digest kept, their upkeep now the project's; no hook, setting or signed file touched (2026-12-23) — see decisions
+
 ## Outside the phases — pm-skills 5.1.6, the owner's word of 2026-12-17
 
 - REFRESH-516 — the project runs pm-skills 5.1.6, canon's tag v5.1.6 at 9da1a07, from 5.1.5: seven tools, four verbs and the stamp replaced, the project's own model policy kept; no hook, setting or signed file touched; by pull request (2026-12-17) — see decisions

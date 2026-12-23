@@ -580,3 +580,13 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** none
 
 **Deferred:** VH-226
+
+## 2026-11-26 — VH-226 — The working copy becomes `finisher/` inside the UoN Video Tools folder, still the pinned OneDrive checkout
+
+**Decision:** the working copy moves with the restructure from `2_Projects/2026-08-24 UoN Video Helper` to `finisher/` inside `2_Projects/2026-08-24 UoN Video Tools`, whose root is the repository's; it stays the owner's OneDrive checkout, pinned with Always Keep on This Device, `core.fileMode` false, a change no session made reported and never committed — because the owner chose to keep it on OneDrive (D2, 2026-11-25).
+
+**Rationale:** D2's answer: "Yes, pinned with 'Always keep on this device' as the decision of 2026-10-05 says. Moving off OneDrive is a separate question, not mixed into this." The move is one `mv` on the same drive, so OneDrive sees a rename, not 15,000 new files; the pin is set again on the parent folder.
+
+**Supersedes:** 2026-10-05 — V3-CONFIRM — The OneDrive working copy, corrected after Codex's check
+
+**Deferred:** none
