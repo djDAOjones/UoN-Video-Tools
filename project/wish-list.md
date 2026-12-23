@@ -61,7 +61,6 @@
 - UVT-12.6 — RE in Schools: the University's animated closing in place of the still logo, and the encoder-delay probe, shared with the Finisher through `shared/` rather than written twice — (from: UVT-12, 2026-12-08)
 - UVT-12.7 — RE in Schools: the Finisher's other standard features, as wanted: a smaller-file choice, the diagnostics bundle, translations, offline use — (from: UVT-12, 2026-12-08)
 - UVT-12.8 — RE in Schools: Culham St Gabriel's logo as a vector from the Trust, and each partner's logo confirmed current with the partner — (from: UVT-12, 2026-12-08)
-- UVT-12.9 — RE in Schools: the music's licence (Audio Network, "Kindred Discovery") confirmed for wherever the tool and its videos are published — (from: UVT-12, 2026-12-08)
 - UVT-12.10 — RE in Schools: where the team reaches a copy with the project's own media: a build from the owner's disk hosted where the owner chooses, never a public host — (from: UVT-12, 2026-12-08)
 - UVT-12.11 — `project/architecture.md` runs about 30 words over its routed budget of 400 since the third container was drawn: the row's budget raised or the record tightened, the owner's call — (from: UVT-12, 2026-12-08)
 - UVT-12.12 — RE in Schools: captions carried into the video (WCAG 1.2.2): a recording's own caption track or a caption file supplied, retimed by the trim and the title card's length, shown on the result and saved with it; until then the finished video has none, part of the exception the owner signed on 2026-12-08 (UVT-13) — (from: UVT-12, 2026-12-08)

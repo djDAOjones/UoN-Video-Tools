@@ -162,7 +162,7 @@ with placeholders.
 | `logos/aston.png` | `Source Graphics/AU_Birmingham_logo_Purple_RGB.png`, as supplied to the project | Aston University's mark |
 | `logos/birmingham.svg` | <https://www.birmingham.ac.uk/Images/logos/uob/uob-uk-logo-light.svg>, fetched 2026-12-08 | University of Birmingham's mark; the project's own copy is an EPS this machine could not convert |
 | `logos/culham-st-gabriels.png` | <https://www.cstg.org.uk/wp-content/uploads/sites/4/2024/05/Culham-St-Gabriels-logo-new-2024.png>, fetched 2026-12-08 | Culham St Gabriel's Trust's 2024 mark, 998 px wide; a vector from the Trust would be better (wish UVT-12.8) |
-| `music/` | the project's two stings, Audio Network "Kindred Discovery" (`Source Audio and Music/`) | licensed to the project; the licence's reach is to be confirmed (wish UVT-12.9) |
+| `music/` | the project's two stings, Audio Network "Kindred Discovery" (`Source Audio and Music/`) | licensed to the project; the licence does not cover making new videos, so both are to be replaced (UVT-23) |
 
 ### What is in `public/media/`
 

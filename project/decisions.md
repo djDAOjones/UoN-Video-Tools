@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-23 — UVT-23 — Opened: RE in Schools needs new music, and no copy with "Kindred Discovery" is uploaded
+
+**Decision:** RE in Schools' two stings are replaced by music cleared both for the Xerte package that carries it and for the videos its makers publish, and until then no package carrying "Kindred Discovery" is uploaded, UVT-18's zips of 2026-12-09 included; because the owner found that its licence does not cover making new videos. The owner contacts Tim about it.
+**Rationale:** The owner's words in chat, 2026-12-23: "music license cannot be used to produce new video, make a note we need a new sound and to contact tim about this". Wish UVT-12.9, the licence confirmed "for wherever the tool and its videos are published", is so answered and promoted to this item, which keeps both halves of it. That the zips wait is a reading of those words, the session's: each carries the stings, and the tool puts them in every video it makes. It replaces only the superseded entry's fresh zip as the one to upload; that entry's ruling on the University's card stands. The repository and the preview hold synthesised placeholders and do not change. New stings go into `re-schools/private-media/` with their fingerprints, their gains in `re-schools/src/config/media.ts`, the README's row and a fresh `npm run package:xerte`.
+**Supersedes:** 2026-12-09 — UVT-18 — Step 2: the University's card fades and never scales, by its brand; a fresh zip
+**Deferred:** UVT-18
+
 ## 2026-12-23 — REFRESH-517 — The project takes pm-skills 5.1.7 by the refresh route: two files replaced, the JSDoc type check kept as the project's own
 
 **Decision:** The project runs pm-skills 5.1.7, build ca80af0, from 5.1.6 (9da1a07) by the release's refresh route: the intake verb and the stamp replaced; the project's own files, its JSDoc type check and digest among them, and settings kept. The JSDoc type check's upkeep is now the project's. A landing here still runs `node tools/land.mjs check <ID> --fresh`. Because the owner asked for it on 2026-12-23.
