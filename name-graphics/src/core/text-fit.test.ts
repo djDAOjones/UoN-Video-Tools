@@ -19,6 +19,8 @@ const TALL: Readonly<Record<string, readonly [above: number, below: number]>> = 
   Ț: [CAPITAL, 0.283],
   g: [0.53, 0.211],
 }
+/** The next even whole number at or below a length. */
+const evenDown = (px: number): number => 2 * Math.floor(px / 2)
 /** Each character is this share of the size wide. */
 const ADVANCE = 0.5
 
@@ -89,11 +91,30 @@ describe('letters that would meet', () => {
   })
 
   it('move only the rows that must: the name and the first line stay where two rows below it meet', () => {
-    const [name, first] = baselines(fit('Jo', 'Lecturer', 'IȚ', 'ia'))
+    const [name, first] = baselines(fit('Jo', 'Lecturer', 'IȚ', 'iǺȚ'))
     expect([name, first]).toEqual(STYLE.baselinesPx[3].slice(0, 2))
   })
 
-  it('are named at the last line drawn where the bar cannot hold them clear', () => {
+  it('fit up to the last pixel of the bar with each number of rows, and not one more', () => {
+    for (const count of [1, 2, 3, 4]) {
+      const room = STYLE.bar.heightPx - (count + 1) * STYLE.clearInkPx
+      const each = evenDown(room / count)
+      const inkOf = (spare: number): MeasureInk => (text) => ({ leftPx: 0, rightPx: 1, abovePx: text === 'a' ? room - each * (count - 1) + spare : each, belowPx: 0 })
+      const lineAt = (row: number): string => (row < count ? 'b' : '')
+      const form = { name: 'a', lines: [lineAt(1), lineAt(2), lineAt(3)] as const }
+      const full = fitForm(form, STYLE, inkOf(0))
+      expect(full.fits && full.rows.at(-1)?.baselinePx).toBe(STYLE.bar.topPx + STYLE.bar.heightPx - STYLE.clearInkPx)
+      expect(fitForm(form, STYLE, inkOf(1)).fits).toBe(false)
+    }
+  })
+
+  it('are named at the row that is too tall by itself, not at one that would not help', () => {
+    const stacked: MeasureInk = (text, ...rest) => (text === 'A' ? { leftPx: 0, rightPx: 90, abovePx: 596, belowPx: 0 } : measure(text, ...rest))
+    expect(fitForm({ name: 'A', lines: ['Lecturer', '', ''] }, STYLE, stacked)).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 'name' }] })
+    expect(fitForm({ name: 'A', lines: ['', '', ''] }, STYLE, stacked)).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 'name' }] })
+  })
+
+  it('are named at the last row that would help where the bar cannot hold them clear', () => {
     expect(fit('ǺȚ', 'ǺȚ', 'ǺȚ', 'ǺȚ')).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 2 }] })
     expect(fit('ǺȚ', 'ǺȚ', 'ǺȚ').fits).toBe(true)
   })
@@ -122,6 +143,27 @@ describe('text too long for the style', () => {
     expect(fit('Jo', accented.repeat(LINE_ROOM + 1))).toMatchObject({ problems: [{ over: accented }] })
   })
 
+  it('measures whole words, since an unfinished one can be wider', () => {
+    const joining: MeasureInk = (text, face, ...rest) => {
+      const ink = measure(text, face, ...rest)
+      return { ...ink, rightPx: ink.rightPx + (text.endsWith('cd') ? 4 * face.sizePx : 0) }
+    }
+    const form = { name: 'Jo', lines: [`${'b'.repeat(LINE_ROOM - 5)} cdef x`, '', ''] as const }
+    expect(fitForm(form, STYLE, joining)).toMatchObject({ problems: [{ kind: 'too-long', row: 0, over: 'x' }] })
+  })
+
+  it('keeps an accent typed after a space with its space', () => {
+    expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} \u0301x`)).toMatchObject({ problems: [{ over: ' \u0301x' }] })
+  })
+
+  it('fits to the last pixel either way a row runs', () => {
+    const room = STYLE.inkRightPx - STYLE.textStartPx
+    const back = STYLE.textStartPx - STYLE.inkLeftPx
+    for (const name of ['Jo', 'نورة'])
+      for (const [leftPx, rightPx, fits] of [[back, room, true], [back + 1, room, false], [back, room + 1, false]] as const)
+        expect(fitForm({ name, lines: ['', '', ''] }, STYLE, () => ({ leftPx, rightPx, abovePx: 90, belowPx: 0 })).fits).toBe(fits)
+  })
+
   it('is refused where ink reaches back past the left bound', () => {
     const back: MeasureInk = (text, ...rest) => ({ ...measure(text, ...rest), leftPx: STYLE.textStartPx - STYLE.inkLeftPx + 1 })
     expect(fitForm({ name: 'j', lines: ['', '', ''] }, STYLE, back)).toMatchObject({ problems: [{ kind: 'too-long', row: 'name' }] })
@@ -148,7 +190,7 @@ describe('every problem at once', () => {
 
 describe('the way a row runs', () => {
   it('is its first letter’s, whatever stands before it', () => {
-    expect(['نورة', '«עברית»', '12 نورة', '(א) Jo'].map(directionOf)).toEqual(['rtl', 'rtl', 'rtl', 'rtl'])
+    expect(['نورة', '«עברית»', '12 نورة', '(א) Jo', '\u0640نورة!', '\u200fJo'].map(directionOf)).toEqual(Array(6).fill('rtl'))
     expect(['Jo نورة', '李明', '2024', '', '…'].map(directionOf)).toEqual(['ltr', 'ltr', 'ltr', 'ltr', 'ltr'])
   })
 

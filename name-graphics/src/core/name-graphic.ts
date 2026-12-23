@@ -35,8 +35,13 @@ export interface GraphicRow {
   readonly text: string
 }
 
-/** A character with something to see: not white space, a control or an invisible format character. */
-const SEEN = /[^\s\p{Z}\p{Cc}\p{Cf}]/u
+/**
+ * A character with something to see: not white space, a control, a character
+ * Unicode has fonts draw as nothing (joiners, variation selectors, fillers),
+ * or a mark that only frames other text (U+FFF9 to U+FFFB, U+13430 to
+ * U+1343F). An Arabic number sign, a format character by category, is seen.
+ */
+const SEEN = /[^\p{White_Space}\p{Cc}\p{Default_Ignorable_Code_Point}\ufff9-\ufffb\u{13430}-\u{1343f}]/u
 
 /**
  * Typed text as the graphic draws it: each run of white space, a pasted line
@@ -47,7 +52,7 @@ const SEEN = /[^\s\p{Z}\p{Cc}\p{Cf}]/u
  * @returns The text to draw, or an empty string.
  */
 export function tidy(typed: string): string {
-  return SEEN.test(typed) ? typed.replace(/\s+/gu, ' ').trim() : ''
+  return SEEN.test(typed) ? typed.replace(/\p{White_Space}+/gu, ' ').trim() : ''
 }
 
 /**

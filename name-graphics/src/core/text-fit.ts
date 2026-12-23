@@ -53,9 +53,10 @@ export type Fit =
   | { readonly fits: true; readonly rows: readonly PlacedRow[] }
   | { readonly fits: false; readonly problems: readonly FitProblem[] }
 
-/** The scripts written right to left, by Unicode's script names. */
-const RTL =
-  /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}\p{Script=Hanifi_Rohingya}\p{Script=Mende_Kikakui}\p{Script=Yezidi}]/u
+/** A letter, or one of the unseen marks typed to set a row's direction. */
+const STRONG = /[\p{L}\u200e\u200f\u061c]/u
+/** The blocks Unicode keeps for scripts written right to left, whose every letter is, one shared by several scripts among them; and the two marks. */
+const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefe\u{10800}-\u{10fff}\u{1e800}-\u{1efff}\u200f]/u
 
 /**
  * The way a row runs: its first letter's, as Unicode's bidirectional rule
@@ -65,7 +66,7 @@ const RTL =
  * @returns The row's base direction.
  */
 export function directionOf(text: string): Direction {
-  const letter = /\p{L}/u.exec(text)?.[0]
+  const letter = STRONG.exec(text)?.[0]
   return letter !== undefined && RTL.test(letter) ? 'rtl' : 'ltr'
 }
 
@@ -79,30 +80,36 @@ function isInside(ink: Ink, style: GraphicStyle): boolean {
   return style.textStartPx - ink.leftPx >= style.inkLeftPx && style.textStartPx + ink.rightPx <= style.inkRightPx
 }
 
+/** The most of a count that fits, 0 to the count itself, by halving. */
+function mostThatFits(count: number, fits: (many: number) => boolean): number {
+  let kept = 0
+  let refused = count + 1
+  while (refused - kept > 1) {
+    const middle = Math.floor((kept + refused) / 2)
+    if (fits(middle)) kept = middle
+    else refused = middle
+  }
+  return kept
+}
+
 /**
- * The end of a row that does not fit: what is left after the longest start
- * that does, taken back to a word's start where that start holds a space. Cut
- * only between whole characters as a reader sees them, never inside a joined
- * letter or an emoji.
+ * The end of a row that does not fit: the words after the last that does, or,
+ * where not even the first fits, the characters. Words are measured whole,
+ * since a joined letter can be wider while its word is unfinished. Cut only
+ * between whole characters as a reader sees them, never inside a joined
+ * letter, an accented one or an emoji.
  */
 function overOf(text: string, fits: (start: string) => boolean): string {
   const characters = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(
     ({ segment }) => segment,
   )
-  // The longest start that fits, by halving: a start's width grows with its length, near enough for a hint.
-  let kept = 0
-  let refused = characters.length
-  while (refused - kept > 1) {
-    const middle = Math.floor((kept + refused) / 2)
-    if (fits(characters.slice(0, middle).join(''))) kept = middle
-    else refused = middle
-  }
-  const isSpace = (character: string | undefined): boolean => character === ' '
-  if (!isSpace(characters[kept])) {
-    const space = characters.slice(0, kept).lastIndexOf(' ')
-    if (space > 0) kept = space
-  }
-  return characters.slice(kept).join('').trim()
+  const startOf = (length: number): string => characters.slice(0, length).join('')
+  const spaces = characters.flatMap((character, index) => (character === ' ' ? [index] : []))
+  const words = mostThatFits(spaces.length, (many) => fits(startOf(spaces[many - 1] ?? 0)))
+  const space = spaces[words - 1]
+  if (space !== undefined) return characters.slice(space + 1).join('')
+  const firstWord = spaces[0] ?? characters.length
+  return characters.slice(mostThatFits(firstWord - 1, (many) => fits(startOf(many)))).join('')
 }
 
 /**
@@ -130,6 +137,24 @@ function baselinesFor(inks: readonly Ink[], defaults: readonly number[], style: 
   return limit >= 0 ? settled : null
 }
 
+/** How tall a row's ink is. */
+const heightOf = (ink: Ink): number => ink.abovePx + ink.belowPx
+
+/**
+ * The row to name where the bar cannot hold them all: the last whose text,
+ * taken out alone, lets the rest clear; where no one row's does, the tallest.
+ */
+function tooTallRow<Row extends { readonly row: RowId; readonly ink: Ink }>(rows: readonly Row[], style: GraphicStyle): Row | undefined {
+  const clearWithout = (row: Row): boolean => {
+    const rest = rows.filter((other) => other !== row).map(({ ink }) => ink)
+    return rest.length > 0 && baselinesFor(rest, [], style) !== null
+  }
+  return (
+    rows.filter(clearWithout).at(-1) ??
+    rows.reduce<Row | undefined>((tallest, row) => (tallest === undefined || heightOf(row.ink) >= heightOf(tallest.ink) ? row : tallest), undefined)
+  )
+}
+
 /**
  * Lays a form's words out in a style, or says everything that stops them.
  *
@@ -152,9 +177,9 @@ export function fitForm(form: Pick<GraphicForm, 'name' | 'lines'>, style: Graphi
       problems.push({ kind: 'too-long', row, over: overOf(text, (start) => isInside(inkOf(start), style)) })
 
   const inks = rows.map(({ ink }) => ink)
-  const last = rows.at(-1)
   const baselines = baselinesFor(inks, style.baselinesPx[rows.length - 1] ?? [], style)
-  if (last !== undefined && baselines === null) problems.push({ kind: 'too-tall', row: last.row })
+  const tooTall = baselines === null ? tooTallRow(rows, style) : undefined
+  if (tooTall !== undefined) problems.push({ kind: 'too-tall', row: tooTall.row })
 
   if (problems.length > 0 || baselines === null) return { fits: false, problems }
   return {

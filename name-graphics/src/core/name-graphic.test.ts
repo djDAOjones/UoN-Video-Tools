@@ -12,7 +12,7 @@ import { drawnRows, formFacts, tidy, type GraphicForm } from './name-graphic'
 const FORM: GraphicForm = {
   name: 'Zebedee Quux',
   lines: ['', 'Xylophonist', ''],
-  styleId: 'dark-bar',
+  styleId: 'darkBar',
   size: 'uhd',
   output: 'video',
 }
@@ -23,17 +23,17 @@ describe('tidied text', () => {
   })
 
   it('counts a pasted line break as a space, of each kind', () => {
-    for (const lineBreak of ['\n', '\r\n', '\r', '\u2028', '\u2029', '\v', '\f'])
+    for (const lineBreak of ['\n', '\r\n', '\r', '\u0085', '\u2028', '\u2029', '\v', '\f'])
       expect(tidy(`Jo Bell${lineBreak}Lecturer`)).toBe('Jo Bell Lecturer')
   })
 
   it('keeps the spelling: case, accents as typed, joiners and punctuation', () => {
-    for (const text of ['Iș McÅ', 'e\u0301', 'क्\u200dष', '👩\u200d🔬', '李明', 'نورة', 'O’Neill-Smith'])
+    for (const text of ['Iș McÅ', 'e\u0301', 'क्\u200dष', '👩\u200d🔬', '李明', 'نورة', 'O’Neill-Smith', '\u06dd'])
       expect(tidy(text)).toBe(text)
   })
 
   it('is empty where there is nothing to see', () => {
-    for (const text of ['', '   ', '\n', '\u00a0', '\u200b', '\u200f\u2060', '\u3000'])
+    for (const text of ['', '   ', '\n', '\u00a0', '\u200b', '\u200f\u2060', '\u3000', '\ufe0f', '\u034f', '\u3164', '\ufeff', '\ufff9'])
       expect(tidy(text)).toBe('')
   })
 })
@@ -59,7 +59,7 @@ describe('the rows drawn', () => {
 
 describe('what the diagnostics hold of a form', () => {
   it('is whether it is named, how many lines, and the choices', () => {
-    expect(formFacts(FORM)).toEqual({ named: true, lineCount: 1, styleId: 'dark-bar', size: 'uhd', output: 'video' })
+    expect(formFacts(FORM)).toEqual({ named: true, lineCount: 1, styleId: 'darkBar', size: 'uhd', output: 'video' })
     expect(formFacts({ ...FORM, name: '' })).toMatchObject({ named: false, lineCount: 1 })
   })
 
