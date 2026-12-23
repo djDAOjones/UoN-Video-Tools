@@ -94,7 +94,7 @@ export const enGB = {
       label: 'Save as',
       video: 'Transparent video',
       still: 'Still picture',
-      help: 'The video lays over your footage in Clipchamp. The picture is a PNG file, for any editor.',
+      help: 'You can lay the video over your footage in Clipchamp. The still picture is a PNG file.',
     },
     size: {
       label: 'Size',
@@ -107,10 +107,12 @@ export const enGB = {
       noName: 'A graphic needs a name. Type one here.',
       tooLong: 'This is too long for the graphic: “{over}” does not fit. Shorten it.',
       /** The same, where a line beneath the name is still empty. */
-      tooLongMove: 'This is too long for the graphic: “{over}” does not fit. Shorten it, or move those words to an empty line.',
-      tooTall: 'These letters are too tall for the graphic. Use fewer accents, or leave a line empty.',
+      tooLongMove: 'This is too long for the graphic: “{over}” does not fit. Shorten it, or split it across two lines.',
+      tooTall: 'These letters are too tall for the graphic. Check for extra marks above or below them.',
+      /** The same, at a line whose words, taken out, let the rest fit. */
+      tooTallLine: 'These letters are too tall to fit with the other lines. Check for extra marks above or below them, or leave this line empty.',
       /** Letters no typeface on this device can draw. */
-      noLetters: 'This device has no typeface for “{letters}”, so the graphic cannot show it. Type it another way.',
+      noLetters: 'This device cannot draw “{letters}”. Try another spelling.',
       /** Read out by a screen reader when a field with a problem is left. */
       said: '{field}: {problem}',
     },

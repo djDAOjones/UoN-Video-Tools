@@ -65,6 +65,7 @@ describe('the English table', () => {
       'form.problems.tooLong',
       'form.problems.tooLongMove',
       'form.problems.tooTall',
+      'form.problems.tooTallLine',
       'form.problems.noLetters',
       'form.problems.said',
     ])

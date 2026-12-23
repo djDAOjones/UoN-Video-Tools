@@ -67,7 +67,8 @@ export const WHERE: Readonly<Record<string, string>> = {
   'form.problems.noName': 'Step 1, under the name’s field, when the name was taken out again',
   'form.problems.tooLong': 'Step 1, under a field whose words are too long, when all three lines are in use',
   'form.problems.tooLongMove': 'Step 1, under a field whose words are too long, when a line is still empty',
-  'form.problems.tooTall': 'Step 1, under a field, in the rare case that its letters, with accents above accents, are too tall',
+  'form.problems.tooTall': 'Step 1, under a field, in the rare case that its letters, with their accents, are too tall',
+  'form.problems.tooTallLine': 'Step 1, under a line’s field, in the rare case that its letters and the other lines’, with their accents, are too tall together',
   'form.problems.noLetters': 'Step 1, under a field, when the device has no typeface for a character typed in it',
   'form.problems.said': 'Not seen: read out by screen readers when a field with a problem is left',
 }
