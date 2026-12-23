@@ -43,6 +43,30 @@ describe('the English table', () => {
       'lede.promise',
       'lede.privacy',
       'lede.empty',
+      'form.steps.words',
+      'form.steps.style',
+      'form.steps.output',
+      'form.name.label',
+      'form.name.help',
+      'form.lines.legend',
+      'form.lines.help',
+      'form.lines.label',
+      'form.styles.darkBar',
+      'form.style.only',
+      'form.output.label',
+      'form.output.video',
+      'form.output.still',
+      'form.output.help',
+      'form.size.label',
+      'form.size.uhd',
+      'form.size.hd',
+      'form.size.help',
+      'form.problems.noName',
+      'form.problems.tooLong',
+      'form.problems.tooLongMove',
+      'form.problems.tooTall',
+      'form.problems.noLetters',
+      'form.problems.said',
     ])
     for (const { key, english: text } of english) expect(text.trim(), key).not.toBe('')
   })
@@ -52,6 +76,13 @@ describe('the English table', () => {
     expect(used.map((m) => [m.key, placeholdersOf(m.english)])).toEqual([
       ['language.switched', ['name']],
       ['language.machine.link', ['address']],
+      ['form.lines.label', ['number']],
+      ['form.style.only', ['style']],
+      ['form.size.help', ['uhd', 'hd']],
+      ['form.problems.tooLong', ['over']],
+      ['form.problems.tooLongMove', ['over']],
+      ['form.problems.noLetters', ['letters']],
+      ['form.problems.said', ['field', 'problem']],
     ])
   })
 })

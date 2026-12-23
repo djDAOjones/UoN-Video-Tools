@@ -1,10 +1,11 @@
 /**
  * Every word the page shows, in English (VNG-4): the title, the skip link,
  * the language switcher's label, what it says and the machine-translation
- * note, the content's three paragraphs, and the description the page gives
- * of itself. It is the shape of every language: Chinese and Malay are read
- * from the translation register's tables on it (`register-tables.ts`,
- * VNG-12), each message English's own until the register has one to give.
+ * note, the content's three paragraphs, the form (VNG-5), and the description
+ * the page gives of itself. It is the shape of every language: Chinese and
+ * Malay are read from the translation register's tables on it
+ * (`register-tables.ts`, VNG-12), each message English's own until the
+ * register has one to give.
  *
  * Data only, after the Finisher's `src/i18n/en-GB.ts` (VH-105): every leaf a
  * whole message under a stable dotted key, a parameter a `{name}`
@@ -63,5 +64,55 @@ export const enGB = {
       'Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
     privacy: 'The graphic is made on your device, and nothing you type is uploaded.',
     empty: 'This preview cannot make a graphic yet.',
+  },
+
+  /** The form (VNG-5): three numbered steps, the number the page's own. */
+  form: {
+    steps: {
+      words: 'Name and lines',
+      style: 'Style',
+      output: 'What to save',
+    },
+    name: {
+      label: 'Name',
+      help: 'The largest words on the graphic.',
+    },
+    lines: {
+      legend: 'Lines beneath the name, if you want them',
+      help: 'Such as a role, a department and an organisation. Leave any line empty and the others close up.',
+      /** A line's own label: Line 1, Line 2, Line 3. */
+      label: 'Line {number}',
+    },
+    /** The styles' names, by their ids in the brand pack (`brands/neutral/styles.ts`). */
+    styles: {
+      darkBar: 'Dark bar',
+    },
+    style: {
+      only: 'The style is {style}, the only one so far.',
+    },
+    output: {
+      label: 'Save as',
+      video: 'Transparent video',
+      still: 'Still picture',
+      help: 'The video lays over your footage in Clipchamp. The picture is a PNG file, for any editor.',
+    },
+    size: {
+      label: 'Size',
+      uhd: '4K',
+      hd: 'HD',
+      help: '4K is {uhd} pixels. HD is {hd}, a smaller file that is quicker to make.',
+    },
+    /** What is wrong with a line, beside its field, and what to do about it. */
+    problems: {
+      noName: 'A graphic needs a name. Type one here.',
+      tooLong: 'This is too long for the graphic: “{over}” does not fit. Shorten it.',
+      /** The same, where a line beneath the name is still empty. */
+      tooLongMove: 'This is too long for the graphic: “{over}” does not fit. Shorten it, or move those words to an empty line.',
+      tooTall: 'These letters are too tall for the graphic. Use fewer accents, or leave a line empty.',
+      /** Letters no typeface on this device can draw. */
+      noLetters: 'This device has no typeface for “{letters}”, so the graphic cannot show it. Type it another way.',
+      /** Read out by a screen reader when a field with a problem is left. */
+      said: '{field}: {problem}',
+    },
   },
 } as const
