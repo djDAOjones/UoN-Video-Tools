@@ -44,6 +44,10 @@
 - [~] UVT-18 — RE in Schools on Xerte, its primary home: the flat build and `npm run package:xerte`'s zip with the organisations' media, uploaded by the owner by hand — since 2026-12-09
 - [ ] UVT-14 — RE in Schools' own ledger and prefix, its files moved out of this one — since 2026-12-08 — (from: PLAN-17, 2026-12-08) — blocked: the pm-skills upgrade
 
+### The gate's speed — the owner's word of 2026-12-23
+
+- [~] UVT-24 — The gate made faster: RE in Schools' 305 accessibility tests, 12 of the gate's 19 minutes on CI, run side by side, no test deleted or skipped — since 2026-12-23 — (from: PLAN-19, 2026-12-23)
+
 ### The repository's history — the owner's word of 2026-12-12 — CLOSED 2026-12-17
 
 ## Next

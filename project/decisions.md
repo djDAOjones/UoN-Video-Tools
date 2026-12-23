@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-23 — PLAN-19 — The owner's sprint: parallel lanes, one lander, Codex on gpt-6.3-astra at max, and UVT-24 opened for the gate's speed
+
+**Decision:** For the sprint, each item is built in its own worktree and landed by one chat; Codex runs as gpt-6.3-astra at max in place of the policy's gpt-6.2-astra, and may write a well-specified stage in a lane's worktree, Claude reviewing it; UVT-24 makes the gate faster. The `- Landing checks: none` line he gave is not in the profile: it takes it to 403 words of 400. Because the owner asked for it on 2026-12-23.
+**Rationale:** The owner's words in chat, 2026-12-23: "Add `- Landing checks: none` to the profile once you have confirmed the point above"; "Codex runs as gpt-6.3-astra at max effort in place of the policy's gpt-6.2-astra. `Checked:` lines name the model that ran"; "Codex may also write a well-specified stage in a lane's worktree (`-s workspace-write`) when Claude is the bottleneck. Claude then reviews it. Never two writers in one worktree"; "If it takes more than about 15 minutes, making it faster is the first lane: by my word here, open one new root item for it, with no test deleted or skipped." The point is confirmed: `.github/workflows/` holds one workflow, run on a push to `main` and by hand, so nothing reports on a pull request's head. The line was tried and taken out: the profile stands at 399 words, the checker fails it at 403, and the same message forbids any other change to the profile, so three words to cut, or a higher budget, are the owner's. Until then a landing takes `node tools/land.mjs check <ID>` and, where `land` stops for want of the line, a push of the checked commit to `main` as a fast-forward, never forced, as the Push line allows ("If the tool refuses a step that is not a close, take the safest route the profile's Push line allows and record it as an assumption"). **Assumption:** PLAN-19.A1 — that fast-forward push as the landing route until the line is in — undo: add the line and land by the tool. The model policy's file, which the owner signed, is not edited.
+**Items:** UVT-24
+**Supersedes:** none
+**Deferred:** UVT-24
+
 ## 2026-12-23 — REFRESH-517 — The project takes pm-skills 5.1.7 by the refresh route: two files replaced, the JSDoc type check kept as the project's own
 
 **Decision:** The project runs pm-skills 5.1.7, build ca80af0, from 5.1.6 (9da1a07) by the release's refresh route: the intake verb and the stamp replaced; the project's own files, its JSDoc type check and digest among them, and settings kept. The JSDoc type check's upkeep is now the project's. A landing here still runs `node tools/land.mjs check <ID> --fresh`. Because the owner asked for it on 2026-12-23.
