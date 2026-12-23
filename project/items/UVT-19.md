@@ -34,11 +34,11 @@ are the history of each round.
 
 ## Now
 
-Updated: 2026-12-11
+Updated: 2026-12-23
 
-Next step: step 2 of the plan (decisions, 2026-12-11, "The plan"): the mockup, a translator page beside the lobby mockups in project/mockups, from about twelve of the register's rows, with its browser probe, for the owner to approve and to email to himself.
+Next step: the owner's approval of the mock-up, `project/mockups/translator-page.html` (he emails it to himself, saves it to a folder, tries it in Edge and in Safari or Chrome, once straight from the Outlook email and once in a private window, and runs its probe), recorded with his two answers; step 3 waits for both.
 
-Open question: Owner, at the mockup: (1) the save promise as qualified (a save at every change where the browser allows, a status saying where and when, a failure said with what to do), since a page opened from a file cannot promise that nothing is ever lost; (2) if the University's mail blocks the `.html`, the round goes out as a zip of the page (Claude's default) or as the workbook (Codex's), the HTML delivery then held.
+Open question: Owner: (1) is the save promise enough as qualified: a save at every change where the browser allows, a status saying where and when, a failure said with what to do, but no promise that nothing is ever lost? Recommended: yes, as no page opened from a file can promise more. (2) If the University's mail blocks the `.html`, does the round go out as a zip of the page or as the workbook? Recommended: the zip (Claude's default in the plan; Codex's was the workbook), which keeps the page he asked for, the colleague told to unzip it into a folder before opening it; the workbook if the zip is blocked too.
 
 ## Context and sources
 
@@ -48,8 +48,12 @@ Open question: Owner, at the mockup: (1) the save promise as qualified (a save a
 - shared/i18n/request.ts
 - shared/i18n/merge.ts
 - scripts/translations.mjs
+- project/mockups/translator-page.html
 
 ## Notes
 
 - 2026-12-11 — Opened on the owner's words above, after the first workbooks were written into `release/translations/` (538 rows each, zh-Hans and ms-MY) and sent to him. He answered: delivery by email, as the University's tri-campus system does not support Microsoft 365 file sharing; returned files kept in a private folder, not in git.
 - 2026-12-11 — The plan, from blind drafts by Claude and Codex (decisions, "The plan"). The criteria now say what the plan settled: one row at a time, a row returned only once marked reviewed, and a persistence promise the browsers can keep, since storage for a `file://` page may be refused or follow the file's path. Neither Chrome's extension nor the app's browser pane opens a `file://` page as a real one, so how real browsers keep work is checked in Playwright's engines and by the owner.
+- 2026-12-23 — Step 2: the mock-up, 12 of the register's 541 rows with sample answers (one new row and one changed English invented, as it has neither today), made on 2026-12-16 outside the repository while UVT-22 ran; rebuilt today to the same bytes, SHA-256 4d2192993bf716f800fe4640b1cd95b50d154cbc6983802d91aac81850f2edff. 181 checks passed in Playwright's Chromium, Firefox and WebKit, axe with AAA contrast in Chromium. No person has tried it in Edge, Safari or Chrome, from an email, with a real file picker or a screen reader. Its sources and test stay outside the repository, in the work folder `UVT-19-MOCKUP`; a change the owner asks for is built there. It uses Carbon's and the brand's tokens with plain HTML controls, not `@carbon/react`.
+- 2026-12-23 — The owner approves these choices with the mock-up: one text at a time, the list beside it on a wide screen and below on a narrow one; Mark reviewed moves to the next text not yet reviewed; Ctrl or Cmd with Enter does the same and stays in the box; "Put the computer's version back" can be undone; a saved or returned file is the whole page with the answers in it; the page never names its language, so someone sent both would tell them apart only by their words; choosing a filter leaves the open text, the list saying when it is not in it (Codex wanted it changed; 3.2.2 and 3.2.5 say not).
+- 2026-12-23 — Findings for later steps. (1) 93 rows have a note naming a message key, 152 times; the mock-up drops "from <key>" and gives another key as its English. 25 mentions name a group, 21 of them inside a dropped "from" phrase; the other 4 (`warnings.cutShort`, `warnings.decodeDamage.more`) need words of their own: step 3's `page-data.ts`; the workbook shows keys too. (2) The mock-up's rule also takes the address in the two statement notes, `xerte.nottingham.ac.uk`, for a key: step 3 must leave addresses alone. (3) At 541 rows the page is 378 KB, opened in under 0.3 s and redrew in 14 to 34 ms a keystroke (each engine's median) on this Mac (2026-12-16); its list is 541 Tab stops: step 4 makes it one, with arrow keys. (4) Codex: step 4 says where a renamed download went; step 5 covers two tabs writing over each other, the place in the list lost on closing within 0.8 s, and which copy to reopen after a failed file save.

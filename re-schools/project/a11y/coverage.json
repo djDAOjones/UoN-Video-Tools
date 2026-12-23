@@ -4,7 +4,7 @@
   "features": {
     "media": {
       "state": "present",
-      "evidence": "src/ui/App.tsx:559 the trim step's player (src/ui/Player.tsx: the page's own Play button, position slider and time, no browser controls) plays the chosen recording, with its sound; src/ui/App.tsx:881 the finished video plays in the same player; a video made carries the tool's own media as chosen: the title card and ending drawn over it and the stings under them (src/config/assets.ts:76, public/media/music/). Neither player carries captions yet: wish UVT-12.12, under the exception the owner signed on 2026-12-08 (UVT-12, step 3)"
+      "evidence": "src/ui/App.tsx:559 the trim step's player (src/ui/Player.tsx: the page's own Play button, position slider and time, no browser controls) plays the chosen recording, with its sound; src/ui/App.tsx:881 the finished video plays in the same player; a video made carries the tool's own media as chosen: the title card and ending drawn over it and the stings under them (src/config/assets.ts:78, public/media/music/). The tool adds no captions, description or alternative to either player: by the owner's ruling of 2026-12-23 (UVT-13) a finished video's accessibility, but for the text the tool draws on it, is its maker's, captions added afterwards, and wish UVT-12.12 is retired. The media method, the extended run's and not the gate's, fails 1.2.2, 1.2.3, 1.2.5 and 1.2.8 on the test recording as the page plays it (run by itself, 2026-12-23); those rows hold no result until an extended run is kept, and whether the ruling covers those rows on the page is the owner's to say"
     },
     "live-media": {
       "state": "absent",
