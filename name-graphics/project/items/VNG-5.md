@@ -29,7 +29,7 @@ measured layout live in the core, where VNG-6's worker can use them.
 
 Updated: 2026-12-23
 
-Next step: Stage 3, the form on the page, with its accessibility declarations.
+Next step: Stage 3 in three landings: `Choice` and `StatusLine` out of the language switcher, the page unchanged (built); the form's words and their register rows; then the form, with its accessibility declarations.
 
 Open question: For the owner, before Stage 3 lands: the page gains its first text fields. Does the VoiceOver exception end for 4.1.2 now? Recommended: yes, with 4.1.2's journeys declared and first heard at the attended run before Phase 1 closes, and 1.1.1's exception kept until VNG-6's preview. Otherwise it stays for native text fields too, and the guard in `test/vo-journeys.test.ts` is changed to say so.
 
