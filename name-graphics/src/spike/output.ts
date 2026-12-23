@@ -310,9 +310,9 @@ interface Job {
 
 /**
  * Makes every candidate at both sizes `runs` times (`SPIKE_RUNS` unless given), a run being every file
- * once, so an encoder's start-up lands in each file's first run alone; then
- * checks each file's last run, and makes the references' sources once,
- * untimed.
+ * once; then checks each file's last run, and makes the references' sources
+ * once, untimed. Each video is made with a new output and encoder, so an
+ * encoder's start-up is in every run's time, not the first's alone.
  */
 async function run({ runs = SPIKE_RUNS }: { runs?: number } = {}): Promise<SpikeResult> {
   const frames = frameCount(TEST_GRAPHIC, FRAME_RATE)

@@ -34,7 +34,7 @@
 
 ### Phase 1 — the seed, the brand packs and the output format
 
-- [~] VNG-3 — The output spike: the transparent video Clipchamp keeps, at 4K and HD, its size and time measured, and the PNG — since 2026-11-05
+Its items are shipped; its close waits on the attended extended run (wish VNG-15.6).
 
 ### Phase 2 — one graphic, end to end
 
