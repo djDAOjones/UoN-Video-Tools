@@ -153,6 +153,15 @@ organisations' media: it is for the owner's upload to Xerte by hand, never
 for git, GitHub or Pages. `npm run check:build` checks the flat build too,
 with placeholders.
 
+**On hold since 2026-12-23.** Upload no zip made before the new music is
+in (UVT-23): each carries "Kindred Discovery", whose licence does not
+cover making new videos. The upload also waits on the owner's choice of
+how the organisations' media is kept from a public address, as Xerte has
+no sign-in (wish UVT-18.1), and until the owner signs the accessibility
+exception for Xerte or UVT-13 closes (wish UVT-18.2). `README-HOSTING.txt`
+still calls the music and sign-in open; UVT-18 brings it up to date
+before the next zip.
+
 ### What goes in `private-media/`, and where it came from
 
 | Files | Source | Note |
