@@ -1,6 +1,6 @@
 # Architecture — Video Name Graphics
 
-Updated: 2026-11-27
+Updated: 2026-12-23
 
 <!-- pm-next architecture record, specification 3.26 — keep this line -->
 

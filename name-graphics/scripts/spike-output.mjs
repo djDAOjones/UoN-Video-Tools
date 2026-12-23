@@ -137,13 +137,15 @@ function readByFfmpeg(file, frame, size, points) {
   return { ground: at(points.ground), bar: at(points.bar), accent: at(points.accent) }
 }
 
-/** Launches this machine's Chrome, or Playwright's Chromium where Chrome is absent, saying which. */
+/** Launches this machine's Chrome, or Playwright's Chromium where Chrome is absent, saying which; a Chrome that is there and will not start is an error. */
 async function launch() {
   try {
     return { browser: await chromium.launch({ channel: 'chrome' }), which: 'Google Chrome (the machine’s own)' }
   } catch (error) {
     const reason = error instanceof Error ? error.message.split('\n')[0] : String(error)
-    return { browser: await chromium.launch(), which: `Playwright’s Chromium (Chrome not launched: ${reason})` }
+    // Playwright's words for a browser it cannot find.
+    if (!reason.includes('is not found')) throw error
+    return { browser: await chromium.launch(), which: `Playwright’s Chromium (no Chrome: ${reason})` }
   }
 }
 
