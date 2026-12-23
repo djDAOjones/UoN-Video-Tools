@@ -1916,7 +1916,9 @@ export default {
     // The test recording the page plays in step 2, for the media method's inventory: the pack's browser makes it at
     // run time (FIXTURE_FILE), and the owner's session copies it into the git-ignored a11y-media/ folder before the
     // run and removes it after, as the media check refuses a media file anywhere else in the tool's folder. It carries
-    // no captions, under the owner's signed exception (wish UVT-12.12).
+    // no captions, description or alternative, so the media method fails 1.2.2, 1.2.3, 1.2.5 and 1.2.8 on it, read as
+    // the report gives them: the owner ruled that captions on a finished video are its maker's to add afterwards
+    // (UVT-13, 2026-12-23), and what the page's own player owes is the owner's to settle at the sitting.
     media: [
       {
         name: 'recording-player',

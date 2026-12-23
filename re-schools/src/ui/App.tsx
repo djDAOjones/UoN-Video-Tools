@@ -877,7 +877,7 @@ export function App({ version }: AppProps) {
                   subtitle="Create it again to include them."
                 />
               )}
-              {/* The finished video carries no captions yet (wish UVT-12.12, exception UVT-13). */}
+              {/* The tool adds no captions to the video: they are its maker's to add afterwards (UVT-13, 2026-12-23). */}
               <Player key={job.state.url} noun="video" src={job.state.url} />
               <a
                 className="cds--btn cds--btn--primary save-link"
