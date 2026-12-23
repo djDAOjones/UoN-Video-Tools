@@ -34,6 +34,20 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-23 — UVT-23 — Opened: RE in Schools needs new music, and no copy with "Kindred Discovery" is uploaded
+
+**Decision:** RE in Schools' two stings are replaced by music cleared both for the Xerte package that carries it and for the videos its makers publish, and until then no package carrying "Kindred Discovery" is uploaded, UVT-18's zips of 2026-12-09 included; because the owner found that its licence does not cover making new videos. The owner contacts Tim about it.
+**Rationale:** The owner's words in chat, 2026-12-23: "music license cannot be used to produce new video, make a note we need a new sound and to contact tim about this". Wish UVT-12.9, the licence confirmed "for wherever the tool and its videos are published", is so answered and promoted to this item, which keeps both halves of it. That the zips wait is a reading of those words, the session's: each carries the stings, and the tool puts them in every video it makes. It replaces only the superseded entry's fresh zip as the one to upload; that entry's ruling on the University's card stands. The repository and the preview hold synthesised placeholders and do not change. New stings go into `re-schools/private-media/` with their fingerprints, their gains in `re-schools/src/config/media.ts`, the README's row and a fresh `npm run package:xerte`.
+**Supersedes:** 2026-12-09 — UVT-18 — Step 2: the University's card fades and never scales, by its brand; a fresh zip
+**Deferred:** UVT-18
+
+## 2026-12-23 — UVT-13 — The owner's ruling: the app must be fully accessible, with the text it draws on a video; captions are the maker's, afterwards
+
+**Decision:** RE in Schools must be fully accessible, the text it draws on a video included; the rest of a finished video's accessibility is its maker's, captions among it, added afterwards. Captions are no part of this tool, so wish UVT-12.12 is retired. The owner's word of 2026-12-23.
+**Rationale:** The owner's words in chat: "The app needs to be fully accessible, it's just the accessibility of the video produced is not the responsibility of the app, aside from any text it puts on. Captions are not part of this app and for the user to implement after. Things like sound level balancing probably make things more accessible. I will work on this later." A requirement, not a result: the gate's declarations are in place (step 2), and the owner's attended run, the further journeys of the checklist and the coverage review that follows are outstanding. Of the superseded entry, only "no captions" as a gap waiting for wish UVT-12.12's feature is replaced, by this ruling; the rest stands. A reading, the session's and not the owner's word: the ruling speaks of the finished video, while the pack's media method judges the test recording as the page plays it, and fails 1.2.2, 1.2.3, 1.2.5 and 1.2.8 there. UVT-13 records those results as the report gives them; whether the ruling covers them on the page, or each needs an exception or a feature, stays the owner's, at the second line of UVT-13's checklist. What cites the retired wish is reworded in UVT-13's next step: the coverage file's media rows, and the comments in `re-schools/src/ui/App.tsx`, `re-schools/src/ui/Player.tsx` and `re-schools/tests/a11y/project.mjs`. Sound levelling stays wish UVT-12.5.
+**Supersedes:** 2026-12-08 — UVT-12 — Step 3: UVT-13's exception signed; the tool on the preview with placeholders, checked before upload
+**Deferred:** UVT-13
+
 ## 2026-12-23 — PLAN-19 — The owner's sprint: parallel lanes, one lander, Codex on gpt-6.3-astra at max, and UVT-24 opened for the gate's speed
 
 **Decision:** For the sprint, each item is built in its own worktree and landed by one chat; Codex runs as gpt-6.3-astra at max in place of the policy's gpt-6.2-astra, and may write a well-specified stage in a lane's worktree, Claude reviewing it; UVT-24 makes the gate faster. The `- Landing checks: none` line he gave is not in the profile: it takes it to 403 words of 400. Because the owner asked for it on 2026-12-23.

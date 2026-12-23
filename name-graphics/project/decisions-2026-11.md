@@ -117,3 +117,13 @@
 **Supersedes:** 2026-11-05 — INTAKE — Video Name Graphics founded as the UoN Video Finisher's sibling: its own repository, code copied and owned, brands as build-time packs
 
 **Deferred:** VNG-12
+
+## 2026-11-26 — VNG-11 — The brief signed by the owner, in place of INTAKE's delegated signature
+
+**Decision:** the brief's Signed line becomes "Owner: Joe, 2026-11-26.", so the profile, rules and brief all carry the owner's own signature, none delegated — on the owner's word of 2026-11-26, "Sign profile and brief (Recommended)".
+
+**Rationale:** INTAKE (2026-11-05) signed the three files "Owner (delegated, not reviewed)" until the owner signed them. The rules file was signed on 2026-11-26 with D9's rule, and the profile at VNG-11's close, "The profile's Repository and Harness lines after the move, signed", which this answer also covers; the brief's text is unchanged, only its signature. Wish VNG-11.5 — retired — paid. No standard is touched.
+
+**Supersedes:** none
+
+**Deferred:** none

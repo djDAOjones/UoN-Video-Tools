@@ -22,11 +22,11 @@ Pages; the GitHub preview stays the placeholder copy.
 
 ## Now
 
-Updated: 2026-12-09
+Updated: 2026-12-23
 
-Next step: once the hosting questions below are settled, the owner uploads only the zip whose build id names step 2's commit (in the root's release folder, named uon-re-schools-video-tool-, the build id, then -xerte.zip; not step 1's zip, whose University card scales, nor the -uncommitted trial, both kept as evidence) to the tool's own Xerte project and tries it there; then the close, which retires wish UVT-12.10.
+Next step: UVT-23's new music; the hosting note that `npm run package:xerte` writes brought up to date (`re-schools/scripts/package-xerte.mjs` still calls the music's licence and sign-in open); then a fresh zip. No RE in Schools zip now in the root's release folder is uploaded: each carries music whose licence does not cover making new videos. The upload also waits on the owner's choice in wish UVT-18.1, and until the owner signs the accessibility exception for Xerte or UVT-13 closes (wish UVT-18.2). Then the owner uploads the fresh zip to the tool's own Xerte project and tries it there; then the close, with the Xerte page's address in the README's hosting note and the architecture, which retires wish UVT-12.10.
 
-Open question: the owner's, before or with the upload: the music's licence for Xerte (UVT-12.9); whether the page is limited to University sign-in, and whether the accessibility exception signed for the preview holds for Xerte too, this item's two wishes; captions (UVT-12.12); the Xerte page's address, for the README and the architecture.
+Open question: Owner: before the upload, how the organisations' media is kept from a public address, as Xerte has no sign-in (wish UVT-18.1, with wish UVT-12.10); whether the preview's accessibility exception holds for Xerte too (wish UVT-18.2).
 
 ## Context and sources
 
@@ -43,3 +43,4 @@ Open question: the owner's, before or with the upload: the music's licence for X
 - 2026-12-09: checked in the browser pane from a nested folder (users, a page number, media) on localhost with the real media: every file fetched by its flat name, the worker from that folder, a 4 s H.264/AAC recording made into a 16 s H.264/AAC 640 × 360 video.
 - 2026-12-09: a first zip built gateless from the uncommitted tree on the owner's word, named `-uncommitted`, smoke-tested the same way: a 0:15.9 H.264/AAC video; the committed tree's zip replaces it.
 - 2026-12-09, step 2: the owner viewed step 1's zip, "Otherwise it is good", and asked that the University's animation fade or push, never scale, by its brand; the University's logo now fades in at one size, checked in the page's preview over 35 frames.
+- 2026-12-23 — The owner's words in chat: "music license cannot be used to produce new video, make a note we need a new sound and to contact tim about this. Xerte has no sign in. Could we implement a rudimentary and superficial password in HTML?" So new music comes first (UVT-23, decisions), no zip of 2026-12-09 is uploaded, and how the media is kept from a public address is the owner's choice (wish UVT-18.1). On captions, the decision of the same day, UVT-13.

@@ -153,6 +153,15 @@ organisations' media: it is for the owner's upload to Xerte by hand, never
 for git, GitHub or Pages. `npm run check:build` checks the flat build too,
 with placeholders.
 
+**On hold since 2026-12-23.** Upload no zip made before the new music is
+in (UVT-23): each carries "Kindred Discovery", whose licence does not
+cover making new videos. The upload also waits on the owner's choice of
+how the organisations' media is kept from a public address, as Xerte has
+no sign-in (wish UVT-18.1), and until the owner signs the accessibility
+exception for Xerte or UVT-13 closes (wish UVT-18.2). `README-HOSTING.txt`
+still calls the music and sign-in open; UVT-18 brings it up to date
+before the next zip.
+
 ### What goes in `private-media/`, and where it came from
 
 | Files | Source | Note |
@@ -162,7 +171,7 @@ with placeholders.
 | `logos/aston.png` | `Source Graphics/AU_Birmingham_logo_Purple_RGB.png`, as supplied to the project | Aston University's mark |
 | `logos/birmingham.svg` | <https://www.birmingham.ac.uk/Images/logos/uob/uob-uk-logo-light.svg>, fetched 2026-12-08 | University of Birmingham's mark; the project's own copy is an EPS this machine could not convert |
 | `logos/culham-st-gabriels.png` | <https://www.cstg.org.uk/wp-content/uploads/sites/4/2024/05/Culham-St-Gabriels-logo-new-2024.png>, fetched 2026-12-08 | Culham St Gabriel's Trust's 2024 mark, 998 px wide; a vector from the Trust would be better (wish UVT-12.8) |
-| `music/` | the project's two stings, Audio Network "Kindred Discovery" (`Source Audio and Music/`) | licensed to the project; the licence's reach is to be confirmed (wish UVT-12.9) |
+| `music/` | the project's two stings, Audio Network "Kindred Discovery" (`Source Audio and Music/`) | licensed to the project; the licence does not cover making new videos, so both are to be replaced (UVT-23) |
 
 ### What is in `public/media/`
 
