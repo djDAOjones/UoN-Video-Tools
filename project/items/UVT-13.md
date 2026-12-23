@@ -9,7 +9,10 @@ pack as Name Graphics carries it, its gate running `npm run a11y` at
 WCAG 2.2 AAA on every commit and in CI, every state, dialog, keyboard
 function and journey declared with reviewed ARIA snapshots, each
 failure fixed in the page, and the extended run done with the owner
-and recorded, so the preview's exception holds for captions alone.
+and recorded. Since 2026-12-23, by the owner's ruling (decisions),
+captions on a finished video are its maker's, added afterwards, and no
+feature this tool waits for; what the page's own player owes is the
+owner's to settle at the sitting.
 
 ## Acceptance criteria
 
@@ -29,8 +32,12 @@ and recorded, so the preview's exception holds for captions alone.
   through the real file input; the test recording is made at run time,
   with no media file committed and no new dependency.
 - The coverage file declares every feature present or absent with its
-  evidence; media present, captions (1.2.2) under the owner's signed
-  exception as wish UVT-12.12, read as the report gives them.
+  evidence; media present, the media method's results for 1.2.2,
+  1.2.3, 1.2.5 and 1.2.8 as the page plays a recording read as the
+  report gives them, with the owner's disposition of those rows at the
+  checklist's second line; the maker adds captions to a finished video
+  afterwards (the owner's ruling of 2026-12-23, decisions; wish
+  UVT-12.12 retired).
 - Every failure fixed in the product; no check weakened, test skipped
   or snapshot updated to pass; an exception is the owner's, recorded.
 - `npm run a11y:extended` run in full, with the owner attending the
@@ -92,7 +99,10 @@ and recorded, so the preview's exception holds for captions alone.
      the media method passes 1.2.1 and fails 1.2.2, 1.2.3, 1.2.5 and
      1.2.8 (no captions, description or alternative). 1.2.2 is under
      the signed exception; 1.2.3, 1.2.5 and 1.2.8 need an exception
-     or a feature.
+     or a feature. The owner's ruling of 2026-12-23 (decisions) makes
+     captions the maker's and speaks of the finished video; whether it
+     covers all four as the page plays the recording is the owner's to
+     say here, or an exception to sign, or a feature to ask for.
    - [ ] Chrome trial with a real recording, on the live page: choose
      it, type a title, pick an illustration, Create, play the result
      to the end, save it and open the saved MP4. Say pass or fail
@@ -132,11 +142,11 @@ and recorded, so the preview's exception holds for captions alone.
 
 ## Now
 
-Updated: 2026-12-08
+Updated: 2026-12-23
 
 Next step: Step 3, the owner's sitting, the checklist under Steps, item 3; the sample and the doctor are done.
 
-Open question: The checklist's first two lines, where the run is kept and the media rows 1.2.3, 1.2.5 and 1.2.8; the owner deferred the sitting on 2026-12-08.
+Open question: Owner: the checklist's first two lines, where the run is kept and the media rows 1.2.2, 1.2.3, 1.2.5 and 1.2.8: whether the ruling of 2026-12-23 (decisions) covers them as the page plays the recording. The owner deferred the sitting on 2026-12-08; it is outstanding.
 
 ## Context and sources
 
@@ -153,3 +163,4 @@ Open question: The checklist's first two lines, where the run is kept and the me
 - 2026-12-08 — Started from the orchestrating session's brief. Found: the fixture must run with no system ffmpeg (CI installs with `--ignore-scripts`, and the pinned ubuntu-24.04 image lists none today), so the Finisher's ffmpeg fixtures are no model; `re-schools/scripts/check-media.mjs` refuses any media file in `re-schools/` outside the pinned `public/` set; the pack's Chromium headless shell plays no H.264 or AAC and refuses H.264 encode. So the test recording is made in the pack's browser at run time (WebCodecs VP9 and Opus, muxed by the installed Mediabunny into an MP4) and a video cannot be finished there: the render's refusal is a real state, the finished ones need a stand-in worker. Codex's review of the plan found the page's dark scheme (`shared/brand/tokens.brand.css`), so every state is light and dark. `a11y:doctor --no-canary` at the root: engines, touch, media, flash capture and ai-review ready; VoiceOver awaits the canary; veraPDF, the iOS audit, Android and the native journey blocked.
 - 2026-12-08 — Step 2. The pack's Tab walk counts each radio of a group as a stop (wish UVT-11.1) and reads a `<video controls>` as focus held (a new wish for pm-skills); the Finisher's radio groups fail it too, so they were no model. The owner chose the illustrations as buttons and the players with Carbon's own controls (decision, step 2). The plan's steps 2 and 3 merged, so the plan has three steps. The owner had P06 and CONF03 credited with the stand-in labelled, the real video checked in their Chrome trial (step 3), and sent Codex's recheck should-fixes to the wish list. The pack settles no raster or canvas graphic, so the owner had the page changed ("Yes, go with (a)"): the logo drawn inline as one path, as the lobby does, each preview's description shown as text, and Carbon's warning "!" cut out in the notification's ground.
 - 2026-12-08 — Step 3, the unattended half. `npm run a11y:sample` first refused its config, copied from Name Graphics (`maxStates: 5` against twenty declared states); it now walks the page two clicks deep. Its first walk inherited the last declared state's route refusing the media, so the previews never drew and each click on them timed out; each state now clears what another state's steps left, the media-failed state opens first and a state that leaves nothing last, and the pack's habit is wish UVT-13.9. The clean walk: 13 states, the twenty declared as ten trees (light and dark differ in no role or name) and three undeclared, a preview playing, left so with the reason in `project.mjs`; 50 relations failed, every one the skip link above the window, which the default render itself reads as covered (wish UVT-13.8); the media-failed state unstable, its notice naming the browser's first error (wish UVT-13.10). `a11y:doctor --no-canary`: engines, touch, media, flash capture and AI review ready; vo blocked until its canary is heard; pdf, the iOS audit, Android and the native journey blocked, their features absent. SUP05 was unverified only because no journey claimed it: `work-kept-through-errors` (j-forms) now does. The extended declarations were missing: five VoiceOver journeys and the test recording's media item added, checked by the extended command's own validator, not yet heard. Codex's review 8 failed the first draft: four journeys left seven required vo rows unclaimed and credited P06 by a skip link, the checklist predicted the wrong media outcomes, put the AI review after the only run and offered a bundle kept outside the repository as if a proposal could still be applied. Its recheck (9) failed the answer: a bound phrase pair one keypress cannot give twice, plain Tab in WebKit, a native checkbox for 4.1.2, and a first run that cannot read journeys not yet written. Settled: five journeys, Tab in Chromium only; 4.1.2, 4.1.3, SUP05 and P06 written by the session between the runs and read in a short VoiceOver-only run before the final one. The bundle path the command names, a11y-evidence/, a folder per date,, would hold PNG and text files, which the media check refuses in this folder: the owner's choice before the run is kept.
+- 2026-12-23 — The owner's words in chat: "The app needs to be fully accessible, it's just the accessibility of the video produced is not the responsibility of the app, aside from any text it puts on. Captions are not part of this app and for the user to implement after." (decisions). The wish for captions carried into the video is retired. Still to do with it, in the next step: the coverage file's media rows as the report gives them; the checklist's second line put to the owner; the comments that cite the retired wish reworded (`re-schools/src/ui/App.tsx`, `re-schools/src/ui/Player.tsx`, `re-schools/tests/a11y/project.mjs`, `re-schools/project/a11y/coverage.json`).
