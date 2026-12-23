@@ -1,11 +1,12 @@
 // The tests project (VNG-14): the folder's own tests, a brand pack's (VNG-2), any file it writes in
 // tests/a11y/ beside the accessibility pack's copied harness (whose eight
 // TypeScript files are tests/a11y/tsconfig.json's), and vite.config.ts, which
-// configures the tests and runs in Node; on the root's tests layer, with its
+// configures the tests and runs in Node; and
+// src/vite-env.d.ts, the build's own names, which a test of the diagnostics reads (VNG-5); on the root's tests layer, with its
 // offered erasableSyntaxOnly (UVT-7).
 {
   "extends": ["../tsconfig.test.json", "../tsconfig.erasable.json"],
-  "include": ["test", "src/**/*.test.ts", "src/**/*.test.tsx", "brands/*/*.test.ts", "tests/a11y", "vite.config.ts", "scripts/*.d.mts"],
+  "include": ["test", "src/**/*.test.ts", "src/**/*.test.tsx", "src/vite-env.d.ts", "brands/*/*.test.ts", "tests/a11y", "vite.config.ts", "scripts/*.d.mts"],
   "exclude": [
     "tests/a11y/adaptation.spec.ts",
     "tests/a11y/helpers.ts",

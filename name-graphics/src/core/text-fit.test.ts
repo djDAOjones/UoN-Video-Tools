@@ -1,0 +1,222 @@
+/**
+ * VNG-5: whether the words fit, over ink this file makes up, so each rule is
+ * held apart from any machine's fonts. Real ink is measured in Chromium
+ * (`scripts/check-build.mjs`). The style is the neutral pack's own.
+ */
+
+import { describe, expect, it } from 'vitest'
+
+import { NEUTRAL_STYLES } from '../../brands/neutral/styles'
+import { directionOf, fitForm, type Fit, type Ink, type MeasureInk } from './text-fit'
+
+const [STYLE] = NEUTRAL_STYLES
+if (STYLE === undefined) throw new Error('the neutral pack has no style')
+
+/** How far letters reach above and below the baseline, as shares of the size: capitals, and the worst Arial draws (VNG-7's settings note). */
+const CAPITAL = 0.716
+const TALL: Readonly<Record<string, readonly [above: number, below: number]>> = {
+  Ǻ: [1.006, 0],
+  Ț: [CAPITAL, 0.283],
+  g: [0.53, 0.211],
+}
+/** The next even whole number at or below a length. */
+const evenDown = (px: number): number => 2 * Math.floor(px / 2)
+/** Each character is this share of the size wide. */
+const ADVANCE = 0.5
+
+/** Made-up ink: every whole character as wide as the last, as tall as its tallest. */
+const measure: MeasureInk = (text, { sizePx }): Ink => {
+  const characters = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map((c) => c.segment)
+  const reach = characters.map((c) => TALL[c] ?? [CAPITAL, 0])
+  return {
+    leftPx: 0,
+    rightPx: characters.length * ADVANCE * sizePx,
+    abovePx: Math.max(...reach.map(([above]) => above)) * sizePx,
+    belowPx: Math.max(...reach.map(([, below]) => below)) * sizePx,
+  }
+}
+
+const fit = (name: string, ...lines: string[]): Fit =>
+  fitForm({ name, lines: [lines[0] ?? '', lines[1] ?? '', lines[2] ?? ''] }, STYLE, measure)
+
+/** The rows' baselines down from the bar's top. */
+const baselines = (result: Fit): number[] => {
+  if (!result.fits) throw new Error(`does not fit: ${JSON.stringify(result.problems)}`)
+  return result.rows.map((row) => row.baselinePx - STYLE.bar.topPx)
+}
+
+/** The clear ink from the bar's top, between rows and to the bar's bottom. */
+const clearances = (result: Fit): number[] => {
+  if (!result.fits) throw new Error('does not fit')
+  const inks = result.rows.map((row) => ({ ...measure(row.text, row.face, '', row.direction), at: row.baselinePx - STYLE.bar.topPx }))
+  return [...inks, null].map((ink, index) => {
+    const before = inks[index - 1]
+    const from = before === undefined ? 0 : before.at + before.belowPx
+    return (ink === null ? STYLE.bar.heightPx : ink.at - ink.abovePx) - from
+  })
+}
+
+const NAME_ROOM = Math.floor((STYLE.inkRightPx - STYLE.textStartPx) / (STYLE.name.sizePx * ADVANCE))
+const LINE_ROOM = Math.floor((STYLE.inkRightPx - STYLE.textStartPx) / (STYLE.line.sizePx * ADVANCE))
+
+describe('text that clears', () => {
+  it('sits on the style’s own baselines for each number of lines', () => {
+    expect(baselines(fit('Jo'))).toEqual(STYLE.baselinesPx[0])
+    expect(baselines(fit('Jo', 'a'))).toEqual(STYLE.baselinesPx[1])
+    expect(baselines(fit('Jo', 'a', 'b'))).toEqual(STYLE.baselinesPx[2])
+    expect(baselines(fit('Jo', 'a', 'b', 'c'))).toEqual(STYLE.baselinesPx[3])
+  })
+
+  it('takes its place from what is drawn, not from the row it was typed in', () => {
+    const result = fit('Jo', '', '', 'Lecturer')
+    expect(baselines(result)).toEqual(STYLE.baselinesPx[1])
+    expect(result.fits && result.rows.map(({ row, text }) => [row, text])).toEqual([['name', 'Jo'], [2, 'Lecturer']])
+  })
+
+  it('is set in the name’s face or the line’s, from the text’s start', () => {
+    const result = fit('Jo', 'Lecturer')
+    expect(result.fits && result.rows.map(({ face, xPx }) => [face, xPx])).toEqual([
+      [STYLE.name, STYLE.textStartPx],
+      [STYLE.line, STYLE.textStartPx],
+    ])
+  })
+})
+
+describe('letters that would meet', () => {
+  it('move apart until each keeps the clear ink, on even pixels', () => {
+    const result = fit('Jo', 'Lecturer', 'IȚ', 'iǺ')
+    expect(baselines(result)).not.toEqual(STYLE.baselinesPx[3])
+    for (const clear of clearances(result)) expect(clear).toBeGreaterThanOrEqual(STYLE.clearInkPx)
+    for (const baseline of baselines(result)) expect(baseline % 2).toBe(0)
+  })
+
+  it('move only the rows that must: the name and the first line stay where two rows below it meet', () => {
+    const [name, first] = baselines(fit('Jo', 'Lecturer', 'IȚ', 'iǺȚ'))
+    expect([name, first]).toEqual(STYLE.baselinesPx[3].slice(0, 2))
+  })
+
+  it('fit up to the last pixel of the bar with each number of rows, and not one more', () => {
+    for (const count of [1, 2, 3, 4]) {
+      const room = STYLE.bar.heightPx - (count + 1) * STYLE.clearInkPx
+      const each = evenDown(room / count)
+      const inkOf = (spare: number): MeasureInk => (text) => ({ leftPx: 0, rightPx: 1, abovePx: text === 'a' ? room - each * (count - 1) + spare : each, belowPx: 0 })
+      const lineAt = (row: number): string => (row < count ? 'b' : '')
+      const form = { name: 'a', lines: [lineAt(1), lineAt(2), lineAt(3)] as const }
+      const full = fitForm(form, STYLE, inkOf(0))
+      expect(full.fits && full.rows.at(-1)?.baselinePx).toBe(STYLE.bar.topPx + STYLE.bar.heightPx - STYLE.clearInkPx)
+      expect(fitForm(form, STYLE, inkOf(1)).fits).toBe(false)
+    }
+  })
+
+  it('are named at the row that is too tall by itself, not at one that would not help', () => {
+    const stacked: MeasureInk = (text, ...rest) => (text === 'A' ? { leftPx: 0, rightPx: 90, abovePx: 596, belowPx: 0 } : measure(text, ...rest))
+    expect(fitForm({ name: 'A', lines: ['Lecturer', '', ''] }, STYLE, stacked)).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 'name' }] })
+    expect(fitForm({ name: 'A', lines: ['', '', ''] }, STYLE, stacked)).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 'name' }] })
+  })
+
+  it('are named at the last row that would help where the bar cannot hold them clear', () => {
+    expect(fit('ǺȚ', 'ǺȚ', 'ǺȚ', 'ǺȚ')).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 2 }] })
+    expect(fit('ǺȚ', 'ǺȚ', 'ǺȚ').fits).toBe(true)
+  })
+})
+
+describe('text too long for the style', () => {
+  it('fits to the last letter, and is refused by one more', () => {
+    expect(fit('a'.repeat(NAME_ROOM), 'b'.repeat(LINE_ROOM)).fits).toBe(true)
+    expect(fit('a'.repeat(NAME_ROOM + 1))).toEqual({ fits: false, problems: [{ kind: 'too-long', row: 'name', over: 'a' }] })
+    expect(fit('Jo', '', 'b'.repeat(LINE_ROOM + 1))).toEqual({ fits: false, problems: [{ kind: 'too-long', row: 1, over: 'b' }] })
+  })
+
+  it('says the words that do not fit, from a word’s start', () => {
+    const start = 'b'.repeat(LINE_ROOM - 4)
+    expect(fit('Jo', `${start} School of Art`)).toMatchObject({ problems: [{ over: 'School of Art' }] })
+  })
+
+  it('says them from the space where the row breaks exactly at a word’s end', () => {
+    expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} Art`)).toMatchObject({ problems: [{ over: 'Art' }] })
+  })
+
+  it('never cuts inside what a reader sees as one character', () => {
+    const scientist = '👩\u200d🔬'
+    expect(fit('Jo', scientist.repeat(LINE_ROOM + 2))).toMatchObject({ problems: [{ over: scientist.repeat(2) }] })
+    const accented = 'e\u0301'
+    expect(fit('Jo', accented.repeat(LINE_ROOM + 1))).toMatchObject({ problems: [{ over: accented }] })
+  })
+
+  it('measures whole words, since an unfinished one can be wider', () => {
+    const joining: MeasureInk = (text, face, ...rest) => {
+      const ink = measure(text, face, ...rest)
+      return { ...ink, rightPx: ink.rightPx + (text.endsWith('cd') ? 4 * face.sizePx : 0) }
+    }
+    const form = { name: 'Jo', lines: [`${'b'.repeat(LINE_ROOM - 5)} cdef x`, '', ''] as const }
+    expect(fitForm(form, STYLE, joining)).toMatchObject({ problems: [{ kind: 'too-long', row: 0, over: 'x' }] })
+  })
+
+  it('finds the longest start of a first word that is itself too long, though a shorter one is wider', () => {
+    // Codex's case of 2026-12-23, in Arial at 96 px: the ink through the word's last letters, against 3,200 px.
+    const start = 'م'.repeat(81)
+    const widths: Readonly<Record<string, number>> = { بدلت: 3208.27, بدلتا: 3185.25, 'بدلتا!': 3211.92 }
+    const arabic: MeasureInk = (text) => {
+      const rest = text.slice(start.length)
+      const rightPx = widths[rest] ?? (rest.length > 6 ? 3300 : 3100 + rest.length)
+      return { leftPx: 0, rightPx, abovePx: 70, belowPx: 20 }
+    }
+    const form = { name: 'Jo', lines: [`${start}بدلتا! أ`, '', ''] as const }
+    expect(fitForm(form, STYLE, arabic)).toMatchObject({ problems: [{ kind: 'too-long', row: 0, over: '! أ' }] })
+  })
+
+  it('keeps an accent typed after a space with its space', () => {
+    expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} \u0301x`)).toMatchObject({ problems: [{ over: ' \u0301x' }] })
+  })
+
+  it('fits to the last pixel either way a row runs', () => {
+    const room = STYLE.inkRightPx - STYLE.textStartPx
+    const back = STYLE.textStartPx - STYLE.inkLeftPx
+    for (const name of ['Jo', 'نورة'])
+      for (const [leftPx, rightPx, fits] of [[back, room, true], [back + 1, room, false], [back, room + 1, false]] as const)
+        expect(fitForm({ name, lines: ['', '', ''] }, STYLE, () => ({ leftPx, rightPx, abovePx: 90, belowPx: 0 })).fits).toBe(fits)
+  })
+
+  it('is refused where ink reaches back past the left bound', () => {
+    const back: MeasureInk = (text, ...rest) => ({ ...measure(text, ...rest), leftPx: STYLE.textStartPx - STYLE.inkLeftPx + 1 })
+    expect(fitForm({ name: 'j', lines: ['', '', ''] }, STYLE, back)).toMatchObject({ problems: [{ kind: 'too-long', row: 'name' }] })
+  })
+})
+
+describe('every problem at once', () => {
+  it('is given from the top, a missing name first', () => {
+    const long = 'b'.repeat(LINE_ROOM + 1)
+    expect(fit(' ', long, '', long)).toEqual({
+      fits: false,
+      problems: [
+        { kind: 'no-name', row: 'name' },
+        { kind: 'too-long', row: 0, over: 'b' },
+        { kind: 'too-long', row: 2, over: 'b' },
+      ],
+    })
+  })
+
+  it('is a missing name alone for an empty form', () => {
+    expect(fit('')).toEqual({ fits: false, problems: [{ kind: 'no-name', row: 'name' }] })
+  })
+})
+
+describe('the way a row runs', () => {
+  it('is its first letter’s, whatever stands before it', () => {
+    expect(['نورة', '«עברית»', '12 نورة', '(א) Jo', '\u0640نورة!', '\u200fJo'].map(directionOf)).toEqual(Array(6).fill('rtl'))
+    expect(['Jo نورة', '李明', '2024', '', '…'].map(directionOf)).toEqual(['ltr', 'ltr', 'ltr', 'ltr', 'ltr'])
+  })
+
+  it('is given to the measurer and the row, whose text still starts at the text’s start', () => {
+    const seen: string[] = []
+    const result = fitForm({ name: 'نورة', lines: ['Lecturer', '', ''] }, STYLE, (text, face, family, direction) => {
+      seen.push(direction)
+      return measure(text, face, family, direction)
+    })
+    expect(new Set(seen)).toEqual(new Set(['rtl', 'ltr']))
+    expect(result.fits && result.rows.map(({ direction, xPx }) => [direction, xPx])).toEqual([
+      ['rtl', STYLE.textStartPx],
+      ['ltr', STYLE.textStartPx],
+    ])
+  })
+})
