@@ -50,7 +50,9 @@ old contents are merged into the installed file by hand.
    hosting, the harness and its surface, the
    Handoff role split (never defaulted), the Secrets store ("none
    held" allowed), the Network line where it has no default, and which
-   standards the owner adopts, and, for a new web app only, the app
+   standards the owner adopts, the house digest for doc comments among
+   them where the source is JavaScript or TypeScript ("Doc comments"
+   below), and, for a new web app only, the app
    flag, the profile's App opinion line ("The app flag" below). Accept any form of input: a
    conversation, a paste, URLs, a list of tools and philosophies.
    The Network line has a default where origin is on GitHub and the
@@ -120,9 +122,43 @@ retrieved date and next-check date, then the four sections; cite
 sections, do not reproduce text — or, for the owner's own
 conventions, a house digest with a repository source. Show the
 owner the "rules that bite here" block and put the same lines in
-the profile. A digest copied from a pack arrives with its `source:`
-already naming its own path first, the pack's pointer after it; leave
-the line as it is.
+the profile; for the doc-comments digest, as its section below says.
+A digest copied from a pack arrives with its `source:` already naming
+its own path first, the pack's pointer after it; leave the line as it
+is.
+
+## Doc comments — where the source is JavaScript or TypeScript
+
+Not under the app flag: the digest is the owner's house rules for
+comments, not an app opinion (specification 3.23). A project that
+declines gains no file, read or check.
+
+- **Ask,** in step 2, at any intake, with the app flag or without,
+  where step 1 found JavaScript or TypeScript source or the project is
+  to be written in either, "Adopt the house digest for doc comments in
+  JavaScript and TypeScript? (yes)". A yes asks for no dependency, no
+  tool and no gate step: no automated check enforces the digest's
+  rules, and the checker reads the file as it reads any digest.
+- **Yes,** the default. In step 3 copy
+  `<source>/jsdoc/project/digests/jsdoc.md` from the source
+  distribution, never a download, to project/digests/jsdoc.md,
+  overwriting no file that differs, and have the owner choose the
+  three to six of its seven rules that bite here. In step 5 write
+  `- Doc comments house digest → digest: jsdoc` in Standards adopted,
+  the chosen rules beneath it, each in a few words with its number in
+  the digest and with no braces, since the checker reads a pair of
+  braces in the profile as an unfilled placeholder and rule 4 holds
+  one, and in the rules file's By task the row "a JavaScript or
+  TypeScript export, comment or new module | project/digests/jsdoc.md |
+  400 | the owner signs each exception". No line goes in Stack and
+  infrastructure. Step 6's check, after the signing, reads both. A
+  project with both languages takes the one digest and the one row.
+  The rules bind new and changed code, so nothing is swept or
+  retrofitted.
+- **After its intake** a project adopts by its own decision: the same
+  copy, line, rules and row, then `node tools/check.mjs` at once, its
+  ledger being signed already.
+- **No:** copy and write nothing; it is not asked again.
 
 ## The app flag — new web apps only
 
@@ -202,35 +238,6 @@ read or check.
   `npm run a11y:extended` before the keep decision closes. No: a
   decision, never offered again. A project on extended runs
   `npm run a11y:extended` before it.
-
-## JSDoc type check — with the app flag only
-
-Asked with the app flag, as accessibility's is (specification 3.23).
-The flag's signed stack gives a new app strict TypeScript, so the
-question waits for an app kept in JavaScript by its own decision; an existing plain-JavaScript project adopts by
-its own decision, by the same steps. A project that adopts neither
-gains no file, read or check.
-
-- **Ask,** with the app flag on and only when the source is plain
-  JavaScript, with no TypeScript source, "Adopt the house JSDoc digest
-  and the ratchet type check? (yes)". A yes authorises no dependency:
-  ask the owner next for TypeScript 5.6 or later as the project's own
-  dev dependency.
-- **TypeScript declined:** copy `<source>/jsdoc/project/digests/jsdoc.md` alone,
-  overwriting no file that differs, adopt it in Standards with its
-  By-task row, and write no line: no ratchet, configuration or compiler check.
-- **TypeScript approved:** copy from the source distribution, never a
-  download, overwriting no file that differs,
-  `<source>/jsdoc/project/digests/jsdoc.md`,
-  `<source>/jsdoc/tools/jsdoc-ratchet.mjs` and
-  `<source>/jsdoc/tsconfig.jsdoc.json`, each to its path without the
-  `<source>/jsdoc/` prefix. By hand: the
-  configuration's include and lib fitted to the source; the
-  `typecheck` script from `<source>/jsdoc/package.fragment.json`
-  merged, nothing overwritten; the profile's line, the Standards block
-  and the By-task row as the templates' comments give them; `npm run
-  typecheck` in the Gate line; the ratchet's `--init` once, the count
-  named in a decision; then `node tools/check.mjs`.
 
 ## Model evaluations — with the app flag only
 
