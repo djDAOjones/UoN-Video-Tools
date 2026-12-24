@@ -38,7 +38,6 @@ Its items are shipped; its close waits on the attended extended run (wish VNG-15
 
 ### Phase 2 — one graphic, end to end
 
-- [~] VNG-5 — The form: name, up to three lines beneath it, style, size and output, in the Finisher's step pattern — since 2026-11-05
 - [ ] VNG-6 — The first neutral style drawn and saved as video and as PNG — since 2026-11-05
 - [ ] VNG-7 — The UoN pack's style, from the owner's 2023 lower third, rulings and choices (PLAN-18), drawn from the readings in its item file — since 2026-11-05
 
@@ -53,7 +52,7 @@ Its items are shipped; its close waits on the attended extended run (wish VNG-15
 
 The public release.
 
-- [ ] VNG-8 — Help and feedback, the problem report and the accessibility statement, from the Finisher's — since 2026-11-05
+- [ ] VNG-8 — Help and feedback, the problem report and the accessibility statement, from the Finisher's — since 2026-11-05 — blocked: VNG-6, a parent item for its shared parts
 - [ ] VNG-9 — The Xerte package and the first release — since 2026-11-05
 
 ## Icebox

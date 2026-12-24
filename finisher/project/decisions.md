@@ -24,6 +24,14 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-261 — The plan: the Finisher reads the shared language code in two stages, landed with the parent's UVT-37, the page's key still bound in one tested place
+
+**Decision:** The Finisher deletes its own language compiler, `Intl` writers, language names, switcher segments and remembered-language routines, and reads `../shared/core/language/` where each is used; `src/i18n/preference.ts` stays only to join the shared routines to the page's key.
+**Rationale:** A wish becomes an item on the owner's word of 2026-12-24, relayed by the sprint's lead: a wish may "when it finishes or protects work I have already approved", and VH-250's steps 10 and 11 wait for this one. Wish VH-254.2 would have had `src/main.ts` pass the key itself; no test runs that file, so a wrong key there would lose a remembered language with every check green, where the short file kept has a test. The names are read from the shared file, not passed on by `src/config/languages.ts`, as VH-260 settled for the key and as Name Graphics does. That file may now import a type: VH-260 kept it free of imports only for the root's comparison test, which UVT-37 retires. The files and the proofs are in `project/items/VH-261.md`.
+**Assumption:** VH-261.A1 — `src/i18n/preference.ts` is kept as that join, where the wish deletes it — undo: pass the key at `src/main.ts`'s two calls and delete the file and its test.
+**Supersedes:** none
+**Deferred:** VH-261
+
 ## 2026-12-24 — VH-260 — The Finisher reads the University's brand and the language key from `../shared/`, in three stages, and keeps no copy
 
 **Decision:** The colours, then the logo with Lora and its licence, then the language key are read from `../shared/brand/uon/` and `../shared/core/language-preference.ts`, each of this tool's copies deleted as its readers switch, so the brand is changed in one place. The logo and the font are still found by name at build time, as VH-92 has it, and from stage 2 a test fails when either is missing.
