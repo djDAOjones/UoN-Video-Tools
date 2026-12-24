@@ -18,7 +18,6 @@
 - VNG-5 — the form: a name and up to three lines, measured in the face the export draws, each problem at its field with what to do, the style said, the size and what to save chosen by buttons, in three numbered steps and three languages, its VoiceOver journeys declared (2026-12-24) — see decisions
 - VNG-18 — the accessibility run's 304 tests four at once, 142 to 144 s where one at a time took 551, row for row the same; one journey no longer timed by the machine (2026-12-24) — see decisions
 - VNG-19 — the accessibility tests' browser on a Mac leaves its lowest-priority work undone, the parent's likely mend for tests stopping for seconds; the same 529 tests and rows (2026-12-24) — see decisions
-- VNG-21 — the accessibility check of a focus ring asks a link that wraps for the perimeter WCAG 2.2 defines, in the parent's bytes (UVT-50); nothing anyone sees changes (2026-12-24) — see decisions
 - VNG-20 — a letter no typeface has is refused on Linux as on a Mac: a typeface's picture of an empty place is no letter (2026-12-24) — see decisions
 
 ## Phase 1 — the seed, the brand packs and the output format

@@ -16,7 +16,7 @@ changes with it. Nothing anyone sees changes.
 
 Updated: 2026-12-24
 
-Next step: None.
+Next step: the parent's stage 2, once stage 1 is on main.
 
 Open question: None.
 
