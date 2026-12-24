@@ -29,6 +29,7 @@
 - UVT-40 — the kit's text area and select, the browser's own controls in Carbon's styles, each described by its help, its problem or its lock's reason and by every id it is given; and `TextField` with its help kept beside its problem, or locked with a reason, only when asked for (2026-12-24) — see decisions
 - UVT-43 — the kit's file picker, the browser's own input in a box that takes a dropped file or says beside it, aloud, why not, the reason gone when its cause is; and a file dropped elsewhere no longer replaces the page (2026-12-24) — see decisions
 - UVT-39 — the page kit's progress bar, the browser's own, named and described by its tool's words with none of its own, its edge and fill at 3:1 and its shape kept with colours forced (2026-12-24) — see decisions
+- UVT-49 — the file picker's keyboard check no longer fails by chance on Linux: it presses only once the page has the request to hand its chooser over; the picker itself was sound (2026-12-24) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26
 

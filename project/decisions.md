@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-49 — A check presses for a file chooser only once the page has the request to hand it over
+
+**Decision:** The two checks that open the page kit's file picker wait for the answer to a script run in the page between asking for the chooser and pressing. The picker is unchanged. Because Playwright does not wait for its own request to reach the page, and on Linux a press could arrive first: the browser then opened the chooser itself and the check waited for nothing.
+**Rationale:** Run 51647605653 failed so once. On GitHub's Ubuntu the old line then failed 19 of 400 times (run 51650628769) and 25 of 300 (run 51655275604); in every one of the 25 the page heard its chooser cancelled, which is what it hears when nothing has asked for it, and in the four whose messages were printed the key was answered before the request. The mended check passed 1,000 of 1,000 with Enter, 300 of 300 with Enter on a busy machine and 300 of 300 with Space (run 51655275604). The script's answer is enough because Chromium takes scripts and that request by one ordered way (its source at 141.0.7390.37: the switch is in the page's own process, and neither message is among those sent by the quicker way), and keys by another. A person is not affected: their chooser opens. Space never failed in 200 presses of the old line, so the Finisher's two checks written the same way, by Space and by pointer, are left to its ledger as wish UVT-49.1. Digest rule applied: house-conventions, by its checklist for `shared/`: no behaviour changes.
+**Assumption:** UVT-49.A1 — opened on the lead's word, to fix at its cause a check that failed by chance on Linux — undo: revert its commits
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-46 — It stands, though opened without his word, and wish UVT-26.3 becomes an item
 
 **Decision:** At 15:06 in the chat "Questions needing answers": the lead opened UVT-46 without asking him, and wants another item because on a very narrow screen with doubled text some shared buttons run outside their box (wish UVT-26.3); is that all right? "Yes to both". Because, as he was told, UVT-46 is finished and checked, and the fault affects people who enlarge text.
