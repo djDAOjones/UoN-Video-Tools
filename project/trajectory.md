@@ -15,6 +15,7 @@
 
 ## The shared base — the owner's word of 2026-12-24
 
+- UVT-48 — the page kit at 320 px with the text at twice its size: the question's answers stay in its box, the hidden status line no longer widens the page, and the name of a group of fields has room under it for the focus outline below; RE in Schools' own rule for that is gone (2026-12-24) — see decisions
 - UVT-26 — the lobbies on the page kit's styles and RE in Schools on its theme, frame, status line, question, notices, steps, fields, checkboxes and progress bar, their own copies deleted; RE in Schools' status line now says its notices and a subtitle's problem, and its fields fit narrow windows at large text sizes (2026-12-24) — see decisions
 - UVT-34 — encoding, storing and saving in `shared/media/` and `shared/core/media/`, each setting and stored name an argument; the Finisher uses them there (VH-250's step 6), its copies deleted, 95 of its tests held in the shared suite and its own settings guarded by its own tests (2026-12-24) — see decisions
 - UVT-33 — reading and timing in `shared/core/media/` and `shared/media/`, each setting an argument; the Finisher reads them there (VH-250's step 5), its copies deleted, 121 of its test cases held in the shared suite and its own settings guarded by its own tests (2026-12-24) — see decisions
@@ -26,6 +27,7 @@
 - UVT-25 — the page kit in `shared/`: its theme and page styles as mixins, ten parts, and a proof page only the gate opens, each at AAA in light and dark; and an empty place, already joined, for each part still missing (UVT-38 to UVT-44) (2026-12-24) — see decisions
 - UVT-38 — the kit's checkbox, the system's own box with its help and its reason for a lock tied to it; and `Choice` with a line under each option, a colour swatch and a locked state, as buttons, each only when asked for (2026-12-24) — see decisions
 - UVT-40 — the kit's text area and select, the browser's own controls in Carbon's styles, each described by its help, its problem or its lock's reason and by every id it is given; and `TextField` with its help kept beside its problem, or locked with a reason, only when asked for (2026-12-24) — see decisions
+- UVT-43 — the kit's file picker, the browser's own input in a box that takes a dropped file or says beside it, aloud, why not, the reason gone when its cause is; and a file dropped elsewhere no longer replaces the page (2026-12-24) — see decisions
 - UVT-39 — the page kit's progress bar, the browser's own, named and described by its tool's words with none of its own, its edge and fill at 3:1 and its shape kept with colours forced (2026-12-24) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26

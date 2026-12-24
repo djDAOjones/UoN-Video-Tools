@@ -47,7 +47,7 @@
 
 ### The gate's speed — the owner's word of 2026-12-23
 
-- [~] UVT-24 — The gate made faster: RE in Schools' 305 accessibility tests, 12 of the gate's 19 minutes on CI, run side by side, no test deleted or skipped — since 2026-12-23 — (from: PLAN-19, 2026-12-23)
+- [!] UVT-24 — The gate made faster: RE in Schools' 305 accessibility tests, 12 of the gate's 19 minutes on CI, run side by side, no test deleted or skipped — since 2026-12-23 — (from: PLAN-19, 2026-12-23) — blocked: the owner's trial push of `owner-UVT-24-1` (PLAN-26)
 
 ### The repository's history — the owner's word of 2026-12-12 — CLOSED 2026-12-17
 
@@ -58,7 +58,6 @@
 - [ ] UVT-35 — Offline: the Finisher's offline cache and service worker in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: to land, the owner lands the signed wording (PLAN-20.4)
 - [ ] UVT-41 — The page kit's opening panel and help tip — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
 - [ ] UVT-42 — The page kit's dialog and problem report, and no typed word in a report — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: its third commit, UVT-41
-- [ ] UVT-43 — The page kit's file picker — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
 - [ ] UVT-44 — The page kit's trim range — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
 
 ## Next

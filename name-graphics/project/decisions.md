@@ -19,6 +19,14 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-7 — One fixed timing for every name graphic
+
+**Decision:** At 15:04 in the chat "Questions needing answers": every name fades in over 2 seconds, stays for 6 and fades out over 2, whether it has one line or three; keep that, or let people change it? "Keep one fixed time". Both styles keep it, and the form has no field for it. Because, as he was told, the form stays simple, and someone who needs longer can extend the PNG in their video editor.
+**Rationale:** Recorded under PLAN-34; the parent's PLAN-32 says where the choice was read. He was told that he had chosen the timing for the University style, that the plain style copies it, and that the brief still asks whether people should be able to change it. The other choices were a "how long it stays" field starting at 6 seconds, a new piece of work, or a longer hold for three lines. The fade out is 1.92 s (PLAN-18), which the question gave as 2: nothing changes. This answers wish PLAN-18.9, retired. The brief's open question is in his signed file: wish VNG-7.2.
+**Reviewed:** VNG-5.A3, VNG-6.A2, VNG-7.A6
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-7 — Stage 4: the University's page offers its own style first; its logo comes from the text the page already carries
 
 **Decision:** The University build's step 2 is a choice, "Blue bar with logo" then "Dark bar", opening on the first; the neutral build says its one style as before. The graphic's logo is made from the pack's logo file as the page already carries it, asks the network for nothing, and is waited for by the preview and by each file. Where it does not load, nothing is made in that style, the page says so, and the neutral style still works. Because VNG-8 draws the page's logo from that same text, and a second copy to fetch would be one more thing to fail.
