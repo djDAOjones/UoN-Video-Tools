@@ -590,3 +590,13 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** 2026-10-05 — V3-CONFIRM — The OneDrive working copy, corrected after Codex's check
 
 **Deferred:** none
+
+## 2026-11-26 — VH-226 — Widened to the UoN Video Tools restructure: one repository, each tool a folder, shared code by path, three ledgers
+
+**Decision:** VH-226 is the whole restructure, not a folder rename: this repository becomes `djDAOjones/UoN-Video-Tools`, the Finisher moves as one block into `finisher/`, Video Name Graphics' history is merged in under `name-graphics/`, code two tools need lives in `shared/` imported by path under one install at the root, editions of one tool are build-time modes inside it, and the root holds a parent ledger (`UVT-n`) that owns the root, `shared/` and `lobby/` — on the owner's word of 2026-11-25.
+
+**Rationale:** The owner's words of 2026-11-25, verbatim: "the parent project should be UoN Video Tools, and there are standalone tools within that which share a lot of base code, the tools include the Video Name Graphics Generator and the Video Finisher (which soon must be split into staff and student versions). We need to figure out how to maintain a shared code base and differences." The options and the fifteen decisions are in `reviews/2026-11-25/UoN-Video-Tools-restructure-prompt.md`, answered "approves everything", the three rewritten rows "accept all, proceed". A throwaway spike outside OneDrive on 2026-11-26 proved the lift (15,180 pure renames, the tree equal), the merge (every cited SHA and tag resolves), one install (no version change), the three gates green, each ledger read from its own folder, and the service worker held to its folder; `RESTRUCTURE-LOG.md` in the parent folder holds the evidence. The parent folder has no contract and no hooks until the parent's ledger is founded. The side folders stay where they are (D11).
+
+**Supersedes:** 2026-10-28 — PLAN-8 — VH-225 raised: the app renamed UoN Video Finisher, before VH-203, on the owner's word
+
+**Deferred:** VH-129
