@@ -19,6 +19,13 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-18 — VNG-18 ships: the accessibility run four at once, in about a quarter of its time
+
+**Decision:** VNG-18 ships, its criteria met: `WORKERS` in `tests/a11y/playwright.config.ts` is 4, the one place it is set, and `progress-quiet-and-stop` holds its stand-in at 60% until the box is off. Because three whole runs gave a one-worker run's 304 results and 115 rows in 142 to 144 s, not 551.
+**Rationale:** The runs and their comparison are in `project/items/VNG-18.md`. The pack's file is edited by hand, as RE in Schools' is, so a pack refresh must keep the setting (the parent's wish UVT-24.2). RE in Schools' tests have at times stopped for seconds at four at once, for a cause the parent's UVT-24 is still looking for; none did here, and its mend belongs in both tools. The Mac's one-minute load, under 30 as each run started, was 31 to 40 as they ended and 45 once between two, other work running too; since the queue looks at the load only at a start, the lander's gate is to run this part alone, after the Finisher's, from the first top that holds this change. Whoever changes the number, or the gate's order, measures the load again: this Mac has frozen at a load over 50. Two other checks that depend on how soon the machine lets them look are wish VNG-18.1. Digest rule applied: house-conventions (a number has one home; no test weakened).
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-18 — Opened: the accessibility run's tests run four at once, as RE in Schools' do
 
 **Decision:** `npm run a11y` runs its tests four at once, with no test, limit or check removed or loosened, before VNG-7 and VNG-8 add their states. Because VNG-6's page took the run from 259 s to 551 s, and one heavy run on the owner's Mac may take ten minutes at most.

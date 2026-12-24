@@ -20,7 +20,7 @@ UVT-24 did for RE in Schools.
 
 Updated: 2026-12-24
 
-Next step: the journey `progress-quiet-and-stop` made safe on a busy machine, then the setting.
+Next step: None; shipped 2026-12-24.
 
 Open question: None.
 
@@ -34,3 +34,7 @@ Open question: None.
 ## Notes
 
 - 2026-12-24 — Opened from the parent's wish UVT-24.1. The owner's words, as the parent's PLAN-24 records them, are for every tool; none is recorded for this item alone.
+- 2026-12-24 — The three runs, one after another on the owner's Mac with other work on it: 144, 142 and 142 s, 304 passed in each, against 551 s with one worker on the lander's run of 43b95e42. Compared by test and by row: the same 304 tests, each once, with the same rows, states and reasons, and the same 115 rows of the report with the same methods and counts. The slowest test is 16.4 s, as before, nearly all of it the slow pass's fixed waits. The one-minute load, under 30 at each start, was 31 to 40 at each end, and 45 once in between.
+- 2026-12-24 — `progress-quiet-and-stop` had 600 ms between seeing 60% and the line's words at 75%. Its stand-in now goes no further than 60% until the page says the box is off, so the 75% it must keep quiet is always passed while it is watched. Tried by reading the line 1.5 s late on purpose: the old journey failed a right page, "75% done" already said, and the new one passed.
+- 2026-12-24 — Codex (gpt-6.3-astra), read only: PASS: no shared mutable test state, and no new false pass or failure found. Its two findings on other checks' waits are wish VNG-18.1; its two smaller points, a comment on what the server answers put right, and the journey's description, older than this item, left.
+- 2026-12-24 — Close. The owner's instructions still in force for this item: none is recorded.
