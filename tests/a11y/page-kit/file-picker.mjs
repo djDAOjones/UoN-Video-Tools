@@ -71,6 +71,12 @@ const files = (...names) => {
 };
 const DROPS = { several: [NOTES, OTHER], wrongKind: [PICTURE] };
 
+// The chooser that a press opens. Playwright asks the page to hand its choosers over once something waits for one, and does
+// not wait for the answer; a press reaches the page by another way and can overtake it, and then the browser opens the
+// chooser itself and no test hears of it (UVT-49). A script run in the page goes the same way as that request and after
+// it, so the press waits for the script's answer.
+const chooserOf = async (page, press) => (await Promise.all([page.waitForEvent('filechooser'), page.evaluate(() => true).then(press)]))[0];
+
 // One step of a drag of files from outside the page, at the middle of what is under the pointer. In Chromium it is the
 // browser's own drag, which finds what is under it itself; the other engines give a test no such drag, so there the
 // events are sent to what the page says is under that point, and a drop where the page has said that one does nothing is
@@ -256,7 +262,7 @@ export const filePicker = ({ path, setup, toTop }) => ({
     state: 'page-kit-file-picker',
     steps: [{ focus: PICKER }],
     check: async ({ page }) => {
-      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press(key)]);
+      const chooser = await chooserOf(page, () => page.keyboard.press(key));
       await chooser.setFiles(files(NOTES));
       return !chooser.isMultiple() && same(await shows(page), resting(FORMS['en-GB'], { file: NOTES })) && (await page.evaluate((selector) => document.activeElement === document.querySelector(selector), PICKER));
     },
@@ -294,7 +300,7 @@ export const filePicker = ({ path, setup, toTop }) => ({
         };
         await press(LET_GO, 60);
         const gone = await shows(page);
-        const [chooser] = await Promise.all([page.waitForEvent('filechooser'), press(PICKER, 20)]);
+        const chooser = await chooserOf(page, () => press(PICKER, 20));
         await chooser.setFiles(files(NOTES));
         const pressed = await shows(page);
         // Each of two pickers takes its own drop, the pointer showing that it would, and the other is left as it was.
