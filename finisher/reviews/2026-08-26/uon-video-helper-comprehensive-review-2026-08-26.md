@@ -280,7 +280,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High for partial-write handling; Medium-high for browser-specific save failure
 - **Classification:** Confirmed defect plus strongly supported lifetime risk
 - **Category:** Data integrity / filesystem ownership
-- **Location:** [src/media/opfs.ts](../../src/media/opfs.ts), [src/media/save.ts](../../src/media/save.ts), [src/main.ts](../../src/main.ts), [src/workers/job.worker.ts](../../src/workers/job.worker.ts)
+- **Location:** [src/media/opfs.ts](../../../shared/media/opfs.ts), [src/media/save.ts](../../../shared/media/save.ts), [src/main.ts](../../src/main.ts), [src/workers/job.worker.ts](../../src/workers/job.worker.ts)
 - **Affected component or flow:** Mux write → postcondition check → OPFS-backed `File` → picker/download → cleanup
 - **Evidence:** The sync writer ignores the returned byte count, although the [File System Standard requires callers to account for partial writes](https://fs.spec.whatwg.org/#api-filesystemsyncaccesshandle-write). Verification exceptions are swallowed. Fallback download returns immediately after `anchor.click()`, after which main discards the backing OPFS entry; the standard notes that such a `File` may become unreadable after entry removal. A new job can also delete a result while picker streaming is active.
 - **Current behaviour:** Corrupt or partially consumed output can be reported as ready/saved. The picker can also select the original source destination; no same-entry check protects the “source never modified” invariant.
@@ -399,7 +399,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** Medium
 - **Classification:** Strongly supported risk
 - **Category:** Filesystem concurrency / silent data loss
-- **Location:** [src/media/opfs.ts](../../src/media/opfs.ts)
+- **Location:** [src/media/opfs.ts](../../../shared/media/opfs.ts)
 - **Affected component or flow:** New workspace creation and cross-tab orphan sweeping
 - **Evidence:** A directory becomes visible before its live claim is obtained. Sweep briefly acquires and releases a candidate lock while classifying, then removes the directory later outside that lock.
 - **Current behaviour:** Classification and deletion are not one atomic critical section.

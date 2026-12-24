@@ -15,6 +15,7 @@
 
 ## The shared base — the owner's word of 2026-12-24
 
+- UVT-34 — encoding, storing and saving in `shared/media/` and `shared/core/media/`, each setting and stored name an argument; the Finisher uses them there (VH-250's step 6), its copies deleted, 95 of its tests held in the shared suite and its own settings guarded by its own tests (2026-12-24) — see decisions
 - UVT-33 — reading and timing in `shared/core/media/` and `shared/media/`, each setting an argument; the Finisher reads them there (VH-250's step 5), its copies deleted, 121 of its test cases held in the shared suite and its own settings guarded by its own tests (2026-12-24) — see decisions
 - UVT-27 — the University's brand kept once, in `shared/brand/uon/`, its bytes unchanged and each file held to a fixed SHA-256; the lobbies, RE in Schools (its logo and colours) and, by VH-260, the Finisher read it, their built pages drawn as before (2026-12-24) — see decisions
 - UVT-29 — the engine's map: 38 of the Finisher's 51 engine files go to `shared/` whole, six in part, seven stay; each file's settings, tests and RE in Schools counterpart listed, the moves filed as UVT-31 to UVT-35, VH-250's steps restated (2026-12-24) — see decisions

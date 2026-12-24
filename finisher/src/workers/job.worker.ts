@@ -26,6 +26,7 @@ import {
   checkEncodeSupport,
   inspectCapabilities,
 } from '../../../shared/media/capability'
+import { CancellationRegistry } from '../../../shared/media/cancellation'
 import { measureContentClass } from '../../../shared/media/content-class'
 import {
   declaredExtent,
@@ -34,8 +35,11 @@ import {
   shortfall,
 } from '../../../shared/media/ends-early'
 import { keptRangeOnFrames } from '../../../shared/media/kept-range-frames'
+import { OpfsWorkspace, sweepOrphanedJobs } from '../../../shared/media/opfs'
 import { requireReadableOutputVideo } from '../../../shared/media/output-integrity'
+import { RetainedResults } from '../../../shared/media/retained'
 import { inspectFile, openInput } from '../adapters/source-file'
+import { JOB_STORE } from '../config/job-store'
 import {
   CONTENT_CLASSES,
   OUTPUT_SAMPLE_RATE,
@@ -65,18 +69,16 @@ import {
   MADE_LENGTH_LOG_ROUNDING_SCALE,
   PREFLIGHT_LIMITS,
   REMAKE_ALIVE_INTERVAL_MS,
+  SAVE_LEASE_LIMIT_MS,
 } from '../config/thresholds'
 import { KEPT_EDGE_TOLERANCE_SECONDS, KEPT_RANGE_LIMITS } from '../config/trim'
 import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
 import { cardTellsMade } from '../media/ends-early'
-import { OpfsWorkspace, sweepOrphanedJobs } from '../media/opfs'
 import { JobFailureError, classifyFailure, failureReasonFor, type FailureCode } from './failure'
 import { runPipeline } from '../media/pipeline'
 import type { PreflightSummary } from '../media/preflight'
 import { calibrationProbe } from '../media/probe'
 import { brandingAllowanceSeconds, drawTitleCardFrame } from '../media/title-card-frame'
-import { CancellationRegistry } from './cancellation'
-import { RetainedResults } from './retained'
 import type { TitleCardRequest, WorkerOutbound, WorkerRequest } from './protocol'
 
 const bootAt = performance.now()
@@ -155,9 +157,9 @@ const running = new CancellationRegistry()
 /**
  * Finished jobs whose scratch still holds a file the main thread may read,
  * with the leases that keep a save from being deleted mid-stream. The rules
- * live in `retained.ts` so they can be tested without booting the worker.
+ * live in `shared/media/retained.ts` so they can be tested without booting the worker.
  */
-const finished = new RetainedResults()
+const finished = new RetainedResults(SAVE_LEASE_LIMIT_MS)
 
 // The worker has its own module scope, so `main.ts:32` does not reach it and
 // every debug line the job emitted was reaching a production console (VH-40).
@@ -168,12 +170,12 @@ if (!import.meta.env.DEV) setMinimumLogLevel('info')
 // A crashed or force-closed tab leaves scratch behind, and the user's disk is
 // not ours to fill (AGENTS.md -> "OPFS working-store checklist").
 //
-// No argument, and that is now correct rather than an omission: OPFS is
+// No job ids, and that is now correct rather than an omission: OPFS is
 // origin-scoped, so at boot this sees OTHER TABS' directories and knows none of
 // their job ids. What protects them is the Web Lock each live job holds — see
 // `sweepOrphanedJobs`. Passing this worker's own ids would be theatre; it has
 // none yet (VH-35).
-void sweepOrphanedJobs()
+void sweepOrphanedJobs(JOB_STORE)
 
 /**
  * The worker's own egress watch, for acceptance criterion 9.
@@ -279,7 +281,7 @@ async function handleProcess(
       : null
     throwIfAborted(signal)
 
-    workspace = await OpfsWorkspace.open(jobId)
+    workspace = await OpfsWorkspace.open(jobId, JOB_STORE)
     const result = await runPipeline({
       input: openInput(file),
       shape,
