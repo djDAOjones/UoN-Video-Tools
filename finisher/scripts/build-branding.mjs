@@ -232,12 +232,8 @@ function run(argv) {
 async function appModule(path) {
   const { module } = await runnerImport(path, {
     logLevel: 'error',
-    // The edition's define too: `src/config/branding.ts` reads it (VH-129). The
-    // tails it builds are the same for both editions.
-    define: {
-      __BRANDING_DIR__: JSON.stringify('branding/'),
-      __EDITION__: JSON.stringify('staff'),
-    },
+    // The branding settings read the edition (VH-129). Both editions use the same internal tails.
+    define: { __EDITION__: JSON.stringify('staff') },
   })
   return module
 }

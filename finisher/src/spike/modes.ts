@@ -10,7 +10,8 @@
  */
 
 import { PRESETS, outputShapeFor } from '../config/presets'
-import { CLOSING_TAIL_SECONDS, resolveBrandingBase, type BrandingMode } from '../config/branding'
+import { resolveBrandingBase } from '../adapters/branding-base'
+import { CLOSING_TAIL_SECONDS, type BrandingMode } from '../config/branding'
 import { buildFixture } from '../acceptance/fixtures'
 import { inspectFile, openInput } from '../media/inspect'
 import { OpfsWorkspace } from '../media/opfs'
