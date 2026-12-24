@@ -34,6 +34,80 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-36 — Name Graphics' preview and making messages drafted in Chinese and Malay, unreviewed
+
+**Decision:** Name Graphics' 21 messages for the graphic's preview, making and saving have machine drafts in zh-Hans and ms-MY, from the frozen `shared/i18n/seeds/name-graphics-vng-6.json`, unreviewed, so VNG-6's page can land with no message missing in either language. On the owner's go-wide word of 2026-12-24, which names these drafts as a wish that may become an item.
+**Rationale:** `node scripts/translations.mjs draft` took 21 of 21 in each language, none made from English changed since; the register goes from 566 to 587 rows, its 566 earlier rows unchanged, and Name Graphics' two tables are the only ones written. The owner's word is point 8 of the go-wide message, "VNG-6's Chinese and Malay drafts included": written for him by the sprint's lead, and taken as his because his next message calls it his own and adds to it (PLAN-24.A1). The drafts were made in VNG-6's lane; read again here against the English and the drafts already in: each placeholder is the English's, and the graphic keeps the words the page already uses, 姓名字幕 and "grafik". UVT-30's entry counted 18 of these messages; VNG-6 has 21. No person who reads either language has checked them: the colleagues' next request asks for them (UVT-5), and the pages keep their machine-translation note. Digest rule applied, house conventions: code in `shared/` closes with every tool that imports it green; Name Graphics' unit tests are, and the whole gate is the landing's.
+**Supersedes:** none
+**Deferred:** UVT-5
+
+## 2026-12-24 — UVT-37 — The plan: the test that compares the Finisher's language code with the shared copy goes just before the Finisher's copy does
+
+**Decision:** `scripts/shared-language.test.mjs` is retired in the commit under the Finisher's VH-261, and all of it lands in one push; one check it made, that the remembered language's key is never defaulted, moves to `shared/core/language/preference.test.ts`, and a new test reads the Finisher's real translation sheet.
+**Rationale:** UVT-15 set this order on 2026-12-08: the test reads five of the Finisher's files by path, so the root's gate would fail the moment VH-261 deletes them, and one commit may not write both ledgers. Rule 7 allows no test to be deleted to pass a gate; this one goes because its second copy does, as UVT-15's criteria planned; `project/items/UVT-37.md` says, check by check, what holds each thing now. Opened on the owner's word of 2026-12-24 that a wish may become an item "when it finishes or protects work I have already approved", relayed by the sprint's lead.
+**Supersedes:** none
+**Deferred:** UVT-37
+
+## 2026-12-24 — UVT-14 — Signed: RE in Schools' ledger takes the prefix `RES` and the drafted wording
+
+**Decision:** RE in Schools' own ledger is founded with the prefix `RES` and the brief, profile and rules as drafted, on the owner's word. The commit-ID check can now hold a ledger to its founding commit; no ledger uses that yet.
+**Rationale:** Asked "May RE in Schools have its own record, with this prefix and the drafted wording?", the owner answered on 2026-12-24: "Yes, with RES". The signed files' digests are in the item file, so step 2 lands the words he read. Step 1 is cut in two: the commit-ID check is the root's alone and lands now; the media check is in `re-schools/` and waits for UVT-27 on main. The founding commit waits for him to land PLAN-20's wording, which the signed lines build on, and is his to land. His answer is the review that wish PLAN-23.5 kept, so that wish is retired.
+**Items:** UVT-14
+**Supersedes:** none
+**Deferred:** UVT-14
+
+## 2026-12-24 — UVT-25 — The page kit's shape: styles as mixins, words and marks as arguments, one proof page only the gate opens
+
+**Decision:** The kit is `shared/styles/`'s Carbon theme and page styles, as Sass mixins a tool includes last, and `shared/ui/`'s parts, which take their words, marks and band class as arguments; each is proved on `shared/gallery/`, one page the root's gate builds and nothing publishes. Because the order of the built CSS decides who wins over Carbon, and the two tools' words and marks differ.
+**Rationale:** The criteria are PLAN-20's, in `project/items/UVT-25.md`. Loading the theme writes Carbon's own styles; the kit's rules fall where the mixin is included, after each component a tool adds, and `scripts/build-gallery.test.mjs` holds the skip link's to coming last. The deploy is held by the same file: neither the workflow, the package's scripts nor the two lobby builders name the page.
+**Assumption:** UVT-25.A1 — where the two tools' copies differ, the kit takes Name Graphics' with what RE in Schools' accessibility run had added: two colour tokens and Carbon's parts changing at once, not fading — undo: drop the rule and the two lines.
+**Assumption:** UVT-25.A2 — the proof page's greys are a copy of Name Graphics' neutral ones until UVT-28 brings that pack to `shared/brand/` — undo: import the pack there.
+**Assumption:** UVT-25.A3 — the header is one slot, the logo first, so a tool passes an image or a drawing — undo: a logo argument of its own.
+**Assumption:** UVT-25.A4 — the segmented choice comes in stage 3, not 4, since the language switcher is made of it — undo: none needed.
+**Assumption:** UVT-25.A5 — a notice is Name Graphics' and the Finisher's plain region with a rail, in four kinds, not Carbon's notification as RE in Schools draws it: that brings an icon and a live region of its own, where the kit's status line alone speaks — undo: draw `InlineNotification` in `notice.tsx`.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — PLAN-24 — The owner widens the sprint
+
+**Decision:** Claude and Codex go as wide as possible: `gate/**` pushes for full checks; cloud lanes; Fable, under 70%, for the hardest designs and for faults that have beaten Opus; wishes finishing or protecting approved work as items; and work waiting only on him, built on a branch and held. Signed files stay his to push; VH-246 and the Finisher's icebox stay parked. Limits include: one heavy run at a time on the Mac; above load 30, start nothing that runs tests; nothing new at 90% on all models; going wide ends at his usage reset. Of PLAN-19, only lanes' and Codex's workplaces change. Because he has until 01:50 on 25 December to use two weeks' compute.
+
+**Rationale:** The owner's words, 2026-12-24, UK time. At 01:50: "fan out as much as possible, as I have 24 hours to use 2 weeks worth of compute. create a prompt to rally turbo charge progress through large use of compute, both claude and codex. this should be a message to the current opus orchestrator." The lead wrote that go-wide message at 01:51 for him to send. At 01:54 came his "Three additions to my sprint and go-wide messages. Where they differ from them, these win." At about 01:55 he set the lead's own model to Fable 5.2, at extra effort, in the app.
+
+The go-wide message opens "go as wide as you can", says "I have 24 hours, until 01:50 on 25 December, to use two weeks' worth of compute. Spend it, Claude and Codex both. Judge yourself by reviewed stages landed on main, not by tokens used. My opening message still holds; where this differs, this wins", and allows, by its numbers:
+
+1. Every lane that can move kept moving; where one waits, its next stage built ahead on its branch.
+2. Reading, checking and independent parts split over subagents and workflows inside each chat.
+3. "Keep Codex busy all the time: writing well-specified stages in worktrees of their own, drafting blind, reviewing every branch. Up to three rechecks where the fault is real harm."
+4. "Use Fable for the hardest designs and for faults that have beaten Opus. Name it at the start."
+5. "You may push branches named gate/\*\* to GitHub to run the full check there. I know the repository is public, so unfinished code will be visible."
+6. "You may run lanes as cloud sessions, on branches of their own. Codex reviews their work from here."
+7. "Anything that waits only on me may be built on a branch and held, the translators' page included. If my answer goes the other way, drop it."
+8. "You may turn a wish into an item when it finishes or protects work I have already approved, VNG-6's Chinese and Malay drafts included. The Finisher's icebox and VH-246 stay parked."
+9. "Main first: if main or its deploy is red, mending it is the only work."
+10. "The never list in my opening message stands, except for 4 to 8 above. Signed files, workflows included, are still mine to push: gather them into one checked commit and give me one command." That list: "A new dependency; destructive Git (a force-push, a history rewrite, deleting an unlanded branch); finisher/samples/; the brief, the rules or the contract; the profile beyond the one line above; anything on Xerte; a secret; approving a permission prompt for a sub-chat. A sub-chat stuck on a prompt is waiting on me, so tell me."
+11. "No test deleted, skipped or weakened to go faster."
+12. "One line per landing. The full table at 09:00, at 18:00 and at the end, with one batch of five questions at most, recommendation first."
+13. "My number for the orchestrate verb's rule 7 is 100 wakes or starts. Don't stop to ask me for "go" before then."
+
+His three additions, which win where they differ:
+
+- The Mac: "One heavy run at a time across this whole Mac, not one per project." "When the load is above 30, start nothing that runs tests: read, plan, draft and use Codex instead." It froze twice on 12 December at a load over 50, and a freeze stops every chat in both sprints, Pattern Mapper's and this one. He is telling Pattern Mapper to run its heavy runs through the lead's queue, `heavy.py`, and asks: "Give runs from ~/pm-worktrees/land the same first place as your own lander's, keep the way it is called unchanged, and tell me when that is done." "UVT-24, the faster gate, goes to the front for the same reason."
+- Usage, the bars shared with two other sprints and read at each wake: "Fable at 70%: new work on Opus only." "Either bar at 85%: the first line of your next message to me is "press the reset"." "All models at 90%: start nothing new, and finish and commit what is running." At 100% every chat on the account stops and none restarts itself. "When the bars fall back to near zero, I have pressed the free reset. Going wide ends there, and the sprint carries on at its earlier size." The 90% mark takes the place of the opening message's "Stop starting work at 95%".
+- His answers, "the cheapest thing you can get": "Keep one list of what waits on me at the top of every report, each as one question with your recommendation." He knows of UVT-14's record and prefix, UVT-19's mock-up to try, PLAN-20's draft to sign and UVT-23's music, and answers none of them there.
+
+His opening message's other limits still hold, these among them: "Read the bars with the app's usage tool before every start", as well as at each wake; "name the model and effort at every start"; and, the three rechecks of point 3 notwithstanding, "no more than three findings per item reach me".
+
+PLAN-19 had each item built in its own worktree and Codex writing in a lane's worktree: a lane may now be a cloud session on a branch of its own (point 6), and Codex's stages are written in worktrees of their own (point 3). At this writing he has pushed no signed file and has not said he has tried the translators' mock-up: the `owner-…` branches wait, and UVT-19's step 3 stays held from `main` (PLAN-23.A1). IDs issued under it: UVT-31 to UVT-35, the engine's five moves, filed by UVT-29's chat; UVT-36, VNG-6's Chinese and Malay drafts. A review of what going wide allowed is wish PLAN-24.1.
+
+**Assumption:** PLAN-24.A1 — the go-wide message is taken as his word because his next message calls it his and adds to it; he did not send it back — undo: stop what points 4 to 8 allow.
+
+**Assumption:** PLAN-24.A2 — the queue, `~/UoN-Video-Tools-work/heavy.py`, holds every test run started through it until the Mac's load is below 30, lets light runs (one file, a lint, a type check) run side by side below it, and gives UVT-24's worktrees second place, behind the landers — undo: run light runs without `--light` and empty the script's `SECOND` list; the copy `heavy.before-0200.py` beside it is the earlier queue, which has neither his load limit nor `~/pm-worktrees/land`'s first place.
+
+**Supersedes:** 2026-12-23 — PLAN-19 — The owner's sprint: parallel lanes, one lander, Codex on gpt-6.3-astra at max, and UVT-24 opened for the gate's speed
+
+**Deferred:** none
+
 ## 2026-12-24 — UVT-33 — The Finisher's reading and timing code added to `shared/`, every setting an argument
 
 **Decision:** Twelve of the Finisher's files, and the general parts of `pipeline.ts` and `ends-early.ts`, are added to `shared/core/media/` and `shared/media/`, each setting a required argument; the Finisher keeps its own copies until VH-250's step 5. Because general code starts in `shared/` (PLAN-20).
