@@ -53,7 +53,7 @@ function StartAgain() {
         <Question
           title="Keep the example you made?"
           keepLabel="Keep it"
-          discardLabel="Discard it and start again"
+          discardLabel="Discard it and start again with a new one"
           onKeep={() => answered('Kept. Nothing has changed.')}
           onDiscard={() => answered('Discarded. You can start again.')}
         >
@@ -81,11 +81,16 @@ export interface GalleryProps {
   readonly plain: boolean
   /** The language the page opens in. */
   readonly opensIn: LanguageTag
+  /** A language chosen waits for the event `gallery-language`, as a tool's does while its words are on their way. */
+  readonly isHeld: boolean
 }
 
 /** The page. */
-export function Gallery({ plain, opensIn }: GalleryProps) {
+export function Gallery({ plain, opensIn, isHeld }: GalleryProps) {
   const [shown, setShown] = useState(opensIn)
+  const showLater = (tag: LanguageTag) => {
+    window.addEventListener('gallery-language', () => setShown(tag), { once: true })
+  }
   useLayoutEffect(() => {
     document.documentElement.lang = shown
   }, [shown])
@@ -102,7 +107,7 @@ export function Gallery({ plain, opensIn }: GalleryProps) {
             offered={plain ? [shown] : OFFERED}
             shown={shown}
             switched={words.switched}
-            onSwitch={setShown}
+            onSwitch={isHeld ? showLater : setShown}
           />
         </>
       }
