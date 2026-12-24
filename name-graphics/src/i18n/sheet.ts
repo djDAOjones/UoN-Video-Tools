@@ -85,6 +85,7 @@ export const WHERE: Readonly<Record<string, string>> = {
   'graphic.make.saveVideo': 'Step 3, the main button once a video has been made',
   'graphic.make.saveStill': 'Step 3, the main button once a still picture has been made',
   'graphic.make.again': 'Step 3, after the form is changed once a graphic has been made',
+  'graphic.make.stopped': 'Step 3, after the form is changed while a graphic is being made, shown and read out by screen readers',
   'graphic.make.cancelled': 'Step 3, after the person stops the work, shown and read out by screen readers',
   'graphic.make.failed': 'Step 3, when the work fails, shown and read out by screen readers',
   'graphic.make.failedLarge': 'Step 3, when the work fails at the larger size, shown and read out by screen readers',
