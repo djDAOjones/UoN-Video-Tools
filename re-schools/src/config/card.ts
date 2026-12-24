@@ -64,7 +64,7 @@ export const ENDING = {
   logoMaxWidth: 0.27,
   /** The space between two partners' logos. */
   logoGap: 0.06,
-  /** Nottingham Blue, `--uon-brand-blue` in `shared/brand/tokens.brand.css`. */
+  /** Nottingham Blue, `--uon-brand-blue` in `shared/brand/uon/tokens.css`. */
   uonGroundColour: '#10263b',
   /** The University's white logo: its width, centred. */
   uonLogo: { centreX: 0.5, centreY: 0.5, width: 0.3 },

@@ -26,7 +26,7 @@
  * Automation (`osascript`), because Homebrew's ffmpeg has no `drawtext`: a
  * transparent picture of them, overlaid by ffmpeg. That makes the internal
  * tails a Mac's to build, with Arial Bold and PingFang SC, the faces the page
- * draws in (`tokens.brand.css`).
+ * draws in (`../shared/brand/uon/tokens.css`).
  *
  * Usage: node scripts/build-branding.mjs [--masters <dir>] [--out <dir>]
  *        [--only official|internal] [--languages en-GB,zh-Hans,ms-MY]
@@ -242,11 +242,11 @@ async function appModule(path) {
   return module
 }
 
-/** A colour token from `tokens.brand.css`, as `[r, g, b]`. */
+/** A colour token from the brand's `tokens.css`, as `[r, g, b]`. */
 function brandColour(name) {
-  const css = readFileSync(join('src', 'styles', 'tokens.brand.css'), 'utf8')
+  const css = readFileSync(join('..', 'shared', 'brand', 'uon', 'tokens.css'), 'utf8')
   const hex = css.match(new RegExp(`${name}:\\s*#([0-9a-f]{6})\\b`, 'i'))?.[1]
-  if (!hex) throw new Error(`no ${name} in tokens.brand.css`)
+  if (!hex) throw new Error(`no ${name} in shared/brand/uon/tokens.css`)
   return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))
 }
 

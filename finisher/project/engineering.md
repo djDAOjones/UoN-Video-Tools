@@ -122,10 +122,10 @@ src/
   acceptance/              the §13 harness. Dev-only; not built.
   spike/                   maintainer probes. Dev-only; not built.
   styles/
-    tokens.brand.css       UoN palette, font stacks, and the colour roles assigned from them
-                           tokens.carbon.css, Carbon's structural tokens, is in
-                           ../shared/styles/ since UVT-2
-  assets/                  brand files that are wanted and optional at build time
+    app.css                the page's rules. The University's tokens.css is in
+                           ../shared/brand/uon/ since VH-260, Carbon's
+                           tokens.carbon.css in ../shared/styles/ since UVT-2
+  assets/                  a note only: the logo and Lora are in ../shared/brand/uon/
 test/
   ebu3341/                 signal synthesis + published expected values
   helpers/                 shared signal generators
@@ -194,7 +194,7 @@ This is not tidiness — it is how the four open decisions stay cheap:
 
 | Open decision | Where it lands | Cost to answer |
 | --- | --- | --- |
-| D1 brand colour | `styles/tokens.brand.css`, one custom property | One line |
+| D1 brand colour | `../shared/brand/uon/tokens.css`, one custom property | One line there, with its digest and a parent decision (UVT-27) |
 | D2 branding durations | `config/branding.ts` | One line each |
 | D3 boundary treatment | `config/audio.ts` (fade length) + `audio/chain.ts` | One constant |
 | D8 published limits | `config/thresholds.ts` | Three numbers |

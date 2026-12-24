@@ -50,7 +50,7 @@ Carbon's defaults where they meet AA only.
 
 ## Exceptions recorded
 
-- UoN Video Helper, at the v3 intake (2026-10-02): typeface is the University's, not Plex — the heading and body stacks live in `src/styles/tokens.brand.css` and colour and typeface belong to the UoN brand tokens (`UI-STANDARDS.md` → Token systems); Carbon supplies shape, spacing, motion and status colour. A house rule, routed by the rules file, recorded here so the two authorities do not conflict.
+- UoN Video Helper, at the v3 intake (2026-10-02): typeface is the University's, not Plex — the heading and body stacks live in `../shared/brand/uon/tokens.css` and colour and typeface belong to the UoN brand tokens (`UI-STANDARDS.md` → Token systems); Carbon supplies shape, spacing, motion and status colour. A house rule, routed by the rules file, recorded here so the two authorities do not conflict.
 
 ## Deeper references
 

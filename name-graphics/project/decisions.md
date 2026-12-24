@@ -19,6 +19,13 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — PLAN-22 — Name Graphics on the shared base: its page parts and brand packs move to `shared/`
+
+**Decision:** Name Graphics takes its page parts from `shared/` after VNG-6 (VNG-16), and its brand packs move to `shared/brand/` after VNG-7 (VNG-17), so neither holds a style; the neutral build still carries nothing of the University's, and the gate still proves it — on the owner's answers in the parent's PLAN-20. The signed wording of this ledger's brief and rules waits on the branch `owner-PLAN-20-1` for the owner to land; until then today's signed rules hold.
+**Rationale:** The parent's PLAN-20 holds the owner's words, the evidence and the order across the ledgers. The brief's "no shared package until a third app needs one" ends: the third app, RE in Schools, is here, and `shared/` is source, not a package. `project/items/VNG-2.md` names the Finisher's token file in words, no longer by a link, since VH-260 deletes it. Wish VNG-11.4 stays open for VNG-8 and VNG-9.
+**Supersedes:** none
+**Deferred:** VNG-16, VNG-17
+
 ## 2026-12-24 — VNG-6 — The plan: the graphic drawn once on the page and sent to the encoder as pixels; the neutral style near-black at 95%, on the owner's timing
 
 **Decision:** VNG-6 draws the fitted words once, on the page, and the preview, the PNG and every video frame are that one drawing; the encoder's worker is sent its pixels and never the words. It lands in six stages, the drawing and motion as data in the core first. Because one drawing cannot differ from itself, and what the worker never holds it cannot leak.
@@ -27,6 +34,19 @@
 **Assumption:** VNG-6.A2 — the neutral style shares the owner's timing for the UoN style, one length whatever the number of lines, with no control in the form (wish PLAN-18.9) — undo: change `timing` in `brands/neutral/styles.ts`, or add a field in step 3.
 **Supersedes:** none
 **Deferred:** VNG-7
+
+## 2026-12-24 — VNG-7 — The plan: the University's style as a second set of numbers on VNG-6's one drawing, its square cut by the canvas from the pack's own logo file
+
+**Decision:** The UoN style is data in `brands/uon/styles.ts`, drawn, faded and saved by VNG-6's path; that path gains one thing, a square cut from the pack's logo file, drawn on the page before the bar, so the encoder's worker is unchanged. The numbers are the owner's 2023 template under PLAN-18's rulings; a name alone sits at 334 px by the owner's centring rule. Because one path cannot give two styles different faults, and the logo file is the only tower the pack holds.
+**Rationale:** The criteria, the measurements in three browsers and the stages are in `project/items/VNG-7.md`, with Codex's blind draft and how its differences were settled. Settled by VNG-5 and VNG-6 since the drafts were written: how a right-to-left row is placed, re-spacing, the row named when nothing fits, and one drawing in place of a worker that sets type. PLAN-18.4 is answered: one stack to measure and to draw, no open face bundled. PLAN-18.9 is met by A6.
+**Assumption:** VNG-7.A1 — no line is drawn round the white square, so over a white picture its edge is lost and the tower and bar are not — undo: a line's colour and width beside the square in `brands/uon/styles.ts`, and its drawing.
+**Assumption:** VNG-7.A2 — the words are set in the device's Arial, or an open face of its widths, and Chinese in the device's own; the build carries no face for them — undo: an open face in the pack, on the owner's word, `assets/` being protected.
+**Assumption:** VNG-7.A3 — the form calls the style "Blue bar with logo", which names no organisation, so its words sit in the shared register and in every build — undo: change the message.
+**Assumption:** VNG-7.A4 — the UoN build opens on its own style, the neutral ones after it — undo: the order in `src/config/styles.ts`.
+**Assumption:** VNG-7.A5 — a name alone has its baseline 334 px down the bar, centred as the owner chose for one line and two — undo: change the first of `baselinesPx` in the pack's style.
+**Assumption:** VNG-7.A6 — the timing the owner chose holds whatever the number of lines, with no control in the form — undo: change `timing` in the pack's style, or add a field.
+**Supersedes:** none
+**Deferred:** none
 
 ## 2026-12-23 — VNG-3 — VNG-3 ships: the output's format decided, the spike's words and the architecture brought in line with it
 
@@ -338,12 +358,5 @@
 
 **Decision:** `package.json`'s `engines` and the profile's Runtime line read Node `^22.19.0 || ^24.0.0 || >=26.0.0`, the root's (UVT-7), and `project/app/set1.json` carries Set 1's signed record as the parent's decision UVT-7 gives it, `{ "signed": "2026-11-26", "keep": null, "endOfLife": { "eslint": "2026-08-06", "node": "2027-04-30" } }`; the profile signed as delegated — on the owner's word of 2026-11-26, "everything approved" (the parent's PLAN-11).
 **Rationale:** This folder runs on the root's one install (VNG-11), so its dev tools are Set 1's since UVT-7's step 2 (`8fc7cf9f`), and Set 1's tree needs Node 22.19 or later on 22, 24, or 26 and later; the parent's UVT-7 ran the whole gate, this folder's included, at today's counts on Node 22.19.0 and 24.21.0, so the old promise of `^20.19.0 || >=22.12.0` no longer held here. The record is the parent's, word for word, so each tool on the install certifies the same set: ESLint's date is ESLint 10's publication plus the six months of maintenance its policy gives the previous major; Node's is the end of 22's support. The checker reads the file only once the profile carries the App opinion line, which the forms kind's copy adds after UVT-7's close; from then it warns (T3) that ESLint 9.39.5 is past its recorded end of life, the pack's recorded conflict, held at the root by the parent's wish UVT-7.2. The profile stands at 399 words of its 400 after this: the later steps' lines (the stack's Runtime, Dependencies, Standards, Gate and Harness, and the Accessibility testing, App opinion and JSDoc lines) are written by compressing first, as the item asks.
-**Supersedes:** none
-**Deferred:** none
-
-## 2026-11-27 — VNG-14 — Name Graphics' Codex hooks, written by hand in its own `.codex` folder and checked in a fresh checkout
-
-**Decision:** `name-graphics/.codex/hooks.json` carries the pack's four Codex hooks, written by hand, each running this folder's `tools/session.mjs` or `tools/handover.mjs` with `--harness codex` at the path Git names, `$(git rev-parse --show-toplevel)/name-graphics/`; never by `tools/harness.mjs` — on the owner's word of 2026-11-26, "everything approved" (the parent's PLAN-11).
-**Rationale:** The hooks are the parent's set (UVT-7, `d88d7d0c`): the sensor at a compaction and at a start (startup, resume or clear), the handover notice at startup or clear, the sensor after each tool; only the paths differ. Both scripts find their installation from their own location, never the hook's folder, so a chat opened anywhere under `name-graphics/` runs this folder's copies; `tools/harness.mjs` writes the absolute path of the checkout it ran in, wrong in any other clone or worktree (the parent's UVT-6.3), which is why `.gitignore`'s `/.codex/` line, written for its output, now keeps the folder ignored but for `hooks.json`. The root's hooks stand aside here (each exits 0 when Git's prefix starts `name-graphics/`), so a chat on this folder runs one set. The fresh-checkout check, 2026-11-27, Codex CLI 0.171.0: a new clone of origin/main at `8fc7cf9f` in `/Users/joe/UoN-Video-Tools-spike/vng14-codex-fresh`, its own `npm ci`, the candidate copied in (SHA-256 `c19a6427…`; the commands as run: `vng14-codex-fresh-commands.md` beside it); `codex exec --trust` from `name-graphics/` trusted the clone's project layer; Codex's start prompt counted eight new hooks, the root's four and these four, and each was viewed and trusted one at a time in Codex's own `/hooks` screen, driven in GNU screen (`vng14-codex-fresh-trust/`); then with no bypass flag, a `node` shim on PATH logging each hook script's folder, event, source and exit status (`vng14-codex-fresh-hooks.log`): from `name-graphics/`, with `model_auto_compact_token_limit` forcing compactions, the start sensor and the handover notice fired once each at startup, the tool sensor once after each of four tool calls, the compaction sensor once after each of four compactions, every one exit 0, and no root script ran; from `name-graphics/src` the same three once each; from the root only the root's scripts. What a person sees of the hooks in a live Codex chat stays the owner's (VNG-14.1). This completes wish VNG-11.2 with the model policy before it.
 **Supersedes:** none
 **Deferred:** none
