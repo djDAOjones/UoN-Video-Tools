@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## The shared base — the owner's word of 2026-12-24
+
+- UVT-29 — the engine's map: 38 of the Finisher's 51 engine files go to `shared/` whole, six in part, seven stay; each file's settings, tests and RE in Schools counterpart listed, the moves filed as UVT-31 to UVT-35, VH-250's steps restated (2026-12-24) — see decisions
+
 ## The shared translation register — the owner's word of 2026-11-26
 
 - UVT-4 — the translation register in `shared/i18n/`: the Finisher's sheet routines copied in, a register of rows keyed by tool and joined by an explicit map, change-only request workbooks per language and their merge, then, on the owner's answer (b), `register.json` seeded with 533 machine drafts per language from the Finisher's shipped tables and a table per product and language written beside it, the root gate failing a table out of step and reporting lag; five Codex-reviewed steps; VH-247 and VNG-12 take the tables up (2026-12-03) — see decisions

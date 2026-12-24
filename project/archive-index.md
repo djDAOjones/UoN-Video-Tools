@@ -1,3 +1,3 @@
 # Archive index
 
-- decisions-2026-11.md — 2026-11-26..2026-11-26 — 3 entries — IDs: INTAKE, PLAN-1, UVT-1
+- decisions-2026-11.md — 2026-11-26..2026-11-26 — 7 entries — IDs: INTAKE, PLAN-1, PLAN-11, UVT-1, UVT-2, UVT-3, UVT-6
