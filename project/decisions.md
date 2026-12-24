@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-30 — Closed: the form's 25 messages drafted in Chinese and Malay, unreviewed, for Name Graphics
+
+**Decision:** Name Graphics' 25 form messages have machine drafts in zh-Hans and ms-MY, from the frozen `shared/i18n/seeds/name-graphics-vng-5.json`, unreviewed, so its form can land with no message missing in either language.
+**Rationale:** `node scripts/translations.mjs draft` took 25 of 25 in each language, none made from English changed since; the register goes from 541 to 566 rows and Name Graphics' two tables are the only ones written. The drafts were made in VNG-5's lane; read again here against the English and against VNG-4's drafts: each placeholder is the English's, and the graphic keeps the word the page already uses, 字幕 and "grafik". No person who reads either language has checked them: the colleagues' next request asks for them (UVT-5), and the pages keep their machine-translation note. VNG-6's 18 further messages are not in this item: their English is not yet on `main`, and the register takes a draft only for a message the tool has. The refresh also took in one changed note, `lede.empty`'s. Digest rule applied, house conventions: code in `shared/` closes with every tool that imports it green; Name Graphics' word tests are, and the whole gate is the landing's.
+**Supersedes:** none
+**Deferred:** UVT-5
+
 ## 2026-12-24 — UVT-24 — Stays open: tests stopped without a known cause again that night
 
 **Decision:** UVT-24 is not closed: the hang the owner allowed it to close on, told it had not come back, was followed by three more unexplained stops on 2026-12-24, so the cause is found first, by his standing rule that a chance failure is mended at its cause. Of PLAN-23 only UVT-24's close changes. The root's accessibility run takes its port from `A11Y_PORT` too, 4180 by default.
