@@ -19,6 +19,22 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-8 — The logo takes the person's colours in high-contrast mode only
+
+**Decision:** At 10:16 in the chat "Questions needing answers": for people who use high-contrast mode, the logo on the page takes their chosen colours so it stays visible, though the brand rule says it is never recoloured; is this allowed? "Yes, high contrast only": everyone else sees the normal logo. Because, as he was told, this fits his ruling that the tools must be fully accessible.
+**Rationale:** Recorded under PLAN-31. The other choices were never to recolour it, going back to a fixed picture, or to hold it for the brand team. Read at 85b6b6cb, not in a browser: the logo is filled with the band's text colour, white in both schemes, so only forced colours change it.
+**Reviewed:** VNG-8.A3
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — VNG-7 — The University style's font, name and place as the opening style are kept
+
+**Decision:** At 10:17 in the chat "Questions needing answers": asked to tick any of the builders' choices for the University style that he wants changed, "Keep them all": names drawn in the device's own Arial; the style called "Blue bar with logo"; and the University version opening on this style, the neutral ones after it. Because, as he was told, he can still change them when he sees the preview after the push.
+**Rationale:** Recorded under PLAN-31. He was told that Arial is the brand's stated substitute, Circular not being allowed in a public repository, and that the name was chosen so as not to name the University in other builds. VNG-7.A2 also speaks of an open face of Arial's widths and of Chinese text, which the question did not name. VNG-7.A1, A5 and A6 were not asked and stay open.
+**Reviewed:** VNG-7.A2, VNG-7.A3, VNG-7.A4
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-8 — The report's message may go into the email; the contact, the help links and the statement's status
 
 **Decision:** At 02:16 in the chat "Questions needing answers": the message a person types may be put into the email that opens ("Yes, allow it"), only for this message and only by that button, the words beside it saying so; problem reports, accessibility barriers and opinions go to the "Learning content team"; the help links are "Both, labelled"; the statement's draft says "Partially compliant". Because the Finisher already does the first, and its address serves all three.
