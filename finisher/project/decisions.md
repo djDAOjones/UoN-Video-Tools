@@ -34,6 +34,13 @@
 **Supersedes:** none
 **Deferred:** VH-250
 
+## 2026-12-24 — VH-250 — Step 7 starts before the statement page's old test declarations are mended
+
+**Decision:** At 15:04 in the chat "Questions needing answers": 7 of the 15 accessibility tests on the statement page fail in the staff edition; should the one from an out-of-date expected copy of the page (wish VH-129.5) be mended before VH-250's step 7? "No, start the next step". Because, as he was told, these tests are not in the check that guards main, so nothing is blocked.
+**Rationale:** Recorded under PLAN-33; the parent's PLAN-32 says where the choice was read. He was told that the chat that ran the tests found nothing linking the failures to that day's change, that the other six would remain either way, and that any faults in the page itself are due to be mended in the rebuild (VH-251); the other choice was to mend the copy first, one failure fewer and the step later. VH-264's lane note, on dff9acbb, reads the other six as kinds already in the baseline of 27 November, reduced motion and focus matched in detail and the other four not state by state. VH-129.5 stays a wish.
+**Supersedes:** none
+**Deferred:** VH-251
+
 ## 2026-12-24 — VH-264 — Opened: the statement says only what is true today of the Chinese and Malay
 
 **Decision:** At 10:16 in the chat "Questions needing answers": the public statement says "We are asking colleagues who speak each language to check them"; may it be changed to say only what is true today? "Yes, correct it". VH-264 carries it. Because he has not chosen anyone yet.
