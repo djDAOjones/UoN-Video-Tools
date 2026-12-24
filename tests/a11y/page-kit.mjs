@@ -90,7 +90,8 @@ export function pageKit({ base, guard }) {
     journeys: [
       {
         // The frame's order, read and focused: the band, the content under its heading, the footer, each below the one
-        // before; Tab reaches the skip link first, drawn whole inside the window, and it leads past the band.
+        // before; Tab reaches the skip link first, drawn whole inside the window, and it leads past the band to the
+        // content, whose outline shows at any width.
         name: 'page-kit-order',
         method: 'j-order',
         rows: ['1.3.2', '2.4.3'],
@@ -109,7 +110,14 @@ export function pageKit({ base, guard }) {
           });
           await page.keyboard.press('Enter');
           const led = await skipped(page);
-          record('2.4.3', first === SKIP && whole && led, `Tab reached "${first}" first, whole with its outline (${whole}); Enter put focus on the content (${led})`);
+          // The content is as wide as a narrow window, between two bands of the outline's own colour: only an outline
+          // inside it is sure to show.
+          const ring = await page.evaluate(() => {
+            const s = getComputedStyle(document.activeElement);
+            return { style: s.outlineStyle, width: parseFloat(s.outlineWidth), offset: parseFloat(s.outlineOffset) };
+          });
+          const inside = ring.style === 'solid' && ring.width >= 2 && ring.offset + ring.width <= 0;
+          record('2.4.3', first === SKIP && whole && led && inside, `Tab reached "${first}" first, whole with its outline (${whole}); Enter put focus on the content (${led}), its outline drawn inside it (${inside}: ${JSON.stringify(ring)})`);
         },
       },
       {
