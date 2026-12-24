@@ -44,12 +44,13 @@ class StandInWorker extends EventTarget {
   }
 }
 
-const drawn: string[] = []
+const drawn: unknown[] = []
 let closed = 0
 const PICTURE = { picture: 'pixels', close: () => void (closed += 1) }
 const surface = {
   save: () => undefined, restore: () => undefined, fillRect: () => undefined,
   scale: (x: number) => void drawn.push(`scale ${x}`),
+  drawImage: (picture: unknown) => void drawn.push(picture),
   fillText: (text: string) => void drawn.push(text),
 }
 let gives: typeof surface | null = surface
@@ -62,15 +63,18 @@ beforeEach(() => {
   vi.stubGlobal('Worker', StandInWorker)
   vi.stubGlobal('OffscreenCanvas', class {
     getContext = () => gives
-    transferToImageBitmap = () => PICTURE
+    transferToImageBitmap = () => {
+      drawn.push('taken')
+      return PICTURE
+    }
   })
 })
 afterEach(() => vi.unstubAllGlobals())
 
 /** A file being made, and all the page is told, in order. */
-const making = async () => {
+const making = async (request: FileRequest = REQUEST) => {
   const told: unknown[] = []
-  const stop = makeFile(REQUEST, {
+  const stop = makeFile(request, {
     onProgress: (share) => told.push(share),
     onFile: (file) => told.push(file),
     onFailure: (why, cause) => told.push([why, cause]),
@@ -82,9 +86,23 @@ const making = async () => {
 
 it('draws the words once, at the file\'s size, and sends the worker the pixels and never the words', async () => {
   const { worker } = await making()
-  expect(drawn).toEqual(['scale 0.5', 'Zqname'])
+  expect(drawn).toEqual(['scale 0.5', 'Zqname', 'taken'])
   expect(worker?.sent).toEqual([[{ picture: PICTURE, output: 'video', timing: REQUEST.timing, frameRate: 25 }, [PICTURE]]])
   expect(JSON.stringify(worker?.sent)).not.toContain('Zq')
+})
+
+it.each(['video', 'still'] as const)('draws a logo from the picture it is given, before the pixels are taken; without it, the file is a failure and nothing is sent: %s', async (output) => {
+  const square = { leftPx: 0, topPx: 0, widthPx: 4, heightPx: 4 }
+  const drawing: GraphicDrawing = { ...DRAWING, logo: { box: square, part: square, behind: '#222222' } }
+  // @ts-expect-error -- a stand-in: the drawing reads these two and hands the picture on
+  const logoPicture: HTMLImageElement = { complete: true, naturalWidth: 50 }
+  const { worker } = await making({ ...REQUEST, output, drawing, logoPicture })
+  expect(drawn).toEqual(['scale 0.5', logoPicture, 'Zqname', 'taken'])
+  expect(drawn[1]).toBe(logoPicture)
+  expect(worker?.sent).toEqual([[{ picture: PICTURE, output, timing: REQUEST.timing, frameRate: 25 }, [PICTURE]]])
+  const without = await making({ ...REQUEST, output, drawing })
+  expect(without.told).toEqual([['failed', 'Error']])
+  expect(StandInWorker.all.at(-1)).toMatchObject({ sent: [], ended: true })
 })
 
 it('tells the progress, then the file, once, and ends the worker', async () => {

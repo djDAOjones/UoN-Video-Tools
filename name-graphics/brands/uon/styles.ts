@@ -1,6 +1,6 @@
 /**
  * The UoN pack's own graphic style (VNG-7), for its build to offer beside the
- * neutral ones once the page can draw its square: the owner's 2023 lower third, a white square with the tower, a
+ * neutral ones once the page loads its logo: the owner's 2023 lower third, a white square with the tower, a
  * Nottingham Blue bar and white words, under the owner's rulings and choices
  * (PLAN-18). Data the form, the preview and the export read alike.
  *
@@ -8,17 +8,7 @@
  * and its doubt, is in `project/items/VNG-7.md`.
  */
 
-import type { FrameRect, GraphicStyle } from '../../src/core/graphic-style'
-
-/** A square cut from the pack's logo file, `assets/logo.svg`, beside the bar. */
-interface LogoSquare {
-  /** Where it stands in the frame. */
-  readonly box: FrameRect
-  /** The part of the logo's file drawn in it, in the file's own units. */
-  readonly part: FrameRect
-  /** The colour behind the part, `#rrggbb`, opaque: it shows where the logo is cut through. */
-  readonly behind: string
-}
+import type { GraphicStyle, LogoSquare } from '../../src/core/graphic-style'
 
 /** The frame's right edge, where the bar ends, as the template's does. */
 const FRAME_RIGHT_PX = 3840
