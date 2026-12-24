@@ -96,14 +96,21 @@ interface RemovableHandle {
   readonly remove?: () => Promise<void>
 }
 
-/** Reads what is already at a picked destination, or `null` if nothing is. */
+/**
+ * Reads what is already at a picked destination, or `null` if nothing is.
+ *
+ * Any failure but NotFoundError is thrown, before anything is written: a file
+ * that cannot be read may be one the user has, even the source, so it is
+ * neither written to nor removed (UVT-45).
+ */
 async function existingAt(handle: FileSystemFileHandle): Promise<File | null> {
   try {
     return await handle.getFile()
-  } catch {
+  } catch (cause) {
     // NotFoundError is the ordinary case: the user named a file that does not
     // exist yet, which is what saving usually means.
-    return null
+    if (cause instanceof DOMException && cause.name === 'NotFoundError') return null
+    throw cause
   }
 }
 
@@ -170,10 +177,12 @@ export async function saveFile(
       return { outcome: 'saved', release: NOTHING_TO_RELEASE }
     } catch (cause) {
       if (signal?.aborted) {
-        // Aborting the writable discards its swap file, so a file the user
-        // chose to replace is untouched. One the picker created is removed;
-        // `remove()` is Chromium's, and where it is missing the empty file
-        // stays — logged, never a reason to fail the stop.
+        // Aborting the writable discards its swap file, so nothing of the
+        // result reaches a file the user chose to replace. By its source,
+        // though, Chrome has emptied that file as it was picked, and then it may
+        // look like one the picker created, and be removed too (wish
+        // UVT-45.1). `remove()` is Chromium's, and where it is missing the
+        // empty file stays — logged, never a reason to fail the stop.
         if (handle && createdHere) {
           try {
             await (handle as RemovableHandle).remove?.()

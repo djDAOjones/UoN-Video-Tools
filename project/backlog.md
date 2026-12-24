@@ -68,6 +68,7 @@
 - [ ] UVT-42 — The page kit's dialog and problem report, and no typed word in a report — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: UVT-25; its third commit, UVT-40 and UVT-41
 - [ ] UVT-43 — The page kit's file picker — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: UVT-25
 - [ ] UVT-44 — The page kit's trim range — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: UVT-25
+- [~] UVT-45 — A save neither writes to nor removes a file it could not read: the shared copy — since 2026-12-24 — (from: UVT-34, 2026-12-24)
 
 ## Next
 
