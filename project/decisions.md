@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-24 — The tests' browser on a Mac leaves its lowest-priority work undone, the likely cause of the stops
+
+**Decision:** RE in Schools' accessibility tests start Chromium with `--disable-best-effort-tasks` on a Mac, in `re-schools/tests/a11y/playwright.config.ts`; no test, limit or check changes. The item and its watcher stay until ten of the lander's gates have passed with it and no stop caught. Because both stops caught show the page's drawing waiting while a low-priority thread draws a letter.
+**Rationale:** The captures, the browser's source, what is inferred and what is not claimed are kept apart in `project/items/UVT-24.md`. Three whole runs gave the same 305 results and 115 rows as without it. It hides one thing: the tests can no longer meet that stall, which a person on a very busy Mac still could. Any stop caught with the switch on reopens the search; one with the page's drawing waiting as in these two would overturn it. Fewer tests at once, a longer limit or a retry would have hidden the stops, not mended them. Digest rule applied: house-conventions (comments say why; no test weakened).
+**Supersedes:** none
+**Assumption:** UVT-24.A4 — ten gates without a stop are enough to close on — undo: another number in the item's next step
+**Deferred:** UVT-24
+
 ## 2026-12-24 — UVT-45 — A save neither writes to nor removes a file it could not read
 
 **Decision:** In `shared/media/save.ts`, only `NotFoundError` means nothing is at the chosen destination. Any other failure to read it ends the save there before anything is written, so the file is neither written to nor removed; the result goes by the download route, or the save is cancelled if the person stopped it or the browser reported the read as aborted. Because a file that cannot be read cannot be told from one the person has, nor from the source file.
