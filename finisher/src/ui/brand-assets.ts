@@ -1,12 +1,12 @@
 /**
- * Brand assets that are wanted and may not be in the repository (VH-92).
+ * The University's logo and Lora, its headings face, from the one shared copy
+ * in `../shared/brand/uon/assets/` (VH-92, VH-260).
  *
- * The logo is a trademark the maintainer has to supply, and Lora is a font
- * file nobody has added yet. Rather than fail the build on a missing import,
- * or ship a broken image, each is looked up by name at BUILD time:
- * `import.meta.glob` yields an empty object when nothing matches, so the page
- * is complete without them and picks them up, with no code change, the day
- * the file is dropped into `src/assets/`.
+ * Each is looked up by name at BUILD time: `import.meta.glob` yields an empty
+ * object when nothing matches, so the page is complete without them rather
+ * than failing the build or showing a broken image. That also means a moved
+ * file would go from the page without a word, so `brand-assets.test.ts` fails
+ * when either is not found.
  *
  * Both go through the module graph rather than `public/`, because the Xerte
  * package turns `public/` off and must stay one flat folder — a hashed asset
@@ -14,14 +14,14 @@
  */
 
 /** The white-out logo, for the blue header band. `{}` when the file is absent. */
-const logoUrls = import.meta.glob<string>('../assets/uon-logo-white.{svg,png}', {
+const logoUrls = import.meta.glob<string>('../../../shared/brand/uon/assets/logo.{svg,png}', {
   eager: true,
   query: '?url',
   import: 'default',
 })
 
 /** Lora Bold, for headings. `{}` when the file is absent. */
-const loraUrls = import.meta.glob<string>('../assets/lora-bold.woff2', {
+const loraUrls = import.meta.glob<string>('../../../shared/brand/uon/assets/lora-bold.woff2', {
   eager: true,
   query: '?url',
   import: 'default',

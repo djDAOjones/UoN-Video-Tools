@@ -90,7 +90,7 @@ interface:
   is drawn as nottingham.ac.uk draws it — 62 px high, top-left against the
   window edge, 12 px clear above and below, 20 px in (below the 60rem layout
   width, the column's 24 px: VH-166); its `alt` is
-  "University of Nottingham". See `src/assets/README.md`.
+  "University of Nottingham". See `../shared/brand/README.md`.
 
 ### Contrast
 

@@ -15,7 +15,7 @@
  */
 
 import '../../../shared/brand/uon/tokens.css'
-import loraUrl from '../assets/lora-bold.woff2?url'
+import loraUrl from '../../../shared/brand/uon/assets/lora-bold.woff2?url'
 
 import {
   CARD_FIELD_COLUMNS,

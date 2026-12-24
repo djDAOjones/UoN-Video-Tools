@@ -125,7 +125,7 @@ src/
     app.css                the page's rules. The University's tokens.css is in
                            ../shared/brand/uon/ since VH-260, Carbon's
                            tokens.carbon.css in ../shared/styles/ since UVT-2
-  assets/                  brand files that are wanted and optional at build time
+  assets/                  a note only: the logo and Lora are in ../shared/brand/uon/
 test/
   ebu3341/                 signal synthesis + published expected values
   helpers/                 shared signal generators
