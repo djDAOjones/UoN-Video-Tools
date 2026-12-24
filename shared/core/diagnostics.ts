@@ -154,7 +154,7 @@ export function installGlobalErrorCapture(
 
 /** Non-identifying environment facts. Deliberately excludes anything about the user's media. */
 function environment(): Record<string, unknown> {
-  const nav: Navigator | undefined = typeof navigator === 'undefined' ? undefined : navigator
+  const nav = typeof navigator === 'undefined' ? undefined : navigator
   return {
     userAgent: nav?.userAgent ?? 'unknown',
     hardwareConcurrency: nav?.hardwareConcurrency ?? null,
@@ -179,6 +179,12 @@ export function buildDiagnosticsBundle(): DiagnosticsBundle {
   }
 }
 
+/** What this file asks of `navigator` to copy: a worker's has no clipboard, nor a page's served without https. */
+interface ClipboardOwner {
+  readonly userAgent: string
+  readonly clipboard?: { writeText(text: string): Promise<void> }
+}
+
 /**
  * Copies the redacted bundle to the clipboard.
  *
@@ -187,7 +193,9 @@ export function buildDiagnosticsBundle(): DiagnosticsBundle {
  */
 export async function copyDiagnostics(): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(JSON.stringify(buildDiagnosticsBundle(), null, 2))
+    const { clipboard }: ClipboardOwner = navigator
+    if (!clipboard) throw new Error('no clipboard here')
+    await clipboard.writeText(JSON.stringify(buildDiagnosticsBundle(), null, 2))
     log.info('diagnostics', 'copied redacted diagnostics bundle')
     return true
   } catch (cause) {

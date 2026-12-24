@@ -9,7 +9,7 @@ import { basename, dirname, join, relative } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { renderLobby } from './build-lobby.mjs'
-import { DEFAULT_BASE, PREVIEW_LOBBY, XERTE_LOBBIES, locate, serveLobby } from './serve-lobby.mjs'
+import { DEFAULT_BASE, PAGE_KIT, PREVIEW_LOBBY, XERTE_LOBBIES, locate, serveLobby } from './serve-lobby.mjs'
 import { baseURL, loadProject } from '../tools/a11y-extended.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -63,6 +63,22 @@ test('beside it, each in its own folder, the gate serves the staff and the stude
   }
 })
 
+test("and beside them the page kit's proof page, its script and styles served as what they are", async (t) => {
+  const served = await serveLobby({ port: 0 })
+  t.after(() => served.close())
+  const page = await get(served.url, `/UoN-Video-Tools/${PAGE_KIT}/`)
+  assert.equal(page.status, 200)
+  assert.match(page.body, /<title>Page kit<\/title>/)
+  const script = page.body.match(/<script type="module"[^>]* src="\.\/([^"]+)"/)?.[1]
+  const styles = page.body.match(/<link rel="stylesheet"[^>]* href="\.\/([^"]+)"/)?.[1]
+  assert.ok(script && styles, 'the page names its script and its styles, each beside it')
+  for (const [file, type] of [[script, 'text/javascript; charset=utf-8'], [styles, 'text/css; charset=utf-8']]) {
+    const part = await get(served.url, `/UoN-Video-Tools/${PAGE_KIT}/${file}`)
+    assert.equal(part.status, 200, file)
+    assert.equal(part.headers['content-type'], type, file)
+  }
+})
+
 /** @type {(value: unknown) => value is unknown[]} */
 const isList = (value) => Array.isArray(value)
 
@@ -92,26 +108,29 @@ const declarations = (value) => {
   }
 }
 
-test("the accessibility tools reach every lobby served: the extended method tools from the server's URL, the standard run from the base URL", async () => {
+test("the accessibility tools reach every page served, each lobby and the page kit's proof page: the extended method tools from the server's URL, the standard run from the base URL", async () => {
   // The declarations read as the pack's tools read them, then narrowed: the pack types neither.
   /** @type {unknown} */
   const declared = await loadProject(ROOT)
   const project = declarations(declared)
   const home = `${project.baseURL}${process.env.BASE_PATH || DEFAULT_BASE}`
-  const pages = [home, ...Object.keys(XERTE_LOBBIES).map((folder) => `${home}${folder}/`)]
+  const pages = [home, ...[...Object.keys(XERTE_LOBBIES), PAGE_KIT].map((folder) => `${home}${folder}/`)]
   /** @type {Set<string>} */
   const reached = new Set()
   assert.ok(project.states.length > 0)
   for (const state of project.states) {
-    const page = new URL(state.path, project.baseURL).href
-    assert.ok(pages.includes(page), `${state.name}: the standard run reaches ${page}, not a lobby the server serves`)
+    const address = new URL(state.path, project.baseURL)
+    // A query chooses the proof page's form; it is the same page. A lobby's address is its page's, exactly.
+    if (`${address.origin}${address.pathname}` === `${home}${PAGE_KIT}/`) address.search = ''
+    const page = address.href
+    assert.ok(pages.includes(page), `${state.name}: the standard run reaches ${page}, not a page the server serves`)
     /** @type {unknown} */
     const from = baseURL(declared, { A11Y_BASE_URL: project.serverURL })
     assert.ok(typeof from === 'string')
-    assert.equal(from + state.path, page, `${state.name}: the extended method tools`)
+    assert.equal(from + state.path, new URL(state.path, project.baseURL).href, `${state.name}: the extended method tools`)
     reached.add(page)
   }
-  assert.deepEqual([...reached].sort(), [...pages].sort(), 'every lobby the server serves has a state')
+  assert.deepEqual([...reached].sort(), [...pages].sort(), 'every page the server serves has a state')
 })
 
 test('as Pages does: the base without its slash redirects, and the rest is a 404; the root redirects to the base', async (t) => {

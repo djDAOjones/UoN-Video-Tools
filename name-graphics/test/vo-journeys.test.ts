@@ -99,6 +99,11 @@ interface Coverage {
   rows: Record<string, { applicability: { state: string } }>
 }
 
+/** The catalogue's rows, as far as this test reads them. */
+interface Catalogue {
+  rows: { id: string; methods?: { extended?: { method: string }[] } }[]
+}
+
 /** What the gate's runner reports declared: the states and journeys. */
 interface Declared {
   states: string[]
@@ -166,6 +171,8 @@ describe('the VoiceOver journeys', () => {
       'tab-order-vo-webkit',
       'language-status-vo',
       'language-names-vo',
+      'form-controls-vo',
+      'form-problem-vo',
     ])
     // Every journey declared in both engines, but for the one pair whose key differs by engine, one journey in each:
     // the two the same journey in all but the key, so no row is claimed in one engine alone (Codex's step-4 third check).
@@ -354,25 +361,26 @@ describe('the VoiceOver journeys', () => {
     expect(judge('skip-link-vo', [entry([heading]), step(1, 'act', [heading])])).toBe(0)
   })
 
-  // The owner's temporary exception, narrowed by the owner's ruling of 2026-12-08 (project/decisions.md, VNG-4): no
-  // journey claims VoiceOver for 1.1.1 or 4.1.2 while the page has nothing to prove them by, no graphic and no custom
-  // control, the language switcher's buttons native; 2.1.2, 2.4.3 and 4.1.3 now have their journeys, in both engines.
+  // The owner's temporary exception, narrowed by the owner's rulings of 2026-12-08 (VNG-4) and 2026-12-24 (VNG-5, which
+  // ended it for 4.1.2 with the form's text fields; project/decisions.md): no journey claims VoiceOver for 1.1.1 while
+  // the page has nothing to prove it by, no graphic; 2.1.2, 2.4.3, 4.1.2 and 4.1.3 have their journeys, in both engines.
+  // Every control is native.
   // The gate proves the built page matches each state's reviewed snapshot, so a snapshot that gains an image or any role
   // beyond these ends the exception here: re-rule it with the owner (wish VNG-15.6) before changing this test. A
   // `role` written in the page's source on anything but the status line would make a native control a custom one. A
   // decorative image, which the snapshot omits, or a control shown only after an interaction is caught by neither
   // (Codex's round 31).
   it("hold the page to the owner's narrowed VoiceOver exception, until it is re-ruled", async () => {
-    const { project } = await read()
-    const present = ['link', '/url', 'banner', 'group', 'text', 'button', 'status', 'main', 'region', 'heading', 'paragraph', 'contentinfo']
-    const excepted = ['1.1.1', '4.1.2']
-    const heard = ['2.1.2', '2.4.3', '4.1.3']
+    const { project, catalogue, coverage } = await read()
+    const present = ['link', '/url', 'banner', 'group', 'text', 'button', 'status', 'main', 'region', 'heading', 'paragraph', 'contentinfo', 'textbox', 'alert']
+    const excepted = ['1.1.1']
+    const heard = ['2.1.2', '2.4.3', '4.1.2', '4.1.3']
     expect(project.states.length).toBeGreaterThan(0)
     for (const state of project.states) {
       // A role's line may be quoted whole for YAML (`named` in tests/a11y/project.mjs, VNG-12).
       const roles = (state.snapshot ?? '').split('\n').map((l) => /^\s*- '?(\/url|[a-z]+)/.exec(l)?.[1] ?? l.trim())
       const others = roles.filter((r) => !present.includes(r))
-      expect(others, `${state.name}: re-rule the exception (the owner's ruling of 2026-12-08, wish VNG-15.6)`).toEqual([])
+      expect(others, `${state.name}: re-rule the exception (the owner's ruling of 2026-12-24, wish VNG-15.6)`).toEqual([])
     }
     // Every role the page's own source writes, in any file under src/: the status line's alone. The gate's journeys
     // hold the rendered page to the same, its buttons native (`follows` in tests/a11y/project.mjs).
@@ -381,7 +389,13 @@ describe('the VoiceOver journeys', () => {
     expect(roles, 'a role in the page source makes a custom control: re-rule the exception first').toEqual(['status'])
     const journeys = project.extended?.voJourneys ?? []
     for (const j of journeys)
-      for (const id of excepted) expect(j.rows, `${j.name} claims ${id}: re-rule the exception first (the owner's ruling of 2026-12-08, wish VNG-15.6)`).not.toContain(id)
+      for (const id of excepted) expect(j.rows, `${j.name} claims ${id}: re-rule the exception first (the owner's ruling of 2026-12-24, wish VNG-15.6)`).not.toContain(id)
+    // Every other applicable row the catalogue has VoiceOver check is claimed by a journey, or the extended report reads
+    // it "not run" (Codex's check of VNG-5's form).
+    const claimed = new Set(journeys.flatMap((j) => j.rows))
+    const checked = (catalogue as Catalogue).rows.filter(({ methods }) => methods?.extended?.some(({ method }) => method === 'vo'))
+    expect(checked.length).toBeGreaterThan(0)
+    expect(checked.map(({ id }) => id).filter((id) => coverage.rows[id]?.applicability.state === 'applicable' && !claimed.has(id))).toEqual(excepted)
     for (const id of heard) {
       const engines = journeys.filter((j) => j.rows.includes(id)).flatMap((j) => j.engines ?? [])
       expect([...new Set(engines)].sort(), `${id} has its VoiceOver journey in both engines`).toEqual([...ENGINES].sort())
@@ -477,6 +491,36 @@ describe('the VoiceOver journeys', () => {
     expect(judge('language-status-vo', [link, ['English'], ['中文'], ['Bahasa Malaysia, button'], ['Bahasa Malaysia, current, button', status]])).toBe(-1)
     expect(judge('language-status-vo', [link, ['English'], ['中文'], ['Bahasa Malaysia, button'], ['Bahasa Malaysia, current, button']])).toBe(1)
     expect(judge('language-names-vo', [link, ['English, current, button'], ['中文, button'], ['Bahasa Malaysia, button']])).toBe(-1)
+  })
+
+  it('pass the form\'s journeys only when each field is heard by name and kind, and a refused one with what to do', async () => {
+    const { t, project } = await read()
+    const judge = (name: string, heard: string[][]) => {
+      const j = project.extended?.voJourneys?.find((x) => x.name === name)
+      if (!j) throw new Error(`no ${name} journey is declared`)
+      expect(heard).toHaveLength(j.steps.length + 1)
+      const log: Step[] = heard.map((h, n) => ({ step: n, kind: n ? (Object.keys(j.steps[n - 1] ?? {})[0] ?? '') : 'entry', heard: h }))
+      return t.unheard(j.expected, heard.flat(), log)
+    }
+    const before = [['link Skip to main content'], ['English, current, button'], ['中文, button'], ['Bahasa Malaysia, button']]
+    const lines = [['Name, edit text'], ['Line 1, edit text'], ['Line 2, edit text'], ['Line 3, edit text']]
+    const options = [['Transparent video, current, button'], ['Still picture, button'], ['4K, current, button'], ['HD, button']]
+    expect(judge('form-controls-vo', [...before, ...lines, ...options])).toBe(-1)
+    // A field heard by its kind alone fails, as does one heard by its name alone.
+    expect(judge('form-controls-vo', [...before, ['edit text'], ...lines.slice(1), ...options])).toBe(0)
+    expect(judge('form-controls-vo', [...before, lines[0] ?? [], ['Line 1'], ...lines.slice(2), ...options])).toBe(1)
+    // The refused field, then on by item to its error; its words may also be read with the field itself.
+    const error = 'This is too long for the graphic: “\u2068and Deputy Head of School\u2069” does not fit. Shorten it, or split it across two lines.'
+    const refused = ['Line 1, invalid data, edit text']
+    const after = [[error], ['Line 2'], ['Line 2, edit text'], ['Line 3']]
+    expect(judge('form-problem-vo', [...before, ['Name, edit text'], refused, ...after])).toBe(-1)
+    expect(judge('form-problem-vo', [...before, ['Name, edit text'], [`${refused.join()} ${error}`], ...after])).toBe(-1)
+    // Another field, or one with no name, heard as refused: each fails, though Line 1's words follow (Codex's recheck).
+    expect(judge('form-problem-vo', [...before, ['Name, edit text'], ['Line 2, invalid data, edit text'], ...after])).toBe(0)
+    expect(judge('form-problem-vo', [...before, ['Name, edit text'], ['invalid data, edit text'], ...after])).toBe(0)
+    // Not heard as refused, or refused and never told what to do: each fails.
+    expect(judge('form-problem-vo', [...before, ['Name, edit text'], ['Line 1, edit text'], ...after])).toBe(0)
+    expect(judge('form-problem-vo', [...before, ['Name, edit text'], refused, ['This is too long for the graphic.'], ...after.slice(1)])).toBe(1)
   })
 
   it('leave the main role to the gate snapshot, which the landmark phrase cannot tell from a region', async () => {
