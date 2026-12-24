@@ -1,0 +1,150 @@
+// The page's own styles for the page kit (UVT-25): its base, and the frame `ui/page-frame.tsx` draws. From Name
+// Graphics' `src/styles/app.css` at `bc59d30f`.
+//
+// Mixins, included after the Carbon theme's (`carbon-theme.scss`), since these rules win where both set a property only
+// by coming later. Every colour is a role and every length a token, the tool's and `tokens.carbon.css`'s; none is named
+// for an organisation. This file loads nothing of Carbon's, so a page without React can take it too.
+
+/// The document: its ground, its type and its running text.
+/// @param {String} $root - the selector of the element the page is rendered into
+@mixin base($root: '#root') {
+  :root {
+    // 1.4.8's paragraph spacing at AAA, one and a half times the line spacing. A margin, not a gap, takes it, so a
+    // reader's own text-spacing overrides win (1.4.12).
+    --paragraph-spacing: calc(1.5 * var(--line-height-body) * 1em);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    margin: 0;
+    background: var(--layer-00);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: var(--type-body);
+    font-weight: var(--type-weight-body);
+    line-height: var(--line-height-body);
+  }
+
+  // A column the height of the window, so the footer band sits at the bottom of a short page rather than halfway up it.
+  #{$root} {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  // Running text stops at the measure, whatever the panel's width (WCAG 1.4.8). A word longer than its line breaks
+  // where it must rather than push the page sideways on a phone (1.4.10); every other word breaks only at a space.
+  p {
+    max-width: var(--measure);
+    overflow-wrap: anywhere;
+    line-height: var(--line-height-body);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-heading);
+    font-weight: var(--type-weight-heading);
+  }
+
+  // The page's name, on the content's left edge: Carbon's heading-04.
+  .page-title {
+    margin: 0 0 var(--spacing-05);
+    font-size: var(--type-heading-04);
+    line-height: var(--line-height-heading);
+    overflow-wrap: break-word;
+  }
+
+  // What the page does, under its name: a headline in the page's own text colour, not a footnote.
+  .lede {
+    margin: 0 0 var(--spacing-07);
+  }
+
+  .lede p {
+    margin: 0;
+  }
+
+  .lede p:not(:last-child) {
+    margin-block-end: var(--paragraph-spacing);
+  }
+}
+
+/// The frame: the bands top and bottom, a logo in the header, the content's column and the footer's version line.
+@mixin frame {
+  // The band's class re-assigns the colour roles inside it, so these rules name roles like any other and come out light
+  // on the band's ground, the focus outline included.
+  .band {
+    background: var(--layer-00);
+    color: var(--text-primary);
+  }
+
+  .band-inner {
+    width: 100%;
+    max-width: var(--layout-width);
+    margin: 0 auto;
+    padding: var(--spacing-05) var(--spacing-06);
+  }
+
+  // In the dark scheme the page can be the same ground as the band, so a rule is what separates them.
+  .band--header {
+    border-bottom: var(--border-width) solid var(--border-subtle);
+  }
+
+  .band--footer {
+    border-top: var(--border-width) solid var(--border-subtle);
+  }
+
+  // A logo sits against the window's edge, not indented to the content's centred column. The band's height is the logo's
+  // and the clear space above and below it, so it keeps its shape before an image has loaded, or with no logo. The clear
+  // space and the inset are the organisation's rule where its tokens give one.
+  .band--header .band-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-05);
+    max-width: none;
+    min-height: calc(var(--brand-logo-height) + 2 * var(--brand-logo-clear, var(--spacing-05)));
+    padding: var(--brand-logo-clear, var(--spacing-05)) var(--brand-logo-inset, var(--spacing-06));
+  }
+
+  // A logo, image or drawing, at its given height, its width its own; never redrawn, recoloured or cropped.
+  .brand-logo {
+    display: block;
+    block-size: var(--brand-logo-height);
+    inline-size: auto;
+  }
+
+  // Below the layout width, where the content's column meets the window's gutters, the band takes the column's inset, so
+  // the band's content and the page's title share one edge on a phone.
+  @media (max-width: 60rem) {
+    .band--header .band-inner {
+      padding-inline: var(--spacing-06);
+    }
+  }
+
+  .main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--layout-width);
+    margin: 0 auto;
+    padding: var(--spacing-07) var(--spacing-06) var(--spacing-09);
+  }
+
+  .version {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--type-body-compact);
+    font-weight: var(--type-weight-body);
+    line-height: var(--line-height-body);
+    font-variant-numeric: tabular-nums;
+  }
+}

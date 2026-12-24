@@ -1,0 +1,8 @@
+// The proof page's styles, taken as a tool takes them (UVT-25): the theme configured first, each Carbon component the
+// page renders, then the kit's rules, which must fall last.
+@use '../styles/carbon-theme' as carbon;
+@use '../styles/page';
+
+@include carbon.theme('.gallery-band');
+@include page.base;
+@include page.frame;

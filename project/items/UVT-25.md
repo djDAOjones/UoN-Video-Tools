@@ -30,7 +30,7 @@ switcher, the machine-translation note and the keep-or-discard question;
 
 Updated: 2026-12-24
 
-Next step: stage 2, the theme and base styles as mixins, the frame, and the proof page the gate's server builds.
+Next step: stage 3, the notice, the language switcher, the machine-translation note and the keep-or-discard question, each on the proof page; Carbon's buttons and notices need the tool's own colours there, as RE in Schools' theme gives them, or they miss 7:1.
 
 Open question: None.
 
@@ -45,3 +45,6 @@ Open question: None.
 ## Notes
 
 - 2026-12-24 — Stage 1. The status line, the smallest part, comes first so the project, the lint and their probes read a real file; it joins the proof page with the language switcher that uses it, in stage 3. The kit takes the tools' escape rules too, the rules its parts were written under.
+- 2026-12-24 — Stage 2. `shared/styles/carbon-theme.scss` and `page.scss`, the theme and the page's own rules as mixins; `shared/ui/page-frame.tsx`; the proof page, `shared/gallery/`, bundled in memory by `scripts/build-gallery.mjs` and written by the gate's server into its own temporary folder at `page-kit/`. Its colours are a copy of Name Graphics' neutral ones, since `shared/` may not read a tool's folder, until UVT-28 brings the neutral pack; its bands' class is its own, so a part that named a tool's would lose its colours there. The gate declares it in `tests/a11y/page-kit.mjs`.
+- 2026-12-24 — For VNG-16: Name Graphics' band has the id `brand-header`, which nothing of the page reads; the frame has none. Its `h1` rule now covers `h2`.
+- 2026-12-24 — For UVT-26: RE in Schools' tokens name no clear space or inset for the logo, so the frame falls back to the space its own band has today, 1rem and 1.5rem.
