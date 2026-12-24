@@ -85,7 +85,7 @@ An unsupported source codec, unavailable OPFS, or insecure context can therefore
 
 **Status:** Novel. **Evidence:** Browser-dependent risk supported by explicit local ownership contracts.
 
-The fallback path clicks an object-URL download and returns immediately in [`save.ts`](../../src/media/save.ts#L59). The caller then discards the job workspace in [`main.ts`](../../src/main.ts#L681), although the worker protocol explicitly says the returned `File` becomes unreadable when that workspace is removed in [`protocol.ts`](../../src/workers/protocol.ts#L71). A multi-gigabyte Firefox/Safari download may still be reading after `anchor.click()` returns; the fixed 60-second URL lifetime is another unproved ceiling.
+The fallback path clicks an object-URL download and returns immediately in [`save.ts`](../../../shared/media/save.ts). The caller then discards the job workspace in [`main.ts`](../../src/main.ts#L681), although the worker protocol explicitly says the returned `File` becomes unreadable when that workspace is removed in [`protocol.ts`](../../src/workers/protocol.ts#L71). A multi-gigabyte Firefox/Safari download may still be reading after `anchor.click()` returns; the fixed 60-second URL lifetime is another unproved ceiling.
 
 There is a second route to the same failure. Saving disables only the Save button, not job controls. Starting another encode calls [`releaseFinished()`](../../src/workers/job.worker.ts#L106), which can dispose the old workspace while a picker `pipeTo()` is still reading it.
 
@@ -95,7 +95,7 @@ There is a second route to the same failure. Saving disables only the Save butto
 
 **Status:** Novel. **Evidence:** Code-proven capability; destructive result requires a user to confirm the OS replacement prompt.
 
-[`saveFile()`](../../src/media/save.ts#L33) accepts whatever handle the user chooses and immediately creates a writable stream. The app retains only the source filename, not its file-system handle, so it never uses `isSameEntry()` or another identity check. The test in [`save.test.ts`](../../src/media/save.test.ts#L27) proves only that the suggested string differs from the original; it does not prevent the user selecting the original file in the dialogue.
+[`saveFile()`](../../../shared/media/save.ts) accepts whatever handle the user chooses and immediately creates a writable stream. The app retains only the source filename, not its file-system handle, so it never uses `isSameEntry()` or another identity check. The test in [`save.test.ts`](../../../shared/media/save.test.ts) proves only that the suggested string differs from the original; it does not prevent the user selecting the original file in the dialogue.
 
 That makes the headline promise in the UI and [`README.md`](../../README.md#L80) false under an allowed application flow.
 
@@ -125,7 +125,7 @@ An OBS file with programme audio plus commentary can therefore be inspected agai
 
 **Status:** Novel residual after shipped VH-35. **Evidence:** Code-proven race; needs a browser stress regression.
 
-The sweep briefly asks for an available lock in [`opfs.ts`](../../src/media/opfs.ts#L58), releases it when the callback returns, and deletes the directory later in [`opfs.ts`](../../src/media/opfs.ts#L123). A new workspace creates its directory before claiming it in [`opfs.ts`](../../src/media/opfs.ts#L191); if the sweeper temporarily owns the lock, the claim logs a warning and continues unprotected.
+The sweep briefly asks for an available lock in [`opfs.ts`](../../../shared/media/opfs.ts), releases it when the callback returns, and deletes the directory later in [`opfs.ts`](../../../shared/media/opfs.ts). A new workspace creates its directory before claiming it in [`opfs.ts`](../../../shared/media/opfs.ts); if the sweeper temporarily owns the lock, the claim logs a warning and continues unprotected.
 
 A boot sweep can therefore classify a newly-created directory as free, release its test lock, allow the job to start, and then delete the live directory. The unit tests cover only selection, not lock/delete atomicity.
 

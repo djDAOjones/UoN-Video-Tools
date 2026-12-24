@@ -18,6 +18,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { LogRecord } from '../../../shared/core/logger'
 import type * as Abort from '../../../shared/media/abort'
+import type * as Retained from '../../../shared/media/retained'
 import type { BrandingChoice } from '../config/branding'
 import type { TitleCardRequest, WorkerOutbound, WorkerRequest, WorkerResponse } from './protocol'
 
@@ -36,6 +37,7 @@ const heavy = vi.hoisted(() => ({
   openWorkspace: vi.fn(),
   dispose: vi.fn(),
   sweepOrphanedJobs: vi.fn(),
+  leaseLimitMs: vi.fn(),
   drawTitleCardFrame: vi.fn(),
   requireReadableOutputVideo: vi.fn(),
 }))
@@ -46,10 +48,21 @@ vi.mock('../adapters/source-file', () => ({
 }))
 vi.mock('../media/pipeline', () => ({ runPipeline: heavy.runPipeline }))
 vi.mock('../../../shared/media/kept-range-frames', () => ({ keptRangeOnFrames: vi.fn() }))
-vi.mock('../media/opfs', () => ({
+vi.mock('../../../shared/media/opfs', () => ({
   OpfsWorkspace: { open: heavy.openWorkspace },
   sweepOrphanedJobs: heavy.sweepOrphanedJobs,
 }))
+vi.mock('../../../shared/media/retained', async (importOriginal) => {
+  const { RetainedResults } = await importOriginal<typeof Retained>()
+  return {
+    RetainedResults: class extends RetainedResults {
+      constructor(leaseLimitMs: number) {
+        super(leaseLimitMs)
+        heavy.leaseLimitMs(leaseLimitMs)
+      }
+    },
+  }
+})
 vi.mock('../media/title-card-frame', () => ({
   drawTitleCardFrame: heavy.drawTitleCardFrame,
   brandingAllowanceSeconds: vi.fn(),
@@ -331,6 +344,12 @@ describe('the student edition’s refusal of an official closing, through the wo
     // Nothing of the refused job ran: no inspection, working store, card or encode.
     expect(heavy.inspectFile).toHaveBeenCalledTimes(1)
     expect(heavy.openWorkspace).toHaveBeenCalledTimes(1)
+    // The names earlier releases filed their jobs under.
+    const names = { rootDirectory: 'uon-video-helper-jobs', lockPrefix: 'opfs-job:' }
+    expect(heavy.openWorkspace.mock.calls[0]?.[1]).toEqual(names)
+    expect(heavy.sweepOrphanedJobs).toHaveBeenCalledExactlyOnceWith(names)
+    // A save may read the finished file for ten minutes before it can be deleted (VH-56).
+    expect(heavy.leaseLimitMs).toHaveBeenCalledExactlyOnceWith(600_000)
     expect(heavy.drawTitleCardFrame).not.toHaveBeenCalled()
     expect(heavy.runPipeline).toHaveBeenCalledTimes(1)
     // Its only message is the failure: not even a first progress step.

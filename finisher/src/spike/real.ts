@@ -24,7 +24,8 @@ import { resolveBrandingBase } from '../adapters/branding-base'
 import { PRESETS, outputShapeFor } from '../config/presets'
 import { measureLoudness } from '../acceptance/measure'
 import { inspectFile, openInput } from '../adapters/source-file'
-import { OpfsWorkspace } from '../media/opfs'
+import { JOB_STORE } from '../config/job-store'
+import { OpfsWorkspace } from '../../../shared/media/opfs'
 import { runPipeline } from '../media/pipeline'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
@@ -83,7 +84,7 @@ try {
     videoBitrateBps: report.video.averageBitrateBps,
     sourceFrameRate: report.video.conform.sourceFrameRate,
   })
-  workspace = await OpfsWorkspace.open('spike-real')
+  workspace = await OpfsWorkspace.open('spike-real', JOB_STORE)
 
   const startedAt = performance.now()
   const result = await runPipeline({

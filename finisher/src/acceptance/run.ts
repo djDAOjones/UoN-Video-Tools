@@ -15,7 +15,8 @@ import { LONGEST_CLOSING_SECONDS } from '../config/branding'
 import { inspectFile, openInput } from '../adapters/source-file'
 import { normaliseKeptRange, type KeptRange } from '../../../shared/core/media/kept-range'
 import { KEPT_RANGE_LIMITS } from '../config/trim'
-import { OpfsWorkspace, ROOT_DIRECTORY, sweepOrphanedJobs } from '../media/opfs'
+import { JOB_STORE } from '../config/job-store'
+import { OpfsWorkspace, sweepOrphanedJobs } from '../../../shared/media/opfs'
 import { runPipeline } from '../media/pipeline'
 import { buildFixture, syncMarkerTimes } from './fixtures'
 import {
@@ -84,7 +85,7 @@ async function process(
     videoBitrateBps: report.video.averageBitrateBps,
     sourceFrameRate: report.video.conform.sourceFrameRate,
   })
-  const workspace = await OpfsWorkspace.open(options.jobId)
+  const workspace = await OpfsWorkspace.open(options.jobId, JOB_STORE)
   const result = await runPipeline({
     input: openInput(file),
     shape,
@@ -982,7 +983,7 @@ async function checkCancellation(log: Report, keptRange?: KeptRange): Promise<Ch
   const jobDirectories = async (): Promise<string[]> => {
     const names: string[] = []
     try {
-      const dir = await root.getDirectoryHandle(ROOT_DIRECTORY, { create: true })
+      const dir = await root.getDirectoryHandle(JOB_STORE.rootDirectory, { create: true })
       const iterable = dir as FileSystemDirectoryHandle & { keys(): AsyncIterableIterator<string> }
       for await (const name of iterable.keys()) if (name) names.push(name)
     } catch {
@@ -998,7 +999,7 @@ async function checkCancellation(log: Report, keptRange?: KeptRange): Promise<Ch
     detail,
   })
 
-  await sweepOrphanedJobs()
+  await sweepOrphanedJobs(JOB_STORE)
   const before = await jobDirectories()
 
   const worker = new Worker(new URL('../workers/job.worker.ts', import.meta.url), {

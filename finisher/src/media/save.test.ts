@@ -1,6 +1,14 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+/**
+ * The Finisher's names for a finished file, and what it tells the file picker.
+ * The save's own cases, a destination that cannot be read among them, are in
+ * `shared/media/save.test.ts`.
+ */
 
-import { isSourceDestination, saveFile, suggestedFileName } from './save'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { saveFile } from '../../../shared/media/save'
+import { setLanguage } from '../i18n'
+import { pickerSettings, suggestedFileName } from './save'
 
 describe('suggestedFileName', () => {
   it('keeps the name the user recognises and marks it as the new file', () => {
@@ -40,195 +48,64 @@ describe('suggestedFileName', () => {
   })
 })
 
-/**
- * VH-56. "The source file is never modified" is a headline promise in
- * `README.md` and on the screen, and the save picker made it falsifiable: it
- * returns whatever the user selected, and selecting the original was allowed.
- * A suggested name is a suggestion, not a guard.
- */
-describe('isSourceDestination', () => {
-  const source = { name: 'Week 3 Lecture.mp4', size: 7_089_574, lastModified: 1_648_400_000_000 }
-
-  it('refuses the source itself', () => {
-    expect(isSourceDestination({ ...source }, source)).toBe(true)
+describe('what the file picker is told', () => {
+  afterEach(() => {
+    setLanguage('en-GB')
   })
 
-  it('allows a destination that does not exist yet', () => {
-    // The ordinary case: the user typed a new name, so there is nothing there.
-    expect(isSourceDestination(null, source)).toBe(false)
-  })
-
-  it('allows the suggested name beside the source', () => {
-    const destination = { ...source, name: suggestedFileName(source.name) }
-    expect(isSourceDestination(destination, source)).toBe(false)
-  })
-
-  it('allows a same-named file that is a different file', () => {
-    expect(isSourceDestination({ ...source, size: source.size + 1 }, source)).toBe(false)
-    expect(isSourceDestination({ ...source, lastModified: 0 }, source)).toBe(false)
-  })
-
-  it('does not confuse last year’s copy with this one', () => {
-    // Same lecture, re-recorded: same name, different everything else.
-    const destination = { name: source.name, size: 9_000_000, lastModified: 1_700_000_000_000 }
-    expect(isSourceDestination(destination, source)).toBe(false)
+  it('names the kind of file in the page’s language when Save is pressed', () => {
+    expect(pickerSettings().description).toBe('MP4 video (.mp4)')
+    setLanguage('zh-Hans')
+    expect(pickerSettings().description).toBe('MP4 视频（.mp4）')
   })
 })
 
-describe('a streaming save can be stopped (VH-110)', () => {
-  /** Saves a slow ten-chunk stream to a stubbed picker and stops it part-way. */
-  async function stopMidSave(
-    existingBytes: number,
-    existingModified = Date.now(),
-    /** Reads what is at the destination, in place of a file of that size and age. */
-    readDestination?: () => Promise<File>,
-  ): Promise<{
-    outcome: string
-    aborted: number
-    wrote: number
-    removed: number
-  }> {
-    let aborted = 0
-    let wrote = 0
-    const writable = new WritableStream<Uint8Array>({
-      write: async (chunk) => {
-        wrote += chunk.length
-        // Slow enough that the stop lands mid-stream.
-        await new Promise((resolve) => setTimeout(resolve, 20))
-      },
-      abort: () => {
-        aborted++
-      },
-    })
-    let removed = 0
-    const handle = {
-      getFile:
-        readDestination ??
-        (() =>
-          Promise.resolve(
-            new File([new Uint8Array(existingBytes)], 'out.mp4', { lastModified: existingModified }),
-          )),
-      createWritable: () => Promise.resolve(writable),
-      isSameEntry: () => Promise.resolve(false),
-      remove: () => {
-        removed++
-        return Promise.resolve()
-      },
-      name: 'out.mp4',
-    }
-    const previous = (globalThis as { showSaveFilePicker?: unknown }).showSaveFilePicker
-    ;(globalThis as { showSaveFilePicker?: unknown }).showSaveFilePicker = () => Promise.resolve(handle)
-    try {
-      // Ten chunks rather than a real File: Node hands a File's bytes to the
-      // pipe in one chunk, which leaves nothing to stop mid-stream.
-      let pulled = 0
-      const file = {
-        size: 200_000,
-        stream: () =>
-          new ReadableStream<Uint8Array>({
-            pull: (stream) => {
-              if (pulled++ < 10) stream.enqueue(new Uint8Array(20_000))
-              else stream.close()
-            },
-          }),
-      } as unknown as File
-      const controller = new AbortController()
-      const saving = saveFile(file, 'big (branded).mp4', undefined, controller.signal)
-      await new Promise((resolve) => setTimeout(resolve, 30))
-      controller.abort()
-      const result = await saving
-      return { outcome: result.outcome, aborted, wrote, removed }
-    } finally {
-      ;(globalThis as { showSaveFilePicker?: unknown }).showSaveFilePicker = previous
-    }
-  }
+describe('an empty file at the destination, when the save is stopped (VH-110)', () => {
+  const PICKED_AT = Date.UTC(2026, 11, 24, 9)
 
-  it('aborts the writable and reports cancelled, leaving the result to try again', async () => {
-    const stopped = await stopMidSave(0)
-    expect(stopped.outcome).toBe('cancelled')
-    expect(stopped.aborted).toBe(1)
-    expect(stopped.wrote).toBeLessThan(200_000)
-    // Cancel leaves nothing behind: the empty file the picker made is gone.
-    expect(stopped.removed).toBe(1)
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: PICKED_AT })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
-  it('never removes a file the user chose to replace', async () => {
-    // The abort discards the swap file, so their file is as it was.
-    const stopped = await stopMidSave(1_000)
-    expect(stopped.outcome).toBe('cancelled')
-    expect(stopped.removed).toBe(0)
+  /** Stops a save to an empty file of the given age; returns how often that file was removed. */
+  async function removedAtAge(ageMs: number): Promise<number> {
+    const remove = vi.fn(() => Promise.resolve())
+    const stop = new AbortController()
+    vi.stubGlobal('showSaveFilePicker', () =>
+      Promise.resolve({
+        getFile: () => Promise.resolve(new File([], 'out.mp4', { lastModified: PICKED_AT - ageMs })),
+        createWritable: () => {
+          // The person presses Stop as the writing starts.
+          stop.abort()
+          return Promise.resolve(new WritableStream())
+        },
+        remove,
+      }),
+    )
+    const saved = await saveFile(
+      new File(['the finished video'], 'made.mp4'),
+      'talk (branded).mp4',
+      pickerSettings(),
+      undefined,
+      stop.signal,
+    )
+    expect(saved.outcome).toBe('cancelled')
+    return remove.mock.calls.length
+  }
+
+  it('is removed as the picker’s own when written just under ten seconds before', async () => {
+    expect(await removedAtAge(9_999)).toBe(1)
+  })
+
+  it('is left alone when written ten seconds before', async () => {
+    expect(await removedAtAge(10_000)).toBe(0)
   })
 
   it('never removes an empty file that was there before the save (Codex review)', async () => {
-    const stopped = await stopMidSave(0, Date.now() - 24 * 60 * 60 * 1000)
-    expect(stopped.outcome).toBe('cancelled')
-    expect(stopped.removed).toBe(0)
-  })
-
-  describe('a destination that cannot be read (VH-263)', () => {
-    const unreadable = (): DOMException => new DOMException('unreadable', 'NotReadableError')
-
-    afterEach(() => {
-      vi.unstubAllGlobals()
-      vi.restoreAllMocks()
-    })
-
-    it('is neither removed nor written to: the result is downloaded instead', async () => {
-      let clicked = 0
-      vi.stubGlobal('document', { createElement: () => ({ click: () => clicked++ }) })
-      vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:result')
-      const saved = await stopMidSave(0, undefined, () => Promise.reject(unreadable()))
-      expect(saved.removed).toBe(0)
-      expect(saved.wrote).toBe(0)
-      expect(saved.outcome).toBe('downloaded')
-      expect(clicked).toBe(1)
-    })
-
-    it.each([
-      ['unreadable', unreadable(), 'downloaded'],
-      ['aborted by the browser', new DOMException('aborted', 'AbortError'), 'cancelled'],
-      [
-        'refused with an error that only shares the name',
-        Object.assign(new Error('not the DOM’s'), { name: 'NotFoundError' }),
-        'downloaded',
-      ],
-    ])('is not written to when it is the source file itself, %s', async (_, failure, outcome) => {
-      vi.stubGlobal('document', { createElement: () => ({ click: () => undefined }) })
-      vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:result')
-      let opened = 0
-      vi.stubGlobal('showSaveFilePicker', () =>
-        Promise.resolve({
-          getFile: () => Promise.reject(failure),
-          createWritable: () => {
-            opened++
-            return Promise.resolve(new WritableStream())
-          },
-        }),
-      )
-      const source = new File(['the original'], 'talk.mp4', { lastModified: 5 })
-      const saved = await saveFile(source, 'talk (branded).mp4', { identity: source })
-      expect(opened).toBe(0)
-      expect(saved.outcome).toBe(outcome)
-    })
-
-    it('is not removed when the save is stopped during the read', async () => {
-      // The stop comes at 30 ms, the failure after it.
-      const stopped = await stopMidSave(
-        0,
-        undefined,
-        () => new Promise((_, reject) => setTimeout(() => reject(unreadable()), 60)),
-      )
-      expect(stopped.removed).toBe(0)
-      expect(stopped.wrote).toBe(0)
-      expect(stopped.outcome).toBe('cancelled')
-    })
-
-    it('is a new file when nothing is there, and a stopped save still removes it', async () => {
-      const stopped = await stopMidSave(0, undefined, () =>
-        Promise.reject(new DOMException('nothing there', 'NotFoundError')),
-      )
-      expect(stopped.removed).toBe(1)
-      expect(stopped.outcome).toBe('cancelled')
-    })
+    expect(await removedAtAge(24 * 60 * 60 * 1000)).toBe(0)
   })
 })

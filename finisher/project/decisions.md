@@ -74,6 +74,14 @@
 **Supersedes:** none
 **Deferred:** VH-262
 
+## 2026-12-24 — VH-250 — Step 6b stores and saves through the shared code, under the names a browser already files the Finisher's jobs by
+
+**Decision:** The Finisher uses UVT-34's working store, retained results, cancellation, wake lock, watchdog and save, and its own copies are deleted. The store's folder and lock names, fixed until now in `opfs.ts`, are in `src/config/job-store.ts`, unchanged. `src/media/save.ts` keeps the finished file's name and what the file picker is told.
+**Rationale:** Two tabs may run two releases at once, so a changed lock name would let one tab's sweep delete the other's running job, and a changed folder would strand what a person has stored. A test now holds both names and another checks that the worker passes them. The picker's words are read as Save is pressed, as before, so a change of language still counts. The save's mend (VH-263) is the shared code's UVT-45, its five cases held in the shared suite.
+**Assumption:** VH-250.A12 — `pickerSettings()` in `src/media/save.ts` joins the picker's words to its ten-second limit, so that a test can read what the page passes — undo: write both at the call in `src/main.ts`.
+**Supersedes:** none
+**Deferred:** VH-250
+
 ## 2026-12-24 — VH-250 — Step 6a uses the shared encoders with the Finisher's settings
 
 **Decision:** On the sprint lead's word, step 6 splits into 6a for encoding and 6b for storing and saving. The Finisher uses UVT-34's encoders, probes, capability checks, verdict and clip handling. Its settings stay in `src/config/` so the probe and the job ask for the same encoding.
