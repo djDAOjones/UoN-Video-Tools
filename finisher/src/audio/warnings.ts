@@ -10,10 +10,10 @@
  * belong in the UI. Keeping them apart is what lets both be tested.
  */
 
+import type { AudioAnalysis } from '../../../shared/core/audio/analyse'
 import { HEAVY_LIMITING_LU, MINIMUM_GAP_DEPTH_LU, WARNING_THRESHOLDS } from '../config/audio'
 import type { KeptSilence } from '../media/audio-plan'
 import type { Shortfall } from '../media/ends-early'
-import type { AudioAnalysis } from './analyse'
 
 export type AudioWarningCode =
   | 'cut-short'

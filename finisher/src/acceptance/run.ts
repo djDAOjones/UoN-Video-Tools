@@ -7,14 +7,14 @@
  * outstanding by name, so the gap is visible rather than assumed closed.
  */
 
+import { verifyOutputAudio } from '../../../shared/core/media/output-verification'
 import { PRESETS, outputShapeFor } from '../config/presets'
-import { TARGET_INTEGRATED_LUFS } from '../config/audio'
+import { INTEGRATED_TOLERANCE_LU, OUTPUT_AUDIO_TARGET, TARGET_INTEGRATED_LUFS } from '../config/audio'
 import { resolveBrandingBase } from '../adapters/branding-base'
 import { LONGEST_CLOSING_SECONDS } from '../config/branding'
 import { inspectFile, openInput } from '../media/inspect'
 import { normaliseKeptRange, type KeptRange } from '../media/kept-range'
 import { OpfsWorkspace, ROOT_DIRECTORY, sweepOrphanedJobs } from '../media/opfs'
-import { verifyOutputAudio } from '../media/output-verification'
 import { runPipeline } from '../media/pipeline'
 import { buildFixture, syncMarkerTimes } from './fixtures'
 import {
@@ -425,7 +425,7 @@ async function checkLoudnessCorpus(log: Report): Promise<Check> {
     const measuredSummary =
       `${measurement.integratedLufs.toFixed(2)} LUFS, ` +
       `peak ${measurement.truePeakDbtp.toFixed(4)} dBTP`
-    const verification = verifyOutputAudio(measurement)
+    const verification = verifyOutputAudio(measurement, OUTPUT_AUDIO_TARGET, INTEGRATED_TOLERANCE_LU)
     if (!verification.ok) {
       allVerified = false
       results.push(`${entry.name}: ${measuredSummary} — FAIL (${verification.code})`)
@@ -662,7 +662,7 @@ async function checkTrimmedLoudness(log: Report): Promise<Check> {
     )
   }
   const measurement = { integratedLufs: content.integratedLufs, truePeakDbtp: full.truePeakDbtp }
-  const verification = verifyOutputAudio(measurement)
+  const verification = verifyOutputAudio(measurement, OUTPUT_AUDIO_TARGET, INTEGRATED_TOLERANCE_LU)
   const summary = `${measurement.integratedLufs.toFixed(2)} LUFS on the kept content, peak ${measurement.truePeakDbtp.toFixed(4)} dBTP, picture ${spanSeconds.toFixed(2)} s`
   return {
     criterion: '2',

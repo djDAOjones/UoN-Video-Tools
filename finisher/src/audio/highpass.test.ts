@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { tone } from '../../test/helpers/signals'
-import { HighPassFilter } from './highpass'
+import { HighPassFilter } from '../../../shared/core/audio/highpass'
+import { tone } from '../../../shared/core/audio/test/signals'
+import { HIGH_PASS_HZ } from '../config/audio'
 
 const SAMPLE_RATE = 48000
 
@@ -17,7 +18,7 @@ function gainAt(frequency: number): number {
     sampleRate: SAMPLE_RATE, seconds: 2, frequency, peakDbfs: -6, channelCount: 1,
   })
   const before = steadyRmsDb(channels[0]!)
-  new HighPassFilter(SAMPLE_RATE, 1).process(channels)
+  new HighPassFilter(SAMPLE_RATE, 1, HIGH_PASS_HZ).process(channels)
   return steadyRmsDb(channels[0]!) - before
 }
 
@@ -43,7 +44,7 @@ describe('60 Hz high-pass', () => {
       sampleRate: SAMPLE_RATE, seconds: 1, frequency: 1000, peakDbfs: -6, channelCount: 2,
     })
     stereo[1]!.fill(0)
-    new HighPassFilter(SAMPLE_RATE, 2).process(stereo)
+    new HighPassFilter(SAMPLE_RATE, 2, HIGH_PASS_HZ).process(stereo)
     // A silent channel must stay silent; state must not leak between them.
     expect(Math.max(...stereo[1]!)).toBe(0)
     expect(Math.max(...stereo[0]!)).toBeGreaterThan(0.4)

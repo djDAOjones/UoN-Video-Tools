@@ -19,9 +19,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { pcmMp4, soundTrackOf } from '../../test/helpers/pcm-mp4'
 import { AudioAnalyser } from '../audio/analyse'
-import type * as Chain from '../audio/chain'
+import type * as Chain from '../../../shared/core/audio/chain'
 import { detectProductionWarnings } from '../audio/warnings'
-import { LIMITER } from '../config/audio'
+import { LIMITER, audioChainSettings } from '../config/audio'
 import { PRESETS } from '../config/presets'
 import { clearLogRecords, getLogRecords } from '../../../shared/core/logger'
 import { planAudio } from './audio-plan'
@@ -32,7 +32,7 @@ import { audioEncodingConfigFor } from './encoding'
 /** One pass through the chain, as `planAudio` made it. */
 interface Pass {
   readonly gainDb: number | null
-  readonly ceilingDbtp: number | undefined
+  readonly ceilingDbtp: number
   /** Every block the chain was given, copied before the chain changed it. */
   readonly given: Float32Array[][]
 }
@@ -48,13 +48,13 @@ interface Wrapped {
 
 const wrapped = vi.hoisted<Wrapped>(() => ({ passes: [], limitedOutput: 'real', codec: null }))
 
-vi.mock('../audio/chain', async (importOriginal) => {
+vi.mock('../../../shared/core/audio/chain', async (importOriginal) => {
   const actual = await importOriginal<typeof Chain>()
   class NotingChain extends actual.AudioChain {
     private readonly pass: Pass
     constructor(options: Chain.AudioChainOptions) {
       super(options)
-      this.pass = { gainDb: options.gainDb, ceilingDbtp: options.limiterCeilingDbtp, given: [] }
+      this.pass = { gainDb: options.gainDb, ceilingDbtp: options.limiter.ceilingDbtp, given: [] }
       wrapped.passes.push(this.pass)
     }
     override process(channels: readonly Float32Array[]): Float32Array[] {
@@ -89,7 +89,9 @@ vi.mock('./codec-probe', async (importOriginal) => {
   }
 })
 
-const { AudioChain: RealAudioChain } = await vi.importActual<typeof Chain>('../audio/chain')
+const { AudioChain: RealAudioChain } = await vi.importActual<typeof Chain>(
+  '../../../shared/core/audio/chain',
+)
 
 /**
  * Speech-like and short: a 220 Hz tone under a 4 Hz syllable envelope, with a
@@ -116,6 +118,8 @@ async function planOf(
       : undefined,
   )
   if ('silent' in plan) throw new Error('a plan, not a silent keep')
+  // A stale mock path would let the real planner bypass the recording chain.
+  expect(wrapped.passes[0]).toMatchObject({ gainDb: null, ceilingDbtp: LIMITER.ceilingDbtp })
   return plan
 }
 
@@ -178,7 +182,9 @@ describe('the limiter’s bite under a ceiling the encode lowered (VH-193.2)', (
   /** The plan of a job whose encode was measured to overshoot, at a chosen cost. */
   const planEncodedAt = async (costLu: number) => {
     wrapped.codec = { costLu, overshootDb: OVERSHOOT_DB, probedSeconds: 2 }
-    return planOf(await twoSeconds(), { encoded: true })
+    const plan = await planOf(await twoSeconds(), { encoded: true })
+    expect(plan.codec).toEqual(wrapped.codec)
+    return plan
   }
 
   type Plan = Awaited<ReturnType<typeof planOf>>
@@ -191,7 +197,7 @@ describe('the limiter’s bite under a ceiling the encode lowered (VH-193.2)', (
       channelCount,
       envelope,
       gainDb,
-      ...(ceilingDbtp === undefined ? {} : { limiterCeilingDbtp: ceilingDbtp }),
+      ...audioChainSettings(ceilingDbtp),
     })
     const analyser = new AudioAnalyser({ sampleRate, channelCount })
     for (const block of wrapped.passes[0]!.given) {

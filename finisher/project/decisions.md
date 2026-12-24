@@ -24,6 +24,15 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-250 — Step 4 takes the sound engine and output check from the shared core
+
+**Decision:** The Finisher uses the parent's UVT-32 code with its own settings from `src/config/audio.ts`. The two meter wrappers supply the clipping level so the EBU harness keeps its calls. The shared tests cover the algorithms and the Finisher's tests still exercise its numbers.
+**Rationale:** The job must use the same ceiling during gain solving and encoding. A remake widens only the loudness tolerance. The tests keep the seven recordings, VH-106, both 120-second drifts and the consistent recording. The shared high-pass tests use 80 Hz, so all four 60 Hz cases stay. Landing waits for the owner's protected-path wording and goes with UVT-32 (2026-12-24).
+**Assumption:** VH-250.A5 — `audioChainSettings` in config supplies the filter, compressor and limiter together and changes the ceiling only when given one — undo: pass the three settings separately at each construction.
+**Assumption:** VH-250.A6 — the worker, acceptance run, real-file probe and tests share `OUTPUT_AUDIO_TARGET` in config to keep the file's ceiling distinct from the limiter's — undo: pair the same two constants at each call.
+**Supersedes:** none
+**Deferred:** VH-250
+
 ## 2026-12-24 — VH-261 — The plan: the Finisher reads the shared language code in two stages, landed with the parent's UVT-37, the page's key still bound in one tested place
 
 **Decision:** The Finisher deletes its own language compiler, `Intl` writers, language names, switcher segments and remembered-language routines, and reads `../shared/core/language/` where each is used; `src/i18n/preference.ts` stays only to join the shared routines to the page's key.
@@ -457,13 +466,3 @@
 **Supersedes:** none
 
 **Deferred:** VH-226
-
-## 2026-11-26 — REFRESH-503 — The project runs pm-skills 5.0.3 (build d599678), taken by the refresh route before the parent ledger is founded
-
-**Decision:** the project runs pm-skills 5.0.3, build d599678 (no tag `v5.0.3` yet, so named by commit), from 5.0.2 (b6a6707), by the release's refresh route, in the commit before this record: five files replaced, none of the project's own (`tools/migrate.mjs` and `view.mjs`, `verbs/control.md` and `intake.md`, and `tools/VERSION` reading 5.0.3); no pack, hook or setting installed; `AGENTS.md`, `CLAUDE.md`, the frozen canon record under `pm_skills/` and every file under `project/` unchanged by the refresh — on the owner's word of 2026-11-26, before the parent ledger is founded.
-
-**Rationale:** The owner's words in chat, 2026-11-26: "start stage 6, and insert upgrade to pm-skills 5.0.3 at the earliest advisable opportunity". Taken before stage 6 founds the parent ledger, so all three ledgers are founded and run on one version (D8). 5.0.3's Upgrade actions ask a project on 5.0.2 for the refresh and nothing else: no signed file, setting or hook. The route was tried first on a throwaway clone outside OneDrive, with the same five files, then run here; it refused nothing and found the 167 files under `project/` byte-equal, the signed files among them. Every installed tool, verb, `AGENTS.md` and `CLAUDE.md` now equals d599678's bytes (26 files); d599678 is canon's `main` at "REL-503: pm-skills 5.0.3", its `pm_skills/VERSION` 5.0.3. At the base and after the refresh, `node tools/check.mjs` gave 0 failures and 0 warnings, and `npm run check` from `finisher/` was green, 2,001 tests passed and 1 skipped (EBU cases 7 and 8, VH-27). Name Graphics takes the same refresh under its own REFRESH-503. The entry takes the live decisions to 46 of 45, so the close verb's archive step moves the oldest. Rollback: revert the refresh commit.
-
-**Supersedes:** 2026-11-26 — REFRESH-502 — The project runs pm-skills 5.0.2 (build b6a6707), taken by the refresh route
-
-**Deferred:** none

@@ -1,6 +1,6 @@
 # Structure — UoN Video Finisher
 
-<!-- Written by hand on 2026-11-26 (VH-226) in tools/structure.mjs's form: below the repository's root that tool finds no `.git` of its own and walks the folder without the ignores, so it would count `samples/`, `release/` and `_archive/`. Counted with `git ls-files -co --exclude-standard -- finisher/`, its skip list applied (dot files and folders, `project/`, `node_modules/`, `dist/`). Directory counts include descendants; ./ counts root files only. Recounted `./` and the `src/` tree on 2026-12-24 (VH-250 step 3). -->
+<!-- Written by hand on 2026-11-26 (VH-226) in tools/structure.mjs's form: below the repository's root that tool finds no `.git` of its own and walks the folder without the ignores, so it would count `samples/`, `release/` and `_archive/`. Counted with `git ls-files -co --exclude-standard -- finisher/`, its skip list applied (dot files and folders, `project/`, `node_modules/`, `dist/`). Directory counts include descendants; ./ counts root files only. Recounted `./` and the `src/` tree on 2026-12-24 (VH-250 step 3), updated `src/` and `test/` for step 4. -->
 
 | Path | Files | Role |
 | --- | --- | --- |
@@ -24,23 +24,23 @@
 | `reviews/2026-10-25/` | 13,847 | design pass 3, its walker and measurements; two load logs tracked though the log pattern ignores them, on purpose (VH-226) |
 | `reviews/2026-11-25/` | 20 | Phase 9's UX loops, the owner's sheet and the restructure prompt |
 | `scripts/` | 11 | maintainer and gate scripts: placeholders, the temp-directory build, the Xerte package, the cross-engine runner, branding builds, the strings sheet and table |
-| `src/` | 223 | the app |
+| `src/` | 207 | the app |
 | `src/acceptance/` | 5 | the §13 harness, dev-only |
 | `src/adapters/` | 2 | the page resolves the branding URL for the worker, with tests for each hosting arrangement |
 | `src/assets/` | 1 | a note: the logo, Lora and its licence are in `../shared/brand/uon/` (VH-260) |
-| `src/audio/` | 25 | the loudness meter and chain — pure functions over Float32Array; three files protected |
+| `src/audio/` | 10 | warnings, wrappers for the analyser and true-peak detector, and tests of the Finisher’s settings. The meter and chain are in `../shared/core/audio/` (VH-250 step 4) |
 | `src/config/` | 22 | every tuneable value and the build's edition declaration in `src/config/edition-define.d.ts` |
 | `src/core/` | 4 | the wake lock and the watchdog; the logger, diagnostics, redaction, egress watch and version are `../shared/core/` (UVT-2) |
 | `src/i18n/` | 12 | the three languages' tables, the compiler, the binder, the preference and the translation sheet |
-| `src/media/` | 57 | inspect, capability, probe, pre-flight, conform, pipeline, branding, OPFS, save |
+| `src/media/` | 56 | inspect, capability, probe, pre-flight, conform, pipeline, branding, OPFS, save. The audio check is in `../shared/core/media/output-verification.ts` |
 | `src/offline/` | 6 | the service worker, its registration and the offline file list (VH-161) |
 | `src/spike/` | 14 | maintainer probes, dev-only |
 | `src/styles/` | 1 | `src/styles/app.css`; the brand's tokens are `../shared/brand/uon/`, the Carbon tokens `../shared/styles/` |
 | `src/ui/` | 62 | panels, choices, text and formatting; the React shell `src/ui/App.tsx` and its Carbon theme `src/ui/theme.scss` (VH-250), served by no page until VH-251 |
 | `src/workers/` | 9 | the job worker, cancellation, the typed protocol |
-| `test/` | 14 | the Vitest suite and its helpers |
+| `test/` | 13 | the Vitest suite and its helpers |
 | `test/ebu3341/` | 2 | the EBU Tech 3341 acceptance harness — protected, never weakened |
-| `test/helpers/` | 4 | shared signal generators and test helpers |
+| `test/helpers/` | 3 | media builders. Signal generators are in `../shared/core/audio/test/signals.ts` |
 | `tools/` | 15 | pm-skills 5.0.3's tools, the release's bytes |
 | `verbs/` | 9 | pm-skills 5.0.3's verbs, the release's bytes |
 

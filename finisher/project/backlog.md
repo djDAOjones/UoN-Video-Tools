@@ -34,7 +34,7 @@ No release awaits its Xerte upload (PLAN-6): VH-258's cut, 0.4.3, is on both pag
 
 ### Phase 12 — The full pm-skills stack: the Finisher rebuilt on it — the owner's word of 2026-11-26
 
-- [ ] VH-250 — The forms kind's layout: `src/core/` framework-free, `src/adapters/`, `src/ui/`, the boundaries, Knip and the typecheck split, every test moving with its code. Steps 1 to 3 of 19 are in — since 2026-11-26 — (from: PLAN-12, 2026-11-26) — blocked: UVT-32
+- [~] VH-250 — The forms kind's layout: `src/core/` framework-free, `src/adapters/`, `src/ui/`, the boundaries, Knip and the typecheck split, every test moving with its code. Steps 1 to 4 of 19 written, step 4 checked and held behind step 3 — since 2026-11-26 — (from: PLAN-12, 2026-11-26) — blocked: step 5 needs UVT-33 and VH-261
 - [!] VH-262 — The Finisher's log keeps no caught error's words, and its problem report comes from the shared code, before Name Graphics takes the report up — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: the owner's answer on the log; then UVT-42's error capture and UVT-41's `message-parts.ts`
 - [ ] VH-251 — The interface rebuilt in React and Carbon React: every step, state, dialog and language, the theme at AAA, behaviour checks as accessibility journeys — since 2026-11-26 — (from: PLAN-12, 2026-11-26) — blocked: VH-250, VNG-15
 - [ ] VH-252 — Accessibility in the gate and the phase close: `npm run a11y` green at AAA or each exception signed, the extended run attended, the Xerte package rebuilt — since 2026-11-26 — (from: PLAN-12, 2026-11-26) — blocked: VH-251

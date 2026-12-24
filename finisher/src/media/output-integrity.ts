@@ -1,7 +1,7 @@
 /**
  * The picture half of the finished-file contract.
  *
- * `output-verification.ts` next door checks the decoded audio against spec §13
+ * `shared/core/media/output-verification.ts` checks the decoded audio against spec §13
  * criterion 2 and is pure arithmetic. This one asks a cruder question that
  * nothing was asking at all: does the finished file's picture track actually
  * yield a frame?
