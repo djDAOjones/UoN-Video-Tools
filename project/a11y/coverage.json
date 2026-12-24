@@ -4,87 +4,87 @@
   "features": {
     "media": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx renders no audio, video or other media: headings, short paragraphs, a list of tool tiles, each named by a link, an address to send on, an accessibility statement and a help link"
+      "evidence": "lobby/Lobby.tsx renders no audio, video or other media: headings, short paragraphs, a list of tool tiles, each named by a link, an address to send on, an accessibility statement and a help link; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) renders none either: text, one drawn stand-in logo, and controls that are buttons and links"
     },
     "live-media": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx renders no audio or video, live or recorded"
+      "evidence": "lobby/Lobby.tsx renders no audio or video, live or recorded; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) renders none either"
     },
     "autoplay-audio": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx renders no audio, and its one script (lobby/page-script.ts) plays none"
+      "evidence": "lobby/Lobby.tsx renders no audio, and its one script (lobby/page-script.ts) plays none; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) plays none either"
     },
     "pdf": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx offers no document: its tool links open the tools' own pages, its help link a team on Teams or Self Service"
+      "evidence": "lobby/Lobby.tsx offers no document: its tool links open the tools' own pages, its help link a team on Teams or Self Service; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) offers no document either"
     },
     "native-ios": {
       "state": "absent",
-      "evidence": "the lobby is a web page served by GitHub Pages (project/brief.md); there is no native app"
+      "evidence": "the lobby is a web page served by GitHub Pages (project/brief.md); there is no native app; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) is a web page too, opened by this gate alone"
     },
     "native-android": {
       "state": "absent",
-      "evidence": "the lobby is a web page served by GitHub Pages (project/brief.md); there is no native app"
+      "evidence": "the lobby is a web page served by GitHub Pages (project/brief.md); there is no native app; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) is a web page too, opened by this gate alone"
     },
     "flashing": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation or transition, and its one script (lobby/page-script.ts) changes only words, a link and which language is marked current, when asked"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation or transition, and its one script (lobby/page-script.ts) changes only words, a link and which language is marked current, when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and a press changes only words, colours and which part is drawn"
     },
     "moving-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and nothing changes but on a press"
     },
     "authentication": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx has no sign-in or verification: a public page of tool links"
+      "evidence": "lobby/Lobby.tsx has no sign-in or verification: a public page of tool links; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either"
     },
     "multi-step": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx is one page with no process: each link opens a tool, whose own ledger covers it"
+      "evidence": "lobby/Lobby.tsx is one page with no process: each link opens a tool, whose own ledger covers it; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has no process either: its one question (shared/ui/question.tsx) is asked and answered in one place, by one press each"
     },
     "timers": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx has no time limit or session: its one script (lobby/page-script.ts) sets no timer"
+      "evidence": "lobby/Lobby.tsx has no time limit or session: its one script (lobby/page-script.ts) sets no timer; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) sets no timer either"
     },
     "interruptions": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) speaks only in two polite statuses, each answering what the person just did: no alert or update interrupts"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) speaks only in two polite statuses, each answering what the person just did: no alert or update interrupts; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) interrupts with nothing either: its two polite statuses each answer a press, and its question appears only when its button is pressed"
     },
     "pointer-gestures": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's only controls are its links, the language switch's buttons, the copy button and the accessibility statement's disclosure, each activated by a single click or tap"
+      "evidence": "lobby/Lobby.tsx's only controls are its links, the language switch's buttons, the copy button and the accessibility statement's disclosure, each activated by a single click or tap; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has no gesture either: its controls answer one click or tap"
     },
     "device-motion": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) reads no motion or orientation of the device"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) reads no motion or orientation of the device; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) reads neither either"
     },
     "hover-focus-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx shows no content on hover or focus: no title attribute or tooltip; the :hover rules of lobby/lobby.css change only a tile's border, background and underline"
+      "evidence": "lobby/Lobby.tsx shows no content on hover or focus: no title attribute or tooltip; the :hover rules of lobby/lobby.css change only a tile's border, background and underline; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) shows nothing on hover or focus either: no title attribute or tooltip, its buttons change only their colours, and its skip link, drawn when focused, is the control itself"
     },
     "keyboard-shortcuts": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) listens for no key: its buttons and links answer the browser's own Enter and Space"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) listens for no key: its buttons and links answer the browser's own Enter and Space; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) listens for no key either: its buttons answer the browser's own Enter and Space, its links Enter"
     },
     "user-input": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey)"
+      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey); the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has no form, input or editable region either: its language switcher and its question are buttons, and neither takes anything the person enters"
     },
     "page-set": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx renders each lobby as a single page, the staff and the student lobby built for separate sites (lobby/tools.ts): the tools it links to are separate apps, each with its own ledger and coverage file, sharing no navigation or repeated block with it"
+      "evidence": "lobby/Lobby.tsx renders each lobby as a single page, the staff and the student lobby built for separate sites (lobby/tools.ts): the tools it links to are separate apps, each with its own ledger and coverage file, sharing no navigation or repeated block with it; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) is one page, opened by this gate alone, that no page links to"
     },
     "languages": {
       "state": "present",
-      "evidence": "lobby/Lobby.tsx renders in English, lang=\"en-GB\" on its html element; its one script (lobby/page-script.ts) shows it in 中文 or Bahasa Malaysia, setting the html element's lang; parts kept in another language carry their own: each language's name on the switch, the logo's words, Route Plotter's name and the student lobby's address"
+      "evidence": "lobby/Lobby.tsx renders in English, lang=\"en-GB\" on its html element; its one script (lobby/page-script.ts) shows it in 中文 or Bahasa Malaysia, setting the html element's lang; parts kept in another language carry their own: each language's name on the switch, the logo's words, Route Plotter's name and the student lobby's address; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) opens in English, and its switcher (shared/ui/language-switcher.tsx) shows the kit's own words in 中文 or Bahasa Malaysia, setting the html element's lang; each language's name on the switcher carries its own lang, and the English left in a translated page's body is marked lang=\"en-GB\""
     },
     "canvas": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx has no canvas, map or editor surface"
+      "evidence": "lobby/Lobby.tsx has no canvas, map or editor surface; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either"
     },
     "exports": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx offers no file to download or export"
+      "evidence": "lobby/Lobby.tsx offers no file to download or export; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) offers none either"
     }
   },
   "rows": {

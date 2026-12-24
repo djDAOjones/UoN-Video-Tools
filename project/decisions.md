@@ -98,6 +98,18 @@
 **Supersedes:** 2026-11-30 — PLAN-14 — The order of the work left: the pilot, the Finisher's editions, Name Graphics' build, then the Finisher's rebuild and Phase 11's close
 **Deferred:** none
 
+## 2026-12-24 — UVT-25 — The page kit's shape: styles as mixins, words and marks as arguments, one proof page only the gate opens
+
+**Decision:** The kit is `shared/styles/`'s Carbon theme and page styles, as Sass mixins a tool includes last, and `shared/ui/`'s parts, which take their words, marks and band class as arguments; each is proved on `shared/gallery/`, one page the root's gate builds and nothing publishes. Because the order of the built CSS decides who wins over Carbon, and the two tools' words and marks differ.
+**Rationale:** The criteria are PLAN-20's, in `project/items/UVT-25.md`. Loading the theme writes Carbon's own styles; the kit's rules fall where the mixin is included, after each component a tool adds, and `scripts/build-gallery.test.mjs` holds the skip link's to coming last. The deploy is held by the same file: neither the workflow, the package's scripts nor the two lobby builders name the page.
+**Assumption:** UVT-25.A1 — where the two tools' copies differ, the kit takes Name Graphics' with what RE in Schools' accessibility run had added: two colour tokens and Carbon's parts changing at once, not fading — undo: drop the rule and the two lines.
+**Assumption:** UVT-25.A2 — the proof page's greys are a copy of Name Graphics' neutral ones until UVT-28 brings that pack to `shared/brand/` — undo: import the pack there.
+**Assumption:** UVT-25.A3 — the header is one slot, the logo first, so a tool passes an image or a drawing — undo: a logo argument of its own.
+**Assumption:** UVT-25.A4 — the segmented choice comes in stage 3, not 4, since the language switcher is made of it — undo: none needed.
+**Assumption:** UVT-25.A5 — a notice is Name Graphics' and the Finisher's plain region with a rail, in four kinds, not Carbon's notification as RE in Schools draws it: that brings an icon and a live region of its own, where the kit's status line alone speaks — undo: draw `InlineNotification` in `notice.tsx`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — PLAN-23 — The owner says yes to the sprint's five questions, each to be reviewed later in the project
 
 **Decision:** Yes to all five: UVT-24 closes with its first run's hang unexplained, and this profile's limit goes from 400 to 410 words so `- Landing checks: none` fits, a change that waits on the branch `owner-PLAN-23-1` for him to land; PLAN-20's three, general code starting in `shared/`, the protected sound files and brand packs free to move there, and the Finisher joining now; UVT-19's save promise, a zip where mail blocks the page, and its mock-up once he has tried it, step 3 prepared meanwhile and not landed before it; Name Graphics' VoiceOver exception ends for 4.1.2, its brief's two format lines change and UVT-30 opens; UVT-14's block is lifted — on the owner's word, each answer kept with a wish line for its review.
