@@ -20,7 +20,7 @@ stop keeping their own.
 
 Updated: 2026-12-24
 
-Next step: once UVT-25's stage 5 has landed, the checkbox, from RE in Schools' rules.
+Next step: None; closed once its one commit has landed.
 
 Open question: None.
 
@@ -39,3 +39,4 @@ Open question: None.
 - 2026-12-24 — Trap: Carbon's colour for disabled words is translucent and far under 7:1; UVT-25's stage 5 maps it. `readOnly` keeps the colour but does not look locked.
 - 2026-12-24 — The radios. Two things wait on one answer: a choice with a line under each option, and a choice with a locked state and a colour swatch. **Buttons:** this item also takes the kit's `choice.tsx` and its test, and gives `Choice` those three, each only when asked for, its present uses unchanged. **The browser's own radios:** this item adds a part named `radio-list`, which cannot land until pm-skills mends its Tab walk. Either way it then joins its own new section, the one later edit to `shared/gallery/gallery.tsx`, `shared/gallery/gallery.scss` and `tests/a11y/page-kit.mjs` that any of the seven makes.
 - 2026-12-24 — The owner chose "Buttons" (decisions), so the note above reads its first way.
+- 2026-12-24 — Built. For a tool that takes the box: `<Checkbox id label isTicked onTick>`, with `help`, `isLocked` and `describedBy` where it needs them; load `shared/styles/parts/checkbox.scss` after the theme and include its `styles`; its help's look is `fields` in `page.scss`. For the choices: `detail`, `swatch` and `isLocked`, with `shared/styles/parts/choice.scss` included after `page.scss`'s `choice`. A lock reaches the controls among a choice's `children`, but no link.
