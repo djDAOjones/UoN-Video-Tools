@@ -18,7 +18,7 @@ Three small faults of the page kit's, seen as RE in Schools took it up: a person
 
 Updated: 2026-12-24
 
-Next step: the queued runs read, Codex's read, then the branch sent; the closing lines are written ahead.
+Next step: None; closed.
 
 Open question: None.
 
@@ -33,5 +33,5 @@ Open question: None.
 
 - 2026-12-24 — Opened from wish UVT-26.3. The owner's yes of 15:06 ("Yes to both", PLAN-32) was asked about the question's buttons alone.
 - 2026-12-24 — **Assumption:** UVT-48.A1 — the status line's and the group name's faults are mended with the buttons', on the lead's word under the go-wide allowance — undo: revert those two mends and restore their part of wish UVT-26.3.
-- 2026-12-24 — The check on the group's name was faulty as first committed (7a488b89): focus given by a script after a press of the mouse shows no outline, so it failed with the mend as without. It now presses Tab.
+- 2026-12-24 — The check on the group's name was faulty as first committed (7a488b89): focus given by a script after a press of the mouse shows no outline, so it failed with the mend as without. It now presses Tab: without the mend the outline, 5 px outside the button, meets a gap of 0 px and the check fails; with it the gap is 8 px and it passes.
 - 2026-12-24 — The third criterion said "a group's name" until the second model's review showed that a choice's name has the same fault. Wish UVT-26.3 was about the group of fields alone, the one RE in Schools gave room itself; the choice's is wish UVT-48.2.
