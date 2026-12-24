@@ -4,23 +4,21 @@
  * ending, and create the video. Everything is made in this browser; the
  * recording never leaves the device.
  */
-import {
-  Button,
-  Checkbox,
-  FileUploaderDropContainer,
-  Heading,
-  ProgressBar,
-  TextArea,
-  TextInput,
-} from '@carbon/react'
+import { Button, FileUploaderDropContainer, Heading } from '@carbon/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import uonLogoSvg from '../../../shared/brand/uon/assets/logo.svg?raw'
+import { Checkbox } from '../../../shared/ui/checkbox'
+import { FieldGroup } from '../../../shared/ui/field-group'
 import { Notice } from '../../../shared/ui/notice'
 import { PageFrame } from '../../../shared/ui/page-frame'
+import { ProgressBar } from '../../../shared/ui/progress-bar'
 import { Question } from '../../../shared/ui/question'
 import { StatusLine } from '../../../shared/ui/status-line'
+import { Step } from '../../../shared/ui/step'
+import { TextArea } from '../../../shared/ui/text-area'
+import { TextField } from '../../../shared/ui/text-field'
 import { ILLUSTRATIONS, PARTNERS, type PartnerId } from '../config/assets'
 import { PREVIEW } from '../config/card'
 import { PREVIEW_TIMING } from '../config/timing'
@@ -98,17 +96,9 @@ const PLACEHOLDER_MEDIA = __MEDIA_KIND__ === 'placeholder'
 /** Whether this browser has the video encoder the tool is built on. */
 const SUPPORTED = typeof VideoEncoder !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
 
-/**
- * What a Carbon text field is described by: its error while it is refused, else its helper text. Carbon points a
- * refused field at its error by `aria-errormessage` alone, which a screen reader is not bound to read, and drops the
- * helper text from its description; the error is named here as its description too (UVT-13, WCAG 3.3.1, 4.1.2).
- * @param id The field's id, from which Carbon names its error and helper text.
- * @param invalid Whether the field shows its error.
- * @returns The id of the element that describes the field.
- */
-function describedBy(id: string, invalid: boolean): string {
-  return invalid ? `${id}-error-msg` : `${id}-helper-text`
-}
+/** What a text field is told of its problem: nothing at all where it has none. */
+const refusedFor = (problem: string | null): { readonly problem?: string } =>
+  problem === null ? {} : { problem }
 
 /** The recording's current frame, or a plain ground, under a preview's card. */
 function drawStandIn(
@@ -251,8 +241,14 @@ export function App({ version }: AppProps) {
   )
   const cardProblem =
     settings.hasTitleCard && card !== null && card.problem !== null ? card.problem : null
-  const titleInvalid =
+  const titleProblem =
     cardProblem !== null && (cardProblem.kind === 'title-missing' || cardProblem.field === 'title')
+      ? describeProblem(cardProblem)
+      : null
+  const subtitleProblem =
+    cardProblem !== null && cardProblem.kind !== 'title-missing' && cardProblem.field === 'subtitle'
+      ? describeProblem(cardProblem)
+      : null
 
   const art = useMemo<SceneArt | null>(() => {
     if (assets === null) return null
@@ -437,9 +433,9 @@ export function App({ version }: AppProps) {
   const outdated = job.state.status === 'done' && choices !== job.state.madeFrom
 
   const percent = job.state.status === 'working' ? Math.floor(job.state.share * PERCENT) : 0
-  // What the job has come to, in words: the page's one spoken line says it, a refused recording and the warning that a
-  // video predates a change, each when it is new (`core/spoken-line.ts`), since a notice makes no sound of its own
-  // (UVT-26).
+  // What the job has come to, in words: the page's one spoken line says it, a refused recording, the warning that a
+  // video predates a change and what is wrong with the subtitle, each when it is new (`core/spoken-line.ts`), since the
+  // kit's notice and text area make no sound of their own (UVT-26).
   let result = ''
   // With Announce progress off, the start is said once and nothing more until the outcome (WCAG 2.2.4).
   if (job.state.status === 'working')
@@ -457,6 +453,7 @@ export function App({ version }: AppProps) {
     outdated
       ? 'This video was made before your latest changes. Create it again to include them.'
       : '',
+    subtitleProblem ?? '',
   ])
   if (spoken !== line) setLine(spoken)
 
@@ -509,8 +506,7 @@ export function App({ version }: AppProps) {
         </Notice>
       )}
 
-      <section className="step" aria-labelledby="step-recording">
-        <h2 id="step-recording">1. Choose your recording</h2>
+      <Step number={1} id="step-recording" title="Choose your recording">
         <p>Use the graded export with its finished sound, as an MP4 or MOV file.</p>
         <FileUploaderDropContainer
           accept={['video/mp4', 'video/quicktime', '.mp4', '.mov', '.m4v']}
@@ -558,10 +554,9 @@ export function App({ version }: AppProps) {
             <p>{recordingError}</p>
           </Notice>
         )}
-      </section>
+      </Step>
 
-      <section className="step" aria-labelledby="step-trim">
-        <h2 id="step-trim">2. Keep the part you want</h2>
+      <Step number={2} id="step-trim" title="Keep the part you want">
         {recording === null ? (
           <p>Choose a recording first.</p>
         ) : (
@@ -598,15 +593,13 @@ export function App({ version }: AppProps) {
             />
             <div className="trim-fields">
               <div className="trim-field">
-                <TextInput
+                <TextField
                   id="trim-start"
-                  labelText="Start"
-                  helperText="Minutes and seconds, such as 0:05.5"
+                  label="Start"
+                  help="Minutes and seconds, such as 0:05.5"
                   value={startField.text}
-                  invalid={startProblem !== null}
-                  invalidText={startProblem ?? ''}
-                  aria-describedby={describedBy('trim-start', startProblem !== null)}
-                  onChange={(event) => setStartField(typedField(event.target.value))}
+                  {...refusedFor(startProblem)}
+                  onType={(typed) => setStartField(typedField(typed))}
                 />
                 <Button
                   kind="tertiary"
@@ -617,15 +610,13 @@ export function App({ version }: AppProps) {
                 </Button>
               </div>
               <div className="trim-field">
-                <TextInput
+                <TextField
                   id="trim-end"
-                  labelText="End"
-                  helperText="Minutes and seconds, such as 4:30"
+                  label="End"
+                  help="Minutes and seconds, such as 4:30"
                   value={endField.text}
-                  invalid={endProblem !== null}
-                  invalidText={endProblem ?? ''}
-                  aria-describedby={describedBy('trim-end', endProblem !== null)}
-                  onChange={(event) => setEndField(typedField(event.target.value))}
+                  {...refusedFor(endProblem)}
+                  onType={(typed) => setEndField(typedField(typed))}
                 />
                 <Button
                   kind="tertiary"
@@ -644,49 +635,40 @@ export function App({ version }: AppProps) {
             )}
           </>
         )}
-      </section>
+      </Step>
 
-      <section className="step" aria-labelledby="step-card">
-        <h2 id="step-card">3. Title card</h2>
+      <Step number={3} id="step-card" title="Title card">
         <Checkbox
           id="has-title-card"
-          labelText="Open the video with the title card"
-          checked={settings.hasTitleCard}
-          onChange={(_event, { checked }) => change({ hasTitleCard: checked })}
+          label="Open the video with the title card"
+          isTicked={settings.hasTitleCard}
+          onTick={(isTicked) => change({ hasTitleCard: isTicked })}
         />
         {settings.hasTitleCard && (
           <>
             <div className="card-fields">
-              <TextInput
+              <TextField
                 id="card-title"
-                labelText="Title"
-                helperText="The series, such as Studying Nonreligion"
+                label="Title"
+                help="The series, such as Studying Nonreligion"
                 value={settings.title}
-                invalid={titleInvalid}
-                invalidText={cardProblem === null ? '' : describeProblem(cardProblem)}
-                aria-describedby={describedBy('card-title', titleInvalid)}
-                onChange={(event) => change({ title: event.target.value })}
+                {...refusedFor(titleProblem)}
+                onType={(typed) => change({ title: typed })}
               />
               <TextArea
                 id="card-subtitle"
-                labelText="Subtitle"
-                helperText="Press Enter to start a new line. A longer subtitle moves the text up; the type never gets smaller."
+                label="Subtitle"
+                help="Press Enter to start a new line. A longer subtitle moves the text up; the type never gets smaller."
                 rows={3}
                 value={settings.subtitle}
-                invalid={
-                  cardProblem !== null &&
-                  cardProblem.kind !== 'title-missing' &&
-                  cardProblem.field === 'subtitle'
-                }
-                invalidText={cardProblem === null ? '' : describeProblem(cardProblem)}
-                onChange={(event) => change({ subtitle: event.target.value })}
+                {...refusedFor(subtitleProblem)}
+                onType={(typed) => change({ subtitle: typed })}
               />
             </div>
             {/* Buttons, not radios (UVT-13): the owner's choice of 2026-12-08, as the lobby's language switch (UVT-11),
                 since the accessibility gate counts each radio as a Tab stop of its own. The chosen one is marked
                 aria-current, by its stripe and weight, and by the word Chosen under it. */}
-            <fieldset className="picker">
-              <legend>Illustration</legend>
+            <FieldGroup legend="Illustration">
               <div className="picker-grid">
                 {ILLUSTRATION_CHOICES.map((option) => {
                   const chosen = settings.illustrationId === option.id
@@ -715,12 +697,12 @@ export function App({ version }: AppProps) {
                   )
                 })}
               </div>
-            </fieldset>
+            </FieldGroup>
             <Checkbox
               id="opening-music"
-              labelText="Play the music under the title card"
-              checked={settings.openingMusic}
-              onChange={(_event, { checked }) => change({ openingMusic: checked })}
+              label="Play the music under the title card"
+              isTicked={settings.openingMusic}
+              onTick={(isTicked) => change({ openingMusic: isTicked })}
             />
             <ScenePreview
               description={`Preview of the title card. Title: ${settings.title === '' ? 'none yet' : settings.title}. Subtitle: ${settings.subtitle === '' ? 'none' : settings.subtitle.replace(/\n/g, ', ')}.`}
@@ -738,40 +720,38 @@ export function App({ version }: AppProps) {
             />
           </>
         )}
-      </section>
+      </Step>
 
-      <section className="step" aria-labelledby="step-ending">
-        <h2 id="step-ending">4. Ending</h2>
-        <fieldset className="choices">
-          <legend>Logos to close the video with</legend>
+      <Step number={4} id="step-ending" title="Ending">
+        <FieldGroup legend="Logos to close the video with">
           <Checkbox
             id="ending-project"
-            labelText="Introducing Religion and Worldviews, the project’s logo"
-            checked={settings.projectLogoOnEnding}
-            onChange={(_event, { checked }) => change({ projectLogoOnEnding: checked })}
+            label="Introducing Religion and Worldviews, the project’s logo"
+            isTicked={settings.projectLogoOnEnding}
+            onTick={(isTicked) => change({ projectLogoOnEnding: isTicked })}
           />
           {PARTNERS.map((partner) => (
             <Checkbox
               key={partner.id}
               id={`ending-${partner.id}`}
-              labelText={partner.name}
-              checked={settings.partnerIds.includes(partner.id)}
-              onChange={(_event, { checked }) => togglePartner(partner.id, checked)}
+              label={partner.name}
+              isTicked={settings.partnerIds.includes(partner.id)}
+              onTick={(isTicked) => togglePartner(partner.id, isTicked)}
             />
           ))}
           <Checkbox
             id="ending-uon"
-            labelText="University of Nottingham, on its own card at the end"
-            checked={settings.hasUonCard}
-            onChange={(_event, { checked }) => change({ hasUonCard: checked })}
+            label="University of Nottingham, on its own card at the end"
+            isTicked={settings.hasUonCard}
+            onTick={(isTicked) => change({ hasUonCard: isTicked })}
           />
-        </fieldset>
+        </FieldGroup>
         {hasEnding && (
           <Checkbox
             id="closing-music"
-            labelText="Play the music under the ending"
-            checked={settings.closingMusic}
-            onChange={(_event, { checked }) => change({ closingMusic: checked })}
+            label="Play the music under the ending"
+            isTicked={settings.closingMusic}
+            onTick={(isTicked) => change({ closingMusic: isTicked })}
           />
         )}
         {firstEnding === undefined ? (
@@ -795,23 +775,17 @@ export function App({ version }: AppProps) {
             playLabel="Play the ending"
           />
         )}
-      </section>
+      </Step>
 
-      <section className="step" aria-labelledby="step-create">
-        <h2 id="step-create">5. Create the video</h2>
+      <Step number={5} id="step-create" title="Create the video">
         <StatusLine className="visually-hidden" says={spoken.says} />
         <Checkbox
           id="announce-progress"
-          labelText="Announce progress"
-          aria-describedby="announce-progress-help"
-          checked={settings.announceProgress}
-          onChange={(_event, { checked }) => change({ announceProgress: checked })}
+          label="Announce progress"
+          help="Tells a screen reader how far the video has got while it is made. The result is always announced."
+          isTicked={settings.announceProgress}
+          onTick={(isTicked) => change({ announceProgress: isTicked })}
         />
-        {/* Carbon draws a checkbox's help without naming it as the box's description, so the page draws its own (WCAG 3.3.5). */}
-        <div id="announce-progress-help" className="cds--form__helper-text">
-          Tells a screen reader how far the video has got while it is made. The result is always
-          announced.
-        </div>
         {question?.kind === 'create' && (
           <Question
             key={question.turn}
@@ -850,10 +824,9 @@ export function App({ version }: AppProps) {
           <div className="progress">
             <ProgressBar
               label="Creating the video"
-              helperText={`${percent}% · keep this tab open and in front`}
+              help={`${percent}% · keep this tab open and in front`}
               value={percent}
               max={PERCENT}
-              status="active"
             />
             <Button kind="tertiary" size="md" onClick={job.cancel}>
               Cancel
@@ -889,7 +862,7 @@ export function App({ version }: AppProps) {
             <p className="facts">Saved as {job.state.fileName}</p>
           </div>
         )}
-      </section>
+      </Step>
     </PageFrame>
   )
 }

@@ -512,7 +512,7 @@ const STEPS = {
 // The first visit (EMPTY). Banner: the University's logo. Main: the h1 and the lede; the placeholder notice, a region
 // named by its title (App.tsx PLACEHOLDER_MEDIA); step 1's region with Carbon's drop zone, one button (its hidden file
 // input and label kept out of the tree, src/styles/app.css); step 2 waiting for a recording; step 3 with the card ticked, its title refused
-// as empty ("Type a title for the card."), each field's empty alert slot, the fourteen illustrations' buttons and No
+// as empty ("Type a title for the card."), the one-line field's empty alert slot, the fourteen illustrations' buttons and No
 // illustration's (the chosen one marked aria-current, which the tree does not show), the music box, the preview's described picture and its play button; step 4's five logos and its music
 // box, its preview; step 5's empty status, Announce progress and Create disabled with the reason. Contentinfo: the
 // version line.
@@ -543,7 +543,6 @@ const EMPTY = String.raw`- link "Skip to main content":
     - text: Type a title for the card. Subtitle
     - textbox "Subtitle":
       - /placeholder: ""
-    - alert
     - text: Press Enter to start a new line. A longer subtitle moves the text up; the type never gets smaller.
     - group "Illustration":
       - text: Illustration
@@ -588,7 +587,8 @@ const EMPTY = String.raw`- link "Skip to main content":
     - heading "5. Create the video" [level=2]
     - status
     - checkbox "Announce progress" [checked]
-    - text: Announce progress Tells a screen reader how far the video has got while it is made. The result is always announced.
+    - text: Announce progress
+    - paragraph: Tells a screen reader how far the video has got while it is made. The result is always announced.
     - button "Create the video" [disabled]
     - paragraph: Choose a recording in step 1.
 - contentinfo:
@@ -643,7 +643,6 @@ const READ = String.raw`- link "Skip to main content":
     - textbox "Subtitle":
       - /placeholder: ""
       - text: An interview
-    - alert
     - text: Press Enter to start a new line. A longer subtitle moves the text up; the type never gets smaller.
     - group "Illustration":
       - text: Illustration
@@ -688,7 +687,8 @@ const READ = String.raw`- link "Skip to main content":
     - heading "5. Create the video" [level=2]
     - status
     - checkbox "Announce progress" [checked]
-    - text: Announce progress Tells a screen reader how far the video has got while it is made. The result is always announced.
+    - text: Announce progress
+    - paragraph: Tells a screen reader how far the video has got while it is made. The result is always announced.
     - button "Create the video"
 - contentinfo:
   - paragraph: /RE in Schools Video Tool v\d+\.\d+\.\d+ · build v\d+\.\d+\.\d+\+\d{8}\.(?:[0-9a-f]+|nogit)/`
@@ -837,11 +837,13 @@ const SNAPSHOTS = {
     disabled(READ),
     [CREATE_STATUS, said('"Creating the video: 40 percent."')],
     [
-      '    - text: Announce progress Tells a screen reader how far the video has got while it is made. The result is always announced.\n    - button "Create the video"',
+      '    - text: Announce progress\n    - paragraph: Tells a screen reader how far the video has got while it is made. The result is always announced.\n    - button "Create the video"',
       lines(
-        '    - text: Announce progress Tells a screen reader how far the video has got while it is made. The result is always announced. Creating the video',
+        '    - text: Announce progress',
+        '    - paragraph: Tells a screen reader how far the video has got while it is made. The result is always announced.',
+        '    - paragraph: Creating the video',
         '    - progressbar "Creating the video"',
-        '    - text: 42% · keep this tab open and in front',
+        '    - paragraph: 42% · keep this tab open and in front',
         '    - button "Cancel"',
       ),
     ],
@@ -1738,6 +1740,13 @@ const journeys = [
       const progress = await status(page)
       await open(LIGHT('done'))
       const result = await status(page)
+      // What is wrong with a subtitle, said there too as it is typed: the kit's text area makes no sound (UVT-26).
+      await open(LIGHT('read'))
+      await page.locator('#card-subtitle').fill('One\nTwo\nThree\nFour\nFive\nSix\nSeven')
+      await page.locator('#card-subtitle-error-msg').waitFor({ timeout: 10_000 })
+      const wrong = await page.locator('#card-subtitle-error-msg').innerText()
+      const wrongSaid = await status(page)
+      await open(LIGHT('done'))
       // The tool's own pictures and music refused by the server, and the page loaded again over the finished choices.
       await blockMedia(page)
       await page.reload()
@@ -1746,11 +1755,15 @@ const journeys = [
         .first()
         .waitFor({ timeout: 10_000 })
       const afterFetch = (await typed()).join('; ')
-      const reported = progress === 'Creating the video: 40 percent.' && READY.test(result)
+      const reported =
+        progress === 'Creating the video: 40 percent.' &&
+        READY.test(result) &&
+        /^The subtitle needs 7 lines/.test(wrong) &&
+        wrongSaid === wrong
       record(
         'SUP05',
         keptRefused && afterFetch === `${TITLE}; ${SUBTITLE}` && reported,
-        `after the render was refused the card, the start and the recording read ${JSON.stringify(refusal)}; with the media failing to load the card read ${afterFetch}; progress said "${progress.trim()}", the result "${result.trim()}"`,
+        `after the render was refused the card, the start and the recording read ${JSON.stringify(refusal)}; with the media failing to load the card read ${afterFetch}; progress said "${progress.trim()}", the result "${result.trim()}", a subtitle too long "${wrongSaid.trim()}"`,
       )
     },
   },
@@ -1780,7 +1793,7 @@ const journeys = [
         page.evaluate(() => {
           const w = window,
             line = document.querySelector('p[role=status]'),
-            helper = () => document.querySelector('.cds--progress-bar__helper-text')
+            helper = () => document.querySelector('.progress-bar-help')
           w.__said = []
           w.__moved = 0
           new MutationObserver(() => w.__said.push(line.textContent)).observe(line, {
@@ -1817,7 +1830,7 @@ const journeys = [
       })
       await page.waitForTimeout(2_000)
       const still = await page.evaluate(() => ({
-        bar: document.querySelectorAll('[role=progressbar]').length,
+        bar: document.querySelectorAll('progress, [role=progressbar]').length,
         animating: document.getAnimations().filter((a) => a.playState === 'running').length,
       }))
       // The previews move only when asked, and Stop stops them.

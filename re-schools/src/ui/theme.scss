@@ -4,13 +4,13 @@
 // rules are mixins, included last: some of them win over Carbon's only by coming later.
 @use '../../../shared/styles/carbon-theme' as carbon;
 @use '../../../shared/styles/page';
+@use '../../../shared/styles/parts/checkbox';
+@use '../../../shared/styles/parts/progress-bar';
+@use '../../../shared/styles/parts/text-area';
 @use '@carbon/react/scss/components/button';
 @use '@carbon/react/scss/components/form';
 @use '@carbon/react/scss/components/text-input';
-@use '@carbon/react/scss/components/text-area';
-@use '@carbon/react/scss/components/checkbox';
 @use '@carbon/react/scss/components/file-uploader';
-@use '@carbon/react/scss/components/progress-bar';
 @use '@carbon/react/scss/components/slider';
 
 @include carbon.theme('.on-brand-blue');
@@ -19,4 +19,9 @@
 @include page.frame;
 @include page.notice;
 @include page.question;
+@include page.step;
+@include page.fields;
+@include checkbox.styles;
+@include text-area.styles;
+@include progress-bar.styles;
 @include page.visually-hidden;
