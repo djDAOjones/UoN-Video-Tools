@@ -51,7 +51,7 @@ locally; a dependency change is the parent ledger's decision.
 | `preview` | `vite preview` | Serve `dist/` at <http://localhost:4173>; `-- --outDir dist-student`, the student's |
 | `test` | `vitest run` | Full test suite, once |
 | `test:watch` | `vitest` | Watch mode during development |
-| `typecheck` | `tsc --noEmit` | Types only |
+| `typecheck` | `tsc --noEmit` for core, folder and accessibility tests, then project coverage and the JSDoc ratchet | Check the core first with ES libraries alone |
 | `lint` | `eslint . --max-warnings 0` | Correctness lint, non-mutating |
 | `lint:fix` | `eslint . --fix` | Auto-fix. **Never** part of `check`. |
 | `format` | `prettier --write .` | Auto-fix. **Never** part of `check`. |
@@ -537,11 +537,9 @@ refuses a dirty tree: the `buildId` inside names a commit, and a build of
 uncommitted code would name code it does not contain. It needs the system
 `zip` and `unzip`, as macOS and Linux have.
 
-A relative base has one trap, handled in code rather than in the packaging: a
-worker resolves a relative URL against its own script, not the page, so the
-branding base is resolved on the main thread and passed in
-(`resolveBrandingBase`). Before that, every closing asset 404'd under a
-relative base and jobs shipped with no branding.
+A worker resolves relative URLs against its own script. The page calls
+`resolveBrandingBase` in `src/adapters/branding-base.ts` and passes the worker
+an absolute URL. Otherwise a job can finish without its closing.
 
 What Xerte sends, checked 2026-09-21: `.js` as `application/javascript`, no
 CSP, no framing or permissions headers, and no `Cache-Control`. The last one
@@ -659,14 +657,14 @@ indent for JS/TS/CSS/JSON, 4-space for Markdown continuation.
 Prettier owns everything beyond that and runs on save. The two do not
 disagree; if they ever do, Prettier wins and `.editorconfig` is corrected.
 
-Since UVT-3 the tool configs both tools share live at the repository's
-root, one copy each: `.editorconfig`, `.prettierrc.json` and
-`.markdownlint.json` are found there (Prettier and EditorConfig search
-upward; `.markdownlint-cli2.jsonc` here extends the root's by path), and
-`tsconfig.json` and `eslint.config.js` here extend `tsconfig.base.json`
-and `eslint.base.js`, adding only this tool's `include` and `ignores`.
-`.prettierignore` and `.markdownlint-cli2.jsonc` stay here: their
-ignores are this tool's.
+Since UVT-3 the repository root holds the shared settings. Prettier and
+EditorConfig find `.prettierrc.json` and `.editorconfig` there.
+`.markdownlint-cli2.jsonc` extends the root's `.markdownlint.json` and,
+like `.prettierignore`, keeps the Finisher's own exclusions.
+
+`tsconfig.json` extends the root's `tsconfig.test.json` and
+`tsconfig.core.json` extends the root's core layer. Both also extend
+`tsconfig.erasable.json`. The ESLint config extends `eslint.base.js`.
 
 ---
 

@@ -18,7 +18,7 @@
  */
 
 import { OUTPUT_SAMPLE_RATE, PRESETS, outputShapeFor } from '../config/presets'
-import { resolveBrandingBase } from '../config/branding'
+import { resolveBrandingBase } from '../adapters/branding-base'
 import { buildFixture } from '../acceptance/fixtures'
 import { canEncodeAudio } from '../media/capability'
 import { inspectFile, openInput } from '../media/inspect'

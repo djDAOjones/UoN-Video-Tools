@@ -31,7 +31,6 @@ import {
   closingTypeUsesOnset,
   CLOSING_CONTROL_DEFAULTS,
   readClosingControls,
-  resolveBrandingBase,
   type ClosingControls,
 } from './config/branding'
 import {
@@ -68,6 +67,7 @@ import {
 } from './config/thresholds'
 import { KEPT_MIN_SECONDS, TRIM_RECHECK_DELAY_MS } from './config/trim'
 import { STUDENT_IDS_MAX, TITLE_CARD_SECONDS } from './config/cards'
+import { resolveBrandingBase } from './adapters/branding-base'
 import { createWatchdog } from './core/watchdog'
 import { canEncodeAudio, checkEncodeSupport, detectDeviceClass } from './media/capability'
 import type { KeptRange } from './media/kept-range'

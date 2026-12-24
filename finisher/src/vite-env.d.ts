@@ -6,7 +6,7 @@ declare const __APP_VERSION__: string
 declare const __BUILD_ID__: string
 /**
  * Injected by `define` in `vite.config.ts`: `branding/`, or empty in the flat
- * Xerte package. See `src/config/branding.ts`.
+ * Xerte package. See `src/adapters/branding-base.ts`.
  */
 declare const __BRANDING_DIR__: string
 
@@ -24,8 +24,3 @@ declare function showSaveFilePicker(options?: {
  * `sw.js`, beside `index.html`. See `src/offline/register.ts` (VH-161).
  */
 declare const __OFFLINE_WORKER_FILE__: string
-/**
- * Injected by `define` in `vite.config.ts`: the edition this build is, from
- * Vite's mode (VH-129). See `src/config/edition.ts`.
- */
-declare const __EDITION__: 'staff' | 'student'
