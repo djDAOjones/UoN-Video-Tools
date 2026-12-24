@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-43 — The kit's file picker is the browser's own input in a drop box, and names only the file the page has
+
+**Decision:** `shared/ui/file-picker.tsx` draws the browser's own file input, the one control, in a box that hands it a dropped file or says beside it why not. The tool gives every word, the kinds of file it takes, what it is busy with and the file it has; a file it does not take up is no longer named. Because Carbon's drop container can lose a dropped file without a word, and RE in Schools may keep its recording after another is offered.
+**Rationale:** The Finisher's `src/ui/drop-zone.ts` and `chosen-file.ts` at `dff9acbb`, whole but for its words: a refusal is kept as what it was, and the tool says it in the page's language. Four things differ. A drag that another zone or the tool's own target has answered is left to it, since two pickers on one page would each have shut the other out. The box is left when what the pointer entered last is left, or the file is held elsewhere on the page, not when a count comes back to nought, which a child locked or taken away under the pointer would keep too high. It shows a file held over it as soon as the page's work ends, and no longer once work begins. And a locked picker lets the pointer through to its box, since a browser may keep a drop from a control that is off; where the tool names nothing it is busy with, the drop is told the lock's reason. The words on the control's button and beside it are the browser's, in the browser's language, as the Finisher's are; the focus outline is the kit's, round the whole control, where the Finisher draws it round the button, and with colours forced the button is the system's, not filled as the Finisher's is. In the gate Chromium drags real files in from outside the page; a drop with nothing readable in it cannot be made so, and is a stand-in's. Digest rules applied: wcag-2.2-aaa 2.5.7, 2.5.5, 1.4.6 and 3.3.5; carbon, a custom control needs a reason; nielsen 1 and 9; house-conventions, a shared module's test beside it.
+**Assumption:** UVT-43.A1 — the button is the page's one filled action until the page has a file, then an outlined one, as the Finisher's is, unless the tool says otherwise — undo: `leads` in `shared/ui/file-picker.tsx`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-26 — RE in Schools says its notices in its one status line
 
 **Decision:** The page kit's silent notice replaces Carbon's six in RE in Schools, and the page's one status line says the words of each that follows something the user did, when they are new. Because a second live region could speak over the first, and one that joins all its words would say old ones again.
