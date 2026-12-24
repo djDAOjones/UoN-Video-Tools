@@ -33,14 +33,15 @@
 // read from the Finisher's frozen filled sheet, the evidence the register was
 // seeded from on 2026-12-03 (decisions, 2026-12-03 and 2026-12-09), and each
 // of Name Graphics' its draft in the frozen snapshot of VNG-4's tables
-// (UVT-17). `draft` refreshes, then gives machine drafts only to the rows a
-// frozen drafts file names, each not yet translated, unreviewed, for messages
-// a tool adds after its seed: kept beside the register in `seeds/`, as
-// VNG-4's snapshot is, so a draft's evidence stays, and the colleagues' next
-// request asks for them (UVT-20). Each refuses to drop every row of a tool
-// that gives none, the
-// sign of a broken source rather than a tool emptied. Every check comes
-// before any write: a refusal writes nothing.
+// (UVT-17). `draft` refreshes, then gives machine drafts, unreviewed, only to
+// the rows a frozen drafts file names: a message a tool added after its seed,
+// not yet translated (UVT-20); or one whose English has changed since a draft
+// nobody reviewed, where the new draft was made from the English now (UVT-46).
+// The file is kept beside the register in `seeds/`, as VNG-4's snapshot is, so
+// a draft's evidence stays, and the colleagues' next request asks for them.
+// Each refuses to drop every row of a tool that gives none, the sign of a
+// broken source rather than a tool emptied. Every check comes before any
+// write: a refusal writes nothing.
 //
 // Every write of the register also writes its tables, one per product and
 // language, into `tables/` beside it (shared/i18n/tables.ts), and removes a
@@ -1077,7 +1078,7 @@ async function seeded(refreshed, drafts) {
 
 /**
  * The drafts a frozen drafts file names, given to the register's rows not yet
- * translated (UVT-20), nothing written; the register and the lines it reports.
+ * translated (UVT-20) or whose unreviewed draft is out of date (UVT-46), nothing written; the register and the lines it reports.
  *
  * @param {import('../shared/i18n/register').Register} refreshed
  * @param {readonly import('../shared/i18n/seed').Drafts[]} drafts

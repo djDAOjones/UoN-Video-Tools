@@ -44,10 +44,6 @@
       "text": "字幕在您的设备上制作，您输入的任何内容都不会上传。",
       "status": "machine"
     },
-    "lede.empty": {
-      "text": "此预览版暂时还不能制作字幕。",
-      "status": "machine"
-    },
     "form.steps.words": {
       "text": "姓名和文字行",
       "status": "machine"

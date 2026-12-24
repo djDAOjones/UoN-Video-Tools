@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-46 — A new draft may replace an unreviewed one whose English has changed
+
+**Decision:** `draft` replaces a row's machine draft where no colleague ever reviewed it, its English has changed since, and the new draft was made from the English now. A reviewed translation is never replaced. Because a corrected English sentence otherwise leaves the old one on the Chinese and Malay pages until a colleague is found.
+**Rationale:** Needed by the Finisher's VH-264, whose old sentence promised something untrue. UVT-20's rule, that a row already translated is kept, still holds for every other row and for `seed`. The two new sentences are unchecked machine drafts, frozen in `shared/i18n/seeds/finisher-vh-264.json`.
+**Assumption:** UVT-46.A1 — opened from wish PLAN-29.1 on the sprint lead's word, under the owner's go-wide allowance — undo: revert the item's commit and restore the wish.
+**Supersedes:** 2026-12-11 — UVT-20 — The plan: `draft <file>` gives machine drafts to the rows a frozen drafts file names, unreviewed; VH-257's four first
+**Deferred:** none
+
 ## 2026-12-24 — PLAN-24 — The 11 items opened on the go-wide message stand
 
 **Decision:** At 10:16 in the chat "Questions needing answers": the lead treated the go-wide message it drafted as his own instruction and opened 11 items under it that he had not approved one by one; are you happy for them to stand? "Yes, they stand". The record takes the 11 to be UVT-38 to UVT-44, UVT-45, the Finisher's VH-263 and Name Graphics' VNG-18 and VNG-19. Because, as he was told, the mends and speed-ups are finished and the page parts planned, not built.
