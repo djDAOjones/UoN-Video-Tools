@@ -26,6 +26,7 @@
 
 - [!] UVT-5 — The colleagues' first round: who checks zh-Hans and ms-MY, the first request, the answers merged — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: the owner's choice of colleagues
 - [~] UVT-19 — The translators' page: a self-contained HTML request, emailed, that keeps their work through long sessions and returns their answers to `merge`; returned files kept privately as the history — since 2026-12-11
+- [ ] UVT-30 — Name Graphics' form in Chinese and Malay: the machine drafts of its 25 new messages taken into the shared register, unreviewed, before the form lands — since 2026-12-24 — (from: PLAN-23, 2026-12-24)
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
 
@@ -43,7 +44,7 @@
 - [~] UVT-13 — RE in Schools' accessibility: the pack's extended run and declarations; the exception for the preview signed by the owner on 2026-12-08 — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
 - [~] UVT-18 — RE in Schools on Xerte, its primary home: the flat build and `npm run package:xerte`'s zip with the organisations' media, uploaded by the owner by hand — since 2026-12-09 — blocked: UVT-23
 - [!] UVT-23 — RE in Schools' new music: an opening and a closing sting cleared for the Xerte package and for the videos its makers publish, in place of "Kindred Discovery", whose licence does not cover making new videos — since 2026-12-23 — (from: UVT-12, 2026-12-08) — blocked: the owner contacts Tim
-- [ ] UVT-14 — RE in Schools' own ledger and prefix, its files moved out of this one — since 2026-12-08 — (from: PLAN-17, 2026-12-08) — blocked: the pm-skills upgrade
+- [ ] UVT-14 — RE in Schools' own ledger and prefix, its files moved out of this one — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
 
 ### The gate's speed — the owner's word of 2026-12-23
 

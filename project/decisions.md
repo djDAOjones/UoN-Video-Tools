@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — PLAN-23 — The owner says yes to the sprint's five questions, each to be reviewed later in the project
+
+**Decision:** Yes to all five: UVT-24 closes with its first run's hang unexplained, and this profile's limit goes from 400 to 410 words so `- Landing checks: none` fits; PLAN-20's shared base, whole; UVT-19's mock-up, its save promise and a zip where mail blocks the page; Name Graphics' VoiceOver exception ends for 4.1.2, its brief's two format lines change and UVT-30 opens; UVT-14's block is lifted — on the owner's word, each answer kept with a wish line for its review.
+**Rationale:** The owner's words in chat, 2026-12-24: "yes to all, but note to review each later in the project", in reply to five numbered questions, a recommendation with each. The landing line was his word of 2026-12-23 (PLAN-19) and made the profile 403 words of a hard 400; `land.mjs` now lands an item of this ledger alone, while a stack of several items' commits, or Name Graphics' IDs, which the root's tool does not know, still goes up as PLAN-19.A1 says. He did not say he had tried UVT-19's mock-up, so its try in his browsers, from an email and with a screen reader stays open as his; his yes lets step 3 start before it, which its criteria did not allow. UVT-14 waited for "the pm-skills upgrade the owner announced" (PLAN-17, 2026-12-08); 5.1.4 to 5.1.7 have come since. The answers for other items are recorded where they are filed: PLAN-20 to PLAN-22, UVT-24 and Name Graphics' own.
+**Items:** UVT-14, UVT-19, UVT-24, UVT-30
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-23 — UVT-24 — RE in Schools' accessibility tests run four at once, the count in one place, the same tests and rows
 
 **Decision:** RE in Schools' accessibility run takes four tests at once, `WORKERS` in `re-schools/tests/a11y/playwright.config.ts`, a change of the project's own to the pack's file, and the pack's newer runner and sampler; its test recording is never replaced once made, a state is no longer always loaded twice, and `A11Y_PORT` moves the gate's port. Because the gate is paid on every landing, 12.4 of its 19 minutes there.
