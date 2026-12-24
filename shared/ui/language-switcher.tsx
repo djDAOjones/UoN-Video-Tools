@@ -40,7 +40,7 @@ export interface LanguageSwitcherProps {
  * button pressed.
  */
 export function LanguageSwitcher({ label, offered, shown, switched, onSwitch }: LanguageSwitcherProps) {
-  /** The language shown when another was last chosen, until a press that changes nothing: the page has changed once it is another. */
+  /** The language shown at the last press, from the first that chose another: the page has changed once it is another, whichever of those asked for comes. */
   const [changedFrom, setChangedFrom] = useState<LanguageTag | null>(null)
   const hasChanged = changedFrom !== null && changedFrom !== shown
   const options = languageOptions(offered, shown)
@@ -52,12 +52,8 @@ export function LanguageSwitcher({ label, offered, shown, switched, onSwitch }: 
       options={options.map(({ tag, name }) => ({ id: tag, name, lang: tag }))}
       chosen={shown}
       onChoose={(tag) => {
-        if (tag !== shown) {
-          setChangedFrom(shown)
-          onSwitch(tag)
-        } else if (hasChanged) {
-          setChangedFrom(null)
-        }
+        if (tag !== shown || changedFrom !== null) setChangedFrom(shown)
+        if (tag !== shown) onSwitch(tag)
       }}
     >
       <StatusLine className="language-status" says={hasChanged ? switched : ''} />

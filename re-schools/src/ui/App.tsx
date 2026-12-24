@@ -18,7 +18,7 @@ import {
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
-import uonLogoSvg from '../../../shared/brand/uon-logo-white.svg?raw'
+import uonLogoSvg from '../../../shared/brand/uon/assets/logo.svg?raw'
 import { ILLUSTRATIONS, PARTNERS, type PartnerId } from '../config/assets'
 import { PREVIEW } from '../config/card'
 import { PREVIEW_TIMING } from '../config/timing'

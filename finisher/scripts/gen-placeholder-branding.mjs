@@ -50,7 +50,7 @@ const SEGMENTS = [{ name: 'opening', seconds: 5 }]
  * to change when the real hex arrives.
  */
 function brandBackground() {
-  const css = readFileSync(join(process.cwd(), 'src', 'styles', 'tokens.brand.css'), 'utf8')
+  const css = readFileSync(join(process.cwd(), '..', 'shared', 'brand', 'uon', 'tokens.css'), 'utf8')
   const read = (name) => new RegExp(`${name}:\\s*([^;]+);`).exec(css)?.[1]?.trim()
 
   // Follows one `var()` hop. D1's answer made `--uon-brand-bg` an alias for
@@ -61,7 +61,7 @@ function brandBackground() {
   if (alias) value = read(alias[1])
 
   if (!value || !/^#[0-9a-fA-F]{6}$/.test(value)) {
-    throw new Error(`Could not resolve --uon-brand-bg to a hex in tokens.brand.css (got ${value})`)
+    throw new Error(`Could not resolve --uon-brand-bg to a hex in shared/brand/uon/tokens.css (got ${value})`)
   }
   return value
 }

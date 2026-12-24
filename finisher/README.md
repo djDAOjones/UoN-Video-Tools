@@ -178,7 +178,7 @@ closing sequences in `public/branding/`: those remain the University's. They
 are here because this is the University's tool, and the repository being
 public gives nobody else a right to reuse them. Fonts keep their own licences
 — see
-[`src/assets/README.md`](src/assets/README.md).
+[`../shared/brand/README.md`](../shared/brand/README.md).
 
 ## Project management
 

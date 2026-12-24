@@ -9,7 +9,7 @@
  * target.
  *
  * Since VH-92 the colour roles are assigned from the University's palette in
- * `tokens.brand.css`, as `var()` references, while status colour stays in
+ * `../shared/brand/uon/tokens.css`, as `var()` references, while status colour stays in
  * `tokens.carbon.css`. Both files are read and the references resolved, so
  * what is measured is the colour that is drawn.
  */
@@ -17,16 +17,14 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const read = (name: string) =>
-  readFileSync(new URL(`../src/styles/${name}`, import.meta.url), 'utf8')
+const read = (path: string) =>
+  readFileSync(new URL(`../../shared/${path}`, import.meta.url), 'utf8')
     // Comments out, so a hex value mentioned in prose is never parsed as one.
     .replace(/\/\*[\s\S]*?\*\//g, '')
 
 // In import order: a later declaration of the same property wins.
-// The Carbon tokens are shared (UVT-2); the brand's are the Finisher's own.
-const carbon = readFileSync(new URL('../../shared/styles/tokens.carbon.css', import.meta.url), 'utf8')
-  .replace(/\/\*[\s\S]*?\*\//g, '')
-const css = `${carbon}\n${read('tokens.brand.css')}`
+// Both are shared: Carbon's tokens (UVT-2) and the brand's (UVT-27, VH-260).
+const css = `${read('styles/tokens.carbon.css')}\n${read('brand/uon/tokens.css')}`
 
 /** Pulls custom properties out of a block of declarations. */
 function parseBlock(source: string): Record<string, string> {
