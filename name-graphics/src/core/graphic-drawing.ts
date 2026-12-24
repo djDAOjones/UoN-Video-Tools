@@ -1,12 +1,12 @@
 /**
- * What a graphic looks like, as data (VNG-6): where its bar and its words go
- * in the native frame, and how much of it shows in each frame. The preview, the still
+ * What a graphic looks like, as data (VNG-6): where its logo, its bar and its
+ * words go in the native frame, and how much of it shows in each frame. The preview, the still
  * and the video are all drawn from it, so they cannot differ. Pure: a canvas
  * draws it elsewhere, and every number comes in from the style and
  * `src/config/output.ts`.
  */
 
-import type { FrameRect, GraphicStyle, GraphicTiming, TextFace } from './graphic-style'
+import type { FrameRect, GraphicStyle, GraphicTiming, LogoSquare, TextFace } from './graphic-style'
 import type { Direction, Fit } from './text-fit'
 
 /** The bar, in pixels of the native frame. */
@@ -26,8 +26,9 @@ interface TextDrawing {
   readonly baselinePx: number
 }
 
-/** The whole graphic, shown in full: the bar, then the words over it. */
+/** The whole graphic, shown in full: the logo's square, where the style has one, the bar beside it, then the words over the bar. */
 export interface GraphicDrawing {
+  readonly logo?: LogoSquare
   readonly bar: BarDrawing
   readonly texts: readonly TextDrawing[]
 }
@@ -38,11 +39,12 @@ export interface GraphicDrawing {
  *
  * @param rows - The rows in their places, from `fitForm`.
  * @param style - The style they were fitted to.
- * @returns The bar and the words, from the top.
+ * @returns The logo's square, the bar and the words, from the top.
  */
 export function drawingOf(rows: Extract<Fit, { readonly fits: true }>['rows'], style: GraphicStyle): GraphicDrawing {
-  const { bar, colours, fontFamily } = style
+  const { logo, bar, colours, fontFamily } = style
   return {
+    ...(logo === undefined ? {} : { logo }),
     bar: { ...bar, colour: colours.bar, opacity: colours.barOpacity },
     texts: rows.map(({ text, face, direction, xPx, baselinePx }) => ({
       text,
@@ -68,8 +70,8 @@ const eased = (share: number): number => {
 }
 
 /**
- * How much of the whole graphic shows in a frame. It fades as one: the bar
- * and the words are drawn once and faded together, so the words never thin
+ * How much of the whole graphic shows in a frame. It fades as one: the logo,
+ * the bar and the words are drawn once and faded together, so the words never thin
  * against the bar.
  *
  * @param frame - The frame, from 0.
