@@ -57,6 +57,7 @@
 - [ ] UVT-26 — RE in Schools and the lobbies on the page kit, their own versions deleted — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: UVT-24, UVT-25
 - [ ] UVT-28 — The brand packs in `shared/brand/`: the neutral pack added, the University's made one pack every tool reads — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: VNG-7
 - [ ] UVT-29 — The engine's map: file by file, what of the Finisher goes to `shared/` and what stays, before VH-250's step 3 — since 2026-12-24 — (from: PLAN-20, 2026-12-24)
+- [~] UVT-37 — The root's part of the Finisher's switch to the shared language code, VH-261: the test that compares the two copies retired, the shared readme brought up to date — since 2026-12-24 — (from: UVT-15, 2026-12-08)
 
 ## Next
 

@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-37 — The plan: the test that compares the Finisher's language code with the shared copy goes just before the Finisher's copy does
+
+**Decision:** `scripts/shared-language.test.mjs` is retired in the commit under the Finisher's VH-261, and all of it lands in one push; one check it made, that the remembered language's key is never defaulted, moves to `shared/core/language/preference.test.ts`, and a new test reads the Finisher's real translation sheet.
+**Rationale:** UVT-15 set this order on 2026-12-08: the test reads five of the Finisher's files by path, so the root's gate would fail the moment VH-261 deletes them, and one commit may not write both ledgers. Rule 7 allows no test to be deleted to pass a gate; this one goes because its second copy does, as UVT-15's criteria planned; `project/items/UVT-37.md` says, check by check, what holds each thing now. Opened on the owner's word of 2026-12-24 that a wish may become an item "when it finishes or protects work I have already approved", relayed by the sprint's lead.
+**Supersedes:** none
+**Deferred:** UVT-37
+
 ## 2026-12-24 — UVT-27 — The University's brand is kept once, in `shared/brand/uon/`, each file held to a fixed digest
 
 **Decision:** `tokens.css`, `assets/logo.svg`, `assets/lora-bold.woff2` and `assets/OFL.txt` in `shared/brand/uon/` are the brand's one source, their bytes unchanged; `scripts/shared-brand.test.mjs` holds each to its SHA-256 and the language key to its value, in place of comparing them with the Finisher's copies, so VH-260 can delete those. A brand file changes only by a decision that names its new digest.
