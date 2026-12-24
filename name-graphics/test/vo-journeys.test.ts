@@ -517,6 +517,8 @@ describe('the VoiceOver journeys', () => {
     // Another field, or one with no name, heard as refused: each fails, though Line 1's words follow (Codex's recheck).
     expect(judge('form-problem-vo', [...before, ['Name, edit text'], ['Line 2, invalid data, edit text'], ...after])).toBe(0)
     expect(judge('form-problem-vo', [...before, ['Name, edit text'], ['invalid data, edit text'], ...after])).toBe(0)
+    // The field refused, and another's correction heard after it (the second reader's case of 2026-12-24).
+    expect(judge('form-problem-vo', [...before, ['Name, edit text'], refused, ['Line 2'], ['Line 2: Jo Bell does not fit. Shorten it.'], [], []])).toBe(1)
     // Not heard as refused, or refused and never told what to do: each fails.
     expect(judge('form-problem-vo', [...before, ['Name, edit text'], ['Line 1, edit text'], ...after])).toBe(0)
     expect(judge('form-problem-vo', [...before, ['Name, edit text'], refused, ['This is too long for the graphic.'], ...after.slice(1)])).toBe(1)

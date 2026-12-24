@@ -69,6 +69,7 @@ const ENGLISH = {
     'problems.noName': 'A graphic needs a name. Type one here.',
     'problems.tooLong': 'This is too long for the graphic: “{over}” does not fit. Shorten it.',
     'problems.tooLongMove': 'This is too long for the graphic: “{over}” does not fit. Shorten it, or split it across two lines.',
+    'problems.tooTallLine': 'These letters are too tall to fit with the other lines. Check for extra marks above or below them, or leave this line empty.',
     'problems.noLetters': 'This device cannot draw “{letters}”. Try another spelling.',
     'problems.said': '{field}: {problem}',
   },
@@ -258,7 +259,7 @@ const chosen = (page) => page.locator('main .segment[aria-current="true"]').eval
 const says = async (page, id) => page.evaluate((field) => {
   const e = document.getElementById(field);
   const words = (e.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean).map((i) => document.getElementById(i));
-  return { refused: e.getAttribute('aria-invalid') === 'true', words: words.map((w) => w?.textContent.trim() ?? null).join(' '), seen: words.length > 0 && words.every((w) => w !== null && w.getBoundingClientRect().height > 0), status: document.querySelector('main [role="status"]').textContent };
+  return { refused: e.getAttribute('aria-invalid') === 'true', words: words.map((w) => w?.textContent.trim() ?? null).join(' '), seen: words.length > 0 && words.every((w) => w !== null && w.getBoundingClientRect().height > 0 && w.checkVisibility({ visibilityProperty: true, opacityProperty: true })), status: document.querySelector('main [role="status"]').textContent };
 }, id);
 // The centre of a control's box, for the pointer adapter, which presses by coordinates.
 const centre = async (locator) => { const b = await locator.boundingBox(); return b ? [b.x + b.width / 2, b.y + b.height / 2, b] : null; };
@@ -850,7 +851,7 @@ export default {
       // once in the form's status when the field is left, focus gone on to the next (3.3.1, 4.1.3); each says what to do
       // (3.3.3); each goes as soon as the typing puts it right, the status then silent; and a line too long is said in
       // the page's language after a change of it, and not announced again when the language is changed back; an error of
-      // any length is shown whole, clear of the next field. Everything typed can be read, changed and taken out at any time,
+      // any length is shown whole, clear of the next field, and its mark clear of the words, whichever way they run. Everything typed can be read, changed and taken out at any time,
       // nothing is sent or saved, and nothing typed is lost by an error or a change of language, nor asked twice (3.3.4,
       // 3.3.6). The letter is U+FFFF, which Unicode gives to none, so no machine has a typeface for it.
       name: 'form-problems',
@@ -895,11 +896,22 @@ export default {
         const back = await says(page, line);
         const kept = await values();
         await put(line, 'W'.repeat(2_000));
-        const room = await page.evaluate(() => { const box = (id) => document.getElementById(id).getBoundingClientRect(); const error = document.getElementById('graphic-line-1-error-msg'); return { error: box('graphic-line-1-error-msg').height, cut: error.scrollHeight - error.clientHeight, clear: document.querySelector('label[for="graphic-line-2"]').getBoundingClientRect().top - box('graphic-line-1-error-msg').bottom }; });
+        const room = await page.evaluate(() => { const box = (id) => document.getElementById(id).getBoundingClientRect(); const error = document.getElementById('graphic-line-1-error-msg'); return { error: box('graphic-line-1-error-msg').height, cut: error.scrollHeight - error.clientHeight, seen: error.checkVisibility({ visibilityProperty: true, opacityProperty: true }), clear: document.querySelector('label[for="graphic-line-2"]').getBoundingClientRect().top - box('graphic-line-1-error-msg').bottom }; });
+        // The mark on a refused field stands clear of the room its words are drawn in, whichever way they run.
+        const mark = {};
+        for (const [script, text] of Object.entries({ latin: LONG, hebrew: 'שרה לוי '.repeat(40), arabic: 'ليلى حداد '.repeat(40) })) {
+          const { refused } = await put(line, text);
+          mark[script] = await page.locator(`#${line}`).evaluate((e, refused) => {
+            const [at, box, s] = [e.parentElement.querySelector('.cds--text-input__invalid-icon').getBoundingClientRect(), e.getBoundingClientRect(), getComputedStyle(e)];
+            const [from, to] = [box.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft), box.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight)];
+            return { refused, runs: s.direction, clear: at.width > 0 && to > from && (at.right <= from || at.left >= to) };
+          }, refused);
+        }
+        const unmarked = Object.values(mark).every((m) => m.refused && m.clear) && mark.latin.runs === 'ltr' && mark.hebrew.runs === 'rtl' && mark.arabic.runs === 'rtl';
         const sends = await page.locator('form, [type=submit]').count();
         const words = { missing: w['problems.noName'], long: TOO_LONG('en-GB'), lacking: fill(w['problems.noLetters'], { letters: isolated('\uffff') }) };
-        const identified = quiet(pass) && told(missing, w['name.label'], words.missing) && onwards === w.lines[0] && !named.refused && told(long, w.lines[0], words.long) && after === w.lines[1] && !shortened.refused && quiet(left) && once(left) && told(lacking, w.lines[0], words.lacking) && malay.refused && malay.words === TOO_LONG('ms-MY') && malay.status === '' && back.refused && back.status === '' && room.error > 200 && room.cut <= 0 && room.clear >= 0;
-        const evidence = JSON.stringify({ pass, missing, onwards, named, long, after, shortened, left, lacking, malay, back, room });
+        const identified = unmarked && quiet(pass) && told(missing, w['name.label'], words.missing) && onwards === w.lines[0] && !named.refused && told(long, w.lines[0], words.long) && after === w.lines[1] && !shortened.refused && quiet(left) && once(left) && told(lacking, w.lines[0], words.lacking) && malay.refused && malay.words === TOO_LONG('ms-MY') && malay.status === '' && back.refused && back.status === '' && room.error > 200 && room.cut <= 0 && room.seen && room.clear >= 0;
+        const evidence = JSON.stringify({ pass, missing, onwards, named, long, after, shortened, left, lacking, malay, back, room, mark });
         const keeps = [inMalay, kept].every((both) => JSON.stringify(both) === JSON.stringify([NAME, LONG])) && sends === 0;
         record('3.3.1', identified, `no error on a first pass; each error beside its refused field, described by it, and gone when put right: ${evidence}`);
         record('3.3.3', identified, `each error says what to do: ${JSON.stringify(words)}`);
@@ -1041,7 +1053,9 @@ export default {
           ['ready, the page pressed', () => page.locator('header').click({ position: { x: 2, y: 2 } }), 'nothing'],
         ]) {
           await page.locator('.choice-size .segment:not([aria-current="true"])').click();
-          await make(page).click();
+          // By key, since a press by pointer gives a button focus in Chromium and not in every engine (src/ui/choice.tsx).
+          await make(page).focus();
+          await page.keyboard.press('Enter');
           await look('making again', g['make.cancel']);
           await leave();
           await page.locator('.make a[download]').waitFor({ timeout: READY_MILLISECONDS });
@@ -1276,7 +1290,7 @@ export default {
         engines: ['webkit', 'chromium'],
         rows: ['3.3.1', '3.3.3', '4.1.2'],
         steps: [...Array.from({ length: 5 }, () => ({ perform: 'findNextControl' })), ...Array.from({ length: 4 }, () => ({ next: true }))],
-        expected: [{ phrase: 'Line 1 invalid', step: 5 }, 'does not fit. Shorten it'],
+        expected: [{ phrase: 'Line 1 invalid', step: 5 }, `${OVER} does not fit. Shorten it`],
       },
       {
         // The preview (1.1.1), the page's one graphic (VNG-6): VoiceOver's find-next-graphic command, from the skip link,

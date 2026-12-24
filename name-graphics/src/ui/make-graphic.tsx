@@ -45,15 +45,13 @@ export function MakeGraphic({ state, size, output, onMake, onCancel }: MakeGraph
     before.current = state.status
   }, [state.status])
 
-  const holding = {
-    onFocus: () => {
-      isHeld.current = true
-    },
-    // Left for another window, the button still has the page's focus. Its own removal is not told here: React hears no
-    // event while it changes the page.
-    onBlur: (event: FocusEvent<HTMLElement>) => {
-      isHeld.current = document.activeElement === event.target
-    },
+  const hold = (): void => {
+    isHeld.current = true
+  }
+  // Left for another window, the button still has the page's focus. Its own removal is not told here: React hears no
+  // event while it changes the page.
+  const release = (event: FocusEvent<HTMLElement>): void => {
+    isHeld.current = document.activeElement === event.target
   }
 
   const percent = state.status === 'working' ? Math.floor(state.share * PERCENT) : 0
@@ -95,15 +93,15 @@ export function MakeGraphic({ state, size, output, onMake, onCancel }: MakeGraph
       <StatusLine className={state.status === 'working' ? 'visually-hidden' : 'make-status'} says={said()} />
       <div ref={controls} className="make-controls">
         {state.status === 'working' ? (
-          <Button key="cancel" {...holding} kind="tertiary" onClick={onCancel}>
+          <Button key="cancel" onFocus={hold} onBlur={release} kind="tertiary" onClick={onCancel}>
             {words.cancel}
           </Button>
         ) : state.status === 'done' ? (
-          <Button key="save" {...holding} as="a" href={state.url} download={state.fileName}>
+          <Button key="save" onFocus={hold} onBlur={release} as="a" href={state.url} download={state.fileName}>
             {state.output === 'video' ? words.saveVideo : words.saveStill}
           </Button>
         ) : (
-          <Button key="make" {...holding} onClick={onMake}>
+          <Button key="make" onFocus={hold} onBlur={release} onClick={onMake}>
             {words.start}
           </Button>
         )}

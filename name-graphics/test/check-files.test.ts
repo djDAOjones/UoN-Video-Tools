@@ -43,7 +43,11 @@ it.each([
   ['something about the bar', videoFrame('held', { about: 40 })],
   ['a bar that starts shown', videoFrame('first', {})],
   ['a bar that never goes', videoFrame('last', {})],
-  ['words that start shown', video({ frames: { ...VIDEO.frames, first: { ...frame(0), most: 255 } } })],
+  ['words that start shown', video({ frames: { ...VIDEO.frames, first: { ...frame(0), most: 255, word: WHITE } } })],
+  ['a mark left on the bar at the end', video({ frames: { ...VIDEO.frames, last: { ...frame(0), most: 40 } } })],
+  ['a rise with the bar bare', videoFrame('rising', { bar: [22, 22, 22, 121], word: [22, 22, 22, 121] })],
+  ['words darkened as they rise', videoFrame('rising', { bar: [22, 22, 22, 121], word: [128, 128, 128, 128] })],
+  ['a bar darkened as it falls', videoFrame('falling', { bar: [8, 8, 8, 122], word: [255, 255, 255, 128] })],
   ['words that do not rise with the bar', videoFrame('rising', { bar: [22, 22, 22, 121] })],
   ['words that do not fall with the bar', videoFrame('falling', { bar: [22, 22, 22, 122] })],
   ['a rise the bar has not begun', videoFrame('rising', { bar: [22, 22, 22, 30], word: [255, 255, 255, 128] })],
@@ -64,7 +68,10 @@ it('fails words under 7:1 by the colours decoded, though the bar is within its t
   expect(leastContrast([22, 22, 22, 242], WHITE)).toBeGreaterThan(9)
   // Codex's case: words a shade off white, over a bar at its tolerance's edge.
   expect(videoFrame('held', { bar: [22, 22, 22, 232], word: [249, 249, 249, 255] })).toEqual([expect.stringContaining('at 6.76:1')])
-  const pale = videoFrame('held', { bar: [60, 60, 60, 232] })
+  // Pale in every frame, so its colour is the same held and fading, and the contrast alone is wrong.
+  const pale = video({
+    frames: Object.fromEntries(Object.entries(VIDEO.frames).map(([name, read]) => [name, { ...read, bar: [60, 60, 60, name === 'held' ? 232 : read.bar[3]] as const }])),
+  })
   expect(pale).toEqual([expect.stringContaining('under 7:1')])
 })
 

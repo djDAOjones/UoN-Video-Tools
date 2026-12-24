@@ -21,8 +21,10 @@ const FULL = 255
 /** WCAG 1.4.6's contrast, and the ratio's own allowance for flare. */
 const CONTRAST_AAA = 7
 const FLARE = 0.05
-/** How far from the bar the frame must be clear, at 3840 × 2160: a lossy encoder may soften the bar's own edge. */
-const ABOUT_PX = 16
+/** How far from the bar a video's frame must be clear, at 3840 × 2160: a lossy encoder may soften the bar's own edge. A still's is clear up to it. */
+const VIDEO_EDGE_PX = 8
+/** How far a colour may read from itself held, of 255, halfway through a fade: a fade changes how much of a colour shows, never the colour. */
+const COLOUR_TOLERANCE = 12
 /** What is typed: a mark in each row, looked for afterwards in what the page asked the network for. */
 const ROWS = ['Zqname Bell', 'Zqone in Film', 'محاضر Zqtwo', '电影 Zqthree']
 /** The bundle that reads the files back, run in the page beside the build, which does not ship it. */
@@ -95,7 +97,10 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
     const near = at === null ? [1] : [at - 1, at, at + 1].map((n) => opacityAt(Math.min(count - 1, Math.max(0, n)), timing, FRAME_RATE))
     if (about > endTolerance) found.push(`is not clear about the bar in its ${name} frame: ${about} of 255`)
     if (name === 'first' || name === 'last') {
-      if (most > endTolerance) found.push(`is not clear in its ${name} frame: ${most} of 255`)
+      const [barLeft, wordsLeft] = [bar[3], word[3]]
+      if (barLeft > endTolerance || wordsLeft > endTolerance) found.push(`is not clear in its ${name} frame: the bar at ${barLeft} of 255, the words at ${wordsLeft}`)
+      // The most opaque of the bar's half a million pixels or more, where a lossy file leaves a stray one or two.
+      else if (most > middleTolerance) found.push(`is not clear in its ${name} frame: ${most} of 255 somewhere in the bar`)
       continue
     }
     for (const [what, alpha, opacity] of /** @type {const} */ ([['bar', bar[3], colours.barOpacity], ['words', word[3], 1]])) {
@@ -103,7 +108,13 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
       const [low, high] = [Math.round(Math.min(...near) * opacity * FULL - middleTolerance), Math.round(Math.max(...near) * opacity * FULL + middleTolerance)]
       if (alpha < low || alpha > high) found.push(`has the ${what} at ${alpha} of 255 in its ${name} frame, not ${low} to ${Math.min(FULL, high)}`)
     }
-    if (name !== 'held') continue
+    if (name !== 'held') {
+      // The words themselves too, not the bar left bare where they were, whose own share of a fade is within theirs.
+      for (const [what, now, held] of /** @type {const} */ ([['bar', bar, file.frames['held']?.bar], ['words', word, file.frames['held']?.word]]))
+        if (held && [0, 1, 2].some((channel) => Math.abs((now[channel] ?? 0) - (held[channel] ?? 0)) > COLOUR_TOLERANCE))
+          found.push(`has the ${what} in another colour in its ${name} frame: ${now.slice(0, 3).join(', ')}, not ${held.slice(0, 3).join(', ')}`)
+      continue
+    }
     if (words < 5) found.push(`shows its words, opaque white, on ${words} in a thousand of the bar`)
     // Its own check: a bar at the tolerance's edge would pass above and not here.
     const least = leastContrast(bar, word)
@@ -213,7 +224,7 @@ async function readBack(page, bytes, isVideo, { bar, timing }) {
         frames: seen,
       }
     },
-    { base64: bytes.toString('base64'), reader: isVideo ? READER : '', frames: isVideo ? framesOf(timing) : null, bar, nativeWidth: OUTPUT_SIZES.uhd.width, frameRate: FRAME_RATE, about: ABOUT_PX },
+    { base64: bytes.toString('base64'), reader: isVideo ? READER : '', frames: isVideo ? framesOf(timing) : null, bar, nativeWidth: OUTPUT_SIZES.uhd.width, frameRate: FRAME_RATE, about: isVideo ? VIDEO_EDGE_PX : 0 },
   )
 }
 

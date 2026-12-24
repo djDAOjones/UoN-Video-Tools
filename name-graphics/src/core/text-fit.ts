@@ -119,17 +119,21 @@ function mostThatFits(count: number, fits: (many: number) => boolean): number {
 const charactersOf = (text: string): string[] =>
   [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(({ segment }) => segment)
 
+/** Characters that take no room, joiners and direction marks among them: one with nothing to see may still be as wide as a letter, as the blank Braille pattern is. */
+const NO_ROOM = /^(?:(?=\p{Cf})\p{Default_Ignorable_Code_Point})+$/u
+
 /**
- * A text's characters as the places it can be cut: a character drawn as
- * nothing goes with the one before it, though never with a space, which is a
- * place to cut by itself. A pasted run of thousands is then one place.
+ * A text's characters as the places it can be cut: one that takes no room
+ * goes with the one before it, though never with a space, which is a place to
+ * cut by itself. A pasted run of thousands is then one place.
  */
 const cutsOf = (text: string): string[] => {
   const cuts: string[] = []
   for (const character of charactersOf(text)) {
     const before = cuts.at(-1)
-    if (character === ' ' || isSeen(character) || before === undefined || before === ' ') cuts.push(character)
-    else cuts[cuts.length - 1] = before + character
+    const joins = NO_ROOM.test(character) && before !== undefined && before !== ' '
+    if (joins) cuts.pop()
+    cuts.push(joins ? before + character : character)
   }
   return cuts
 }

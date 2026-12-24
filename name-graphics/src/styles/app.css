@@ -443,6 +443,16 @@ h1 {
   pointer-events: none;
 }
 
+/*
+ * The mark stands at the end of the page's line, and Carbon keeps room for it
+ * at the end of the typed words' own: where the two run opposite ways, as with
+ * a Hebrew or Arabic name, the words would start under the mark (UVT-25).
+ */
+.step :dir(ltr) > .cds--text-input--invalid:dir(rtl),
+.step :dir(rtl) > .cds--text-input--invalid:dir(ltr) {
+  padding-inline: var(--spacing-08) var(--spacing-05);
+}
+
 /* Carbon's medium button is 40 px high: every one on the page meets the target's floor. */
 .step .cds--btn {
   min-block-size: var(--target-min);

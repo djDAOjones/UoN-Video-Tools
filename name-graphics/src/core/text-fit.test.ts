@@ -187,6 +187,11 @@ describe('text too long for the style', () => {
     expect(measured).toBeLessThan(100)
   })
 
+  it('keeps a letter that fits before a blank that does not, since a blank can be as wide as a letter', () => {
+    // Codex's case of 2026-12-24: the blank Braille pattern, which has nothing to see and takes room.
+    expect(fit('Jo', `${'b'.repeat(LINE_ROOM)}\u2800!`)).toMatchObject({ problems: [{ over: '\u2800!' }] })
+  })
+
   it('keeps an accent typed after a space with its space', () => {
     expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} \u0301x`)).toMatchObject({ problems: [{ over: ' \u0301x' }] })
   })
