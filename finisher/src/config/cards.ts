@@ -18,7 +18,7 @@ export const CARD_TYPE_FLOOR_PX = 56
 /** The lines of the shorter side every card size is given against. */
 export const CARD_SCALE_LINES = 1080
 
-/** The two brand faces a card draws in (`tokens.brand.css`), and the device's CJK face behind them. */
+/** The two brand faces a card draws in (`../shared/brand/uon/tokens.css`), and the device's CJK face behind them. */
 export type CardFace = 'heading' | 'body'
 
 /** One kind of text on a card: its face, weight, size range and wrapping. */

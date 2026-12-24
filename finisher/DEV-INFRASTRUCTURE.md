@@ -641,7 +641,7 @@ a preference — it is what keeps the open decisions cheap.
 | `config/audio.ts` | Loudness targets and every chain constant (§5.1, §5.2), plus the D3 boundary fade |
 | `config/branding.ts` | D2 durations, the §4.2 master variant table |
 | `config/thresholds.ts` | Pre-flight bands (§7.3), audio-warning triggers (§5.4) |
-| `styles/tokens.brand.css` | The D1 brand background colour, and the UoN palette |
+| `../shared/brand/uon/tokens.css` | The D1 brand background colour, and the UoN palette |
 | `../shared/styles/tokens.carbon.css` | Carbon structural tokens, shared since UVT-2 |
 
 Each constant carries a one-line comment saying where the number came

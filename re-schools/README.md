@@ -85,7 +85,7 @@ Three checks in the gate keep the organisations' files out of GitHub:
   SHA-256 of the whole file: the 34 placeholders, pinned by
   `node scripts/media.mjs placeholders` from the bytes it draws, the two
   faces and their licence, and the one asset the source imports, the
-  University's logo in `shared/brand/`. It also keeps the private set's
+  University's logo in `shared/brand/uon/`. It also keeps the private set's
   fingerprints, the name git would give each file: hashes only, written by
   `node scripts/media.mjs fingerprint` where the set is, so the
   check knows an organisation's file wherever it turns up, even moved out of
@@ -180,4 +180,4 @@ before the next zip.
 | `illustrations/`, `thumbs/`, `logos/`, `music/` | drawn and synthesised by `scripts/media-placeholders.mjs` | this repository's own; shapes, numbers, names in plain letters and a chime, standing in for the files above |
 | `fonts/` | Source Sans 3 Light and Regular from <https://github.com/adobe-fonts/source-sans>, release branch | SIL Open Font License 1.1, `fonts/OFL.md`; stands in for Myriad Pro |
 
-The University's own logo is `shared/brand/uon-logo-white.svg`.
+The University's own logo is `shared/brand/uon/assets/logo.svg`.

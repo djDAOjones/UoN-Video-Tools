@@ -7,9 +7,9 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { LANGUAGE_PREFERENCE_KEY } from '../../../shared/core/language-preference'
 import {
   LANGUAGE_NAMES,
-  LANGUAGE_PREFERENCE_KEY,
   LANGUAGES_OFFERED,
   VIDEO_LANGUAGE_PREFERENCE_KEY,
   type LanguageTag,
