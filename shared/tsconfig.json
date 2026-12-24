@@ -1,4 +1,8 @@
+// shared/'s engine side: everything but the page kit, `ui/`, which the root's
+// page project reads (../tsconfig.json, UVT-25), so a page's JSX and React
+// never enter this project.
 {
   "extends": "../tsconfig.base.json",
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts"],
+  "exclude": ["ui"]
 }
