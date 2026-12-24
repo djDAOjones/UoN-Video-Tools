@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-39 — The kit's progress bar is the browser's own, and still when its length is not known
+
+**Decision:** `shared/ui/progress-bar.tsx` draws the browser's own `<progress>`, named by the label over it and described by the words beneath, and announces nothing: the page's status line does. Its edge is drawn at 3:1, what is not done is the ground inside it, and a job of unknown length is hatched from end to end. Because Carbon's bar, given help, says "Loading" and "Done" in English on every page, and cuts its label short.
+**Rationale:** A custom control over Carbon's, as the item gives it. The Finisher's bar had a track a shade off its panel; an edge with the ground inside it needs one pair of colours at 3:1 on any layer, and the same shape stands with colours forced. The gate measures no bar, so each state's setup reads its edge, its fill and its hatching from the page as drawn. The proof page shows the four states on a step and one bar moving on the page's ground, in English, Chinese and Malay. Digest rules applied: wcag-2.2-aaa 1.4.6, and the source's 1.4.11, 2.2.2 and 4.1.3; carbon, a custom control says why; house-conventions, a shared module's test beside it.
+**Assumption:** UVT-39.A1 — a bar of unknown length is still, where the Finisher's and Carbon's have a band that travels: moving content that can outlast five seconds needs a way to stop it (2.2.2) — undo: an animation on `:indeterminate` in `styles/parts/progress-bar.scss`, and the root's record of moving content.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — PLAN-24 — The 11 items opened on the go-wide message stand
 
 **Decision:** At 10:16 in the chat "Questions needing answers": the lead treated the go-wide message it drafted as his own instruction and opened 11 items under it that he had not approved one by one; are you happy for them to stand? "Yes, they stand". The record takes the 11 to be UVT-38 to UVT-44, UVT-45, the Finisher's VH-263 and Name Graphics' VNG-18 and VNG-19. Because, as he was told, the mends and speed-ups are finished and the page parts planned, not built.
