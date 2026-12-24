@@ -42,6 +42,41 @@
 **Supersedes:** none
 **Deferred:** UVT-32
 
+## 2026-12-24 — UVT-33 — The Finisher's reading and timing code added to `shared/`, every setting an argument
+
+**Decision:** Twelve of the Finisher's files, and the general parts of `pipeline.ts` and `ends-early.ts`, are added to `shared/core/media/` and `shared/media/`, each setting a required argument; the Finisher keeps its own copies until VH-250's step 5. Because general code starts in `shared/` (PLAN-20).
+
+**Rationale:** The engine's map (UVT-29) says which folder: code that names the browser or Mediabunny is in `shared/media/`, the rest in `shared/core/media/`, with the types and the one error class that a page, a worker's messages or VH-250's core must name. Each function gave the same answers as the Finisher's on the same inputs, errors and log lines included; a setting changed on purpose was caught. `pipeline.ts`'s general parts take three files, so a reader that answers Cancel imports no lane or packet code; the file builders for tests sit beside the tests that use them, in `shared/media/test-helpers/`.
+
+**Assumption:** UVT-33.A1 — the inspection takes all three sentences for an unreadable file as arguments, not only the one about branding, since another names the accepted formats and formats are now an argument — undo: put the other two back in `shared/media/inspect.ts`
+
+**Items:** UVT-33
+
+**Supersedes:** none
+
+**Deferred:** none
+
+## 2026-12-24 — PLAN-25 — The page kit's missing parts are seven parent items, UVT-38 to UVT-44
+**Decision:** What the tools need and the page kit lacks is built as UVT-38 to UVT-44, side by side, once UVT-25's stage 5 has made an empty place for each. The radios wait for the owner. The Finisher switches to the shared report code before Name Graphics takes it up. Opened under PLAN-20 by the sprint's lead, because each tool's rebuild would otherwise draw its own.
+**Assumption:** PLAN-25.A1 — the seven items are opened without the owner's own word, as the parts PLAN-20's page kit lacks — undo: strike the seven lines.
+**Rationale:** Read, not run: the four tools' pages against the kit at its stage 4, `31b002a9`. Twelve of its 22 gaps are more than one tool's. Codex (gpt-6.3-astra, max) drafted its own cut blind, then read this one four times, the last as staged here, blocking each time on real points, all taken.
+
+What binds all seven, so their files need not repeat it:
+
+- **UVT-25's stage 5 comes first.** Today every new part edits the same six files. It is three commits. (1) Mends by adding alone, changing no default, style or proof the kit has: Carbon's colour for a locked control's words mapped at 7:1; a danger and a secondary button; a notice or question inside a step told apart from it; a list and a heading inside a notice; a Chinese typeface for a Chinese passage on another language's page, a mixin of its own that a page chooses. (2) For each of `checkbox`, `progress-bar`, `text-area`, `select`, `text-field`, `disclosure`, `help-tip`, `dialog`, `report-dialog`, `file-picker` and `trim-range`, an empty place already joined up, shown alone at `?part=<name>`, and a twelfth, `mends`, that proves the first commit; their states, keys and journeys are joined beside `FORMS` in `tests/a11y/page-kit.mjs`, never into it, since its checks assume the first page's order and words. (3) Room in the hand sampling, in `tests/a11y/project.mjs`: each section's address in `sample.routes`, read from the list of sections, and `sample.cap` from 150 to 280. Its builder writes this into UVT-25.
+- **An item writes five places, each only under its own names:** `shared/ui/<name>` with its test, `shared/styles/parts/<name>.scss`, `shared/gallery/parts/<name>.tsx`, `tests/a11y/page-kit/<name>.mjs`, and its own item file; and what its criteria add. No file is in two items.
+- **The lander alone writes the common three:** `project/a11y/coverage.json`, `shared/README.md` and the record. A builder hands over its lines.
+- **Each part is one commit that lands alone,** with every state in its proof section, reviewed snapshots, and the gate at AAA: 7:1 words, 44 px targets, a 3 px focus outline, forced colours, 320 px, text spacing, no reliance on colour. Words, limits and actions are arguments, with no default for a tool's own setting, and no English of Carbon's reaches the page.
+- **Code taken from a tool names its file and commit, and moves in three green steps:** added here, switched and deleted in the tool it came from, taken up by the next.
+- **Types:** `exactOptionalPropertyTypes` is on and Carbon's own properties do not take `undefined`, so an optional one is spread in only when it is there.
+
+**The order:** UVT-38's checkbox, UVT-39 and UVT-40 first, which three tools need; then UVT-41's disclosure, UVT-42's first two commits and UVT-43; then UVT-42's report, the Finisher's switch in its own ledger, and VNG-8's stage 4; UVT-44 beside them. UVT-42's second commit waits for UVT-31, not UVT-25. By path all seven can run at once; the Mac's load and the one lander allow about three.
+
+Left as wishes: PLAN-25.1, the gate and an open dialog, for pm-skills; PLAN-25.2, the radios, and PLAN-25.3, RE in Schools' look, for the owner; PLAN-25.4, UVT-26's words.
+**Items:** UVT-38, UVT-39, UVT-40, UVT-41, UVT-42, UVT-43, UVT-44
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-36 — Name Graphics' preview and making messages drafted in Chinese and Malay, unreviewed
 
 **Decision:** Name Graphics' 21 messages for the graphic's preview, making and saving have machine drafts in zh-Hans and ms-MY, from the frozen `shared/i18n/seeds/name-graphics-vng-6.json`, unreviewed, so VNG-6's page can land with no message missing in either language. On the owner's go-wide word of 2026-12-24, which names these drafts as a wish that may become an item.
@@ -63,6 +98,13 @@
 **Items:** UVT-14
 **Supersedes:** none
 **Deferred:** UVT-14
+
+## 2026-12-24 — UVT-31 — The engine's ground: `shared/core/` is held to ES libraries, and its diagnostics and egress files compile for a worker
+
+**Decision:** Every TypeScript file in `shared/core/` but its tests, a new one included, is checked on ES libraries alone by `shared/tsconfig.core.json`; the six older files that name the browser, the console or a build constant are left out by name, and nothing checked may import them. `diagnostics.ts` and `egress.ts` now compile for a worker, `shared/tsconfig.worker.json` holding them to it. Because the engine's files are about to move there, and a browser name must fail before they arrive.
+**Rationale:** Naming the six exceptions, where the map would have listed the folders to check, means a new folder is checked without anyone remembering. The compiler alone is not enough: a line asking for the browser's library brings its names in and passes, so `scripts/shared-core.test.mjs` also refuses any file from outside the folder and TypeScript's ES libraries, mediabunny's types among them. A name built as text at run time, or declared by the file itself, can still pass; no type check sees it. Both mends state the one thing each file asks of `navigator`; what they do is unchanged, but for the logged reason when there is no clipboard, and their new tests pass on the old code too. **Assumption:** UVT-31.A1 — the two projects run in the root gate's script tests and not in `npm run typecheck`, since the root's package file is not this item's to change — undo: add both to the root's `typecheck`.
+**Supersedes:** none
+**Deferred:** UVT-32, UVT-33
 
 ## 2026-12-24 — UVT-25 — The page kit's shape: styles as mixins, words and marks as arguments, one proof page only the gate opens
 
@@ -116,20 +158,6 @@ PLAN-19 had each item built in its own worktree and Codex writing in a lane's wo
 
 **Deferred:** none
 
-## 2026-12-24 — UVT-33 — The Finisher's reading and timing code added to `shared/`, every setting an argument
-
-**Decision:** Twelve of the Finisher's files, and the general parts of `pipeline.ts` and `ends-early.ts`, are added to `shared/core/media/` and `shared/media/`, each setting a required argument; the Finisher keeps its own copies until VH-250's step 5. Because general code starts in `shared/` (PLAN-20).
-
-**Rationale:** The engine's map (UVT-29) says which folder: code that names the browser or Mediabunny is in `shared/media/`, the rest in `shared/core/media/`, with the types and the one error class that a page, a worker's messages or VH-250's core must name. Each function gave the same answers as the Finisher's on the same inputs, errors and log lines included; a setting changed on purpose was caught. `pipeline.ts`'s general parts take three files, so a reader that answers Cancel imports no lane or packet code; the file builders for tests sit beside the tests that use them, in `shared/media/test-helpers/`.
-
-**Assumption:** UVT-33.A1 — the inspection takes all three sentences for an unreadable file as arguments, not only the one about branding, since another names the accepted formats and formats are now an argument — undo: put the other two back in `shared/media/inspect.ts`
-
-**Items:** UVT-33
-
-**Supersedes:** none
-
-**Deferred:** none
-
 ## 2026-12-24 — UVT-27 — The University's brand is kept once, in `shared/brand/uon/`, each file held to a fixed digest
 
 **Decision:** `tokens.css`, `assets/logo.svg`, `assets/lora-bold.woff2` and `assets/OFL.txt` in `shared/brand/uon/` are the brand's one source, their bytes unchanged; `scripts/shared-brand.test.mjs` holds each to its SHA-256 and the language key to its value, in place of comparing them with the Finisher's copies, so VH-260 can delete those. A brand file changes only by a decision that names its new digest.
@@ -137,13 +165,6 @@ PLAN-19 had each item built in its own worktree and Codex writing in a lane's wo
 **Assumption:** UVT-27.A1 — the University logo's and Lora's sources are told in `shared/brand/README.md`, moved from the Finisher's `src/assets/README.md` — undo: move the two sections back.
 **Supersedes:** none
 **Deferred:** none
-
-## 2026-12-24 — UVT-31 — The engine's ground: `shared/core/` is held to ES libraries, and its diagnostics and egress files compile for a worker
-
-**Decision:** Every TypeScript file in `shared/core/` but its tests, a new one included, is checked on ES libraries alone by `shared/tsconfig.core.json`; the six older files that name the browser, the console or a build constant are left out by name, and nothing checked may import them. `diagnostics.ts` and `egress.ts` now compile for a worker, `shared/tsconfig.worker.json` holding them to it. Because the engine's files are about to move there, and a browser name must fail before they arrive.
-**Rationale:** Naming the six exceptions, where the map would have listed the folders to check, means a new folder is checked without anyone remembering. The compiler alone is not enough: a line asking for the browser's library brings its names in and passes, so `scripts/shared-core.test.mjs` also refuses any file from outside the folder and TypeScript's ES libraries, mediabunny's types among them. A name built as text at run time, or declared by the file itself, can still pass; no type check sees it. Both mends state the one thing each file asks of `navigator`; what they do is unchanged, but for the logged reason when there is no clipboard, and their new tests pass on the old code too. **Assumption:** UVT-31.A1 — the two projects run in the root gate's script tests and not in `npm run typecheck`, since the root's package file is not this item's to change — undo: add both to the root's `typecheck`.
-**Supersedes:** none
-**Deferred:** UVT-32, UVT-33
 
 ## 2026-12-24 — UVT-29 — The engine's map: 38 of the Finisher's 51 engine files go to `shared/` whole, six in part, seven stay
 
