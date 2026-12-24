@@ -9,26 +9,24 @@ import { describe, expect, it } from 'vitest'
 import { NEUTRAL_STYLES } from '../../brands/neutral/styles'
 import { FRAME_RATE, OUTPUT_SIZES } from '../config/output'
 import { drawingOf, frameCount, opacityAt } from './graphic-drawing'
+import { directionOf } from './text-fit'
 
 const [STYLE] = NEUTRAL_STYLES
 if (STYLE === undefined) throw new Error('the neutral pack has no style')
 
 /** A graphic of the name and lines given, each row on the style's own baseline, as `fitForm` places words that clear. */
-const draw = (scale: number, ...lines: string[]) =>
+const draw = (...lines: string[]) =>
   drawingOf(
     ['Jo Bell', ...lines].map((text, at) => ({
       row: at === 0 ? 'name' : ([0, 1, 2] as const)[at - 1] ?? 0,
       text,
       face: at === 0 ? STYLE.name : STYLE.line,
-      direction: 'ltr',
+      direction: directionOf(text),
       xPx: STYLE.textStartPx,
       baselinePx: STYLE.bar.topPx + (STYLE.baselinesPx[lines.length]?.[at] ?? Number.NaN),
     })),
     STYLE,
-    scale,
   )
-
-const HALF = OUTPUT_SIZES.hd.width / OUTPUT_SIZES.uhd.width
 
 /** A colour's three channels, 0 to 255. */
 const channels = (hex: string): number[] => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16))
@@ -38,7 +36,7 @@ const luminance = ([red = 0, green = 0, blue = 0]: number[]): number => 0.2126 *
 
 describe('the drawing', () => {
   it('sets the words over the bar, each row in its place and face', () => {
-    const { bar, texts } = draw(1, 'Lecturer in Film', 'School of Education')
+    const { bar, texts } = draw('Lecturer in Film', 'School of Education')
     expect(bar).toEqual({ leftPx: 192, topPx: 1476, widthPx: 3456, heightPx: 576, colour: '#161616', opacity: 0.95 })
     expect(texts.map(({ text, xPx, baselinePx, face }) => [text, xPx, baselinePx, face.sizePx, face.weight])).toEqual([
       ['Jo Bell', 320, 1666, 128, 700],
@@ -48,18 +46,20 @@ describe('the drawing', () => {
     expect(new Set(texts.map(({ colour }) => colour))).toEqual(new Set(['#ffffff']))
   })
 
-  it.each([[[]], [['a']], [['a', 'b']], [['a', 'b', 'c']]])('halves whole at the smaller size, with lines %j', (lines) => {
-    const [whole, half] = [draw(1, ...lines), draw(HALF, ...lines)]
-    const lengths = ({ bar, texts }: ReturnType<typeof draw>): number[] => [
-      bar.leftPx, bar.topPx, bar.widthPx, bar.heightPx,
-      ...texts.flatMap(({ xPx, baselinePx, face }) => [xPx, baselinePx, face.sizePx]),
-    ]
-    expect(lengths(half)).toEqual(lengths(whole).map((px) => px / 2))
-    expect(lengths(half).every(Number.isInteger)).toBe(true)
+  it('keeps each row\'s own direction, set from the same start', () => {
+    const { texts } = draw('محاضر في الأفلام', '电影系讲师')
+    expect(texts.map(({ direction, xPx }) => [direction, xPx])).toEqual([['ltr', 320], ['rtl', 320], ['ltr', 320]])
+  })
+
+  it.each([[[]], [['a']], [['a', 'b']], [['a', 'b', 'c']]])('halves to whole pixels at the smaller size, with lines %j', (lines) => {
+    const half = OUTPUT_SIZES.hd.width / OUTPUT_SIZES.uhd.width
+    const { bar, texts } = draw(...lines)
+    const lengths = [bar.leftPx, bar.topPx, bar.widthPx, bar.heightPx, ...texts.flatMap(({ xPx, baselinePx, face }) => [xPx, baselinePx, face.sizePx])]
+    expect(lengths.map((px) => px * half).every(Number.isInteger)).toBe(true)
   })
 
   it('keeps the bar inside the graphics-safe area, 5% from each edge', () => {
-    const { bar } = draw(1)
+    const { bar } = draw()
     const { width, height } = OUTPUT_SIZES.uhd
     expect(bar.leftPx).toBeGreaterThanOrEqual(width * 0.05)
     expect(bar.leftPx + bar.widthPx).toBeLessThanOrEqual(width * 0.95)
@@ -98,6 +98,9 @@ describe('the motion', () => {
     const falls = frames.slice(201).every((opacity, at) => opacity < (frames[at + 200] ?? 0))
     expect([rises, falls]).toEqual([true, true])
     expect(frames[25]).toBeCloseTo(0.5, 10)
+    // Away from the middle, where a plain fade would read 0.2: gentle at both ends.
+    expect(frames[10]).toBeCloseTo(0.104, 10)
+    expect(frames[40]).toBeCloseTo(0.896, 10)
     expect(frames[224]).toBeCloseTo(0.5, 10)
   })
 

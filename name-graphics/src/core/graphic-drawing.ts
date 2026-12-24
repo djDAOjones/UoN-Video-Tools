@@ -1,25 +1,21 @@
 /**
  * What a graphic looks like, as data (VNG-6): where its bar and its words go
- * at a size, and how much of it shows in each frame. The preview, the still
+ * in the native frame, and how much of it shows in each frame. The preview, the still
  * and the video are all drawn from it, so they cannot differ. Pure: a canvas
  * draws it elsewhere, and every number comes in from the style and
  * `src/config/output.ts`.
  */
 
-import type { GraphicStyle, GraphicTiming, TextFace } from './graphic-style'
+import type { FrameRect, GraphicStyle, GraphicTiming, TextFace } from './graphic-style'
 import type { Direction, Fit } from './text-fit'
 
-/** The bar, in pixels of the frame drawn. */
-interface BarDrawing {
-  readonly leftPx: number
-  readonly topPx: number
-  readonly widthPx: number
-  readonly heightPx: number
+/** The bar, in pixels of the native frame. */
+interface BarDrawing extends FrameRect {
   readonly colour: string
   readonly opacity: number
 }
 
-/** A row of words, set from its left end on its baseline, in pixels of the frame drawn. */
+/** A row of words, set from its left end on its baseline, in pixels of the native frame. */
 interface TextDrawing {
   readonly text: string
   readonly face: TextFace
@@ -37,36 +33,25 @@ export interface GraphicDrawing {
 }
 
 /**
- * The graphic, shown in full, at a share of its native size.
+ * The graphic, shown in full. A smaller frame is the same drawing, scaled
+ * whole by the canvas.
  *
  * @param rows - The rows in their places, from `fitForm`.
  * @param style - The style they were fitted to.
- * @param scale - The frame's width over the native frame's: 1, or a half for the smaller size.
  * @returns The bar and the words, from the top.
  */
-export function drawingOf(
-  rows: Extract<Fit, { readonly fits: true }>['rows'],
-  style: GraphicStyle,
-  scale: number,
-): GraphicDrawing {
+export function drawingOf(rows: Extract<Fit, { readonly fits: true }>['rows'], style: GraphicStyle): GraphicDrawing {
   const { bar, colours, fontFamily } = style
   return {
-    bar: {
-      leftPx: bar.leftPx * scale,
-      topPx: bar.topPx * scale,
-      widthPx: bar.widthPx * scale,
-      heightPx: bar.heightPx * scale,
-      colour: colours.bar,
-      opacity: colours.barOpacity,
-    },
+    bar: { ...bar, colour: colours.bar, opacity: colours.barOpacity },
     texts: rows.map(({ text, face, direction, xPx, baselinePx }) => ({
       text,
-      face: { ...face, sizePx: face.sizePx * scale },
+      face,
       fontFamily,
       direction,
       colour: colours.text,
-      xPx: xPx * scale,
-      baselinePx: baselinePx * scale,
+      xPx,
+      baselinePx,
     })),
   }
 }

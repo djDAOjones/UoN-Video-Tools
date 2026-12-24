@@ -7,7 +7,7 @@
  */
 
 /** A rectangle in the native frame. */
-interface FrameRect {
+export interface FrameRect {
   readonly leftPx: number
   readonly topPx: number
   readonly widthPx: number
