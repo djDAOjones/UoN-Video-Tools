@@ -266,7 +266,12 @@ export default defineConfig(({ mode }) => {
       allowOnly: false,
       passWithNoTests: false,
       // The shared modules this tool imports are tested under its build values too, as in every tool that imports them.
-      include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs', '../shared/core/**/*.test.ts'],
+      include: [
+        'src/**/*.test.ts',
+        'scripts/**/*.test.mjs',
+        '../shared/core/**/*.test.ts',
+        '../shared/ui/**/*.test.tsx',
+      ],
     },
   }
 })

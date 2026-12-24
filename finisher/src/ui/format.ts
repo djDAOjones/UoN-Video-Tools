@@ -13,7 +13,12 @@
 
 import { ESTIMATE_ROUNDING } from '../config/thresholds'
 import { locale, t } from '../i18n'
-import { durationFormatter, durationParts, unitFormatter, type DurationParts } from '../i18n/intl'
+import {
+  durationFormatter,
+  durationParts,
+  unitFormatter,
+  type DurationParts,
+} from '../../../shared/core/language/intl'
 
 // Its own module, free of the language tables, so the worker can print by it (VH-215).
 export { formatClockTime } from './clock-time'

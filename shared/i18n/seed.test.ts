@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { emptyRegister, fingerprint, problems, refresh, type SourceRow } from './register'
+import { emptyRegister, fingerprint, problems, refresh, type Register, type SourceRow } from './register'
 import { draft, seed } from './seed'
 
 /** A source row with the fixture's defaults. */
@@ -80,6 +80,49 @@ describe('draft (UVT-20)', () => {
     const again = draft(once, { tool: 'finisher', tag: 'zh-Hans', texts: new Map([['title', '另一个']]), madeFrom })
     expect(again.register).toEqual(once)
     expect(again.report).toEqual({ seeded: [], outdated: [], kept: ['finisher:title'] })
+  })
+
+  describe('a row whose English has changed since (UVT-46)', () => {
+    const now = 'Title of the video'
+    /** The register with the title's draft made from "Title", reviewed or not, and its English changed since. */
+    const changed = (reviewed: string | null): Register => {
+      const once = seed(register, { tool: 'finisher', tag: 'zh-Hans', texts, madeFrom }).register
+      return {
+        ...once,
+        rows: once.rows.map((row) => {
+          const old = row.translations['zh-Hans']
+          if (row.id !== 'finisher:title' || !old) return row
+          return { ...row, english: now, fingerprint: fingerprint(now), translations: { ...row.translations, 'zh-Hans': { ...old, reviewed, status: 'outdated' } } }
+        }),
+      }
+    }
+    const redraft = (from: string) => ({ tool: 'finisher', tag: 'zh-Hans', texts: new Map([['title', '视频标题']]), madeFrom: new Map([['title', from]]) }) as const
+
+    it('takes a new draft made from the English now, unreviewed, in place of the old, and changes no other row', () => {
+      const before = changed(null)
+      const { register: after, report } = draft(before, redraft(now))
+      expect(after.rows.find((row) => row.id === 'finisher:title')?.translations['zh-Hans']).toEqual({ text: '视频标题', status: 'machine', reviewed: null, fingerprint: fingerprint(now), english: now })
+      expect(after.rows.filter((row) => row.id !== 'finisher:title')).toEqual(before.rows.filter((row) => row.id !== 'finisher:title'))
+      expect(report).toEqual({ seeded: ['finisher:title'], outdated: [], kept: [] })
+      expect(problems(after)).toEqual([])
+    })
+
+    it('keeps what a colleague reviewed, though its English has changed', () => {
+      const before = changed('2026-12-10')
+      const { register: after, report } = draft(before, redraft(now))
+      expect(after).toEqual(before)
+      expect(report.kept).toEqual(['finisher:title'])
+    })
+
+    it('keeps the old draft where the new one was not made from the English now', () => {
+      const before = changed(null)
+      expect(draft(before, redraft('Title')).register).toEqual(before)
+    })
+
+    it('is not touched by a seed', () => {
+      const before = changed(null)
+      expect(seed(before, { tool: 'finisher', tag: 'zh-Hans', texts, madeFrom: new Map([...madeFrom, ['title', now]]) }).register).toEqual(before)
+    })
   })
 
   it('refuses drafts out of step with the register, changing nothing', () => {

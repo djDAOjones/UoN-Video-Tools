@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest'
+/**
+ * The Finisher's names for a finished file, and what it tells the file picker.
+ * The save's own cases, a destination that cannot be read among them, are in
+ * `shared/media/save.test.ts`.
+ */
 
-import { isSourceDestination, saveFile, suggestedFileName } from './save'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { saveFile } from '../../../shared/media/save'
+import { setLanguage } from '../i18n'
+import { pickerSettings, suggestedFileName } from './save'
 
 describe('suggestedFileName', () => {
   it('keeps the name the user recognises and marks it as the new file', () => {
@@ -40,124 +48,64 @@ describe('suggestedFileName', () => {
   })
 })
 
-/**
- * VH-56. "The source file is never modified" is a headline promise in
- * `README.md` and on the screen, and the save picker made it falsifiable: it
- * returns whatever the user selected, and selecting the original was allowed.
- * A suggested name is a suggestion, not a guard.
- */
-describe('isSourceDestination', () => {
-  const source = { name: 'Week 3 Lecture.mp4', size: 7_089_574, lastModified: 1_648_400_000_000 }
-
-  it('refuses the source itself', () => {
-    expect(isSourceDestination({ ...source }, source)).toBe(true)
+describe('what the file picker is told', () => {
+  afterEach(() => {
+    setLanguage('en-GB')
   })
 
-  it('allows a destination that does not exist yet', () => {
-    // The ordinary case: the user typed a new name, so there is nothing there.
-    expect(isSourceDestination(null, source)).toBe(false)
-  })
-
-  it('allows the suggested name beside the source', () => {
-    const destination = { ...source, name: suggestedFileName(source.name) }
-    expect(isSourceDestination(destination, source)).toBe(false)
-  })
-
-  it('allows a same-named file that is a different file', () => {
-    expect(isSourceDestination({ ...source, size: source.size + 1 }, source)).toBe(false)
-    expect(isSourceDestination({ ...source, lastModified: 0 }, source)).toBe(false)
-  })
-
-  it('does not confuse last year’s copy with this one', () => {
-    // Same lecture, re-recorded: same name, different everything else.
-    const destination = { name: source.name, size: 9_000_000, lastModified: 1_700_000_000_000 }
-    expect(isSourceDestination(destination, source)).toBe(false)
+  it('names the kind of file in the page’s language when Save is pressed', () => {
+    expect(pickerSettings().description).toBe('MP4 video (.mp4)')
+    setLanguage('zh-Hans')
+    expect(pickerSettings().description).toBe('MP4 视频（.mp4）')
   })
 })
 
-describe('a streaming save can be stopped (VH-110)', () => {
-  /** Saves a slow ten-chunk stream to a stubbed picker and stops it part-way. */
-  async function stopMidSave(
-    existingBytes: number,
-    existingModified = Date.now(),
-  ): Promise<{
-    outcome: string
-    aborted: number
-    wrote: number
-    removed: number
-  }> {
-    let aborted = 0
-    let wrote = 0
-    const writable = new WritableStream<Uint8Array>({
-      write: async (chunk) => {
-        wrote += chunk.length
-        // Slow enough that the stop lands mid-stream.
-        await new Promise((resolve) => setTimeout(resolve, 20))
-      },
-      abort: () => {
-        aborted++
-      },
-    })
-    let removed = 0
-    const handle = {
-      getFile: () =>
-        Promise.resolve(
-          new File([new Uint8Array(existingBytes)], 'out.mp4', { lastModified: existingModified }),
-        ),
-      createWritable: () => Promise.resolve(writable),
-      isSameEntry: () => Promise.resolve(false),
-      remove: () => {
-        removed++
-        return Promise.resolve()
-      },
-      name: 'out.mp4',
-    }
-    const previous = (globalThis as { showSaveFilePicker?: unknown }).showSaveFilePicker
-    ;(globalThis as { showSaveFilePicker?: unknown }).showSaveFilePicker = () => Promise.resolve(handle)
-    try {
-      // Ten chunks rather than a real File: Node hands a File's bytes to the
-      // pipe in one chunk, which leaves nothing to stop mid-stream.
-      let pulled = 0
-      const file = {
-        size: 200_000,
-        stream: () =>
-          new ReadableStream<Uint8Array>({
-            pull: (stream) => {
-              if (pulled++ < 10) stream.enqueue(new Uint8Array(20_000))
-              else stream.close()
-            },
-          }),
-      } as unknown as File
-      const controller = new AbortController()
-      const saving = saveFile(file, 'big (branded).mp4', undefined, controller.signal)
-      await new Promise((resolve) => setTimeout(resolve, 30))
-      controller.abort()
-      const result = await saving
-      return { outcome: result.outcome, aborted, wrote, removed }
-    } finally {
-      ;(globalThis as { showSaveFilePicker?: unknown }).showSaveFilePicker = previous
-    }
-  }
+describe('an empty file at the destination, when the save is stopped (VH-110)', () => {
+  const PICKED_AT = Date.UTC(2026, 11, 24, 9)
 
-  it('aborts the writable and reports cancelled, leaving the result to try again', async () => {
-    const stopped = await stopMidSave(0)
-    expect(stopped.outcome).toBe('cancelled')
-    expect(stopped.aborted).toBe(1)
-    expect(stopped.wrote).toBeLessThan(200_000)
-    // Cancel leaves nothing behind: the empty file the picker made is gone.
-    expect(stopped.removed).toBe(1)
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: PICKED_AT })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
-  it('never removes a file the user chose to replace', async () => {
-    // The abort discards the swap file, so their file is as it was.
-    const stopped = await stopMidSave(1_000)
-    expect(stopped.outcome).toBe('cancelled')
-    expect(stopped.removed).toBe(0)
+  /** Stops a save to an empty file of the given age; returns how often that file was removed. */
+  async function removedAtAge(ageMs: number): Promise<number> {
+    const remove = vi.fn(() => Promise.resolve())
+    const stop = new AbortController()
+    vi.stubGlobal('showSaveFilePicker', () =>
+      Promise.resolve({
+        getFile: () => Promise.resolve(new File([], 'out.mp4', { lastModified: PICKED_AT - ageMs })),
+        createWritable: () => {
+          // The person presses Stop as the writing starts.
+          stop.abort()
+          return Promise.resolve(new WritableStream())
+        },
+        remove,
+      }),
+    )
+    const saved = await saveFile(
+      new File(['the finished video'], 'made.mp4'),
+      'talk (branded).mp4',
+      pickerSettings(),
+      undefined,
+      stop.signal,
+    )
+    expect(saved.outcome).toBe('cancelled')
+    return remove.mock.calls.length
+  }
+
+  it('is removed as the picker’s own when written just under ten seconds before', async () => {
+    expect(await removedAtAge(9_999)).toBe(1)
+  })
+
+  it('is left alone when written ten seconds before', async () => {
+    expect(await removedAtAge(10_000)).toBe(0)
   })
 
   it('never removes an empty file that was there before the save (Codex review)', async () => {
-    const stopped = await stopMidSave(0, Date.now() - 24 * 60 * 60 * 1000)
-    expect(stopped.outcome).toBe('cancelled')
-    expect(stopped.removed).toBe(0)
+    expect(await removedAtAge(24 * 60 * 60 * 1000)).toBe(0)
   })
 })

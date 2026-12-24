@@ -95,6 +95,12 @@ export const ESTIMATE_BANDS = {
   discourageAboveSeconds: 60 * 60,
 } as const
 
+/** The free space and time limits for the shared pre-flight verdict (spec §7.2 and §7.3). */
+export const PREFLIGHT_LIMITS = {
+  storageHeadroomMultiple: STORAGE_HEADROOM_MULTIPLE,
+  estimateBands: ESTIMATE_BANDS,
+} as const
+
 /**
  * How far short of what a file's index declares a track's decoded content may
  * stop before the page says the file ends early (VH-139), in seconds.
@@ -130,6 +136,12 @@ export const MATROSKA_CUT_READ = {
   headBytes: 1024,
   firstTailBytes: 4 * 1024 * 1024,
   lastTailBytes: 32 * 1024 * 1024,
+} as const
+
+/** What the shared check for a Matroska or WebM file cut short takes: what is read, and the margin above. */
+export const MATROSKA_CUT_SETTINGS = {
+  ...MATROSKA_CUT_READ,
+  endsEarlyMarginSeconds: ENDS_EARLY_MARGIN_SECONDS,
 } as const
 
 /**
@@ -219,6 +231,33 @@ export const CONTENT_CAMERA_MIN_MEAN_DIFFERENCE = 0.003
  */
 export const CONTENT_SCREEN_MAX_SOURCE_BITS_PER_PIXEL_PER_FRAME = 0.08
 
+/** The eight above, as the shared `measureContentClass` takes them. */
+export const CONTENT_CLASS_SETTINGS = {
+  sampleWindowFractions: CONTENT_SAMPLE_WINDOW_FRACTIONS,
+  sampleWindowSeconds: CONTENT_SAMPLE_WINDOW_SECONDS,
+  sampleFramesPerSecond: CONTENT_SAMPLE_FRAMES_PER_SECOND,
+  sampleWidth: CONTENT_SAMPLE_WIDTH,
+  sampleHeight: CONTENT_SAMPLE_HEIGHT,
+  screenMaxMeanDifference: CONTENT_SCREEN_MAX_MEAN_DIFFERENCE,
+  cameraMinMeanDifference: CONTENT_CAMERA_MIN_MEAN_DIFFERENCE,
+  screenMaxSourceBitsPerPixelPerFrame: CONTENT_SCREEN_MAX_SOURCE_BITS_PER_PIXEL_PER_FRAME,
+} as const
+
+/**
+ * Choosing the frame a held closing freezes on. We chose all three.
+ *
+ * The search goes back half a second: beyond that the freeze stops matching
+ * what preceded it. The tolerance is how far a frame's mean luma may sit from
+ * the window's median before it is an outlier, in 0–255: roughly 6%, wide
+ * enough to accept an ordinary cut or a gesture, narrow enough to reject a
+ * black flash or a blown frame. Luma steps at or below the noise floor are
+ * noise, not movement.
+ */
+export const CLEAN_FRAME_SETTINGS = {
+  searchSeconds: 0.5,
+  lumaTolerance: 16,
+  lumaNoiseFloor: 3,
+} as const
 
 /**
  * How far a shown time estimate is rounded (U-22, VH-109): to what the 3 s

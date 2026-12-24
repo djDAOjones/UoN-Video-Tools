@@ -308,7 +308,7 @@ const SNAPSHOTS = {
     - paragraph: "We know some parts are not fully accessible:"
     - list:
       - listitem: It is built for Google Chrome on a computer. In other browsers, it may not work.
-      - listitem: The Chinese and Malay pages were translated by a computer. We are asking colleagues who speak each language to check them, so some words may be wrong until they do.
+      - listitem: The Chinese and Malay pages were translated by a computer. No one who speaks them has checked them yet, so some words may be wrong.
       - listitem: Chinese text uses your computer’s own Chinese font, so it may look different from one computer to another.
       - listitem: The preview plays your own video as it is. Its captions, audio description and other alternatives, and whether it flashes, depend on your recording.
       - listitem: Some short forms are not spelled out. UoN stands for University of Nottingham. The others are file sizes, such as MB and GB, and video format names, such as H.264 and AAC.

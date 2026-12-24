@@ -10,18 +10,9 @@
  * make.
  */
 
-export type PresetId = 'best' | 'smaller'
+import type { ContentClass } from '../../../shared/core/media/content-class'
 
-/**
- * What the picture is mostly made of. Slides and screen recordings are
- * high-contrast static detail that compresses extremely efficiently; a talking
- * head does not. Spec section 6.2 sets different bitrates for each.
- *
- * `unknown` is the honest state before anything has looked at the pixels, and
- * resolves to the higher bitrate — guessing "slides" on camera footage would
- * visibly damage it, while the reverse only costs file size.
- */
-export type ContentClass = 'screen' | 'camera' | 'unknown'
+export type PresetId = 'best' | 'smaller'
 
 /** Every class, for checking a value that arrived from outside the type system. */
 export const CONTENT_CLASSES: readonly ContentClass[] = ['screen', 'camera', 'unknown']
@@ -116,6 +107,16 @@ const SMALLER_REFERENCE_PIXEL_RATE = 1920 * 1080 * 30
 
 /** Spec 6.1 and 6.2: a keyframe every 2 seconds. */
 export const KEYFRAME_INTERVAL_SECONDS = 2
+
+/**
+ * Spec section 6.3: the standard values a rate may be rounded *to*, in frames
+ * per second.
+ *
+ * NTSC rates are deliberately not in the set. A 29.97 fps source conforms to
+ * 30, which duplicates about 1 frame in 1000; the shared `conformCost` says
+ * so rather than absorbing it silently.
+ */
+export const STANDARD_FRAME_RATES = [24, 25, 30, 50, 60] as const
 
 /** Spec 6.1 and 6.2: AAC-LC at 48 kHz. */
 export const OUTPUT_SAMPLE_RATE = 48_000
@@ -326,7 +327,7 @@ function bitrateFromSource(
 /**
  * Projected output size in bytes. Deliberately an over-estimate: it assumes
  * each encoder that the job will use spends its whole bitrate budget and adds
- * container overhead, so the storage check in `capability.ts` errs toward
+ * container overhead, so the storage check in `shared/media/capability.ts` errs toward
  * refusing a job that would have just fit rather than running out of disk an
  * hour in.
  *
@@ -385,7 +386,6 @@ export function avcLevelFor(width: number, height: number, frameRate: number): s
   return level.hex
 }
 
-/** The WebCodecs config this shape implies, for `isConfigSupported` and the encoder alike. */
 /**
  * The source the load-time support check stands in for (spec §7.2, §10).
  *
@@ -399,7 +399,25 @@ export function avcLevelFor(width: number, height: number, frameRate: number): s
  */
 export const BOOT_CHECK_SOURCE = { width: 1920, height: 1080, frameRate: 25 } as const
 
-export function videoEncoderConfigFor(shape: OutputShape): VideoEncoderConfig {
+/**
+ * Only the settings the Finisher supplies. The browser callers check that
+ * these fit WebCodecs' `VideoEncoderConfig` without bringing it into the core.
+ */
+export interface OutputEncoderConfig {
+  readonly codec: string
+  readonly width: number
+  readonly height: number
+  readonly bitrate: number
+  readonly framerate: number
+  readonly latencyMode: 'quality'
+  readonly avc: { readonly format: 'avc' }
+}
+
+/**
+ * @param shape - The output after applying the preset and source limits.
+ * @returns The H.264 settings used to check support and choose the encoder's codec string.
+ */
+export function videoEncoderConfigFor(shape: OutputShape): OutputEncoderConfig {
   return {
     // H.264 High profile (`6400`), level chosen from the shape. It read a
     // fixed `33` — level 5.1 — until 2026-08-27, and before that the COMMENT
@@ -412,4 +430,16 @@ export function videoEncoderConfigFor(shape: OutputShape): VideoEncoderConfig {
     latencyMode: 'quality',
     avc: { format: 'avc' },
   }
+}
+
+/**
+ * The probe and the job must encode with the codec pre-flight checked (VH-72).
+ * @param shape - The output after applying the preset and source limits.
+ * @returns The codec string for this shape and the interval between keyframes.
+ */
+export function videoEncodingSettingsFor(shape: OutputShape) {
+  return {
+    fullCodecString: videoEncoderConfigFor(shape).codec,
+    keyFrameIntervalSeconds: KEYFRAME_INTERVAL_SECONDS,
+  } as const
 }

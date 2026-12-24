@@ -9,6 +9,37 @@
 import { installGlobalErrorCapture, type CapturedError } from '../../../shared/core/diagnostics'
 import { EgressWatch, type EgressReport } from '../../../shared/core/egress'
 import { getLogRecords, log, setMinimumLogLevel } from '../../../shared/core/logger'
+import type { DeviceClass } from '../../../shared/core/media/capability-report'
+import type { ContentClass } from '../../../shared/core/media/content-class'
+import {
+  KeptRangeError,
+  keptDurationSeconds,
+  normaliseKeptRange,
+  type KeptRange,
+} from '../../../shared/core/media/kept-range'
+import { peakRescueTrimDb, verifyOutputAudio } from '../../../shared/core/media/output-verification'
+import { preflightVerdict } from '../../../shared/core/media/preflight'
+import { UnreadableFileError } from '../../../shared/core/media/unreadable-file'
+import { CancelledError, throwIfAborted } from '../../../shared/media/abort'
+import {
+  canEncodeAudio,
+  checkEncodeSupport,
+  inspectCapabilities,
+} from '../../../shared/media/capability'
+import { CancellationRegistry } from '../../../shared/media/cancellation'
+import { measureContentClass } from '../../../shared/media/content-class'
+import {
+  declaredExtent,
+  madeSpanSeconds,
+  pictureMadeEndSeconds,
+  shortfall,
+} from '../../../shared/media/ends-early'
+import { keptRangeOnFrames } from '../../../shared/media/kept-range-frames'
+import { OpfsWorkspace, sweepOrphanedJobs } from '../../../shared/media/opfs'
+import { requireReadableOutputVideo } from '../../../shared/media/output-integrity'
+import { RetainedResults } from '../../../shared/media/retained'
+import { inspectFile, openInput } from '../adapters/source-file'
+import { JOB_STORE } from '../config/job-store'
 import {
   CONTENT_CLASSES,
   OUTPUT_SAMPLE_RATE,
@@ -16,7 +47,6 @@ import {
   outputShapeFor,
   projectedOutputBytes,
   videoEncoderConfigFor,
-  type ContentClass,
   type PresetId,
 } from '../config/presets'
 import {
@@ -25,47 +55,30 @@ import {
   detectSourceWarnings,
   type AudioWarning,
 } from '../audio/warnings'
-import { INTEGRATED_TOLERANCE_LU, PEAK_RESCUE, TARGET_INTEGRATED_LUFS } from '../config/audio'
+import {
+  INTEGRATED_TOLERANCE_LU,
+  OUTPUT_AUDIO_TARGET,
+  PEAK_RESCUE,
+  TARGET_INTEGRATED_LUFS,
+} from '../config/audio'
 import { officialClosingRefused, type BrandingChoice } from '../config/branding'
 import { EDITION } from '../config/edition'
-import { MADE_LENGTH_LOG_ROUNDING_SCALE, REMAKE_ALIVE_INTERVAL_MS } from '../config/thresholds'
+import {
+  CONTENT_CLASS_SETTINGS,
+  ENDS_EARLY_MARGIN_SECONDS,
+  MADE_LENGTH_LOG_ROUNDING_SCALE,
+  PREFLIGHT_LIMITS,
+  REMAKE_ALIVE_INTERVAL_MS,
+  SAVE_LEASE_LIMIT_MS,
+} from '../config/thresholds'
+import { KEPT_EDGE_TOLERANCE_SECONDS, KEPT_RANGE_LIMITS } from '../config/trim'
 import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
-import {
-  canEncodeAudio,
-  checkEncodeSupport,
-  inspectCapabilities,
-  type DeviceClass,
-} from '../media/capability'
-import { measureContentClass } from '../media/content-class'
-import {
-  cardTellsMade,
-  declaredExtent,
-  madeSpanSeconds,
-  pictureMadeEndSeconds,
-  shortfall,
-} from '../media/ends-early'
-import { UnreadableFileError, inspectFile, openInput } from '../media/inspect'
-import {
-  KeptRangeError,
-  keptDurationSeconds,
-  normaliseKeptRange,
-  type KeptRange,
-} from '../media/kept-range'
-import { OpfsWorkspace, sweepOrphanedJobs } from '../media/opfs'
-import { requireReadableOutputVideo } from '../media/output-integrity'
-import { peakRescueTrimDb, verifyOutputAudio } from '../media/output-verification'
+import { cardTellsMade } from '../media/ends-early'
 import { JobFailureError, classifyFailure, failureReasonFor, type FailureCode } from './failure'
-import {
-  CancelledError,
-  keptRangeOnFrames,
-  runPipeline,
-  throwIfAborted,
-} from '../media/pipeline'
-import { preflightVerdict, type PreflightSummary } from '../media/preflight'
+import { runPipeline } from '../media/pipeline'
+import type { PreflightSummary } from '../media/preflight'
 import { calibrationProbe } from '../media/probe'
 import { brandingAllowanceSeconds, drawTitleCardFrame } from '../media/title-card-frame'
-import { CancellationRegistry } from './cancellation'
-import { RetainedResults } from './retained'
 import type { TitleCardRequest, WorkerOutbound, WorkerRequest } from './protocol'
 
 const bootAt = performance.now()
@@ -144,9 +157,9 @@ const running = new CancellationRegistry()
 /**
  * Finished jobs whose scratch still holds a file the main thread may read,
  * with the leases that keep a save from being deleted mid-stream. The rules
- * live in `retained.ts` so they can be tested without booting the worker.
+ * live in `shared/media/retained.ts` so they can be tested without booting the worker.
  */
-const finished = new RetainedResults()
+const finished = new RetainedResults(SAVE_LEASE_LIMIT_MS)
 
 // The worker has its own module scope, so `main.ts:32` does not reach it and
 // every debug line the job emitted was reaching a production console (VH-40).
@@ -157,12 +170,12 @@ if (!import.meta.env.DEV) setMinimumLogLevel('info')
 // A crashed or force-closed tab leaves scratch behind, and the user's disk is
 // not ours to fill (AGENTS.md -> "OPFS working-store checklist").
 //
-// No argument, and that is now correct rather than an omission: OPFS is
+// No job ids, and that is now correct rather than an omission: OPFS is
 // origin-scoped, so at boot this sees OTHER TABS' directories and knows none of
 // their job ids. What protects them is the Web Lock each live job holds — see
 // `sweepOrphanedJobs`. Passing this worker's own ids would be theatre; it has
 // none yet (VH-35).
-void sweepOrphanedJobs()
+void sweepOrphanedJobs(JOB_STORE)
 
 /**
  * The worker's own egress watch, for acceptance criterion 9.
@@ -224,7 +237,7 @@ async function handleProcess(
     post({ kind: 'stage', id, stage: 'preparing', fraction: 0 })
     const report = await inspectFile(file, { signal })
     // Checked against THIS file, once, before anything is written (VH-95).
-    const keptRange = normaliseKeptRange(options.keptRange, report.durationSeconds)
+    const keptRange = normaliseKeptRange(options.keptRange, report.durationSeconds, KEPT_RANGE_LIMITS)
     const preset = PRESETS[presetId]
     // The class pre-flight measured, as the verdict's size was built from it.
     // Checked, because it crossed the worker boundary as a string: anything
@@ -268,7 +281,7 @@ async function handleProcess(
       : null
     throwIfAborted(signal)
 
-    workspace = await OpfsWorkspace.open(jobId)
+    workspace = await OpfsWorkspace.open(jobId, JOB_STORE)
     const result = await runPipeline({
       input: openInput(file),
       shape,
@@ -351,7 +364,7 @@ async function handleProcess(
       // which would then fail the contract and be reported as a broken output
       // rather than as the cancellation it is.
       throwIfAborted(signal)
-      let verification = verifyOutputAudio(measured)
+      let verification = verifyOutputAudio(measured, OUTPUT_AUDIO_TARGET, INTEGRATED_TOLERANCE_LU)
 
       // Over the peak ceiling and nothing else wrong, by no more than the
       // owner's allowance: the sound is made again from the source, turned
@@ -363,7 +376,7 @@ async function handleProcess(
       for (let attempt = 0; attempt < PEAK_RESCUE.attempts; attempt++) {
         if (verification.ok || verification.code !== 'true-peak-exceeded') break
         if (!measured || !result.remakeSoundQuieter) break
-        const trimDb = peakRescueTrimDb(measured, trimmedDb)
+        const trimDb = peakRescueTrimDb(measured, OUTPUT_AUDIO_TARGET, PEAK_RESCUE, trimmedDb)
         if (trimDb === null) break
         log.info('worker', 'output over the peak ceiling; remaking its sound quieter', {
           integratedLufs: Math.round(measured.integratedLufs * 100) / 100,
@@ -389,7 +402,7 @@ async function handleProcess(
         }
         throwIfAborted(signal)
         // The owner's wider loudness allowance; the ceiling is the same.
-        verification = verifyOutputAudio(measured, PEAK_RESCUE.loudnessToleranceLu)
+        verification = verifyOutputAudio(measured, OUTPUT_AUDIO_TARGET, PEAK_RESCUE.loudnessToleranceLu)
       }
       // A rescued file quieter than the usual level by more than spec 5.4's
       // row allows says so, in the words that row already has.
@@ -542,7 +555,7 @@ async function handlePreflight(
     const report = await inspectFile(file, { signal })
     // Everything below describes the kept part: the picture class, the size,
     // the warnings and the time (VH-95).
-    const keptRange = normaliseKeptRange(requestedRange, report.durationSeconds)
+    const keptRange = normaliseKeptRange(requestedRange, report.durationSeconds, KEPT_RANGE_LIMITS)
     const keptSeconds = keptDurationSeconds(keptRange, report.durationSeconds)
     const preset = PRESETS[presetId]
     // Both tracks, and a silent source asks nothing of the audio decoder.
@@ -565,14 +578,18 @@ async function handlePreflight(
         : null
     const contentClass: ContentClass = contentTrack
       ? (
-          await measureContentClass(contentTrack, {
-            width: report.video.displayWidth,
-            height: report.video.displayHeight,
-            sourceFrameRate: report.video.conform.sourceFrameRate,
-            sourceBitrateBps: report.video.averageBitrateBps,
-            keptRange,
-            signal,
-          })
+          await measureContentClass(
+            contentTrack,
+            {
+              width: report.video.displayWidth,
+              height: report.video.displayHeight,
+              sourceFrameRate: report.video.conform.sourceFrameRate,
+              sourceBitrateBps: report.video.averageBitrateBps,
+              keptRange,
+              signal,
+            },
+            CONTENT_CLASS_SETTINGS,
+          )
         ).contentClass
       : 'unknown'
     throwIfAborted(signal)
@@ -656,9 +673,10 @@ async function handlePreflight(
         ? shortfall(
             {
               decodedEndSeconds: measured?.decodedEndSeconds ?? null,
-              ...(await declaredExtent(audioTrack, soundRange)),
+              ...(await declaredExtent(audioTrack, soundRange, KEPT_EDGE_TOLERANCE_SECONDS)),
             },
             soundRange?.startSeconds ?? 0,
+            ENDS_EARLY_MARGIN_SECONDS,
           )
         : null
       // The silent result itself, not `analysis`: it is what tells too little
@@ -674,7 +692,12 @@ async function handlePreflight(
       // timing, which prices only the sound. Joined on the range the pipeline
       // places, so the card says what the encode will make.
       const pictureEnd = pictureTrack
-        ? await pictureMadeEndSeconds(pictureTrack, soundRange, signal)
+        ? await pictureMadeEndSeconds(
+            pictureTrack,
+            soundRange,
+            KEPT_EDGE_TOLERANCE_SECONDS,
+            signal,
+          )
         : null
       madeSeconds = madeSpanSeconds(
         pictureEnd,
@@ -736,18 +759,21 @@ async function handlePreflight(
       projectedOutputBytes: projected,
       audioWarnings,
       madeSeconds,
-      verdict: preflightVerdict({
-        hasWebCodecs: capability.hasWebCodecs,
-        hasOpfs: capability.hasOpfs,
-        isSecureContext: capability.isSecureContext,
-        canDecodeSource,
-        canEncodeH264: encode.supported,
-        canEncodeAac,
-        availableStorageBytes: capability.storage.availableBytes,
-        projectedOutputBytes: projected,
-        isMobileDevice: capability.deviceClass === 'mobile',
-        estimatedSeconds: probe.estimatedSeconds,
-      }),
+      verdict: preflightVerdict(
+        {
+          hasWebCodecs: capability.hasWebCodecs,
+          hasOpfs: capability.hasOpfs,
+          isSecureContext: capability.isSecureContext,
+          canDecodeSource,
+          canEncodeH264: encode.supported,
+          canEncodeAac,
+          availableStorageBytes: capability.storage.availableBytes,
+          projectedOutputBytes: projected,
+          isMobileDevice: capability.deviceClass === 'mobile',
+          estimatedSeconds: probe.estimatedSeconds,
+        },
+        PREFLIGHT_LIMITS,
+      ),
     }
     throwIfAborted(signal)
     post({ kind: 'preflighted', id, summary })

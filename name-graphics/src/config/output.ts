@@ -18,6 +18,13 @@ export const OUTPUT_SIZES = {
   hd: { width: 1920, height: 1080 },
 } as const satisfies Record<string, FrameSize>
 
+/** How far a graphic has got, in percent, when a screen reader is told: a few milestones, never every percent. */
+export const ANNOUNCED_PERCENTS: readonly number[] = [25, 50, 75]
+
+/** A file's size as the page says it: in millions of bytes, never less than a tenth. */
+export const BYTES_PER_MEGABYTE = 1_000_000
+export const SMALLEST_MEGABYTES_SHOWN = 0.1
+
 /** Frames a second: the UK's 25 [guess: VNG-5 or VNG-6 may offer another]. */
 export const FRAME_RATE = 25
 

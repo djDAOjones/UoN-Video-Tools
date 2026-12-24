@@ -8,6 +8,11 @@
  * folder removed before the server listens, so nothing is left behind however
  * the server is stopped (Playwright may end its web server with SIGKILL).
  *
+ * Every other brand pack's page is built and served beside it (VNG-8, wish
+ * VNG-2.1), at the pack's id before that base path, such as
+ * `/<id>/UoN-Video-Tools/name-graphics/`, so the gate opens each page a person
+ * may be given. The neutral page's address and answers are as they were.
+ *
  * Served on 127.0.0.1 as GitHub Pages serves the preview, after the root's
  * `scripts/serve-lobby.mjs` (UVT-8): a folder serves its `index.html`, a
  * folder named without its slash redirects to it, the server's root
@@ -22,6 +27,7 @@ import { createServer } from 'node:http'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { NEUTRAL, packIds } from './brand-packs.mjs'
 import { DEFAULT_BASE, buildInto, temporaryFolder } from './check-build.mjs'
 import { contentType, locate, readBuild } from './serve-files.mjs'
 
@@ -29,15 +35,14 @@ import { contentType, locate, readBuild } from './serve-files.mjs'
 const DEFAULT_PORT = 4181
 
 /**
- * Builds the page into a fresh temporary folder at `base`, reads it into
- * memory, removes the folder and serves the build; resolves to the page's URL
- * and `close()`, which stops the server.
+ * One pack's page, built into a fresh temporary folder at `base`, read into
+ * memory and the folder removed.
  *
- * @param {{ base?: string, port?: number, host?: string }} [options] the base path, the port (0 for any free one) and the host
- * @returns {Promise<{ url: string, close: () => Promise<void> }>}
+ * @param {string} base the base path
+ * @param {string} pack the brand pack's id
+ * @returns {Map<string, Buffer>} the build's files, by their paths in it
  */
-async function serveBuild({ base = DEFAULT_BASE, port = DEFAULT_PORT, host = '127.0.0.1' } = {}) {
-  if (!/^\/(?:[^/]+\/)*$/.test(base)) throw new Error(`the base path must start and end with "/": ${base}`)
+function builtPage(base, pack) {
   const directory = temporaryFolder('vng-serve-build-')
   const clean = () => rmSync(directory, { recursive: true, force: true })
   // As check-build.mjs: a signal during the build still removes the folder.
@@ -47,15 +52,29 @@ async function serveBuild({ base = DEFAULT_BASE, port = DEFAULT_PORT, host = '12
   }
   const signals = /** @type {const} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])
   for (const signal of signals) process.once(signal, interrupted)
-  /** @type {Map<string, Buffer>} */
-  let files
   try {
-    buildInto(directory, base)
-    files = readBuild(directory)
+    buildInto(directory, base, pack)
+    return readBuild(directory)
   } finally {
     clean()
     for (const signal of signals) process.off(signal, interrupted)
   }
+}
+
+/**
+ * Builds every pack's page, the neutral one at `base` and each other at its id
+ * before it, holds them in memory and serves them; resolves to the neutral
+ * page's URL and `close()`, which stops the server.
+ *
+ * @param {{ base?: string, port?: number, host?: string }} [options] the base path, the port (0 for any free one) and the host
+ * @returns {Promise<{ url: string, close: () => Promise<void> }>}
+ */
+async function serveBuild({ base = DEFAULT_BASE, port = DEFAULT_PORT, host = '127.0.0.1' } = {}) {
+  if (!/^\/(?:[^/]+\/)*$/.test(base)) throw new Error(`the base path must start and end with "/": ${base}`)
+  const neutral = { base, files: builtPage(base, NEUTRAL) }
+  const branded = packIds()
+    .filter((id) => id !== NEUTRAL)
+    .map((id) => ({ base: `/${id}${base}`, files: builtPage(`/${id}${base}`, id) }))
   const server = createServer((req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { allow: 'GET, HEAD' }).end()
@@ -69,8 +88,10 @@ async function serveBuild({ base = DEFAULT_BASE, port = DEFAULT_PORT, host = '12
       res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' }).end('Bad request\n')
       return
     }
-    const found = locate(files, base, url.pathname, url.search)
-    const body = found?.file === undefined ? undefined : files.get(found.file)
+    // A pack's own address first, named with or without its last slash; anything else is the neutral page's to answer.
+    const page = branded.find((pack) => `${url.pathname}/`.startsWith(pack.base)) ?? neutral
+    const found = locate(page.files, page.base, url.pathname, url.search)
+    const body = found?.file === undefined ? undefined : page.files.get(found.file)
     if (found?.redirect) {
       res.writeHead(301, { location: found.redirect }).end()
     } else if (found?.file !== undefined && body !== undefined) {
@@ -100,7 +121,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(2)
   }
   const served = await serveBuild({ base: process.env['BASE_PATH'] || DEFAULT_BASE, port })
-  console.log(`serve-build: ${served.url} (the build held in memory, its folder removed)`)
+  console.log(`serve-build: ${served.url} (every pack's build held in memory, its folder removed)`)
   /** @returns {void} */
   const stop = () => void served.close().then(() => process.exit(0))
   process.once('SIGINT', stop)

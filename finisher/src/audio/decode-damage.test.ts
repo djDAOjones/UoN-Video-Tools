@@ -6,10 +6,11 @@
 
 import { describe, expect, it } from 'vitest'
 
+import type { AudioAnalysis } from '../../../shared/core/audio/analyse'
+import { DecodeDamageGate, type TimedBlock } from '../../../shared/core/audio/decode-damage'
+import { dbfsToAmplitude, speechLike } from '../../../shared/core/audio/test/signals'
 import { DECODE_DAMAGE } from '../config/audio'
-import { dbfsToAmplitude, speechLike } from '../../test/helpers/signals'
-import { AudioAnalyser, type AudioAnalysis } from './analyse'
-import { DecodeDamageGate, type TimedBlock } from './decode-damage'
+import { AudioAnalyser } from './analyse'
 
 const SAMPLE_RATE = 44100
 /** One AAC frame, as a decoder hands them over. */
@@ -38,7 +39,7 @@ function stream(length: number, damage: Readonly<Record<number, number>>): Timed
 
 /** Every block through one gate, in order, flushed. */
 function gated(blocks: readonly TimedBlock[]): { out: TimedBlock[]; gate: DecodeDamageGate } {
-  const gate = new DecodeDamageGate()
+  const gate = new DecodeDamageGate(DECODE_DAMAGE.aboveDbfs)
   const out: TimedBlock[] = []
   for (const each of blocks) {
     const released = gate.push(each)
@@ -56,35 +57,11 @@ const silenced = (out: readonly TimedBlock[]): number[] =>
   )
 
 describe('DecodeDamageGate', () => {
-  it('gives every clean block back untouched, in order, one behind', () => {
-    const blocks = stream(3, {})
-    const gate = new DecodeDamageGate()
-    expect(gate.push(blocks[0]!)).toBeNull()
-    expect(gate.push(blocks[1]!)).toBe(blocks[0])
-    expect(gate.push(blocks[2]!)).toBe(blocks[1])
-    expect(gate.flush()).toBe(blocks[2])
-    expect(silenced(blocks)).toEqual([])
-    expect(gate.silencedAtSeconds).toEqual([])
-  })
-
-  it('has nothing to give back from an empty stream', () => {
-    const gate = new DecodeDamageGate()
-    expect(gate.flush()).toBeNull()
-    expect(gate.silencedAtSeconds).toEqual([])
-  })
-
   it('leaves a hot recording alone, and takes a sample just beyond the threshold as damage', () => {
     // The corpus's hottest real decode peaks at +0.96 dBFS.
     expect(silenced(gated(stream(3, { 1: dbfsToAmplitude(0.96) })).out)).toEqual([])
     expect(silenced(gated(stream(3, { 1: LIMIT * 0.99 })).out)).toEqual([])
     expect(silenced(gated(stream(3, { 1: LIMIT * 1.01 })).out)).toEqual([0, 1, 2])
-  })
-
-  it('silences the damaged block and one either side, and nothing further', () => {
-    const { out, gate } = gated(stream(7, { 3: 700 }))
-    expect(silenced(out)).toEqual([2, 3, 4])
-    expect(out.map((each) => each.timestampSeconds)).toEqual([0, 1, 2, 3, 4, 5, 6].map(at))
-    expect(gate.silencedAtSeconds).toEqual([at(2)])
   })
 
   it('takes the weak edge of a two-block burst with the strong one', () => {
@@ -95,25 +72,6 @@ describe('DecodeDamageGate', () => {
     // The weak edge is not damage itself, so nothing before it goes.
     expect(silenced(out)).toEqual([3, 4, 5])
     expect(gate.silencedAtSeconds).toEqual([at(3)])
-  })
-
-  it('says each separate stretch once, and joins stretches that touch', () => {
-    expect(gated(stream(12, { 2: -900, 8: 50 })).gate.silencedAtSeconds).toEqual([at(1), at(7)])
-    const joined = gated(stream(8, { 2: 50, 4: 50 }))
-    expect(silenced(joined.out)).toEqual([1, 2, 3, 4, 5])
-    expect(joined.gate.silencedAtSeconds).toEqual([at(1)])
-  })
-
-  it('handles damage in the first block and in the last', () => {
-    const first = gated(stream(4, { 0: 50 }))
-    expect(silenced(first.out)).toEqual([0, 1])
-    expect(first.gate.silencedAtSeconds).toEqual([0])
-    expect(silenced(gated(stream(4, { 3: 50 })).out)).toEqual([2, 3])
-  })
-
-  it('takes a sample that is not a number as damage', () => {
-    expect(silenced(gated(stream(3, { 1: Number.NaN })).out)).toEqual([0, 1, 2])
-    expect(silenced(gated(stream(3, { 1: Number.NEGATIVE_INFINITY })).out)).toEqual([0, 1, 2])
   })
 })
 

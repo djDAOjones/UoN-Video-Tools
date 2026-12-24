@@ -1,0 +1,71 @@
+// Select: its styles, for `ui/select.tsx` (UVT-40), over Carbon's own, loaded here. A field like the one-line one
+// (`fields` in `page.scss`): the same measure, height, type and ground, its problem marked and its words shown the same
+// way.
+@use '@carbon/react/scss/components/select';
+
+@mixin styles {
+  .select-field {
+    max-width: var(--measure);
+  }
+
+  // At least the target's height, over Carbon's 40 px (WCAG 2.5.5), and as much more as the words chosen need: Carbon
+  // cuts them off at one line, and a locked list cannot be opened to read the rest (1.4.10). Under the pointer it keeps
+  // its ground: Carbon's own there is a light grey no role names, under the dark scheme's light words.
+  .select-field .cds--select-input,
+  .select-field .cds--select-input:hover {
+    block-size: auto;
+    min-block-size: var(--target-min);
+    padding-block: var(--spacing-03);
+    background: var(--layer-02);
+    font-size: var(--type-body);
+    line-height: var(--line-height-body);
+    white-space: normal;
+  }
+
+  // The list, where the browser draws it in the page's own colours.
+  .select-field option {
+    background: var(--layer-02);
+    color: var(--text-primary);
+  }
+
+  .select-field .cds--label,
+  .select-field .cds--form__helper-text,
+  .select-field .cds--form-requirement {
+    font-size: var(--type-body-compact);
+    line-height: var(--line-height-body);
+    overflow-wrap: anywhere;
+  }
+
+  // A problem's words, all shown however long: Carbon caps their height, by a rule this one must outrank.
+  .select-field [data-invalid] ~ .cds--form-requirement.cds--form-requirement {
+    max-block-size: none;
+  }
+
+  // The mark sits inside the field's box, beside the arrow: a press on it reaches the field.
+  .select-field .cds--select__invalid-icon {
+    pointer-events: none;
+  }
+
+  // Locked, it loses the field's fill and its edge breaks into dashes, as the kit's locked buttons do: seen without
+  // colour, its words still 7:1, which Safari would fade by a colour of its own.
+  .select-field .cds--select-input:disabled,
+  .select-field .cds--select-input:hover:disabled {
+    border: var(--border-width) dashed var(--border-subtle);
+    background: transparent;
+    color: var(--text-secondary);
+    opacity: 1;
+    -webkit-text-fill-color: currentcolor;
+  }
+
+  // A drawing's fill is not among the colours the system forces.
+  @media (forced-colors: active) {
+    .select-field .cds--select__arrow,
+    .select-field .cds--select-input__wrapper[data-invalid] .cds--select-input ~ .cds--select__invalid-icon {
+      fill: CanvasText;
+    }
+
+    .select-field .cds--select-input:disabled ~ .cds--select__arrow {
+      fill: GrayText;
+    }
+  }
+}

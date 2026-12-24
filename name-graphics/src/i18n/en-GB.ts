@@ -63,7 +63,6 @@ export const enGB = {
     promise:
       'Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
     privacy: 'The graphic is made on your device, and nothing you type is uploaded.',
-    empty: 'This preview cannot make a graphic yet.',
   },
 
   /** The form (VNG-5): three numbered steps, the number the page's own. */
@@ -117,7 +116,7 @@ export const enGB = {
       said: '{field}: {problem}',
     },
   },
-  /** The graphic shown, made and saved (VNG-6). Not on the page yet. */
+  /** The graphic shown, made and saved (VNG-6). */
   graphic: {
     preview: {
       empty: 'Type a name to see your graphic here.',

@@ -20,8 +20,18 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { PRESETS, outputShapeFor, videoEncoderConfigFor } from '../config/presets'
-import { videoEncodingConfigFor } from './encoding'
+import * as encoding from '../../../shared/media/encoding'
+import {
+  OUTPUT_SAMPLE_RATE,
+  PRESETS,
+  outputShapeFor,
+  videoEncoderConfigFor,
+  videoEncodingSettingsFor,
+  type OutputShape,
+} from '../config/presets'
+
+const videoEncodingConfigFor = (shape: OutputShape) =>
+  encoding.videoEncodingConfigFor(shape, videoEncodingSettingsFor(shape))
 
 const shapeFor = (width: number, height: number, frameRate: number) =>
   outputShapeFor(PRESETS.best, {
@@ -62,5 +72,24 @@ describe('one codec string for pre-flight and production', () => {
     const config = videoEncodingConfigFor(shapeFor(1920, 1080, 30))
     expect(config.codec).toBe('avc')
     expect(config.fullCodecString?.startsWith('avc1.')).toBe(true)
+  })
+
+  it('asks for a keyframe every two seconds', () => {
+    expect(videoEncodingConfigFor(shapeFor(1920, 1080, 30)).keyFrameInterval).toBe(2)
+  })
+})
+
+describe('the sound each preset encodes', () => {
+  it.each([
+    ['best', 1, 192_000],
+    ['best', 2, 192_000],
+    ['smaller', 1, 96_000],
+    ['smaller', 2, 128_000],
+  ] as const)('encodes %s with %i channels at %i bits a second', (id, channelCount, bitrate) => {
+    const config = encoding.audioEncodingConfigFor(PRESETS[id], {
+      channelCount,
+      sampleRate: OUTPUT_SAMPLE_RATE,
+    })
+    expect(config).toEqual({ codec: 'aac', bitrate, transform: { sampleRate: 48_000 } })
   })
 })

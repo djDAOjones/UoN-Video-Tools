@@ -1,0 +1,22 @@
+[
+  {
+    "tool": "finisher",
+    "tag": "zh-Hans",
+    "texts": {
+      "statement.limits.items.1": "中文和马来文页面由机器翻译而成。两种译文都还没有经过会说相应语言的人核对，因此部分措辞可能有误。"
+    },
+    "madeFrom": {
+      "statement.limits.items.1": "The Chinese and Malay pages were translated by a computer. No one who speaks them has checked them yet, so some words may be wrong."
+    }
+  },
+  {
+    "tool": "finisher",
+    "tag": "ms-MY",
+    "texts": {
+      "statement.limits.items.1": "Halaman bahasa Cina dan Bahasa Malaysia diterjemahkan oleh komputer. Kedua-dua halaman ini belum disemak oleh penutur bahasa masing-masing, jadi beberapa perkataan mungkin tidak tepat."
+    },
+    "madeFrom": {
+      "statement.limits.items.1": "The Chinese and Malay pages were translated by a computer. No one who speaks them has checked them yet, so some words may be wrong."
+    }
+  }
+]

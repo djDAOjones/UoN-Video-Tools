@@ -7,16 +7,20 @@
 
 import { describe, expect, it } from 'vitest'
 
+import type { AudioAnalysis } from '../../../shared/core/audio/analyse'
+import { AudioChain } from '../../../shared/core/audio/chain'
+import { buildGainEnvelope } from '../../../shared/core/audio/macrolevel'
+import { tone } from '../../../shared/core/audio/test/signals'
 import {
   COMPRESSOR,
   HEAVY_LIMITING_LU,
+  MACRO_LEVEL,
   TARGET_INTEGRATED_LUFS,
   WARNING_THRESHOLDS,
+  audioChainSettings,
 } from '../config/audio'
-import { tone } from '../../test/helpers/signals'
-import { Compressor } from './compressor'
+import { AudioAnalyser } from './analyse'
 import { TruePeakDetector } from './truepeak'
-import type { AudioAnalysis } from './analyse'
 import {
   detectFinishedWarnings,
   detectOutputWarning,
@@ -300,34 +304,51 @@ describe('spec 5.4 production warnings: heavy limiting (VH-193) and metadata', (
  * admits where the number lives.
  */
 describe('the configured numbers are the ones in use', () => {
-  const clippedIn = (peakDbfs: number): number => {
-    // Faded, because a rectangular block's own edges ring above their level
-    // and would be counted as clipping the signal does not contain.
-    const channels = tone({
-      sampleRate: 48000,
+  const sampleRate = 48000
+  // Fade the edges so their ringing cannot count as clipping.
+  const toneAt = (peakDbfs: number) =>
+    tone({
+      sampleRate,
       seconds: 0.2,
       frequency: 997,
       peakDbfs,
       channelCount: 1,
       fadeSeconds: 0.02,
     })
-    const detector = new TruePeakDetector(1)
-    detector.addFrames(channels)
-    detector.finish()
-    return detector.clippedSampleCount
-  }
 
   it('counts a clipped sample at the level config names', () => {
-    expect(clippedIn(WARNING_THRESHOLDS.clippingDbtp - 1)).toBe(0)
-    expect(clippedIn(WARNING_THRESHOLDS.clippingDbtp + 1)).toBeGreaterThan(0)
+    const clippedIn = (peakDbfs: number): number => {
+      const detector = new TruePeakDetector(1)
+      detector.addFrames(toneAt(peakDbfs))
+      detector.finish()
+      return detector.clippedSampleCount
+    }
+    expect(clippedIn(WARNING_THRESHOLDS.clippingDbtp - 0.05)).toBe(0)
+    expect(clippedIn(WARNING_THRESHOLDS.clippingDbtp + 0.05)).toBeGreaterThan(0)
+  })
+
+  it('counts clipping in the combined analyser at the level config names', () => {
+    const clippedIn = (peakDbfs: number): number => {
+      const analyser = new AudioAnalyser({ sampleRate, channelCount: 1 })
+      analyser.addFrames(toneAt(peakDbfs))
+      return analyser.finish().clippedSampleCount
+    }
+    // Both tones sit below full scale, so a detector using 0 dBTP would miss the second.
+    expect(clippedIn(WARNING_THRESHOLDS.clippingDbtp - 0.05)).toBe(0)
+    expect(clippedIn(WARNING_THRESHOLDS.clippingDbtp + 0.05)).toBeGreaterThan(0)
   })
 
   it('gives the compressor the knee width config names', () => {
-    // Half a knee above the threshold the curve is fully engaged; half below
-    // it is untouched. Reading the width off the curve is what proves the
-    // config value reached it rather than a literal beside it.
-    const compressor = new Compressor({ sampleRate: 48000 })
-    expect((compressor as unknown as { knee: number }).knee).toBe(COMPRESSOR.kneeDb)
+    // Read the compressor the chain built, so a lost setting on the way there fails here.
+    const analysis = healthy()
+    const chain = new AudioChain({
+      ...audioChainSettings(),
+      sampleRate: analysis.sampleRate,
+      channelCount: analysis.channelCount,
+      envelope: buildGainEnvelope(analysis, MACRO_LEVEL),
+      gainDb: null,
+    })
+    expect(chain).toHaveProperty('compressor.knee', COMPRESSOR.kneeDb)
   })
 })
 

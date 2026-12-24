@@ -1,8 +1,10 @@
 /*
  * The lobbies' own styles (UVT-11), from the approved mock-up
  * (project/mockups/lobby-mockup.css), without its approval strip. The build
- * inlines them after Carbon's tokens and the brand's (shared/), so the page
- * is one file. Every colour is a role from the brand's tokens and every size a
+ * inlines them after Carbon's tokens, the brand's and the page kit's styles
+ * (kit.scss), so the page is one file. What the kit draws is not here: the
+ * document, the bands, the logo, the language switch and the translation note
+ * (UVT-26). Every colour is a role from the brand's tokens and every size a
  * token from Carbon's or from the few named below. Only the media queries keep
  * their widths written out, since a query cannot read a custom property.
  */
@@ -16,51 +18,22 @@
   --snippet-max: 40rem;
   /* Carbon's pill: a radius past any tag's height. */
   --tag-radius: 999px;
-  /* The link's underline, clear of the descenders of the tile's name. */
-  --underline-offset: 0.2em;
-  /* Between paragraphs of running text, 1.5 times the line spacing (1.4.8),
-     in the paragraph's own size. */
-  --paragraph-space: calc(1.5 * var(--line-height-body) * 1em);
+  /* The University's logo, in the names the kit's header band reads. */
+  --brand-logo-height: var(--uon-logo-height);
+  --brand-logo-clear: var(--uon-logo-clear);
+  --brand-logo-inset: var(--uon-logo-inset);
 }
 
 html {
-  color-scheme: light dark;
   scroll-padding-block: var(--spacing-03);
 }
 
-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  margin: 0;
-  background: var(--layer-00);
-  color: var(--text-primary);
-  font-family: var(--font-body);
-  line-height: var(--line-height-body);
-}
-
-p,
 li {
   overflow-wrap: anywhere;
 }
 
-p {
-  max-width: var(--measure);
-}
-
-h1,
 h2 {
-  font-family: var(--font-heading);
   line-height: var(--line-height-heading);
-}
-
-[lang]:lang(zh) {
-  font-family: var(--font-body);
-}
-
-a {
-  color: var(--interactive);
-  text-decoration: underline;
 }
 
 [hidden] {
@@ -72,7 +45,15 @@ a {
   outline-offset: var(--focus-offset);
 }
 
-/* ---- The page frame, as the Finisher draws it ------------------------- */
+/* The kit's language buttons paint themselves where colours are forced, so
+   their outline would keep the band's own white, unseen on a white ground. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* ---- The skip link ---------------------------------------------------- */
 
 /* The skip link sits in the header band and shows on the blue with the
    band's white ring when focused. */
@@ -94,178 +75,6 @@ a {
 /* Out of sight until focused. */
 .skip-link:not(:focus-visible) {
   clip-path: inset(50%);
-}
-
-.band {
-  background: var(--layer-00);
-  color: var(--text-primary);
-}
-
-.band-inner {
-  width: 100%;
-  max-width: var(--layout-width);
-  margin: 0 auto;
-  padding: var(--spacing-05) var(--spacing-06);
-  box-sizing: border-box;
-}
-
-.band--header {
-  border-bottom: var(--border-width) solid var(--border-subtle);
-}
-
-.band--footer {
-  border-top: var(--border-width) solid var(--border-subtle);
-}
-
-.band--header .band-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-05);
-  max-width: none;
-  min-height: calc(var(--uon-logo-height) + 2 * var(--uon-logo-clear));
-  padding: var(--uon-logo-clear) var(--uon-logo-inset);
-}
-
-@media (max-width: 60rem) {
-  .band--header .band-inner {
-    padding-inline: var(--spacing-06);
-  }
-}
-
-.brand-logo {
-  display: block;
-  height: var(--uon-logo-height);
-  width: auto;
-}
-
-/* The page language, in the Finisher's segmented look: three buttons, the
-   current one filled, shown by the page's script. Each is its own Tab stop,
-   so the focused one rises over its neighbours' shared edges with the band's
-   white ring; below them, the status shows the new language. */
-.segmented {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.segmented > legend {
-  padding: 0;
-  font-weight: var(--type-weight-emphasis);
-}
-
-.segments {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.segment {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--target-min);
-  margin: 0;
-  padding: var(--spacing-03) var(--spacing-05);
-  border: var(--border-width) solid var(--interactive);
-  background: transparent;
-  color: var(--interactive);
-  font: inherit;
-  font-size: var(--type-body-compact);
-  font-weight: var(--type-weight-emphasis);
-  cursor: pointer;
-  box-sizing: border-box;
-}
-
-.segment + .segment {
-  margin-inline-start: calc(-1 * var(--border-width));
-}
-
-/* The current one is filled and underlined: the fill is colour, which forced
-   colours take away, so the line marks it too, wherever focus is. */
-.segment[aria-current='true'] {
-  background: var(--interactive);
-  color: var(--text-on-interactive);
-  text-decoration: underline;
-  text-decoration-thickness: var(--focus-width);
-  text-underline-offset: var(--underline-offset);
-}
-
-/* The ring crosses its neighbours, and a current one is filled in the ring's
-   own colour, so a band of the band's blue beyond the ring keeps it seen. */
-.segment:focus-visible {
-  position: relative;
-  z-index: 1;
-  box-shadow: 0 0 0 calc(var(--focus-room) + var(--focus-width)) var(--layer-00);
-}
-
-.language-status {
-  margin: 0;
-  font-size: var(--type-body-compact);
-}
-
-.language-status:not(:empty) {
-  margin-block-start: var(--spacing-03);
-}
-
-@media (min-width: 34rem) {
-  .language-switcher > legend {
-    float: left;
-    display: flex;
-    align-items: center;
-    min-height: var(--target-min);
-    margin: 0 var(--spacing-04) 0 0;
-  }
-}
-
-/* ---- Main ------------------------------------------------------------- */
-
-/* The machine-translation note, the Finisher's notification in its info
-   form: a rail on the left, the words carrying the state. */
-.notification {
-  margin: 0 0 var(--spacing-07);
-  padding: var(--spacing-05);
-  border: var(--border-width) solid var(--border-subtle);
-  border-left: var(--rail-width) solid var(--interactive);
-  background: var(--layer-01);
-}
-
-.notification p {
-  margin: 0 0 var(--paragraph-space);
-}
-
-.notification p:last-child {
-  margin-bottom: 0;
-}
-
-.notification-title {
-  font-weight: var(--type-weight-heading);
-}
-
-.notification a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target-min);
-}
-
-.main {
-  flex: 1;
-  width: 100%;
-  max-width: var(--layout-width);
-  margin: 0 auto;
-  padding: var(--spacing-07) var(--spacing-06) var(--spacing-09);
-  box-sizing: border-box;
-}
-
-.page-title {
-  margin: 0 0 var(--spacing-05);
-  font-size: var(--type-heading-04);
-}
-
-.lede {
-  margin: 0 0 var(--spacing-07);
 }
 
 /* ---- The tools: Carbon's clickable tile, one per tool ------------------ */
@@ -362,6 +171,7 @@ a {
 .tag {
   display: inline-flex;
   align-items: center;
+  box-sizing: content-box;
   min-height: var(--spacing-07);
   padding: 0 var(--spacing-04);
   border: var(--border-width) solid var(--border-strong);
@@ -415,7 +225,7 @@ a {
 }
 
 .panel p {
-  margin: 0 0 var(--paragraph-space);
+  margin: 0 0 var(--paragraph-spacing);
 }
 
 .panel p:last-child {
@@ -488,6 +298,7 @@ a {
 .footer-panel > summary {
   display: flex;
   align-items: center;
+  box-sizing: content-box;
   min-height: var(--target-min);
   padding: var(--spacing-03) var(--spacing-05);
   font-family: var(--font-heading);
@@ -515,6 +326,7 @@ a {
    once turned. */
 .footer-panel > summary::before {
   content: '';
+  box-sizing: content-box;
   flex: none;
   width: var(--spacing-03);
   height: var(--spacing-03);
@@ -533,7 +345,7 @@ a {
 }
 
 .footer-panel p {
-  margin: 0 0 var(--paragraph-space);
+  margin: 0 0 var(--paragraph-spacing);
 }
 
 .footer-panel p:last-child {

@@ -17,6 +17,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { LogRecord } from '../../../shared/core/logger'
+import type * as Abort from '../../../shared/media/abort'
+import type * as Retained from '../../../shared/media/retained'
 import type { BrandingChoice } from '../config/branding'
 import type { TitleCardRequest, WorkerOutbound, WorkerRequest, WorkerResponse } from './protocol'
 
@@ -29,41 +31,43 @@ vi.mock('../config/edition', () => ({
 }))
 
 const heavy = vi.hoisted(() => ({
-  /** Stand-ins for the two errors the worker tells apart by class. */
-  CancelledError: class CancelledError extends Error {},
-  UnreadableFileError: class UnreadableFileError extends Error {},
   inspectFile: vi.fn(),
   openInput: vi.fn(),
   runPipeline: vi.fn(),
   openWorkspace: vi.fn(),
   dispose: vi.fn(),
   sweepOrphanedJobs: vi.fn(),
+  leaseLimitMs: vi.fn(),
   drawTitleCardFrame: vi.fn(),
   requireReadableOutputVideo: vi.fn(),
 }))
 
-vi.mock('../media/inspect', () => ({
+vi.mock('../adapters/source-file', () => ({
   inspectFile: heavy.inspectFile,
   openInput: heavy.openInput,
-  UnreadableFileError: heavy.UnreadableFileError,
 }))
-vi.mock('../media/pipeline', () => ({
-  runPipeline: heavy.runPipeline,
-  CancelledError: heavy.CancelledError,
-  throwIfAborted: (signal: AbortSignal | undefined): void => {
-    if (signal?.aborted) throw new heavy.CancelledError()
-  },
-  keptRangeOnFrames: vi.fn(),
-}))
-vi.mock('../media/opfs', () => ({
+vi.mock('../media/pipeline', () => ({ runPipeline: heavy.runPipeline }))
+vi.mock('../../../shared/media/kept-range-frames', () => ({ keptRangeOnFrames: vi.fn() }))
+vi.mock('../../../shared/media/opfs', () => ({
   OpfsWorkspace: { open: heavy.openWorkspace },
   sweepOrphanedJobs: heavy.sweepOrphanedJobs,
 }))
+vi.mock('../../../shared/media/retained', async (importOriginal) => {
+  const { RetainedResults } = await importOriginal<typeof Retained>()
+  return {
+    RetainedResults: class extends RetainedResults {
+      constructor(leaseLimitMs: number) {
+        super(leaseLimitMs)
+        heavy.leaseLimitMs(leaseLimitMs)
+      }
+    },
+  }
+})
 vi.mock('../media/title-card-frame', () => ({
   drawTitleCardFrame: heavy.drawTitleCardFrame,
   brandingAllowanceSeconds: vi.fn(),
 }))
-vi.mock('../media/output-integrity', () => ({
+vi.mock('../../../shared/media/output-integrity', () => ({
   requireReadableOutputVideo: heavy.requireReadableOutputVideo,
 }))
 
@@ -289,6 +293,26 @@ describe('the release guard, through the worker (VH-215.3)', () => {
   })
 })
 
+describe('a cancelled job, through the worker (VH-250)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  })
+
+  it('is told as cancelled, not failed, by the one error every shared reader raises', async () => {
+    const worker = await bootWorker(10)
+    // The class the worker holds: its module was loaded afresh for this case.
+    // No signal is aborted, so only the class can tell the two apart.
+    const { CancelledError } = await vi.importActual<typeof Abort>('../../../shared/media/abort')
+    heavy.runPipeline.mockRejectedValueOnce(new CancelledError())
+    worker.send(job(1))
+    expect(await worker.replyTo(1)).toMatchObject({ kind: 'cancelled', id: 1 })
+    heavy.runPipeline.mockRejectedValueOnce(new Error('The job was cancelled'))
+    worker.send(job(2))
+    expect(await worker.replyTo(2)).toMatchObject({ kind: 'failed', id: 2 })
+  })
+})
+
 describe('the student edition’s refusal of an official closing, through the worker (VH-129)', () => {
   afterEach(() => {
     edition.value = 'staff'
@@ -320,6 +344,12 @@ describe('the student edition’s refusal of an official closing, through the wo
     // Nothing of the refused job ran: no inspection, working store, card or encode.
     expect(heavy.inspectFile).toHaveBeenCalledTimes(1)
     expect(heavy.openWorkspace).toHaveBeenCalledTimes(1)
+    // The names earlier releases filed their jobs under.
+    const names = { rootDirectory: 'uon-video-helper-jobs', lockPrefix: 'opfs-job:' }
+    expect(heavy.openWorkspace.mock.calls[0]?.[1]).toEqual(names)
+    expect(heavy.sweepOrphanedJobs).toHaveBeenCalledExactlyOnceWith(names)
+    // A save may read the finished file for ten minutes before it can be deleted (VH-56).
+    expect(heavy.leaseLimitMs).toHaveBeenCalledExactlyOnceWith(600_000)
     expect(heavy.drawTitleCardFrame).not.toHaveBeenCalled()
     expect(heavy.runPipeline).toHaveBeenCalledTimes(1)
     // Its only message is the failure: not even a first progress step.

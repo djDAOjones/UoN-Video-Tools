@@ -20,12 +20,12 @@
 - All imports at the top; build output is read-only. Search the full source tree before proposing a change, and `src/config/` and existing controls before adding a value or control.
 - One structured logger; the diagnostics bundle is dev-only and redacted: no filename, path or media bytes.
 - A two-part version identity (product version, build id); no secret in the bundle.
-- Protected paths: `docs/*.md` — corrections are wish lines the owner approves; `src/audio/kweighting.ts`, `loudness.ts`, `truepeak.ts` — changes re-run the EBU harness; `test/ebu3341/` — never weakened; `samples/` — never written, moved or deleted; `test/fixtures/`, `dist/`, `node_modules/` — generated; `pm_skills/` — frozen canon record.
+- Protected paths: `docs/*.md` — corrections are wish lines the owner approves; `src/audio/` and `../shared/core/audio/`: `kweighting.ts`, `loudness.ts`, `truepeak.ts` — changes re-run the EBU harness; `test/ebu3341/` — never weakened; `samples/` — never written, moved or deleted; `test/fixtures/`, `dist/`, `node_modules/` — generated; `pm_skills/` — frozen canon record.
 
 ### Environment
 
 - Run the environment preflight at session start (warn-only; blocking before memory-file surgery). The working copy is the owner's pinned OneDrive checkout, `core.fileMode` false; a change no session made is reported, never committed (checks and recovery: DEV-INFRASTRUCTURE.md).
-- Every file belongs to one ledger, by its folder: `finisher/` to VH, `name-graphics/` to VNG, the rest to UVT. An item changes only what its ledger owns. `shared/` is common to every tool: code moves there when a second tool needs it, a change there is a parent item, and it closes only with every tool's gate green. Shared source is not a dependency.
+- Every file belongs to one ledger, by its folder: `finisher/` to VH, `name-graphics/` to VNG, the rest to UVT. An item changes only what its ledger owns. `shared/` is every tool's base: general code starts there, a tool keeps only its own, a change there is a parent item, and it closes only with every tool's gate green. Shared source is not a dependency.
 - Run `npm run check` on a settled machine, never beside `run-in-engines.mjs`; a slow DSP failure reports the machine.
 - The owner owns structure and design: do the work; explain only when asked.
 - `CLAUDE.local.md` holds personal instructions.
@@ -52,4 +52,4 @@
 
 ## Signed
 
-- Owner (delegated, not reviewed): Joe, 2026-11-27 — see PLAN-11, VH-249
+- Owner (delegated, not reviewed): Joe, 2026-11-27 — see PLAN-11, VH-249; PLAN-21, 2026-12-24

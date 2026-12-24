@@ -23,7 +23,7 @@ import {
   shouldHoldWakeLock,
   shouldWarnBeforeLeaving,
   warnBeforeLeaving,
-} from './core/keep-awake'
+} from '../../shared/media/keep-awake'
 import { adoptLogRecords, log, setMinimumLogLevel } from '../../shared/core/logger'
 import { APP_VERSION, BUILD_ID } from '../../shared/core/version'
 import {
@@ -31,7 +31,6 @@ import {
   closingTypeUsesOnset,
   CLOSING_CONTROL_DEFAULTS,
   readClosingControls,
-  resolveBrandingBase,
   type ClosingControls,
 } from './config/branding'
 import {
@@ -58,7 +57,6 @@ import {
   PRESETS,
   outputShapeFor,
   videoEncoderConfigFor,
-  type ContentClass,
   type PresetId,
 } from './config/presets'
 import {
@@ -68,10 +66,14 @@ import {
 } from './config/thresholds'
 import { KEPT_MIN_SECONDS, TRIM_RECHECK_DELAY_MS } from './config/trim'
 import { STUDENT_IDS_MAX, TITLE_CARD_SECONDS } from './config/cards'
-import { createWatchdog } from './core/watchdog'
-import { canEncodeAudio, checkEncodeSupport, detectDeviceClass } from './media/capability'
-import type { KeptRange } from './media/kept-range'
-import { saveFile, suggestedFileName } from './media/save'
+import { resolveBrandingBase } from './adapters/branding-base'
+import { canEncodeAudio, checkEncodeSupport } from '../../shared/media/capability'
+import { detectDeviceClass } from '../../shared/media/device-class'
+import type { ContentClass } from '../../shared/core/media/content-class'
+import type { KeptRange } from '../../shared/core/media/kept-range'
+import { saveFile } from '../../shared/media/save'
+import { createWatchdog } from '../../shared/media/watchdog'
+import { pickerSettings, suggestedFileName } from './media/save'
 import {
   STAFF_CARD,
   STAFF_CARD_FIELDS,
@@ -157,27 +159,24 @@ import {
   setLanguage,
   t,
 } from './i18n'
-import { unitFormatter } from './i18n/intl'
+import { unitFormatter } from '../../shared/core/language/intl'
 import { applyStaticText } from './i18n/bind'
-import { readLanguagePreference, writeLanguagePreference } from './i18n/preference'
+import { readPageLanguagePreference, writePageLanguagePreference } from './i18n/preference'
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_NAMES,
-  LANGUAGES_OFFERED,
   type LanguageTag,
-} from './config/languages'
-import {
-  buildLanguageSwitcher,
-  languageOptions,
-  languageSegments,
-} from './ui/language-switcher'
+} from '../../shared/core/language/languages'
+import { LANGUAGES_OFFERED } from './config/languages'
+import { languageOptions } from '../../shared/core/language/options'
+import { buildLanguageSwitcher, languageSegments } from './ui/language-switcher'
 import {
   fragmentOpensStatement,
   STATEMENT_ID,
   wireAccessibilityStatement,
 } from './ui/accessibility-statement'
 import { buildLosses, readLine, renderSourceError, renderSourceReport } from './ui/source-panel'
-import type { SourceReport } from './media/inspect'
+import type { SourceReport } from '../../shared/core/media/source-report'
 import { lossesSpoken, spoken, warningsSpoken } from './ui/announce'
 import { focusHeldBy as handOnFocus, type HandOn } from './ui/focus-hand-on'
 import { progressRevealScroll } from './ui/progress-reveal'
@@ -265,7 +264,7 @@ const localStore = ((): Storage | null => {
 
 // The remembered language, before anything is painted, so the first paint is
 // already in it (VH-105). A language no longer offered falls back to English.
-setLanguage(readLanguagePreference(localStore, LANGUAGES_OFFERED) ?? DEFAULT_LANGUAGE)
+setLanguage(readPageLanguagePreference(localStore, LANGUAGES_OFFERED) ?? DEFAULT_LANGUAGE)
 document.documentElement.lang = language()
 
 // The static words, from the table (VH-105). English is what the markup
@@ -3776,6 +3775,7 @@ function renderResult(kept: RetainedResult): HTMLElement {
             branded: outcome.applied || (outcome.opening ?? false),
             sound: outcome.sound ?? true,
           }),
+          pickerSettings(),
           {
             identity: { name: source.name, size: source.size, lastModified: source.lastModified },
           },
@@ -4181,7 +4181,7 @@ function quietLiveRegions(): void {
 languageSwitcher.fieldset.addEventListener('change', (event) => {
   const chosen = LANGUAGES_OFFERED.find((tag) => tag === (event.target as HTMLInputElement).value)
   if (!chosen) return
-  writeLanguagePreference(localStore, chosen)
+  writePageLanguagePreference(localStore, chosen)
   quietLiveRegions()
   setLanguage(chosen)
   // Said in the new language, naming the language the page now shows.

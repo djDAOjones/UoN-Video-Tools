@@ -1,0 +1,63 @@
+// Text area: its styles, for `ui/text-area.tsx` (UVT-40), over Carbon's own, loaded here. A field like the one-line one
+// (`fields` in `page.scss`): the same measure, type and ground, its problem marked and its words shown the same way.
+@use '@carbon/react/scss/components/text-area';
+
+@mixin styles {
+  .text-area {
+    max-width: var(--measure);
+  }
+
+  // As wide as its column, which Carbon's component sets by script; at least the target's height even at one line, over
+  // Carbon's 40 px (WCAG 2.5.5); its lines the body's own, so `rows` counts them.
+  .text-area .cds--text-area {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--target-min);
+    background: var(--layer-02);
+    font-size: var(--type-body);
+    line-height: var(--line-height-body);
+  }
+
+  .text-area .cds--label,
+  .text-area .cds--form__helper-text,
+  .text-area .cds--form-requirement {
+    font-size: var(--type-body-compact);
+    line-height: var(--line-height-body);
+    overflow-wrap: anywhere;
+  }
+
+  // A problem's words, all shown however long: Carbon caps their height, by a rule this one must outrank.
+  .text-area [data-invalid] ~ .cds--form-requirement.cds--form-requirement {
+    max-block-size: none;
+  }
+
+  // The mark sits inside the field's box, at the end of the page's line: a press on it reaches the field, and the words
+  // keep clear of it on that side whichever way they run, for which Carbon leaves no room here.
+  .text-area .cds--text-area__invalid-icon {
+    pointer-events: none;
+  }
+
+  .text-area :dir(ltr) > .cds--text-area--invalid {
+    padding-right: var(--spacing-08);
+  }
+
+  .text-area :dir(rtl) > .cds--text-area--invalid {
+    padding-left: var(--spacing-08);
+  }
+
+  // Locked, it loses the field's fill and its edge breaks into dashes, as the kit's locked buttons do: seen without
+  // colour, its words still 7:1, which Safari would fade by a colour of its own.
+  .text-area .cds--text-area:disabled {
+    border: var(--border-width) dashed var(--border-subtle);
+    background: transparent;
+    color: var(--text-secondary);
+    opacity: 1;
+    -webkit-text-fill-color: currentcolor;
+  }
+
+  @media (forced-colors: active) {
+    .text-area .cds--text-area__invalid-icon {
+      fill: CanvasText;
+    }
+  }
+}

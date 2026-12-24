@@ -11,8 +11,8 @@ function and journey declared with reviewed ARIA snapshots, each
 failure fixed in the page, and the extended run done with the owner
 and recorded. Since 2026-12-23, by the owner's ruling (decisions),
 captions on a finished video are its maker's, added afterwards, and no
-feature this tool waits for; what the page's own player owes is the
-owner's to settle at the sitting.
+feature this tool waits for; on the page's own playback the owner signed
+an exception on 2026-12-24 (decisions).
 
 ## Acceptance criteria
 
@@ -87,22 +87,17 @@ owner's to settle at the sitting.
    attended runs of about 30 minutes each and a short VoiceOver-only
    one, mostly hands off, with the session's work between them.
 
-   - [ ] Decide where the run is kept. Its bundle
-     (a11y-evidence/, a folder per date) holds PNG and text files, which
-     `check:media` refuses in `re-schools/`. (a) Allow that path, and
-     only it, for those kinds, in the working-tree and git checks, so
-     the proposal can be applied (recommended); (b) keep the run
-     outside the repository, record its outcome and digest, apply no
-     proposal and advance no date, a decision against the acceptance
-     criteria, which ask for the bundle kept.
-   - [ ] Decide on the media rows. With the test recording declared,
-     the media method passes 1.2.1 and fails 1.2.2, 1.2.3, 1.2.5 and
-     1.2.8 (no captions, description or alternative). 1.2.2 is under
-     the signed exception; 1.2.3, 1.2.5 and 1.2.8 need an exception
-     or a feature. The owner's ruling of 2026-12-23 (decisions) makes
-     captions the maker's and speaks of the finished video; whether it
-     covers all four as the page plays the recording is the owner's to
-     say here, or an exception to sign, or a feature to ask for.
+   - [x] Where the run is kept: "In the repository", decided on
+     2026-12-24 (decisions). Its bundle, a11y-evidence/, a folder per
+     date, holds PNG and text files: that path alone is allowed past
+     `check:media`, in the working-tree and git checks.
+   - [x] The media rows: with the test recording declared, the media
+     method passes 1.2.1 and fails 1.2.2, 1.2.3, 1.2.5 and 1.2.8. On
+     2026-12-24 the owner signed an exception for those four, for
+     playback on the page only (decisions).
+   - [ ] Before the runs, the session: `check:media` lets the one evidence
+     folder, a11y-evidence/, past and nothing else; the coverage file's
+     media rows take the signed exception.
    - [ ] Chrome trial with a real recording, on the live page: choose
      it, type a title, pick an illustration, Create, play the result
      to the end, save it and open the saved MP4. Say pass or fail
@@ -133,7 +128,7 @@ owner's to settle at the sitting.
      `npm run a11y:extended -- --results <the session's folder>`.
    - [ ] `rm -rf a11y-media`.
 
-   Then the session: the proposal applied and the run kept (or (b)),
+   Then the session: the proposal applied and the run kept,
    the outcome recorded, the close. Unverified after it by design:
    ten record rows (P01 to P05, P07, P09 to P11, CONF02); 1.2.6,
    1.2.7, P08 and CONF05's human part, which need people or
@@ -142,11 +137,11 @@ owner's to settle at the sitting.
 
 ## Now
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 Next step: Step 3, the owner's sitting, the checklist under Steps, item 3; the sample and the doctor are done.
 
-Open question: Owner: the checklist's first two lines, where the run is kept and the media rows 1.2.2, 1.2.3, 1.2.5 and 1.2.8: whether the ruling of 2026-12-23 (decisions) covers them as the page plays the recording. The owner deferred the sitting on 2026-12-08; it is outstanding.
+Open question: None; the checklist's first two lines were decided on 2026-12-24 (decisions). The owner deferred the sitting on 2026-12-08; it is outstanding.
 
 ## Context and sources
 

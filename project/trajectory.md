@@ -15,7 +15,18 @@
 
 ## The shared base — the owner's word of 2026-12-24
 
+- UVT-26 — the lobbies on the page kit's styles and RE in Schools on its theme, frame, status line, question, notices, steps, fields, checkboxes and progress bar, their own copies deleted; RE in Schools' status line now says its notices and a subtitle's problem, and its fields fit narrow windows at large text sizes (2026-12-24) — see decisions
+- UVT-34 — encoding, storing and saving in `shared/media/` and `shared/core/media/`, each setting and stored name an argument; the Finisher uses them there (VH-250's step 6), its copies deleted, 95 of its tests held in the shared suite and its own settings guarded by its own tests (2026-12-24) — see decisions
+- UVT-33 — reading and timing in `shared/core/media/` and `shared/media/`, each setting an argument; the Finisher reads them there (VH-250's step 5), its copies deleted, 121 of its test cases held in the shared suite and its own settings guarded by its own tests (2026-12-24) — see decisions
 - UVT-27 — the University's brand kept once, in `shared/brand/uon/`, its bytes unchanged and each file held to a fixed SHA-256; the lobbies, RE in Schools (its logo and colours) and, by VH-260, the Finisher read it, their built pages drawn as before (2026-12-24) — see decisions
+- UVT-29 — the engine's map: 38 of the Finisher's 51 engine files go to `shared/` whole, six in part, seven stay; each file's settings, tests and RE in Schools counterpart listed, the moves filed as UVT-31 to UVT-35, VH-250's steps restated (2026-12-24) — see decisions
+- UVT-31 — the engine's ground: every TypeScript file in `shared/core/` but its tests checked on ES libraries alone, six older files excepted by name, a probe for each fault; its diagnostics and egress files fit for a worker (2026-12-24) — see decisions
+- UVT-37 — the test that compared the Finisher's language code with the shared copy retired as the Finisher's copy went (VH-261); the saved language's key held to have no default, and the Finisher's own sheet of words read by a root test (2026-12-24) — see decisions
+- UVT-45 — the shared save neither writes to nor removes a file it could not read, and the source file's check no longer lets one through; a file Chrome empties as it is picked is still open, wish UVT-45.1 (2026-12-24) — see decisions
+- UVT-25 — the page kit in `shared/`: its theme and page styles as mixins, ten parts, and a proof page only the gate opens, each at AAA in light and dark; and an empty place, already joined, for each part still missing (UVT-38 to UVT-44) (2026-12-24) — see decisions
+- UVT-38 — the kit's checkbox, the system's own box with its help and its reason for a lock tied to it; and `Choice` with a line under each option, a colour swatch and a locked state, as buttons, each only when asked for (2026-12-24) — see decisions
+- UVT-40 — the kit's text area and select, the browser's own controls in Carbon's styles, each described by its help, its problem or its lock's reason and by every id it is given; and `TextField` with its help kept beside its problem, or locked with a reason, only when asked for (2026-12-24) — see decisions
+- UVT-39 — the page kit's progress bar, the browser's own, named and described by its tool's words with none of its own, its edge and fill at 3:1 and its shape kept with colours forced (2026-12-24) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26
 
@@ -24,6 +35,8 @@
 - UVT-16 — the root reads each Finisher row's own `drawn`, `FINISHER_DRAWN` retired, and seeds from the frozen filled sheet alone, a fresh seed byte-equal; two Codex-reviewed steps between VH-247's steps 2 and 3 (2026-12-09) — see decisions
 - UVT-20 — the register takes machine drafts for messages a tool adds after its seed: `draft <file>` gives the rows a frozen drafts file names their drafts, unreviewed, the tables' review unchanged; VH-257's four in Chinese and Malay from `shared/i18n/seeds/finisher-vh-257.json`, `titleCard.forOther` dropped, 541 rows (2026-12-11) — see decisions
 - UVT-30 — Name Graphics' form in Chinese and Malay: machine drafts of its 25 new messages in both languages taken into the register from `shared/i18n/seeds/name-graphics-vng-5.json`, unreviewed, its two tables written, 566 rows (2026-12-24) — see decisions
+- UVT-36 — Name Graphics' preview, making and saving in Chinese and Malay: machine drafts of its 21 new messages in both languages taken into the register from `shared/i18n/seeds/name-graphics-vng-6.json`, unreviewed, its two tables written, 587 rows (2026-12-24) — see decisions
+- UVT-46 — the Finisher's corrected sentence about its unchecked Chinese and Malay (VH-264) drafted in both languages, unreviewed; `draft` now replaces an unreviewed draft whose English has changed, never a reviewed translation (2026-12-24) — see decisions
 
 ## pm-skills 5.1.7 — the owner's word of 2026-12-23
 

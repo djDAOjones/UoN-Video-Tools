@@ -1,17 +1,17 @@
 /**
  * The seed's page in Carbon React (VNG-15), the page shell VNG-1 wrote in
  * `index.html`, after the Finisher's (`finisher/` at 27f51dd): the skip link,
- * the header band, the title, the promise and the empty state, and the
- * footer band's version line. The starter's sample form, its model,
+ * the header band, the title and the promise, and the footer band's version line. The starter's sample form, its model,
  * validation and local-storage adapter are not carried (VNG-14): nothing
  * typed is stored (the rules' Always). Its words are the current language's
- * table (VNG-4, `src/i18n/`); VNG-5 adds the form.
+ * table (VNG-4, `src/i18n/`). The form is `graphic-form.tsx`'s (VNG-5).
  */
 
 import { Heading, SkipToContent } from '@carbon/react'
 
 import { t } from '../i18n'
 import { brandLogo } from './brand'
+import { GraphicForm } from './graphic-form'
 import { LanguageSwitcher } from './language-switcher'
 import { MachineNote } from './machine-note'
 import { useLanguage } from './use-language'
@@ -49,7 +49,18 @@ export function App({ version, development }: AppProps) {
       </SkipToContent>
       <header className="band band--header on-brand">
         <div className="band-inner" id="brand-header">
-          {brandLogo && <img className="brand-logo" src={brandLogo.src} alt={brandLogo.alt} />}
+          {brandLogo && (
+            <svg
+              className="brand-logo"
+              viewBox={brandLogo.viewBox}
+              role="img"
+              aria-label={brandLogo.alt}
+              lang="en-GB"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path fill="currentColor" fillRule="evenodd" d={brandLogo.path} />
+            </svg>
+          )}
           <LanguageSwitcher />
         </div>
       </header>
@@ -59,17 +70,16 @@ export function App({ version, development }: AppProps) {
       <main className="main" id="main" tabIndex={-1}>
         <MachineNote />
         {/* The title belongs to the content, not the band, as in the Finisher.
-            Outside any Carbon `Section`, so `Heading` is the page's h1; a
-            later item's panel in a `Section` gets an h2 by itself. */}
+            Outside any Carbon `Section`, so `Heading` is the page's h1; each
+            step, a `Section`, gets an h2 by itself. */}
         <Heading className="page-title">{words.app.title}</Heading>
-        {/* The promise, then the empty state said rather than left blank
-            (UI-STANDARDS.md -> Empty and no-data states). Paragraphs spaced
-            by their margins, not a Carbon Stack's gap (src/styles/app.css). */}
+        {/* The promise: paragraphs spaced by their margins, not a Carbon
+            Stack's gap (src/styles/app.css). */}
         <div className="lede">
           <p>{words.lede.promise}</p>
           <p>{words.lede.privacy}</p>
-          <p>{words.lede.empty}</p>
         </div>
+        <GraphicForm />
       </main>
       <footer className="band band--footer on-brand">
         <div className="band-inner">

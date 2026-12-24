@@ -7,7 +7,7 @@
  *
  * Data only, so a translator's sheet maps onto it row for row
  * (`sheet.ts`): every leaf is a whole message, and a parameter is a
- * `{name}` placeholder that `compile.ts` fills, writing numbers with this
+ * `{name}` placeholder that the shared `compile.ts` fills, writing numbers with this
  * language's own `Intl` formatters. Where English would choose a word inside
  * a sentence — blue or white, fade or slide, start or end, one or many — each
  * choice is its own key, because the other two languages order and inflect
@@ -961,7 +961,7 @@ export const enGB = {
       /** The recorded limitations: Chrome only, the machine translations, the Chinese font, the preview (spec 9.3), the kept short forms, the browser's own file chooser (VH-168, V-43). */
       items: [
         'It is built for Google Chrome on a computer. In other browsers, it may not work.',
-        'The Chinese and Malay pages were translated by a computer. We are asking colleagues who speak each language to check them, so some words may be wrong until they do.',
+        'The Chinese and Malay pages were translated by a computer. No one who speaks them has checked them yet, so some words may be wrong.',
         'Chinese text uses your computer’s own Chinese font, so it may look different from one computer to another.',
         'The preview plays your own video as it is. Its captions, audio description and other alternatives, and whether it flashes, depend on your recording.',
         'Some short forms are not spelled out. UoN stands for University of Nottingham. The others are file sizes, such as MB and GB, and video format names, such as H.264 and AAC.',

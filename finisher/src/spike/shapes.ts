@@ -18,11 +18,12 @@
  */
 
 import { OUTPUT_SAMPLE_RATE, PRESETS, outputShapeFor } from '../config/presets'
-import { resolveBrandingBase } from '../config/branding'
+import { resolveBrandingBase } from '../adapters/branding-base'
 import { buildFixture } from '../acceptance/fixtures'
-import { canEncodeAudio } from '../media/capability'
-import { inspectFile, openInput } from '../media/inspect'
-import { OpfsWorkspace } from '../media/opfs'
+import { canEncodeAudio } from '../../../shared/media/capability'
+import { inspectFile, openInput } from '../adapters/source-file'
+import { JOB_STORE } from '../config/job-store'
+import { OpfsWorkspace } from '../../../shared/media/opfs'
 import { runPipeline } from '../media/pipeline'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
@@ -148,7 +149,7 @@ for (const testCase of CASES) {
       sourceFrameRate: report.video.conform.sourceFrameRate,
     })
 
-    workspace = await OpfsWorkspace.open(`spike-shape-${testCase.name.replace(/\W+/g, '-')}`)
+    workspace = await OpfsWorkspace.open(`spike-shape-${testCase.name.replace(/\W+/g, '-')}`, JOB_STORE)
     const result = await runPipeline({
       input: openInput(fixture),
       shape,

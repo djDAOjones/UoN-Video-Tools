@@ -58,55 +58,39 @@ two lanes that meet only at the muxer.
 ```text
 src/
   main.ts                  entry — the whole UI, worker client, job lifecycle
+  adapters/
+    branding-base.ts       resolves the branding URL against the page for the worker
+    branding-error.ts      keeps the Finisher's words for two drawing errors
+    source-file.ts         the shared reader with the Finisher's formats, rates, limits and words
   config/                  ALL tuneable values. No magic numbers elsewhere.
-    presets.ts             the two output presets, output shape, AVC level (§6.1, §6.2)
+    edition-define.d.ts    declares the edition Vite sets at build time
+    presets.ts             the two output presets, output shape and encoder settings (§6.1, §6.2)
     audio.ts               loudness targets + every chain constant (§5.1, §5.2)
     branding.ts            durations (D2), closing defaults, controls -> job mapping (§4.2)
-    thresholds.ts          pre-flight bands (§7.3), probe length, worker limits
+    job-store.ts           the names a browser files a job's scratch and its lock under
+    thresholds.ts          pre-flight bands (§7.3), probe length, worker limits, the reading and freeze settings
+    unreadable-file.ts     the English a file that cannot be read is logged with
     video-kind.ts          Staff video or Student submission, and a submission's closing rule (VH-131)
   core/                    logger, diagnostics, redact, egress and version are
                            in the repository's ../shared/core/ since UVT-2
-    keep-awake.ts          screen wake lock + the unload-warning rule (§7.5)
-    watchdog.ts            silence-based timeouts for worker requests
+    kept-silence.ts        what a pass gives when the part kept holds too little sound
   media/
-    inspect.ts             Mediabunny demux → SourceReport, on the PRIMARY tracks
-    isobmff.ts             handler-type scan for the tracks Mediabunny cannot see
-    capability.ts          WebCodecs + canEncode* + OPFS quota + device class
-    probe.ts               3-second calibration probe → throughput + estimate
-    preflight.ts           the §7.3 verdict, pure
-    framerate.ts           VFR verdict and conform cost
-    conform.ts             CFR conform, scale-to-fit, pad maths
+    probe.ts               3-second calibration and the job's time estimate
+    preflight.ts           the pre-flight summary type
     pipeline.ts            pass 1 / pass 2 orchestration, both feed lanes
     audio-plan.ts          the gain solve and the content audio processor
-    codec-probe.ts         what the AAC encode costs this job: loudness and true peak
-    content-class.ts       slides or camera, from spread windows, for the smaller output
-    audio-frames.ts        planar/interleaved conversion at the Mediabunny edge
-    encoding.ts            the encoder configs Mediabunny is given
-    encoder-delay.ts       measures the AAC encoder's own delay, and compensates
-    branding.ts            variant selection, fetch, boundary fades, timeline
+    ends-early.ts          a Submission card's running time against the length made
+    branding.ts            variant selection, fetch and closing timeline
     title-card.ts          both title cards' fit and draw, staff and Submission, its text measure injected (VH-127, VH-128)
     title-card-frame.ts    the card in the job: the worker's own fit, its frames, its silence
-    composite.ts           the build over picture, for the overlay modes
-    freeze.ts              picks the held final frame for `over-freeze`
-    opfs.ts                job-scoped working store, Web Locks, orphan sweep
-    save.ts                File System Access API, blob fallback, source guard
-    output-verification.ts the §13 criterion 2 postcondition, pure
+    save.ts                the finished file's name and what the file picker is told
   audio/
-    kweighting.ts          BS.1770-4 pre-filter + RLB biquads
-    biquad.ts              the second-order section both filters are built from
-    loudness.ts            gated integrated, short-term, LRA
-    truepeak.ts            4x oversampled true peak, drained at end of stream
-    analyse.ts             loudness + true peak over one traversal
-    highpass.ts            60 Hz
-    macrolevel.ts          conditional envelope, 15 s smoothing, slew, pause freeze
-    compressor.ts          2:1, -18 dBFS, 20 ms / 200 ms, soft knee
-    limiter.ts             5 ms look-ahead, 50 ms release, working ceiling
-    chain.ts               the ordered chain, assembled
-    gain-solve.ts          §5.2 step 5's gain, solved against the chain that limits
+    truepeak.ts            supplies the Finisher's clipping level to the shared detector
+    analyse.ts             supplies the same level to the shared analyser
     warnings.ts            the §5.4 rows, plus what production cost the user
+    *.test.ts              the Finisher's settings, warning rules and §13 recordings
   workers/
     job.worker.ts          the whole job
-    cancellation.ts        the registry that makes a request cancellable
     protocol.ts            typed messages across the boundary
   ui/
     source-panel.ts        what the file is, and what cannot be carried over
@@ -128,25 +112,79 @@ src/
   assets/                  a note only: the logo and Lora are in ../shared/brand/uon/
 test/
   ebu3341/                 signal synthesis + published expected values
-  helpers/                 shared signal generators
+../shared/core/
+  audio/
+    kweighting.ts          BS.1770-4 pre-filter + RLB biquads
+    biquad.ts              the second-order section both filters are built from
+    loudness.ts            gated integrated, short-term, LRA
+    truepeak.ts            4x oversampled true peak, drained at end of stream
+    analyse.ts             loudness + true peak over one traversal
+    decode-damage.ts       silence damaged blocks and their neighbours
+    highpass.ts            rumble filter
+    macrolevel.ts          conditional envelope, smoothing, slew, pause freeze
+    compressor.ts          compression with a soft knee
+    limiter.ts             look-ahead limiter with the job's working ceiling
+    chain.ts               the ordered chain, assembled
+    gain-solve.ts          §5.2 step 5's gain, solved against the chain that limits
+    test/signals.ts        signal generators shared with the Finisher's tests
+  media/
+    output-verification.ts the §13 criterion 2 postcondition and peak rescue trim
+    capability-report.ts   the device and encoder report types
+    preflight.ts           the §7.3 verdict, pure
+    framerate.ts           the rate a job conforms to, its cost, and each frame's time
+    conform.ts             scale-to-fit and the pad rectangle
+    kept-range.ts          the part kept: its limits, refusals and slicing
+    source-timeline.ts     where content starts and ends across both tracks
+    shortfall.ts, source-report.ts, content-class.ts, unreadable-file.ts   shapes the core may name
+../shared/media/           reading, encoding, storing and saving (VH-250 steps 5 and 6)
+  capability.ts            WebCodecs, encoder support and OPFS quota
+  device-class.ts          detects the device class on the page
+  encoding.ts              the encoder configs Mediabunny is given
+  encoder-delay.ts         measures the AAC delay the pipeline compensates for
+  codec-probe.ts           what the AAC encode costs in loudness and true peak
+  probe.ts                 video throughput after warm-up
+  clips.ts                 clip rendering, boundary fades and both feed lanes
+  composite.ts             the build over picture, for the overlay modes
+  opfs.ts                  job-scoped working store, Web Locks, orphan sweep
+  retained.ts              finished results, and the leases that keep a save from being deleted
+  cancellation.ts          the registry that makes a request cancellable
+  save.ts                  File System Access API, blob fallback, source guard
+  keep-awake.ts            screen wake lock + the unload-warning rule (§7.5)
+  watchdog.ts              silence-based timeouts for worker requests
+  abort.ts                 the one `CancelledError`, which a job's cancel is told by
+  inspect.ts               Mediabunny demux → SourceReport and VFR verdict, on the PRIMARY tracks
+  isobmff.ts               handler-type scan for the tracks Mediabunny cannot see
+  matroska-cut.ts          a Matroska or WebM file cut short
+  ends-early.ts            a track that stops before its index says
+  kept-range-frames.ts     the part kept, set on frame edges
+  content-class.ts         slides or camera, from spread windows, for the smaller output
+  freeze.ts                picks the held final frame for `over-freeze`
+  lanes.ts, audio-frames.ts, track-metadata.ts, output-integrity.ts
+  test-helpers/            in-memory media builders
 samples/                   YOUR real recordings. Gitignored. Never committed.
 ```
+
+Since VH-250 step 3, `tsconfig.core.json` checks `src/config/` and
+`src/audio/` with ES libraries alone; step 5 added `src/audio/warnings.ts`
+and `src/core/kept-silence.ts`. `test/core-project.test.ts` fails when the
+core reads anything from a package. The folder project covers the tests.
 
 ## Key modules
 
 | Module | Responsibility |
 | --- | --- |
-| `media/inspect.ts` | Turn a `File` into a `SourceReport`: resolution, duration, codecs, rotation, audio presence, and a VFR verdict from `computeFrameRateMetrics()`. |
-| `media/capability.ts` | Answer "can this device do this job?" — `canEncodeVideo()` for the exact target config, `navigator.storage.estimate()` against 2.5x the projected output, device class. |
-| `media/probe.ts` | Decode+encode 3 s of the *actual* file, measure throughput from after its first sixth of frames so the encoder's start-up is not extrapolated (VH-116), extrapolate. Turns spec §7.3's thresholds from guesses into measurements. The audio stages are priced from pre-flight's own timed analysis pass instead (VH-100). |
-| `media/conform.ts` | All the geometry and timing maths: CFR timestamp generation at the rounded average rate, scale-to-fit, pad rectangle. Pure functions, heavily unit-tested. |
-| `media/opfs.ts` | The working store: a job-scoped OPFS directory, `createWritable()` handles wrapped for `StreamTarget`, and the orphan sweep at app start. Output lands in OPFS first and is copied to the user's destination only on success — writing straight to their chosen file would leave a partial on cancel, breaking spec §13 criterion 8. |
-| `audio/loudness.ts` | The meter. Everything downstream trusts it, so it is built and validated first. |
-| `audio/chain.ts` | Assembles steps 2-6 in order and applies them to a stream of `Float32Array` blocks. Each step is a separate, independently testable module. |
-| `media/branding.ts` | Picks the master variant nearest the output frame rate and resolution class, fetches it, and owns the boundary fades and the output timeline. |
-| `media/save.ts` | Streams the result to the user's chosen location, and refuses a destination that IS the source (VH-56). |
-| `audio/gain-solve.ts` | Solves spec §5.2 step 5's gain against the chain that limits, over an injected measurement, so the harness and the product cannot diverge (VH-50). |
-| `workers/cancellation.ts` | The registry that makes a request cancellable from before its first await (VH-57). |
+| [`../shared/media/inspect.ts`](../../shared/media/inspect.ts) | Called through `adapters/source-file.ts`. Turn a `File` into a `SourceReport`: resolution, duration, codecs, rotation, audio presence, and a VFR verdict from `computeFrameRateMetrics()`. |
+| [`../shared/media/capability.ts`](../../shared/media/capability.ts), [`device-class.ts`](../../shared/media/device-class.ts), [`preflight.ts`](../../shared/core/media/preflight.ts) | Can this device do this job? Check the exact target config with `checkEncodeSupport()`, compare `navigator.storage.estimate()` with 2.5x the projected output and take account of the device class. |
+| `media/probe.ts`, [`../shared/media/probe.ts`](../../shared/media/probe.ts) | Decode+encode 3 s of the *actual* file, measure throughput from after its first sixth of frames so the encoder's start-up is not extrapolated (VH-116), extrapolate. Turns spec §7.3's thresholds from guesses into measurements. The audio stages are priced from pre-flight's own timed analysis pass instead (VH-100). |
+| [`../shared/core/media/framerate.ts`](../../shared/core/media/framerate.ts), [`conform.ts`](../../shared/core/media/conform.ts) | The timing maths: CFR timestamps at the rounded source rate. The geometry: scale-to-fit, pad rectangle. Pure functions, heavily unit-tested. |
+| [`../shared/media/opfs.ts`](../../shared/media/opfs.ts) | The working store: a job-scoped OPFS directory, `createWritable()` handles wrapped for `StreamTarget`, and the orphan sweep at app start. Output lands in OPFS first and is copied to the user's destination only on success — writing straight to their chosen file would leave a partial on cancel, breaking spec §13 criterion 8. |
+| [`../shared/core/audio/loudness.ts`](../../shared/core/audio/loudness.ts) | The BS.1770-4 meter validated by `test/ebu3341/`. |
+| [`../shared/core/audio/chain.ts`](../../shared/core/audio/chain.ts) | Applies steps 2–6 to a stream of planar blocks. `audioChainSettings` in `src/config/audio.ts` supplies the same filter, compressor and limiter to planning and encoding. |
+| `media/branding.ts`, [`../shared/media/clips.ts`](../../shared/media/clips.ts) | The Finisher picks the master variant nearest the output frame rate and resolution class, fetches it and sets the closing timeline. The shared code applies the boundary fades. |
+| `media/save.ts`, [`../shared/media/save.ts`](../../shared/media/save.ts) | The Finisher names the file and gives the picker its words. The shared code streams the result to the user's chosen location, and refuses a destination that IS the source (VH-56). |
+| [`../shared/core/audio/gain-solve.ts`](../../shared/core/audio/gain-solve.ts) | Solves spec §5.2 step 5's gain against the chain that limits, over an injected measurement, so the harness and the product cannot diverge (VH-50). |
+| [`../shared/core/media/output-verification.ts`](../../shared/core/media/output-verification.ts) | Checks decoded sound against `OUTPUT_AUDIO_TARGET`. On a peak rescue only the loudness tolerance widens (VH-255). |
+| [`../shared/media/cancellation.ts`](../../shared/media/cancellation.ts) | The registry that makes a request cancellable from before its first await (VH-57). |
 | `workers/job.worker.ts` | Owns the job lifecycle: pass 1, pass 2, progress reporting, cancellation, OPFS cleanup. |
 
 ## Communication patterns
@@ -156,7 +194,7 @@ samples/                   YOUR real recordings. Gitignored. Never committed.
   `preflight`, `process`, `cancel`, `discard`, `lease` and `egress`, and
   receives `inspected`, `preflighted`, `stage`, `processed`, `cancelled`,
   `discarded`, `failed` and `uncaught`. Cancellation is an `AbortController`
-  registered before the handler's first await (`workers/cancellation.ts`) and
+  registered before the handler's first await (`../shared/media/cancellation.ts`) and
   reached by a `cancel` message. No shared mutable state; transfer
   `ArrayBuffer`s, never copy.
 - **Within the worker** — direct imports and plain function composition.
@@ -196,7 +234,7 @@ This is not tidiness — it is how the four open decisions stay cheap:
 | --- | --- | --- |
 | D1 brand colour | `../shared/brand/uon/tokens.css`, one custom property | One line there, with its digest and a parent decision (UVT-27) |
 | D2 branding durations | `config/branding.ts` | One line each |
-| D3 boundary treatment | `config/audio.ts` (fade length) + `audio/chain.ts` | One constant |
+| D3 boundary treatment | `config/audio.ts` (fade length) + `../shared/media/clips.ts` (applies it) | One constant |
 | D8 published limits | `config/thresholds.ts` | Three numbers |
 
 Design tokens follow `UI-STANDARDS.md`: two systems side by side, never
@@ -230,7 +268,7 @@ Verified against Mediabunny 1.55.2, not assumed:
   our own minimal ISOBMFF scan — walk `moov` → `trak` → `mdia` → `hdlr`
   and read the handler type (`sbtl` / `subt` / `text`), plus `tref`/`chap`
   for chapters. Handler types only; no sample parsing. That scan lives in
-  `media/isobmff.ts` and is the whole of VH-9's detection half.
+  `../shared/media/isobmff.ts` and is the whole of VH-9's detection half.
 - **Subtitle writing works**, and the app no longer uses it (VH-86 withdrew
   the caption file field). `addSubtitleTrack` +
   `TextSubtitleSource('webvtt')`; `Mp4OutputFormat.getSupportedSubtitleCodecs()`
@@ -264,9 +302,9 @@ down — never mutated in place by a consumer.
 
 | Object | Created by | Holds |
 | --- | --- | --- |
-| `SourceReport` | `media/inspect.ts` | What the file *is*: dimensions, rotation, duration, average frame rate, VFR verdict, codecs, audio presence, non-A/V track counts. |
-| `Capability` | `media/capability.ts` + `probe.ts` | What this *device* can do: encode support for the exact target config, OPFS headroom, device class, measured throughput, time estimate. |
-| `LoudnessReport` | `audio/loudness.ts` | Integrated LUFS, short-term curve, LRA, true peak — measured on **source content only**, and only the kept part of it when trimmed. |
+| `SourceReport` | `../shared/media/inspect.ts` | What the file *is*: dimensions, rotation, duration, average frame rate, VFR verdict, codecs, audio presence, non-A/V track counts. |
+| `Capability` | `../shared/media/capability.ts`, `../shared/media/device-class.ts` + `media/probe.ts` | What this *device* can do: encode support for the exact target config, OPFS headroom, device class, measured throughput, time estimate. |
+| `AudioAnalysis` | `../shared/core/audio/analyse.ts` | Adds true peak and clipping to the meter's `LoudnessReport`. Source analysis covers **only the kept content**. |
 | `JobSpec` | the UI | What the user asked for: preset, opening on/off, closing on/off and the closing's mode, style and colour, and the kept range when the ends are trimmed — plus the picture class pre-flight measured, handed back so the job is encoded as its verdict said. The only object that crosses into the worker as a command. |
 
 Forbidden: a single mutable "job state" blob that every module writes
@@ -285,7 +323,7 @@ The design contract: **every function is pure, operates on
 `Float32Array`, and needs no browser API.** That is what lets the whole
 meter be validated in Node against synthesised EBU Tech 3341 signals. Do
 not introduce a dependency on `AudioContext`, `WebCodecs`, or the DOM
-anywhere in `audio/`.
+in `../shared/core/audio/` or the Finisher's meter wrappers.
 
 ### Subsystem: the media pipeline
 

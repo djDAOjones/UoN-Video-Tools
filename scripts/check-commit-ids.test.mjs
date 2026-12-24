@@ -39,7 +39,7 @@ test('VH, VNG and UVT commits write only their own folders', () => {
   assert.equal(judge('UVT-3: x', ['shared/a.ts', 'package.json', 'lobby/index.html'], none), null)
   assert.match(
     judge('UVT-3: x', ['shared/a.ts', 'finisher/eslint.config.js'], all),
-    /outside finisher\/ and name-graphics\//,
+    /outside finisher\/, name-graphics\//,
   )
 })
 
@@ -136,13 +136,13 @@ function shallow(root, origin, ref, depth, name) {
 }
 
 /** The script's exit code and what it printed, run on one repository. */
-function run(dir, argv = []) {
+function run(dir, argv = [], ledgers = undefined) {
   const lines = []
   const { log, error } = console
   console.log = (...a) => lines.push(a.join(' '))
   console.error = (...a) => lines.push(a.join(' '))
   try {
-    return { code: main(argv, dir), out: lines.join('\n') }
+    return { code: main(argv, dir, ledgers), out: lines.join('\n') }
   } finally {
     Object.assign(console, { log, error })
   }
@@ -216,4 +216,98 @@ test('in the shallow checkout an ordinary newest commit is still judged, alone',
   const cut = run(shallow(root, origin, 'side', 1, 'cut'))
   assert.equal(cut.code, 0, cut.out)
   assert.match(cut.out, /nothing to compare, none\), 0 failure/)
+})
+
+// A ledger founded after the parent's (UVT-14): `since` names its founding commit.
+
+test('a founded ledger judges what was made on top of its founding commit, and nothing else', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'uvt-14-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const origin = join(root, 'origin')
+  mkdirSync(join(origin, 'tool'), { recursive: true })
+  let step = 0
+  const git = (...args) => gitAt(origin, ++step, ...args)
+  const commit = (subject, name) => {
+    writeFileSync(join(origin, 'tool', name), `${subject}\n`)
+    git('add', '.')
+    git('commit', '-q', '-m', subject)
+    return git('rev-parse', 'HEAD').trim()
+  }
+  git('init', '-q', '-b', 'main')
+  const base = commit('UVT-1: the base', 'a.ts')
+  commit('UVT-2: before the founding', 'b.ts')
+  git('branch', 'older')
+  const since = commit('UVT-3: the founding', 'c.ts')
+  const own = commit('NEW-1: the new ledger writes its folder', 'd.ts')
+  const ledgers = [
+    { name: 'tool', prefix: 'tool/', id: 'NEW-', record: 'tool/', since },
+    { name: 'root', prefix: '', id: 'UVT-', record: 'project/' },
+  ]
+  const good = run(origin, ['--range', `${base}..HEAD`], ledgers)
+  assert.equal(good.code, 0, good.out)
+  assert.match(good.out, /3 commit\(s\) checked, 0 failure/)
+
+  // A branch cut before the founding keeps its old ID, once merged too.
+  git('checkout', '-q', 'older')
+  const old = commit('UVT-2: on the older branch', 'e.ts')
+  git('checkout', '-q', 'main')
+  assert.equal(run(origin, ['--range', `${old}^..${old}`], ledgers).code, 0)
+  git('merge', '-q', '--no-ff', 'older', '-m', 'Merge the older branch')
+  assert.equal(run(origin, ['--range', `${base}..HEAD`], ledgers).code, 0)
+
+  // A branch cut after it does not, though HEAD's history lacks the commit.
+  git('checkout', '-q', '-b', 'newer', own)
+  const wrong = commit('UVT-4: the old ID after the founding', 'f.ts')
+  git('checkout', '-q', 'main')
+  const bad = run(origin, ['--range', `${wrong}^..${wrong}`], ledgers)
+  assert.equal(bad.code, 1, bad.out)
+  assert.match(bad.out, /UVT-4 may write only outside tool\/, but it touches tool\/f\.ts/)
+
+  // The deploy's shallow clone lacks the founding commit: its newest commit is still judged.
+  assert.equal(run(shallow(root, origin, own, 1, 'cut'), [], ledgers).code, 0)
+  git('checkout', '-q', 'newer')
+  commit('UVT-4: the old ID again', 'g.ts')
+  const cut = run(shallow(root, origin, 'newer', 2, 'newest'), [], ledgers)
+  assert.equal(cut.code, 1, cut.out)
+  git('checkout', '-q', 'main')
+
+  // Its history cut, a shallow clone cannot place any older commit, so it judges none, whether it
+  // holds the founding commit or not; its newest commit alone is judged as before.
+  const partial = shallow(root, origin, own, 1, 'partial')
+  const older = () => run(partial, ['--range', 'HEAD'], ledgers)
+  assert.throws(older, /a shallow clone cannot say .* git fetch --unshallow/)
+  gitAt(partial, 0, 'fetch', '-q', '--depth=1', pathToFileURL(origin).href, since)
+  assert.throws(older, /a shallow clone cannot say/)
+
+  // The founding commit there, the line to it cut: the newest commit is still judged.
+  git('checkout', '-q', '-b', 'later', own)
+  commit('NEW-5: later', 'h.ts')
+  git('checkout', '-q', 'main')
+  const two = shallow(root, origin, 'later', 2, 'two')
+  gitAt(two, 0, 'fetch', '-q', '--depth=1', pathToFileURL(origin).href, since)
+  const kept = run(two, [], ledgers)
+  assert.equal(kept.code, 0, kept.out)
+  assert.match(kept.out, /1 commit\(s\) checked \(.*the newest only\), 0 failure/)
+
+  // Amended, its old name is refused, whether the object is still here or not.
+  const with_ = (rev) => [{ ...ledgers[0], since: rev }, ledgers[1]]
+  assert.throws(() => run(origin, [], with_(wrong)), /founding commit .* is not in HEAD's history/)
+  assert.throws(() => run(origin, [], with_('0'.repeat(40))), /founding commit .* is not in this repository/)
+})
+
+test('a path Git would quote is still judged by its folder', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'uvt-14-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const { origin } = history(root)
+  const git = (...args) => gitAt(origin, 55, ...args)
+  git('checkout', '-q', 'main')
+  for (const name of ['café.ts', 'a "b".ts']) writeFileSync(join(origin, 'finisher', name), 'x\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'VH-6: names Git quotes')
+  const good = run(origin, ['--range', 'HEAD^..HEAD'])
+  assert.equal(good.code, 0, good.out)
+  git('commit', '-q', '--amend', '-m', 'UVT-6: the wrong ID')
+  const bad = run(origin, ['--range', 'HEAD^..HEAD'])
+  assert.equal(bad.code, 1, bad.out)
+  assert.match(bad.out, /touches finisher\/a "b"\.ts, finisher\/café\.ts/)
 })

@@ -694,6 +694,34 @@ test('draft gives machine drafts only to the rows its file names, unreviewed, wr
   assert.deepEqual({ ...snapshot(dir), 'later.json': '' }, { ...settled, 'later.json': '' })
 })
 
+test('draft replaces an unreviewed draft whose English the tool has since changed, in the register and its tables, and keeps a reviewed one (UVT-46)', async (t) => {
+  const dir = folder(t)
+  const drafts = (/** @type {string} */ text, /** @type {string} */ english) => JSON.stringify([{ tool: 'finisher', tag: 'zh-Hans', texts: { 'language.label': text }, madeFrom: { 'language.label': english } }])
+  await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)
+  writeFileSync(join(dir, 'later.json'), drafts('语言', 'Language'))
+  await run(['draft', 'later.json', ...ARGS, '--today', '2026-12-11'], dir)
+
+  writeFileSync(join(dir, 'sources.json'), JSON.stringify([source('language.label', 'Page language'), SOURCES[1]]))
+  writeFileSync(join(dir, 'later.json'), drafts('页面语言', 'Page language'))
+  const lines = await run(['draft', 'later.json', ...ARGS, '--today', '2026-12-24'], dir)
+  assert.ok(lines.includes('draft: finisher zh-Hans: 1 drafts taken, 0 of them made from English changed since; 0 rows already translated, kept'))
+  const row = () => register(dir).rows.find((/** @type {{ id: string }} */ each) => each.id === 'finisher:language.label')
+  assert.deepEqual(row().translations, { 'zh-Hans': { text: '页面语言', status: 'machine', reviewed: null, fingerprint: sha('Page language'), english: 'Page language' } })
+  const table = JSON.parse(readFileSync(join(dir, 'tables', 'finisher-student.zh-Hans.json'), 'utf8'))
+  assert.equal(table.messages['language.label'].text, '页面语言')
+
+  const reviewed = register(dir)
+  reviewed.rows = reviewed.rows.map((/** @type {{ id: string, translations: Record<string, object> }} */ each) =>
+    each.id === 'finisher:language.label' ? { ...each, translations: { 'zh-Hans': { ...each.translations['zh-Hans'], status: 'reviewed', reviewed: '2026-12-25' } } } : each)
+  writeFileSync(join(dir, 'register.json'), JSON.stringify(reviewed))
+  writeFileSync(join(dir, 'sources.json'), JSON.stringify([source('language.label', 'Language of the page'), SOURCES[1]]))
+  writeFileSync(join(dir, 'later.json'), drafts('本页语言', 'Language of the page'))
+  const kept = await run(['draft', 'later.json', ...ARGS, '--today', '2026-12-26'], dir)
+  assert.ok(kept.includes('draft: finisher zh-Hans: 0 drafts taken, 0 of them made from English changed since; 1 rows already translated, kept'))
+  assert.equal(row().translations['zh-Hans'].text, '页面语言')
+  assert.equal(row().translations['zh-Hans'].reviewed, '2026-12-25')
+})
+
 test('check writes nothing: it passes tables as the register gives them, refuses one changed, missing or not the register’s, and reports the lag behind the tools without failing', async (t) => {
   const dir = folder(t)
   await run(['refresh', ...ARGS, '--today', '2026-12-01'], dir)

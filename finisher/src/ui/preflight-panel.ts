@@ -14,7 +14,8 @@
 
 import { bitrateWasCappedToSource } from '../config/presets'
 import { sentenceGap, t } from '../i18n'
-import type { PreflightOutcome, PreflightReasonCode, PreflightSummary } from '../media/preflight'
+import type { PreflightOutcome, PreflightReasonCode } from '../../../shared/core/media/preflight'
+import type { PreflightSummary } from '../media/preflight'
 import { approximateDuration, formatDuration, formatFileSize } from './format'
 import { notification, type NotificationKind } from './notification'
 

@@ -17,7 +17,7 @@ type OutputId = 'video' | 'still'
 export type RowId = 'name' | 0 | 1 | 2
 
 /** The three lines beneath the name, as typed; an unused one is empty. */
-type TypedLines = readonly [string, string, string]
+export type TypedLines = readonly [string, string, string]
 
 /** Everything the form holds, as typed and chosen. */
 export interface GraphicForm {
@@ -38,10 +38,20 @@ export interface GraphicRow {
 /**
  * A character with something to see: not white space, a control, a character
  * Unicode has fonts draw as nothing (joiners, variation selectors, fillers),
- * or a mark that only frames other text (U+FFF9 to U+FFFB, U+13430 to
- * U+1343F). An Arabic number sign, a format character by category, is seen.
+ * the blank Braille pattern (U+2800), or a mark that only frames other text
+ * (U+FFF9 to U+FFFB, U+13430 to U+1343F). An Arabic number sign, a format character by category, is seen.
  */
-const SEEN = /[^\p{White_Space}\p{Cc}\p{Default_Ignorable_Code_Point}\ufff9-\ufffb\u{13430}-\u{1343f}]/u
+const SEEN = /[^\p{White_Space}\p{Cc}\p{Default_Ignorable_Code_Point}\u2800\ufff9-\ufffb\u{13430}-\u{1343f}]/u
+
+/**
+ * Whether a character has something to see, so a typeface must have it.
+ *
+ * @param character - One character.
+ * @returns False for white space, a control or a character drawn as nothing.
+ */
+export function isSeen(character: string): boolean {
+  return SEEN.test(character)
+}
 
 /**
  * Typed text as the graphic draws it: each run of white space, a pasted line
@@ -52,7 +62,7 @@ const SEEN = /[^\p{White_Space}\p{Cc}\p{Default_Ignorable_Code_Point}\ufff9-\uff
  * @returns The text to draw, or an empty string.
  */
 export function tidy(typed: string): string {
-  return SEEN.test(typed) ? typed.replace(/\p{White_Space}+/gu, ' ').trim() : ''
+  return isSeen(typed) ? typed.replace(/\p{White_Space}+/gu, ' ').trim() : ''
 }
 
 /**
@@ -70,6 +80,19 @@ export function drawnRows({ name, lines }: Pick<GraphicForm, 'name' | 'lines'>):
     [2, lines[2]],
   ]
   return typed.map(([row, text]) => ({ row, text: tidy(text) })).filter(({ text }) => text !== '')
+}
+
+/**
+ * Whether two forms make the same file: the same rows drawn, in the same
+ * style, size and output. White space the graphic does not draw is no change.
+ *
+ * @param one - A form.
+ * @param other - Another.
+ * @returns True where their files would be the same.
+ */
+export function isSameGraphic(one: GraphicForm, other: GraphicForm): boolean {
+  const made = (form: GraphicForm): string => JSON.stringify([drawnRows(form).map(({ text }) => text), form.styleId, form.size, form.output])
+  return made(one) === made(other)
 }
 
 /** What the diagnostics may hold of a form: counts and choices, never a word of what was typed. */

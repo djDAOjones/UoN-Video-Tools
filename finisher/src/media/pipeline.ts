@@ -25,12 +25,34 @@ import {
   VideoSampleSink,
   VideoSampleSource,
   type AudioSample,
-  type InputVideoTrack,
   type MetadataTags,
 } from 'mediabunny'
 
 import { detectProductionWarnings, type AudioWarning } from '../audio/warnings'
 import { log } from '../../../shared/core/logger'
+import { fitRectangle } from '../../../shared/core/media/conform'
+import { keptAudioAnchorSeconds, type KeptRange } from '../../../shared/core/media/kept-range'
+import type { EndedEarly } from '../../../shared/core/media/shortfall'
+import { deriveSourceTimeline } from '../../../shared/core/media/source-timeline'
+import { CancelledError, throwIfAborted } from '../../../shared/media/abort'
+import { toPlanar, toSample } from '../../../shared/media/audio-frames'
+import { ClipRenderer, feedClipAudio, feedClipVideo } from '../../../shared/media/clips'
+import { OverlayCompositor } from '../../../shared/media/composite'
+import { measureEncoderDelay } from '../../../shared/media/encoder-delay'
+import { audioEncodingConfigFor, videoEncodingConfigFor } from '../../../shared/media/encoding'
+import { declaredExtent, endedEarly, madeSpanSeconds } from '../../../shared/media/ends-early'
+import { findFreezeFrame } from '../../../shared/media/freeze'
+import { keptRangeOnFrames } from '../../../shared/media/kept-range-frames'
+import { settleLanes } from '../../../shared/media/lanes'
+import type { OpfsWorkspace } from '../../../shared/media/opfs'
+import { carryTrackMetadata } from '../../../shared/media/track-metadata'
+import { brandingError } from '../adapters/branding-error'
+import {
+  BOUNDARY_FADE_MS,
+  ENCODER_DELAY_PROBE,
+  INTEGRATED_TOLERANCE_LU,
+  TARGET_INTEGRATED_LUFS,
+} from '../config/audio'
 import {
   CLOSING_DEFAULTS,
   CLOSING_ONSET_SECONDS,
@@ -41,41 +63,23 @@ import {
   type BrandingMode,
 } from '../config/branding'
 import { EDITION } from '../config/edition'
-import type { OutputShape, Preset } from '../config/presets'
-import { INTEGRATED_TOLERANCE_LU, TARGET_INTEGRATED_LUFS } from '../config/audio'
+import {
+  OUTPUT_SAMPLE_RATE,
+  videoEncodingSettingsFor,
+  type OutputShape,
+  type Preset,
+} from '../config/presets'
+import { CLEAN_FRAME_SETTINGS, ENDS_EARLY_MARGIN_SECONDS } from '../config/thresholds'
+import { KEPT_EDGE_TOLERANCE_SECONDS } from '../config/trim'
+import type { KeptSilence } from '../core/kept-silence'
 import { JobFailureError } from '../workers/failure'
 import {
   createContentAudioProcessor,
   planAudio,
   type AudioPlan,
-  type KeptSilence,
 } from './audio-plan'
-import { toPlanar, toSample } from './audio-frames'
-import {
-  BrandingRenderer,
-  closingTimeline,
-  feedBrandingAudio,
-  feedBrandingVideo,
-  loadBrandingClip,
-  loadClosingOnset,
-  type BrandingClip,
-} from './branding'
-import { BrandingCompositor } from './composite'
-import { fitRectangle } from './conform'
-import { findFreezeFrame } from './freeze'
-import { audioEncodingConfigFor, videoEncodingConfigFor } from './encoding'
-import { measureEncoderDelay } from './encoder-delay'
-import { declaredExtent, endedEarly, madeSpanSeconds, type EndedEarly } from './ends-early'
-import {
-  keptAudioAnchorSeconds,
-  snapKeptRangeToFrames,
-  type FrameSpan,
-  type KeptRange,
-} from './kept-range'
-import type { OpfsWorkspace } from './opfs'
-import { deriveSourceTimeline } from './source-timeline'
+import { closingTimeline, loadBrandingClip, loadClosingOnset, type BrandingClip } from './branding'
 import { cardSilence, titleCardSpan } from './title-card-frame'
-import { carryTrackMetadata } from './track-metadata'
 
 /** Named stages, per spec section 9.2 — not one opaque bar. */
 export type PipelineStage = 'preparing' | 'analysing' | 'encoding' | 'finishing' | 'checking'
@@ -155,58 +159,6 @@ export interface PipelineResult {
     | null
 }
 
-/**
- * Runs both feed lanes, stops the survivor when one fails, and reports the
- * cause that actually mattered (VH-37).
- *
- * What `Promise.all` got wrong is narrower than this comment first claimed, and
- * the correction is worth keeping: it does NOT leak an unhandled rejection.
- * `PerformPromiseAll` calls `.then` on every element as it iterates, so a
- * later-rejecting sibling is always observed. Reproduced in Node — zero
- * `unhandledrejection` events (VH-51 review).
- *
- * The real defect is that `Promise.all` REJECTS EARLY AND LEAVES THE LOSER
- * RUNNING. The surviving lane goes on decoding, converting and pushing frames
- * into an `Output` the caller is already tearing down — wasted work on a job
- * that has failed, and muxer errors raised against a half-cancelled output that
- * can outrank the cause in the log.
- *
- * `allSettled` waits for both, so teardown cannot start while a lane is still
- * writing. `onFailure` aborts the signal the lanes share, so the survivor stops
- * at its next checkpoint instead of running to completion. And the rethrow
- * prefers a real cause over a {@link CancelledError}, because the cancellation
- * is an EFFECT of the failure and reporting it would name the symptom.
- *
- * @param lanes - Started here, not before, so nothing is in flight if this
- *   throws synchronously.
- * @param onFailure - Called as soon as any lane rejects.
- */
-export async function settleLanes(
-  lanes: ReadonlyArray<() => Promise<void>>,
-  onFailure: () => void,
-): Promise<void> {
-  const settled = await Promise.allSettled(
-    lanes.map((lane) =>
-      lane().catch((cause: unknown) => {
-        onFailure()
-        throw cause
-      }),
-    ),
-  )
-  const failures = settled
-    .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
-    .map((result) => result.reason as unknown)
-  if (failures.length === 0) return
-  throw failures.find((cause) => !(cause instanceof CancelledError)) ?? failures[0]
-}
-
-export class CancelledError extends Error {
-  override readonly name = 'CancelledError'
-  constructor() {
-    super('The job was cancelled')
-  }
-}
-
 /** `exactOptionalPropertyTypes` makes an explicit `undefined` an error here. */
 function colourOption(branding: {
   readonly colour?: BrandingColour
@@ -260,39 +212,6 @@ export interface PipelineOptions {
 }
 
 /**
- * Turns an aborted signal into the one error every cancel path recognises.
- *
- * Exported because cancellation does not stop at the pipeline: inspection,
- * pre-flight and the finished-file verification all run outside it, and each
- * has to reach the same conclusion rather than its own (VH-57).
- */
-export function throwIfAborted(signal: AbortSignal | undefined): void {
-  if (signal?.aborted) throw new CancelledError()
-}
-
-/**
- * A kept range with each cut on the edge of the frame it falls in, so the
- * sound and the picture start and stop on the same instant (VH-95). Packet
- * metadata only: nothing is decoded to find them. Pre-flight's sound pass
- * takes the same range as the job, so both judge the same sound (VH-185).
- */
-export async function keptRangeOnFrames(
-  videoTrack: InputVideoTrack,
-  requested: KeptRange,
-): Promise<KeptRange> {
-  const packets = new EncodedPacketSink(videoTrack)
-  const frameAt = async (seconds: number): Promise<FrameSpan | null> => {
-    const packet = await packets.getPacket(seconds, { metadataOnly: true })
-    return packet ? { timestampSeconds: packet.timestamp, durationSeconds: packet.duration } : null
-  }
-  return snapKeptRangeToFrames(
-    requested,
-    await frameAt(requested.startSeconds),
-    await frameAt(requested.endSeconds),
-  )
-}
-
-/**
  * Runs the full video pipeline and returns the finished file.
  *
  * On cancellation or failure the output is abandoned and the workspace is
@@ -315,6 +234,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       log.info('pipeline', 'cancelled; workspace disposed')
       throw new CancelledError()
     }
+    if (cause instanceof Error) throw brandingError(cause)
     throw cause
   }
 }
@@ -378,6 +298,8 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
 
   // Passes A and B. The encode cannot start until the single linear gain is
   // known, and the gain is not knowable until the chain has been measured.
+  const audioConfigFor = (channelCount: number) =>
+    audioEncodingConfigFor(preset, { channelCount, sampleRate: OUTPUT_SAMPLE_RATE })
   let audioPlan: AudioPlan | null = null
   /** A part kept with too little sound to level: a silent job (VH-185). */
   let silentKeep: KeptSilence | null = null
@@ -398,7 +320,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
       // The job's exact audio config, so the gain allows for what THIS encode
       // will cost in loudness rather than aiming at the encoder's input
       // (VH-83).
-      (channelCount) => audioEncodingConfigFor(preset, channelCount),
+      audioConfigFor,
       // Measured on the kept part only: a trimmed-off minute of room tone or
       // applause must not drag the gain the viewer hears (VH-95).
       keptRange,
@@ -533,7 +455,9 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     carryTrackMetadata(audioTrack, noteLoss),
   ])
 
-  const videoSource = new VideoSampleSource(videoEncodingConfigFor(shape))
+  const videoSource = new VideoSampleSource(
+    videoEncodingConfigFor(shape, videoEncodingSettingsFor(shape)),
+  )
   output.addVideoTrack(videoSource, { frameRate: shape.frameRate, ...videoMetadata })
 
   // Spec 8.3.4: preserve creation metadata where the muxer supports it.
@@ -574,7 +498,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
    */
   let videoDelaySeconds = 0
   if (audioTrack && audioPlan) {
-    audioConfig = audioEncodingConfigFor(preset, audioPlan.channelCount)
+    audioConfig = audioConfigFor(audioPlan.channelCount)
     audioSource = new AudioSampleSource(audioConfig)
     output.addAudioTrack(audioSource, audioMetadata)
 
@@ -583,7 +507,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     // worse than leaving it alone. `null` is an unmeasurable encoder, not a
     // zero-delay one; both go uncompensated, only one of them is right to
     // (review R-03), and the warning is raised by `measureEncoderDelay`.
-    videoDelaySeconds = (await measureEncoderDelay(audioConfig)) ?? 0
+    videoDelaySeconds = (await measureEncoderDelay(audioConfig, ENCODER_DELAY_PROBE)) ?? 0
   }
 
   const timelineSeconds = timeline.timelineSeconds
@@ -596,7 +520,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
   // early: it is where the decode ended, never the start of the part kept.
   let soundEndSeconds: number | null = silentKeep?.decodedEndSeconds ?? null
 
-  const renderer = new BrandingRenderer(shape, options.backgroundColour)
+  const renderer = new ClipRenderer(shape, options.backgroundColour)
 
   // One failing lane must stop the other (VH-37). Both push into the same
   // `Output`, so a lane that keeps feeding one that is already cancelling
@@ -624,7 +548,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
   // track to completion first would make it buffer the whole of that track.
   const feedVideo = async (): Promise<void> => {
     if (opening) {
-      await feedBrandingVideo(opening, videoSource, videoDelaySeconds, renderer, laneSignal)
+      await feedClipVideo(opening, videoSource, videoDelaySeconds, renderer, laneSignal)
     }
 
     if (titleCard && cardSpan) {
@@ -649,7 +573,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
 
     const buildTrack = build ? await build.input.getPrimaryVideoTrack() : null
     const buildSink = buildTrack ? new VideoSampleSink(buildTrack) : null
-    const compositor = buildSink ? new BrandingCompositor(shape) : null
+    const compositor = buildSink ? new OverlayCompositor(shape) : null
     // The build is authored 16:9. A source of another shape gets it centred
     // rather than stretched; whatever it does not cover stays transparent, so
     // the picture shows through there.
@@ -731,7 +655,12 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     // `over-freeze` holds the last clean frame while the build runs over it,
     // so nothing the source showed is ever covered.
     if (mode === 'over-freeze' && canComposite) {
-      const frozen = await findFreezeFrame(sink, lastTrackTimestamp, shape.frameRate)
+      const frozen = await findFreezeFrame(
+        sink,
+        lastTrackTimestamp,
+        shape.frameRate,
+        CLEAN_FRAME_SETTINGS,
+      )
       if (frozen) {
         try {
           const step = 1 / shape.frameRate
@@ -761,7 +690,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     }
 
     if (closing) {
-      await feedBrandingVideo(
+      await feedClipVideo(
         closing,
         videoSource,
         closingOffset + videoDelaySeconds,
@@ -816,7 +745,13 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     }
 
     if (opening) {
-      await feedBrandingAudio(opening, emit, 0, { fadeIn: false, fadeOut: true }, laneSignal)
+      await feedClipAudio(
+        opening,
+        emit,
+        0,
+        { fadeIn: false, fadeOut: true, fadeMs: BOUNDARY_FADE_MS },
+        laneSignal,
+      )
     }
 
     if (titleCard) {
@@ -887,7 +822,13 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     await emitEach(processContent.flush())
 
     if (closing) {
-      await feedBrandingAudio(closing, emit, closingOffset, { fadeIn: true, fadeOut: false }, laneSignal)
+      await feedClipAudio(
+        closing,
+        emit,
+        closingOffset,
+        { fadeIn: true, fadeOut: false, fadeMs: BOUNDARY_FADE_MS },
+        laneSignal,
+      )
     }
     target.close()
   }
@@ -911,9 +852,10 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     // early is the file as it is. The index answers without a byte of media
     // being read.
     const endedShort = endedEarly(
-      { decodedEndSeconds: pictureEndSeconds, ...(await declaredExtent(videoTrack, keptRange)) },
-      audioTrack ? { decodedEndSeconds: soundEndSeconds, ...(await declaredExtent(audioTrack, keptRange)) } : null,
+      { decodedEndSeconds: pictureEndSeconds, ...(await declaredExtent(videoTrack, keptRange, KEPT_EDGE_TOLERANCE_SECONDS)) },
+      audioTrack ? { decodedEndSeconds: soundEndSeconds, ...(await declaredExtent(audioTrack, keptRange, KEPT_EDGE_TOLERANCE_SECONDS)) } : null,
       keptRange?.startSeconds ?? 0,
+      ENDS_EARLY_MARGIN_SECONDS,
     )
     if (endedShort) {
       log.warn('pipeline', 'the source stops before its index says', {

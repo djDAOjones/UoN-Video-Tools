@@ -13,7 +13,7 @@
  *     cp "samples/AMCS2007 MiaM.mp4" public/spike/declares-30-runs-30.303.mp4
  */
 
-import { inspectFile } from '../media/inspect'
+import { inspectFile } from '../adapters/source-file'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
 const log = document.getElementById('log') as HTMLPreElement

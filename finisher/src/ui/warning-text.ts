@@ -16,7 +16,7 @@
 import type { AudioWarning } from '../audio/warnings'
 import { DECODE_DAMAGE } from '../config/audio'
 import { t } from '../i18n'
-import type { Shortfall } from '../media/ends-early'
+import type { Shortfall } from '../../../shared/core/media/shortfall'
 import { formatClockTime, formatDuration } from './format'
 import { notification } from './notification'
 

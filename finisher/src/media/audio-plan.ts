@@ -10,13 +10,13 @@
  *      LRA decides whether the macro-leveller runs at all.
  *   B. Run steps 2-4 and measure what they leave behind — the first estimate.
  *   B'. Run the WHOLE chain at that estimate and correct it, until the number
- *      the chain really produces is on target. See `audio/gain-solve.ts`:
+ *      the chain really produces is on target. See `shared/core/audio/gain-solve.ts`:
  *      solving against a chain that does not limit is what put a real lecture
  *      0.75 LU below target while the synthetic corpus passed (VH-50).
  *      The first of these passes also encodes a sample of its own output,
  *      and every pass subtracts what that showed the codec costs — so "on
  *      target" means in the delivered file rather than at the encoder's input
- *      (VH-83, `codec-probe.ts`).
+ *      (VH-83, `shared/media/codec-probe.ts`).
  *   C. Apply steps 2-6 with the solved gain.
  *
  * Several passes are the longest wait before the encode starts. Measured on
@@ -35,19 +35,37 @@ import {
   type InputAudioTrack,
 } from 'mediabunny'
 
-import { AudioAnalyser, type AudioAnalysis } from '../audio/analyse'
-import { AudioChain } from '../audio/chain'
-import { DecodeDamageGate, type TimedBlock } from '../audio/decode-damage'
-import { solveChainGainDb } from '../audio/gain-solve'
-import { BLOCK_SECONDS } from '../audio/loudness'
-import { buildGainEnvelope, type GainEnvelope } from '../audio/macrolevel'
-import { GAP_SILENCE_BLOCK_SECONDS, LIMITER } from '../config/audio'
+import type { AudioAnalysis } from '../../../shared/core/audio/analyse'
+import { AudioChain } from '../../../shared/core/audio/chain'
+import { DecodeDamageGate, type TimedBlock } from '../../../shared/core/audio/decode-damage'
+import { solveChainGainDb } from '../../../shared/core/audio/gain-solve'
+import { BLOCK_SECONDS } from '../../../shared/core/audio/loudness'
+import { buildGainEnvelope, type GainEnvelope } from '../../../shared/core/audio/macrolevel'
 import { log } from '../../../shared/core/logger'
-import { applyBoundaryFade } from './branding'
-import { toPlanar, toSample } from './audio-frames'
-import { CodecProbe, limiterCeilingFor, type CodecCost } from './codec-probe'
-import { clipAudioBlock, keptAudioAnchorSeconds, type KeptRange } from './kept-range'
-import { AudioGapFiller } from './source-timeline'
+import {
+  clipAudioBlock,
+  keptAudioAnchorSeconds,
+  type KeptRange,
+} from '../../../shared/core/media/kept-range'
+import { AudioGapFiller } from '../../../shared/core/media/source-timeline'
+import { toPlanar, toSample } from '../../../shared/media/audio-frames'
+import { applyBoundaryFade } from '../../../shared/media/clips'
+import { CodecProbe, limiterCeilingFor, type CodecCost } from '../../../shared/media/codec-probe'
+import { AudioAnalyser } from '../audio/analyse'
+import {
+  BOUNDARY_FADE_MS,
+  CODEC_PROBE,
+  DECODE_DAMAGE,
+  GAIN_SOLVE,
+  GAP_SILENCE_BLOCK_SECONDS,
+  LIMITER,
+  LIMITER_CEILING_SETTINGS,
+  MACRO_LEVEL,
+  TARGET_INTEGRATED_LUFS,
+  WARNING_THRESHOLDS,
+  audioChainSettings,
+} from '../config/audio'
+import type { KeptSilence } from '../core/kept-silence'
 
 export interface AudioPlan {
   readonly analysis: AudioAnalysis
@@ -82,23 +100,6 @@ export interface AudioPlan {
    * carries a warning (VH-193).
    */
   readonly limiterBiteLu: number | null
-}
-
-/**
- * What a pass gives when the part kept holds too little sound to level
- * (VH-185), whether a trim kept it or the whole video is kept (VH-213): the
- * job is a silent one. Where the sound decoded there ends is still said, so a
- * sliver that decoded whole is never told as a file that stops early (VH-139).
- */
-export interface KeptSilence {
-  readonly silent: true
-  /** Where the last sound decoded in the part kept ends, or `null` when none decoded. */
-  readonly decodedEndSeconds: number | null
-  /**
-   * Present when nothing was trimmed, so the part kept is the whole video
-   * (VH-213): its way forward is not a trim's, and it is worded apart.
-   */
-  readonly whole?: true
 }
 
 /** What one traversal produced. */
@@ -168,7 +169,7 @@ async function traverse(
 ): Promise<Traversal> {
   const analyser = new AudioAnalyser({ sampleRate, channelCount })
   const sink = new AudioSampleSink(track)
-  const gate = silenceDamage ? new DecodeDamageGate() : null
+  const gate = silenceDamage ? new DecodeDamageGate(DECODE_DAMAGE.aboveDbfs) : null
   // Every pass fills gaps identically, or the short-term curve this pass
   // produces would be indexed differently from the envelope pass C applies
   // (VH-74) — including a hole that spans a trim's in-point.
@@ -360,12 +361,7 @@ export async function planAudio(
     return keptSilence(source, range)
   }
   const { analysis } = source
-  const envelope = buildGainEnvelope({
-    integratedLufs: analysis.integratedLufs,
-    loudnessRangeLu: analysis.loudnessRangeLu,
-    shortTermLufs: analysis.shortTermLufs,
-    stepSeconds: analysis.stepSeconds,
-  })
+  const envelope = buildGainEnvelope(analysis, MACRO_LEVEL)
 
   /** What the codec was measured to cost, once it has been. */
   let codec: CodecCost | null = null
@@ -381,7 +377,7 @@ export async function planAudio(
    */
   let limiterCeilingDbtp: number = LIMITER.ceilingDbtp
 
-  const solution = await solveChainGainDb(async (candidateGainDb) => {
+  const measure = async (candidateGainDb: number | null): Promise<number> => {
     // Probed ONCE, on the first pass that runs the chain as it will be
     // encoded. The cost is a property of the programme's spectrum far more
     // than of a few tenths of a decibel of gain — 0.379 and 0.384 LU on the
@@ -394,6 +390,8 @@ export async function planAudio(
       candidateGainDb !== null && encodingFor && !probed && !signal?.aborted
         ? await CodecProbe.open({
             config: encodingFor(channelCount),
+            settings: CODEC_PROBE,
+            clippingDbtp: WARNING_THRESHOLDS.clippingDbtp,
             sampleRate,
             channelCount,
             // The chain returns every frame it is given — the limiter's
@@ -415,7 +413,7 @@ export async function planAudio(
           channelCount,
           envelope,
           gainDb: candidateGainDb,
-          limiterCeilingDbtp,
+          ...audioChainSettings(limiterCeilingDbtp),
         }),
         signal,
         range,
@@ -447,7 +445,7 @@ export async function planAudio(
         // by more than the standing allowance would put the finished file over
         // the ceiling and have the job refused at the end (VH-83).
         const ceilingProbedUnder = limiterCeilingDbtp
-        limiterCeilingDbtp = limiterCeilingFor(codec?.overshootDb ?? null)
+        limiterCeilingDbtp = limiterCeilingFor(codec?.overshootDb ?? null, LIMITER_CEILING_SETTINGS)
         // If that moved the ceiling, the loudness just measured belongs to a
         // chain the job will not run: a lower ceiling limits harder. Were it
         // inside tolerance the solver would accept this gain on the strength
@@ -462,7 +460,8 @@ export async function planAudio(
     // fixed-point lands the delivered file on target instead of the encoder's
     // input. An unmeasured cost is zero: the chain is aimed as before.
     return measured.analysis.integratedLufs - (codec?.costLu ?? 0)
-  })
+  }
+  const solution = await solveChainGainDb(measure, TARGET_INTEGRATED_LUFS, GAIN_SOLVE)
 
   const round = (value: number): number | null =>
     Number.isFinite(value) ? Math.round(value * 100) / 100 : null
@@ -577,8 +576,14 @@ export function createContentAudioProcessor(
   },
 ): ContentAudioProcessor {
   const { sampleRate, channelCount, envelope, gainDb, limiterCeilingDbtp } = plan
-  const chain = new AudioChain({ sampleRate, channelCount, envelope, gainDb, limiterCeilingDbtp })
-  const gate = new DecodeDamageGate()
+  const chain = new AudioChain({
+    sampleRate,
+    channelCount,
+    envelope,
+    gainDb,
+    ...audioChainSettings(limiterCeilingDbtp),
+  })
+  const gate = new DecodeDamageGate(DECODE_DAMAGE.aboveDbfs)
   const gaps = new AudioGapFiller(sampleRate, channelCount, options.keptAudioAnchorSeconds)
   let emittedFrames = 0
 
@@ -596,6 +601,7 @@ export function createContentAudioProcessor(
       sampleRate,
       fadeIn: options.fadeIn,
       fadeOut: options.fadeOut,
+      fadeMs: BOUNDARY_FADE_MS,
     })
 
     const output = toSample(processed, sampleRate, options.offsetSeconds + chunkStartSeconds)

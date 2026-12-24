@@ -41,7 +41,7 @@ frame's colour is premultiplied, and it is not a bug on its way out.
 
 255 is correct, so Gecko is the one in the right; that does not help. No
 `drawImage` call renders the same picture in all three, which is why
-`src/media/composite.ts` does the blend on the CPU instead of the GPU.
+`shared/media/composite.ts` does the blend on the CPU instead of the GPU.
 
 **Moving the blend to the CPU did not finish the job.** The same disagreement
 reappears where the branding pixels leave the frame, and every route out of a
@@ -130,7 +130,7 @@ What the closings actually turned out to need, and openings probably will too:
 - **One master, scaled at runtime**, rather than a rendered variant per
   resolution and frame rate. Only one was ever delivered for the closings.
 - **The premultiplied composite**, if the opening has a transparent build. See
-  `src/media/composite.ts`; canvas `drawImage` gets this wrong.
+  `shared/media/composite.ts`; canvas `drawImage` gets this wrong.
 - **No audio bed.** Spec §4.4 requires one mastered at −16 LUFS; the real
   closings have no audio at all, which the maintainer confirms is intended.
   The opening placeholders still carry a bed, measuring −15.99.

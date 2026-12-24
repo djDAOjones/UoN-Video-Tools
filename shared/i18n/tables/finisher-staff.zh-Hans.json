@@ -1913,7 +1913,7 @@
       "status": "machine"
     },
     "statement.limits.items.1": {
-      "text": "中文和马来文页面由机器翻译而成。我们正在请通晓相应语言的同事核对译文，在核对完成之前，部分用语可能有误。",
+      "text": "中文和马来文页面由机器翻译而成。两种译文都还没有经过会说相应语言的人核对，因此部分措辞可能有误。",
       "status": "machine"
     },
     "statement.limits.items.2": {

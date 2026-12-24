@@ -9,14 +9,14 @@
  * sentence and a next step. No DOM here: the worker imports it.
  */
 
-import { UnreadableFileError, type UnreadableReason } from '../media/inspect'
-import { KeptRangeError, type KeptRangeReason } from '../media/kept-range'
+import { KeptRangeError, type KeptRangeReason } from '../../../shared/core/media/kept-range'
+import { UnreadableFileError, type UnreadableReason } from '../../../shared/core/media/unreadable-file'
 
 /** The failures the page has a sentence for. */
 export type FailureCode =
-  /** The source could not be read; the message says why (inspect.ts). */
+  /** The source could not be read; the message says why (`config/unreadable-file.ts`). */
   | 'unreadable-source'
-  /** The trim could not be honoured; the message says why (kept-range.ts). */
+  /** The trim could not be honoured; the message says why (`shared/core/media/kept-range.ts`). */
   | 'bad-trim'
   /** The planner could not bring the sound to target before any encode. */
   | 'unlevellable'

@@ -23,7 +23,7 @@
 ### Environment
 
 - The working copy is the owner's pinned OneDrive checkout, `core.fileMode` false; a change no session made is reported, never committed. Recovery: `finisher/DEV-INFRASTRUCTURE.md`, its toolchain-stall section.
-- Every file belongs to one ledger, by its folder: `finisher/` to VH, `name-graphics/` to VNG, the rest to UVT. An item changes only what its ledger owns. `shared/` is common to every tool: code moves there when a second tool needs it, a change there is a parent item, and it closes only with every tool's gate green. Shared source is not a dependency.
+- Every file belongs to one ledger, by its folder: `finisher/` to VH, `name-graphics/` to VNG, the rest to UVT. An item changes only what its ledger owns. `shared/` is every tool's base: general code starts there, a tool keeps only its own, a change there is a parent item, and it closes only with every tool's gate green. Shared source is not a dependency.
 - The owner owns structure and design: do the work; explain only when asked.
 - `CLAUDE.local.md` holds personal instructions; harness memories are not the record.
 - A person checks by hand what no tool can (what Clipchamp accepts, real browsers, the Xerte upload), recorded as a person's.
@@ -47,4 +47,4 @@
 
 ## Signed
 
-- Owner (delegated, not reviewed): Joe, 2026-11-27 — see the parent's PLAN-11, VNG-14
+- Owner (delegated, not reviewed): Joe, 2026-11-27 — see the parent's PLAN-11, VNG-14; PLAN-22, 2026-12-24

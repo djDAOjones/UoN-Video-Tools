@@ -18,7 +18,7 @@
  */
 
 import { STUDENT_IDS_MAX, STUDENT_ID_DIGITS, STUDENT_ID_FOLD, STUDENT_ID_PATTERN } from '../config/cards'
-import type { LanguageTag } from '../config/languages'
+import type { LanguageTag } from '../../../shared/core/language/languages'
 import type { VideoKind } from '../config/video-kind'
 import { sentenceGap, t, textIn } from '../i18n'
 import {

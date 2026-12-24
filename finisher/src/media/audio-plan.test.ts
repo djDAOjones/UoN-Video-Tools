@@ -10,9 +10,9 @@
 import { AudioSample } from 'mediabunny'
 import { describe, expect, it } from 'vitest'
 
+import type { KeptRange } from '../../../shared/core/media/kept-range'
 import { LIMITER } from '../config/audio'
 import { createContentAudioProcessor, type AudioPlan } from './audio-plan'
-import type { KeptRange } from './kept-range'
 
 const SAMPLE_RATE = 48000
 const CHANNELS = 2

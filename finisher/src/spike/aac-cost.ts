@@ -22,15 +22,17 @@ import {
   Output,
 } from 'mediabunny'
 
-import { AudioAnalyser, type AudioAnalysis } from '../audio/analyse'
-import { AudioChain } from '../audio/chain'
-import { PRESETS, type PresetId } from '../config/presets'
-import { toPlanar, toSample } from '../media/audio-frames'
+import type { AudioAnalysis } from '../../../shared/core/audio/analyse'
+import { AudioChain } from '../../../shared/core/audio/chain'
+import { AudioAnalyser } from '../audio/analyse'
+import { CODEC_PROBE, audioChainSettings } from '../config/audio'
+import { OUTPUT_SAMPLE_RATE, PRESETS, type PresetId } from '../config/presets'
+import { toPlanar, toSample } from '../../../shared/media/audio-frames'
 import { planAudio } from '../media/audio-plan'
-import { WindowRouter, planProbeWindows } from '../media/codec-probe'
-import { audioEncodingConfigFor } from '../media/encoding'
-import { openInput } from '../media/inspect'
-import { AudioGapFiller } from '../media/source-timeline'
+import { WindowRouter, planProbeWindows } from '../../../shared/media/codec-probe'
+import { audioEncodingConfigFor } from '../../../shared/media/encoding'
+import { openInput } from '../adapters/source-file'
+import { AudioGapFiller } from '../../../shared/core/media/source-timeline'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
 const log = document.getElementById('log') as HTMLPreElement
@@ -80,7 +82,12 @@ async function roundTrip(
     format: new Mp4OutputFormat({ fastStart: false }),
     target: new BufferTarget(),
   })
-  const source = new AudioSampleSource(audioEncodingConfigFor(PRESETS[presetId], channels.length))
+  const source = new AudioSampleSource(
+    audioEncodingConfigFor(PRESETS[presetId], {
+      channelCount: channels.length,
+      sampleRate: OUTPUT_SAMPLE_RATE,
+    }),
+  )
   output.addAudioTrack(source)
   await output.start()
 
@@ -142,7 +149,7 @@ try {
     channelCount,
     envelope: plan.envelope,
     gainDb: plan.gainDb,
-    limiterCeilingDbtp: plan.limiterCeilingDbtp,
+    ...audioChainSettings(plan.limiterCeilingDbtp),
   })
   const gaps = new AudioGapFiller(sampleRate, channelCount)
   const blocks: Float32Array[][] = []
@@ -175,7 +182,7 @@ try {
   // What the PRODUCT's probe would have said: its own windows, its own router.
   {
     const total = processed[0]?.length ?? 0
-    const planned = planProbeWindows(total, sampleRate)
+    const planned = planProbeWindows(total, sampleRate, CODEC_PROBE)
     const router = new WindowRouter(planned)
     const pieces: Float32Array[][] = []
     const size = 1024

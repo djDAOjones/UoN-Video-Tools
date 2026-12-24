@@ -12,13 +12,20 @@
 
 import { EncodedPacketSink } from 'mediabunny'
 
-import { PEAK_RESCUE, TARGET_INTEGRATED_LUFS, TRUE_PEAK_CEILING_DBTP } from '../config/audio'
-import { resolveBrandingBase } from '../config/branding'
+import { peakRescueTrimDb, verifyOutputAudio } from '../../../shared/core/media/output-verification'
+import {
+  INTEGRATED_TOLERANCE_LU,
+  OUTPUT_AUDIO_TARGET,
+  PEAK_RESCUE,
+  TARGET_INTEGRATED_LUFS,
+  TRUE_PEAK_CEILING_DBTP,
+} from '../config/audio'
+import { resolveBrandingBase } from '../adapters/branding-base'
 import { PRESETS, outputShapeFor } from '../config/presets'
 import { measureLoudness } from '../acceptance/measure'
-import { inspectFile, openInput } from '../media/inspect'
-import { OpfsWorkspace } from '../media/opfs'
-import { peakRescueTrimDb, verifyOutputAudio } from '../media/output-verification'
+import { inspectFile, openInput } from '../adapters/source-file'
+import { JOB_STORE } from '../config/job-store'
+import { OpfsWorkspace } from '../../../shared/media/opfs'
 import { runPipeline } from '../media/pipeline'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
@@ -77,7 +84,7 @@ try {
     videoBitrateBps: report.video.averageBitrateBps,
     sourceFrameRate: report.video.conform.sourceFrameRate,
   })
-  workspace = await OpfsWorkspace.open('spike-real')
+  workspace = await OpfsWorkspace.open('spike-real', JOB_STORE)
 
   const startedAt = performance.now()
   const result = await runPipeline({
@@ -104,14 +111,15 @@ try {
 
   const after = await measureLoudness(result.file)
   if (after) {
-    const onTarget = Math.abs(after.integratedLufs - TARGET_INTEGRATED_LUFS) <= 0.5
+    const onTarget =
+      Math.abs(after.integratedLufs - TARGET_INTEGRATED_LUFS) <= INTEGRATED_TOLERANCE_LU
     const peakOk = after.truePeakDbtp <= TRUE_PEAK_CEILING_DBTP
     if (!onTarget) failures++
     // With a rescue forced, the file judged is the rescued one, below.
     if (!peakOk && !(forcedTrimDb > 0)) failures++
     say(
       `      loudness ${after.integratedLufs.toFixed(3)} LUFS ` +
-        `(target ${TARGET_INTEGRATED_LUFS} ±0.5) ${onTarget ? 'PASS' : 'FAIL'}`,
+        `(target ${TARGET_INTEGRATED_LUFS} ±${INTEGRATED_TOLERANCE_LU}) ${onTarget ? 'PASS' : 'FAIL'}`,
     )
     say(
       `      true peak ${after.truePeakDbtp.toFixed(2)} dBTP ` +
@@ -169,13 +177,13 @@ try {
           `true peak ${again.truePeakDbtp.toFixed(2)} dBTP (down ${peakDrop.toFixed(2)})`,
       )
       if (attempt >= PEAK_RESCUE.attempts || again.truePeakDbtp <= TRUE_PEAK_CEILING_DBTP) break
-      const next = peakRescueTrimDb(again, trimmedDb)
+      const next = peakRescueTrimDb(again, OUTPUT_AUDIO_TARGET, PEAK_RESCUE, trimmedDb)
       if (next === null) break
       trimmedDb = next
       remade = await result.remakeSoundQuieter(trimmedDb)
       again = await measureLoudness(remade)
     }
-    const verdict = verifyOutputAudio(again, PEAK_RESCUE.loudnessToleranceLu)
+    const verdict = verifyOutputAudio(again, OUTPUT_AUDIO_TARGET, PEAK_RESCUE.loudnessToleranceLu)
     if (!verdict.ok) failures++
     say(
       `      the rescued file ${verdict.ok ? 'passes the output check PASS' : `fails: ${verdict.code} FAIL`}`,

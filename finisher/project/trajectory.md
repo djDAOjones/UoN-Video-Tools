@@ -11,6 +11,8 @@
 ## Outside the phases — the shared base, the owner's word of 2026-12-24
 
 - VH-260 — the University's colours, logo and Lora, and the language key, read from `../shared/`, this tool's copies deleted; the four builds' logo, font, stylesheet and masters byte for byte as before; a test fails when the logo or font is not found (2026-12-24) — see decisions
+- VH-261 — the language compiler, the `Intl` writers, the language names, the switcher's segments and the saved-language routines read from `../shared/core/language/`, this tool's copies deleted; every word, the saved languages and the worker's code the same (2026-12-24) — see decisions
+- VH-263 — the save neither writes to nor removes a file it could not read, so the person's own file is safe there; a file Chrome empties as it is picked is still open, wish VH-263.1 (2026-12-24) — see decisions
 
 ## Outside the phases — pm-skills 5.1.7, the owner's word of 2026-12-23
 
@@ -45,6 +47,7 @@
 - VH-258 — 0.4.3 cut on the owner's word, "Yes, cut 0.4.3": VH-257's plain title card for Other video with UVT-20's Chinese and Malay; the version by `npm version`, tag `finisher-v0.4.3`, a Xerte zip per edition from a clean worktree of the tag (2026-12-12) — see decisions
 - VH-14 — 0.4.3 live on both Xerte pages, uploaded on the owner's word through their signed-in browser, the eight changed files per page and `index.html` last; each page checked in Chrome: the version line, every closing with no 404, a job to Save, and the student page's plain title card made (2026-12-12) — see decisions
 - VH-259 — the specification caught up on the owner's approval: the two editions, Other video's plain card and the peak remake, ten edits word for word from the draft; its budget raised to 8,500 (2026-12-13) — see decisions
+- VH-264 — both editions' accessibility statements say that no one who speaks Chinese or Malay has checked those pages yet, in place of colleagues being asked, in all three languages; the two translations are unchecked machine drafts (UVT-46); the statements' last update is 24 December (2026-12-24) — see decisions
 
 ## Staff and student editions, and the shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 

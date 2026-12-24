@@ -1,0 +1,77 @@
+// Checkbox: its styles, for `ui/checkbox.tsx` (UVT-38), from RE in Schools' `src/styles/app.css` at `af2e6f9e`. A tool
+// loads this sheet after its Carbon theme, and includes `styles` after the kit's own.
+@use '@carbon/react/scss/components/form';
+@use '@carbon/react/scss/components/checkbox';
+
+/// Carbon hides its input in a clipped 1 px box and draws a 16 px one on the label: the target is measured at 1 px, the
+/// page's focus outline falls where no one sees it, and forced colours take the drawn state away. The system's own box
+/// is drawn instead, at the target's size, and the label beside it still ticks it.
+@mixin styles {
+  .checkbox .cds--checkbox-wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    column-gap: var(--spacing-04);
+    margin: 0;
+  }
+
+  .checkbox .cds--checkbox {
+    position: static;
+    flex: none;
+    overflow: visible;
+    margin: 0;
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
+    clip: auto;
+    white-space: normal;
+    accent-color: var(--interactive);
+    cursor: pointer;
+  }
+
+  // Locked, the system's box is so faint that neither its edge nor its tick is seen (1.4.11), so it is drawn here: a
+  // dashed edge, as a locked button has, and a tick, both lines and no fill, which forced colours keep.
+  .checkbox .cds--checkbox:disabled {
+    display: grid;
+    place-content: center;
+    border: var(--border-width) dashed var(--border-subtle);
+    appearance: none;
+    color: var(--text-secondary);
+    cursor: not-allowed;
+  }
+
+  .checkbox .cds--checkbox:disabled:checked::before {
+    inline-size: var(--spacing-04);
+    block-size: var(--spacing-06);
+    border: solid currentcolor;
+    border-width: 0 var(--border-width-emphasis) var(--border-width-emphasis) 0;
+    content: '';
+    transform: translateY(-10%) rotate(45deg);
+  }
+
+  .checkbox .cds--checkbox-label {
+    flex: 1 1 0;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--target-min);
+    padding: 0;
+  }
+
+  .checkbox .cds--checkbox-label::before,
+  .checkbox .cds--checkbox-label::after {
+    content: none;
+  }
+
+  .checkbox .cds--checkbox-label-text {
+    max-inline-size: var(--measure);
+    padding: 0;
+    font-size: var(--type-body);
+    line-height: var(--line-height-body);
+    overflow-wrap: anywhere;
+  }
+
+  // Beneath the label's words, not the box.
+  .checkbox > .help {
+    max-inline-size: var(--measure);
+    margin-inline-start: calc(var(--target-min) + var(--spacing-04));
+  }
+}
