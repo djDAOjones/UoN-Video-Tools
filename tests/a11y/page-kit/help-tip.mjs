@@ -1,2 +1,269 @@
-// Help tip's declarations (UVT-41), which page-kit.mjs joins to its own. None until it is built.
-export const helpTip = () => ({ states: [], keyboardFunctions: [], journeys: [] });
+// The help tip's declarations (UVT-41), which page-kit.mjs joins to its own: shared/gallery/parts/help-tip.tsx, both
+// tips closed, and each open, in each scheme.
+/* global document, window, getComputedStyle, matchMedia -- in the callbacks page.evaluate runs in the browser */
+import { measure } from './mends.mjs';
+
+const TIPS = {
+  format: { id: '#example-format', name: 'About the format', words: ['The example is one file, which holds its picture and its sound.'] },
+  title: { id: '#example-title-tip', name: 'About the title', words: ['The title is drawn over the first picture, and is read out where the example is listed.'] },
+};
+const BESIDE = 'Saves the example in a format that plays on every computer.';
+const LINK = 'the page about opening the example on an older computer';
+const button = (tip) => `button[aria-controls="${TIPS[tip].id.slice(1)}"]`;
+const SAVE = 'main p > button';
+const FIELD = '#example-title';
+
+// Both closed; the one beside words open; the one beside the field open.
+const FORMS = {
+  'page-kit-help-tip': { scheme: 'light', open: null },
+  'page-kit-help-tip-dark': { scheme: 'dark', open: 'format' },
+  'page-kit-help-tip-open': { scheme: 'light', open: 'format' },
+  'page-kit-help-tip-field': { scheme: 'dark', open: 'title' },
+};
+
+// Captured with Playwright's ariaSnapshot from the gate's own build, 2026-12-24, and reviewed against the section: each
+// "?" named for what it explains, whether it is open, and its words after it only when it is.
+const expanded = (open, tip) => (open === tip ? ' [expanded]' : '');
+const snapshot = ({ open, saved = '' }) => `
+- main:
+  - heading "Help tip" [level=1]
+  - heading "Beside words" [level=2]
+  - paragraph: ${BESIDE}
+  - button "${TIPS.format.name}"${expanded(open, 'format')}: "?"${open === 'format' ? `
+  - paragraph: ${TIPS.format.words[0]}
+  - paragraph:
+    - text: If a computer cannot open it, see
+    - link "${LINK}":
+      - /url: https://example.org/format
+    - text: ", which has other ways."` : ''}
+  - paragraph:
+    - button "Save the example"
+  - status${saved && `: "${saved}"`}
+  - heading "Beside a field" [level=2]
+  - region "1. Name the example":
+    - heading "1. Name the example" [level=3]
+    - text: Title
+    - textbox "Title"
+    - alert
+    - button "${TIPS.title.name}"${expanded(open, 'title')}: "?"${open === 'title' ? `
+    - paragraph: ${TIPS.title.words[0]}` : ''}`;
+
+// Which tip is open, by its button and by its words, which must agree; the focused control's name, null on the page
+// itself; and what the button beneath has said.
+const read = (page) => page.evaluate((tips) => {
+  const open = Object.entries(tips).filter(([, { id }]) => {
+    const [words, mark] = [document.querySelector(id), document.querySelector(`button[aria-controls="${id.slice(1)}"]`)];
+    const [shown, said] = [words.getClientRects().length > 0, mark.getAttribute('aria-expanded') === 'true'];
+    if (shown !== said) throw new Error(`${id} is ${shown ? '' : 'not '}shown and its button says ${said}`);
+    return shown;
+  }).map(([name]) => name);
+  const e = document.activeElement;
+  return { open: open[0] ?? null, on: !e || e === document.body ? null : (e.getAttribute('aria-label') ?? (e.labels?.[0] ?? e).textContent.trim()), said: document.querySelector('.gallery-status').textContent };
+}, TIPS);
+
+// What is not as the styles have it, in words: each "?" a square target beside what it explains, never under it; the
+// open words beneath both, inside the page, over nothing, with what follows below them; the open "?" filled.
+const faults = async (page, open) => {
+  const boxes = await page.evaluate((tips) => Object.entries(tips).map(([name, { id }]) => {
+    const words = document.querySelector(id);
+    const tip = words.closest('.help-tip');
+    const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+    const next = name === 'format' ? document.querySelector('main p > button') : null;
+    return { name, beside: box(tip.querySelector('.help-tip-beside')), mark: box(tip.querySelector('button')), words: box(words), next: next && box(next), position: getComputedStyle(words).position, wide: document.documentElement.clientWidth };
+  }), TIPS);
+  const wrong = [];
+  for (const { name, beside, mark, words, next, position, wide } of boxes) {
+    if (mark.right - mark.left < 44 || mark.bottom - mark.top < 44 || mark.left < beside.right || mark.top >= beside.bottom || mark.bottom <= beside.top || mark.right > wide) wrong.push(`the "?" of ${name} is not beside what it explains`);
+    if (name === open && (position !== 'static' || words.top < Math.max(mark.bottom, beside.bottom) || words.right > wide || (next && next.top < words.bottom))) wrong.push(`the words of ${name} do not stand in the page's flow`);
+  }
+  if (await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) return wrong;
+  const marks = await measure(page, Object.keys(TIPS).map(button));
+  const grounds = await measure(page, ['main', '.step']);
+  marks.forEach((mark, i) => {
+    const name = Object.keys(TIPS)[i];
+    if (mark.words < 7 || mark.edge < 3) wrong.push(`the "?" of ${name} is ${mark.words.toFixed(2)}:1, its edge ${mark.edge.toFixed(2)}:1`);
+    if ((mark.ground !== grounds[i].ground) !== (name === open)) wrong.push(`the "?" of ${name} does not show whether it is open`);
+  });
+  if (open) {
+    const [words] = await measure(page, [TIPS[open].id]);
+    if (words.words < 7 || words.edge < 3) wrong.push(`the words of ${open} are ${words.words.toFixed(2)}:1, their edge ${words.edge.toFixed(2)}:1`);
+  }
+  return wrong;
+};
+
+// The "?" under the pointer and held down, whose colours no resting state shows; the press is let go elsewhere.
+const pressed = async (page) => {
+  if (await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) return [];
+  const faint = [];
+  const look = async (when) => { const [mark] = await measure(page, [button('format')]); if (mark.words < 7) faint.push(`the "?" ${when} is ${mark.words.toFixed(2)}:1`); };
+  await page.locator(button('format')).hover();
+  await look('under the pointer');
+  await page.mouse.down();
+  await look('held down');
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  return faint;
+};
+
+// A tip closes as focus lands elsewhere, so an open one is reached by the walk only where nothing focusable stands
+// before it: the words' own, whose "?" is the page's first control. The field's holds nothing to reach.
+const prove = (open, toTop) => async (page) => {
+  await page.locator(button('format')).waitFor();
+  const wrong = open ? [] : await pressed(page);
+  if (open) {
+    await page.locator(button(open)).click();
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await toTop(page);
+  }
+  wrong.push(...(await faults(page, open)));
+  if ((await read(page)).open !== open) wrong.push(`the tip open is not ${open}`);
+  if (wrong.length) throw new Error(`the tips are not drawn as they should be: ${wrong.join('; ')}`);
+};
+
+const openAndShut = (tip) => ({
+  name: `open ${TIPS[tip].name} and shut it again by its button`,
+  run: async ({ page }) => {
+    const seen = [];
+    if ((await read(page)).open === tip) await page.locator(button(tip)).click();
+    for (let i = 0; i < 2; i += 1) {
+      await page.locator(button(tip)).click();
+      seen.push(await read(page));
+    }
+    return seen[0].open === tip && seen[1].open === null && seen.every((s) => s.on === TIPS[tip].name);
+  },
+});
+// What stands under an open tip moves up as the tip closes: a press on it must reach it all the same.
+const pressBeneath = {
+  name: 'press the button beneath an open tip once, which does its work and closes the tip',
+  run: async ({ page }) => {
+    if ((await read(page)).open !== 'format') await page.locator(button('format')).click();
+    const before = (await read(page)).open;
+    await page.locator(SAVE).click();
+    const after = await read(page);
+    return before === 'format' && after.open === null && after.said === 'Saved: 1.';
+  },
+};
+
+export const helpTip = ({ path, setup, toTop, same }) => ({
+  states: Object.entries(FORMS).map(([name, { scheme, open }]) => ({
+    name,
+    path: path('help-tip'),
+    setup: setup(scheme, prove(open, toTop)),
+    snapshot: snapshot({ open }),
+    keeps: {
+      content: [
+        'h1', 'h2:nth-of-type(1)', '.help-tip-beside > p', button('format'), SAVE, 'h2:nth-of-type(2)', '.step-title', 'label[for="example-title"]', FIELD, button('title'),
+        ...(open ? [`${TIPS[open].id} p:nth-child(1)`] : []), ...(open === 'format' ? [`${TIPS.format.id} p:nth-child(2)`, `${TIPS.format.id} a`] : []),
+      ],
+      functions: [openAndShut('format'), openAndShut('title'), pressBeneath],
+    },
+    interactions: [
+      ...Object.keys(TIPS).filter((tip) => tip !== open).map((tip) => ({ name: `open ${TIPS[tip].name}`, run: ({ page }) => page.locator(button(tip)).click(), snapshot: snapshot({ open: tip }) })),
+      ...(open ? [{ name: `close ${TIPS[open].name}`, run: ({ page }) => page.locator(button(open)).click(), snapshot: snapshot({ open: null }) }] : []),
+      { name: 'press the button beneath', run: ({ page }) => page.locator(SAVE).click(), snapshot: snapshot({ open: null, saved: 'Saved: 1.' }) },
+    ],
+  })),
+  keyboardFunctions: [
+    ...['Enter', 'Space'].map((key) => ({
+      name: `page-kit-help-tip-${key.toLowerCase()}`,
+      state: 'page-kit-help-tip',
+      steps: [{ focus: button('format') }, { press: key }],
+      check: async ({ page }) => same(await read(page), { open: 'format', on: TIPS.format.name, said: '' }),
+    })),
+    {
+      name: 'page-kit-help-tip-escape',
+      state: 'page-kit-help-tip',
+      steps: [{ focus: button('format') }, { press: 'Enter' }, { press: 'Tab' }, { press: 'Escape' }],
+      check: async ({ page }) => same(await read(page), { open: null, on: TIPS.format.name, said: '' }),
+    },
+  ],
+  journeys: [
+    {
+      // Focus and the tip (2.4.3). Opening leaves focus on the "?"; its link comes next; focus going on past it, or back
+      // before it, closes it and stays where it went. Escape closes it from the "?", from its words or with focus nowhere,
+      // each time giving focus to the "?"; and where another control has focus, closes it and leaves focus there. A press
+      // on its own words leaves it open; one outside both closes it. Nothing opens on hover or focus alone.
+      name: 'page-kit-help-tip-order',
+      method: 'j-order',
+      rows: ['2.4.3'],
+      run: async ({ page, open, record, tab }) => {
+        const [mark, words] = [button('title'), TIPS.format.id];
+        const steps = {};
+        const see = async (what, due) => { const { open: tip, on } = await read(page); steps[what] = { tip, on, ok: same([tip, on], due) }; };
+        const [name, titleName] = [TIPS.format.name, TIPS.title.name];
+        const fresh = async () => { await open('page-kit-help-tip'); await page.locator(button('format')).focus(); await page.keyboard.press('Enter'); };
+
+        await open('page-kit-help-tip');
+        await page.locator(button('format')).hover();
+        await see('hover', [null, null]);
+        await tab();
+        await see('focus alone', [null, name]);
+        await page.keyboard.press('Enter');
+        await see('opened', ['format', name]);
+        await tab();
+        await see('on to its link', ['format', LINK]);
+        await tab();
+        await see('on past it', [null, 'Save the example']);
+        await open('page-kit-help-tip');
+        await page.locator(mark).focus();
+        await page.keyboard.press('Enter');
+        await see('the other opened', ['title', titleName]);
+        await tab(true);
+        await see('back before it', [null, 'Title']);
+
+        await fresh();
+        await page.keyboard.press('Escape');
+        await see('Escape on the "?"', [null, name]);
+        await fresh();
+        await tab();
+        await page.keyboard.press('Escape');
+        await see('Escape on its link', [null, name]);
+        await fresh();
+        await page.locator(`${words} p`).first().click();
+        await see('a press on its words', ['format', null]);
+        await page.keyboard.press('Escape');
+        await see('Escape with focus nowhere', [null, name]);
+        // Focus on another control with the tip still open is what a press not yet let go gives.
+        await fresh();
+        const save = await page.locator(SAVE).boundingBox();
+        await page.mouse.move(save.x + save.width / 2, save.y + save.height / 2);
+        await page.mouse.down();
+        await see('a press held on another control', ['format', 'Save the example']);
+        await page.keyboard.press('Escape');
+        await see('Escape on another control', [null, 'Save the example']);
+        await page.mouse.up();
+        await fresh();
+        await page.locator('h1').click();
+        await see('a press outside', [null, null]);
+        record('2.4.3', Object.values(steps).every((s) => s.ok), `the tip opens by a press alone, keeps focus on its button, and closes as focus, Escape or a press leaves it: ${JSON.stringify(steps)}`);
+      },
+    },
+    {
+      // What a tip opens is read out (4.1.3): in a polite live region that is there, and empty, before the press, the same
+      // element after it, holding the words, with focus left where it was; empty again once it is closed.
+      name: 'page-kit-help-tip-announced',
+      method: 'j-forms',
+      rows: ['4.1.3'],
+      run: async ({ page, open, record }) => {
+        const seen = [];
+        for (const [tip, { id, name, words }] of Object.entries(TIPS)) {
+          await open('page-kit-help-tip');
+          const region = () => page.evaluate((selector) => {
+            const live = document.querySelector(selector).parentElement;
+            const same = (window.__live ??= live) === live;
+            return { same, live: live.getAttribute('aria-live'), says: live.innerText.trim() };
+          }, id);
+          const before = await region();
+          await page.locator(button(tip)).focus();
+          await page.keyboard.press('Enter');
+          const [after, { on }] = [await region(), await read(page)];
+          await page.keyboard.press('Enter');
+          const closed = await region();
+          seen.push({ tip, before, after, on, closed, ok: [before, after, closed].every((r) => r.same && r.live === 'polite') && before.says === '' && after.says.startsWith(words[0]) && on === name && closed.says === '' });
+        }
+        record('4.1.3', seen.every((s) => s.ok), `each tip's words come in a live region that was there and empty, focus staying on its button: ${JSON.stringify(seen)}`);
+      },
+    },
+  ],
+});

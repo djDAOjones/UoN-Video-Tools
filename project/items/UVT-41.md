@@ -25,7 +25,7 @@ in one.
 
 Updated: 2026-12-24
 
-Next step: once UVT-25's stage 5 has landed, the disclosure and `message-parts.ts`.
+Next step: None; closed.
 
 Open question: None.
 
@@ -46,3 +46,7 @@ Open question: None.
 - 2026-12-24 — Trap: Carbon's `Accordion` has no heading and its title sits where a heading is not allowed. Its `Toggletip` floats, closes when the window loses focus, answers Escape only with focus inside it, and announces nothing.
 - 2026-12-24 — Trap: React draws the panel after the browser has looked for the address, so the page has to be brought to it once drawn.
 - 2026-12-24 — The Finisher's branch for VH-261 also changes the file `messageParts` is in: copy from `main` as it stands when this is built.
+- 2026-12-24 — Built, on the green stack that holds the signed wording. For a tool that takes the panel: `<Disclosure title id>` with its words as children; its title is a heading at the level of the place it stands in, so on a step put a `Section` round it, or it stands level with the step's own; load `shared/styles/parts/disclosure.scss` and include its `styles` after `page.scss`'s `base`. A page without React uses the markup at the head of that sheet. A tool that must open one itself, as the Finisher does when a check fails, sets `open` on the element of its id.
+- 2026-12-24 — For a tool that takes the tip: `<HelpTip id label beside>` with paragraphs as children, `label` the button's name, `beside` the words or the control it explains; its sheet is `shared/styles/parts/help-tip.scss`. A page without React takes the two rules from `shared/ui/help-tip-rules.ts`, a file this item adds beside the part.
+- 2026-12-24 — For the Finisher's switch, in its own ledger: `messageParts` and `toggletip.ts` with their tests are here whole, and its copies stand until then. Its `messageParts` test over every language's table is its own words' and stays with it. Its page still loses a press on what stands beneath an open tip, the fault the kit's tip mends.
+- 2026-12-24 — For UVT-42's report: in `.disclosure-body` a `pre` keeps its lines and breaks a long unbroken one.

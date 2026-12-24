@@ -34,6 +34,15 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-41 — The kit's opening panel is the browser's own, and its help tip opens in the page's flow
+
+**Decision:** `shared/ui/disclosure.tsx` is the browser's own `<details>` with a heading in its summary, opened by its id at the end of the page's address, which also puts focus on it; `shared/ui/help-tip.tsx` is a "?" whose text opens beneath it, by the Finisher's rules, in `help-tip-rules.ts`; and `shared/core/message-parts.ts` cuts a message at its placeholders. Because Carbon's accordion has no heading, and its toggletip floats, announces nothing and answers Escape only from inside.
+**Rationale:** Custom in place of Carbon's two, as the item gives them. React never holds whether a panel is open, so new words leave it as the reader set it. The panel listens for `popstate` as well as `hashchange`: a link to it pressed again, once it was closed, changes no address. The tip's text pushes the page down, so a tip that closed as the mouse went down on something beneath drew that thing away from the pointer and the press was lost: while the main button is held the tip stays, and the click closes it. The panel's sheet names tokens and roles alone, for a page without React. Digest rules applied: wcag-2.2-aaa 1.4.8, 2.4.13 and 2.5.5; carbon, a custom control says why; house-conventions, a shared module's test beside it.
+**Assumption:** UVT-41.A1 — the page's address puts focus on the panel it opens, where the Finisher's only opens it and leaves the browser to scroll: React draws the panel after the browser has looked for it — undo: the `focus` line in `shared/ui/disclosure.tsx`.
+**Assumption:** UVT-41.A2 — the "?" stands at the middle of what it explains, and `HelpTip` draws both, so its text is always beneath the two — undo: `align-items` in `styles/parts/help-tip.scss`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-26 — RE in Schools' last three controls are the kit's, and the snapshots change at them
 
 **Decision:** RE in Schools' checkboxes, subtitle and progress bar are the page kit's, which closes the item; its reviewed snapshots change at the help under Announce progress and the bar's name and share, the same words now paragraphs, and at the subtitle, whose empty alert is gone, though the item's criterion allowed a change only at a notice; and the status line says what is wrong with a subtitle, as Carbon's field did. Because the kit's parts have other elements and make no sound.
