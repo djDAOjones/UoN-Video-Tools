@@ -215,7 +215,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Audio correctness / misleading success
-- **Location:** [src/media/audio-plan.ts](../../src/media/audio-plan.ts), [src/audio/chain.ts](../../src/audio/chain.ts), [src/media/encoding.ts](../../src/media/encoding.ts), [src/workers/job.worker.ts](../../src/workers/job.worker.ts)
+- **Location:** [src/media/audio-plan.ts](../../src/media/audio-plan.ts), [src/audio/chain.ts](../../../shared/core/audio/chain.ts), [src/media/encoding.ts](../../src/media/encoding.ts), [src/workers/job.worker.ts](../../src/workers/job.worker.ts)
 - **Affected component or flow:** Source analysis → gain planning → limiting → resampling/AAC → final verification
 - **Evidence:** A real 44.1 kHz sample produced −16.75 LUFS and −1.98 dBTP. Pass B measured −22.47 LUFS without the limiter, selected +6.47 dB, and the limited pre-encode output was already −16.41 LUFS. Resampling and AAC moved it further.
 - **Current behaviour:** Gain planning assumes the nonlinear limiter does not change integrated loudness. Final verification warns only beyond a 1 LU miss, logs true peak without enforcing it, and swallows verification exceptions.
@@ -237,7 +237,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** DSP boundary correctness
-- **Location:** [src/audio/truepeak.ts](../../src/audio/truepeak.ts), [src/audio/limiter.ts](../../src/audio/limiter.ts)
+- **Location:** [src/audio/truepeak.ts](../../../shared/core/audio/truepeak.ts), [src/audio/limiter.ts](../../../shared/core/audio/limiter.ts)
 - **Affected component or flow:** Final interpolation FIR state and limiter look-ahead drain
 - **Evidence:** A one-sample full-scale signal was reported as −64.05 dBTP without tail finalization. Correct zero padding reports 0 dBTP. A final-frame impulse also emerged from the limiter at 0 dBTP.
 - **Current behaviour:** The detector advances only when another input sample arrives. Limiter flush drains delayed samples using stale gain without advancing the detector through a zero-padded tail.
@@ -441,7 +441,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High for LRA; Medium for pause behaviour
 - **Classification:** Confirmed defect
 - **Category:** Protected DSP correctness
-- **Location:** [src/audio/loudness.ts](../../src/audio/loudness.ts), [src/audio/macrolevel.ts](../../src/audio/macrolevel.ts)
+- **Location:** [src/audio/loudness.ts](../../../shared/core/audio/loudness.ts), [src/audio/macrolevel.ts](../../../shared/core/audio/macrolevel.ts)
 - **Affected component or flow:** LRA finalization and macro-level gain envelope
 - **Evidence:** The file analyser does not append the 1.5 seconds of silence prescribed for final file LRA. Reproductions changed LRA by 2.69 and 6.02 LU. Separately, raw pause correction is frozen before centred smoothing and slew limiting, so post-pause speech can still change gain through the paused interval.
 - **Current behaviour:** End-of-file level changes are underrepresented; “freeze during pauses” is not a strict final-envelope invariant.
@@ -570,7 +570,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Performance / documentation accuracy
-- **Location:** [src/audio/loudness.ts](../../src/audio/loudness.ts), [src/media/audio-plan.ts](../../src/media/audio-plan.ts)
+- **Location:** [src/audio/loudness.ts](../../../shared/core/audio/loudness.ts), [src/media/audio-plan.ts](../../src/media/audio-plan.ts)
 - **Affected component or flow:** Pass-A analysis retained through encoding
 - **Evidence:** Block energy, block loudness, momentary, and short-term arrays accumulate with duration. Curves are retained at approximately 100 Hz despite 100 ms interface commentary.
 - **Current behaviour:** A one-hour stereo input retains roughly 828,000 JavaScript numbers—at least about 6.6 MB before array overhead.

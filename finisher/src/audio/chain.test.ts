@@ -6,12 +6,24 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { GAIN_SOLVE, LIMITER, TARGET_INTEGRATED_LUFS, TRUE_PEAK_CEILING_DBTP } from '../config/audio'
-import { feedInChunks, speechLike, tone, withTransients } from '../../test/helpers/signals'
+import { AudioChain } from '../../../shared/core/audio/chain'
+import { gainStepDb, solveChainGainDb } from '../../../shared/core/audio/gain-solve'
+import { buildGainEnvelope, type GainEnvelope } from '../../../shared/core/audio/macrolevel'
+import {
+  feedInChunks,
+  speechLike,
+  tone,
+  withTransients,
+} from '../../../shared/core/audio/test/signals'
+import {
+  GAIN_SOLVE,
+  LIMITER,
+  MACRO_LEVEL,
+  TARGET_INTEGRATED_LUFS,
+  TRUE_PEAK_CEILING_DBTP,
+  audioChainSettings,
+} from '../config/audio'
 import { AudioAnalyser } from './analyse'
-import { AudioChain } from './chain'
-import { gainStepDb, solveChainGainDb } from './gain-solve'
-import { buildGainEnvelope } from './macrolevel'
 
 const SAMPLE_RATE = 48000
 
@@ -21,10 +33,14 @@ function analyse(channels: readonly Float32Array[], sampleRate = SAMPLE_RATE) {
   return analyser.finish()
 }
 
-function runChain(source: readonly Float32Array[], gainDb: number | null, envelope = buildGainEnvelope({
-  integratedLufs: -20, loudnessRangeLu: 0, shortTermLufs: [], stepSeconds: 0.01,
-}), sampleRate = SAMPLE_RATE) {
+function runChain(
+  source: readonly Float32Array[],
+  gainDb: number | null,
+  envelope: GainEnvelope,
+  sampleRate = SAMPLE_RATE,
+) {
   const chain = new AudioChain({
+    ...audioChainSettings(),
     sampleRate,
     channelCount: source.length,
     envelope,
@@ -60,14 +76,11 @@ function runChain(source: readonly Float32Array[], gainDb: number | null, envelo
  */
 async function normalise(source: readonly Float32Array[]) {
   const analysis = analyse(source)
-  const envelope = buildGainEnvelope({
-    integratedLufs: analysis.integratedLufs,
-    loudnessRangeLu: analysis.loudnessRangeLu,
-    shortTermLufs: analysis.shortTermLufs,
-    stepSeconds: analysis.stepSeconds,
-  })
-  const solution = await solveChainGainDb((gainDb) =>
-    Promise.resolve(analyse(runChain(source, gainDb, envelope)).integratedLufs),
+  const envelope = buildGainEnvelope(analysis, MACRO_LEVEL)
+  const solution = await solveChainGainDb(
+    (gainDb) => Promise.resolve(analyse(runChain(source, gainDb, envelope)).integratedLufs),
+    TARGET_INTEGRATED_LUFS,
+    GAIN_SOLVE,
   )
   const output = runChain(source, solution.gainDb, envelope)
   return { analysis, envelope, gainDb: solution.gainDb, solution, output, result: analyse(output) }
@@ -151,15 +164,10 @@ describe('acceptance criterion 2 on real-shaped material (VH-50)', () => {
       { sampleRate: rate, peakDbfs: -1, everySeconds: 0.25 },
     )
     const analysis = analyse(source, rate)
-    const envelope = buildGainEnvelope({
-      integratedLufs: analysis.integratedLufs,
-      loudnessRangeLu: analysis.loudnessRangeLu,
-      shortTermLufs: analysis.shortTermLufs,
-      stepSeconds: analysis.stepSeconds,
-    })
+    const envelope = buildGainEnvelope(analysis, MACRO_LEVEL)
     const measure = (gainDb: number | null): Promise<number> =>
       Promise.resolve(analyse(runChain(source, gainDb, envelope, rate), rate).integratedLufs)
-    const solution = await solveChainGainDb(measure)
+    const solution = await solveChainGainDb(measure, TARGET_INTEGRATED_LUFS, GAIN_SOLVE)
     const result = analyse(runChain(source, solution.gainDb, envelope, rate), rate)
 
     // The fixture must be the hard case: the first limited pass lands far
@@ -174,33 +182,17 @@ describe('acceptance criterion 2 on real-shaped material (VH-50)', () => {
     expect(result.truePeakDbtp).toBeLessThanOrEqual(TRUE_PEAK_CEILING_DBTP + 0.01)
   })
 
-  it('reaches the target by correcting a measurement, not by predicting one', () => {
-    // The proof that the loop is load-bearing rather than decorative: a chain
-    // whose limiter costs 1.2 LU is solved to target, and the first estimate —
-    // the value the product used before VH-50 — is not.
-    const limiterCostLu = 1.2
-    const measure = (gainDb: number | null): Promise<number> =>
-      Promise.resolve(gainDb === null ? -30 : -30 + gainDb - limiterCostLu)
-
-    return solveChainGainDb(measure).then((solution) => {
-      expect(solution.converged).toBe(true)
-      expect(solution.gainDb).toBeCloseTo(14 + limiterCostLu, 6)
-      expect(solution.measuredLufs).toBeCloseTo(TARGET_INTEGRATED_LUFS, 6)
-      expect(solution.refinementPasses).toBe(2)
-    })
-  })
-
   it('sizes each correction by the measured response, bounded (VH-106)', () => {
     // No response known yet: the bare shortfall, as before.
-    expect(gainStepDb(1.2, null)).toBeCloseTo(1.2, 9)
+    expect(gainStepDb(1.2, null, GAIN_SOLVE)).toBeCloseTo(1.2, 9)
     // A usable response divides it: 0.9 LU short at 0.3 LU per dB is 3 dB.
-    expect(gainStepDb(0.9, 0.3)).toBeCloseTo(3, 9)
+    expect(gainStepDb(0.9, 0.3, GAIN_SOLVE)).toBeCloseTo(3, 9)
     // Below the floor the response is not trusted; the shortfall is the step.
-    expect(gainStepDb(0.9, 0.01)).toBeCloseTo(0.9, 9)
-    expect(gainStepDb(0.9, -0.4)).toBeCloseTo(0.9, 9)
+    expect(gainStepDb(0.9, 0.01, GAIN_SOLVE)).toBeCloseTo(0.9, 9)
+    expect(gainStepDb(0.9, -0.4, GAIN_SOLVE)).toBeCloseTo(0.9, 9)
     // And every step is bounded, whichever rule produced it.
-    expect(gainStepDb(1.5, 0.06)).toBe(GAIN_SOLVE.maximumStepDb)
-    expect(gainStepDb(-9, null)).toBe(-GAIN_SOLVE.maximumStepDb)
+    expect(gainStepDb(1.5, 0.06, GAIN_SOLVE)).toBe(GAIN_SOLVE.maximumStepDb)
+    expect(gainStepDb(-9, null, GAIN_SOLVE)).toBe(-GAIN_SOLVE.maximumStepDb)
   })
 
   it('returns a measured gain when it runs out of passes (Codex review of VH-106)', async () => {
@@ -208,20 +200,18 @@ describe('acceptance criterion 2 on real-shaped material (VH-50)', () => {
     // inside the cap. Whatever gain comes back must be one that was measured,
     // and the measurement must describe it.
     const seen: number[] = []
-    const solution = await solveChainGainDb((gainDb) => {
-      if (gainDb !== null) seen.push(gainDb)
-      return Promise.resolve(gainDb === null ? -30 : -30 + 0.1 * gainDb)
-    })
+    const solution = await solveChainGainDb(
+      (gainDb) => {
+        if (gainDb !== null) seen.push(gainDb)
+        return Promise.resolve(gainDb === null ? -30 : -30 + 0.1 * gainDb)
+      },
+      TARGET_INTEGRATED_LUFS,
+      GAIN_SOLVE,
+    )
     expect(solution.converged).toBe(false)
     expect(solution.refinementPasses).toBe(GAIN_SOLVE.maximumRefinementPasses)
     expect(seen[seen.length - 1]).toBe(solution.gainDb)
     expect(solution.measuredLufs).toBeCloseTo(-30 + 0.1 * solution.gainDb, 9)
-  })
-
-  it('gives silence no gain at all', async () => {
-    const solution = await solveChainGainDb(() => Promise.resolve(Number.NEGATIVE_INFINITY))
-    expect(solution.gainDb).toBe(0)
-    expect(solution.refinementPasses).toBe(0)
   })
 })
 
@@ -244,7 +234,13 @@ describe('acceptance criterion 4: no pumping', () => {
     // An empty envelope is the "consistent enough to leave alone" case, which
     // keeps this test about frame counts rather than about macro-levelling.
     const envelope = { gainDb: new Float64Array(0), stepSeconds: 1 }
-    const chain = new AudioChain({ sampleRate: SAMPLE_RATE, channelCount: 2, envelope, gainDb: 0 })
+    const chain = new AudioChain({
+      ...audioChainSettings(),
+      sampleRate: SAMPLE_RATE,
+      channelCount: 2,
+      envelope,
+      gainDb: 0,
+    })
     let emitted = 0
     for (let offset = 0; offset < frames; offset += 4096) {
       const end = Math.min(offset + 4096, frames)
@@ -338,15 +334,13 @@ describe('a per-job limiter ceiling (VH-83)', () => {
     const chain = new AudioChain({
       sampleRate: SAMPLE_RATE,
       channelCount: source.length,
-      envelope: buildGainEnvelope({
-        integratedLufs: -20,
-        loudnessRangeLu: 0,
-        shortTermLufs: [],
-        stepSeconds: 0.01,
-      }),
+      envelope: buildGainEnvelope(
+        { integratedLufs: -20, loudnessRangeLu: 0, shortTermLufs: [], stepSeconds: 0.01 },
+        MACRO_LEVEL,
+      ),
       // Enough gain that the limiter has to work whatever the ceiling.
       gainDb: 8,
-      ...(ceilingDbtp === undefined ? {} : { limiterCeilingDbtp: ceilingDbtp }),
+      ...audioChainSettings(ceilingDbtp),
     })
     const body = chain.process(source.map((plane) => plane.slice())).map((plane) => plane.slice())
     const tail = chain.flush()

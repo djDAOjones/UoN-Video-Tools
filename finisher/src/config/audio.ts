@@ -5,7 +5,7 @@
  * `docs/01-specification.md`, and every one is tuneable in principle. That is
  * the line between this file and the DSP modules: constants defined by
  * ITU-R BS.1770-4 and EBU Tech 3342 (the -0.691 offset, the -70 LUFS absolute
- * gate, the 400 ms block) live in `src/audio/`, because nobody may tune them.
+ * gate, the 400 ms block) live in `shared/core/audio/`, because nobody may tune them.
  */
 
 /** Spec section 5.1. Speech-led programme target; suits laptop and phone speakers. */
@@ -20,6 +20,12 @@ export const TARGET_INTEGRATED_LUFS = -16
  * while touching the speech less than -3 would.
  */
 export const TRUE_PEAK_CEILING_DBTP = -2.0
+
+/** Spec §5.1 applies to the decoded file, including a remake with a wider loudness tolerance. */
+export const OUTPUT_AUDIO_TARGET = {
+  integratedLufs: TARGET_INTEGRATED_LUFS,
+  ceilingDbtp: TRUE_PEAK_CEILING_DBTP,
+} as const
 
 /** Spec section 13, criterion 2: how close the output must land. */
 export const INTEGRATED_TOLERANCE_LU = 0.5
@@ -84,7 +90,7 @@ export const COMPRESSOR = {
  *
  * So the gain is refined against the chain that actually runs, and each
  * correction is sized by how much loudness the last decibel actually bought
- * (`audio/gain-solve.ts`). On a lecture the limiter barely touches that is
+ * (`shared/core/audio/gain-solve.ts`). On a lecture the limiter barely touches that is
  * nearly a LU per dB and the bare shortfall is the right step; where the
  * limiter has most of the gain it is not. The 29-minute Teams recording
  * (VH-106) is the measured case: loudness against gain, limited, ran
@@ -229,6 +235,19 @@ export const LIMITER = {
   /** Below the published ceiling; see {@link ENCODE_TRUE_PEAK_HEADROOM_DB}. */
   ceilingDbtp: TRUE_PEAK_CEILING_DBTP - ENCODE_TRUE_PEAK_HEADROOM_DB,
 } as const
+
+/**
+ * Spec §5.2 steps 2, 4 and 6 must agree between planning and encoding.
+ * @param ceilingDbtp - The job's working ceiling, when supplied by the codec probe.
+ * @returns The shared chain's settings, keeping the standing limiter intact when omitted.
+ */
+export function audioChainSettings(ceilingDbtp?: number) {
+  return {
+    highPassHz: HIGH_PASS_HZ,
+    compressor: COMPRESSOR,
+    limiter: ceilingDbtp === undefined ? LIMITER : { ...LIMITER, ceilingDbtp },
+  } as const
+}
 
 /**
  * Rescuing a finished file a little over the ceiling (VH-255).

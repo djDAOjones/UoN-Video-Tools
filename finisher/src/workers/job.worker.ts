@@ -9,6 +9,7 @@
 import { installGlobalErrorCapture, type CapturedError } from '../../../shared/core/diagnostics'
 import { EgressWatch, type EgressReport } from '../../../shared/core/egress'
 import { getLogRecords, log, setMinimumLogLevel } from '../../../shared/core/logger'
+import { peakRescueTrimDb, verifyOutputAudio } from '../../../shared/core/media/output-verification'
 import {
   CONTENT_CLASSES,
   OUTPUT_SAMPLE_RATE,
@@ -25,7 +26,12 @@ import {
   detectSourceWarnings,
   type AudioWarning,
 } from '../audio/warnings'
-import { INTEGRATED_TOLERANCE_LU, PEAK_RESCUE, TARGET_INTEGRATED_LUFS } from '../config/audio'
+import {
+  INTEGRATED_TOLERANCE_LU,
+  OUTPUT_AUDIO_TARGET,
+  PEAK_RESCUE,
+  TARGET_INTEGRATED_LUFS,
+} from '../config/audio'
 import { officialClosingRefused, type BrandingChoice } from '../config/branding'
 import { EDITION } from '../config/edition'
 import { MADE_LENGTH_LOG_ROUNDING_SCALE, REMAKE_ALIVE_INTERVAL_MS } from '../config/thresholds'
@@ -53,7 +59,6 @@ import {
 } from '../media/kept-range'
 import { OpfsWorkspace, sweepOrphanedJobs } from '../media/opfs'
 import { requireReadableOutputVideo } from '../media/output-integrity'
-import { peakRescueTrimDb, verifyOutputAudio } from '../media/output-verification'
 import { JobFailureError, classifyFailure, failureReasonFor, type FailureCode } from './failure'
 import {
   CancelledError,
@@ -351,7 +356,7 @@ async function handleProcess(
       // which would then fail the contract and be reported as a broken output
       // rather than as the cancellation it is.
       throwIfAborted(signal)
-      let verification = verifyOutputAudio(measured)
+      let verification = verifyOutputAudio(measured, OUTPUT_AUDIO_TARGET, INTEGRATED_TOLERANCE_LU)
 
       // Over the peak ceiling and nothing else wrong, by no more than the
       // owner's allowance: the sound is made again from the source, turned
@@ -363,7 +368,7 @@ async function handleProcess(
       for (let attempt = 0; attempt < PEAK_RESCUE.attempts; attempt++) {
         if (verification.ok || verification.code !== 'true-peak-exceeded') break
         if (!measured || !result.remakeSoundQuieter) break
-        const trimDb = peakRescueTrimDb(measured, trimmedDb)
+        const trimDb = peakRescueTrimDb(measured, OUTPUT_AUDIO_TARGET, PEAK_RESCUE, trimmedDb)
         if (trimDb === null) break
         log.info('worker', 'output over the peak ceiling; remaking its sound quieter', {
           integratedLufs: Math.round(measured.integratedLufs * 100) / 100,
@@ -389,7 +394,7 @@ async function handleProcess(
         }
         throwIfAborted(signal)
         // The owner's wider loudness allowance; the ceiling is the same.
-        verification = verifyOutputAudio(measured, PEAK_RESCUE.loudnessToleranceLu)
+        verification = verifyOutputAudio(measured, OUTPUT_AUDIO_TARGET, PEAK_RESCUE.loudnessToleranceLu)
       }
       // A rescued file quieter than the usual level by more than spec 5.4's
       // row allows says so, in the words that row already has.

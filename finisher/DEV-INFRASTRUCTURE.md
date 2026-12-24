@@ -328,7 +328,9 @@ Runs, in order:
 **The EBU Tech 3341 harness is inside `check`, deliberately.** It is the
 project's headline acceptance criterion, and a change that silently
 breaks meter accuracy must fail the gate rather than be discovered by
-ear.
+ear. The meter is in `../shared/core/audio/` (VH-250 step 4); the harness
+reaches its true-peak detector and analyser through the Finisher's two
+wrappers in `src/audio/`, which add the clipping level.
 
 **Deliberately omitted:** anything needing a real browser — WebCodecs
 encode/decode, OPFS, the File System Access API, and the full pipeline
@@ -636,9 +638,9 @@ a preference — it is what keeps the open decisions cheap.
 | File | Owns |
 | --- | --- |
 | `config/presets.ts` | The two output presets (spec §6.1, §6.2) |
-| `config/audio.ts` | Loudness targets and every chain constant (§5.1, §5.2), plus the D3 boundary fade |
+| `config/audio.ts` | Settings for `../shared/core/audio/` and `../shared/core/media/output-verification.ts`, the D3 boundary fade and §5.4 sound warnings |
 | `config/branding.ts` | D2 durations, the §4.2 master variant table |
-| `config/thresholds.ts` | Pre-flight bands (§7.3), audio-warning triggers (§5.4) |
+| `config/thresholds.ts` | Pre-flight bands (§7.3) |
 | `../shared/brand/uon/tokens.css` | The D1 brand background colour, and the UoN palette |
 | `../shared/styles/tokens.carbon.css` | Carbon structural tokens, shared since UVT-2 |
 

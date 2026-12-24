@@ -93,20 +93,11 @@ src/
     freeze.ts              picks the held final frame for `over-freeze`
     opfs.ts                job-scoped working store, Web Locks, orphan sweep
     save.ts                File System Access API, blob fallback, source guard
-    output-verification.ts the §13 criterion 2 postcondition, pure
   audio/
-    kweighting.ts          BS.1770-4 pre-filter + RLB biquads
-    biquad.ts              the second-order section both filters are built from
-    loudness.ts            gated integrated, short-term, LRA
-    truepeak.ts            4x oversampled true peak, drained at end of stream
-    analyse.ts             loudness + true peak over one traversal
-    highpass.ts            60 Hz
-    macrolevel.ts          conditional envelope, 15 s smoothing, slew, pause freeze
-    compressor.ts          2:1, -18 dBFS, 20 ms / 200 ms, soft knee
-    limiter.ts             5 ms look-ahead, 50 ms release, working ceiling
-    chain.ts               the ordered chain, assembled
-    gain-solve.ts          §5.2 step 5's gain, solved against the chain that limits
+    truepeak.ts            supplies the Finisher's clipping level to the shared detector
+    analyse.ts             supplies the same level to the shared analyser
     warnings.ts            the §5.4 rows, plus what production cost the user
+    *.test.ts              the Finisher's settings, warning rules and §13 recordings
   workers/
     job.worker.ts          the whole job
     cancellation.ts        the registry that makes a request cancellable
@@ -131,7 +122,24 @@ src/
   assets/                  a note only: the logo and Lora are in ../shared/brand/uon/
 test/
   ebu3341/                 signal synthesis + published expected values
-  helpers/                 shared signal generators
+  helpers/                 in-memory media builders
+../shared/core/
+  audio/
+    kweighting.ts          BS.1770-4 pre-filter + RLB biquads
+    biquad.ts              the second-order section both filters are built from
+    loudness.ts            gated integrated, short-term, LRA
+    truepeak.ts            4x oversampled true peak, drained at end of stream
+    analyse.ts             loudness + true peak over one traversal
+    decode-damage.ts       silence damaged blocks and their neighbours
+    highpass.ts            rumble filter
+    macrolevel.ts          conditional envelope, smoothing, slew, pause freeze
+    compressor.ts          compression with a soft knee
+    limiter.ts             look-ahead limiter with the job's working ceiling
+    chain.ts               the ordered chain, assembled
+    gain-solve.ts          §5.2 step 5's gain, solved against the chain that limits
+    test/signals.ts        signal generators shared with the Finisher's tests
+  media/
+    output-verification.ts the §13 criterion 2 postcondition and peak rescue trim
 samples/                   YOUR real recordings. Gitignored. Never committed.
 ```
 
@@ -149,11 +157,12 @@ Mediabunny, which would expose browser names throughout the core.
 | `media/probe.ts` | Decode+encode 3 s of the *actual* file, measure throughput from after its first sixth of frames so the encoder's start-up is not extrapolated (VH-116), extrapolate. Turns spec §7.3's thresholds from guesses into measurements. The audio stages are priced from pre-flight's own timed analysis pass instead (VH-100). |
 | `media/conform.ts` | All the geometry and timing maths: CFR timestamp generation at the rounded average rate, scale-to-fit, pad rectangle. Pure functions, heavily unit-tested. |
 | `media/opfs.ts` | The working store: a job-scoped OPFS directory, `createWritable()` handles wrapped for `StreamTarget`, and the orphan sweep at app start. Output lands in OPFS first and is copied to the user's destination only on success — writing straight to their chosen file would leave a partial on cancel, breaking spec §13 criterion 8. |
-| `audio/loudness.ts` | The meter. Everything downstream trusts it, so it is built and validated first. |
-| `audio/chain.ts` | Assembles steps 2-6 in order and applies them to a stream of `Float32Array` blocks. Each step is a separate, independently testable module. |
+| [`../shared/core/audio/loudness.ts`](../../shared/core/audio/loudness.ts) | The BS.1770-4 meter validated by `test/ebu3341/`. |
+| [`../shared/core/audio/chain.ts`](../../shared/core/audio/chain.ts) | Applies steps 2–6 to a stream of planar blocks. `audioChainSettings` in `src/config/audio.ts` supplies the same filter, compressor and limiter to planning and encoding. |
 | `media/branding.ts` | Picks the master variant nearest the output frame rate and resolution class, fetches it, and owns the boundary fades and the output timeline. |
 | `media/save.ts` | Streams the result to the user's chosen location, and refuses a destination that IS the source (VH-56). |
-| `audio/gain-solve.ts` | Solves spec §5.2 step 5's gain against the chain that limits, over an injected measurement, so the harness and the product cannot diverge (VH-50). |
+| [`../shared/core/audio/gain-solve.ts`](../../shared/core/audio/gain-solve.ts) | Solves spec §5.2 step 5's gain against the chain that limits, over an injected measurement, so the harness and the product cannot diverge (VH-50). |
+| [`../shared/core/media/output-verification.ts`](../../shared/core/media/output-verification.ts) | Checks decoded sound against `OUTPUT_AUDIO_TARGET`. On a peak rescue only the loudness tolerance widens (VH-255). |
 | `workers/cancellation.ts` | The registry that makes a request cancellable from before its first await (VH-57). |
 | `workers/job.worker.ts` | Owns the job lifecycle: pass 1, pass 2, progress reporting, cancellation, OPFS cleanup. |
 
@@ -204,7 +213,7 @@ This is not tidiness — it is how the four open decisions stay cheap:
 | --- | --- | --- |
 | D1 brand colour | `../shared/brand/uon/tokens.css`, one custom property | One line there, with its digest and a parent decision (UVT-27) |
 | D2 branding durations | `config/branding.ts` | One line each |
-| D3 boundary treatment | `config/audio.ts` (fade length) + `audio/chain.ts` | One constant |
+| D3 boundary treatment | `config/audio.ts` (fade length) + `media/branding.ts` (applies it) | One constant |
 | D8 published limits | `config/thresholds.ts` | Three numbers |
 
 Design tokens follow `UI-STANDARDS.md`: two systems side by side, never
@@ -274,7 +283,7 @@ down — never mutated in place by a consumer.
 | --- | --- | --- |
 | `SourceReport` | `media/inspect.ts` | What the file *is*: dimensions, rotation, duration, average frame rate, VFR verdict, codecs, audio presence, non-A/V track counts. |
 | `Capability` | `media/capability.ts` + `probe.ts` | What this *device* can do: encode support for the exact target config, OPFS headroom, device class, measured throughput, time estimate. |
-| `LoudnessReport` | `audio/loudness.ts` | Integrated LUFS, short-term curve, LRA, true peak — measured on **source content only**, and only the kept part of it when trimmed. |
+| `AudioAnalysis` | `../shared/core/audio/analyse.ts` | Adds true peak and clipping to the meter's `LoudnessReport`. Source analysis covers **only the kept content**. |
 | `JobSpec` | the UI | What the user asked for: preset, opening on/off, closing on/off and the closing's mode, style and colour, and the kept range when the ends are trimmed — plus the picture class pre-flight measured, handed back so the job is encoded as its verdict said. The only object that crosses into the worker as a command. |
 
 Forbidden: a single mutable "job state" blob that every module writes
@@ -293,7 +302,7 @@ The design contract: **every function is pure, operates on
 `Float32Array`, and needs no browser API.** That is what lets the whole
 meter be validated in Node against synthesised EBU Tech 3341 signals. Do
 not introduce a dependency on `AudioContext`, `WebCodecs`, or the DOM
-anywhere in `audio/`.
+in `../shared/core/audio/` or the Finisher's meter wrappers.
 
 ### Subsystem: the media pipeline
 

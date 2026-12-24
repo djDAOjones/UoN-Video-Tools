@@ -14,7 +14,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { cutShort, pcmMp4, soundTrackOf } from '../../test/helpers/pcm-mp4'
-import { BLOCK_SECONDS } from '../audio/loudness'
+import { BLOCK_SECONDS } from '../../../shared/core/audio/loudness'
 import { clearLogRecords, getLogRecords } from '../../../shared/core/logger'
 import { detectSourceWarnings } from '../audio/warnings'
 import { analyseSourceAudio, planAudio } from './audio-plan'

@@ -6,10 +6,18 @@
 
 import { describe, expect, it } from 'vitest'
 
+import {
+  MacroLeveller,
+  buildGainEnvelope,
+  shouldApplyMacroLevelling,
+  type MacroLevelInput,
+} from '../../../shared/core/audio/macrolevel'
 import { MACRO_LEVEL } from '../config/audio'
-import { MacroLeveller, buildGainEnvelope, shouldApplyMacroLevelling } from './macrolevel'
 
 const STEP = 0.01
+
+/** Exercise spec §5.2 step 3 with the same settings as the job. */
+const envelopeFor = (input: MacroLevelInput) => buildGainEnvelope(input, MACRO_LEVEL)
 
 /** A short-term curve at 10 ms, built from level segments given in seconds. */
 function curve(segments: ReadonlyArray<readonly [seconds: number, lufs: number]>): number[] {
@@ -22,13 +30,13 @@ function curve(segments: ReadonlyArray<readonly [seconds: number, lufs: number]>
 
 describe('property 1: conditional application', () => {
   it('does nothing at or below 9 LU, where most single-speaker recordings sit', () => {
-    expect(shouldApplyMacroLevelling(9)).toBe(false)
-    expect(shouldApplyMacroLevelling(4)).toBe(false)
-    expect(shouldApplyMacroLevelling(9.1)).toBe(true)
+    expect(shouldApplyMacroLevelling(9, MACRO_LEVEL)).toBe(false)
+    expect(shouldApplyMacroLevelling(4, MACRO_LEVEL)).toBe(false)
+    expect(shouldApplyMacroLevelling(9.1, MACRO_LEVEL)).toBe(true)
   })
 
   it('returns an empty envelope for consistent audio', () => {
-    const envelope = buildGainEnvelope({
+    const envelope = envelopeFor({
       integratedLufs: -20,
       loudnessRangeLu: 5,
       shortTermLufs: curve([[60, -20]]),
@@ -42,7 +50,7 @@ describe('property 1: conditional application', () => {
 describe('property 3: the slew limit', () => {
   it('never moves faster than 1 dB per second, however hard the envelope pulls', () => {
     // A brutal step: 20 dB down, instantly. The envelope must crawl.
-    const envelope = buildGainEnvelope({
+    const envelope = envelopeFor({
       integratedLufs: -20,
       loudnessRangeLu: 20,
       shortTermLufs: curve([
@@ -62,7 +70,7 @@ describe('property 3: the slew limit', () => {
 
 describe('property 2 and the clamp', () => {
   it('never exceeds +/-6 dB', () => {
-    const envelope = buildGainEnvelope({
+    const envelope = envelopeFor({
       integratedLufs: -20,
       loudnessRangeLu: 30,
       shortTermLufs: curve([
@@ -79,7 +87,7 @@ describe('property 2 and the clamp', () => {
   it('does not chase a brief dip, because the window is 15 s', () => {
     // Two seconds quieter in the middle of a steady recording. A short window
     // would ride it; a 15 s window barely notices.
-    const envelope = buildGainEnvelope({
+    const envelope = envelopeFor({
       integratedLufs: -20,
       loudnessRangeLu: 12,
       shortTermLufs: curve([
@@ -98,7 +106,7 @@ describe('property 4: the pause freeze', () => {
   it('does not turn a pause up into room tone', () => {
     // Twelve seconds of near-silence. Without the freeze this reads as
     // "40 dB too quiet" and the envelope climbs to its +6 dB clamp.
-    const envelope = buildGainEnvelope({
+    const envelope = envelopeFor({
       integratedLufs: -20,
       loudnessRangeLu: 15,
       shortTermLufs: curve([
@@ -113,7 +121,7 @@ describe('property 4: the pause freeze', () => {
   })
 
   it('holds the last real value through the pause rather than resetting', () => {
-    const envelope = buildGainEnvelope({
+    const envelope = envelopeFor({
       integratedLufs: -20,
       loudnessRangeLu: 15,
       shortTermLufs: curve([
@@ -143,7 +151,7 @@ describe('property 4 again: the freeze holds the FINISHED envelope', () => {
   it('does not move the gain during a pause between two speech levels', () => {
     // Loud, pause, quiet. The quiet half wants a boost; the centred window
     // used to start delivering it while the pause was still running.
-    const envelope = buildGainEnvelope({
+    const envelope = envelopeFor({
       integratedLufs: -20,
       loudnessRangeLu: 15,
       shortTermLufs: curve([
@@ -163,7 +171,7 @@ describe('property 4 again: the freeze holds the FINISHED envelope', () => {
     // Nothing has been measured yet, so there is nothing to correct toward.
     // The centred window used to lift this to +1.85 dB from speech that had
     // not started.
-    const envelope = buildGainEnvelope({
+    const envelope = envelopeFor({
       integratedLufs: -20,
       loudnessRangeLu: 15,
       shortTermLufs: curve([
@@ -176,7 +184,7 @@ describe('property 4 again: the freeze holds the FINISHED envelope', () => {
   })
 
   it('resumes from where it froze, without a jump the slew limit forbids', () => {
-    const envelope = buildGainEnvelope({
+    const envelope = envelopeFor({
       integratedLufs: -20,
       loudnessRangeLu: 15,
       shortTermLufs: curve([
@@ -196,7 +204,7 @@ describe('property 4 again: the freeze holds the FINISHED envelope', () => {
 
   it('still corrects the drift once speech comes back', () => {
     // The freeze must not become "never move again".
-    const envelope = buildGainEnvelope({
+    const envelope = envelopeFor({
       integratedLufs: -20,
       loudnessRangeLu: 15,
       shortTermLufs: curve([
@@ -212,7 +220,7 @@ describe('property 4 again: the freeze holds the FINISHED envelope', () => {
 
 describe('correcting real drift', () => {
   it('lifts a speaker who moved away from the microphone', () => {
-    const envelope = buildGainEnvelope({
+    const envelope = envelopeFor({
       integratedLufs: -20,
       loudnessRangeLu: 14,
       shortTermLufs: curve([
@@ -224,31 +232,5 @@ describe('correcting real drift', () => {
     // By the end of the quiet stretch the envelope should have climbed —
     // slowly, but it should have got there.
     expect(envelope.gainDb.at(-1)!).toBeGreaterThan(3)
-  })
-})
-
-describe('application to audio', () => {
-  it('interpolates so the gain never jumps between envelope steps', () => {
-    const envelope = buildGainEnvelope({
-      integratedLufs: -20,
-      loudnessRangeLu: 20,
-      shortTermLufs: curve([
-        [30, -14],
-        [30, -30],
-      ]),
-      stepSeconds: STEP,
-    })
-    const sampleRate = 48000
-    const leveller = new MacroLeveller(envelope, sampleRate)
-    const frames = sampleRate * 30
-    const channels = [new Float32Array(frames).fill(0.5)]
-    leveller.process(channels)
-
-    let biggestJump = 0
-    for (let i = 1; i < frames; i++) {
-      biggestJump = Math.max(biggestJump, Math.abs(channels[0]![i]! - channels[0]![i - 1]!))
-    }
-    // 1 dB/s on a 0.5 amplitude signal is about 1.2e-6 per sample at 48 kHz.
-    expect(biggestJump).toBeLessThan(1e-5)
   })
 })

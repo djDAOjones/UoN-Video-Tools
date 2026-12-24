@@ -22,8 +22,10 @@ import {
   Output,
 } from 'mediabunny'
 
-import { AudioAnalyser, type AudioAnalysis } from '../audio/analyse'
-import { AudioChain } from '../audio/chain'
+import type { AudioAnalysis } from '../../../shared/core/audio/analyse'
+import { AudioChain } from '../../../shared/core/audio/chain'
+import { AudioAnalyser } from '../audio/analyse'
+import { audioChainSettings } from '../config/audio'
 import { PRESETS, type PresetId } from '../config/presets'
 import { toPlanar, toSample } from '../media/audio-frames'
 import { planAudio } from '../media/audio-plan'
@@ -142,7 +144,7 @@ try {
     channelCount,
     envelope: plan.envelope,
     gainDb: plan.gainDb,
-    limiterCeilingDbtp: plan.limiterCeilingDbtp,
+    ...audioChainSettings(plan.limiterCeilingDbtp),
   })
   const gaps = new AudioGapFiller(sampleRate, channelCount)
   const blocks: Float32Array[][] = []

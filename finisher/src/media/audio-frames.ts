@@ -1,6 +1,6 @@
 /**
  * Moving audio between Mediabunny's `AudioSample` and the planar
- * `Float32Array`s every DSP module in `src/audio/` works on.
+ * `Float32Array`s every DSP module in `shared/core/audio/` works on.
  *
  * Shared by the chain and by branding pass-through, so both sides of a
  * boundary are unpacked and repacked identically — a difference here would
