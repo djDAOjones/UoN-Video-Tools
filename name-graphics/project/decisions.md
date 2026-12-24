@@ -19,6 +19,14 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-7 — One fixed timing for every name graphic
+
+**Decision:** At 15:04 in the chat "Questions needing answers": every name fades in over 2 seconds, stays for 6 and fades out over 2, whether it has one line or three; keep that, or let people change it? "Keep one fixed time". Both styles keep it, and the form has no field for it. Because, as he was told, the form stays simple, and someone who needs longer can extend the PNG in their video editor.
+**Rationale:** Recorded under PLAN-34; the parent's PLAN-32 says where the choice was read. He was told that he had chosen the timing for the University style, that the plain style copies it, and that the brief still asks whether people should be able to change it. The other choices were a "how long it stays" field starting at 6 seconds, a new piece of work, or a longer hold for three lines. The fade out is 1.92 s (PLAN-18), which the question gave as 2: nothing changes. This answers wish PLAN-18.9, retired. The brief's open question is in his signed file: wish VNG-7.2.
+**Reviewed:** VNG-5.A3, VNG-6.A2, VNG-7.A6
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-8 — The logo takes the person's colours in high-contrast mode only
 
 **Decision:** At 10:16 in the chat "Questions needing answers": for people who use high-contrast mode, the logo on the page takes their chosen colours so it stays visible, though the brand rule says it is never recoloured; is this allowed? "Yes, high contrast only": everyone else sees the normal logo. Because, as he was told, this fits his ruling that the tools must be fully accessible.

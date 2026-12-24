@@ -22,7 +22,7 @@ Finisher's, for both.
 
 Updated: 2026-12-24
 
-Next step: once UVT-25's stage 5 has landed, the picker, from the Finisher's.
+Next step: None. The Finisher takes the picker up in its own ledger, and RE in Schools in UVT-26.
 
 Open question: None.
 
@@ -40,3 +40,7 @@ Open question: None.
 - 2026-12-24 — Trap: Carbon's `FileUploaderDropContainer` can drop a file for its extension with no word said, takes only the first of several, skips folders, marks a wrong kind and refuses nothing, and swallows a drop in silence when locked. Extra properties go to its button, so its input cannot be given `autocomplete` or a description.
 - 2026-12-24 — Trap: `dragleave` fires for every child the pointer crosses; the Finisher counts, and does not flag.
 - 2026-12-24 — Whichever of this item and UVT-44 lands first brings dragging into the kit. It hands the lander the line in `project/a11y/coverage.json` that turns `pointer-gestures` from absent to present and the rows for 2.5.1 and 2.5.7, which then apply, and it brings the pointer journeys that prove them. The second brings its own journeys.
+- 2026-12-24 — For whoever takes it up: include `shared/styles/parts/file-picker.scss`'s `styles` after the kit's own. Give `chosen` the file the page has: the control is put back to it after each drawing, so a tool that learns only later whether it takes a file gives it at once and takes it back. `busy` is asked at the drop, and a change of it must draw the picker again, or a refusal outlives its cause.
+- 2026-12-24 — The Finisher's own page can take up `installDropZone` before its rebuild: it draws nothing, and tells its caller when a file is held and why a drop was refused. Its chooser stays the filled button after a file that could not be read, with no result standing (VH-150): give `leads`.
+- 2026-12-24 — RE in Schools' question "Keep the video you made?" is asked after a file is offered: with `chosen` the recording in use, the control goes on naming that one until the answer.
+- 2026-12-24 — A page with no picker drawn does not keep a dropped file from replacing it: the guard comes and goes with the picker.

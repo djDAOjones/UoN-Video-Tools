@@ -212,12 +212,6 @@ p {
   max-width: var(--measure);
 }
 
-/* Room under a group's name for the focus outline of what follows it, a picker tile's among them: the kit's group gives
-   none there, a legend being outside its column's gap. */
-.field-group > legend {
-  margin-block-end: var(--spacing-03);
-}
-
 /* A checkbox no wider than its words, though a step stretches what is in it: a press beside them ticks nothing. */
 .step .cds--checkbox-wrapper {
   inline-size: fit-content;
