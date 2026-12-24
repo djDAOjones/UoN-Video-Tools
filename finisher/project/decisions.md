@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-250 — Step 8 puts the import boundaries in the gate
+
+**Decision:** `npm run check` now runs `npm run boundaries`. The core is `src/config/`, `src/audio/`, `src/core/` and `src/i18n/` as one area, which may import `../shared/core/` and the Finisher's four language tables. An adapter may also import `../shared/media/` and Mediabunny; what draws the page may import the core, React and Carbon. Because an import that crosses the areas then fails before it lands.
+**Rationale:** The lists are the imports the code has today, so nothing in `src/` changed. Packages are listed for each area: with the pack's one list, letting the adapters use Mediabunny would have let the core use it. `test/boundaries.test.ts` runs the same command over a small made tree, where legal imports pass and each rule reports a fault made by hand; it also refuses, in the source, the four forms of import the command cannot see. The shared page kit, `../shared/ui/`, joins the interface's list when VH-251 first imports it.
+**Assumption:** VH-250.A16 — `../shared/core/` is allowed whole, where the item's criterion names its modules one by one: the core's type check already refuses a file there that names the browser — undo: list the modules in `.dependency-cruiser.cjs`
+**Assumption:** VH-250.A17 — `src/ui/` may not import an adapter, as today; `src/main.ts` hands it what it needs — undo: add the adapters to that rule's list, in VH-251 if the rebuild needs it
+**Assumption:** VH-250.A18 — `src/offline/` is held as an adapter until UVT-35 moves it — undo: give it a rule of its own
+**Supersedes:** none
+**Deferred:** VH-250
+
 ## 2026-12-24 — VH-250 — Step 7 gives the Finisher its own core, adapters and interface
 
 **Decision:** `src/core/` holds what the Finisher decides on plain values, `src/core/interface/` what its page says, `src/adapters/` what names the browser, Mediabunny or a worker, and `src/ui/` what draws the page; `src/media/` and `src/workers/` are gone. The core project checks `src/config/`, `src/audio/`, `src/core/` and `src/i18n/` on ES libraries alone. Because the rebuilt interface can then use the same decisions and words.

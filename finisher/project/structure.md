@@ -4,7 +4,7 @@
 
 | Path | Files | Role |
 | --- | --- | --- |
-| `./` | 30 | the app shell (`index.html`), spike pages, Vite, TypeScript (including `tsconfig.core.json`), ESLint and lint configs, the app pack's boundaries and Knip configs (`.dependency-cruiser.cjs`, `knip.json`, gated from VH-250's steps 8 and 10), the contract (`AGENTS.md`, `CLAUDE.md`), `package.json` (the install is the root's) and the rulebooks `UI-STANDARDS.md` and `DEV-INFRASTRUCTURE.md` |
+| `./` | 30 | the app shell (`index.html`), spike pages, Vite, TypeScript (including `tsconfig.core.json`), ESLint and lint configs, the app pack's boundaries and Knip configs (`.dependency-cruiser.cjs`, `knip.json`, the first in the gate since VH-250's step 8, the second from its step 10), the contract (`AGENTS.md`, `CLAUDE.md`), `package.json` (the install is the root's) and the rulebooks `UI-STANDARDS.md` and `DEV-INFRASTRUCTURE.md` |
 | `docs/` | 5 | the specification set — protected; docs/01-specification.md is authoritative, docs/02-technical-rationale.md the settled why, docs/03-open-decisions.md the human questions |
 | `pm_skills/` | 37 | the frozen canon 4.9.2 record and framework copy, pinned by `project/migration/inventory.json`; never edited (`project/history.md`) |
 | `pm_skills/integrations/` | 6 | canon workflows, frozen |
@@ -37,7 +37,7 @@
 | `src/spike/` | 14 | maintainer probes, dev-only |
 | `src/styles/` | 1 | `src/styles/app.css`; the brand's tokens are `../shared/brand/uon/`, the Carbon tokens `../shared/styles/` |
 | `src/ui/` | 35 | what draws and drives the page: panels, the notification, the static words' binder, focus and scroll helpers; the React shell `src/ui/App.tsx` and its Carbon theme `src/ui/theme.scss` (VH-250), served by no page until VH-251 |
-| `test/` | 11 | the Vitest suite, the core project's test among it |
+| `test/` | 12 | the Vitest suite, the core project's and the boundaries' tests among it |
 | `test/ebu3341/` | 2 | the EBU Tech 3341 acceptance harness — protected, never weakened |
 | `tools/` | 15 | pm-skills 5.0.3's tools, the release's bytes |
 | `verbs/` | 9 | pm-skills 5.0.3's verbs, the release's bytes |

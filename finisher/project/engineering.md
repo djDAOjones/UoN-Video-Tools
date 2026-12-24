@@ -186,6 +186,10 @@ Since VH-250 step 7, `tsconfig.core.json` checks `src/config/`,
 `test/core-project.test.ts` fails when a browser's name enters one of them, or the
 core reads anything from a package. The folder project covers the tests.
 
+Since step 8, `npm run boundaries` holds each area of `src/` to the imports
+`.dependency-cruiser.cjs` lists for it; Mediabunny is the adapters' alone.
+`test/boundaries.test.ts` proves each rule by a fault.
+
 ## Key modules
 
 | Module | Responsibility |
