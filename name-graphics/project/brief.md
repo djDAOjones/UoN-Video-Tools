@@ -50,7 +50,7 @@ the University.
 ## Constraints
 
 - Browser-only, static hosting, no server and no upload; Chrome with WebCodecs, as the Finisher [guess]
-- Output: transparent video, 3840 × 2160 native, 1920 × 1080 option; still PNG; the video format is the one Clipchamp keeps transparent, settled by VNG-3
+- Output: transparent video, 3840 × 2160 native, 1920 × 1080 option; still PNG; the video is VP9 in WebM, which Clipchamp keeps transparent (VNG-3)
 - Small and cheap: short graphics, the smallest file and the least computation the format allows
 - WCAG 2.2 AAA, and Carbon productive by the Carbon rule in the root brief's Constraints, for the page in every brand pack
 - Three page languages, en-GB, zh-Hans and ms-MY; the graphic's text is whatever the person types, in any script
@@ -64,7 +64,6 @@ the University.
 
 ## Open questions
 
-- Which transparent video format Clipchamp keeps, and at what size and cost (VNG-3)
 - How long a graphic runs: the UoN style fades in over 2 s, holds 6 s and fades out over 1.9 s, the owner's choice (PLAN-18); whether every style does, whether the maker may set it, and whether three lines hold longer [guess: set per style]
 
 ## Signed
