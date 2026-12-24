@@ -21,8 +21,11 @@
  * does not rewrite. A commit that broke the rule and stays in history is
  * listed in `EXCEPTIONS` with the decision that keeps it.
  *
+ * A ledger founded later names its founding commit, `since` in `LEDGERS`,
+ * and judges only what was made on top of it (UVT-14).
+ *
  * Usage: node scripts/check-commit-ids.mjs [--range A..B]
- * (`main(argv, root)` takes another repository, for the tests.)
+ * (`main(argv, root, ledgers)` takes another repository and its ledgers, for the tests.)
  * Exit 0 every commit matches; 1 one or more do not; 2 a usage or git error.
  */
 import { execFileSync } from 'node:child_process'
@@ -35,7 +38,13 @@ export const BASE = '70d8af06efe2ffc70ffe5fd6be37200cb2a8cb6a'
 /** Commits kept although they break the rule: full SHA → the decision that keeps it. */
 export const EXCEPTIONS = new Map()
 
-/** Each ledger: its folder prefix, its ID prefix, its record. */
+/**
+ * Each ledger: its folder prefix, its ID prefix, its record. A ledger founded
+ * after the parent's carries `since`, its founding commit: only a commit made
+ * on top of that one is judged by it, and every other, older or on a branch
+ * cut before it, belongs to the root there, as it did when it was made.
+ * @type {{ name: string, prefix: string, id: string, record: string, since?: string }[]}
+ */
 export const LEDGERS = [
   { name: 'finisher', prefix: 'finisher/', id: 'VH-', record: 'finisher/project/' },
   { name: 'name-graphics', prefix: 'name-graphics/', id: 'VNG-', record: 'name-graphics/project/' },
@@ -43,8 +52,8 @@ export const LEDGERS = [
 ]
 
 /** The ledger a repository path belongs to, by its folder. */
-export function ledgerOf(path) {
-  return LEDGERS.find((l) => l.prefix && path.startsWith(l.prefix)) ?? LEDGERS[2]
+export function ledgerOf(path, ledgers = LEDGERS) {
+  return ledgers.find((l) => l.prefix && path.startsWith(l.prefix)) ?? ledgers.find((l) => !l.prefix)
 }
 
 /** The ID a commit subject names (`ID: summary`), or null. */
@@ -57,20 +66,20 @@ export function idOf(subject) {
  * Why a commit breaks the rule, or null when it keeps it.
  * `named(ledger, id)` says whether that ledger's record names the ID.
  */
-export function judge(subject, files, named) {
+export function judge(subject, files, named, ledgers = LEDGERS) {
   const id = idOf(subject)
   if (!id) return 'its subject names no ID as `ID: summary`'
   if (files.length === 0) return null
-  const touched = [...new Set(files.map((f) => ledgerOf(f).name))]
-  const owner = LEDGERS.find((l) => id.startsWith(l.id))
+  const touched = [...new Set(files.map((f) => ledgerOf(f, ledgers).name))]
+  const owner = ledgers.find((l) => id.startsWith(l.id))
   if (owner) {
-    const outside = files.filter((f) => ledgerOf(f) !== owner)
+    const outside = files.filter((f) => ledgerOf(f, ledgers) !== owner)
     if (outside.length === 0) return null
-    return `${id} may write only ${owner.prefix || 'outside finisher/ and name-graphics/'}, but it touches ${outside.slice(0, 3).join(', ')}${outside.length > 3 ? ` and ${outside.length - 3} more` : ''}`
+    return `${id} may write only ${owner.prefix || `outside ${ledgers.filter((l) => l.prefix).map((l) => l.prefix).join(', ')}`}, but it touches ${outside.slice(0, 3).join(', ')}${outside.length > 3 ? ` and ${outside.length - 3} more` : ''}`
   }
   if (touched.length > 1)
     return `${id} touches ${touched.length} ledgers' folders (${touched.join(', ')}); one commit writes one ledger`
-  const ledger = LEDGERS.find((l) => l.name === touched[0])
+  const ledger = ledgers.find((l) => l.name === touched[0])
   if (!named(ledger, id))
     return `${id} is not named in ${ledger.record}, the record of the folder it touches`
   return null
@@ -111,23 +120,55 @@ function parentsOfHead(git) {
 
 /** The commits to check, oldest first: [{ sha, subject, files }]. */
 function commits(git, ...revs) {
+  // -z, so that Git gives each path as it is: it quotes one with an accent, which then starts with no folder's name.
   const out = git(
     'log',
+    '-z',
     '--reverse',
     '--no-merges',
     '--no-renames',
-    '--format=%x00%H%x01%s',
+    '--format=%H%x01%s',
     '--name-only',
     ...revs,
   )
-  return out
-    .split('\0')
-    .filter(Boolean)
-    .map((chunk) => {
-      const [head, ...rest] = chunk.split('\n')
-      const [sha, subject] = head.split('\x01')
-      return { sha, subject, files: rest.filter(Boolean) }
-    })
+  const list = []
+  for (const part of out.split('\0')) {
+    const text = part.replace(/^\n/, '')
+    const [sha, subject] = text.split('\x01')
+    if (subject !== undefined && /^[0-9a-f]{40,64}$/.test(sha)) list.push({ sha, subject, files: [] })
+    else if (text) list.at(-1).files.push(text)
+  }
+  return list
+}
+
+/**
+ * For each ledger with a founding commit, which of the commits to check were made on top of it.
+ * A ledger left out of the answer judges them all: the newest commit of a shallow clone, checked
+ * alone (`newest`), carries this file and so is later. A shallow clone asked for more may lack
+ * the line between a commit and the founding, so it is refused rather than guessed at. So is a
+ * founding commit that is missing, or on no line of HEAD's: it was amended or mistyped.
+ */
+function laterThan(git, ledgers, list, newest) {
+  const later = new Map()
+  const founded = ledgers.filter((l) => l.since)
+  if (!founded.length) return later
+  if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
+    if (newest) return later
+    throw new Error(
+      'a shallow clone cannot say which commits came after a ledger was founded: run git fetch --unshallow',
+    )
+  }
+  for (const { name, since } of founded) {
+    if (!has(git, since))
+      throw new Error(`${name}'s founding commit ${since} is not in this repository`)
+    if (!git('rev-list', 'HEAD').split('\n').includes(git('rev-parse', since).trim()))
+      throw new Error(`${name}'s founding commit ${since} is not in HEAD's history`)
+    // From the commits themselves, not HEAD: a range may lie outside HEAD's history.
+    const tips = list.map((c) => c.sha)
+    const out = tips.length ? git('rev-list', '--ancestry-path', `^${since}`, ...tips) : ''
+    later.set(name, new Set(out.split('\n')))
+  }
+  return later
 }
 
 /** Whether a ledger's record, at HEAD, names the ID. */
@@ -144,9 +185,10 @@ function named(git, ledger, id) {
  * Checks the commits and prints each failure and a summary.
  * @param {string[]} argv the arguments after the script's path
  * @param {string} [root] the repository to check, this one by default
+ * @param {typeof LEDGERS} [ledgers] the ledgers, this repository's by default
  * @returns {number} the exit code: 0 every commit matches, 1 not, 2 a usage error
  */
-export function main(argv, root = ROOT) {
+export function main(argv, root = ROOT, ledgers = LEDGERS) {
   const git = gitIn(root)
   let range
   const i = argv.indexOf('--range')
@@ -174,10 +216,16 @@ export function main(argv, root = ROOT) {
     note = " (a shallow clone without the newest commit's parent: nothing to compare, none)"
     list = []
   }
+  const later = laterThan(git, ledgers, list, !range && !has(git, BASE))
   const failures = []
   for (const c of list) {
     if (EXCEPTIONS.has(c.sha)) continue
-    const why = judge(c.subject, c.files, (ledger, id) => named(git, ledger, id))
+    const why = judge(
+      c.subject,
+      c.files,
+      (ledger, id) => named(git, ledger, id),
+      ledgers.filter((l) => later.get(l.name)?.has(c.sha) ?? true),
+    )
     if (why) failures.push(`${c.sha.slice(0, 8)} ${c.subject.slice(0, 72)}\n  ${why}`)
   }
   for (const f of failures) console.error(`FAIL  ${f}`)
