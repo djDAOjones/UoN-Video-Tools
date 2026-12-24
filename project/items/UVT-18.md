@@ -16,17 +16,18 @@ Pages; the GitHub preview stays the placeholder copy.
 - `vite build --mode xerte` in `re-schools/` writes `dist-xerte/`: `base: './'`, no folders, every file beside `index.html`, each pinned media file under a flat name of its own (an illustration and its thumbnail apart), which the page reads; the Pages build unchanged.
 - `npm run package:xerte` builds, refuses a dirty tree, a missing or incomplete private set, a folder in the build or the zip, and a build that fails the media safeguards in their flat form; puts the organisations' files in the zip alone; writes `README-HOSTING.txt`; zips into the root's `release/`, named for the build id.
 - `check:build` builds and checks the flat layout with placeholders beside the Pages build; tests cover the flat names, the flat check and the package's refusals; the deploy workflow and its media check untouched.
+- The organisations' media is encrypted in the zip and unlocked in the browser by a password the owner gives the team (his choice of 2026-12-24); no password goes in the source (the profile's Secrets line).
 - Served from a nested folder on localhost with the real media, the package makes a short video end to end in the browser.
 - Each step reviewed as the model policy says; every gate green; `node tools/check.mjs` 0 failures.
 - The owner uploads the zip to Xerte and tries it there (only a person can); at the close, the Xerte page's address goes in the README's hosting note and the architecture.
 
 ## Now
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 
-Next step: UVT-23's new music; the hosting note that `npm run package:xerte` writes brought up to date (`re-schools/scripts/package-xerte.mjs` still calls the music's licence and sign-in open); then a fresh zip. No RE in Schools zip now in the root's release folder is uploaded: each carries music whose licence does not cover making new videos. The upload also waits on the owner's choice in wish UVT-18.1, and until the owner signs the accessibility exception for Xerte or UVT-13 closes (wish UVT-18.2). Then the owner uploads the fresh zip to the tool's own Xerte project and tries it there; then the close, with the Xerte page's address in the README's hosting note and the architecture, which retires wish UVT-12.10.
+Next step: build the media's encryption and its password (decisions, 2026-12-24); UVT-23's new music; the hosting note that `npm run package:xerte` writes brought up to date (`re-schools/scripts/package-xerte.mjs` still calls the music's licence and sign-in open); then a fresh zip. No RE in Schools zip now in the root's release folder is uploaded: each carries music whose licence does not cover making new videos. The upload also waits for the encryption and, the preview's accessibility exception not covering Xerte, for the full run (UVT-13). Then the owner uploads the fresh zip to the tool's own Xerte project and tries it there; then the close, with the Xerte page's address in the README's hosting note and the architecture, which retires wish UVT-12.10.
 
-Open question: Owner: before the upload, how the organisations' media is kept from a public address, as Xerte has no sign-in (wish UVT-18.1, with wish UVT-12.10); whether the preview's accessibility exception holds for Xerte too (wish UVT-18.2).
+Open question: None.
 
 ## Context and sources
 

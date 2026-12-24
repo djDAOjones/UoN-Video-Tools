@@ -9,12 +9,12 @@ stop keeping their own.
 ## Acceptance criteria
 
 - The part meets PLAN-25's rules for all seven: AAA, its own proof section with every state it has, words and settings as arguments, no brand or tool named.
-- It writes only the files whose names begin `checkbox`, in the five places PLAN-25 lists. The radios, if the owner's answer adds them, are the one exception: see Notes.
+- It writes only the files whose names begin `checkbox`, in the five places PLAN-25 lists. The radios are the one exception: see Notes.
 - The system's own box is drawn, in the interactive colour, on a target of at least 44 px, with the page's 3 px focus outline on the box itself; ticked and unticked differ with colours forced.
 - The label ticks it too, and wraps beside the box at 320 px.
 - Help or a reason sits on a line of its own beneath and is tied to the input by `aria-describedby`.
 - States proved: unticked, ticked, with help, and locked with its reason, its words still at 7:1.
-- No radio lands before the owner answers wish PLAN-25.2.
+- The radios are buttons, the owner's choice of 2026-12-24: the Notes' "Buttons" way.
 
 ## Now
 
@@ -22,7 +22,7 @@ Updated: 2026-12-24
 
 Next step: once UVT-25's stage 5 has landed, the checkbox, from RE in Schools' rules.
 
-Open question: None for the checkbox; the radios wait on wish PLAN-25.2.
+Open question: None.
 
 ## Context and sources
 
@@ -38,3 +38,4 @@ Open question: None for the checkbox; the radios wait on wish PLAN-25.2.
 - 2026-12-24 — Trap: Carbon's own `helperText` is not linked to the input. Write the words in the part's own paragraph and pass its id.
 - 2026-12-24 — Trap: Carbon's colour for disabled words is translucent and far under 7:1; UVT-25's stage 5 maps it. `readOnly` keeps the colour but does not look locked.
 - 2026-12-24 — The radios. Two things wait on one answer: a choice with a line under each option, and a choice with a locked state and a colour swatch. **Buttons:** this item also takes the kit's `choice.tsx` and its test, and gives `Choice` those three, each only when asked for, its present uses unchanged. **The browser's own radios:** this item adds a part named `radio-list`, which cannot land until pm-skills mends its Tab walk. Either way it then joins its own new section, the one later edit to `shared/gallery/gallery.tsx`, `shared/gallery/gallery.scss` and `tests/a11y/page-kit.mjs` that any of the seven makes.
+- 2026-12-24 — The owner chose "Buttons" (decisions), so the note above reads its first way.
