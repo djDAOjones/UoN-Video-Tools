@@ -56,8 +56,8 @@
 - [ ] UVT-25 — The page kit in `shared/`: the frame, theme, base styles, notices, question, language switcher and numbered step, each proved at AAA on a page only the gate opens — since 2026-12-24 — (from: PLAN-20, 2026-12-24)
 - [ ] UVT-26 — RE in Schools and the lobbies on the page kit, their own versions deleted — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: UVT-24, UVT-25
 - [ ] UVT-28 — The brand packs in `shared/brand/`: the neutral pack added, the University's made one pack every tool reads — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: VNG-7
-- [ ] UVT-32 — The sound: the Finisher's 12 general sound files and its output check in shared/core/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: to land, the owner lands the signed wording (PLAN-20.4)
-- [ ] UVT-33 — Reading and timing: the Finisher's file reading, frame timing and picture checks in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: to land, the owner lands the signed wording (PLAN-20.4)
+- [~] UVT-32 — The sound: the Finisher's 12 general sound files and its output check in shared/core/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250's step 4, the Finisher's switch; the owner lands the rules' line on `owner-UVT-32-1`
+- [~] UVT-33 — Reading and timing: the Finisher's file reading, frame timing and picture checks in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250, whose step 5 switches the Finisher to these files
 - [ ] UVT-34 — Encoding, storing and saving: the Finisher's encoders, browser store and save in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: UVT-32, UVT-33; to land, the owner lands the signed wording (PLAN-20.4)
 - [ ] UVT-35 — Offline: the Finisher's offline cache and service worker in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: to land, the owner lands the signed wording (PLAN-20.4)
 - [~] UVT-37 — The root's part of the Finisher's switch to the shared language code, VH-261: the test that compares the two copies retired, the shared readme brought up to date — since 2026-12-24 — (from: UVT-15, 2026-12-08)

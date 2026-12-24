@@ -5,6 +5,10 @@
 // by coming later. Every colour is a role and every length a token, the tool's and `tokens.carbon.css`'s; none is named
 // for an organisation. This file loads nothing of Carbon's, so a page without React can take it too.
 
+// The focus outline's width: the Carbon theme's, or the tokens' own on a page without Carbon, as the lobbies are, where a
+// ring or an offset of an undefined width would not be drawn at all.
+$outline-width: var(--focus-outline-width, var(--focus-width));
+
 /// The document: its ground, its type and its running text.
 /// @param {String} $root - the selector of the element the page is rendered into
 @mixin base($root: '#root') {
@@ -149,7 +153,7 @@
   // window's sides and on the bands, whose ground can be the outline's own colour: drawn inside it, on the page's
   // ground, all of it shows (2.4.7). !important, as the theme's rule for every control is.
   .main:focus-visible {
-    outline-offset: calc(-1 * var(--focus-outline-width)) !important;
+    outline-offset: calc(-1 * #{$outline-width}) !important;
   }
 
   .version {
@@ -223,7 +227,7 @@
   .segment:focus-visible {
     position: relative;
     z-index: 1;
-    box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-outline-width)) var(--layer-00);
+    box-shadow: 0 0 0 calc(var(--focus-offset) + #{$outline-width}) var(--layer-00);
   }
 
   // Held down, each takes the other's look, so the press shows whichever is pressed; both pairs are the resting ones.
@@ -266,7 +270,7 @@
     }
 
     .segment:focus-visible {
-      box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-outline-width)) Canvas;
+      box-shadow: 0 0 0 calc(var(--focus-offset) + #{$outline-width}) Canvas;
     }
   }
 }
@@ -359,5 +363,129 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-05);
+  }
+}
+
+/// A numbered step (`ui/step.tsx`): a panel, its parts in a column, its heading Carbon's heading-03.
+@mixin step {
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-06);
+    margin: 0 0 var(--spacing-06);
+    padding: var(--spacing-06);
+    border: var(--border-width) solid var(--border-subtle);
+    background: var(--layer-01);
+  }
+
+  .step > * {
+    margin: 0;
+  }
+
+  .step-title {
+    font-family: var(--font-heading);
+    font-size: var(--type-heading-03);
+    font-weight: var(--type-weight-heading);
+    line-height: var(--line-height-heading-03);
+  }
+
+  // The number is part of the heading's text, quieter than its words.
+  .step-number {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // A choice's ring beyond its focus outline is the panel's ground here, not the page's.
+  .step .segment:focus-visible {
+    box-shadow: 0 0 0 calc(var(--focus-offset) + #{$outline-width}) var(--layer-01);
+  }
+
+  @media (forced-colors: active) {
+    .step .segment:focus-visible {
+      box-shadow: 0 0 0 calc(var(--focus-offset) + #{$outline-width}) Canvas;
+    }
+  }
+}
+
+/// The form's fields (`ui/text-field.tsx`, `ui/field-group.tsx`) and a choice's help, over Carbon's `form` and
+/// `text-input`.
+@mixin fields {
+  // Help's lines are drawn of a length, not the first one full: at the measure a Chinese line with digits in it can run
+  // over 1.4.8's 40 characters.
+  .help {
+    margin: 0;
+    color: var(--text-secondary);
+    text-wrap: balance;
+  }
+
+  .segmented > .help {
+    margin-block-start: var(--spacing-03);
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-05);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .field-group > legend {
+    padding: 0;
+    font-weight: var(--type-weight-emphasis);
+  }
+
+  // The fields stop at the measure, as the words beside them do; the typed text at the body's size, and every one at
+  // least the target's height, over Carbon's 40 px (WCAG 2.5.5).
+  .text-field {
+    max-width: var(--measure);
+  }
+
+  .text-field .cds--text-input {
+    min-block-size: var(--target-min);
+    background: var(--layer-02);
+    font-size: var(--type-body);
+  }
+
+  .text-field .cds--label,
+  .text-field .cds--form__helper-text,
+  .text-field .cds--form-requirement {
+    font-size: var(--type-body-compact);
+    line-height: var(--line-height-body);
+  }
+
+  // A problem's words, all shown however long: Carbon caps their height, by a rule this one must outrank.
+  .text-field [data-invalid] ~ .cds--form-requirement.cds--form-requirement {
+    max-block-size: none;
+    overflow-wrap: anywhere;
+  }
+
+  // Carbon's mark on a refused field sits inside the field's box: a press on it reaches the field.
+  .text-field .cds--text-input__invalid-icon {
+    pointer-events: none;
+  }
+
+  // The mark stands at the end of the page's line, and Carbon keeps room for it at the end of the typed text's own:
+  // where the two run opposite ways, that is the other side, and the words would run under the mark.
+  .text-field :dir(ltr) > .cds--text-input--invalid:dir(rtl),
+  .text-field :dir(rtl) > .cds--text-input--invalid:dir(ltr) {
+    padding-inline: var(--spacing-08) var(--spacing-05);
+  }
+}
+
+/// Read out, not seen: words also shown where they belong. Hidden by its shape, not cut to a pixel, so its words are
+/// never squeezed into one.
+@mixin visually-hidden {
+  .visually-hidden {
+    position: absolute;
+    inset-inline-start: 0;
+    inline-size: 20ch;
+    margin: 0;
+    padding: 0;
+    clip-path: inset(50%);
+    pointer-events: none;
   }
 }

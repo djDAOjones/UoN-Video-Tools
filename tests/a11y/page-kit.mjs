@@ -16,6 +16,14 @@ const DISCARD = 'Discard it and start again with a new one';
 const KEPT = 'Kept. Nothing has changed.';
 const DISCARDED = 'Discarded. You can start again.';
 const QUESTION = 'Keep the example you made?';
+// The form: a title too long for its field, what is wrong with it beside the field, and the same said with its label.
+const TOO_LONG = 'A title well past its twenty characters';
+// The same, in a script that runs from right to left.
+const TOO_LONG_RIGHT_TO_LEFT = 'כותרת ארוכה מאוד לבדיקה';
+const PROBLEM = 'This title is too long. Shorten it to 20 characters.';
+const TITLE_HELP = 'Up to 20 characters.';
+const LINES_HELP = 'Leave a line empty to leave it out.';
+const SIZE_HELP = 'Large is sharper. Small is quicker to make.';
 
 // The switcher's languages in its order, each by its own name; and the parts' words in each, as shared/gallery/words.ts
 // has them, reviewed: the skip link, the switcher's legend, what its status says once the page is in that language, and
@@ -36,7 +44,8 @@ const WORDS = {
 // The note's email link: the stand-in address, and a subject naming the page in English and the language by its own name.
 const feedback = (tag) => `mailto:wording@example.org?subject=${encodeURIComponent(`Page kit translation: ${NAMES[tag]}`)}`;
 
-// The proof page's forms. Between them: the page in each scheme and each language, the question asked in each scheme,
+// The proof page's forms. Between them: the page in each scheme and each language, the question asked and a field
+// refused in each scheme (`asked`),
 // and the page as a tool with the least draws it (`plain`), with no logo, one language, so no switcher, and no address
 // for better wording, so a note without its link.
 const FORMS = {
@@ -54,12 +63,22 @@ const SKIP_LINK = 'a[href="#main"]';
 const START_BUTTON = 'main section > button';
 const KEEP_BUTTON = '.question-actions button:nth-child(1)';
 const DISCARD_BUTTON = '.question-actions button:nth-child(2)';
+const TITLE_FIELD = '#example-title';
+const LINE_1 = '#example-line-1';
+const LINE_2 = '#example-line-2';
+const ENDING = '#example-ending';
+const FORM_STATUS = '#step-words ~ [role="status"]';
+const sizeButton = (n) => `.step .segments button:nth-child(${n})`;
 const languageButton = (tag) => `${SWITCHER} button[lang="${tag}"]`;
 
 // Tab as the pack's helpers send it (tests/a11y/helpers.ts, tabKey): Option+Tab in WebKit on macOS, which reaches every
 // control there; Tab elsewhere. Declarations cannot import the helpers, which import this file.
 const tabKey = (page) => `${page.context().browser()?.browserType().name() === 'webkit' && process.platform === 'darwin' ? 'Alt+' : ''}Tab`;
-const focused = (page) => page.evaluate(() => (document.activeElement && document.activeElement !== document.body ? document.activeElement.textContent.trim() : null));
+// The name of the focused control: a field's its label, any other's its words; null on the page itself.
+const focused = (page) => page.evaluate(() => {
+  const e = document.activeElement;
+  return !e || e === document.body ? null : (e.labels?.[0] ?? e).textContent.trim();
+});
 // Whether the skip link has done its work: the address holds its fragment and the content holds focus.
 const skipped = (page) => page.evaluate(() => window.location.hash === '#main' && document.activeElement === document.querySelector('main#main'));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -79,9 +98,31 @@ const whole = (tag) => ({ lang: tag, skip: WORDS[tag].skip, label: WORDS[tag].la
 const says = (page, selector) => page.locator(selector).evaluate((e) => ({ text: e.textContent, role: e.getAttribute('role'), drawn: e.getBoundingClientRect().height > 0 }));
 const said = (status, text) => status.text === text && status.role === 'status' && status.drawn === (text !== '');
 
-// The question raised by its button's own key, as a person raises it; then the start of sequential focus put back at the
-// top of the page, where the pack's Tab walk of the whole state begins. Where focus goes is the journey's to find.
+// What a field says of itself: whether it is refused, the words that describe it, whether they are drawn, and its label.
+const field = (page, selector) => page.locator(selector).evaluate((e) => {
+  const words = document.getElementById(e.getAttribute('aria-describedby') ?? '');
+  return { label: e.labels[0].textContent, value: e.value, refused: e.getAttribute('aria-invalid') === 'true', words: words?.textContent ?? null, drawn: (words?.getBoundingClientRect().height ?? 0) > 0, purpose: e.autocomplete };
+});
+// Whether the mark on a refused field stands clear of the room its words are drawn in, and which way they run.
+const markIsClear = (page, selector) => page.locator(selector).evaluate((e) => {
+  const mark = e.closest('.text-field').querySelector('.cds--text-input__invalid-icon').getBoundingClientRect();
+  const box = e.getBoundingClientRect();
+  const s = getComputedStyle(e);
+  const from = box.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft);
+  const to = box.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight);
+  return { runs: s.direction, clear: mark.width > 0 && to > from && (mark.right <= from || mark.left >= to) };
+});
+// A title typed over the one there, and the field left, by keys.
+const typeTitle = async (page, words) => {
+  await page.locator(TITLE_FIELD).fill(words);
+  await page.keyboard.press(tabKey(page));
+};
+
+// A title too long, typed and left; the question raised by its button's own key, as a person raises it; then the start
+// of sequential focus put back at the top of the page, where the pack's Tab walk of the whole state begins. Where focus
+// goes is the journey's to find.
 const ask = async (page) => {
+  await typeTitle(page, TOO_LONG);
   await page.locator(START_BUTTON).focus();
   await page.keyboard.press('Enter');
   await page.locator(KEEP_BUTTON).waitFor({ timeout: READY_MILLISECONDS });
@@ -135,15 +176,42 @@ const answer = (asked, button, words) => ({
   },
 });
 
+// The title's problem beside its field, which is refused, and gone once put right.
+const correct = {
+  name: 'be told a title is too long, then put it right',
+  run: async ({ page }) => {
+    await typeTitle(page, TOO_LONG);
+    const wrong = await field(page, TITLE_FIELD);
+    await typeTitle(page, 'A title');
+    const right = await field(page, TITLE_FIELD);
+    return wrong.refused && wrong.words === PROBLEM && wrong.drawn && !right.refused && right.words === TITLE_HELP && right.drawn;
+  },
+};
+const chooseSize = {
+  name: 'choose the other size and then the first again, the one chosen marked by more than its fill',
+  run: async ({ page }) => {
+    const marked = () => page.locator('.step .segments button').evaluateAll((els) => els.map((e) => [e.getAttribute('aria-current'), getComputedStyle(e).textDecorationLine.includes('underline')]));
+    const seen = [await marked()];
+    for (const n of [2, 1]) {
+      await page.locator(sizeButton(n)).click();
+      seen.push(await marked());
+    }
+    const large = [['true', true], [null, false]];
+    return same(seen, [large, [...large].reverse(), large]);
+  },
+};
+
 // Captured with Playwright's ariaSnapshot from the gate's own build at 1280 × 800, 2026-12-24, and reviewed against
-// shared/gallery/ and shared/ui/: the skip link first; the banner with the stand-in logo and the switcher, a group named
-// by its legend, its three buttons, each in its own language, and its status, or empty; on a translated page the note, a
-// region named by its title, with its email link where there is an address; the content under its one h1, the notices,
-// each a region named by its title, then the button that asks the question, or the question, a group named by its title,
-// the safe answer first, and its status; and the footer's line. The tree does not show which language is current, which
-// `shows` reads.
+// shared/gallery/ and shared/ui/: the skip link first; the banner with the stand-in logo and the switcher, a group
+// named by its legend, its three buttons, each in its own language, and its status, or empty; on a translated page the
+// note, a region named by its title, with its email link where there is an address; the content under its one h1, the
+// notices, each a region named by its title, then the button that asks the question, or the question, a group named by
+// its title, the safe answer first, and its status; two steps, each a region named by its numbered heading, with their
+// fields, each named by its label, Carbon's empty slot for a count beside it, the title's help or its problem, the
+// lines' group, the ending's, which has no help, and the choice's; and the footer's line. The tree does not show which
+// language is current, which `shows` reads.
 const status = (indent, words) => `${indent}- status${words ? `: ${words}` : ''}`;
-const snapshot = ({ language, plain, asked, switched = '', answered = '' }) => {
+const snapshot = ({ language, plain, asked, refused = asked, switched = '', answered = '' }) => {
   const words = WORDS[language];
   const banner = plain ? '- banner' : `- banner:
   - img "Example logo"
@@ -187,6 +255,34 @@ ${banner}
     - paragraph: Try again. Nothing you typed was lost.
   - heading "A question before something is let go" [level=2]${question}
 ${status('  ', answered)}
+  - heading "Steps and fields" [level=2]
+  - region "1. Type the words":
+    - heading "1. Type the words" [level=3]
+    - text: Title
+    - textbox "Title"${refused ? `: ${TOO_LONG}` : ''}
+    - alert
+    - text: ${refused ? PROBLEM : TITLE_HELP}
+    - group "Lines beneath it":
+      - text: Lines beneath it
+      - paragraph: ${LINES_HELP}
+      - text: Line 1
+      - textbox "Line 1"
+      - alert
+      - text: Line 2
+      - textbox "Line 2"
+      - alert
+    - group "Ending":
+      - text: Ending Last line
+      - textbox "Last line"
+      - alert
+${status('    ', refused && `"Title: ${PROBLEM}"`)}
+  - region "2. Choose the size":
+    - heading "2. Choose the size" [level=3]
+    - group "Size":
+      - text: Size
+      - button "Large"
+      - button "Small"
+      - paragraph: ${SIZE_HELP}
 - contentinfo:
   - paragraph: Page kit, for testing only`;
 };
@@ -195,10 +291,11 @@ ${status('  ', answered)}
 const interactions = (form) => [
   ...(form.asked
     ? [
-        { name: 'keep the example', run: ({ page }) => page.locator(KEEP_BUTTON).click(), snapshot: snapshot({ ...form, asked: false, answered: KEPT }) },
-        { name: 'discard the example', run: ({ page }) => page.locator(DISCARD_BUTTON).click(), snapshot: snapshot({ ...form, asked: false, answered: DISCARDED }) },
+        { name: 'keep the example', run: ({ page }) => page.locator(KEEP_BUTTON).click(), snapshot: snapshot({ ...form, asked: false, refused: true, answered: KEPT }) },
+        { name: 'discard the example', run: ({ page }) => page.locator(DISCARD_BUTTON).click(), snapshot: snapshot({ ...form, asked: false, refused: true, answered: DISCARDED }) },
       ]
-    : [{ name: 'start again', run: ({ page }) => page.locator(START_BUTTON).click(), snapshot: snapshot({ ...form, asked: true }) }]),
+    : [{ name: 'start again', run: ({ page }) => page.locator(START_BUTTON).click(), snapshot: snapshot({ ...form, asked: true, refused: false }) },
+       { name: 'leave a title too long', run: ({ page }) => typeTitle(page, TOO_LONG), snapshot: snapshot({ ...form, refused: true }) }]),
   ...(form.plain
     ? []
     : LANGUAGES.filter((tag) => tag !== form.language).map((tag) => ({
@@ -216,14 +313,20 @@ const keeps = (form) => ({
     ...['info', 'success', 'warning', 'error'].map((kind) => `section > [data-kind="${kind}"] .notification-title`),
     ...['info', 'warning', 'error'].map((kind) => `section > [data-kind="${kind}"] p:nth-child(2)`), '[data-kind="warning"] p:nth-child(3)',
     ...(form.asked ? ['.question-title', '.question > p:nth-child(2)', KEEP_BUTTON, DISCARD_BUTTON] : [START_BUTTON]),
+    '#step-words', `label[for="${TITLE_FIELD.slice(1)}"]`, TITLE_FIELD, form.asked ? '#example-title-error-msg' : '#example-title-helper-text',
+    '.field-group:nth-of-type(1) legend', '#gallery-lines-help', `label[for="${LINE_1.slice(1)}"]`, LINE_1, `label[for="${LINE_2.slice(1)}"]`, LINE_2,
+    '.field-group:nth-of-type(2) legend', `label[for="${ENDING.slice(1)}"]`, ENDING,
+    '#step-size', '.step .segmented legend', sizeButton(1), sizeButton(2), '.step .segmented .help',
     'footer .version',
   ],
-  cues: form.plain ? [] : [`${SWITCHER} [aria-current="true"]`],
+  cues: [...(form.plain ? [] : [`${SWITCHER} [aria-current="true"]`]), '.step [aria-current="true"]', ...(form.asked ? ['#example-title-error-msg'] : [])],
   functions: [
     skip(form),
     ...(form.plain ? [] : [choose(form.language === 'en-GB' ? 'ms-MY' : 'en-GB')]),
     answer(form.asked, KEEP_BUTTON, KEPT),
     answer(form.asked, DISCARD_BUTTON, DISCARDED),
+    correct,
+    chooseSize,
   ],
 });
 
@@ -233,6 +336,7 @@ const focusOrder = ({ language, plain, asked }) => [
   ...(plain ? [] : LANGUAGES.map((tag) => NAMES[tag])),
   ...(WORDS[language].note && !plain ? [WORDS[language].note[2]] : []),
   ...(asked ? [KEEP, DISCARD] : [START]),
+  'Title', 'Line 1', 'Line 2', 'Last line', 'Large', 'Small',
 ];
 
 /**
@@ -272,6 +376,18 @@ export function pageKit({ base, guard }) {
         steps: [{ focus: START_BUTTON }, { press: 'Enter' }, { press: 'Tab' }, { press: 'Space' }],
         check: async ({ page }) => (await says(page, ANSWER_STATUS)).text === DISCARDED && (await focused(page)) === START,
       },
+      {
+        name: 'page-kit-type-a-title',
+        state: 'page-kit',
+        steps: [{ focus: TITLE_FIELD }, { type: 'Week 1' }, { press: 'Tab' }],
+        check: async ({ page }) => (await field(page, TITLE_FIELD)).value === 'Week 1' && (await focused(page)) === 'Line 1',
+      },
+      {
+        name: 'page-kit-choose-a-size',
+        state: 'page-kit',
+        steps: [{ focus: sizeButton(2) }, { press: 'Space' }],
+        check: async ({ page }) => (await page.locator(sizeButton(2)).getAttribute('aria-current')) === 'true' && (await focused(page)) === 'Small',
+      },
     ],
     journeys: [
       {
@@ -288,11 +404,11 @@ export function pageKit({ base, guard }) {
           const walked = [];
           for (const [state, form] of Object.entries(FORMS)) {
             await open(state);
-            const blocks = await page.locator('header .brand-logo, header .language-switcher, main .notification, main h1, main .lede p, main h2, .question p, .question button, main section > button, footer .version').evaluateAll((els) => els.map((e) => {
+            const blocks = await page.locator('header .brand-logo, header .language-switcher, main .notification, main h1, main .lede p, main h2, .question p, .question button, main section > button, .step h3, .step label, .step legend, .step input, .step .help, .step .segment, footer .version').evaluateAll((els) => els.map((e) => {
               const box = e.getBoundingClientRect();
               return { what: (e.getAttribute('aria-label') ?? e.textContent.trim()).slice(0, 24), top: box.top, bottom: box.bottom, left: box.left };
             }));
-            const expected = (form.plain ? 0 : 2) + (WORDS[form.language].note ? 1 : 0) + 3 + 1 + 4 + 1 + (form.asked ? 4 : 1) + 1;
+            const expected = (form.plain ? 0 : 2) + (WORDS[form.language].note ? 1 : 0) + 3 + 1 + 4 + 1 + (form.asked ? 4 : 1) + 1 + 12 + 5 + 1;
             const inOrder = blocks.length === expected && blocks.every((b, i) => i === 0 || b.top >= blocks[i - 1].bottom || (b.bottom > blocks[i - 1].top && b.left > blocks[i - 1].left));
             read.push({ state, inOrder, blocks: blocks.map((b) => b.what) });
             const order = focusOrder(form);
@@ -429,6 +545,76 @@ export function pageKit({ base, guard }) {
           const evidence = JSON.stringify({ opening, changed, repeated, answered, sameLines, late });
           record('4.1.3', ok, `each change is said once in a status that was there and empty, and a press that changes nothing says nothing: ${evidence}`);
           record('SUP05', ok, `each press reports its result, the language chosen and the question's answer: ${evidence}`);
+        },
+      },
+      {
+        // The form's fields (3.3.2, 3.3.5): each with its label, and described by help in view, its own or its group's, but
+        // for the ending, whose label is enough; none asks about the person, so none names a purpose (1.3.5). A title too
+        // long is no error until its field is left; then the field is refused, the words beside it say what is wrong and
+        // what to do (3.3.1, 3.3.3), its mark clear of what was typed whichever way that runs, and the form's status says
+        // them once with the field's name, focus gone on (4.1.3); put right, they go. Nothing is sent: what is typed stays
+        // to be read and changed, and what would let go of it asks first, its safe answer changing nothing (3.3.4, 3.3.6).
+        name: 'page-kit-form',
+        method: 'j-forms',
+        rows: ['1.3.5', '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '4.1.3'],
+        run: async ({ page, open, record }) => {
+          await open('page-kit');
+          const fields = [];
+          for (const selector of [TITLE_FIELD, LINE_1, LINE_2, ENDING]) fields.push(await field(page, selector));
+          const labelled = same(fields.map((f) => f.label), ['Title', 'Line 1', 'Line 2', 'Last line']) && (await page.locator('main input:visible').count()) === 4;
+          const helped = same(fields.map((f) => f.words), [TITLE_HELP, LINES_HELP, LINES_HELP, null]) && fields.every((f) => f.drawn === (f.words !== null) && !f.refused);
+          const line = () => page.locator(FORM_STATUS).evaluate((e) => ({ text: e.textContent, role: e.getAttribute('role') }));
+          await page.evaluate((selector) => {
+            const status = document.querySelector(selector);
+            window.__status = status;
+            window.__said = [];
+            new MutationObserver(() => window.__said.push(status.textContent)).observe(status, { childList: true, characterData: true, subtree: true });
+          }, FORM_STATUS);
+          await page.locator(TITLE_FIELD).focus();
+          await page.keyboard.type(TOO_LONG);
+          const typing = { ...(await field(page, TITLE_FIELD)), status: await line() };
+          await page.keyboard.press(tabKey(page));
+          const left = { ...(await field(page, TITLE_FIELD)), status: await line(), on: await focused(page), mark: await markIsClear(page, TITLE_FIELD) };
+          await page.locator(START_BUTTON).click();
+          await page.locator(KEEP_BUTTON).click();
+          const kept = await field(page, TITLE_FIELD);
+          await page.locator(TITLE_FIELD).fill('A title');
+          const right = { ...(await field(page, TITLE_FIELD)), status: await line() };
+          const heard = await page.evaluate((selector) => ({ lines: window.__said, stayed: document.querySelector(selector) === window.__status }), FORM_STATUS);
+          await typeTitle(page, TOO_LONG_RIGHT_TO_LEFT);
+          const opposite = { ...(await field(page, TITLE_FIELD)), mark: await markIsClear(page, TITLE_FIELD) };
+          const legible = same([left.mark, opposite.mark], [{ runs: 'ltr', clear: true }, { runs: 'rtl', clear: true }]) && opposite.refused;
+          const quiet = !typing.refused && typing.status.text === '';
+          const told = left.refused && left.words === PROBLEM && left.drawn;
+          const saidOnce = left.status.text === `Title: ${PROBLEM}` && left.status.role === 'status' && left.on === 'Line 1' && heard.stayed && same(heard.lines, [`Title: ${PROBLEM}`, '']);
+          const gone = !right.refused && right.words === TITLE_HELP && right.status.text === '';
+          const reversible = kept.value === TOO_LONG && right.value === 'A title' && (await page.locator('form').count()) === 0;
+          const evidence = JSON.stringify({ fields, typing, left, kept, right, heard, opposite });
+          record('1.3.5', fields.every((f) => f.purpose === 'off'), `no field asks about the person using the page: ${evidence}`);
+          record('3.3.1', quiet && told && gone && legible, `the error is beside its refused field once left, described by it, its mark clear of the words whichever way they run, and gone when put right: ${evidence}`);
+          record('3.3.2', labelled, `each field has its visible label: ${evidence}`);
+          record('3.3.3', told, `the error says what to do: ${evidence}`);
+          record('3.3.4', reversible, `nothing is sent, and what is typed stays to be read and changed: ${evidence}`);
+          record('3.3.5', helped, `each field that needs help is described by it, in view: ${evidence}`);
+          record('3.3.6', reversible, `what would let go of the work asks first, and keeping it changes nothing: ${evidence}`);
+          record('4.1.3', quiet && saidOnce && gone, `the error is said once in the form's status when the field is left, focus on the next field: ${evidence}`);
+        },
+      },
+      {
+        // The two steps, both in view, ask for nothing twice, and what is typed in the first stays through the second.
+        name: 'page-kit-steps',
+        method: 'j-multi-step',
+        rows: ['3.3.7'],
+        run: async ({ page, open, record }) => {
+          await open('page-kit');
+          const labels = await page.locator('.step label').evaluateAll((els) => els.map((e) => e.textContent));
+          const typed = { [TITLE_FIELD]: 'Week 1', [LINE_1]: 'The first line', [LINE_2]: 'The second line', [ENDING]: 'The end' };
+          for (const [selector, words] of Object.entries(typed)) await page.locator(selector).fill(words);
+          await page.locator(sizeButton(2)).click();
+          const kept = {};
+          for (const selector of Object.keys(typed)) kept[selector] = (await field(page, selector)).value;
+          const both = await page.locator('.step').evaluateAll((els) => els.length === 2 && els.every((e) => e.getBoundingClientRect().height > 0));
+          record('3.3.7', new Set(labels).size === 4 && labels.length === 4 && same(kept, typed) && both, `each thing is asked once, ${JSON.stringify(labels)}, and the first step keeps ${JSON.stringify(kept)} through the second, both in view (${both})`);
         },
       },
     ],

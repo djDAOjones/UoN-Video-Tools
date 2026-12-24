@@ -642,7 +642,7 @@ async function main() {
       for (const problem of found) console.error(`check:build: ${problem}`)
       console.log(
         found.length === 0
-          ? `check:build: every pack builds at ${base} (${ids.join(', ')}), the neutral build carries no other pack's marks, each other carries its own, each its own language key and address, and each page restores its own key's choice, stores a new one and links its note as its pack says; checked in a temporary folder`
+          ? `check:build: every pack builds at ${base} (${ids.join(', ')}), the neutral build carries no other pack's marks, each other carries its own, each its own language key and address, and each page restores its own key's choice, stores a new one, links its note as its pack says, and makes its four files as its style says; checked in a temporary folder`
           : `check:build: ${found.length} problem(s)`,
       )
       if (found.length > 0) process.exitCode = 1

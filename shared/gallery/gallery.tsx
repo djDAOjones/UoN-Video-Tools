@@ -9,12 +9,16 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import { DEFAULT_LANGUAGE, LANGUAGE_NAMES, type LanguageTag } from '../core/language/languages'
+import { Choice } from '../ui/choice'
+import { FieldGroup } from '../ui/field-group'
 import { LanguageSwitcher } from '../ui/language-switcher'
 import { MachineNote } from '../ui/machine-note'
 import { Notice } from '../ui/notice'
 import { PageFrame } from '../ui/page-frame'
 import { Question } from '../ui/question'
 import { StatusLine } from '../ui/status-line'
+import { Step } from '../ui/step'
+import { TextField } from '../ui/text-field'
 import { FEEDBACK_ADDRESS, WORDS } from './words'
 
 /** The class `roles.css` re-assigns the colour roles on. */
@@ -71,6 +75,71 @@ function StartAgain() {
         </Button>
       )}
       <StatusLine className="gallery-status" says={answer} />
+    </>
+  )
+}
+
+/** The most the example's title may hold. */
+const TITLE_MAX_CHARACTERS = 20
+
+/** How many characters a person sees in `words`: an emoji is one, whatever it is made of. */
+const charactersIn = (words: string) => [...new Intl.Segmenter().segment(words)].length
+
+/** The help the two lines share. */
+const LINES_HELP = 'gallery-lines-help'
+
+/**
+ * Two steps of a form, as a tool draws them: a field with help of its own, whose problem shows once it is left, is
+ * said once in a status line no one sees, and goes as it is put right; fields described by their group's help; a
+ * group with none; and a choice with help. Nothing typed is kept.
+ */
+function ExampleForm() {
+  const [title, setTitle] = useState('')
+  const [lines, setLines] = useState<readonly [string, string]>(['', ''])
+  const [ending, setEnding] = useState('')
+  const [isLeft, setIsLeft] = useState(false)
+  const [said, setSaid] = useState('')
+  const [size, setSize] = useState<'large' | 'small'>('large')
+  const problem = charactersIn(title) > TITLE_MAX_CHARACTERS ? `This title is too long. Shorten it to ${TITLE_MAX_CHARACTERS} characters.` : undefined
+  return (
+    <>
+      <Step number={1} id="step-words" title="Type the words">
+        <TextField
+          id="example-title"
+          label="Title"
+          help={`Up to ${TITLE_MAX_CHARACTERS} characters.`}
+          value={title}
+          onType={(typed) => {
+            setTitle(typed)
+            setSaid('')
+          }}
+          onLeave={() => {
+            setIsLeft(true)
+            setSaid(problem === undefined ? '' : `Title: ${problem}`)
+          }}
+          {...(isLeft && problem !== undefined && { problem })}
+        />
+        <FieldGroup legend="Lines beneath it" help="Leave a line empty to leave it out." helpId={LINES_HELP}>
+          <TextField id="example-line-1" label="Line 1" describedBy={LINES_HELP} value={lines[0]} onType={(typed) => setLines([typed, lines[1]])} />
+          <TextField id="example-line-2" label="Line 2" describedBy={LINES_HELP} value={lines[1]} onType={(typed) => setLines([lines[0], typed])} />
+        </FieldGroup>
+        <FieldGroup legend="Ending">
+          <TextField id="example-ending" label="Last line" value={ending} onType={setEnding} />
+        </FieldGroup>
+        <StatusLine className="visually-hidden" says={said} />
+      </Step>
+      <Step number={2} id="step-size" title="Choose the size">
+        <Choice
+          label="Size"
+          help="Large is sharper. Small is quicker to make."
+          options={[
+            { id: 'large', name: 'Large' },
+            { id: 'small', name: 'Small' },
+          ]}
+          chosen={size}
+          onChoose={setSize}
+        />
+      </Step>
     </>
   )
 }
@@ -163,6 +232,10 @@ export function Gallery({ plain, opensIn, isHeld }: GalleryProps) {
         <Section>
           <Heading className="gallery-heading">A question before something is let go</Heading>
           <StartAgain />
+        </Section>
+        <Section>
+          <Heading className="gallery-heading">Steps and fields</Heading>
+          <ExampleForm />
         </Section>
       </div>
     </PageFrame>

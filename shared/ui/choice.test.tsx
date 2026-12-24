@@ -28,6 +28,14 @@ describe('Choice', () => {
     expect(html).toContain('<button type="button" class="segment" lang="zh-Hans" aria-current="true">大</button>')
   })
 
+  it('is described by its help where it has some, and by nothing otherwise', () => {
+    const helped = renderToStaticMarkup(<Choice label="Size" help="Large is sharper." options={[]} chosen="" onChoose={vi.fn()} />)
+    const [, id] = /<p class="help" id="([^"]+)">Large is sharper\.<\/p>/.exec(helped) ?? []
+    expect(id).toBeTruthy()
+    expect(helped).toContain(`<fieldset class="segmented" aria-describedby="${id}">`)
+    expect(html).not.toContain('aria-describedby')
+  })
+
   it('takes a class beside its own', () => {
     const named = renderToStaticMarkup(<Choice className="mine" label="Size" options={[]} chosen="" onChoose={vi.fn()} />)
     expect(named).toContain('<fieldset class="segmented mine">')

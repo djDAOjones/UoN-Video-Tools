@@ -5,11 +5,10 @@
  * choice for the lobbies and RE in Schools (2026-12-04, 2026-12-08). Its
  * styles are `choice` in `styles/page.scss`.
  *
- * From Name Graphics' `src/ui/choice.tsx` at `bc59d30f` (UVT-25), without its
- * line of help, which nothing here draws until the form's parts come.
+ * From Name Graphics' `src/ui/choice.tsx` at `bc59d30f` (UVT-25).
  */
 
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 
 /** One option: its id, its name on the button, and that name's own language where it is not the page's. */
 interface ChoiceOption<Id extends string> {
@@ -25,15 +24,21 @@ export interface ChoiceProps<Id extends string> {
   readonly chosen: Id
   /** Called on every press, one on the option already chosen among them. */
   readonly onChoose: (id: Id) => void
+  /** Words beneath the options, read as the group's description. */
+  readonly help?: string
   readonly className?: string
   /** Anything else that belongs to the group, after its options. */
   readonly children?: ReactNode
 }
 
 /** The choice. Focus stays on the option pressed, by key or by pointer. */
-export function Choice<Id extends string>({ label, options, chosen, onChoose, className, children }: ChoiceProps<Id>) {
+export function Choice<Id extends string>({ label, options, chosen, onChoose, help, className, children }: ChoiceProps<Id>) {
+  const helpId = useId()
   return (
-    <fieldset className={className === undefined ? 'segmented' : `segmented ${className}`}>
+    <fieldset
+      className={className === undefined ? 'segmented' : `segmented ${className}`}
+      aria-describedby={help === undefined ? undefined : helpId}
+    >
       <legend>{label}</legend>
       <div className="segments">
         {options.map(({ id, name, lang }) => (
@@ -54,6 +59,11 @@ export function Choice<Id extends string>({ label, options, chosen, onChoose, cl
           </button>
         ))}
       </div>
+      {help !== undefined && (
+        <p className="help" id={helpId}>
+          {help}
+        </p>
+      )}
       {children}
     </fieldset>
   )
