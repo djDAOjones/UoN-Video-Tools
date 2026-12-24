@@ -29,12 +29,13 @@
 //   the page, and synthetic drag events are not real input. The drop's alternative, the chooser, is in every state.
 // - A preview playing: it plays for a few seconds and stops on its own; the play button's "Stop" is a reviewed
 //   interaction snapshot.
-/* global document, window, requestAnimationFrame, localStorage, matchMedia, getComputedStyle, MutationObserver, OffscreenCanvas, OfflineAudioContext, Blob, btoa */
+/* global document, window, requestAnimationFrame, localStorage, matchMedia, getComputedStyle, MutationObserver, OffscreenCanvas, OfflineAudioContext, Blob, btoa, navigator, performance */
 import { Buffer } from 'node:buffer'
-import { existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { clearInterval, setInterval } from 'node:timers'
 
 // The gate's own port, or the run's A11Y_PORT, which the runner hands to every child: two checkouts on one machine
 // can then run their gates at once (UVT-24).
@@ -289,6 +290,69 @@ const text = async (page, selector) =>
 const status = (page) => text(page, 'p[role=status]')
 
 // ---- The states -----------------------------------------------------------------------------------------------------
+
+// While a state's steps take long, how the page then stands is written to the run's folder, beside what stuck.mjs keeps:
+// whether it answers and draws, and what a job waits on before its worker starts, the storage and its locks
+// (src/ui/use-render-job.ts), so a page that has stopped is told from one that is slow (UVT-24). It only asks: the steps
+// never wait for it, and what they throw is theirs alone. The first look and its answers come inside the shortest wait
+// here, 5 s.
+const LOOK_MS = 3_000
+const ANSWER_MS = 1_500
+const pageState = async (page) => {
+  const asked = Date.now()
+  const ask = (what) =>
+    Promise.race([
+      what().then(
+        (answer) => `${JSON.stringify(answer)} in ${Date.now() - asked} ms`,
+        (cause) => `refused: ${String(cause).split('\n')[0]}`,
+      ),
+      new Promise((resolve) => setTimeout(() => resolve(`no answer in ${ANSWER_MS} ms`), ANSWER_MS).unref()),
+    ])
+  const [answers, frame, locks, stored] = await Promise.all([
+    ask(() =>
+      page.evaluate(() => ({ ready: document.readyState, shown: document.visibilityState, age: Math.round(performance.now()) })),
+    ),
+    ask(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve('drawn'))))),
+    ask(() =>
+      page.evaluate(async () => {
+        const { held, pending } = await navigator.locks.query()
+        return { held: held.length, pending: pending.length }
+      }),
+    ),
+    ask(() =>
+      page.evaluate(async () => {
+        const files = []
+        for await (const name of (await navigator.storage.getDirectory()).keys()) files.push(name)
+        return { files: files.length }
+      }),
+    ),
+  ])
+  return `the page: ${answers}; a frame: ${frame}; locks: ${locks}; storage: ${stored}; workers: ${page.workers().length}`
+}
+const watched = async (page, name, steps) => {
+  // The gate's own runs alone have a folder: the extended tools open a state without one, and are not watched.
+  const run = process.env.A11Y_RUN_DIR
+  if (!run) return steps()
+  const began = Date.now()
+  const look = async () => {
+    try {
+      const at = Date.now() - began
+      const line = `${new Date().toISOString()} ${name}, its steps ${at} ms in: ${await pageState(page)}\n`
+      const folder = join(run, 'stuck')
+      mkdirSync(folder, { recursive: true })
+      appendFileSync(join(folder, 'pages.log'), line)
+    } catch {
+      // Looking never fails a test.
+    }
+  }
+  const timer = setInterval(() => void look(), LOOK_MS)
+  timer.unref()
+  try {
+    await steps()
+  } finally {
+    clearInterval(timer)
+  }
+}
 
 // Each state's own steps after the scheme; the scheme's name is the state's suffix.
 const STEPS = {
@@ -946,10 +1010,12 @@ const state = (kind, colorScheme) => ({
   name: `${kind}-${colorScheme}`,
   path: base,
   setup: async ({ page }) => {
-    await firstVisit(page)
-    await scheme(page, colorScheme)
-    await STEPS[kind](page)
-    await reached(page)
+    await watched(page, `${kind}-${colorScheme}`, async () => {
+      await firstVisit(page)
+      await scheme(page, colorScheme)
+      await STEPS[kind](page)
+      await reached(page)
+    })
   },
   snapshot: SNAPSHOTS[kind],
   // A state with no interaction of its own has its checkboxes' change reviewed by the title card's (4.1.2).
