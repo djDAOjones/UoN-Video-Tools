@@ -14,13 +14,13 @@ import { WORDS } from './words'
 const root = document.getElementById('root')
 if (root === null) throw new Error('index.html has no #root')
 
-// The address chooses the page's form: `?plain`, and `?lang=` with a language's tag.
+// The address chooses the page's form: `?plain`, `?held`, and `?lang=` with a language's tag.
 const query = new URLSearchParams(window.location.search)
 const asked = query.get('lang')
 const opensIn = Object.keys(WORDS).find((tag): tag is keyof typeof WORDS => tag === asked)
 
 createRoot(root).render(
   <StrictMode>
-    <Gallery plain={query.has('plain')} opensIn={opensIn ?? DEFAULT_LANGUAGE} />
+    <Gallery plain={query.has('plain')} opensIn={opensIn ?? DEFAULT_LANGUAGE} isHeld={query.has('held')} />
   </StrictMode>,
 )

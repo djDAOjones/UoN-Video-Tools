@@ -185,8 +185,10 @@ $roles: (
     --cds-button-tertiary-active: var(--interactive-active);
   }
 
-  // Carbon's medium button is 40 px high (WCAG 2.5.5).
+  // Carbon's medium button is 40 px high (WCAG 2.5.5); and it keeps a long label on one line up to 20rem, wider than a
+  // phone's column, where it takes the column's width instead and its label wraps (1.4.10).
   .cds--btn {
     min-block-size: var(--target-min);
+    max-inline-size: min(20rem, 100%);
   }
 }

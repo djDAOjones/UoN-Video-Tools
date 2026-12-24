@@ -183,6 +183,7 @@
     flex: none;
     align-items: center;
     justify-content: center;
+    min-width: var(--target-min);
     min-height: var(--target-min);
     margin: 0;
     padding: var(--spacing-03) var(--spacing-05);
