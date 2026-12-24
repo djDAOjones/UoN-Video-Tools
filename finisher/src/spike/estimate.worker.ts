@@ -13,13 +13,14 @@
 import type { ContentClass } from '../../../shared/core/media/content-class'
 import { measureContentClass } from '../../../shared/media/content-class'
 import { requireReadableOutputVideo } from '../../../shared/media/output-integrity'
-import { PRESETS, outputShapeFor, type PresetId } from '../config/presets'
-import { CONTENT_CLASS_SETTINGS } from '../config/thresholds'
+import { probeVideo } from '../../../shared/media/probe'
+import { PRESETS, outputShapeFor, videoEncodingSettingsFor, type PresetId } from '../config/presets'
+import { CALIBRATION_PROBE_SECONDS, CONTENT_CLASS_SETTINGS } from '../config/thresholds'
 import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
 import { inspectFile, openInput } from '../adapters/source-file'
 import { OpfsWorkspace } from '../media/opfs'
 import { runPipeline } from '../media/pipeline'
-import { jobTimeEstimate, probeVideo, type JobTimeEstimate } from '../media/probe'
+import { jobTimeEstimate, type JobTimeEstimate } from '../media/probe'
 import { brandingAllowanceSeconds } from '../media/title-card-frame'
 
 export interface EstimateRunRequest {
@@ -126,7 +127,13 @@ self.onmessage = async (event: MessageEvent<EstimateRunRequest>): Promise<void> 
     post({ kind: 'status', text: 'pre-flight: video probe' })
     const videoTrack = await openInput(file).getPrimaryVideoTrack()
     if (!videoTrack) throw new Error('no video track')
-    const probe = await probeVideo(videoTrack, shape, undefined, 0)
+    const probe = await probeVideo(
+      videoTrack,
+      shape,
+      { probeSeconds: CALIBRATION_PROBE_SECONDS, encoding: videoEncodingSettingsFor(shape) },
+      undefined,
+      0,
+    )
     const estimate = jobTimeEstimate({
       videoFrames: probe.frames,
       videoSeconds: probe.seconds,

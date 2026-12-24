@@ -21,13 +21,13 @@ import { pcmMp4, soundTrackOf } from '../../../shared/media/test-helpers/pcm-mp4
 import { AudioAnalyser } from '../audio/analyse'
 import type * as Chain from '../../../shared/core/audio/chain'
 import { detectProductionWarnings } from '../audio/warnings'
-import { LIMITER, audioChainSettings } from '../config/audio'
-import { PRESETS } from '../config/presets'
+import { LIMITER, LIMITER_CEILING_SETTINGS, audioChainSettings } from '../config/audio'
+import { OUTPUT_SAMPLE_RATE, PRESETS } from '../config/presets'
 import { clearLogRecords, getLogRecords } from '../../../shared/core/logger'
 import { planAudio } from './audio-plan'
-import { limiterCeilingFor, type CodecCost } from './codec-probe'
-import type * as CodecProbeModule from './codec-probe'
-import { audioEncodingConfigFor } from './encoding'
+import { limiterCeilingFor, type CodecCost } from '../../../shared/media/codec-probe'
+import type * as CodecProbeModule from '../../../shared/media/codec-probe'
+import { audioEncodingConfigFor } from '../../../shared/media/encoding'
 
 /** One pass through the chain, as `planAudio` made it. */
 interface Pass {
@@ -37,6 +37,8 @@ interface Pass {
   readonly given: Float32Array[][]
 }
 
+type ProbeOptions = Parameters<typeof CodecProbeModule.CodecProbe.open>[0]
+
 /** What the wrapped modules note, and are told to do, for the case in hand. */
 interface Wrapped {
   passes: Pass[]
@@ -44,9 +46,15 @@ interface Wrapped {
   limitedOutput: 'real' | 'silence' | 'not-a-number'
   /** What the stood-in codec probe measured, or `null` for no figure. */
   codec: CodecCost | null
+  probeOptions: ProbeOptions | null
 }
 
-const wrapped = vi.hoisted<Wrapped>(() => ({ passes: [], limitedOutput: 'real', codec: null }))
+const wrapped = vi.hoisted<Wrapped>(() => ({
+  passes: [],
+  limitedOutput: 'real',
+  codec: null,
+  probeOptions: null,
+}))
 
 vi.mock('../../../shared/core/audio/chain', async (importOriginal) => {
   const actual = await importOriginal<typeof Chain>()
@@ -74,17 +82,19 @@ vi.mock('../../../shared/core/audio/chain', async (importOriginal) => {
   return { ...actual, AudioChain: NotingChain }
 })
 
-vi.mock('./codec-probe', async (importOriginal) => {
+vi.mock('../../../shared/media/codec-probe', async (importOriginal) => {
   const actual = await importOriginal<typeof CodecProbeModule>()
   return {
     ...actual,
     CodecProbe: {
-      open: () =>
-        Promise.resolve({
+      open: (options: ProbeOptions) => {
+        wrapped.probeOptions = options
+        return Promise.resolve({
           add: () => Promise.resolve(),
           cancel: () => Promise.resolve(),
           finish: () => Promise.resolve(wrapped.codec),
-        }),
+        })
+      },
     },
   }
 })
@@ -107,6 +117,7 @@ async function planOf(
   options: { readonly encoded?: boolean; readonly limitedOutput?: Wrapped['limitedOutput'] } = {},
 ) {
   wrapped.passes = []
+  wrapped.probeOptions = null
   wrapped.limitedOutput = options.limitedOutput ?? 'real'
   clearLogRecords()
   const plan = await planAudio(
@@ -114,7 +125,8 @@ async function planOf(
     undefined,
     undefined,
     options.encoded
-      ? (channelCount) => audioEncodingConfigFor(PRESETS.best, channelCount)
+      ? (channelCount) =>
+          audioEncodingConfigFor(PRESETS.best, { channelCount, sampleRate: OUTPUT_SAMPLE_RATE })
       : undefined,
   )
   if ('silent' in plan) throw new Error('a plan, not a silent keep')
@@ -187,6 +199,18 @@ describe('the limiter’s bite under a ceiling the encode lowered (VH-193.2)', (
     return plan
   }
 
+  it('gives the codec probe the clipping level, window budget and both cost limits', async () => {
+    await planEncodedAt(0)
+    expect(wrapped.probeOptions).toMatchObject({
+      clippingDbtp: -0.1,
+      settings: {
+        windowSeconds: 5,
+        maximumWindows: 48,
+        plausibleCostLu: { minimum: -0.25, maximum: 1.5 },
+      },
+    })
+  })
+
   type Plan = Awaited<ReturnType<typeof planOf>>
 
   /** What a fresh, real chain leaves of the measuring pass's own input, in LUFS. */
@@ -221,7 +245,7 @@ describe('the limiter’s bite under a ceiling the encode lowered (VH-193.2)', (
     expect(wrapped.passes).toHaveLength(2)
 
     const plan = await planEncodedAt(0)
-    const loweredDbtp = limiterCeilingFor(OVERSHOOT_DB)
+    const loweredDbtp = limiterCeilingFor(OVERSHOOT_DB, LIMITER_CEILING_SETTINGS)
     expect(loweredDbtp).toBeLessThan(LIMITER.ceilingDbtp)
     expect(plan.limiterCeilingDbtp).toBe(loweredDbtp)
 

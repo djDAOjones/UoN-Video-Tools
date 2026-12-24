@@ -20,7 +20,7 @@
 import { OUTPUT_SAMPLE_RATE, PRESETS, outputShapeFor } from '../config/presets'
 import { resolveBrandingBase } from '../adapters/branding-base'
 import { buildFixture } from '../acceptance/fixtures'
-import { canEncodeAudio } from '../media/capability'
+import { canEncodeAudio } from '../../../shared/media/capability'
 import { inspectFile, openInput } from '../adapters/source-file'
 import { OpfsWorkspace } from '../media/opfs'
 import { runPipeline } from '../media/pipeline'

@@ -13,26 +13,18 @@
  * job far better than three seconds of it could (VH-100).
  */
 
-import {
-  Mp4OutputFormat,
-  NullTarget,
-  Output,
-  VideoSampleSink,
-  VideoSampleSource,
-  type Input,
-  type InputVideoTrack,
-} from 'mediabunny'
+import type { Input } from 'mediabunny'
 
-import { CODEC_PROBE, GAIN_SOLVE } from '../config/audio'
 import { log } from '../../../shared/core/logger'
+import { probeVideo, warmedUpTiming } from '../../../shared/media/probe'
+import { CODEC_PROBE, GAIN_SOLVE } from '../config/audio'
+import { videoEncodingSettingsFor, type OutputShape } from '../config/presets'
 import {
   AUDIO_STAGE_PASSES,
   CALIBRATION_PROBE_SECONDS,
   CALIBRATION_PROBE_WARM_UP_FRACTION,
   MINIMUM_CREDIBLE_PROBE_FRAMES,
 } from '../config/thresholds'
-import type { OutputShape } from '../config/presets'
-import { videoEncodingConfigFor } from './encoding'
 
 export interface ProbeResult {
   /** False when too little was processed to believe the number. */
@@ -51,83 +43,6 @@ const UNMEASURED: ProbeResult = {
   videoFramesPerSecond: 0,
   audioRealtimeFactor: null,
   estimatedSeconds: null,
-}
-
-/**
- * Encodes the first few seconds exactly as the pipeline would.
- *
- * Uses the same `Output`, the same `VideoSampleSource` and the same encoding
- * config the real job uses — into a `NullTarget`, which discards the bytes.
- * Measuring a cheaper path than the job will actually run is the one way a
- * calibration probe can be worse than no probe at all.
- *
- * Exported, with the time each frame was accepted, for `spike/estimate.ts`,
- * which measures how the rate settles inside the window (VH-116).
- */
-export async function probeVideo(
-  track: InputVideoTrack,
-  shape: OutputShape,
-  signal: AbortSignal | undefined,
-  fromSeconds: number,
-): Promise<{
-  frames: number
-  seconds: number
-  /** When each frame was accepted, in seconds from the probe's start. */
-  acceptedAtSeconds: readonly number[]
-}> {
-  const output = new Output({
-    format: new Mp4OutputFormat({ fastStart: false }),
-    target: new NullTarget(),
-  })
-  const source = new VideoSampleSource(videoEncodingConfigFor(shape))
-  output.addVideoTrack(source, { frameRate: shape.frameRate })
-
-  const sink = new VideoSampleSink(track)
-  let frames = 0
-  const acceptedAtSeconds: number[] = []
-  const startedAt = performance.now()
-
-  try {
-    await output.start()
-    for await (const sample of sink.samples(fromSeconds, fromSeconds + CALIBRATION_PROBE_SECONDS)) {
-      // Closed before breaking; see `audio-plan.ts` for the same shape.
-      if (signal?.aborted) {
-        sample.close()
-        break
-      }
-      try {
-        await source.add(sample)
-      } finally {
-        sample.close()
-      }
-      frames++
-      acceptedAtSeconds.push((performance.now() - startedAt) / 1000)
-    }
-    source.close()
-    await output.finalize()
-  } catch (cause) {
-    await output.cancel().catch(() => undefined)
-    throw cause
-  }
-
-  return { frames, seconds: (performance.now() - startedAt) / 1000, acceptedAtSeconds }
-}
-
-/**
- * The probe's frames and seconds as the estimate counts them: from after its
- * first {@link CALIBRATION_PROBE_WARM_UP_FRACTION} of frames, so the encoder's
- * start-up, which a job pays once, is not extrapolated over all of it
- * (VH-116). Every frame is still encoded in the same window; only the clock
- * starts later. A probe of fewer than six frames is timed whole.
- */
-export function warmedUpTiming(probe: {
-  readonly frames: number
-  readonly seconds: number
-  readonly acceptedAtSeconds: readonly number[]
-}): { frames: number; seconds: number } {
-  const skipped = Math.floor(probe.frames * CALIBRATION_PROBE_WARM_UP_FRACTION)
-  const clockFromSeconds = skipped > 0 ? (probe.acceptedAtSeconds[skipped - 1] ?? 0) : 0
-  return { frames: probe.frames - skipped, seconds: probe.seconds - clockFromSeconds }
 }
 
 /** The time a job will take, stage by stage. */
@@ -218,17 +133,20 @@ export function jobTimeEstimate(measured: {
 /**
  * Measures throughput on the real file and extrapolates to the whole job.
  *
- * @param file - The user's chosen file, opened read-only.
- * @param shape - The output the job will actually produce; the probe encodes
+ * @param options - The job and the measurements already made in pre-flight.
+ * @param options.input - The user's chosen file, opened read-only.
+ * @param options.shape - The output the job will actually produce. The probe encodes
  *   at exactly this configuration or the measurement means nothing.
- * @param durationSeconds - How much of the source the job encodes — the whole
- *   file, or the kept range — for the extrapolation.
- * @param fromSeconds - Where to start measuring: the in-point of a trim, so the
+ * @param options.durationSeconds - Length to extrapolate to, either the whole
+ *   file or the kept range.
+ * @param options.fromSeconds - Start at the in-point of a trim so the
  *   probe times material that will actually be encoded (VH-95). Zero otherwise.
- * @param closingSeconds - The most closing the output may carry; pre-flight
+ * @param options.closingSeconds - The most closing the output may carry. Pre-flight
  *   runs before the closing is chosen.
- * @param analysis - What pre-flight's analysis pass over the kept part took,
- *   and how much audio it covered; `null` when the job carries no sound.
+ * @param options.analysis - What pre-flight's analysis pass over the kept part took,
+ *   and how much audio it covered. `null` when the job carries no sound.
+ * @param options.signal - Stops the probe when the job is cancelled.
+ * @returns The measured rates and estimate, or an unmeasured result if the probe fails.
  */
 export async function calibrationProbe(options: {
   readonly input: Input
@@ -246,8 +164,14 @@ export async function calibrationProbe(options: {
     const videoTrack = await input.getPrimaryVideoTrack()
     if (!videoTrack) return UNMEASURED
 
-    const video = await probeVideo(videoTrack, shape, signal, fromSeconds)
-    const timed = warmedUpTiming(video)
+    const video = await probeVideo(
+      videoTrack,
+      shape,
+      { probeSeconds: CALIBRATION_PROBE_SECONDS, encoding: videoEncodingSettingsFor(shape) },
+      signal,
+      fromSeconds,
+    )
+    const timed = warmedUpTiming(video, CALIBRATION_PROBE_WARM_UP_FRACTION)
     if (video.frames < MINIMUM_CREDIBLE_PROBE_FRAMES || timed.seconds <= 0) {
       log.warn('probe', 'too few frames to trust the measurement', { frames: video.frames })
       return { ...UNMEASURED, framesEncoded: video.frames }

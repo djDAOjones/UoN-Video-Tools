@@ -95,6 +95,12 @@ export const ESTIMATE_BANDS = {
   discourageAboveSeconds: 60 * 60,
 } as const
 
+/** The free space and time limits for the shared pre-flight verdict (spec §7.2 and §7.3). */
+export const PREFLIGHT_LIMITS = {
+  storageHeadroomMultiple: STORAGE_HEADROOM_MULTIPLE,
+  estimateBands: ESTIMATE_BANDS,
+} as const
+
 /**
  * How far short of what a file's index declares a track's decoded content may
  * stop before the page says the file ends early (VH-139), in seconds.
