@@ -44,7 +44,7 @@ Read at `ae6fed16`, unchanged at `b1fe2974`: 51 files.
 - **Safety limits and the facts of a format or standard stay in the file:** the meter's constants, the Matroska and MP4 markers, `isobmff.ts`'s scan limits (28, 39).
 - **Names a browser already files things under** (`uon-video-helper-jobs`, `opfs-job:`, `uon-video-helper`) are passed in and never change: a new name would orphan what a person has stored (VH-225).
 
-Below, "10; 20, 30" means imported on line 10 and used on lines 20 and 30. A test marked † reads Finisher settings, which `shared/` may not import: its general cases move with values of their own, and the cases that prove the Finisher's numbers stay.
+Below, "10; 20, 30" means imported on line 10 and used on lines 20 and 30. A test marked † reads Finisher settings, by name or through a default, which `shared/` may not import: its general cases move with values of their own, and the cases that prove the Finisher's numbers stay.
 
 ## Sound — `finisher/src/audio/`
 
@@ -57,7 +57,7 @@ Going to shared/core/audio/. RE in Schools has no counterpart: it plays finished
 | `loudness.ts`, protected | whole, byte for byte | none | `loudness.test.ts` |
 | `truepeak.ts`, protected | whole, its one change the argument; the wrapper stays | `WARNING_THRESHOLDS.clippingDbtp` (16; 205) | `truepeak.test.ts` † |
 | `analyse.ts` | whole; a wrapper stays | the same clipping level, for `truepeak.ts` (53) | `analyse.test.ts` |
-| `highpass.ts` | whole | `HIGH_PASS_HZ` (13; 17, 34) | `highpass.test.ts` |
+| `highpass.ts` | whole | `HIGH_PASS_HZ` (13; 17, 34) | `highpass.test.ts` † |
 | `compressor.ts` | whole | `COMPRESSOR` (20; 63-68) | `compressor.test.ts` † |
 | `limiter.ts` | whole | `LIMITER` (18; 106-108) | `limiter.test.ts` † |
 | `macrolevel.ts` | whole | `MACRO_LEVEL` (31; 51, 62, 67, 75, 90, 132, 137, 143) | `macrolevel.test.ts` † |
@@ -82,7 +82,7 @@ Going to shared/core/audio/. RE in Schools has no counterpart: it plays finished
 | File | Settings that become arguments | Tests | RE in Schools |
 | --- | --- | --- | --- |
 | `conform.ts` | none | its own | `re-schools/src/core/frame.ts` does a different job |
-| `framerate.ts` | its own `STANDARD_FRAME_RATES` (22) | its own | the same: it keeps rates the Finisher rounds |
+| `framerate.ts` | its own `STANDARD_FRAME_RATES` (22) | its own † | the same: it keeps rates the Finisher rounds |
 | `source-timeline.ts` | none | its own | `re-schools/src/core/source-sound.ts` does a different job |
 | `kept-range.ts` | `KEPT_EDGE_TOLERANCE_SECONDS`, `KEPT_MIN_SECONDS` (17; 64, 66, 77, 78) | its own † | `re-schools/src/core/trim.ts` reads typed fields: a different job |
 | `output-verification.ts` | `INTEGRATED_TOLERANCE_LU`, `PEAK_RESCUE`, `TARGET_INTEGRATED_LUFS`, `TRUE_PEAK_CEILING_DBTP` (11-14; 52, 68, 72, 102-110) | its own † | none: it does not check its output |
@@ -98,10 +98,10 @@ Going to shared/core/audio/. RE in Schools has no counterpart: it plays finished
 | `content-class.ts` | the eight `CONTENT_*` thresholds (21-28; 74-81, 98-109, 195, 210, 212). `ContentClass` (`finisher/src/config/presets.ts`, line 24) takes a file of its own in shared/core/media/, since the presets need it and may not reach mediabunny | its own † | none |
 | `encoder-delay.ts` | its own probe numbers (41-43, 75, 77, 108) | **none** | **`re-schools/src/workers/encoder-delay.ts`** (below) |
 | `encoding.ts` | the codec string, `KEYFRAME_INTERVAL_SECONDS`, `OUTPUT_SAMPLE_RATE` and the preset's bitrates (17-21; 50, 52, 90-96) | its own † | part of `re-schools/src/workers/pipeline.ts`, not compared in detail |
-| `freeze.ts` | its own three numbers (27, 35, 38), which belong in settings | its own | none |
+| `freeze.ts` | its own three numbers (27, 35, 38), which belong in settings | its own † | none |
 | `inspect.ts` | its own `ACCEPTED_FORMATS` (41); the sentence at 251, which says this tool adds branding; the two settings of `matroska-cut.ts` (350) and the rates of `framerate.ts` (320), for them | its own | none: `re-schools/src/workers/pipeline.ts` has a smaller check |
 | `isobmff.ts` | none | its own | none |
-| `matroska-cut.ts` | `ENDS_EARLY_MARGIN_SECONDS`, `MATROSKA_CUT_READ` (29; 210, 221, 223, 227) | its own | none |
+| `matroska-cut.ts` | `ENDS_EARLY_MARGIN_SECONDS`, `MATROSKA_CUT_READ` (29; 210, 221, 223, 227) | its own † | none |
 | `opfs.ts` | the folder name (27) and the lock name (55) | its own | `re-schools/src/media/output-store.ts` (below) |
 | `output-integrity.ts` | none; needs `throwIfAborted` first | its own | none |
 | `track-metadata.ts` | none | its own | none |
@@ -111,10 +111,10 @@ Going to shared/core/audio/. RE in Schools has no counterpart: it plays finished
 | File | The part that goes | What stays |
 | --- | --- | --- |
 | `pipeline.ts` | `settleLanes` (184), `CancelledError` (203), `throwIfAborted` (269), `keptRangeOnFrames` (279), none of which reads a setting. `lanes.test.ts` follows | the job, `runPipeline` (302), its closing, edition, preset and loudness settings (42-45) and `pipeline-edition.test.ts` |
-| `ends-early.ts` | `declaredExtent` (96), `pictureMadeEndSeconds` (134), `madeSpanSeconds` (182), `shortfall` (216), `endedEarly` (237), with `ENDS_EARLY_MARGIN_SECONDS` and `KEPT_EDGE_TOLERANCE_SECONDS` as arguments (22, 23). `ends-early.test.ts` †; `sub-block-sound.test.ts` stays and imports from both | `cardTellsMade` (199), about the Submission card |
+| `ends-early.ts` | `declaredExtent` (96), `pictureMadeEndSeconds` (134), `madeSpanSeconds` (182), `shortfall` (216), `endedEarly` (237), with `ENDS_EARLY_MARGIN_SECONDS` and `KEPT_EDGE_TOLERANCE_SECONDS` as arguments (22, 23). `ends-early.test.ts` †, its cases on `analyseSourceAudio` and `formatClockTime` staying; `sub-block-sound.test.ts` stays and imports from both | `cardTellsMade` (199), about the Submission card |
 | `preflight.ts` | `preflightVerdict` (95) and its types, with `ESTIMATE_BANDS` and `STORAGE_HEADROOM_MULTIPLE` as arguments (11; 97, 125, 127). `preflight.test.ts` † | `PreflightSummary` (140), with the preset and the card |
 | `probe.ts` | `probeVideo` (67), `warmedUpTiming` (123), with the probe's length and warm-up as arguments (30, 31; 92, 128), and the codec string and keyframe interval, for `encoding.ts` (82). `probe.test.ts` † | `jobTimeEstimate` (163), `calibrationProbe` (233): the Finisher's stages, with `CODEC_PROBE`, `GAIN_SOLVE`, `AUDIO_STAGE_PASSES` and `MINIMUM_CREDIBLE_PROBE_FRAMES` (26, 33) |
-| `save.ts` | `isSourceDestination` (73), `saveFile` (112), with `PICKER_CREATED_WITHIN_MS` and the picker's words as arguments (19; 130, 145). `save.test.ts` divides with the file | `suggestedFileName` (213) |
+| `save.ts` | `isSourceDestination` (73), `saveFile` (112), with `PICKER_CREATED_WITHIN_MS` and the picker's words as arguments (19; 130, 145). `save.test.ts` divides with the file, its case on the suggested name staying | `suggestedFileName` (213) |
 | `branding.ts` | `BrandingRenderer` (67), `applyBoundaryFade` (107), `feedBrandingVideo` (382), `feedBrandingAudio` (425), under neutral names, with `BOUNDARY_FADE_MS` as an argument (51; 118). `branding-fade.test.ts` † | `closingTimeline` (179) and the loaders: the closings and editions, their settings (50, 52, 54) and `branding-timeline.test.ts` |
 
 RE in Schools has a use for `branding.ts`'s part when it takes the animated closing (wish UVT-12.6). It saves by a plain download link today.
@@ -217,4 +217,5 @@ Steps 3 and 8 to 18 keep the repository's numbers. Steps 4 to 7 and 19 were neve
 ## Notes
 
 - 2026-12-24 — Settings listed by a script over every import and its uses; defaults one file relies on in another traced by hand (`analyse.ts`, `chain.ts`). The RE in Schools pairs were read whole by a Sonnet subagent, its encoder-delay, store and card findings checked at source; its other verdicts are its own.
+- 2026-12-24 — Corrected after a second reader, in UVT-31's commit: four more tests marked †, `highpass`, `framerate`, `freeze` and `matroska-cut`, each the only check of a setting it reads through a default; and the cases of `ends-early` and `save` that cannot leave the Finisher.
 - 2026-12-24 — Not tried: no file was moved and nothing was compiled in `shared/` but today's `shared/core/`, against the root's core layer.

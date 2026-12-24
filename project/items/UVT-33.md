@@ -19,7 +19,7 @@ a damaged file from a good one. That code gets one home.
 
 Updated: 2026-12-24
 
-Next step: land it, once UVT-31 is in and the owner has landed the signed wording; VH-250's step 5 follows straight after.
+Next step: land it, once the owner has landed the signed wording; VH-250's step 5 follows straight after.
 
 Open question: None.
 

@@ -18,7 +18,7 @@ mends the two shared files a worker cannot compile.
 
 Updated: 2026-12-24
 
-Next step: the check, its probes and the two files, in one stage.
+Next step: None. UVT-32 and UVT-33 build on it.
 
 Open question: None.
 
@@ -31,3 +31,4 @@ Open question: None.
 ## Notes
 
 - 2026-12-24 — Filed by UVT-29, with its ID from the sprint's lead.
+- 2026-12-24 — Codex's review found that a declaration file could name a browser type unseen; `shared/tsconfig.core.json` now checks declaration files too, and mediabunny's own types fail there outright.
