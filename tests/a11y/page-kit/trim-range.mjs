@@ -174,8 +174,8 @@ ${range('    ', start, end)}
     - textbox "End time": ${times[1]}
     - alert
     - text: ${FORM}
-    - button "Use the whole video"
     - paragraph: Keeping ${times[0]} to ${times[1]} of 2:10.5.
+    - button "Use the whole video"
     - paragraph: "Preview: ${preview}. Changes made: ${commits}. The last: ${last}."
   - region "2. Each state at rest":
     - heading "2. Each state at rest" [level=3]
@@ -255,8 +255,7 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
 
           await page.locator(START).scrollIntoViewIfNeeded();
           const rest = place(await handle(page, START), 12.3);
-          await by.down(rest.x, rest.y);
-          await by.up();
+          for (const aside of [0, 15]) { await by.down(rest.x + aside, rest.y); await by.up(); }
           let got = await now();
           note('a press moves nothing', got.start === 12.3 && got.end === 40 && got.commits === 0, got);
 

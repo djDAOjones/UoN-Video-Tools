@@ -13,7 +13,7 @@
  * and a button beside each end.
  */
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 
 import { trimKeyTarget, trimReach, trimRest, type TrimEnd, type TrimKeySteps, type TrimReach } from './trim-range-times'
 
@@ -59,9 +59,9 @@ interface HandleProps extends Pick<TrimRangeProps, 'durationSeconds' | 'steps' |
 
 /** The handle and its label. */
 function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says, isLocked, description, onMove, onCommit }: HandleProps) {
-  // Whether a pointer holds the handle; whether a drag has moved it and is not done yet; how many moves are done; and how
-  // many of those were committed.
-  const isHeld = useRef(false)
+  // The press that holds the handle, where it began and whether it has moved since; whether a drag has moved the handle
+  // and is not done yet; how many moves are done; and how many of those were committed.
+  const press = useRef<{ readonly x: number; hasMoved: boolean } | null>(null)
   const isDragged = useRef(false)
   const [done, setDone] = useState(0)
   const committed = useRef(0)
@@ -70,13 +70,14 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
     setDone((count) => count + 1)
   }
   const letGo = () => {
-    isHeld.current = false
+    press.current = null
     if (isDragged.current) finish()
   }
   // Committed once the page has answered the move, so with the time it holds: never one it rounded, refused or has
-  // replaced since, as with a new video. Locked part-way through a drag, an input may never say it was let go.
-  useEffect(() => {
-    if (isLocked) isHeld.current = false
+  // replaced since, as with a new video. Locked part-way through a drag, an input may never say it was let go. In the
+  // same turn as the key or the release, so what the page says of the change is never behind the next key.
+  useLayoutEffect(() => {
+    if (isLocked) press.current = null
     if (committed.current === done && !(isLocked && isDragged.current)) return
     committed.current = done
     isDragged.current = false
@@ -105,6 +106,8 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
         aria-valuetext={says(seconds)}
         aria-describedby={description}
         onChange={(event) => {
+          // A browser may bring the handle's middle to a finger that only touches its edge: a press alone moves nothing.
+          if (press.current?.hasMoved === false) return
           isDragged.current = true
           onMove(which, trimRest(event.target.valueAsNumber, reach))
         }}
@@ -118,15 +121,18 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
         }}
         // A finger's drag that the browser takes over, to scroll the page, may end with no `change`: what it moved is
         // committed all the same. A page may take the focus away while a drag goes on, which ends nothing.
-        onPointerDown={() => {
-          isHeld.current = true
+        onPointerDown={(event) => {
+          press.current = { x: event.clientX, hasMoved: false }
+        }}
+        onPointerMove={(event) => {
+          if (press.current !== null && event.clientX !== press.current.x) press.current.hasMoved = true
         }}
         onPointerUp={() => {
-          isHeld.current = false
+          press.current = null
         }}
         onPointerCancel={letGo}
         onBlur={() => {
-          if (!isHeld.current) letGo()
+          if (press.current === null) letGo()
         }}
       />
     </>

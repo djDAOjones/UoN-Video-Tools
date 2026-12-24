@@ -123,6 +123,9 @@ function Live() {
       />
       {field('start', 'Start time')}
       {field('end', 'End time')}
+      <p className="help" id={RESULT}>
+        Keeping {written(kept.start)} to {written(kept.end)} of {written(VIDEO_SECONDS)}.
+      </p>
       <Button
         kind="tertiary"
         onClick={() => {
@@ -133,9 +136,6 @@ function Live() {
       >
         Use the whole video
       </Button>
-      <p className="help" id={RESULT}>
-        Keeping {written(kept.start)} to {written(kept.end)} of {written(VIDEO_SECONDS)}.
-      </p>
       <p className="help" id="trim-told">
         Preview: {previewed === null ? 'not moved' : written(previewed)}. Changes made: {changes.count}. The last: {changes.last}.
       </p>
