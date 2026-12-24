@@ -16,6 +16,7 @@
 ## Phase 2 — one graphic, end to end
 
 - VNG-5 — the form: a name and up to three lines, measured in the face the export draws, each problem at its field with what to do, the style said, the size and what to save chosen by buttons, in three numbered steps and three languages, its VoiceOver journeys declared (2026-12-24) — see decisions
+- VNG-18 — the accessibility run's 304 tests four at once, 142 to 144 s where one at a time took 551, row for row the same; one journey no longer timed by the machine (2026-12-24) — see decisions
 
 ## Phase 1 — the seed, the brand packs and the output format
 
