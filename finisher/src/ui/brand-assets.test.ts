@@ -3,8 +3,8 @@
  *
  * `brand-assets.ts` finds both by name at build time and ships a page without
  * them when the name matches nothing, so a lookup that has lost its file would
- * leave the page without its logo and the headings in Georgia, and nothing in
- * this tool would say so. This suite runs the same lookup and fails instead.
+ * leave the page without its logo and the headings in Georgia, told only by a
+ * line in the boot log. This suite runs the same lookup and fails instead.
  */
 
 import { existsSync } from 'node:fs'
