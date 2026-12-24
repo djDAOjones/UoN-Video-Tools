@@ -9,6 +9,8 @@
  * runs on the main thread and inside the job worker.
  */
 
+import { binaryMarker, safeError } from './redact'
+
 /** Ordered by severity. `debug` is dropped from the console in production. */
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error'
 
@@ -50,8 +52,45 @@ const CONSOLE_METHOD: Record<LogLevel, 'log' | 'info' | 'warn' | 'error'> = {
   error: 'error',
 }
 
-function record(level: LogLevel, scope: LogScope, message: string, data?: LogData): void {
+/** How deep a payload is copied, as `redact()` goes. */
+const MAX_DEPTH = 6
+
+/**
+ * A copy of `value` in plain lists and objects, each error in it, however
+ * deep, given by its kind alone, since an error can quote what somebody typed
+ * (UVT-42). Always a copy, of what it shows and nothing else it carries, so
+ * there is no way round for an error; and never a throw, since a log line must
+ * not stop what it tells of.
+ *
+ * @param depth - Where it is: 0 is the data itself, whose `message` is a word of
+ *   the caller's own; anything within it that has one is an error.
+ * @param seen - What has been copied already, and its copy.
+ */
+function plainCopy(value: unknown, depth = 0, seen = new Map<object, unknown>()): unknown {
+  if (typeof value === 'function') return '[function]'
+  if (typeof value !== 'object' || value === null) return value
+  if (seen.has(value)) return seen.get(value)
+  const safe = binaryMarker(value) ?? safeError(value, depth > 0)
+  if (safe !== undefined) return safe
+  // How many, and no more: `redact()` could not tell a file's name among a map's keys.
+  if (value instanceof Map || value instanceof Set) return `[${value.size} held]`
+  if (depth > MAX_DEPTH) return '[depth limit]'
+  seen.set(value, '[circular]')
+  const copy = (item: unknown) => plainCopy(item, depth + 1, seen)
+  let copied: unknown
+  try {
+    copied = Array.isArray(value) ? Array.from(value, copy) : Object.fromEntries(Object.entries(value).map(([name, item]) => [name, copy(item)]))
+  } catch {
+    // Something in it is read by code of its own, which threw.
+    copied = '[unreadable]'
+  }
+  seen.set(value, copied)
+  return copied
+}
+
+function record(level: LogLevel, scope: LogScope, message: string, given?: LogData): void {
   if (LEVEL_RANK[level] < LEVEL_RANK[minimumLevel]) return
+  const data = plainCopy(given) as LogData | undefined
 
   const entry: LogRecord =
     data === undefined
@@ -91,7 +130,8 @@ export function getLogRecords(): readonly LogRecord[] {
  * or a second feedback report would show every worker line doubled (VH-93).
  * "Already held" is the same moment, level, scope and message: two genuinely
  * distinct records identical in all four would collapse, which costs a
- * diagnostic log nothing.
+ * diagnostic log nothing. An error in a record is given by its kind alone, as
+ * in this thread's own.
  */
 export function adoptLogRecords(records: readonly LogRecord[]): void {
   const key = (entry: LogRecord) => `${entry.ts}\u0000${entry.level}\u0000${entry.scope}\u0000${entry.message}`
@@ -99,7 +139,7 @@ export function adoptLogRecords(records: readonly LogRecord[]): void {
   for (const entry of records) {
     if (held.has(key(entry))) continue
     held.add(key(entry))
-    buffer.push(entry)
+    buffer.push(entry.data === undefined ? entry : { ...entry, data: plainCopy(entry.data) as LogData })
     if (buffer.length > LOG_BUFFER_CAPACITY) buffer.shift()
   }
   buffer.sort((a, b) => a.ts - b.ts)

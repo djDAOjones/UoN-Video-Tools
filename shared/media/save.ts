@@ -19,6 +19,7 @@
  * The section numbers are its specification's, the VH IDs its record's.
  */
 
+import { errorKind } from '../core/error-kind'
 import { log } from '../core/logger'
 
 export type SaveOutcome = 'saved' | 'downloaded' | 'cancelled' | 'refused-source'
@@ -188,7 +189,7 @@ export async function saveFile(
             await (handle as RemovableHandle).remove?.()
           } catch (removal) {
             log.warn('save', 'could not remove the empty file a stopped save left', {
-              reason: removal instanceof Error ? removal.message : String(removal),
+              reason: errorKind(removal),
             })
           }
         }
@@ -202,7 +203,7 @@ export async function saveFile(
         return { outcome: 'cancelled', release: NOTHING_TO_RELEASE }
       }
       log.warn('save', 'file picker failed; falling back to a download', {
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
     }
   }

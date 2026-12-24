@@ -70,6 +70,21 @@ describe('redact', () => {
     expect(result['name']).toBe('Error')
   })
 
+  it("keeps none of an error's words, nested or not: neither its message, its stack nor a name of its own", () => {
+    const typed = 'Amina Bello\n    at https://example.org/index.js:20412345:1'
+    const thrown = [new TypeError(typed), Object.assign(new Error(typed), { name: typed }), new Error('x', { cause: new Error(typed) })]
+    expect(redact({ thrown })).toEqual({ thrown: ['TypeError', 'Unknown kind', 'Error'].map((name) => ({ name, message: REDACTED })) })
+  })
+
+  it('takes a plain object shaped like an error as one of no known kind, and one made safe already as it is', () => {
+    const typed = 'Amina Bello'
+    for (const thrown of [{ name: 'TypeError', message: typed }, { name: 'TypeError', message: REDACTED, stack: typed }, { stack: typed, message: typed }, { name: typed, message: REDACTED }])
+      expect(redact({ thrown })).toEqual({ thrown: { name: 'Unknown kind', message: REDACTED } })
+    expect(redact({ cause: { message: typed }, note: { message: 'as it is' } })).toEqual({ cause: { name: 'Unknown kind', message: REDACTED }, note: { message: 'as it is' } })
+    const safe = { cause: { name: 'TypeError', message: REDACTED } }
+    expect(redact(redact(safe))).toEqual(safe)
+  })
+
   it('passes through primitives and null unchanged', () => {
     expect(redact(null)).toBeNull()
     expect(redact(42)).toBe(42)

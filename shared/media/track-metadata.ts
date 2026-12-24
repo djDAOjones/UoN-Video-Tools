@@ -14,6 +14,7 @@
 
 import type { TrackDisposition } from 'mediabunny'
 
+import { errorKind } from '../core/error-kind'
 import { log } from '../core/logger'
 
 /** The part of Mediabunny's `InputTrack` this reads. */
@@ -73,7 +74,7 @@ export async function carryTrackMetadata(
     }
   } catch (cause) {
     const reason = cause instanceof Error ? cause.message : String(cause)
-    log.warn('pipeline', 'could not carry track metadata', { reason })
+    log.warn('pipeline', 'could not carry track metadata', { reason: errorKind(cause) })
     onLoss?.(reason)
     return {}
   }

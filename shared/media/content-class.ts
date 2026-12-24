@@ -16,6 +16,7 @@
 
 import { VideoSampleSink, type InputVideoTrack } from 'mediabunny'
 
+import { errorKind } from '../core/error-kind'
 import { log } from '../core/logger'
 import type { ContentClass } from '../core/media/content-class'
 import type { KeptRange } from '../core/media/kept-range'
@@ -269,7 +270,7 @@ export async function measureContentClass(
   } catch (cause) {
     if (options.signal?.aborted) throw cause
     log.warn('content-class', 'picture type measurement failed; using safer setting', {
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
       elapsedMs: Math.round(performance.now() - startedAt),
     })
     return UNMEASURED
