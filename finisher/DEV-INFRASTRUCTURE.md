@@ -640,7 +640,7 @@ a preference — it is what keeps the open decisions cheap.
 | `config/presets.ts` | The two output presets (spec §6.1, §6.2) |
 | `config/audio.ts` | Settings for `../shared/core/audio/` and `../shared/core/media/output-verification.ts`, the D3 boundary fade and §5.4 sound warnings |
 | `config/branding.ts` | D2 durations, the §4.2 master variant table |
-| `config/thresholds.ts` | Pre-flight bands (§7.3) |
+| `config/thresholds.ts` | Pre-flight bands (§7.3), the shared readers' settings |
 | `../shared/brand/uon/tokens.css` | The D1 brand background colour, and the UoN palette |
 | `../shared/styles/tokens.carbon.css` | Carbon structural tokens, shared since UVT-2 |
 

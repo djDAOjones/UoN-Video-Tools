@@ -27,6 +27,12 @@ export const KEPT_MIN_SECONDS = 3
  */
 export const KEPT_EDGE_TOLERANCE_SECONDS = 0.001
 
+/** The two together, as the shared `normaliseKeptRange` takes them: one object, so the page and the worker cannot differ. */
+export const KEPT_RANGE_LIMITS = {
+  edgeToleranceSeconds: KEPT_EDGE_TOLERANCE_SECONDS,
+  minimumSeconds: KEPT_MIN_SECONDS,
+} as const
+
 /** How far one arrow-key press moves a trim handle, in seconds. The time fields take anything finer. */
 export const TRIM_KEY_STEP_SECONDS = 1
 

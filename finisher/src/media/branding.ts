@@ -51,9 +51,9 @@ import {
 import { BOUNDARY_FADE_MS } from '../config/audio'
 import type { LanguageTag } from '../../../shared/core/language/languages'
 import { log } from '../../../shared/core/logger'
+import { fitRectangle } from '../../../shared/core/media/conform'
+import { toPlanar, toSample } from '../../../shared/media/audio-frames'
 import type { OutputShape } from '../config/presets'
-import { toPlanar, toSample } from './audio-frames'
-import { fitRectangle } from './conform'
 
 /**
  * Draws branding frames into the output frame, scaled to fit and padded with

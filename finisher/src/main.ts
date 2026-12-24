@@ -57,7 +57,6 @@ import {
   PRESETS,
   outputShapeFor,
   videoEncoderConfigFor,
-  type ContentClass,
   type PresetId,
 } from './config/presets'
 import {
@@ -70,7 +69,8 @@ import { STUDENT_IDS_MAX, TITLE_CARD_SECONDS } from './config/cards'
 import { resolveBrandingBase } from './adapters/branding-base'
 import { createWatchdog } from './core/watchdog'
 import { canEncodeAudio, checkEncodeSupport, detectDeviceClass } from './media/capability'
-import type { KeptRange } from './media/kept-range'
+import type { ContentClass } from '../../shared/core/media/content-class'
+import type { KeptRange } from '../../shared/core/media/kept-range'
 import { saveFile, suggestedFileName } from './media/save'
 import {
   STAFF_CARD,
@@ -174,7 +174,7 @@ import {
   wireAccessibilityStatement,
 } from './ui/accessibility-statement'
 import { buildLosses, readLine, renderSourceError, renderSourceReport } from './ui/source-panel'
-import type { SourceReport } from './media/inspect'
+import type { SourceReport } from '../../shared/core/media/source-report'
 import { lossesSpoken, spoken, warningsSpoken } from './ui/announce'
 import { focusHeldBy as handOnFocus, type HandOn } from './ui/focus-hand-on'
 import { progressRevealScroll } from './ui/progress-reveal'

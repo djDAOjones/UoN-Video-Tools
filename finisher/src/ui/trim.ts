@@ -10,7 +10,14 @@
  */
 
 import {
+  KeptRangeError,
+  normaliseKeptRange,
+  type KeptRange,
+  type KeptRangeReason,
+} from '../../../shared/core/media/kept-range'
+import {
   KEPT_MIN_SECONDS,
+  KEPT_RANGE_LIMITS,
   TRIM_KEY_STEP_SECONDS,
   TRIM_PAGE_STEP_FRACTION,
   TRIM_PAGE_STEP_SECONDS,
@@ -19,12 +26,6 @@ import {
   TRIM_TIME_FULL_STOPS,
 } from '../config/trim'
 import { t } from '../i18n'
-import {
-  KeptRangeError,
-  normaliseKeptRange,
-  type KeptRange,
-  type KeptRangeReason,
-} from '../media/kept-range'
 import { formatDuration } from './format'
 
 /**
@@ -166,7 +167,7 @@ export function trimRangeFor(
   durationSeconds: number,
 ): { readonly range: KeptRange | null } | { readonly problem: TrimProblem } {
   try {
-    return { range: normaliseKeptRange({ startSeconds, endSeconds }, durationSeconds) }
+    return { range: normaliseKeptRange({ startSeconds, endSeconds }, durationSeconds, KEPT_RANGE_LIMITS) }
   } catch (cause) {
     if (cause instanceof KeptRangeError) return { problem: { kind: 'range', reason: cause.reason } }
     throw cause

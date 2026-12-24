@@ -36,7 +36,7 @@ import {
   TRUE_PEAK_CEILING_DBTP,
 } from '../config/audio'
 import { log } from '../../../shared/core/logger'
-import { toPlanar, toSample } from './audio-frames'
+import { toPlanar, toSample } from '../../../shared/media/audio-frames'
 
 /** A half-open range of frames, `[start, end)`, in the chain's output stream. */
 export interface ProbeWindow {

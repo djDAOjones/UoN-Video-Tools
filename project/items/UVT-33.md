@@ -19,7 +19,7 @@ a damaged file from a good one. That code gets one home.
 
 Updated: 2026-12-24
 
-Next step: VH-250's step 5, the Finisher's switch to these files, straight after they land; then this item closes.
+Next step: None.
 
 Open question: None.
 
@@ -59,3 +59,4 @@ as numbers.
 - 2026-12-24 — What step 5 passes: `framerate` its five rates; `normaliseKeptRange` the edge tolerance and shortest keep; `declaredExtent` and `pictureMadeEndSeconds` the edge tolerance, before the signal; `shortfall` and `endedEarly` the margin; `findFreezeFrame` its three numbers (0.5 s, 16, 3); `measureContentClass` its eight; `inspectFile` the four formats, the rates, the Matroska settings and its three sentences, and `openInput` the formats. Every `CancelledError` and `throwIfAborted` must come from `shared/media/abort.ts` in that one step: two classes of the name would report a cancelled job as failed.
 - 2026-12-24 — The three sentences for an unreadable file move into the Finisher's settings at step 5, so `finisher/test/readability.test.ts` must read them there, not only in `inspect.ts`'s new place. `job.worker.test.ts` replaces `inspect` by path, so its stand-in must name the new one.
 - 2026-12-24 — Compared in one Node process over 38 functions: drawn numbers, and nine files built in memory, each whole and cut at eight places. Codex (gpt-6.3-astra) approved it twice, the second time after the types moved to the core, and its wishes were taken. The two that draw, `findFreezeFrame` and `measureContentClass`, ran on a stand-in canvas and samples; no browser was run.
+- 2026-12-24 — Closed with VH-250's step 5 (3949bee5), on one branch so that they land in one push. The Finisher's copies are gone, and each of the 23 settings it passes was changed in turn and made a Finisher test fail. The two that draw have now run in a browser, in the page's site and Xerte builds; VH-250's Notes hold the figures.

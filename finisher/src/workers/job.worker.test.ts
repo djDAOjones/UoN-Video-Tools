@@ -17,6 +17,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { LogRecord } from '../../../shared/core/logger'
+import type * as Abort from '../../../shared/media/abort'
 import type { BrandingChoice } from '../config/branding'
 import type { TitleCardRequest, WorkerOutbound, WorkerRequest, WorkerResponse } from './protocol'
 
@@ -29,9 +30,6 @@ vi.mock('../config/edition', () => ({
 }))
 
 const heavy = vi.hoisted(() => ({
-  /** Stand-ins for the two errors the worker tells apart by class. */
-  CancelledError: class CancelledError extends Error {},
-  UnreadableFileError: class UnreadableFileError extends Error {},
   inspectFile: vi.fn(),
   openInput: vi.fn(),
   runPipeline: vi.fn(),
@@ -42,19 +40,12 @@ const heavy = vi.hoisted(() => ({
   requireReadableOutputVideo: vi.fn(),
 }))
 
-vi.mock('../media/inspect', () => ({
+vi.mock('../adapters/source-file', () => ({
   inspectFile: heavy.inspectFile,
   openInput: heavy.openInput,
-  UnreadableFileError: heavy.UnreadableFileError,
 }))
-vi.mock('../media/pipeline', () => ({
-  runPipeline: heavy.runPipeline,
-  CancelledError: heavy.CancelledError,
-  throwIfAborted: (signal: AbortSignal | undefined): void => {
-    if (signal?.aborted) throw new heavy.CancelledError()
-  },
-  keptRangeOnFrames: vi.fn(),
-}))
+vi.mock('../media/pipeline', () => ({ runPipeline: heavy.runPipeline }))
+vi.mock('../../../shared/media/kept-range-frames', () => ({ keptRangeOnFrames: vi.fn() }))
 vi.mock('../media/opfs', () => ({
   OpfsWorkspace: { open: heavy.openWorkspace },
   sweepOrphanedJobs: heavy.sweepOrphanedJobs,
@@ -63,7 +54,7 @@ vi.mock('../media/title-card-frame', () => ({
   drawTitleCardFrame: heavy.drawTitleCardFrame,
   brandingAllowanceSeconds: vi.fn(),
 }))
-vi.mock('../media/output-integrity', () => ({
+vi.mock('../../../shared/media/output-integrity', () => ({
   requireReadableOutputVideo: heavy.requireReadableOutputVideo,
 }))
 
@@ -286,6 +277,26 @@ describe('the release guard, through the worker (VH-215.3)', () => {
       }),
     )
     expect(await worker.replyTo(2)).toMatchObject({ kind: 'processed', id: 2 })
+  })
+})
+
+describe('a cancelled job, through the worker (VH-250)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  })
+
+  it('is told as cancelled, not failed, by the one error every shared reader raises', async () => {
+    const worker = await bootWorker(10)
+    // The class the worker holds: its module was loaded afresh for this case.
+    // No signal is aborted, so only the class can tell the two apart.
+    const { CancelledError } = await vi.importActual<typeof Abort>('../../../shared/media/abort')
+    heavy.runPipeline.mockRejectedValueOnce(new CancelledError())
+    worker.send(job(1))
+    expect(await worker.replyTo(1)).toMatchObject({ kind: 'cancelled', id: 1 })
+    heavy.runPipeline.mockRejectedValueOnce(new Error('The job was cancelled'))
+    worker.send(job(2))
+    expect(await worker.replyTo(2)).toMatchObject({ kind: 'failed', id: 2 })
   })
 })
 

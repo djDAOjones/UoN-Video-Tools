@@ -42,6 +42,13 @@ import { solveChainGainDb } from '../../../shared/core/audio/gain-solve'
 import { BLOCK_SECONDS } from '../../../shared/core/audio/loudness'
 import { buildGainEnvelope, type GainEnvelope } from '../../../shared/core/audio/macrolevel'
 import { log } from '../../../shared/core/logger'
+import {
+  clipAudioBlock,
+  keptAudioAnchorSeconds,
+  type KeptRange,
+} from '../../../shared/core/media/kept-range'
+import { AudioGapFiller } from '../../../shared/core/media/source-timeline'
+import { toPlanar, toSample } from '../../../shared/media/audio-frames'
 import { AudioAnalyser } from '../audio/analyse'
 import {
   DECODE_DAMAGE,
@@ -52,11 +59,9 @@ import {
   TARGET_INTEGRATED_LUFS,
   audioChainSettings,
 } from '../config/audio'
+import type { KeptSilence } from '../core/kept-silence'
 import { applyBoundaryFade } from './branding'
-import { toPlanar, toSample } from './audio-frames'
 import { CodecProbe, limiterCeilingFor, type CodecCost } from './codec-probe'
-import { clipAudioBlock, keptAudioAnchorSeconds, type KeptRange } from './kept-range'
-import { AudioGapFiller } from './source-timeline'
 
 export interface AudioPlan {
   readonly analysis: AudioAnalysis
@@ -91,23 +96,6 @@ export interface AudioPlan {
    * carries a warning (VH-193).
    */
   readonly limiterBiteLu: number | null
-}
-
-/**
- * What a pass gives when the part kept holds too little sound to level
- * (VH-185), whether a trim kept it or the whole video is kept (VH-213): the
- * job is a silent one. Where the sound decoded there ends is still said, so a
- * sliver that decoded whole is never told as a file that stops early (VH-139).
- */
-export interface KeptSilence {
-  readonly silent: true
-  /** Where the last sound decoded in the part kept ends, or `null` when none decoded. */
-  readonly decodedEndSeconds: number | null
-  /**
-   * Present when nothing was trimmed, so the part kept is the whole video
-   * (VH-213): its way forward is not a trim's, and it is worded apart.
-   */
-  readonly whole?: true
 }
 
 /** What one traversal produced. */

@@ -10,18 +10,9 @@
  * make.
  */
 
-export type PresetId = 'best' | 'smaller'
+import type { ContentClass } from '../../../shared/core/media/content-class'
 
-/**
- * What the picture is mostly made of. Slides and screen recordings are
- * high-contrast static detail that compresses extremely efficiently; a talking
- * head does not. Spec section 6.2 sets different bitrates for each.
- *
- * `unknown` is the honest state before anything has looked at the pixels, and
- * resolves to the higher bitrate — guessing "slides" on camera footage would
- * visibly damage it, while the reverse only costs file size.
- */
-export type ContentClass = 'screen' | 'camera' | 'unknown'
+export type PresetId = 'best' | 'smaller'
 
 /** Every class, for checking a value that arrived from outside the type system. */
 export const CONTENT_CLASSES: readonly ContentClass[] = ['screen', 'camera', 'unknown']
@@ -116,6 +107,16 @@ const SMALLER_REFERENCE_PIXEL_RATE = 1920 * 1080 * 30
 
 /** Spec 6.1 and 6.2: a keyframe every 2 seconds. */
 export const KEYFRAME_INTERVAL_SECONDS = 2
+
+/**
+ * Spec section 6.3: the standard values a rate may be rounded *to*, in frames
+ * per second.
+ *
+ * NTSC rates are deliberately not in the set. A 29.97 fps source conforms to
+ * 30, which duplicates about 1 frame in 1000; the shared `conformCost` says
+ * so rather than absorbing it silently.
+ */
+export const STANDARD_FRAME_RATES = [24, 25, 30, 50, 60] as const
 
 /** Spec 6.1 and 6.2: AAC-LC at 48 kHz. */
 export const OUTPUT_SAMPLE_RATE = 48_000

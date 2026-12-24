@@ -346,7 +346,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Capability validation / configuration drift
-- **Location:** [src/media/capability.ts](../../src/media/capability.ts), [src/media/inspect.ts](../../src/media/inspect.ts), [src/media/preflight.ts](../../src/media/preflight.ts), [src/config/presets.ts](../../src/config/presets.ts), [src/media/encoding.ts](../../src/media/encoding.ts)
+- **Location:** [src/media/capability.ts](../../src/media/capability.ts), [src/media/inspect.ts](../../../shared/media/inspect.ts), [src/media/preflight.ts](../../src/media/preflight.ts), [src/config/presets.ts](../../src/config/presets.ts), [src/media/encoding.ts](../../src/media/encoding.ts)
 - **Affected component or flow:** Inspection/capability probe → verdict → Mediabunny runtime encoder
 - **Evidence:** Secure-context and OPFS capability are measured but omitted from the blocking input. Per-track decode support is reported but not made a hard prerequisite. Probe failures can become “estimate unavailable.” Manual support probing uses fixed AVC/AAC configurations that differ from Mediabunny’s runtime configuration.
 - **Current behaviour:** Start can be enabled for an undecodable source or an environment that cannot create OPFS. Conversely, a fixed probe can reject a runtime-supported candidate.
@@ -420,7 +420,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Silent data loss / source interpretation
-- **Location:** [src/media/inspect.ts](../../src/media/inspect.ts), [src/media/pipeline.ts](../../src/media/pipeline.ts), [src/ui/source-panel.ts](../../src/ui/source-panel.ts)
+- **Location:** [src/media/inspect.ts](../../../shared/media/inspect.ts), [src/media/pipeline.ts](../../src/media/pipeline.ts), [src/ui/source-panel.ts](../../src/ui/source-panel.ts)
 - **Affected component or flow:** Track inspection → preflight → primary-track selection → output mux
 - **Evidence:** Inspection uses array element zero, while processing uses Mediabunny’s `getPrimary*Track()` selection. Only one video and audio stream are emitted. Extra A/V track counts are not presented as a pre-processing loss warning.
 - **Current behaviour:** Capability can be reported for one stream while another is processed, and additional language/commentary/angle tracks disappear silently.

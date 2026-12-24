@@ -10,12 +10,14 @@
  * Dev-only; not built.
  */
 
-import { PRESETS, outputShapeFor, type ContentClass, type PresetId } from '../config/presets'
+import type { ContentClass } from '../../../shared/core/media/content-class'
+import { measureContentClass } from '../../../shared/media/content-class'
+import { requireReadableOutputVideo } from '../../../shared/media/output-integrity'
+import { PRESETS, outputShapeFor, type PresetId } from '../config/presets'
+import { CONTENT_CLASS_SETTINGS } from '../config/thresholds'
 import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
-import { measureContentClass } from '../media/content-class'
-import { inspectFile, openInput } from '../media/inspect'
+import { inspectFile, openInput } from '../adapters/source-file'
 import { OpfsWorkspace } from '../media/opfs'
-import { requireReadableOutputVideo } from '../media/output-integrity'
 import { runPipeline } from '../media/pipeline'
 import { jobTimeEstimate, probeVideo, type JobTimeEstimate } from '../media/probe'
 import { brandingAllowanceSeconds } from '../media/title-card-frame'
@@ -96,13 +98,17 @@ self.onmessage = async (event: MessageEvent<EstimateRunRequest>): Promise<void> 
       const track = await openInput(file).getPrimaryVideoTrack()
       if (track) {
         contentClass = (
-          await measureContentClass(track, {
-            width: source.width,
-            height: source.height,
-            sourceFrameRate: source.sourceFrameRate,
-            sourceBitrateBps: source.videoBitrateBps,
-            keptRange: null,
-          })
+          await measureContentClass(
+            track,
+            {
+              width: source.width,
+              height: source.height,
+              sourceFrameRate: source.sourceFrameRate,
+              sourceBitrateBps: source.videoBitrateBps,
+              keptRange: null,
+            },
+            CONTENT_CLASS_SETTINGS,
+          )
         ).contentClass
       }
     }

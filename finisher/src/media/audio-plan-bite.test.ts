@@ -17,7 +17,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { pcmMp4, soundTrackOf } from '../../test/helpers/pcm-mp4'
+import { pcmMp4, soundTrackOf } from '../../../shared/media/test-helpers/pcm-mp4'
 import { AudioAnalyser } from '../audio/analyse'
 import type * as Chain from '../../../shared/core/audio/chain'
 import { detectProductionWarnings } from '../audio/warnings'

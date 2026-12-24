@@ -1,33 +1,35 @@
 /**
- * VH-158: a Matroska or WebM file cut short is told apart from a whole one,
- * from the promises its own bytes make, and a file whose cut took only its
- * trailing index, or that promises nothing, raises nothing.
+ * VH-158: this tool's margin, and how much of a Matroska or WebM file it
+ * reads, through the shared check for one cut short. Its general cases are
+ * `shared/media/matroska-cut.test.ts`'s, on settings of its own (VH-250).
  *
- * The files are real Matroska built in memory (`test/helpers/pcm-mkv.ts`);
- * the 52 recordings the research measured, ffmpeg's and Chrome's among them,
- * are in the item's decision.
+ * The files are real Matroska built in memory; the 52 recordings the research
+ * measured, ffmpeg's and Chrome's among them, are in the item's decision.
  */
 
+import type { Input } from 'mediabunny'
 import { describe, expect, it } from 'vitest'
 
-import { cutShort } from '../../test/helpers/pcm-mp4'
-import { openMkv, pcmMkv } from '../../test/helpers/pcm-mkv'
-import { isCutShort, matroskaCutShort, segmentPastEnd, tailPastEnd } from './matroska-cut'
+import * as matroska from '../../../shared/media/matroska-cut'
+import { openMkv, pcmMkv } from '../../../shared/media/test-helpers/pcm-mkv'
+import { cutShort } from '../../../shared/media/test-helpers/pcm-mp4'
+import { MATROSKA_CUT_SETTINGS } from '../config/thresholds'
 
-const CUES_ID = [0x1c, 0x53, 0xbb, 0x6b]
-const CLUSTER_ID = [0x1f, 0x43, 0xb6, 0x75]
-
-/** Where `pattern` last starts in `bytes`. */
-function lastIndexOf(bytes: Uint8Array, pattern: readonly number[]): number {
-  for (let at = bytes.length - pattern.length; at >= 0; at--) {
-    if (pattern.every((byte, index) => bytes[at + index] === byte)) return at
-  }
-  return -1
-}
+const isCutShort = (
+  promises: matroska.MatroskaPromises,
+  declaredSeconds: number | null,
+  readSeconds: number,
+) =>
+  matroska.isCutShort(
+    promises,
+    declaredSeconds,
+    readSeconds,
+    MATROSKA_CUT_SETTINGS.endsEarlyMarginSeconds,
+  )
 
 async function said(bytes: Uint8Array): Promise<boolean> {
   const { file, container, input } = await openMkv(bytes)
-  return matroskaCutShort(file, container, input)
+  return matroska.matroskaCutShort(file, container, input, MATROSKA_CUT_SETTINGS)
 }
 
 const finished = await pcmMkv({ seconds: 10 })
@@ -37,23 +39,14 @@ describe('a whole file', () => {
   it('happy path: a finished file says nothing', async () => {
     expect(await said(finished)).toBe(false)
   })
-
-  it('happy path: a file saved as it went, every size unknown, says nothing', async () => {
-    expect(segmentPastEnd(appendOnly, appendOnly.length)).toBe(false)
-    expect(await said(appendOnly)).toBe(false)
-  })
-
-  it('empty: zero padding after the last element says nothing', () => {
-    expect(tailPastEnd(Uint8Array.from([...appendOnly, 0, 0, 0, 0]))).toBe(false)
-  })
 })
 
 describe('a file cut short', () => {
   it('error: a finished file cut part-way is said, by its Segment and its last cluster', async () => {
     for (const fraction of [0.5, 0.9]) {
       const cut = cutShort(finished, fraction)
-      expect(segmentPastEnd(cut, cut.length)).toBe(true)
-      expect(tailPastEnd(cut)).toBe(true)
+      expect(matroska.segmentPastEnd(cut, cut.length)).toBe(true)
+      expect(matroska.tailPastEnd(cut)).toBe(true)
       expect(await said(cut)).toBe(true)
     }
   })
@@ -61,32 +54,9 @@ describe('a file cut short', () => {
   it('error: a file saved as it went, cut part-way, is said by its last block alone', async () => {
     for (const fraction of [0.5, 0.9]) {
       const cut = cutShort(appendOnly, fraction)
-      expect(segmentPastEnd(cut, cut.length)).toBe(false)
+      expect(matroska.segmentPastEnd(cut, cut.length)).toBe(false)
       expect(await said(cut)).toBe(true)
     }
-  })
-
-  it('error: a header cut through, as a recording saved chunk by chunk ends, is said', () => {
-    expect(tailPastEnd(Uint8Array.from([...appendOnly, ...CLUSTER_ID.slice(0, 3)]))).toBe(true)
-  })
-})
-
-describe('what is not said', () => {
-  it('gating: a finished file that lost only its trailing Cues, every frame there, says nothing', async () => {
-    const cues = lastIndexOf(finished, CUES_ID)
-    expect(cues).toBeGreaterThan(lastIndexOf(finished, CLUSTER_ID))
-    const cut = finished.subarray(0, cues)
-    expect(segmentPastEnd(cut, cut.length)).toBe(true)
-    expect(await said(cut)).toBe(false)
-  })
-
-  it('gating: a file saved as it went, cut exactly between two clusters, cannot be told and says nothing', async () => {
-    expect(await said(appendOnly.subarray(0, lastIndexOf(appendOnly, CLUSTER_ID)))).toBe(false)
-  })
-
-  it('gating: another container is never read, whatever its bytes', async () => {
-    const { file, input } = await openMkv(cutShort(finished, 0.5))
-    expect(await matroskaCutShort(file, 'MP4', input)).toBe(false)
   })
 })
 
@@ -106,7 +76,35 @@ describe('the decision', () => {
     expect(isCutShort(segmentOnly, 10, 9.5)).toBe(false)
   })
 
+  it('allows a Duration missed by one second, and no more', () => {
+    expect(isCutShort(segmentOnly, 10, 9)).toBe(false)
+    expect(isCutShort(segmentOnly, 10, 8.999)).toBe(true)
+  })
+
   it('no broken promise is no cut', () => {
     expect(isCutShort({ segmentPastEnd: false, tailPastEnd: false }, 10, 2)).toBe(false)
+  })
+})
+
+describe('how much of a file is read', () => {
+  it('is its first 1,024 bytes, then a tail doubled from 4 MiB to 32 MiB and no further', async () => {
+    const MIB = 1024 * 1024
+    const size = 100 * MIB
+    const reads: (readonly [start: number, end: number])[] = []
+    // A file that holds no cluster, so the search goes as far as it may. Only
+    // where it reads is kept: no bytes are made.
+    const file = {
+      size,
+      slice: (start: number, end = size) => {
+        reads.push([start, end])
+        return new Blob([])
+      },
+    } as unknown as Blob
+    const unread = {} as Input
+    expect(await matroska.matroskaCutShort(file, 'Matroska', unread, MATROSKA_CUT_SETTINGS)).toBe(false)
+    expect(reads).toEqual([
+      [0, 1024],
+      ...[4, 8, 16, 32].map((window) => [size - window * MIB, size]),
+    ])
   })
 })

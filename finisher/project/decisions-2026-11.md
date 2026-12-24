@@ -642,3 +642,13 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** 2026-11-26 — REFRESH-502 — The project runs pm-skills 5.0.2 (build b6a6707), taken by the refresh route
 
 **Deferred:** none
+
+## 2026-11-26 — VH-226 — D9's rule in the rules file, signed: every file belongs to one ledger by its folder; the line on local `main` dropped
+
+**Decision:** the rules file carries D9's rule, word for word as in the parent's rules and the other tool's, in its Environment where the line "Local `main` is stale by design; what is published is `origin/main`." was, which is dropped to stay within the 600-word budget; the Signed line names 2026-11-26 — on the owner's word of 2026-11-26, "Yes, sign both (Recommended)".
+
+**Rationale:** D9's words are the restructure prompt's Owner decisions table, accepted on 2026-11-25, and the first Always line of `../project/rules.md`; this file's copy was compared with both. The question the owner answered named the dropped line, to keep the file within 600 words; the restructure log at the repository's root, stage 6, step 1, has the answer. The rules file is now 598 words of 600; the checker warns that Always, with its Environment, is 451 words against a guideline of 400, inside the hard budget, so the warning stands until stage 7 of the restructure, which reviews this file's Environment lines under this item. No standard is touched.
+
+**Supersedes:** none
+
+**Deferred:** VH-226
