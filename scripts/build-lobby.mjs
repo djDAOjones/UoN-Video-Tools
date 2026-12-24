@@ -4,7 +4,7 @@
 // react-dom/server renders the component to static HTML. The page's one script,
 // inline, is lobby/page-script.ts's own source with this lobby's words in every
 // language; without it the page stays in English. The page is one file: Carbon's tokens, the brand's tokens, Lora Bold
-// with its licence and the lobby's own styles are inlined in one style
+// with its licence, the page kit's styles and the lobby's own are inlined in one style
 // element, the white logo drawn inline as one path. One edition for one home is built at
 // a time (lobby/tools.ts). Nothing is written in the checkout: the deploy
 // workflow gathers the staff lobby for the preview with
@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { compile } from 'sass'
 import ts from 'typescript'
 
 /** The lobby's one source. */
@@ -37,6 +38,7 @@ export const ASSETS = {
   font: fileURLToPath(new URL('../shared/brand/uon/assets/lora-bold.woff2', import.meta.url)),
   licence: fileURLToPath(new URL('../shared/brand/uon/assets/OFL.txt', import.meta.url)),
   logo: fileURLToPath(new URL('../shared/brand/uon/assets/logo.svg', import.meta.url)),
+  kit: fileURLToPath(new URL('../lobby/kit.scss', import.meta.url)),
   lobby: fileURLToPath(new URL('../lobby/lobby.css', import.meta.url)),
 }
 
@@ -134,8 +136,9 @@ const inlined = (name, text, comment = false) => {
 
 /**
  * The page's whole style sheet: Carbon's tokens, then the brand's, then Lora
- * Bold as a `data:` URL under its licence, then the lobby's own styles. The
- * licence travels with the font, as the SIL Open Font License asks.
+ * Bold as a `data:` URL under its licence, then the page kit's styles, compiled
+ * from Sass (UVT-26), then the lobby's own, which win at equal weight.
+ * The licence travels with the font, as the SIL Open Font License asks.
  *
  * @param {typeof ASSETS} [assets] where each file lives
  * @returns {string} the style sheet
@@ -147,6 +150,7 @@ export function lobbyStyles(assets = ASSETS) {
     inlined('the Carbon tokens', readFileSync(assets.carbon, 'utf8').trim()),
     inlined('the brand tokens', readFileSync(assets.brand, 'utf8').trim()),
     `/*\n * Lora Bold, the brand's heading face, embedded below under its licence:\n *\n${inlined('the font licence', licence, true)}\n */\n@font-face {\n  font-family: 'Lora';\n  font-weight: 700;\n  font-display: swap;\n  src: url('data:font/woff2;base64,${font}') format('woff2');\n}`,
+    inlined('the page kit styles', compile(assets.kit, { charset: false }).css.trim()),
     inlined('the lobby styles', readFileSync(assets.lobby, 'utf8').trim()),
   ].join('\n\n')
 }

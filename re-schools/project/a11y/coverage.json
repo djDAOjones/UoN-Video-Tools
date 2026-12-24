@@ -4,11 +4,11 @@
   "features": {
     "media": {
       "state": "present",
-      "evidence": "src/ui/App.tsx:559 the trim step's player (src/ui/Player.tsx: the page's own Play button, position slider and time, no browser controls) plays the chosen recording, with its sound; src/ui/App.tsx:881 the finished video plays in the same player; a video made carries the tool's own media as chosen: the title card and ending drawn over it and the stings under them (src/config/assets.ts:78, public/media/music/). The tool adds no captions, description or alternative to either player: by the owner's ruling of 2026-12-23 (UVT-13) a finished video's accessibility, but for the text the tool draws on it, is its maker's, captions added afterwards, and wish UVT-12.12 is retired. The media method, the extended run's and not the gate's, fails 1.2.2, 1.2.3, 1.2.5 and 1.2.8 on the test recording as the page plays it (run by itself, 2026-12-23); those rows hold no result until an extended run is kept, and whether the ruling covers those rows on the page is the owner's to say"
+      "evidence": "src/ui/App.tsx:562 the trim step's player (src/ui/Player.tsx: the page's own Play button, position slider and time, no browser controls) plays the chosen recording, with its sound; src/ui/App.tsx:881 the finished video plays in the same player; a video made carries the tool's own media as chosen: the title card and ending drawn over it and the stings under them (src/config/assets.ts:78, public/media/music/). The tool adds no captions, description or alternative to either player: by the owner's ruling of 2026-12-23 (UVT-13) a finished video's accessibility, but for the text the tool draws on it, is its maker's, captions added afterwards, and wish UVT-12.12 is retired. The media method, the extended run's and not the gate's, fails 1.2.2, 1.2.3, 1.2.5 and 1.2.8 on the test recording as the page plays it (run by itself, 2026-12-23); those rows hold no result until an extended run is kept, and whether the ruling covers those rows on the page is the owner's to say"
     },
     "live-media": {
       "state": "absent",
-      "evidence": "no getUserMedia or live stream in src/ (grep, 2026-12-08); both players play local files, the chosen recording and the video made from it (src/ui/App.tsx:559, :881)"
+      "evidence": "no getUserMedia or live stream in src/ (grep, 2026-12-08); both players play local files, the chosen recording and the video made from it (src/ui/App.tsx:562, :881)"
     },
     "autoplay-audio": {
       "state": "absent",
@@ -28,19 +28,19 @@
     },
     "flashing": {
       "state": "absent",
-      "evidence": "the tool's authored motion is fades, slides and slight growth over 0.5 s to 0.9 s (src/config/timing.ts:2-66), in the previews and the video made; nothing blinks or flashes; the page's own transitions stop under reduced motion (src/ui/theme.scss:171)"
+      "evidence": "the tool's authored motion is fades, slides and slight growth over 0.5 s to 0.9 s (src/config/timing.ts:2-66), in the previews and the video made; nothing blinks or flashes; the page draws no CSS transition, and any would stop under reduced motion (the page kit's theme, shared/styles/carbon-theme.scss)"
     },
     "moving-content": {
       "state": "present",
-      "evidence": "src/ui/App.tsx:839 the progress bar and its percentage update on their own while a video is made; src/ui/ScenePreview.tsx:49 a preview, once its button is pressed, plays for a few seconds and stops"
+      "evidence": "src/ui/App.tsx:840 the progress bar and its percentage update on their own while a video is made; src/ui/ScenePreview.tsx:49 a preview, once its button is pressed, plays for a few seconds and stops"
     },
     "authentication": {
       "state": "absent",
-      "evidence": "no sign-in, account or server: the video is made in the browser and the recording is not uploaded (src/ui/App.tsx:471)"
+      "evidence": "no sign-in, account or server: the video is made in the browser and the recording is not uploaded (src/ui/App.tsx:476)"
     },
     "multi-step": {
       "state": "present",
-      "evidence": "five numbered steps on one page, src/ui/App.tsx:497 (step 1, the recording) to :787 (step 5, create the video)"
+      "evidence": "five numbered steps on one page, src/ui/App.tsx:498 (step 1, the recording) to :790 (step 5, create the video)"
     },
     "timers": {
       "state": "absent",
@@ -48,7 +48,7 @@
     },
     "interruptions": {
       "state": "present",
-      "evidence": "src/ui/App.tsx:788 a status region says the job's progress in steps of ten percent, and its end, while a video is made; Announce progress (:794) turns the tens off, so it says only that the video is being made, then its end"
+      "evidence": "src/ui/App.tsx:791 a status region says the job's progress in steps of ten percent, and its end, while a video is made; Announce progress (:792) turns the tens off, so it says only that the video is being made, then its end"
     },
     "pointer-gestures": {
       "state": "present",
@@ -60,7 +60,7 @@
     },
     "hover-focus-content": {
       "state": "absent",
-      "evidence": "nothing shows on hover: no tooltip or toggletip (Carbon's slider tooltip is not drawn, src/styles/app.css), and the title attributes in src/ui/App.tsx are Carbon InlineNotification's title prop, its visible heading; the skip link shows itself on focus, no added content"
+      "evidence": "nothing shows on hover: no tooltip or toggletip (Carbon's slider tooltip is not drawn, src/styles/app.css), and each title in src/ui/App.tsx is a prop, not an attribute: Carbon InlineNotification's and the page kit's Question's (shared/ui/question.tsx), each drawn as visible words; the skip link shows itself on focus, no added content"
     },
     "keyboard-shortcuts": {
       "state": "absent",
@@ -68,7 +68,7 @@
     },
     "user-input": {
       "state": "present",
-      "evidence": "the recording's file input (src/ui/App.tsx:500), the trim times (:590, :609), the card's title and subtitle (:649, :659), the illustration's buttons (:678), the steps' checkboxes (:638 on) and the players' position sliders (src/ui/Player.tsx)"
+      "evidence": "the recording's file input (src/ui/App.tsx:500), the trim times (:590, :609), the card's title and subtitle (:649, :659), the illustration's buttons (:677), the steps' checkboxes (:640 on) and the players' position sliders (src/ui/Player.tsx)"
     },
     "page-set": {
       "state": "absent",

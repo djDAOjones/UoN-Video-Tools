@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-26 — The lobbies take the page kit's styles, not its parts
+
+**Decision:** The lobbies' build compiles the kit's base, frame, choice, language, notice and Chinese-passage styles from `lobby/kit.scss` and inlines them ahead of `lobby.css`, whose copies are deleted; `Lobby.tsx` and its script are unchanged. Because a lobby is one static page whose script finds what it changes by ids and data attributes the kit's React parts do not give, and a kit button's press does nothing without React.
+**Rationale:** The item's plan is six stages, the lobbies first (`project/items/UVT-26.md`), which also names each place the kit's look shows; everything else is drawn as before, to the pixel. Where the two differed the kit's is taken, so its one copy is the one that is mended. The kit leaves the focus outline under forced colours to its Carbon theme, which the lobbies do not load, so `lobby.css` sets it and the build's test holds it; whether the kit should is a wish handed over with this stage. Digest rules applied: wcag-2.2-aaa 2.4.7 and 2.4.13; house-conventions, no behaviour change hidden in a move.
+**Assumption:** UVT-26.A1 — the focused language button's ring ends level with its outline, as the kit draws it, where the lobbies' own reached 2 px past it — undo: one `box-shadow` rule for `.segment:focus-visible` in `lobby.css`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-38 — The kit's checkbox is the system's own box, and its choice takes a line, a swatch or a lock
 
 **Decision:** `shared/ui/checkbox.tsx` is Carbon's checkbox with the system's own box drawn, or the kit's where it is locked, its help and the reason it is locked tied to it; `Choice` gains `detail` and `swatch` on an option and `isLocked` on the whole, each only when asked for, today's uses drawn as before. Because three tools each restyle or need the box, and the owner chose buttons for the choices.
