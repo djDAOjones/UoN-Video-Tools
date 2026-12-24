@@ -11,8 +11,9 @@
  * before it is opened here.
  */
 
-import { measureContentClass } from '../media/content-class'
-import { inspectFile, openInput } from '../media/inspect'
+import { measureContentClass } from '../../../shared/media/content-class'
+import { CONTENT_CLASS_SETTINGS } from '../config/thresholds'
+import { inspectFile, openInput } from '../adapters/source-file'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
 const log = document.getElementById('log') as HTMLPreElement
@@ -41,12 +42,16 @@ for (const path of paths) {
     if (!track) throw new Error('no video track')
 
     const startedAt = performance.now()
-    const { contentClass, measurement } = await measureContentClass(track, {
-      width: report.video.displayWidth,
-      height: report.video.displayHeight,
-      sourceFrameRate: report.video.conform.sourceFrameRate,
-      sourceBitrateBps: report.video.averageBitrateBps,
-    })
+    const { contentClass, measurement } = await measureContentClass(
+      track,
+      {
+        width: report.video.displayWidth,
+        height: report.video.displayHeight,
+        sourceFrameRate: report.video.conform.sourceFrameRate,
+        sourceBitrateBps: report.video.averageBitrateBps,
+      },
+      CONTENT_CLASS_SETTINGS,
+    )
     const took = Math.round(performance.now() - startedAt)
     const windows = measurement?.windowMeanDifferences ?? []
     const density = measurement?.sourceBitsPerPixelPerFrame ?? null

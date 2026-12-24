@@ -16,10 +16,10 @@ import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 import { LANGUAGE_PREFERENCE_KEY } from '../../shared/core/language-preference'
+import { JOB_STORE } from '../src/config/job-store'
 import { VIDEO_LANGUAGE_PREFERENCE_KEY } from '../src/config/languages'
 import { VIDEO_KIND_PREFERENCE_KEY } from '../src/config/video-kind'
-import { ROOT_DIRECTORY } from '../src/media/opfs'
-import { ANNOUNCE_PROGRESS_KEY } from '../src/ui/progress'
+import { ANNOUNCE_PROGRESS_KEY } from '../src/core/interface/progress'
 
 const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -65,7 +65,12 @@ describe('the identifiers the rename keeps (VH-225)', () => {
   })
 
   it('keeps the folder stored jobs live in', () => {
-    expect(ROOT_DIRECTORY).toBe('uon-video-helper-jobs')
+    expect(JOB_STORE.rootDirectory).toBe('uon-video-helper-jobs')
+  })
+
+  it('keeps the name a running job locks its folder under', () => {
+    // Two tabs may hold two releases: a new name would let one sweep the other's job.
+    expect(JOB_STORE.lockPrefix).toBe('opfs-job:')
   })
 
   it('keeps the job worker’s name', () => {

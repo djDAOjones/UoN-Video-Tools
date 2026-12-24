@@ -1,0 +1,549 @@
+// The page's own styles for the page kit (UVT-25): its base, and a mixin for each part in `ui/` that draws more than
+// Carbon's. From Name Graphics' `src/styles/app.css` at `bc59d30f`; the question's from RE in Schools' at `894ffb77`.
+//
+// Mixins, included after the Carbon theme's (`carbon-theme.scss`), since these rules win where both set a property only
+// by coming later. Every colour is a role and every length a token, the tool's and `tokens.carbon.css`'s; none is named
+// for an organisation. This file loads nothing of Carbon's, so a page without React can take it too.
+
+// The focus outline's width: the Carbon theme's, or the tokens' own on a page without Carbon, as the lobbies are, where a
+// ring or an offset of an undefined width would not be drawn at all.
+$outline-width: var(--focus-outline-width, var(--focus-width));
+
+/// The document: its ground, its type and its running text.
+/// @param {String} $root - the selector of the element the page is rendered into
+@mixin base($root: '#root') {
+  :root {
+    // 1.4.8's paragraph spacing at AAA, one and a half times the line spacing. A margin, not a gap, takes it, so a
+    // reader's own text-spacing overrides win (1.4.12).
+    --paragraph-spacing: calc(1.5 * var(--line-height-body) * 1em);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    margin: 0;
+    background: var(--layer-00);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: var(--type-body);
+    font-weight: var(--type-weight-body);
+    line-height: var(--line-height-body);
+  }
+
+  // A column the height of the window, so the footer band sits at the bottom of a short page rather than halfway up it.
+  #{$root} {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  // Running text stops at the measure, whatever the panel's width (WCAG 1.4.8). A word longer than its line breaks
+  // where it must rather than push the page sideways on a phone (1.4.10); every other word breaks only at a space.
+  p {
+    max-width: var(--measure);
+    overflow-wrap: anywhere;
+    line-height: var(--line-height-body);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-heading);
+    font-weight: var(--type-weight-heading);
+  }
+
+  // A link in running text. The browser's own colours follow the scheme, but its dark one misses 7:1 on a panel (1.4.6).
+  a {
+    color: var(--interactive);
+    text-decoration: underline;
+  }
+
+  // The page's name, on the content's left edge: Carbon's heading-04.
+  .page-title {
+    margin: 0 0 var(--spacing-05);
+    font-size: var(--type-heading-04);
+    line-height: var(--line-height-heading);
+    overflow-wrap: break-word;
+  }
+
+  // What the page does, under its name: a headline in the page's own text colour, not a footnote.
+  .lede {
+    margin: 0 0 var(--spacing-07);
+  }
+
+  .lede p {
+    margin: 0;
+  }
+
+  .lede p:not(:last-child) {
+    margin-block-end: var(--paragraph-spacing);
+  }
+}
+
+/// The frame: the bands top and bottom, a logo in the header, the content's column and the footer's version line.
+@mixin frame {
+  // The band's class re-assigns the colour roles inside it, so these rules name roles like any other and come out light
+  // on the band's ground, the focus outline included.
+  .band {
+    background: var(--layer-00);
+    color: var(--text-primary);
+  }
+
+  .band-inner {
+    width: 100%;
+    max-width: var(--layout-width);
+    margin: 0 auto;
+    padding: var(--spacing-05) var(--spacing-06);
+  }
+
+  // In the dark scheme the page can be the same ground as the band, so a rule is what separates them.
+  .band--header {
+    border-bottom: var(--border-width) solid var(--border-subtle);
+  }
+
+  .band--footer {
+    border-top: var(--border-width) solid var(--border-subtle);
+  }
+
+  // A logo sits against the window's edge, not indented to the content's centred column. The band's height is the logo's
+  // and the clear space above and below it, so it keeps its shape before an image has loaded, or with no logo. The clear
+  // space and the inset are the organisation's rule where its tokens give one.
+  .band--header .band-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-05);
+    max-width: none;
+    min-height: calc(var(--brand-logo-height) + 2 * var(--brand-logo-clear, var(--spacing-05)));
+    padding: var(--brand-logo-clear, var(--spacing-05)) var(--brand-logo-inset, var(--spacing-06));
+  }
+
+  // A logo, image or drawing, at its given height, its width its own; never redrawn, recoloured or cropped.
+  .brand-logo {
+    display: block;
+    block-size: var(--brand-logo-height);
+    inline-size: auto;
+  }
+
+  // Below the layout width, where the content's column meets the window's gutters, the band takes the column's inset, so
+  // the band's content and the page's title share one edge on a phone.
+  @media (max-width: 60rem) {
+    .band--header .band-inner {
+      padding-inline: var(--spacing-06);
+    }
+  }
+
+  .main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--layout-width);
+    margin: 0 auto;
+    padding: var(--spacing-07) var(--spacing-06) var(--spacing-09);
+  }
+
+  // The skip link puts focus here. Where the content is as wide as the window, an outline outside it falls off the
+  // window's sides and on the bands, whose ground can be the outline's own colour: drawn inside it, on the page's
+  // ground, all of it shows (2.4.7). !important, as the theme's rule for every control is.
+  .main:focus-visible {
+    outline-offset: calc(-1 * #{$outline-width}) !important;
+  }
+
+  .version {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--type-body-compact);
+    font-weight: var(--type-weight-body);
+    line-height: var(--line-height-body);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/// One choice among a few (`ui/choice.tsx`): buttons in a row, the chosen one filled.
+@mixin choice {
+  :root {
+    --underline-offset: 0.2em;
+  }
+
+  .segmented {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .segmented > legend {
+    padding: 0;
+    font-weight: var(--type-weight-emphasis);
+  }
+
+  .segments {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .segment {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    // Each overlaps its neighbours by its border, so the shortest name still leaves a whole target between them (2.5.5).
+    min-width: calc(var(--target-min) + 2 * var(--border-width));
+    min-height: var(--target-min);
+    margin: 0;
+    padding: var(--spacing-03) var(--spacing-05);
+    border: var(--border-width) solid var(--interactive);
+    background: transparent;
+    color: var(--interactive);
+    font: inherit;
+    font-size: var(--type-body-compact);
+    font-weight: var(--type-weight-emphasis);
+    cursor: pointer;
+  }
+
+  .segment + .segment {
+    margin-inline-start: calc(-1 * var(--border-width));
+  }
+
+  // The chosen one is filled and underlined: the fill is colour, which forced colours take away, so the line marks it
+  // too, wherever focus is.
+  .segment[aria-current='true'] {
+    background: var(--interactive);
+    color: var(--text-on-interactive);
+    text-decoration: underline;
+    text-decoration-thickness: var(--focus-width);
+    text-underline-offset: var(--underline-offset);
+  }
+
+  // The outline crosses its neighbours, and a chosen one is filled in the outline's own colour, so the focused button
+  // rises over them with a ring of the ground beyond the outline, which keeps it seen.
+  .segment:focus-visible {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 calc(var(--focus-offset) + #{$outline-width}) var(--layer-00);
+  }
+
+  // Held down, each takes the other's look, so the press shows whichever is pressed; both pairs are the resting ones.
+  .segment:active {
+    background: var(--interactive);
+    color: var(--text-on-interactive);
+  }
+
+  .segment[aria-current='true']:active {
+    background: transparent;
+    color: var(--interactive);
+  }
+
+  // Forced colours take a fill away, so the segments paint themselves in the theme's system colours, never a token: each
+  // a button, the chosen one the theme's chosen pair, the held one inverted, the ring beyond the outline its ground.
+  @media (forced-colors: active) {
+    .segment {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background: ButtonFace;
+      color: ButtonText;
+    }
+
+    .segment[aria-current='true'] {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .segment:active {
+      border-color: ButtonText;
+      background: ButtonText;
+      color: ButtonFace;
+    }
+
+    .segment[aria-current='true']:active {
+      border-color: Highlight;
+      background: HighlightText;
+      color: Highlight;
+    }
+
+    .segment:focus-visible {
+      box-shadow: 0 0 0 calc(var(--focus-offset) + #{$outline-width}) Canvas;
+    }
+  }
+}
+
+/// The language switcher (`ui/language-switcher.tsx`), over `choice`: its status, and its label beside the buttons where
+/// there is room.
+@mixin language-switcher {
+  .language-status {
+    margin: 0;
+    font-size: var(--type-body-compact);
+  }
+
+  .language-status:not(:empty) {
+    margin-block-start: var(--spacing-03);
+  }
+
+  @media (min-width: 34rem) {
+    .language-switcher > legend {
+      float: left;
+      display: flex;
+      align-items: center;
+      min-height: var(--target-min);
+      margin: 0 var(--spacing-04) 0 0;
+    }
+  }
+}
+
+/// A notice (`ui/notice.tsx`), the machine-translation note among them: a rail on its edge, its words carrying the kind.
+@mixin notice {
+  .notification {
+    margin: 0 0 var(--spacing-07);
+    padding: var(--spacing-05);
+    border: var(--border-width) solid var(--border-subtle);
+    border-left: var(--rail-width) solid var(--interactive);
+    background: var(--layer-01);
+  }
+
+  .notification[data-kind='success'] {
+    border-left-color: var(--support-success);
+  }
+
+  .notification[data-kind='warning'] {
+    border-left-color: var(--support-warning);
+  }
+
+  .notification[data-kind='error'] {
+    border-left-color: var(--support-error);
+  }
+
+  .notification p {
+    margin: 0 0 var(--paragraph-spacing);
+  }
+
+  .notification p:last-child {
+    margin-bottom: 0;
+  }
+
+  .notification-title {
+    font-weight: var(--type-weight-heading);
+  }
+
+  .notification a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+  }
+
+  // A heading in a notice, at any level, reads as its title does; a list has no marks, as in the Finisher's and Name
+  // Graphics' notices, its items told apart by the room between them.
+  .notification :is(h2, h3, h4, h5, h6) {
+    margin: 0 0 var(--spacing-03);
+    font-family: var(--font-body);
+    font-size: var(--type-body);
+    font-weight: var(--type-weight-heading);
+    line-height: var(--line-height-body);
+    overflow-wrap: anywhere;
+  }
+
+  .notification ul {
+    display: grid;
+    gap: var(--spacing-04);
+    max-width: var(--measure);
+    margin: 0 0 var(--paragraph-spacing);
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+
+  .notification ul:last-child {
+    margin-block-end: 0;
+  }
+
+  // On a step, whose ground is the notice's own, it takes the layer above.
+  .step .notification {
+    background: var(--layer-02);
+  }
+}
+
+/// The keep-or-discard question (`ui/question.tsx`): on the layer, marked by the interactive rail.
+@mixin question {
+  .question {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--dialog-width);
+    // The sides give way in a narrow column at a large text size, where the insets grow and the window does not.
+    padding: var(--spacing-05) min(var(--spacing-05), 8%);
+    border-inline-start: var(--rail-width) solid var(--interactive);
+    background: var(--layer-01);
+    container-type: inline-size;
+  }
+
+  .question > p {
+    margin: 0 0 var(--paragraph-spacing);
+  }
+
+  .question-title {
+    font-weight: var(--type-weight-emphasis);
+  }
+
+  .question-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-05);
+  }
+
+  // Too narrow for a button's own insets and its longest word together: 5 rem of Carbon's button is inset, most of it
+  // kept for an icon these have none of. The words take that room, and one longer than its line breaks where it must
+  // rather than run out of the box (1.4.10).
+  @container (width < 9rem) {
+    .question-actions .cds--btn {
+      padding-inline: var(--spacing-02);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  // On a step, whose ground is the question's own, it takes the layer above.
+  .step .question {
+    background: var(--layer-02);
+  }
+}
+
+/// A numbered step (`ui/step.tsx`): a panel, its parts in a column, its heading Carbon's heading-03.
+@mixin step {
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-06);
+    margin: 0 0 var(--spacing-06);
+    padding: var(--spacing-06);
+    border: var(--border-width) solid var(--border-subtle);
+    background: var(--layer-01);
+  }
+
+  .step > * {
+    margin: 0;
+  }
+
+  .step-title {
+    font-family: var(--font-heading);
+    font-size: var(--type-heading-03);
+    font-weight: var(--type-weight-heading);
+    line-height: var(--line-height-heading-03);
+  }
+
+  // The number is part of the heading's text, quieter than its words.
+  .step-number {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // A choice's ring beyond its focus outline is the panel's ground here, not the page's.
+  .step .segment:focus-visible {
+    box-shadow: 0 0 0 calc(var(--focus-offset) + #{$outline-width}) var(--layer-01);
+  }
+
+  @media (forced-colors: active) {
+    .step .segment:focus-visible {
+      box-shadow: 0 0 0 calc(var(--focus-offset) + #{$outline-width}) Canvas;
+    }
+  }
+}
+
+/// The form's fields (`ui/text-field.tsx`, `ui/field-group.tsx`) and a choice's help, over Carbon's `form` and
+/// `text-input`.
+@mixin fields {
+  // Help's lines are drawn of a length, not the first one full: at the measure a Chinese line with digits in it can run
+  // over 1.4.8's 40 characters.
+  .help {
+    margin: 0;
+    color: var(--text-secondary);
+    text-wrap: balance;
+  }
+
+  .segmented > .help {
+    margin-block-start: var(--spacing-03);
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-05);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  // Its name stands outside the column's gap, so it keeps its own room for the focus outline of what follows (2.4.13).
+  .field-group > legend {
+    margin-block-end: var(--spacing-03);
+    padding: 0;
+    font-weight: var(--type-weight-emphasis);
+  }
+
+  // The fields stop at the measure, as the words beside them do; the typed text at the body's size, and every one at
+  // least the target's height, over Carbon's 40 px (WCAG 2.5.5).
+  .text-field {
+    max-width: var(--measure);
+  }
+
+  .text-field .cds--text-input {
+    min-block-size: var(--target-min);
+    background: var(--layer-02);
+    font-size: var(--type-body);
+  }
+
+  .text-field .cds--label,
+  .text-field .cds--form__helper-text,
+  .text-field .cds--form-requirement {
+    font-size: var(--type-body-compact);
+    line-height: var(--line-height-body);
+  }
+
+  // A problem's words, all shown however long: Carbon caps their height, by a rule this one must outrank.
+  .text-field [data-invalid] ~ .cds--form-requirement.cds--form-requirement {
+    max-block-size: none;
+    overflow-wrap: anywhere;
+  }
+
+  // Carbon's mark on a refused field sits inside the field's box: a press on it reaches the field.
+  .text-field .cds--text-input__invalid-icon {
+    pointer-events: none;
+  }
+
+  // The mark stands at the end of the page's line, and Carbon keeps room for it at the end of the typed text's own:
+  // where the two run opposite ways, that is the other side, and the words would run under the mark.
+  .text-field :dir(ltr) > .cds--text-input--invalid:dir(rtl),
+  .text-field :dir(rtl) > .cds--text-input--invalid:dir(ltr) {
+    padding-inline: var(--spacing-08) var(--spacing-05);
+  }
+}
+
+/// A passage in Chinese on a page in another language, its face worked out again from the Chinese tokens: a typeface is
+/// inherited as the page's resolved list, which names no Chinese one. A page includes it where it has such a passage; it
+/// is no part of `base`, since it redraws every one there is, the language switcher's own 中文 among them.
+@mixin chinese-passage {
+  [lang]:lang(zh) {
+    font-family: var(--font-body);
+  }
+}
+
+/// Read out, not seen: words also shown where they belong. Hidden by its shape, not cut to a pixel, so its words are
+/// never squeezed into one; and never wider than the page, which would then scroll sideways (1.4.10).
+@mixin visually-hidden {
+  .visually-hidden {
+    position: absolute;
+    inset-inline-start: 0;
+    inline-size: min(20ch, 100%);
+    margin: 0;
+    padding: 0;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+}

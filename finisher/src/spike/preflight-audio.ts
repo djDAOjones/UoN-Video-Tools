@@ -3,15 +3,16 @@
  *
  * Firefox 154 has the `AudioEncoder` class and rejects `mp4a.40.2` at every
  * bitrate and channel count, while accepting every video configuration we ask
- * for. Before this, `capability.ts` checked only that the class existed, so the
+ * for. Before this, `shared/media/capability.ts` checked only that the class existed, so the
  * job started, showed progress, and died at the audio encoder.
  *
  * Dev-only; not built.
  */
 
 import { OUTPUT_SAMPLE_RATE, PRESETS } from '../config/presets'
-import { canEncodeAudio } from '../media/capability'
-import { preflightVerdict } from '../media/preflight'
+import { PREFLIGHT_LIMITS } from '../config/thresholds'
+import { canEncodeAudio } from '../../../shared/media/capability'
+import { preflightVerdict } from '../../../shared/core/media/preflight'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
 const log = document.getElementById('log') as HTMLPreElement
@@ -49,7 +50,7 @@ const base = {
 }
 
 say('\n=== a source WITH audio')
-const withAudio = preflightVerdict({ ...base, canEncodeAac: supported })
+const withAudio = preflightVerdict({ ...base, canEncodeAac: supported }, PREFLIGHT_LIMITS)
 say(`  outcome: ${withAudio.outcome}  reasons: ${withAudio.reasons.map((r) => r.code).join(', ') || 'none'}`)
 if (supported) {
   check(withAudio.outcome === 'proceed', 'an engine that can encode AAC is not blocked')
@@ -62,7 +63,7 @@ if (supported) {
 }
 
 say('\n=== a silent source, which asks nothing of the audio encoder')
-const silent = preflightVerdict({ ...base, canEncodeAac: true })
+const silent = preflightVerdict({ ...base, canEncodeAac: true }, PREFLIGHT_LIMITS)
 check(silent.outcome === 'proceed', 'a silent source proceeds whatever the engine does with AAC')
 
 // The one line `scripts/run-in-engines.mjs` reads (VH-102).

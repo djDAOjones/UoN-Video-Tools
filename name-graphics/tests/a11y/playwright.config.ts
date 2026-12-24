@@ -1,4 +1,4 @@
-// V31-A11Y stage 3: the standard pack's Playwright configuration. Headless Chromium, one worker, no retry; every
+// V31-A11Y stage 3: the standard pack's Playwright configuration. Headless Chromium, WORKERS at once, no retry; every
 // output — the JSON report, attachments and test output — goes to the run folder the command made outside the
 // checkout, and snapshots are never updated, so the gate writes nothing in the checkout. Run it through
 // `npm run a11y` (tools/a11y-run.mjs), which sets A11Y_RUN_DIR and the project's server. Stage 4's extended command
@@ -15,12 +15,22 @@ if (!run) throw new Error('A11Y_RUN_DIR is unset: run the accessibility gate thr
 const server = process.env.A11Y_SERVER ? JSON.parse(process.env.A11Y_SERVER) : null;
 // The project's server runs from the project's root, as the project runs it; Playwright would otherwise use this folder.
 const root = process.env.A11Y_ROOT || process.cwd();
+// On a Mac, Chromium leaves its lowest-priority work undone (VNG-19, as RE in Schools', UVT-24). That work draws the
+// parts of a page not needed yet, and RE in Schools' pages stopped for seconds on a busy Mac while such a thread was
+// drawing, most likely for a lock it held. A part that comes to be needed is drawn at normal priority.
+const CHROMIUM = { args: process.platform === 'darwin' ? ['--disable-best-effort-tasks'] : [] };
 const declared: { name: string; stands: string }[] = process.env.A11Y_PROJECTS ? JSON.parse(process.env.A11Y_PROJECTS) : [{ name: 'chromium', stands: 'standard' }];
 const projects = declared.map((p) => (p.name === 'touch'
-  ? { name: 'touch', testMatch: ['adaptation.spec.ts', 'journeys.spec.ts'], use: { ...devices['Pixel 7'], browserName: 'chromium' as const } }
+  ? { name: 'touch', testMatch: ['adaptation.spec.ts', 'journeys.spec.ts'], use: { ...devices['Pixel 7'], browserName: 'chromium' as const, launchOptions: CHROMIUM } }
   : p.name === 'firefox'
     ? { name: 'firefox', use: { browserName: 'firefox' as const, launchOptions: { firefoxUserPrefs: { 'accessibility.tabfocus': 7 } } } }
-    : { name: p.name, use: { browserName: p.name as 'chromium' | 'webkit' } }));
+    : { name: p.name, use: { browserName: p.name as 'chromium' | 'webkit', ...(p.name === 'chromium' ? { launchOptions: CHROMIUM } : {}) } }));
+
+// How many tests run at once, the one place it is set (VNG-18, as RE in Schools', UVT-24; the pack's file runs one at a
+// time). Each test opens its own page in its own context, and each worker has its own browser, so focus, routes, saved
+// files and the language chosen are never shared; the server is, and it only reads its build from memory. Four: CI's
+// runner has four cores, and the owner's Mac of ten has other work to do.
+const WORKERS = 4;
 
 export default defineConfig({
   testDir: '.',
@@ -30,8 +40,8 @@ export default defineConfig({
   updateSnapshots: 'none',
   forbidOnly: true,
   retries: 0,
-  workers: 1,
-  fullyParallel: false,
+  workers: WORKERS,
+  fullyParallel: true, // the tests of one file too: each file is a loop over the states
   timeout: 60_000,
   use: { baseURL: process.env.A11Y_BASE_URL || undefined, headless: true, viewport: { width: 1280, height: 800 }, trace: 'off', screenshot: 'off', video: 'off' },
   projects,

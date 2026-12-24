@@ -17,15 +17,15 @@ can switch Name Graphics to them and delete its own.
 - The pages that read `uon/` today are drawn as before, their built files compared one by one, each difference explained.
 - Name Graphics, tried on these packs in a throwaway copy, passes its own build check, its neutral build carrying nothing of the University's, both builds' colours, logo and font as before.
 - The packs' own graphic styles and the type `GraphicStyle` come last, once VNG-7 has settled them.
-- It lands after VH-260 and VNG-7 are on `main` and the owner has reviewed the protected files' move (PLAN-23.2).
+- It lands after VH-260 and VNG-7 (its stages 1 to 4: UVT-28.A2) are on `main` and the owner has said yes to the University's pack there (2026-12-24, 02:15).
 
 ## Now
 
 Updated: 2026-12-24
 
-Next step: Stage 2: the type `GraphicStyle` copied after VNG-7's stage 3 (`land-VNG-7-3`), the two `styles.ts` files after its stage 4; nothing lands before the owner's review.
+Next step: Stage 2: the type `GraphicStyle` and the two `styles.ts` files copied from Name Graphics, VNG-7's stage 4 being on `main`.
 
-Open question: The owner's review of the protected files' move (PLAN-23.2), which that wish puts before the start and UVT-28.A1 before anything lands.
+Open question: none
 
 ## Context and sources
 
@@ -37,6 +37,8 @@ Open question: The owner's review of the protected files' move (PLAN-23.2), whic
 
 ## Notes
 
-- 2026-12-24 — Stage 1. Codex blocked it twice, each time with a sheet the tests would have passed wrongly, never one of today's: Name Graphics' check that no pack sets a Carbon token had been left behind (`test/carbon-theme.test.ts`), a rule nested in `:lang(zh)` hid what it set, and a space CSS does not count hid a declaration. Each is refused now, with a test, and Codex's second recheck found the last case closed. It blocked once more, on a sound file with a byte-order mark being refused: a loud failure and no harm to a user, put right in one line and not sent back.
-- 2026-12-24 — The trial. Name Graphics was built from these packs in a throwaway copy: `scripts/brand-packs.mjs` re-exports `packs.mjs`, `check-build.mjs` takes `packMarks`, `faceFamilies` and `colour` from it, `app.css` imports `@brand/typeface.css` before `@brand/tokens.css`, `brands/` deleted, the two `styles.ts` beside the shared packs. That is what VNG-17 has to do, with `test/check-build.test.ts`'s sample packs given a `typeface.css`. Its own build check passes there: the neutral build carries nothing of the University's, and the University's build all of its own. The neutral script and stylesheet are as before but for the build id; the University's differ by the logo's path in the script and, in the stylesheet, the second names. A first run named "UoN" in the neutral build: the copy borrowed this checkout's `node_modules`, so its source map held the folder's name, `UoN-Video-Tools-work`; with its own it does not.
+- 2026-12-24 — Stage 1. Codex blocked it twice, each time with a sheet the tests would have passed wrongly, never one of today's: Name Graphics' check that no pack sets a Carbon token had been left behind (`name-graphics/test/carbon-theme.test.ts`), a rule nested in `:lang(zh)` hid what it set, and a space CSS does not count hid a declaration. Each is refused now, with a test, and Codex's second recheck found the last case closed. It blocked once more, on a sound file with a byte-order mark being refused: a loud failure and no harm to a user, put right in one line and not sent back.
+- 2026-12-24 — The trial. Name Graphics was built from these packs in a throwaway copy: `name-graphics/scripts/brand-packs.mjs` re-exports `packs.mjs`, `check-build.mjs` takes `packMarks`, `faceFamilies` and `colour` from it, `app.css` imports `@brand/typeface.css` before `@brand/tokens.css`, `brands/` deleted, the two `styles.ts` beside the shared packs. That is what VNG-17 has to do, with `name-graphics/test/check-build.test.ts`'s sample packs given a `typeface.css`. Its own build check passes there: the neutral build carries nothing of the University's, and the University's build all of its own. The neutral script and stylesheet are as before but for the build id; the University's differ by the logo's path in the script and, in the stylesheet, the second names. A first run named "UoN" in the neutral build: the copy borrowed this checkout's `node_modules`, so its source map held the folder's name, `UoN-Video-Tools-work`; with its own it does not.
 - 2026-12-24 — For stage 2: the University style's tests that use Name Graphics' drawing code (`drawingOf`, `opacityAt`, the output sizes) cannot come here, since `shared/` imports no tool. The numbers' tests come; those stay in Name Graphics, reading the shared pack, VNG-17's to place.
+- 2026-12-24 — Stage 1 brought up to `main` at `09773f58`, VNG-7's stage 4 on it (its stage 5, checks, and its close are still to come: UVT-28.A2) and the owner's yes to the University's pack recorded (02:15). VNG-7 changed nothing stage 1 copied but the two `styles.ts` files, stage 2's. UVT-26 had: RE in Schools' header is now the page kit's, which falls back to its own 16 px and 24 px where a page names no `--brand-logo-clear` or `-inset`, and the pack's second names would have made them 12 px and 20 px. RE in Schools now names the kit's two itself, so its header is drawn as before.
+- 2026-12-24 — The trial again, on that `main`: VNG-17 has more to repoint than the first trial found. VNG-7's `name-graphics/scripts/check-styles.mjs` reads each pack's `styles.ts` by path and `name-graphics/scripts/check-files.mjs` the neutral pack's alone, as `name-graphics/src/config/styles.ts` does. With those repointed, Name Graphics' own build check passes on the shared packs.

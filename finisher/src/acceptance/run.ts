@@ -7,14 +7,17 @@
  * outstanding by name, so the gap is visible rather than assumed closed.
  */
 
+import { verifyOutputAudio } from '../../../shared/core/media/output-verification'
 import { PRESETS, outputShapeFor } from '../config/presets'
-import { TARGET_INTEGRATED_LUFS } from '../config/audio'
-import { LONGEST_CLOSING_SECONDS, resolveBrandingBase } from '../config/branding'
-import { inspectFile, openInput } from '../media/inspect'
-import { normaliseKeptRange, type KeptRange } from '../media/kept-range'
-import { OpfsWorkspace, ROOT_DIRECTORY, sweepOrphanedJobs } from '../media/opfs'
-import { verifyOutputAudio } from '../media/output-verification'
-import { runPipeline } from '../media/pipeline'
+import { INTEGRATED_TOLERANCE_LU, OUTPUT_AUDIO_TARGET, TARGET_INTEGRATED_LUFS } from '../config/audio'
+import { resolveBrandingBase } from '../adapters/branding-base'
+import { LONGEST_CLOSING_SECONDS } from '../config/branding'
+import { inspectFile, openInput } from '../adapters/source-file'
+import { normaliseKeptRange, type KeptRange } from '../../../shared/core/media/kept-range'
+import { KEPT_RANGE_LIMITS } from '../config/trim'
+import { JOB_STORE } from '../config/job-store'
+import { OpfsWorkspace, sweepOrphanedJobs } from '../../../shared/media/opfs'
+import { runPipeline } from '../adapters/pipeline'
 import { buildFixture, syncMarkerTimes } from './fixtures'
 import {
   EgressWatch,
@@ -27,7 +30,7 @@ import {
   relativeSync,
   type EgressReport,
 } from './measure'
-import type { WorkerOutbound } from '../workers/protocol'
+import type { WorkerOutbound } from '../adapters/protocol'
 
 /**
  * `external` is the one that needed adding. A criterion this harness does not
@@ -66,7 +69,11 @@ async function process(
   },
 ): Promise<{ file: File; workspace: OpfsWorkspace; openingSeconds: number; frameRate: number }> {
   const report = await inspectFile(file)
-  const keptRange = normaliseKeptRange(options.keptRange, report.durationSeconds)
+  const keptRange = normaliseKeptRange(
+    options.keptRange,
+    report.durationSeconds,
+    KEPT_RANGE_LIMITS,
+  )
   const preset = PRESETS[options.presetId]
   const shape = outputShapeFor(preset, {
     width: report.video.displayWidth,
@@ -78,7 +85,7 @@ async function process(
     videoBitrateBps: report.video.averageBitrateBps,
     sourceFrameRate: report.video.conform.sourceFrameRate,
   })
-  const workspace = await OpfsWorkspace.open(options.jobId)
+  const workspace = await OpfsWorkspace.open(options.jobId, JOB_STORE)
   const result = await runPipeline({
     input: openInput(file),
     shape,
@@ -141,7 +148,7 @@ async function processInWorker(
   file: File,
   presetId: 'best' | 'smaller',
 ): Promise<{ file: File; jobId: string; worker: Worker; egress: EgressReport }> {
-  const worker = new Worker(new URL('../workers/job.worker.ts', import.meta.url), {
+  const worker = new Worker(new URL('../adapters/job.worker.ts', import.meta.url), {
     type: 'module',
     name: 'uon-acceptance-job',
   })
@@ -424,7 +431,7 @@ async function checkLoudnessCorpus(log: Report): Promise<Check> {
     const measuredSummary =
       `${measurement.integratedLufs.toFixed(2)} LUFS, ` +
       `peak ${measurement.truePeakDbtp.toFixed(4)} dBTP`
-    const verification = verifyOutputAudio(measurement)
+    const verification = verifyOutputAudio(measurement, OUTPUT_AUDIO_TARGET, INTEGRATED_TOLERANCE_LU)
     if (!verification.ok) {
       allVerified = false
       results.push(`${entry.name}: ${measuredSummary} — FAIL (${verification.code})`)
@@ -661,7 +668,7 @@ async function checkTrimmedLoudness(log: Report): Promise<Check> {
     )
   }
   const measurement = { integratedLufs: content.integratedLufs, truePeakDbtp: full.truePeakDbtp }
-  const verification = verifyOutputAudio(measurement)
+  const verification = verifyOutputAudio(measurement, OUTPUT_AUDIO_TARGET, INTEGRATED_TOLERANCE_LU)
   const summary = `${measurement.integratedLufs.toFixed(2)} LUFS on the kept content, peak ${measurement.truePeakDbtp.toFixed(4)} dBTP, picture ${spanSeconds.toFixed(2)} s`
   return {
     criterion: '2',
@@ -833,7 +840,7 @@ async function checkTrimmedTimeline(log: Report): Promise<Check> {
       frameRate: 25,
       audio: { startPeakDbfs: -20, startSeconds: 20 },
     })
-    const worker = new Worker(new URL('../workers/job.worker.ts', import.meta.url), {
+    const worker = new Worker(new URL('../adapters/job.worker.ts', import.meta.url), {
       type: 'module',
       name: 'uon-acceptance-trim-silent',
     })
@@ -976,7 +983,7 @@ async function checkCancellation(log: Report, keptRange?: KeptRange): Promise<Ch
   const jobDirectories = async (): Promise<string[]> => {
     const names: string[] = []
     try {
-      const dir = await root.getDirectoryHandle(ROOT_DIRECTORY, { create: true })
+      const dir = await root.getDirectoryHandle(JOB_STORE.rootDirectory, { create: true })
       const iterable = dir as FileSystemDirectoryHandle & { keys(): AsyncIterableIterator<string> }
       for await (const name of iterable.keys()) if (name) names.push(name)
     } catch {
@@ -992,10 +999,10 @@ async function checkCancellation(log: Report, keptRange?: KeptRange): Promise<Ch
     detail,
   })
 
-  await sweepOrphanedJobs()
+  await sweepOrphanedJobs(JOB_STORE)
   const before = await jobDirectories()
 
-  const worker = new Worker(new URL('../workers/job.worker.ts', import.meta.url), {
+  const worker = new Worker(new URL('../adapters/job.worker.ts', import.meta.url), {
     type: 'module',
     name: 'uon-acceptance-cancel',
   })

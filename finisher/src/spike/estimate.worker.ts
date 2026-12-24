@@ -10,15 +10,19 @@
  * Dev-only; not built.
  */
 
-import { PRESETS, outputShapeFor, type ContentClass, type PresetId } from '../config/presets'
-import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
-import { measureContentClass } from '../media/content-class'
-import { inspectFile, openInput } from '../media/inspect'
-import { OpfsWorkspace } from '../media/opfs'
-import { requireReadableOutputVideo } from '../media/output-integrity'
-import { runPipeline } from '../media/pipeline'
-import { jobTimeEstimate, probeVideo, type JobTimeEstimate } from '../media/probe'
-import { brandingAllowanceSeconds } from '../media/title-card-frame'
+import type { ContentClass } from '../../../shared/core/media/content-class'
+import { measureContentClass } from '../../../shared/media/content-class'
+import { requireReadableOutputVideo } from '../../../shared/media/output-integrity'
+import { probeVideo } from '../../../shared/media/probe'
+import { PRESETS, outputShapeFor, videoEncodingSettingsFor, type PresetId } from '../config/presets'
+import { CALIBRATION_PROBE_SECONDS, CONTENT_CLASS_SETTINGS } from '../config/thresholds'
+import { analyseOutputAudio, analyseSourceAudio } from '../adapters/audio-plan'
+import { inspectFile, openInput } from '../adapters/source-file'
+import { JOB_STORE } from '../config/job-store'
+import { OpfsWorkspace } from '../../../shared/media/opfs'
+import { runPipeline } from '../adapters/pipeline'
+import { jobTimeEstimate, type JobTimeEstimate } from '../core/job-time'
+import { brandingAllowanceSeconds } from '../core/title-card-job'
 
 export interface EstimateRunRequest {
   readonly kind: 'run'
@@ -96,13 +100,17 @@ self.onmessage = async (event: MessageEvent<EstimateRunRequest>): Promise<void> 
       const track = await openInput(file).getPrimaryVideoTrack()
       if (track) {
         contentClass = (
-          await measureContentClass(track, {
-            width: source.width,
-            height: source.height,
-            sourceFrameRate: source.sourceFrameRate,
-            sourceBitrateBps: source.videoBitrateBps,
-            keptRange: null,
-          })
+          await measureContentClass(
+            track,
+            {
+              width: source.width,
+              height: source.height,
+              sourceFrameRate: source.sourceFrameRate,
+              sourceBitrateBps: source.videoBitrateBps,
+              keptRange: null,
+            },
+            CONTENT_CLASS_SETTINGS,
+          )
         ).contentClass
       }
     }
@@ -120,7 +128,13 @@ self.onmessage = async (event: MessageEvent<EstimateRunRequest>): Promise<void> 
     post({ kind: 'status', text: 'pre-flight: video probe' })
     const videoTrack = await openInput(file).getPrimaryVideoTrack()
     if (!videoTrack) throw new Error('no video track')
-    const probe = await probeVideo(videoTrack, shape, undefined, 0)
+    const probe = await probeVideo(
+      videoTrack,
+      shape,
+      { probeSeconds: CALIBRATION_PROBE_SECONDS, encoding: videoEncodingSettingsFor(shape) },
+      undefined,
+      0,
+    )
     const estimate = jobTimeEstimate({
       videoFrames: probe.frames,
       videoSeconds: probe.seconds,
@@ -135,7 +149,7 @@ self.onmessage = async (event: MessageEvent<EstimateRunRequest>): Promise<void> 
     const progress: StampedProgress[] = []
     const jobStartedAt = performance.now()
     const jobReport = await inspectFile(file)
-    workspace = await OpfsWorkspace.open(`spike-estimate-${runId}`)
+    workspace = await OpfsWorkspace.open(`spike-estimate-${runId}`, JOB_STORE)
     const result = await runPipeline({
       input: openInput(file),
       shape,

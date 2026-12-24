@@ -5,7 +5,9 @@
  * rather than translate from scratch (VH-247); and later, drafts for the
  * messages a tool adds after its seed, named one by one (UVT-20). A draft made from English that
  * has since changed enters out of date. A row already translated in the
- * language keeps its translation, so seeding twice changes nothing.
+ * language keeps its translation, so seeding twice changes nothing; a later
+ * draft may take the place only of one nobody reviewed whose English has
+ * since changed (UVT-46).
  *
  * Pure. Dev tooling, run in Node; no page imports it.
  */
@@ -24,7 +26,7 @@ export interface Drafts {
 
 /** What a seed did, by row id. */
 export interface SeedReport {
-  /** Rows given a draft. */
+  /** Rows given a draft, one that takes an outdated draft's place included. */
   readonly seeded: readonly string[]
   /** Among those seeded, the rows whose draft was made from English that has since changed. */
   readonly outdated: readonly string[]
@@ -44,11 +46,13 @@ export function seed(register: Register, drafts: Drafts): { readonly register: R
 }
 
 /**
- * The register with drafts given only to the rows the drafts name, each not
- * yet translated in the language (UVT-20): machine drafts for messages a tool
- * added after its seed, from a frozen drafts file, so they enter unreviewed
- * and the colleagues' next request asks for them. A row the drafts do not
- * name is left as it is. Throws, changing nothing, where a draft names a
+ * The register with drafts given only to the rows the drafts name, from a
+ * frozen drafts file: machine drafts, so they enter unreviewed and the
+ * colleagues' next request asks for them. A row takes one where it is not yet
+ * translated in the language, as a message a tool added after its seed is
+ * not (UVT-20); or where its English has changed since a draft no colleague
+ * reviewed, and the new one was made from the English now (UVT-46). Any other
+ * row is left as it is. Throws, changing nothing, where a draft names a
  * message the register has not, has no English it was made from or blank
  * English, is blank or holds half of a character.
  */
@@ -83,7 +87,9 @@ function give(
     if (rowsAsked === 'named' && english.trim() === '') throw new Error(`${verb}: the English ${tag}'s draft of ${id} was made from is blank`)
     if (text.trim() === '') throw new Error(`${verb}: ${tag}'s draft of ${id} is blank`)
     if (!isWellFormed(text)) throw new Error(`${verb}: ${tag}'s draft of ${id} holds half of a character`)
-    if (row.translations[tag]) {
+    const before = row.translations[tag]
+    const redraft = rowsAsked === 'named' && before?.reviewed === null && before.status === 'outdated' && fingerprint(english) === row.fingerprint
+    if (before && !redraft) {
       kept.push(row.id)
       return row
     }

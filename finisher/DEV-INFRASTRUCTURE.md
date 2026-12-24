@@ -51,7 +51,7 @@ locally; a dependency change is the parent ledger's decision.
 | `preview` | `vite preview` | Serve `dist/` at <http://localhost:4173>; `-- --outDir dist-student`, the student's |
 | `test` | `vitest run` | Full test suite, once |
 | `test:watch` | `vitest` | Watch mode during development |
-| `typecheck` | `tsc --noEmit` | Types only |
+| `typecheck` | `tsc --noEmit` for core, folder and accessibility tests, then project coverage and the JSDoc ratchet | Check the core first with ES libraries alone |
 | `lint` | `eslint . --max-warnings 0` | Correctness lint, non-mutating |
 | `lint:fix` | `eslint . --fix` | Auto-fix. **Never** part of `check`. |
 | `format` | `prettier --write .` | Auto-fix. **Never** part of `check`. |
@@ -328,7 +328,9 @@ Runs, in order:
 **The EBU Tech 3341 harness is inside `check`, deliberately.** It is the
 project's headline acceptance criterion, and a change that silently
 breaks meter accuracy must fail the gate rather than be discovered by
-ear.
+ear. The meter is in `../shared/core/audio/` (VH-250 step 4); the harness
+reaches its true-peak detector and analyser through the Finisher's two
+wrappers in `src/audio/`, which add the clipping level.
 
 **Deliberately omitted:** anything needing a real browser — WebCodecs
 encode/decode, OPFS, the File System Access API, and the full pipeline
@@ -389,7 +391,7 @@ media.**
 - **Editions** (VH-129): the mode picks staff or student
   (`src/config/edition-build.ts`); `editionHtml` writes each one's page.
 - **Workers:** bundled via
-  `new Worker(new URL('./workers/job.worker.ts', import.meta.url), { type: 'module' })`.
+  `new Worker(new URL('./adapters/job.worker.ts', import.meta.url), { type: 'module' })`.
   Vite handles this natively; do not hand-roll a worker build step.
 - **Target:** `esnext`. This app already requires WebCodecs; there is no
   browser that supports WebCodecs and needs ES5 output, so downlevelling
@@ -537,11 +539,9 @@ refuses a dirty tree: the `buildId` inside names a commit, and a build of
 uncommitted code would name code it does not contain. It needs the system
 `zip` and `unzip`, as macOS and Linux have.
 
-A relative base has one trap, handled in code rather than in the packaging: a
-worker resolves a relative URL against its own script, not the page, so the
-branding base is resolved on the main thread and passed in
-(`resolveBrandingBase`). Before that, every closing asset 404'd under a
-relative base and jobs shipped with no branding.
+A worker resolves relative URLs against its own script. The page calls
+`resolveBrandingBase` in `src/adapters/branding-base.ts` and passes the worker
+an absolute URL. Otherwise a job can finish without its closing.
 
 What Xerte sends, checked 2026-09-21: `.js` as `application/javascript`, no
 CSP, no framing or permissions headers, and no `Cache-Control`. The last one
@@ -638,9 +638,9 @@ a preference — it is what keeps the open decisions cheap.
 | File | Owns |
 | --- | --- |
 | `config/presets.ts` | The two output presets (spec §6.1, §6.2) |
-| `config/audio.ts` | Loudness targets and every chain constant (§5.1, §5.2), plus the D3 boundary fade |
+| `config/audio.ts` | Settings for `../shared/core/audio/` and `../shared/core/media/output-verification.ts`, the D3 boundary fade and §5.4 sound warnings |
 | `config/branding.ts` | D2 durations, the §4.2 master variant table |
-| `config/thresholds.ts` | Pre-flight bands (§7.3), audio-warning triggers (§5.4) |
+| `config/thresholds.ts` | Pre-flight bands (§7.3), the shared readers' settings |
 | `../shared/brand/uon/tokens.css` | The D1 brand background colour, and the UoN palette |
 | `../shared/styles/tokens.carbon.css` | Carbon structural tokens, shared since UVT-2 |
 
@@ -659,14 +659,14 @@ indent for JS/TS/CSS/JSON, 4-space for Markdown continuation.
 Prettier owns everything beyond that and runs on save. The two do not
 disagree; if they ever do, Prettier wins and `.editorconfig` is corrected.
 
-Since UVT-3 the tool configs both tools share live at the repository's
-root, one copy each: `.editorconfig`, `.prettierrc.json` and
-`.markdownlint.json` are found there (Prettier and EditorConfig search
-upward; `.markdownlint-cli2.jsonc` here extends the root's by path), and
-`tsconfig.json` and `eslint.config.js` here extend `tsconfig.base.json`
-and `eslint.base.js`, adding only this tool's `include` and `ignores`.
-`.prettierignore` and `.markdownlint-cli2.jsonc` stay here: their
-ignores are this tool's.
+Since UVT-3 the repository root holds the shared settings. Prettier and
+EditorConfig find `.prettierrc.json` and `.editorconfig` there.
+`.markdownlint-cli2.jsonc` extends the root's `.markdownlint.json` and,
+like `.prettierignore`, keeps the Finisher's own exclusions.
+
+`tsconfig.json` extends the root's `tsconfig.test.json` and
+`tsconfig.core.json` extends the root's core layer. Both also extend
+`tsconfig.erasable.json`. The ESLint config extends `eslint.base.js`.
 
 ---
 

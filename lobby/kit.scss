@@ -1,0 +1,11 @@
+// What the lobbies take of the page kit (UVT-26): its styles alone, compiled by scripts/build-lobby.mjs and inlined ahead
+// of the lobbies' own (lobby.css). Its React parts are not used: these pages are static, and their one script finds what
+// it changes by ids and data attributes the parts do not give. Nothing here loads Carbon.
+@use '../shared/styles/page';
+
+@include page.base('body');
+@include page.chinese-passage;
+@include page.frame;
+@include page.choice;
+@include page.language-switcher;
+@include page.notice;

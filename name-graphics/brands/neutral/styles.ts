@@ -4,7 +4,7 @@
  * alike.
  *
  * Lengths are in pixels of the 3840 × 2160 frame. The bar's one height, the
- * two sizes and the baselines are the owner's choices for the UoN style
+ * two sizes and the baselines are the owner's choices for a pack's own style
  * (PLAN-18, `project/items/VNG-7.md`), shared here so a film's graphics sit
  * alike whichever style they take; the rest are this project's, each with
  * its reason.
@@ -23,6 +23,9 @@ const NAME_SIZE_PX = 128
 
 /** The least clear ink, VNG-7's: enough that no two strokes touch at 1920 × 1080, where it is 6 px. */
 const CLEAR_INK_PX = 12
+
+/** The styles of the pack whose build this is, before the neutral ones (VNG-7): none, this pack being no organisation's. */
+export const OWN_STYLES: readonly GraphicStyle[] = []
 
 export const NEUTRAL_STYLES: readonly GraphicStyle[] = [
   {

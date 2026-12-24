@@ -29,7 +29,7 @@
 //   the page, and synthetic drag events are not real input. The drop's alternative, the chooser, is in every state.
 // - A preview playing: it plays for a few seconds and stops on its own; the play button's "Stop" is a reviewed
 //   interaction snapshot.
-/* global document, window, requestAnimationFrame, localStorage, matchMedia, getComputedStyle, MutationObserver, OffscreenCanvas, OfflineAudioContext, Blob, btoa */
+/* global document, window, requestAnimationFrame, localStorage, matchMedia, getComputedStyle, MutationObserver, OffscreenCanvas, OfflineAudioContext, Blob, btoa, Storage */
 import { Buffer } from 'node:buffer'
 import { existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -263,7 +263,12 @@ const firstVisit = async (page) => {
   OPENED.add(page.context())
   const now = await kept(page)
   if (now === '[]' || now === FIRST_KEPT) return
-  await page.evaluate(() => localStorage.clear())
+  // A page still drawing itself could save the choices it opened with after they are cleared, and the page loaded again
+  // would start from them, so the page left behind saves nothing more; the one loaded again is a new document, and does.
+  await page.evaluate(() => {
+    localStorage.clear()
+    Storage.prototype.setItem = () => undefined
+  })
   await page.reload()
   if (!isNew || FIRST_KEPT !== null) return
   const first = await kept(page)
@@ -307,7 +312,7 @@ const STEPS = {
   // A file chosen that is no video.
   unreadable: async (page) => {
     await page.locator('input[type=file]').setInputFiles(NOT_A_VIDEO)
-    await page.getByText('This recording cannot be used.').waitFor({ timeout: 10_000 })
+    await page.getByText('This recording cannot be used.', { exact: true }).waitFor({ timeout: 10_000 })
   },
   // The trim refused, an end before the start, and the card refused, a title too long for it.
   refused: async (page) => {
@@ -355,7 +360,7 @@ const STEPS = {
     await STEPS.done(page)
     await page.locator('#card-subtitle').fill('An interview, part 2')
     await page
-      .getByText('This video was made before your latest changes.')
+      .getByText('This video was made before your latest changes.', { exact: true })
       .waitFor({ timeout: 5_000 })
     await create(page)
     await page.getByRole('button', { name: 'Keep it', exact: true }).waitFor({ timeout: 5_000 })
@@ -377,10 +382,10 @@ const STEPS = {
 // reviewed against src/ui/App.tsx. What changes by build or machine is a /pattern/: the version line, the recording's
 // size, and the address of the finished video.
 //
-// The first visit (EMPTY). Banner: the University's logo. Main: the h1 and the lede; the placeholder notice, a status
-// (App.tsx PLACEHOLDER_MEDIA); step 1's region with Carbon's drop zone, one button (its hidden file input and label
-// kept out of the tree, src/styles/app.css); step 2 waiting for a recording; step 3 with the card ticked, its title refused
-// as empty ("Type a title for the card."), each field's empty alert slot, the fourteen illustrations' buttons and No
+// The first visit (EMPTY). Banner: the University's logo. Main: the h1 and the lede; the placeholder notice, a region
+// named by its title (App.tsx PLACEHOLDER_MEDIA); step 1's region with Carbon's drop zone, one button (its hidden file
+// input and label kept out of the tree, src/styles/app.css); step 2 waiting for a recording; step 3 with the card ticked, its title refused
+// as empty ("Type a title for the card."), the one-line field's empty alert slot, the fourteen illustrations' buttons and No
 // illustration's (the chosen one marked aria-current, which the tree does not show), the music box, the preview's described picture and its play button; step 4's five logos and its music
 // box, its preview; step 5's empty status, Announce progress and Create disabled with the reason. Contentinfo: the
 // version line.
@@ -392,9 +397,9 @@ const EMPTY = String.raw`- link "Skip to main content":
   - heading "RE in Schools Video Tool" [level=1]
   - paragraph: "Finish an interview recording for Introducing Religion and Worldviews: trim it, open it with the project’s title card and close it with the partners’ logos."
   - paragraph: The video is made on this computer. Your recording is not uploaded anywhere.
-  - status:
-    - img "info icon"
-    - text: This copy uses placeholder pictures and music. The project’s illustrations, the partners’ logos and the music are not kept in the public repository. Videos for the project are made on the project team’s copy, which has them.
+  - region "This copy uses placeholder pictures and music.":
+    - paragraph: This copy uses placeholder pictures and music.
+    - paragraph: The project’s illustrations, the partners’ logos and the music are not kept in the public repository. Videos for the project are made on the project team’s copy, which has them.
   - region "1. Choose your recording":
     - heading "1. Choose your recording" [level=2]
     - paragraph: Use the graded export with its finished sound, as an MP4 or MOV file.
@@ -411,7 +416,6 @@ const EMPTY = String.raw`- link "Skip to main content":
     - text: Type a title for the card. Subtitle
     - textbox "Subtitle":
       - /placeholder: ""
-    - alert
     - text: Press Enter to start a new line. A longer subtitle moves the text up; the type never gets smaller.
     - group "Illustration":
       - text: Illustration
@@ -456,7 +460,8 @@ const EMPTY = String.raw`- link "Skip to main content":
     - heading "5. Create the video" [level=2]
     - status
     - checkbox "Announce progress" [checked]
-    - text: Announce progress Tells a screen reader how far the video has got while it is made. The result is always announced.
+    - text: Announce progress
+    - paragraph: Tells a screen reader how far the video has got while it is made. The result is always announced.
     - button "Create the video" [disabled]
     - paragraph: Choose a recording in step 1.
 - contentinfo:
@@ -472,9 +477,9 @@ const READ = String.raw`- link "Skip to main content":
   - heading "RE in Schools Video Tool" [level=1]
   - paragraph: "Finish an interview recording for Introducing Religion and Worldviews: trim it, open it with the project’s title card and close it with the partners’ logos."
   - paragraph: The video is made on this computer. Your recording is not uploaded anywhere.
-  - status:
-    - img "info icon"
-    - text: This copy uses placeholder pictures and music. The project’s illustrations, the partners’ logos and the music are not kept in the public repository. Videos for the project are made on the project team’s copy, which has them.
+  - region "This copy uses placeholder pictures and music.":
+    - paragraph: This copy uses placeholder pictures and music.
+    - paragraph: The project’s illustrations, the partners’ logos and the music are not kept in the public repository. Videos for the project are made on the project team’s copy, which has them.
   - region "1. Choose your recording":
     - heading "1. Choose your recording" [level=2]
     - paragraph: Use the graded export with its finished sound, as an MP4 or MOV file.
@@ -511,7 +516,6 @@ const READ = String.raw`- link "Skip to main content":
     - textbox "Subtitle":
       - /placeholder: ""
       - text: An interview
-    - alert
     - text: Press Enter to start a new line. A longer subtitle moves the text up; the type never gets smaller.
     - group "Illustration":
       - text: Illustration
@@ -556,7 +560,8 @@ const READ = String.raw`- link "Skip to main content":
     - heading "5. Create the video" [level=2]
     - status
     - checkbox "Announce progress" [checked]
-    - text: Announce progress Tells a screen reader how far the video has got while it is made. The result is always announced.
+    - text: Announce progress
+    - paragraph: Tells a screen reader how far the video has got while it is made. The result is always announced.
     - button "Create the video"
 - contentinfo:
   - paragraph: /RE in Schools Video Tool v\d+\.\d+\.\d+ · build v\d+\.\d+\.\d+\+\d{8}\.(?:[0-9a-f]+|nogit)/`
@@ -587,12 +592,17 @@ const DROP = '    - button "Drag a recording here, or click to choose one"'
 const DROP_AGAIN = DROP.replaceAll('Drag a recording', 'Drag another recording')
 const CREATE_STATUS = lines('    - status', '    - checkbox "Announce progress" [checked]')
 const said = (words) => CREATE_STATUS.replace('    - status', `    - status: ${words}`)
-const READY = 'The video is ready. Play it or save it below.'
+// The finished video's length and size, said and shown; and the warning that it predates a change, said in its place.
+const FINISHED_FACTS = String.raw`0:06\.0 long, \d+\.\d MB\. Check it, then save it\.`
+const READY = new RegExp(String.raw`^The video is ready\. ${FINISHED_FACTS}$`)
+const SAID_READY = said(String(READY))
+const OUTDATED = 'This video was made before your latest changes.'
+const REMEDY = 'Create it again to include them.'
 const FINISHED = lines(
   '    - button "Create it again"',
-  '    - status:',
-  '      - img "success icon"',
-  String.raw`      - text: /The video is ready\. 0:06\.0 long, \d+\.\d MB\. Check it, then save it\./`,
+  '    - region "The video is ready.":',
+  '      - paragraph: The video is ready.',
+  `      - paragraph: /^${FINISHED_FACTS}$/`,
   '    - button "Play the video"',
   '    - text: Position in the video 0:00.0',
   '    - slider "Position in the video"',
@@ -603,13 +613,15 @@ const FINISHED = lines(
   '    - paragraph: Saved as Studying Nonreligion - An interview.mp4',
 )
 const REFUSAL =
-  'The video could not be made. This browser cannot make an H.264 video at 640 × 360. Use Chrome or Edge on a computer.'
+  'This browser cannot make an H.264 video at 640 × 360. Use Chrome or Edge on a computer.'
+const UNREADABLE =
+  'This browser cannot play this file. Export it as an H.264 MP4 and choose that.'
 
 const SNAPSHOTS = {
   empty: EMPTY,
   read: READ,
-  // A text file named as an MP4: step 1 names it with its size and says why it cannot be used, a status; step 2 opens
-  // with no end, since the player read no length; Create says the same reason.
+  // A text file named as an MP4: step 1 names it with its size and shows why it cannot be used, which step 5's status
+  // says; step 2 opens with no end, since the player read no length; Create says the same reason.
   unreadable: swap(
     EMPTY,
     [
@@ -619,11 +631,12 @@ const SNAPSHOTS = {
         '    - paragraph:',
         '      - strong: not-a-video.mp4',
         '      - text: · 0.0 MB',
-        '    - status:',
-        '      - img "error icon"',
-        '      - text: This recording cannot be used. This browser cannot play this file. Export it as an H.264 MP4 and choose that.',
+        '    - region "This recording cannot be used.":',
+        '      - paragraph: This recording cannot be used.',
+        `      - paragraph: ${UNREADABLE}`,
       ),
     ],
+    [CREATE_STATUS, said(`This recording cannot be used. ${UNREADABLE}`)],
     [
       '    - paragraph: Choose a recording first.',
       lines(
@@ -644,7 +657,7 @@ const SNAPSHOTS = {
     ],
     [
       '    - paragraph: Choose a recording in step 1.',
-      '    - paragraph: This browser cannot play this file. Export it as an H.264 MP4 and choose that.',
+      `    - paragraph: ${UNREADABLE}`,
     ],
   ),
   // The end typed before the start and a title too long for the card: each field says its problem where its helper
@@ -681,14 +694,14 @@ const SNAPSHOTS = {
   // The real worker's refusal, said in the status line and shown below Create as an error notice.
   'render-refused': swap(
     READ,
-    [CREATE_STATUS, said(REFUSAL)],
+    [CREATE_STATUS, said(`The video could not be made. ${REFUSAL}`)],
     [
       '    - button "Create the video"',
       lines(
         '    - button "Create the video"',
-        '    - status:',
-        '      - img "error icon"',
-        `      - text: ${REFUSAL}`,
+        '    - region "The video could not be made.":',
+        '      - paragraph: The video could not be made.',
+        `      - paragraph: ${REFUSAL}`,
       ),
     ],
   ),
@@ -697,11 +710,13 @@ const SNAPSHOTS = {
     disabled(READ),
     [CREATE_STATUS, said('"Creating the video: 40 percent."')],
     [
-      '    - text: Announce progress Tells a screen reader how far the video has got while it is made. The result is always announced.\n    - button "Create the video"',
+      '    - text: Announce progress\n    - paragraph: Tells a screen reader how far the video has got while it is made. The result is always announced.\n    - button "Create the video"',
       lines(
-        '    - text: Announce progress Tells a screen reader how far the video has got while it is made. The result is always announced. Creating the video',
+        '    - text: Announce progress',
+        '    - paragraph: Tells a screen reader how far the video has got while it is made. The result is always announced.',
+        '    - paragraph: Creating the video',
         '    - progressbar "Creating the video"',
-        '    - text: 42% · keep this tab open and in front',
+        '    - paragraph: 42% · keep this tab open and in front',
         '    - button "Cancel"',
       ),
     ],
@@ -717,12 +732,13 @@ const SNAPSHOTS = {
   ),
   // Finished (FINISHING): said; Create it again, the success notice with the length and size, the video's player (no
   // role in the snapshot), Save as a link and the name it saves under.
-  done: swap(READ, [CREATE_STATUS, said(READY)], ['    - button "Create the video"', FINISHED]),
+  done: swap(READ, [CREATE_STATUS, SAID_READY], ['    - button "Create the video"', FINISHED]),
 }
 // Changed after it was made, and Create pressed again: the question in Create's place, Keep it first, and the warning
 // that the video predates the change.
 SNAPSHOTS.question = swap(
   SNAPSHOTS.done,
+  [SAID_READY, said(`${OUTDATED} ${REMEDY}`)],
   ['      - text: An interview', '      - text: An interview, part 2'],
   ['Subtitle: An interview.', 'Subtitle: An interview, part 2.'],
   [
@@ -738,9 +754,9 @@ SNAPSHOTS.question = swap(
   [
     '    - button "Play the video"',
     lines(
-      '    - status:',
-      '      - img "warning icon"',
-      '      - text: This video was made before your latest changes. Create it again to include them.',
+      `    - region "${OUTDATED}":`,
+      `      - paragraph: ${OUTDATED}`,
+      `      - paragraph: ${REMEDY}`,
       '    - button "Play the video"',
     ),
   ],
@@ -877,7 +893,7 @@ const INTERACTIONS = {
       snapshot: swap(SNAPSHOTS.question, [
         SNAPSHOTS.question.slice(
           SNAPSHOTS.question.indexOf('    - group "Keep'),
-          SNAPSHOTS.question.indexOf('    - status:\n      - img "success'),
+          SNAPSHOTS.question.indexOf('    - region "The video is ready."'),
         ),
         '    - button "Create it again"\n',
       ]),
@@ -1499,12 +1515,17 @@ const journeys = [
       const onStatus = await page.evaluate(
         () => document.activeElement?.getAttribute('role') === 'status',
       )
+      const href = await page.getByRole('link', { name: 'Save the video' }).getAttribute('href')
+      // A change after it is warned of alone; undone, the finished video's words are not said a second time.
+      await page.locator('#card-subtitle').fill('An interview, part 2')
+      const warned = await status(page)
+      await page.locator('#card-subtitle').fill(SUBTITLE)
+      const undone = await status(page)
       record(
         '4.1.3',
-        ready && said === READY && !onStatus,
-        `"${said}" in the status line, role=status; focus ${onStatus ? 'moved to it' : 'left where it was'}`,
+        ready && READY.test(said) && !onStatus && warned === `${OUTDATED} ${REMEDY}` && undone === '',
+        `"${said}" in the status line, role=status; focus ${onStatus ? 'moved to it' : 'left where it was'}; a change after it said "${warned}", and undone "${undone}"`,
       )
-      const href = await page.getByRole('link', { name: 'Save the video' }).getAttribute('href')
       // Create again, unsaved: asked first, focus on Keep it; kept.
       await page.locator('#card-subtitle').fill('An interview, part 2')
       await create(page)
@@ -1590,6 +1611,13 @@ const journeys = [
       const progress = await status(page)
       await open(LIGHT('done'))
       const result = await status(page)
+      // What is wrong with a subtitle, said there too as it is typed: the kit's text area makes no sound (UVT-26).
+      await open(LIGHT('read'))
+      await page.locator('#card-subtitle').fill('One\nTwo\nThree\nFour\nFive\nSix\nSeven')
+      await page.locator('#card-subtitle-error-msg').waitFor({ timeout: 10_000 })
+      const wrong = await page.locator('#card-subtitle-error-msg').innerText()
+      const wrongSaid = await status(page)
+      await open(LIGHT('done'))
       // The tool's own pictures and music refused by the server, and the page loaded again over the finished choices.
       await blockMedia(page)
       await page.reload()
@@ -1598,11 +1626,15 @@ const journeys = [
         .first()
         .waitFor({ timeout: 10_000 })
       const afterFetch = (await typed()).join('; ')
-      const reported = progress === 'Creating the video: 40 percent.' && result === READY
+      const reported =
+        progress === 'Creating the video: 40 percent.' &&
+        READY.test(result) &&
+        /^The subtitle needs 7 lines/.test(wrong) &&
+        wrongSaid === wrong
       record(
         'SUP05',
         keptRefused && afterFetch === `${TITLE}; ${SUBTITLE}` && reported,
-        `after the render was refused the card, the start and the recording read ${JSON.stringify(refusal)}; with the media failing to load the card read ${afterFetch}; progress said "${progress.trim()}", the result "${result.trim()}"`,
+        `after the render was refused the card, the start and the recording read ${JSON.stringify(refusal)}; with the media failing to load the card read ${afterFetch}; progress said "${progress.trim()}", the result "${result.trim()}", a subtitle too long "${wrongSaid.trim()}"`,
       )
     },
   },
@@ -1632,7 +1664,7 @@ const journeys = [
         page.evaluate(() => {
           const w = window,
             line = document.querySelector('p[role=status]'),
-            helper = () => document.querySelector('.cds--progress-bar__helper-text')
+            helper = () => document.querySelector('.progress-bar-help')
           w.__said = []
           w.__moved = 0
           new MutationObserver(() => w.__said.push(line.textContent)).observe(line, {
@@ -1669,7 +1701,7 @@ const journeys = [
       })
       await page.waitForTimeout(2_000)
       const still = await page.evaluate(() => ({
-        bar: document.querySelectorAll('[role=progressbar]').length,
+        bar: document.querySelectorAll('progress, [role=progressbar]').length,
         animating: document.getAnimations().filter((a) => a.playState === 'running').length,
       }))
       // The previews move only when asked, and Stop stops them.

@@ -19,7 +19,8 @@ import {
   VideoSampleSink,
 } from 'mediabunny'
 
-import { AudioAnalyser, type AudioAnalysis } from '../audio/analyse'
+import type { AudioAnalysis } from '../../../shared/core/audio/analyse'
+import { AudioAnalyser } from '../audio/analyse'
 
 export interface SyncMeasurement {
   /** Times, in seconds, of each white marker frame found in the video. */

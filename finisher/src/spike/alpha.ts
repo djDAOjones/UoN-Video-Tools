@@ -15,11 +15,11 @@ import {
   VideoSampleSink,
 } from 'mediabunny'
 
-import { loadBrandingClip, loadClosingOnset } from '../media/branding'
-import { BrandingCompositor } from '../media/composite'
-import { fitRectangle } from '../media/conform'
+import { loadBrandingClip, loadClosingOnset } from '../adapters/branding'
+import { OverlayCompositor } from '../../../shared/media/composite'
+import { fitRectangle } from '../../../shared/core/media/conform'
 import { outputShapeFor, PRESETS } from '../config/presets'
-import { resolveBrandingBase } from '../config/branding'
+import { resolveBrandingBase } from '../adapters/branding-base'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
 const log = document.getElementById('log') as HTMLPreElement
@@ -109,7 +109,7 @@ await probe('tail blue (opaque, H.264)', '/branding/closing-tail-blue-2160p.mp4'
 // The checks above go straight to Mediabunny. This one drives the app's own
 // loader, which is the path that actually has to work — it must accept WebM
 // for the onsets as well as MP4 for the tails.
-say('\n=== through the app loader (src/media/branding.ts)')
+say('\n=== through the app loader (src/adapters/branding.ts)')
 const shape = outputShapeFor(PRESETS.best, { width: 3840, height: 2160, frameRate: 25 })
 const onset = await loadClosingOnset(shape, {
   brandingBaseUrl: resolveBrandingBase(document.baseURI),
@@ -134,7 +134,7 @@ else fail('  loadBrandingClip  -> null  FAIL')
 //   straight       ->  75x(75/255) + 255x(1-75/255) = 202   (a grey smear)
 //
 // If the canvas gets this right, compositing is a GPU drawImage. If not, every
-// frame has to go through src/media/composite.ts on the CPU.
+// frame has to go through shared/media/composite.ts on the CPU.
 say('\n=== how does canvas treat our premultiplied colour?')
 try {
   const input = new Input({
@@ -173,7 +173,7 @@ try {
 // VH-34: does compose()'s READBACK put the engine divergence back?
 //
 // The blend moved to the CPU because `drawImage` disagrees across engines. But
-// `BrandingCompositor.compose()` still reaches the branding pixels through
+// `OverlayCompositor.compose()` still reaches the branding pixels through
 // `brand.draw(ctx, …)` followed by `getImageData` — and `getImageData` is
 // specified to return STRAIGHT (un-premultiplied) RGBA. If an engine holds the
 // decoded frame as premultiplied, that readback divides the alpha back out and
@@ -262,7 +262,7 @@ async function measureReadback(colour: 'white' | 'blue'): Promise<void> {
 
     const timing = { timestamp: 0, duration: 1 / shape.frameRate }
     const under = new VideoSample(picture, timing)
-    const composed = await new BrandingCompositor(shape).compose(under, brand, fit, timing)
+    const composed = await new OverlayCompositor(shape).compose(under, brand, fit, timing)
     const result = new OffscreenCanvas(shape.width, shape.height)
     const resultContext = result.getContext('2d', { willReadFrequently: true })
     if (!resultContext) {

@@ -88,7 +88,7 @@ flowchart LR
 - The page sends the job worker the file with `inspect`, `preflight`
   or `process`, or a `cancel`; the worker replies, and for
   `process` sends progress and the result as an OPFS-backed file
-  (`src/workers/protocol.ts`).
+  (`src/adapters/protocol.ts`).
 - The worker demuxes and muxes with Mediabunny, codes with WebCodecs,
   levels the audio, fetches the chosen branding clip, from the host on
   a first load and through the service worker after, and streams its

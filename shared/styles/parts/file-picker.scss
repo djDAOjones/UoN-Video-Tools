@@ -1,0 +1,132 @@
+// File picker: its styles, for `ui/file-picker.tsx` (UVT-43), over the browser's own file input: nothing of Carbon's is
+// loaded. From the Finisher's `.file-input` and `.drop-zone` at `dff9acbb`. A tool includes `styles` after the kit's own.
+@mixin styles {
+  .file-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-03);
+    inline-size: 100%;
+    padding: var(--spacing-05);
+    border: var(--border-width) dashed var(--border-strong);
+  }
+
+  // A file held over it: solid, with the outline Carbon gives a drop container, and the words beneath change, so the
+  // state is never colour alone. An outline, not a thicker border, so nothing inside moves.
+  .file-picker--held {
+    border-style: solid;
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .file-picker-label {
+    font-weight: var(--type-weight-emphasis);
+    line-height: var(--line-height-body);
+    overflow-wrap: anywhere;
+  }
+
+  // However long, all of it is shown, a word longer than its line broken where it must be (1.4.10, 1.4.12), its lines of
+  // a length no longer than the measure, as the kit's other help has them (1.4.8).
+  .file-picker > .file-picker-hint,
+  .file-picker > .file-picker-help,
+  .file-picker > .file-picker-refusal {
+    max-inline-size: var(--measure);
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--type-body-compact);
+    line-height: var(--line-height-body);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .file-picker > .file-picker-refusal {
+    color: var(--support-error);
+    font-weight: var(--type-weight-emphasis);
+  }
+
+  // Always in the page, so that it is announced; it takes no room, nor a gap, while it is empty.
+  .file-picker > .file-picker-refusal:empty {
+    margin-block-start: calc(-1 * var(--spacing-03));
+  }
+
+  // The control: its button, and the file's name beside it, in an edge of their own at 3:1, as the kit's other fields
+  // have (1.4.11), so what a press reaches is told from the box round it.
+  .file-picker-input {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--target-min);
+    margin: 0;
+    padding: 0;
+    border: var(--border-width) solid var(--border-strong);
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  // The browser draws this button, but it is a pointer target all the same, at 44 px like every other (2.5.5).
+  .file-picker-input::file-selector-button {
+    min-block-size: var(--target-min);
+    margin: 0;
+    margin-inline-end: var(--spacing-04);
+    padding: var(--spacing-03) var(--spacing-05);
+    border: var(--border-width) solid var(--interactive);
+    border-radius: 0;
+    background: transparent;
+    color: var(--interactive);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .file-picker-input:hover::file-selector-button {
+    background: var(--layer-02);
+  }
+
+  .file-picker-input:active::file-selector-button {
+    background: var(--layer-active);
+  }
+
+  // The page's one filled action, as long as it has no file.
+  .file-picker-input--leads::file-selector-button {
+    background: var(--interactive);
+    color: var(--text-on-interactive);
+  }
+
+  .file-picker-input--leads:hover::file-selector-button {
+    background: var(--interactive-hover);
+  }
+
+  .file-picker-input--leads:active::file-selector-button {
+    background: var(--interactive-active);
+  }
+
+  // Locked: a dashed edge, as a locked button has. The pointer goes through the control to the box, which hears a drop
+  // that a browser may keep from a control that is off, and so can say why it is refused.
+  .file-picker--locked {
+    cursor: not-allowed;
+  }
+
+  .file-picker-input:disabled {
+    border-color: var(--border-subtle);
+    border-style: dashed;
+    color: var(--text-secondary);
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  .file-picker-input:disabled::file-selector-button {
+    border-color: var(--border-subtle);
+    border-style: dashed;
+    background: var(--layer-02);
+    color: var(--text-secondary);
+    opacity: 1;
+  }
+
+  // No invitation to drop on a touch screen: a finger cannot drag a file onto a web page. The box still takes a drop
+  // where one can happen, and says so while a file is over it.
+  @media (pointer: coarse) {
+    .file-picker > .file-picker-hint:not(.file-picker-hint--held) {
+      display: none;
+    }
+  }
+}

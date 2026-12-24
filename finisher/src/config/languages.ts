@@ -10,32 +10,19 @@
  * Their words come from the translation register every tool shares, and a
  * language's machine-translation note goes when its table is wholly reviewed
  * (`src/i18n/register-tables.ts`, VH-247).
+ *
+ * The tag, the default and each language's name are the shared ones, the same
+ * on every tool's page (`../shared/core/language/languages.ts`, VH-261); which
+ * of them this page offers is its own.
  */
 
-/** BCP 47 tags, as `document.documentElement.lang` and `Intl` take them. */
-export type LanguageTag = 'en-GB' | 'zh-Hans' | 'ms-MY'
-
-/** The language the page starts in when nothing is remembered. No negotiation from the browser's own language: a remembered choice is the user's, a guessed one is not. */
-export const DEFAULT_LANGUAGE: LanguageTag = 'en-GB'
-
-/**
- * Each language's name in its own language and script — the one label a
- * reader who does not read the page's current language can still find.
- * Signed off 2026-10-01; the exact Chinese and Malay forms are the
- * reviewers' to confirm. The Chinese is 中文, not 简体中文, on the owner's
- * word (VH-227): one Chinese is offered, and naming its script suggested a
- * Traditional one beside it. The tag stays `zh-Hans`.
- */
-export const LANGUAGE_NAMES: Readonly<Record<LanguageTag, string>> = {
-  'en-GB': 'English',
-  'zh-Hans': '中文',
-  'ms-MY': 'Bahasa Malaysia',
-}
+import type { LanguageTag } from '../../../shared/core/language/languages'
 
 /**
  * The languages the switcher offers, in its order, in development and
  * production alike. Turning a language off is removing it here; a browser
- * that remembered it falls back to English (`readLanguagePreference`).
+ * that remembered it then opens in English (`readPageLanguagePreference` gives
+ * nothing back, and `main.ts` takes the default).
  */
 export const LANGUAGES_OFFERED: readonly LanguageTag[] = ['en-GB', 'zh-Hans', 'ms-MY']
 

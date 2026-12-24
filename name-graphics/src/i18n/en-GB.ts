@@ -63,7 +63,6 @@ export const enGB = {
     promise:
       'Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
     privacy: 'The graphic is made on your device, and nothing you type is uploaded.',
-    empty: 'This preview cannot make a graphic yet.',
   },
 
   /** The form (VNG-5): three numbered steps, the number the page's own. */
@@ -83,11 +82,14 @@ export const enGB = {
       /** A line's own label: Line 1, Line 2, Line 3. */
       label: 'Line {number}',
     },
-    /** The styles' names, by their ids in the brand pack (`brands/neutral/styles.ts`). */
+    /** The styles' names, by their ids in the brand pack (`brands/<id>/styles.ts`), naming no organisation: every build carries them all. */
     styles: {
+      blueBar: 'Blue bar with logo',
       darkBar: 'Dark bar',
     },
     style: {
+      /** Over the styles to choose from, where the build offers more than one. */
+      label: 'Graphic style',
       only: 'The style is {style}, the only one so far.',
     },
     output: {
@@ -117,11 +119,13 @@ export const enGB = {
       said: '{field}: {problem}',
     },
   },
-  /** The graphic shown, made and saved (VNG-6). Not on the page yet. */
+  /** The graphic shown, made and saved (VNG-6). */
   graphic: {
     preview: {
       empty: 'Type a name to see your graphic here.',
       blocked: 'Your graphic shows here once every problem in step 1 is put right.',
+      /** In place of the graphic, and again when making one is tried: its style draws a logo, which this device could not load. */
+      noLogo: 'The logo in this style did not load, so a graphic in this style cannot be made. Choose another style, or reload the page and type your words again.',
       alt: 'Your graphic in the style {style}. It reads: {words}.',
       ground: 'The squares show what will be see-through.',
       motion: 'The video lasts {length} seconds. Your graphic fades in, stays for {held} seconds and fades out.',

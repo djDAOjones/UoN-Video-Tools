@@ -1,0 +1,16 @@
+// shared/core/ and shared/media/ as a tool's worker reads them (UVT-31,
+// UVT-34): the root's worker layer, so a name only a page has fails. Left out:
+// the language preference, which takes the page's storage, and the three
+// media files only a page can run. Run by scripts/shared-core.test.mjs.
+{
+  "extends": "../tsconfig.worker.json",
+  "include": ["core", "media", "env.d.ts"],
+  "exclude": [
+    "**/*.test.ts",
+    "media/test-helpers",
+    "core/language/preference.ts",
+    "media/device-class.ts",
+    "media/keep-awake.ts",
+    "media/save.ts"
+  ]
+}

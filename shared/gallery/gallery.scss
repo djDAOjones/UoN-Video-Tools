@@ -1,0 +1,66 @@
+// The proof page's styles, taken as a tool takes them (UVT-25): the theme configured first, each Carbon component the
+// page renders, then the kit's rules, which must fall last, and the page's own.
+@use '../styles/carbon-theme' as carbon;
+@use '@carbon/react/scss/components/button';
+@use '@carbon/react/scss/components/form';
+@use '@carbon/react/scss/components/text-input';
+@use '../styles/page';
+// Each part shown alone, its sheet loading what it needs of Carbon's itself, always after the theme above.
+@use '../styles/parts/checkbox';
+@use '../styles/parts/progress-bar';
+@use '../styles/parts/text-area';
+@use '../styles/parts/select';
+@use '../styles/parts/text-field';
+@use '../styles/parts/disclosure';
+@use '../styles/parts/help-tip';
+@use '../styles/parts/dialog';
+@use '../styles/parts/report-dialog';
+@use '../styles/parts/file-picker';
+@use '../styles/parts/trim-range';
+@use '../styles/parts/choice';
+
+@include carbon.theme('.gallery-band');
+@include carbon.buttons('.gallery-band');
+@include page.base;
+@include page.frame;
+@include page.choice;
+@include page.language-switcher;
+@include page.notice;
+@include page.question;
+@include page.step;
+@include page.fields;
+@include page.visually-hidden;
+@include checkbox.styles;
+@include progress-bar.styles;
+@include text-area.styles;
+@include select.styles;
+@include text-field.styles;
+@include disclosure.styles;
+@include help-tip.styles;
+@include dialog.styles;
+@include report-dialog.styles;
+@include file-picker.styles;
+@include trim-range.styles;
+@include choice.styles;
+
+.gallery-heading {
+  margin: var(--spacing-07) 0 var(--spacing-05);
+  font-size: var(--type-heading-03);
+  line-height: var(--line-height-heading-03);
+}
+
+.gallery-status:not(:empty) {
+  margin-block-start: var(--spacing-05);
+}
+
+// The mends' section: its buttons in a row, and the Chinese face for its own passage alone.
+.gallery-mends {
+  @include page.chinese-passage;
+
+  .gallery-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-05);
+    margin-block-end: var(--spacing-06);
+  }
+}

@@ -1,0 +1,215 @@
+// Trim range: its styles, for `ui/trim-range.tsx` (UVT-44), over the browser's own range inputs: nothing of Carbon's is
+// loaded. The bar and the handles are drawn from the Finisher's `.range-slider` at `ca50fd31`, but in three rows, the
+// start's lane, the bar and the end's lane, so neither handle ever lies over the other.
+//
+// Each engine has its own names for an input's parts, a rule each: a list with a name an engine does not know is
+// dropped whole.
+
+// A handle: a 44 px target, in it a disc and a stem from the disc to its lane's edge, on the bar's side. Locked, the
+// disc is a ring. `$towards` is where the stem runs, `$disc` and `$stem` their colour, `$hollow` the ring's middle.
+@mixin thumb($towards, $colour, $hollow: $colour) {
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(
+      circle,
+      $hollow 0 calc(var(--thumb-disc) - var(--trim-range-line)),
+      $colour calc(var(--thumb-disc) - var(--trim-range-line) + var(--border-width)) calc(var(--thumb-disc) - var(--border-width)),
+      transparent var(--thumb-disc)
+    ),
+    linear-gradient($colour, $colour) #{$towards} / var(--trim-range-line) calc(50% - var(--thumb-disc) + var(--border-width)) no-repeat;
+}
+
+@mixin styles {
+  .trim-range {
+    // The stem's and the ticks' width, and a locked handle's ring.
+    --trim-range-line: var(--rail-width);
+    // The room a lane's focus outline takes outside it, kept clear of the bar.
+    --trim-range-room: calc(var(--focus-outline-width) + var(--focus-offset) + var(--border-width));
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: var(--spacing-05);
+  }
+
+  .trim-range-label,
+  .trim-range-help {
+    font-size: var(--type-body-compact);
+    line-height: var(--line-height-body);
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  // Each label on its own handle's side: the start's above its lane, the end's below its own.
+  .trim-range-label--start {
+    justify-self: start;
+    margin-block-end: var(--spacing-03);
+  }
+
+  .trim-range-label--end {
+    grid-row: 5;
+    justify-self: end;
+    margin-block-start: var(--spacing-03);
+  }
+
+  .trim-range-help {
+    grid-row: 6;
+    max-inline-size: var(--measure);
+    margin: var(--spacing-03) 0 0;
+    text-wrap: balance;
+  }
+
+  // A lane: as wide as the bar and half a handle more at each end. A press on it away from its handle does nothing, so
+  // a finger that scrolls the page by it moves nothing.
+  .trim-range-handle {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: calc(var(--target-min) + 2 * var(--border-width));
+    margin: 0;
+    padding: 0;
+    border: var(--border-width) solid var(--border-subtle);
+    border-radius: 0;
+    background: transparent;
+    appearance: none;
+    pointer-events: none;
+  }
+
+  .trim-range-handle::-webkit-slider-runnable-track {
+    block-size: 100%;
+    background: transparent;
+  }
+
+  .trim-range-handle::-moz-range-track {
+    block-size: 100%;
+    background: transparent;
+  }
+
+  .trim-range-handle::-webkit-slider-thumb {
+    appearance: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .trim-range-handle::-moz-range-thumb {
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .trim-range-handle--start::-webkit-slider-thumb {
+    @include thumb('center bottom', var(--interactive));
+  }
+
+  .trim-range-handle--start::-moz-range-thumb {
+    @include thumb('center bottom', var(--interactive));
+  }
+
+  .trim-range-handle--end::-webkit-slider-thumb {
+    @include thumb('center top', var(--interactive));
+  }
+
+  .trim-range-handle--end::-moz-range-thumb {
+    @include thumb('center top', var(--interactive));
+  }
+
+  // The bar: the whole length hatched, what is cut told from what is kept by more than colour, and the part kept filled
+  // over it. It begins and ends where a handle's middle does. A tick reaches from each end of that part to its handle.
+  .trim-range-bar {
+    position: relative;
+    block-size: var(--spacing-04);
+    margin-block: var(--trim-range-room);
+    margin-inline: calc(var(--target-min) / 2 + var(--border-width));
+    outline: var(--border-width) solid var(--border-strong);
+    background: repeating-linear-gradient(135deg, transparent 0 var(--spacing-02), var(--border-subtle) var(--spacing-02) calc(var(--spacing-02) + var(--border-width-emphasis)));
+    pointer-events: none;
+  }
+
+  .trim-range-kept {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(100% * var(--trim-range-start)) calc(100% * (1 - var(--trim-range-end)));
+    background: var(--interactive);
+  }
+
+  .trim-range-bar::before,
+  .trim-range-bar::after {
+    content: '';
+    position: absolute;
+    inline-size: var(--trim-range-line);
+    block-size: calc(100% + var(--trim-range-room));
+    margin-inline-start: calc(var(--trim-range-line) / -2);
+    background: var(--interactive);
+  }
+
+  .trim-range-bar::before {
+    inset-block-end: 0;
+    inset-inline-start: calc(100% * var(--trim-range-start));
+  }
+
+  .trim-range-bar::after {
+    inset-block-start: 0;
+    inset-inline-start: calc(100% * var(--trim-range-end));
+  }
+
+  // Locked: every edge breaks into dashes, as the kit's other locked controls' do, and the handles are hollow.
+  .trim-range--locked {
+    .trim-range-handle {
+      border-style: dashed;
+    }
+
+    .trim-range-bar {
+      outline-style: dashed;
+    }
+
+    .trim-range-bar::before,
+    .trim-range-bar::after,
+    .trim-range-kept {
+      background: var(--border-subtle);
+    }
+
+    .trim-range-handle::-webkit-slider-thumb {
+      cursor: not-allowed;
+    }
+
+    .trim-range-handle::-moz-range-thumb {
+      cursor: not-allowed;
+    }
+
+    .trim-range-handle--start::-webkit-slider-thumb {
+      @include thumb('center bottom', var(--border-subtle), transparent);
+    }
+
+    .trim-range-handle--start::-moz-range-thumb {
+      @include thumb('center bottom', var(--border-subtle), transparent);
+    }
+
+    .trim-range-handle--end::-webkit-slider-thumb {
+      @include thumb('center top', var(--border-subtle), transparent);
+    }
+
+    .trim-range-handle--end::-moz-range-thumb {
+      @include thumb('center top', var(--border-subtle), transparent);
+    }
+  }
+
+  // Forced colours take every fill away, so the bar and the handles paint themselves in the system's own colours. The
+  // roles they are drawn in are given those, in this part alone, so no rule above is written twice.
+  @media (forced-colors: active) {
+    .trim-range-handle,
+    .trim-range-bar {
+      forced-color-adjust: none;
+
+      --interactive: CanvasText;
+      --border-strong: CanvasText;
+      --border-subtle: CanvasText;
+    }
+
+    .trim-range--locked .trim-range-handle,
+    .trim-range--locked .trim-range-bar {
+      --border-strong: GrayText;
+      --border-subtle: GrayText;
+    }
+  }
+}

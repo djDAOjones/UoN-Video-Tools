@@ -119,9 +119,13 @@ runs in one Web Worker; the main thread only renders UI.
 | Path | What |
 | --- | --- |
 | `src/main.ts` | App entry — mounts the shell, installs diagnostics |
-| `src/workers/job.worker.ts` | The job: both passes, progress, cancellation |
-| `src/audio/loudness.ts` | The BS.1770-4 meter everything downstream trusts |
-| `src/media/pipeline.ts` | Decode → conform → encode → mux |
+| `src/adapters/job.worker.ts` | The job: both passes, progress, cancellation |
+| [`../shared/core/audio/`](../shared/core/audio/) | The BS.1770-4 meter, gain solver and processing chain |
+| [`src/adapters/audio-plan.ts`](src/adapters/audio-plan.ts) | Plans and applies the chain with the Finisher's [audio settings](src/config/audio.ts) |
+| [`../shared/core/media/output-verification.ts`](../shared/core/media/output-verification.ts) | Checks the decoded file against the loudness and peak limits and calculates any rescue trim |
+| `src/audio/` | The Finisher's warnings, two wrappers supplying its clipping level, and tests of its settings |
+| `src/adapters/source-file.ts` | Opens and reads a file with the Finisher's formats and settings, through [`../shared/media/`](../shared/media/) |
+| `src/adapters/pipeline.ts` | Decode → conform → encode → mux |
 | `src/config/` | Every tuneable value in the project |
 | `test/ebu3341/` | The meter's acceptance harness |
 

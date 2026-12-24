@@ -15,7 +15,8 @@
  * Run it in all three: `node scripts/run-in-engines.mjs /spike-opfs.html`.
  */
 
-import { OpfsWorkspace, ROOT_DIRECTORY, sweepOrphanedJobs } from '../media/opfs'
+import { JOB_STORE } from '../config/job-store'
+import { OpfsWorkspace, sweepOrphanedJobs } from '../../../shared/media/opfs'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
 const log = document.getElementById('log') as HTMLPreElement
@@ -35,7 +36,7 @@ function check(passed: boolean, description: string): void {
 /** Directory names currently under the jobs root. */
 async function jobDirectories(): Promise<string[]> {
   const root = await navigator.storage.getDirectory()
-  const jobs = await root.getDirectoryHandle(ROOT_DIRECTORY, { create: true })
+  const jobs = await root.getDirectoryHandle(JOB_STORE.rootDirectory, { create: true })
   const iterable = jobs as FileSystemDirectoryHandle & { keys(): AsyncIterableIterator<string> }
   const names: string[] = []
   for await (const name of iterable.keys()) names.push(name)
@@ -51,18 +52,18 @@ say('\n=== a directory nobody holds is swept')
 {
   // What a crashed tab leaves behind: a directory with no live claim on it.
   const root = await navigator.storage.getDirectory()
-  const jobs = await root.getDirectoryHandle(ROOT_DIRECTORY, { create: true })
+  const jobs = await root.getDirectoryHandle(JOB_STORE.rootDirectory, { create: true })
   await jobs.getDirectoryHandle('spike-dead-tab', { create: true })
   check((await jobDirectories()).includes('spike-dead-tab'), 'the abandoned directory exists')
 
-  const removed = await sweepOrphanedJobs()
+  const removed = await sweepOrphanedJobs(JOB_STORE)
   say(`  sweep removed ${removed}`)
   check(!(await jobDirectories()).includes('spike-dead-tab'), 'the abandoned directory is gone')
 }
 
 say('\n=== a live job survives a sweep')
 {
-  const workspace = await OpfsWorkspace.open('spike-live')
+  const workspace = await OpfsWorkspace.open('spike-live', JOB_STORE)
   // Created but never finished, on purpose. `finish()` hands the writable to
   // the caller expecting a Mediabunny `Output` to close it during `finalize()`,
   // and there is no Output here — so this is the CANCEL path, which is the one
@@ -76,7 +77,7 @@ say('\n=== a live job survives a sweep')
   // This is the whole ticket: the sweep another tab runs at boot, with the job
   // still going. Same context here, which is the point — the lock is
   // origin-wide, so it blocks this sweep exactly as it blocks another tab's.
-  const removed = await sweepOrphanedJobs()
+  const removed = await sweepOrphanedJobs(JOB_STORE)
   say(`  sweep removed ${removed}`)
   const after = await jobDirectories()
   check(
@@ -96,15 +97,15 @@ say('\n=== a disposed job no longer holds its claim')
   // A released lock must let the NEXT sweep through, or disposal would leak a
   // directory for the lifetime of the tab.
   const root = await navigator.storage.getDirectory()
-  const jobs = await root.getDirectoryHandle(ROOT_DIRECTORY, { create: true })
-  const workspace = await OpfsWorkspace.open('spike-released')
+  const jobs = await root.getDirectoryHandle(JOB_STORE.rootDirectory, { create: true })
+  const workspace = await OpfsWorkspace.open('spike-released', JOB_STORE)
   await workspace.dispose()
   // Re-create the directory by hand: dispose removed it, and what is being
   // tested is the claim, not the removal.
   const name = (await jobDirectories()).find((entry) => entry.endsWith('-spike-released'))
   check(name === undefined, 'dispose removed the directory')
   await jobs.getDirectoryHandle('spike-released-relic', { create: true })
-  await sweepOrphanedJobs()
+  await sweepOrphanedJobs(JOB_STORE)
   check(
     !(await jobDirectories()).includes('spike-released-relic'),
     'a relic under a released claim is sweepable',

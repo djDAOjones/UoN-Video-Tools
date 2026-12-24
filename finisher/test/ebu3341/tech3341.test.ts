@@ -14,7 +14,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { AudioAnalyser } from '../../src/audio/analyse'
-import { LoudnessAnalyser } from '../../src/audio/loudness'
+import { LoudnessAnalyser } from '../../../shared/core/audio/loudness'
 import { TruePeakDetector } from '../../src/audio/truepeak'
 import { perChannelTone, sequence, truePeakBurst, truePeakTone, type Segment } from './signals'
 

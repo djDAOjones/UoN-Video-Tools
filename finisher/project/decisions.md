@@ -24,6 +24,140 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-250 — Step 7 gives the Finisher its own core, adapters and interface
+
+**Decision:** `src/core/` holds what the Finisher decides on plain values, `src/core/interface/` what its page says, `src/adapters/` what names the browser, Mediabunny or a worker, and `src/ui/` what draws the page; `src/media/` and `src/workers/` are gone. The core project checks `src/config/`, `src/audio/`, `src/core/` and `src/i18n/` on ES libraries alone. Because the rebuilt interface can then use the same decisions and words.
+**Rationale:** Moves only: of 1,277 distinct top-level statements in `src/`, imports aside, 1,260 are the same text, and the rest change a path, a type or how the report's removal marker arrives. Every test case moved with its code. The core may read four files outside itself and `../shared/core/`: the Finisher's generated language tables, each by name. `src/offline/` waits for UVT-35. A file that both says and draws is split under one name: its words in `src/core/interface/`, its drawing in `src/ui/`.
+**Assumption:** VH-250.A13 — the closing's place on the timeline, the time estimate, the card's release check and the pre-flight summary's type go to `src/core/` with the parts the plan named, being pure — undo: move each back beside its caller.
+**Assumption:** VH-250.A14 — `src/i18n/` keeps its path as a core area, as `src/config/` and `src/audio/` do; its binder goes to `src/ui/` and the page's remembered language to `src/adapters/` — undo: move the two back and leave them out of the core project by name.
+**Assumption:** VH-250.A15 — the problem report's words are given `redact()`'s marker by the page, since `../shared/core/redact.ts` names the browser — undo: import it again once that file reads cleanly in a core.
+**Supersedes:** none
+**Deferred:** VH-250
+
+## 2026-12-24 — VH-250 — Step 7 starts before the statement page's old test declarations are mended
+
+**Decision:** At 15:04 in the chat "Questions needing answers": 7 of the 15 accessibility tests on the statement page fail in the staff edition; should the one from an out-of-date expected copy of the page (wish VH-129.5) be mended before VH-250's step 7? "No, start the next step". Because, as he was told, these tests are not in the check that guards main, so nothing is blocked.
+**Rationale:** Recorded under PLAN-33; the parent's PLAN-32 says where the choice was read. He was told that the chat that ran the tests found nothing linking the failures to that day's change, that the other six would remain either way, and that any faults in the page itself are due to be mended in the rebuild (VH-251); the other choice was to mend the copy first, one failure fewer and the step later. VH-264's lane note, on dff9acbb, reads the other six as kinds already in the baseline of 27 November, reduced motion and focus matched in detail and the other four not state by state. VH-129.5 stays a wish.
+**Supersedes:** none
+**Deferred:** VH-251
+
+## 2026-12-24 — VH-264 — Opened: the statement says only what is true today of the Chinese and Malay
+
+**Decision:** At 10:16 in the chat "Questions needing answers": the public statement says "We are asking colleagues who speak each language to check them"; may it be changed to say only what is true today? "Yes, correct it". VH-264 carries it. Because he has not chosen anyone yet.
+**Rationale:** Recorded under PLAN-30. He was told it would say something like "No one who speaks them has checked them yet, so some words may be wrong.", and change back once colleagues are asked. Both editions, all three languages: `src/i18n/en-GB.ts`, `index.html` and the parent's register. Wish VH-250.3 is promoted to VH-264; the parent's wish PLAN-29.1 holds the drafts. The wait for VH-250's step 6b is the sprint lead's ordering, not his.
+**Supersedes:** none
+**Deferred:** VH-264
+
+## 2026-12-24 — VH-263 — If a try confirms Chrome empties the file, the Save box stays and the promise is reworded
+
+**Decision:** At 10:16 in the chat "Questions needing answers": should a test on a copy confirm that Chrome's Save box empties an original picked there before the Finisher can stop it, "Keep the box, reword": people still choose where to save, and the page's promise that the original is never changed is reworded to warn against saving over it. Because people can then still choose where to save.
+**Rationale:** Recorded under PLAN-30. He was told that this comes from reading Chrome's code and that nobody has tried it. The test on a copy remains outstanding (the chat's 09:26 reply asked him to try it); the rewording depends on its confirming. The other choices were the Downloads folder only, or choosing a folder with the name checked first, safer but more to build. A signed line the rewording touches is his to land. Wish VH-263.1 carries it, and the parent's UVT-45.1 cites this.
+**Supersedes:** none
+**Deferred:** VH-263
+
+## 2026-12-24 — VH-250 — The picture's frame-by-frame allowance is accepted, and he watches one recording
+
+**Decision:** At 10:17 in the chat "Questions needing answers": the moved video code's picture was compared frame by frame with a 3 dB allowance, three test videos passing only because of it, sound and timing still matching exactly: "Accept, and I'll watch one": he puts one real recording through the Finisher after the push and watches it. Because the Mac's encoder gives slightly different picture data every time, even with unchanged code.
+**Rationale:** Recorded under PLAN-30. The other choice was to prove it exactly first, with an encoder that repeats itself: stricter, but more test time on his Mac. His watch is wish VH-250.7.
+**Reviewed:** VH-250.A9
+**Supersedes:** none
+**Deferred:** VH-250
+
+## 2026-12-24 — VH-251 — While it is rebuilt, fixes only; with no script, the name and a sentence; Carbon's look
+
+**Decision:** At 02:15 in the chat "Questions needing answers": while the new Finisher is built, today's takes fixes only, with no new features ("Yes, fixes only"); a page that cannot run its script may show only the tool's name and one sentence ("Yes, name and sentence"); the buttons, fields and menus may take Carbon's look, keeping the same words, order and University colours ("Yes, Carbon's look"). Because nothing then has to be built twice, and the tool cannot work without its script.
+**Rationale:** Recorded under PLAN-27; the parent's PLAN-26 says where the choices were read. He was told that new features wait for the rebuilt version, about 20 commits of work; and that Carbon's look matches Name Graphics and uses ready-made parts, its shapes and spacing a little different from today's.
+**Supersedes:** none
+**Deferred:** VH-251
+
+## 2026-12-24 — VH-241 — The "Report a problem" box stays near the top of a wide window
+
+**Decision:** At 09:23 in the chat "Questions needing answers": the box now sits near the top of a wide window; keep it there? "Keep it at the top". Because nothing then jumps when its details open.
+**Rationale:** Recorded under PLAN-27; the parent's PLAN-26 says where the choices were read. The other choice was to centre it again, which looks more balanced but jumps upwards when the details open. This answers VH-241's open question; there is nothing to build.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — VH-247 — The editions' and register's milestone stays open for an attended accessibility run
+
+**Decision:** At 09:23 in the chat "Questions needing answers": asked about the two finished milestones still open for want of an attended accessibility run, "Keep open for the runs": the Finisher's closes at its next attended run. Because it asks no extra work now.
+**Rationale:** Recorded under PLAN-27; the parent's PLAN-26 says where the choices were read. He was told that each closes at its tool's next attended run, that the Finisher's cannot run properly until it is rebuilt, and that closing by exception would have the record say they closed without the run. Name Graphics' half is in its ledger.
+**Supersedes:** none
+**Deferred:** VH-252
+
+## 2026-12-24 — VH-262 — The log keeps a caught error's kind alone
+
+**Decision:** At 09:25 in the chat "Questions needing answers": when something goes wrong, may the log keep only the kind of error, not the error's own words? "Yes, kind only". Because those words can contain something a person typed, which would then end up in a problem report.
+**Rationale:** Recorded under PLAN-27; the parent's PLAN-26 says where the choices were read. The cost he was told of: less detail when working out a fault. This answers VH-262's open question, so its first commit may start beside the parent's UVT-42.
+**Supersedes:** none
+**Deferred:** VH-262
+
+## 2026-12-24 — VH-250 — Step 6b stores and saves through the shared code, under the names a browser already files the Finisher's jobs by
+
+**Decision:** The Finisher uses UVT-34's working store, retained results, cancellation, wake lock, watchdog and save, and its own copies are deleted. The store's folder and lock names, fixed until now in `opfs.ts`, are in `src/config/job-store.ts`, unchanged. `src/media/save.ts` keeps the finished file's name and what the file picker is told.
+**Rationale:** Two tabs may run two releases at once, so a changed lock name would let one tab's sweep delete the other's running job, and a changed folder would strand what a person has stored. A test now holds both names and another checks that the worker passes them. The picker's words are read as Save is pressed, as before, so a change of language still counts. The save's mend (VH-263) is the shared code's UVT-45, its five cases held in the shared suite.
+**Assumption:** VH-250.A12 — `pickerSettings()` in `src/media/save.ts` joins the picker's words to its ten-second limit, so that a test can read what the page passes — undo: write both at the call in `src/main.ts`.
+**Supersedes:** none
+**Deferred:** VH-250
+
+## 2026-12-24 — VH-250 — Step 6a uses the shared encoders with the Finisher's settings
+
+**Decision:** On the sprint lead's word, step 6 splits into 6a for encoding and 6b for storing and saving. The Finisher uses UVT-34's encoders, probes, capability checks, verdict and clip handling. Its settings stay in `src/config/` so the probe and the job ask for the same encoding.
+**Rationale:** Pre-flight and the encoder take the codec string from the same function. Planning and encoding use the same sound settings. The shared delay probe times the returned sound at its decoded rate and reuses the result only if the output rate and probe settings also match. The Finisher asks for the same rate throughout. Two drawing errors read differently in the shared code. The worker logs them and the problem report shows a person the recent log, so `src/adapters/branding-error.ts` gives them back the Finisher's words. The cases kept here check the Finisher's numbers (VH-250.A8).
+**Assumption:** VH-250.A10 — the delay probe takes its sample rate from `OUTPUT_SAMPLE_RATE` so the rate is stated once — undo: give the probe an independent rate in `src/config/audio.ts`.
+**Assumption:** VH-250.A11 — those two errors are recognised by the shared code's exact words, and a test raises each from the shared code itself — undo: let the shared code take the words from its caller, or drop the adapter if VH-262 keeps no error's words in the log.
+**Supersedes:** none
+**Deferred:** VH-250
+
+## 2026-12-24 — VH-263 — A save neither writes to nor removes a file it could not read
+
+**Decision:** In `src/media/save.ts`, only `NotFoundError` means nothing is at the chosen destination. Any other failure to read it ends the save there before anything is written, so the file is neither written to nor removed; the result goes by the download route, or the save is cancelled if the person stopped it or the browser reported the read as aborted. Because a file that cannot be read cannot be told from one the person has, nor from the source file.
+
+**Rationale:** The save took every failed read as "nothing there", so stopping it removed the file, and the check that refuses the source file let it through. Writing to the file and only leaving out the removal was set aside: the source is never modified (the Finisher's rules), and the check that refuses the source needs the read. The download route is the one a failed picker already takes, so no word on the page is new. The cost: an empty file the picker made and could not then read is left behind, beside the download. It does not cover a file the save picker has already emptied, which is wish VH-263.1, the owner's to choose. The parent's UVT-45 mends the shared copy the same way, in the same push, so VH-250's step 6 switches like for like.
+
+**Assumption:** VH-263.A1 — opened from wish UVT-34.1 on the owner's go-wide word of 2026-12-24, without his own word for it — undo: revert the item's commits and restore the wish
+
+**Supersedes:** none
+
+**Deferred:** none
+
+## 2026-12-24 — VH-250 — Step 5 reads and times video through the shared code, on the Finisher's own settings
+
+**Decision:** The Finisher reads a file, its kept part, its early end, its picture type and its held frame through the parent's UVT-33 code, and its copies are deleted. Every number and word it passes stays in `src/config/`. The formats are named once, in `src/adapters/source-file.ts`. The core check now reads `src/audio/warnings.ts` and refuses anything from a package.
+**Rationale:** One place opens a file because a reader that accepts more than the job can process would pass a file at inspection and fail it later. That place is an adapter: the formats are Mediabunny's own objects, `src/config/` is core and may not import Mediabunny, and `shared/` may not know one tool's list. Step 6 follows the same route: a plain number or word goes in `src/config/`, and an adapter joins it to whatever needs a Mediabunny or browser object. All callers of `CancelledError` move in this commit: with two classes of the name a cancelled job is reported as failed, and a worker test now holds that. `KeptSilence` has a file of its own so the warnings no longer reach Mediabunny. The core test pays wish VH-250.2. The files, the counts and the proof are in `project/items/VH-250.md`.
+**Assumption:** VH-250.A7 — the accepted formats stay out of `src/config/`, since they are Mediabunny's own objects and the core may not import it — undo: name the formats as words in config and turn them into Mediabunny's in the adapter.
+**Assumption:** VH-250.A8 — a Finisher test on a shared rule passes the Finisher's settings through a one-line function at its top, so each case kept reads as it did — undo: pass the settings in each call.
+**Assumption:** VH-250.A9 — the picture is no longer proved byte for byte, as the plan had it, because two browser runs of unchanged code give different picture bytes; it is compared frame by frame, as PSNR in dB, against the variation between runs of unchanged code, with a one-frame shift as the control that must show; a video passes if one run matches unchanged code in every frame, or is within 3 dB of its lowest figures, the sprint lead's standard, by which three videos pass that fail the narrower rule written first; the sound and every frame's time are still proved exactly — undo: run both sides through an encoder that repeats itself, such as Chrome's software one, and compare the bytes.
+**Supersedes:** none
+**Deferred:** VH-250
+
+## 2026-12-24 — VH-250 — Step 4 takes the sound engine and output check from the shared core
+
+**Decision:** The Finisher uses the parent's UVT-32 code with its own settings from `src/config/audio.ts`. The two meter wrappers supply the clipping level so the EBU harness keeps its calls. The shared tests cover the algorithms and the Finisher's tests still exercise its numbers.
+**Rationale:** The job must use the same ceiling during gain solving and encoding. A remake widens only the loudness tolerance. The tests keep the seven recordings, VH-106, both 120-second drifts and the consistent recording. The shared high-pass tests use 80 Hz, so all four 60 Hz cases stay. Landing waits for the owner's protected-path wording and goes with UVT-32 (2026-12-24).
+**Assumption:** VH-250.A5 — `audioChainSettings` in config supplies the filter, compressor and limiter together and changes the ceiling only when given one — undo: pass the three settings separately at each construction.
+**Assumption:** VH-250.A6 — the worker, acceptance run, real-file probe and tests share `OUTPUT_AUDIO_TARGET` in config to keep the file's ceiling distinct from the limiter's — undo: pair the same two constants at each call.
+**Supersedes:** none
+**Deferred:** VH-250
+
+## 2026-12-24 — VH-261 — The plan: the Finisher reads the shared language code in two stages, landed with the parent's UVT-37, the page's key still bound in one tested place
+
+**Decision:** The Finisher deletes its own language compiler, `Intl` writers, language names, switcher segments and remembered-language routines, and reads `../shared/core/language/` where each is used; `src/i18n/preference.ts` stays only to join the shared routines to the page's key.
+**Rationale:** A wish becomes an item on the owner's word of 2026-12-24, relayed by the sprint's lead: a wish may "when it finishes or protects work I have already approved", and VH-250's steps 10 and 11 wait for this one. Wish VH-254.2 would have had `src/main.ts` pass the key itself; no test runs that file, so a wrong key there would lose a remembered language with every check green, where the short file kept has a test. The names are read from the shared file, not passed on by `src/config/languages.ts`, as VH-260 settled for the key and as Name Graphics does. That file may now import a type: VH-260 kept it free of imports only for the root's comparison test, which UVT-37 retires. The files and the proofs are in `project/items/VH-261.md`.
+**Assumption:** VH-261.A1 — `src/i18n/preference.ts` is kept as that join, where the wish deletes it — undo: pass the key at `src/main.ts`'s two calls and delete the file and its test.
+**Supersedes:** none
+**Deferred:** VH-261
+
+## 2026-12-24 — VH-250 — Step 3 checks the core with ES libraries alone
+
+**Decision:** `npm run typecheck` first checks `src/config/` and `src/audio/` without browser or Node types, so a reference to either fails there. The page resolves the branding base in an adapter and the wider project still checks the tests and `src/audio/warnings.ts`.
+**Rationale:** Until step 5, importing `KeptSilence` and `Shortfall` in the core would bring in Mediabunny's browser declarations and hide errors across the project. The app still reads `__EDITION__` directly so Vite can remove staff words from the student edition.
+**Assumption:** VH-250.A1 — `src/config/` and `src/i18n/` keep their paths as core areas because the parent's checks and translation scripts read files there by name — undo: change those paths in a parent item first, then move the files.
+**Assumption:** VH-250.A2 — the core declares `__EDITION__` as a build constant shared with the app — undo: return the declaration to `src/vite-env.d.ts`.
+**Assumption:** VH-250.A3 — the core describes the encoder settings it supplies in `OutputEncoderConfig` — undo: return `VideoEncoderConfig` again and take `presets.ts` out of the core.
+**Assumption:** VH-250.A4 — the 2026-12-24 proposal in `project/items/VH-250.md` sets out steps 4 to 7, step 19 and the folders for steps 11 to 17 from UVT-29's map and the imports after VH-260 — undo: revise the table there.
+**Supersedes:** none
+**Deferred:** VH-250
+
 ## 2026-12-24 — VH-260 — The Finisher reads the University's brand and the language key from `../shared/`, in three stages, and keeps no copy
 
 **Decision:** The colours, then the logo with Lora and its licence, then the language key are read from `../shared/brand/uon/` and `../shared/core/language-preference.ts`, each of this tool's copies deleted as its readers switch, so the brand is changed in one place. The logo and the font are still found by name at build time, as VH-92 has it, and from stage 2 a test fails when either is missing.
@@ -428,55 +562,3 @@
 **Supersedes:** none
 
 **Deferred:** VH-248
-
-## 2026-11-26 — VH-226 — D9's rule in the rules file, signed: every file belongs to one ledger by its folder; the line on local `main` dropped
-
-**Decision:** the rules file carries D9's rule, word for word as in the parent's rules and the other tool's, in its Environment where the line "Local `main` is stale by design; what is published is `origin/main`." was, which is dropped to stay within the 600-word budget; the Signed line names 2026-11-26 — on the owner's word of 2026-11-26, "Yes, sign both (Recommended)".
-
-**Rationale:** D9's words are the restructure prompt's Owner decisions table, accepted on 2026-11-25, and the first Always line of `../project/rules.md`; this file's copy was compared with both. The question the owner answered named the dropped line, to keep the file within 600 words; the restructure log at the repository's root, stage 6, step 1, has the answer. The rules file is now 598 words of 600; the checker warns that Always, with its Environment, is 451 words against a guideline of 400, inside the hard budget, so the warning stands until stage 7 of the restructure, which reviews this file's Environment lines under this item. No standard is touched.
-
-**Supersedes:** none
-
-**Deferred:** VH-226
-
-## 2026-11-26 — REFRESH-503 — The project runs pm-skills 5.0.3 (build d599678), taken by the refresh route before the parent ledger is founded
-
-**Decision:** the project runs pm-skills 5.0.3, build d599678 (no tag `v5.0.3` yet, so named by commit), from 5.0.2 (b6a6707), by the release's refresh route, in the commit before this record: five files replaced, none of the project's own (`tools/migrate.mjs` and `view.mjs`, `verbs/control.md` and `intake.md`, and `tools/VERSION` reading 5.0.3); no pack, hook or setting installed; `AGENTS.md`, `CLAUDE.md`, the frozen canon record under `pm_skills/` and every file under `project/` unchanged by the refresh — on the owner's word of 2026-11-26, before the parent ledger is founded.
-
-**Rationale:** The owner's words in chat, 2026-11-26: "start stage 6, and insert upgrade to pm-skills 5.0.3 at the earliest advisable opportunity". Taken before stage 6 founds the parent ledger, so all three ledgers are founded and run on one version (D8). 5.0.3's Upgrade actions ask a project on 5.0.2 for the refresh and nothing else: no signed file, setting or hook. The route was tried first on a throwaway clone outside OneDrive, with the same five files, then run here; it refused nothing and found the 167 files under `project/` byte-equal, the signed files among them. Every installed tool, verb, `AGENTS.md` and `CLAUDE.md` now equals d599678's bytes (26 files); d599678 is canon's `main` at "REL-503: pm-skills 5.0.3", its `pm_skills/VERSION` 5.0.3. At the base and after the refresh, `node tools/check.mjs` gave 0 failures and 0 warnings, and `npm run check` from `finisher/` was green, 2,001 tests passed and 1 skipped (EBU cases 7 and 8, VH-27). Name Graphics takes the same refresh under its own REFRESH-503. The entry takes the live decisions to 46 of 45, so the close verb's archive step moves the oldest. Rollback: revert the refresh commit.
-
-**Supersedes:** 2026-11-26 — REFRESH-502 — The project runs pm-skills 5.0.2 (build b6a6707), taken by the refresh route
-
-**Deferred:** none
-
-## 2026-11-26 — PLAN-10 — The student edition out of the Icebox, and the Finisher's words to join a translation register every tool shares, both after pm-skills 5.0.3
-
-**Decision:** VH-129, the student edition, moves from the Icebox to a milestone under Current, blocked on pm-skills 5.0.3's refresh; VH-247 opens, blocked on the parent ledger's translation register (stage 6) and VH-129's words; the register is the parent's: one record of every tool's words, kept in the repository and built from the code, from which each colleague gets a workbook of only their language's new, changed and unreviewed rows — on the owner's word of 2026-11-26.
-
-**Rationale:** The owner's words in chat, 2026-11-26: "we need to split the video finisher app into staff and student versions; and I have collegues willing to help with translation - how should that be managed accross apps? a single excel for all the apps with a field for which app(s)? it would be good to date translation so updated translation requests are only requested on parts needed. … this needs to be done fairly soon, after the pm skills update to 5.0.3". Asked where shared work lives before the parent ledger exists, he answered "Stage 6 first (Recommended)"; asked how colleagues receive work, "Requests of changes only (Recommended)". The register keeps the English each translation was made from, by date and by a fingerprint of its text: a date alone cannot tell an edited string from an unchanged one, and the fingerprint is what marks a row out of date. The spreadsheet is what colleagues receive and return, not the record, so two colleagues never edit one file and the code never reads a hand-kept sheet. The first round waits for VH-129's words, so the student edition's are translated with the rest; Name Graphics' words join in later rounds as its page settles (VNG-12), and only what changed is asked for. The parent's items are written in RESTRUCTURE-LOG.md, "Stages 6 and 7", for stage 6 to open. VH-129's deferral (PLAN-1, 2026-10-18) ends; its staff-and-student lobby criterion is the owner's word of 2026-11-25 in the same log.
-
-**Supersedes:** 2026-10-18 — PLAN-1 — Band 8: a title card and an Internal only closing, in one app for staff and students
-
-**Items:** VH-129, VH-247
-
-**Deferred:** VH-129, VH-247
-
-## 2026-11-26 — VH-226 — The package is named `uon-video-finisher` with no lockfile of its own; the kept identifiers' test pins that in place of the old name
-
-**Decision:** `package.json`'s name becomes `uon-video-finisher` (D12), and the Finisher keeps no lockfile, dependencies or `node_modules` of its own, since the install is the repository root's; `test/kept-identifiers.test.ts` pins the new name and the absence of dependencies in place of the old name in the package and both lockfile fields, and its four pins of the browser-side identifiers stand unchanged.
-
-**Rationale:** D12, answered "approves everything" on 2026-11-25: browser-side identifiers never change (VH-225 stands), and `package.json`'s name becomes `uon-video-finisher`, as `NEXT_STEPS.md` plans. VH-225's first commit pinned the package name among the hidden identifiers it kept; this entry supersedes it on that one point only. No code reads the package's name, only `pkg.version`, so no saved choice or stored job is filed under it; the pins that guard what a person's data is filed under (the four saved-choice keys, the stored jobs' folder, the job worker's name, nothing in `src/` under the new name) are untouched. The Finisher's lockfile moved to the root byte for byte but for its root entry's name and version (`uon-video-tools`, `0.0.0`), with no package's version or integrity changed; `scripts/check-build.mjs` now finds Vite as Node does, walking up. The spike of 2026-11-26 found both needs (RESTRUCTURE-LOG.md in the parent folder, stage 3). The parent folder has no contract and no hooks until its ledger is founded. Digest rules: house-conventions, "Fail loudly on data loss".
-
-**Supersedes:** 2026-11-04 — VH-225 — Commit 1: the visible name UoN Video Finisher in three languages, no address changed, the item open
-
-**Deferred:** none
-
-## 2026-11-26 — REFRESH-502 — The project runs pm-skills 5.0.2 (build b6a6707), taken by the refresh route
-
-**Decision:** the project runs pm-skills 5.0.2, build b6a6707 (the tag v5.0.2 of canon), from 5.0.1 (fd5fb94), by the release's refresh route, in the commit before this record: five files replaced, none of the project's own (tools/ledger.mjs and migrate.mjs, verbs/design-review.md and intake.md, and tools/VERSION reading 5.0.2); no pack, hook or setting installed; AGENTS.md, CLAUDE.md, the frozen canon record under pm_skills/ and every file under project/ unchanged by the refresh — because the owner's word of 2026-11-26 sends the installations on 5.0.1 to 5.0.2.
-
-**Rationale:** The route refused nothing and found the 166 files under project/ byte-equal, the signed files among them. Every installed tool, verb, AGENTS.md and CLAUDE.md now equals v5.0.2's bytes (26 files). At the base and after the refresh, `node tools/check.mjs` gave 0 failures and the same one warning (VH-122's sample path), and `npm run check` was green, 2,001 tests passed and 1 skipped (EBU cases 7 and 8, VH-27). The start read differs only by this item's heading and line and by the two empty CLOSED headings, Band 7's and pm-skills 5.0.1's, that 5.0.2's read leaves out. 5.0.2's checker also accepts a trajectory line quoting a `{word}` in double quotes, the fault wish REFRESH-501.1 records; that line is left for the owner's triage. This entry takes the live decisions to 46 of 45, a warning the base did not have; wish REFRESH-502.1 holds it. Rollback: revert the refresh commit, or the pull request's merge commit.
-
-**Supersedes:** 2026-11-18 — REFRESH-501 — The project runs pm-skills 5.0.1 (build fd5fb94), taken by the refresh route, after one trajectory line is mended
-
-**Deferred:** none

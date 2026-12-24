@@ -215,7 +215,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Audio correctness / misleading success
-- **Location:** [src/media/audio-plan.ts](../../src/media/audio-plan.ts), [src/audio/chain.ts](../../src/audio/chain.ts), [src/media/encoding.ts](../../src/media/encoding.ts), [src/workers/job.worker.ts](../../src/workers/job.worker.ts)
+- **Location:** [src/media/audio-plan.ts](../../src/adapters/audio-plan.ts), [src/audio/chain.ts](../../../shared/core/audio/chain.ts), [src/media/encoding.ts](../../../shared/media/encoding.ts), [src/workers/job.worker.ts](../../src/adapters/job.worker.ts)
 - **Affected component or flow:** Source analysis → gain planning → limiting → resampling/AAC → final verification
 - **Evidence:** A real 44.1 kHz sample produced −16.75 LUFS and −1.98 dBTP. Pass B measured −22.47 LUFS without the limiter, selected +6.47 dB, and the limited pre-encode output was already −16.41 LUFS. Resampling and AAC moved it further.
 - **Current behaviour:** Gain planning assumes the nonlinear limiter does not change integrated loudness. Final verification warns only beyond a 1 LU miss, logs true peak without enforcing it, and swallows verification exceptions.
@@ -237,7 +237,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** DSP boundary correctness
-- **Location:** [src/audio/truepeak.ts](../../src/audio/truepeak.ts), [src/audio/limiter.ts](../../src/audio/limiter.ts)
+- **Location:** [src/audio/truepeak.ts](../../../shared/core/audio/truepeak.ts), [src/audio/limiter.ts](../../../shared/core/audio/limiter.ts)
 - **Affected component or flow:** Final interpolation FIR state and limiter look-ahead drain
 - **Evidence:** A one-sample full-scale signal was reported as −64.05 dBTP without tail finalization. Correct zero padding reports 0 dBTP. A final-frame impulse also emerged from the limiter at 0 dBTP.
 - **Current behaviour:** The detector advances only when another input sample arrives. Limiter flush drains delayed samples using stale gain without advancing the detector through a zero-padded tail.
@@ -259,7 +259,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Silent data loss / A/V synchronisation
-- **Location:** [src/media/audio-plan.ts](../../src/media/audio-plan.ts), [src/media/encoder-delay.ts](../../src/media/encoder-delay.ts), [src/media/pipeline.ts](../../src/media/pipeline.ts)
+- **Location:** [src/media/audio-plan.ts](../../src/adapters/audio-plan.ts), [src/media/encoder-delay.ts](../../../shared/media/encoder-delay.ts), [src/media/pipeline.ts](../../src/adapters/pipeline.ts)
 - **Affected component or flow:** Decoded audio → chain output timestamps → AAC priming compensation
 - **Evidence:** Processed audio timestamps are reconstructed from emitted frame count rather than source timestamps, collapsing initial offsets and gaps. AAC compensation then deliberately discards approximately 44 ms from the start. Three real sources contained audible energy in that interval.
 - **Current behaviour:** Video retains source-relative time while audio is re-clocked continuously and shifted earlier, deleting negative-time samples.
@@ -280,7 +280,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High for partial-write handling; Medium-high for browser-specific save failure
 - **Classification:** Confirmed defect plus strongly supported lifetime risk
 - **Category:** Data integrity / filesystem ownership
-- **Location:** [src/media/opfs.ts](../../src/media/opfs.ts), [src/media/save.ts](../../src/media/save.ts), [src/main.ts](../../src/main.ts), [src/workers/job.worker.ts](../../src/workers/job.worker.ts)
+- **Location:** [src/media/opfs.ts](../../../shared/media/opfs.ts), [src/media/save.ts](../../../shared/media/save.ts), [src/main.ts](../../src/main.ts), [src/workers/job.worker.ts](../../src/adapters/job.worker.ts)
 - **Affected component or flow:** Mux write → postcondition check → OPFS-backed `File` → picker/download → cleanup
 - **Evidence:** The sync writer ignores the returned byte count, although the [File System Standard requires callers to account for partial writes](https://fs.spec.whatwg.org/#api-filesystemsyncaccesshandle-write). Verification exceptions are swallowed. Fallback download returns immediately after `anchor.click()`, after which main discards the backing OPFS entry; the standard notes that such a `File` may become unreadable after entry removal. A new job can also delete a result while picker streaming is active.
 - **Current behaviour:** Corrupt or partially consumed output can be reported as ready/saved. The picker can also select the original source destination; no same-entry check protects the “source never modified” invariant.
@@ -315,7 +315,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Asynchronous state race
-- **Location:** [src/main.ts](../../src/main.ts), [src/workers/job.worker.ts](../../src/workers/job.worker.ts)
+- **Location:** [src/main.ts](../../src/main.ts), [src/workers/job.worker.ts](../../src/adapters/job.worker.ts)
 - **Affected component or flow:** File selection/preset change → concurrent inspect/preflight → visible Create control → process request
 - **Evidence:** Late inspect or preflight responses can call `showProcessControls(file)` and replace the mutable `jobFile`. Start re-reads the current preset instead of using the preflighted combination. Worker request handlers run concurrently.
 - **Current behaviour:** A result for file A or preset X can enable a job using file B or preset Y.
@@ -346,7 +346,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Capability validation / configuration drift
-- **Location:** [src/media/capability.ts](../../src/media/capability.ts), [src/media/inspect.ts](../../src/media/inspect.ts), [src/media/preflight.ts](../../src/media/preflight.ts), [src/config/presets.ts](../../src/config/presets.ts), [src/media/encoding.ts](../../src/media/encoding.ts)
+- **Location:** [src/media/capability.ts](../../../shared/media/capability.ts), [src/media/inspect.ts](../../../shared/media/inspect.ts), [src/media/preflight.ts](../../src/core/preflight-summary.ts), [src/config/presets.ts](../../src/config/presets.ts), [src/media/encoding.ts](../../../shared/media/encoding.ts)
 - **Affected component or flow:** Inspection/capability probe → verdict → Mediabunny runtime encoder
 - **Evidence:** Secure-context and OPFS capability are measured but omitted from the blocking input. Per-track decode support is reported but not made a hard prerequisite. Probe failures can become “estimate unavailable.” Manual support probing uses fixed AVC/AAC configurations that differ from Mediabunny’s runtime configuration.
 - **Current behaviour:** Start can be enabled for an undecodable source or an environment that cannot create OPFS. Conversely, a fixed probe can reject a runtime-supported candidate.
@@ -368,7 +368,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Cancellation / native resource lifetime
-- **Location:** [src/workers/job.worker.ts](../../src/workers/job.worker.ts), [src/media/pipeline.ts](../../src/media/pipeline.ts), [src/media/audio-plan.ts](../../src/media/audio-plan.ts)
+- **Location:** [src/workers/job.worker.ts](../../src/adapters/job.worker.ts), [src/media/pipeline.ts](../../src/adapters/pipeline.ts), [src/media/audio-plan.ts](../../src/adapters/audio-plan.ts)
 - **Affected component or flow:** Inspect, preflight, processing, finalization, verification, cleanup
 - **Evidence:** The process controller is registered after awaiting previous-result cleanup, so an early cancel is lost. There are no post-finalize or post-verification abort checks. Inspect/preflight cancellation messages have no controller. Several loops check abort before entering the `try/finally` that closes a yielded sample. Chrome emitted unclosed `AudioSample` and `VideoSample` warnings.
 - **Current behaviour:** Cancel can produce success, allow superseded work to continue, or defer native cleanup to garbage collection.
@@ -399,7 +399,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** Medium
 - **Classification:** Strongly supported risk
 - **Category:** Filesystem concurrency / silent data loss
-- **Location:** [src/media/opfs.ts](../../src/media/opfs.ts)
+- **Location:** [src/media/opfs.ts](../../../shared/media/opfs.ts)
 - **Affected component or flow:** New workspace creation and cross-tab orphan sweeping
 - **Evidence:** A directory becomes visible before its live claim is obtained. Sweep briefly acquires and releases a candidate lock while classifying, then removes the directory later outside that lock.
 - **Current behaviour:** Classification and deletion are not one atomic critical section.
@@ -420,7 +420,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Silent data loss / source interpretation
-- **Location:** [src/media/inspect.ts](../../src/media/inspect.ts), [src/media/pipeline.ts](../../src/media/pipeline.ts), [src/ui/source-panel.ts](../../src/ui/source-panel.ts)
+- **Location:** [src/media/inspect.ts](../../../shared/media/inspect.ts), [src/media/pipeline.ts](../../src/adapters/pipeline.ts), [src/ui/source-panel.ts](../../src/core/interface/source-panel.ts)
 - **Affected component or flow:** Track inspection → preflight → primary-track selection → output mux
 - **Evidence:** Inspection uses array element zero, while processing uses Mediabunny’s `getPrimary*Track()` selection. Only one video and audio stream are emitted. Extra A/V track counts are not presented as a pre-processing loss warning.
 - **Current behaviour:** Capability can be reported for one stream while another is processed, and additional language/commentary/angle tracks disappear silently.
@@ -441,7 +441,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High for LRA; Medium for pause behaviour
 - **Classification:** Confirmed defect
 - **Category:** Protected DSP correctness
-- **Location:** [src/audio/loudness.ts](../../src/audio/loudness.ts), [src/audio/macrolevel.ts](../../src/audio/macrolevel.ts)
+- **Location:** [src/audio/loudness.ts](../../../shared/core/audio/loudness.ts), [src/audio/macrolevel.ts](../../../shared/core/audio/macrolevel.ts)
 - **Affected component or flow:** LRA finalization and macro-level gain envelope
 - **Evidence:** The file analyser does not append the 1.5 seconds of silence prescribed for final file LRA. Reproductions changed LRA by 2.69 and 6.02 LU. Separately, raw pause correction is frozen before centred smoothing and slew limiting, so post-pause speech can still change gain through the paused interval.
 - **Current behaviour:** End-of-file level changes are underrepresented; “freeze during pauses” is not a strict final-envelope invariant.
@@ -570,7 +570,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Performance / documentation accuracy
-- **Location:** [src/audio/loudness.ts](../../src/audio/loudness.ts), [src/media/audio-plan.ts](../../src/media/audio-plan.ts)
+- **Location:** [src/audio/loudness.ts](../../../shared/core/audio/loudness.ts), [src/media/audio-plan.ts](../../src/adapters/audio-plan.ts)
 - **Affected component or flow:** Pass-A analysis retained through encoding
 - **Evidence:** Block energy, block loudness, momentary, and short-term arrays accumulate with duration. Curves are retained at approximately 100 Hz despite 100 ms interface commentary.
 - **Current behaviour:** A one-hour stereo input retains roughly 828,000 JavaScript numbers—at least about 6.6 MB before array overhead.

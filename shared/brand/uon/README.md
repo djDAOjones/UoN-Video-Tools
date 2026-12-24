@@ -25,11 +25,13 @@ Read for the Finisher from the University's brand pages on 2026-09-30;
   against the window edge, 12 px clear above and below, 20 px in; a
   different size is the brand team's call. Below 60rem the band takes the
   page's gutter instead (the Finisher's VH-166), and RE in Schools' header
-  draws it smaller, by its own `--brand-logo-height`. Its text alternative
-  is "University of Nottingham" (`pack.json`). One exception, the owner's
-  (PLAN-18 in Name Graphics' record, 2026-12-08): in the name graphic
-  alone, in its preview and as saved, the tower stands in its white
-  square without the wordmark.
+  draws it smaller, by its own `--brand-logo-*`. Its text alternative
+  is "University of Nottingham" (`pack.json`). Two exceptions, the
+  owner's, in Name Graphics' record: in the name graphic alone, in its
+  preview and as saved, the tower stands in its white square without the
+  wordmark (PLAN-18, 2026-12-08); and in high-contrast mode only, a
+  page's logo may take the person's own colours, so it stays visible
+  (VNG-8, 2026-12-24). The Finisher's keeps its white on blue there.
 
 ## Its files
 
@@ -42,12 +44,13 @@ Read for the Finisher from the University's brand pages on 2026-09-30;
 | `assets/OFL.txt` | Lora's licence, the SIL Open Font License 1.1 | `948aed765160f7b974105606c21994715a171f89fca48e57bf1e0a23aca0bef1` |
 | `pack.json` | the University's name, the logo's text alternative, the words no other build may carry, the language key and the address for better wording | |
 
-`tokens.css` answers to two sets of names, so that no page had to change
-when the two copies became one: the band is `.on-brand`, as in every pack,
+`tokens.css` answers to two sets of names, so that no page looked
+different when the two copies became one: the band is `.on-brand`, as in every pack,
 and `.on-brand-blue`; the logo's geometry is `--brand-logo-*`, as in every
-pack, and `--uon-logo-*`. The second of each is what the lobbies and the
-Finisher use; RE in Schools uses the band's second name and sets a
-`--brand-logo-height` of its own.
+pack, and `--uon-logo-*`. The Finisher uses the second of each. The
+lobbies and RE in Schools use the band's second name; their header is the
+page kit's, which reads `--brand-logo-*`, and RE in Schools sets those
+three itself.
 
 ## Where the logo and Lora came from
 
