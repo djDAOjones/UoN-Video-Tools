@@ -337,6 +337,36 @@ $outline-width: var(--focus-outline-width, var(--focus-width));
     align-items: center;
     min-height: var(--target-min);
   }
+
+  // A heading in a notice, at any level, reads as its title does; a list has no marks, as in the Finisher's and Name
+  // Graphics' notices, its items told apart by the room between them.
+  .notification :is(h2, h3, h4, h5, h6) {
+    margin: 0 0 var(--spacing-03);
+    font-family: var(--font-body);
+    font-size: var(--type-body);
+    font-weight: var(--type-weight-heading);
+    line-height: var(--line-height-body);
+    overflow-wrap: anywhere;
+  }
+
+  .notification ul {
+    display: grid;
+    gap: var(--spacing-04);
+    max-width: var(--measure);
+    margin: 0 0 var(--paragraph-spacing);
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+
+  .notification ul:last-child {
+    margin-block-end: 0;
+  }
+
+  // On a step, whose ground is the notice's own, it takes the layer above.
+  .step .notification {
+    background: var(--layer-02);
+  }
 }
 
 /// The keep-or-discard question (`ui/question.tsx`): on the layer, marked by the interactive rail.
@@ -363,6 +393,11 @@ $outline-width: var(--focus-outline-width, var(--focus-width));
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-05);
+  }
+
+  // On a step, whose ground is the question's own, it takes the layer above.
+  .step .question {
+    background: var(--layer-02);
   }
 }
 
@@ -473,6 +508,15 @@ $outline-width: var(--focus-outline-width, var(--focus-width));
   .text-field :dir(ltr) > .cds--text-input--invalid:dir(rtl),
   .text-field :dir(rtl) > .cds--text-input--invalid:dir(ltr) {
     padding-inline: var(--spacing-08) var(--spacing-05);
+  }
+}
+
+/// A passage in Chinese on a page in another language, its face worked out again from the Chinese tokens: a typeface is
+/// inherited as the page's resolved list, which names no Chinese one. A page includes it where it has such a passage; it
+/// is no part of `base`, since it redraws every one there is, the language switcher's own 中文 among them.
+@mixin chinese-passage {
+  [lang]:lang(zh) {
+    font-family: var(--font-body);
   }
 }
 

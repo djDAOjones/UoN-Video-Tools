@@ -31,7 +31,7 @@
 @use '@carbon/react/scss/themes';
 // Carbon token: the tool's role. Hover and other states no role names keep Carbon's white-theme defaults (opaque greys
 // such as layer-hover-01, translucent overlays such as background-hover), drawn by no part of the kit: a part that draws
-// one maps it here first, in both schemes.
+// one maps it first, in both schemes: here, or on its own class in its own sheet (`parts/`).
 $roles: (
   background: var(--layer-00),
   layer-01: var(--layer-01),
@@ -51,6 +51,12 @@ $roles: (
   text-on-color: var(--text-on-interactive),
   text-inverse: var(--text-on-interactive),
   text-error: var(--support-error),
+  // A locked control's words, in Carbon a quarter of the text's own strength: read at 7:1 like any others, since they
+  // say what will be there, though 1.4.6 lets them be faint.
+  text-disabled: var(--text-secondary),
+  text-on-color-disabled: var(--text-secondary),
+  icon-disabled: var(--text-secondary),
+  icon-on-color-disabled: var(--text-secondary),
   icon-primary: var(--text-primary),
   icon-secondary: var(--text-secondary),
   icon-on-color: var(--text-on-interactive),
@@ -173,7 +179,8 @@ $roles: (
 }
 
 /// Carbon's buttons in the tool's interactive roles and at the 44 px target, for a page that loads `components/button`.
-/// No secondary button is mapped: Carbon's fixed greys under it would carry the dark scheme's dark text at under 7:1.
+/// The secondary is Carbon's own, a filled button a step quieter than the primary, in the role the primary takes when
+/// hovered; the danger button is the tokens' own danger roles. Carbon's outlined and ghost danger buttons are not mapped.
 /// @param {String} $band - the band's selector, as `theme` takes it
 @mixin buttons($band) {
   :root,
@@ -184,6 +191,13 @@ $roles: (
     --cds-button-tertiary: var(--interactive);
     --cds-button-tertiary-hover: var(--interactive-hover);
     --cds-button-tertiary-active: var(--interactive-active);
+    --cds-button-secondary: var(--interactive-hover);
+    --cds-button-secondary-hover: var(--interactive);
+    --cds-button-secondary-active: var(--interactive-active);
+    --cds-button-danger-primary: var(--button-danger);
+    --cds-button-danger-hover: var(--button-danger-hover);
+    --cds-button-danger-active: var(--button-danger-active);
+    --cds-button-disabled: var(--layer-02);
   }
 
   // Carbon's medium button is 40 px high (WCAG 2.5.5); and it keeps a long label on one line up to 20rem, wider than a
@@ -191,5 +205,16 @@ $roles: (
   .cds--btn {
     min-block-size: var(--target-min);
     max-inline-size: min(20rem, 100%);
+  }
+
+  .cds--btn--danger:not(:disabled, .cds--btn--disabled) {
+    color: var(--text-on-danger);
+  }
+
+  // Locked, a button has the quietest fill or none, and its edge breaks into dashes, as the Finisher's does: seen
+  // without colour, its words still 7:1. Doubled, to outrank Carbon's rule for a locked button under the pointer.
+  .cds--btn.cds--btn:is(:disabled, .cds--btn--disabled) {
+    border-color: var(--border-subtle);
+    border-style: dashed;
   }
 }
