@@ -19,6 +19,16 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-21 — The focus check measures a wrapped link as the parent's does
+
+**Decision:** `tests/a11y/helpers.ts` takes the parent's correction of what 2.4.13 asks of a link over several lines, byte for byte. Because the owner's "Yes, correct the test" of 2026-12-24 is for all four copies.
+**Rationale:** The parent's 2026-12-24, UVT-50, has his words, the measure and its tests, which drive this copy too and fail if it differs.
+
+- Migration edit: tests/a11y/helpers.ts — re-applied — 2.4.13's measure of a link that wraps, corrected on the owner's word of 2026-12-24 (UVT-50); the pack's own measures the box round all its lines
+
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-8 — His yes to the corrected wording, and the form's parts stay where they are
 
 **Decision:** At 21:53 in the chat "Questions needing answers". Should wording his answers outdated go into his one push command? "Yes, show me first"; shown the brief's and rules' lines on what leaves the device, and the brief's open question on how long a graphic runs, he typed "Happy with it". They wait for his push. Asked whether to keep the builders' ten small choices, "Keep them all": VNG-5.A1 stands. Because, as he was told, it takes no extra push, and no choice changes how the tools look.

@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-265 — The focus check measures a wrapped link as the parent's does
+
+**Decision:** `tests/a11y/helpers.ts` takes the parent's correction of what 2.4.13 asks of a link over several lines, byte for byte. Because the owner's "Yes, correct the test" of 2026-12-24 is for all four copies.
+**Rationale:** The parent's 2026-12-24, UVT-50, has his words, the measure and its tests, which drive this copy too and fail if it differs.
+
+- Migration edit: tests/a11y/helpers.ts — re-applied — 2.4.13's measure of a link that wraps, corrected on the owner's word of 2026-12-24 (UVT-50); the pack's own measures the box round all its lines
+
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VH-250 — He keeps the four choices about where its code and tests stand
 
 **Decision:** At 21:53 in the chat "Questions needing answers": asked whether to keep ten small behind-the-scenes choices the builders made, six of them about where code and tests are kept, "Keep them all". This ledger's four stand: VH-250.A7, A8, A10 and A12. Because, as he was told, none changes how the tools look and each is recorded with a way to undo it.

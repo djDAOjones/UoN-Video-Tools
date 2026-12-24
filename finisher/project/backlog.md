@@ -70,6 +70,8 @@ No release awaits its Xerte upload (PLAN-6): VH-258's cut, 0.4.3, is on both pag
 
 ### The shared base — the owner's word of 2026-12-24
 
+- [~] VH-265 — The parent's corrections to the accessibility helper, in its bytes: the wrapped link's measure is in; the Tab walk's two are to come — since 2026-12-24 — (from: UVT-50, 2026-12-24)
+
 ## Next
 
 After the release.
