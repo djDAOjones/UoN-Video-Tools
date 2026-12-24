@@ -40,6 +40,7 @@ Its items are shipped; its close waits on the attended extended run (wish VNG-15
 
 - [ ] VNG-6 — The first neutral style drawn and saved as video and as PNG — since 2026-11-05
 - [ ] VNG-7 — The UoN pack's style, from the owner's 2023 lower third, rulings and choices (PLAN-18), drawn from the readings in its item file — since 2026-11-05
+- [ ] VNG-18 — The accessibility run made faster: its tests four at once — since 2026-12-24 — (from: UVT-24, 2026-12-24)
 
 ### The shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 

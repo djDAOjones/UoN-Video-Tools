@@ -19,6 +19,14 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-18 — Opened: the accessibility run's tests run four at once, as RE in Schools' do
+
+**Decision:** `npm run a11y` runs its tests four at once, with no test, limit or check removed or loosened, before VNG-7 and VNG-8 add their states. Because VNG-6's page took the run from 259 s to 551 s, and one heavy run on the owner's Mac may take ten minutes at most.
+**Rationale:** Measured from the lander's runs of 63200e72 and 43b95e42: six new states, four keyboard functions and four journeys, 92 tests in all, took 225 s, and the same 212 tests 66 s more on the fuller page. Of the 551 s, 163 are fixed waits, a second after each key in the slow pass and the reduced-motion looks, which cost the machine nothing side by side. RE in Schools' 305 tests went from 590 s to about 160 on a quiet Mac by the same change (the parent's UVT-24). Opened from the parent's wish UVT-24.1, whose Name Graphics half is this ledger's.
+**Assumption:** VNG-18.A1 — opened from wish UVT-24.1 on the owner's go-wide word, without his own word for this tool — undo: set the workers back to 1 and strike the item
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-6 — The encoder is given the graphic's own colours, its alpha alone faded, not a canvas
 
 **Decision:** Each video frame reaches mediabunny as the held picture's own pixels, not multiplied by their alpha, with the alpha alone scaled by the fade, through its `VideoSampleSource`. This changes one detail of VNG-3's output decision, its `CanvasSource`; the codec, container, quality, sizes and frame rate stay as decided. Because a canvas's pixels arrive already darkened by the fade, and a player darkens them again.
