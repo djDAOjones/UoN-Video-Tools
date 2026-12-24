@@ -600,3 +600,35 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** 2026-10-28 — PLAN-8 — VH-225 raised: the app renamed UoN Video Finisher, before VH-203, on the owner's word
 
 **Deferred:** VH-129
+
+## 2026-11-26 — VH-226 — The package is named `uon-video-finisher` with no lockfile of its own; the kept identifiers' test pins that in place of the old name
+
+**Decision:** `package.json`'s name becomes `uon-video-finisher` (D12), and the Finisher keeps no lockfile, dependencies or `node_modules` of its own, since the install is the repository root's; `test/kept-identifiers.test.ts` pins the new name and the absence of dependencies in place of the old name in the package and both lockfile fields, and its four pins of the browser-side identifiers stand unchanged.
+
+**Rationale:** D12, answered "approves everything" on 2026-11-25: browser-side identifiers never change (VH-225 stands), and `package.json`'s name becomes `uon-video-finisher`, as `NEXT_STEPS.md` plans. VH-225's first commit pinned the package name among the hidden identifiers it kept; this entry supersedes it on that one point only. No code reads the package's name, only `pkg.version`, so no saved choice or stored job is filed under it; the pins that guard what a person's data is filed under (the four saved-choice keys, the stored jobs' folder, the job worker's name, nothing in `src/` under the new name) are untouched. The Finisher's lockfile moved to the root byte for byte but for its root entry's name and version (`uon-video-tools`, `0.0.0`), with no package's version or integrity changed; `scripts/check-build.mjs` now finds Vite as Node does, walking up. The spike of 2026-11-26 found both needs (RESTRUCTURE-LOG.md in the parent folder, stage 3). The parent folder has no contract and no hooks until its ledger is founded. Digest rules: house-conventions, "Fail loudly on data loss".
+
+**Supersedes:** 2026-11-04 — VH-225 — Commit 1: the visible name UoN Video Finisher in three languages, no address changed, the item open
+
+**Deferred:** none
+
+## 2026-11-26 — REFRESH-502 — The project runs pm-skills 5.0.2 (build b6a6707), taken by the refresh route
+
+**Decision:** the project runs pm-skills 5.0.2, build b6a6707 (the tag v5.0.2 of canon), from 5.0.1 (fd5fb94), by the release's refresh route, in the commit before this record: five files replaced, none of the project's own (tools/ledger.mjs and migrate.mjs, verbs/design-review.md and intake.md, and tools/VERSION reading 5.0.2); no pack, hook or setting installed; AGENTS.md, CLAUDE.md, the frozen canon record under pm_skills/ and every file under project/ unchanged by the refresh — because the owner's word of 2026-11-26 sends the installations on 5.0.1 to 5.0.2.
+
+**Rationale:** The route refused nothing and found the 166 files under project/ byte-equal, the signed files among them. Every installed tool, verb, AGENTS.md and CLAUDE.md now equals v5.0.2's bytes (26 files). At the base and after the refresh, `node tools/check.mjs` gave 0 failures and the same one warning (VH-122's sample path), and `npm run check` was green, 2,001 tests passed and 1 skipped (EBU cases 7 and 8, VH-27). The start read differs only by this item's heading and line and by the two empty CLOSED headings, Band 7's and pm-skills 5.0.1's, that 5.0.2's read leaves out. 5.0.2's checker also accepts a trajectory line quoting a `{word}` in double quotes, the fault wish REFRESH-501.1 records; that line is left for the owner's triage. This entry takes the live decisions to 46 of 45, a warning the base did not have; wish REFRESH-502.1 holds it. Rollback: revert the refresh commit, or the pull request's merge commit.
+
+**Supersedes:** 2026-11-18 — REFRESH-501 — The project runs pm-skills 5.0.1 (build fd5fb94), taken by the refresh route, after one trajectory line is mended
+
+**Deferred:** none
+
+## 2026-11-26 — PLAN-10 — The student edition out of the Icebox, and the Finisher's words to join a translation register every tool shares, both after pm-skills 5.0.3
+
+**Decision:** VH-129, the student edition, moves from the Icebox to a milestone under Current, blocked on pm-skills 5.0.3's refresh; VH-247 opens, blocked on the parent ledger's translation register (stage 6) and VH-129's words; the register is the parent's: one record of every tool's words, kept in the repository and built from the code, from which each colleague gets a workbook of only their language's new, changed and unreviewed rows — on the owner's word of 2026-11-26.
+
+**Rationale:** The owner's words in chat, 2026-11-26: "we need to split the video finisher app into staff and student versions; and I have collegues willing to help with translation - how should that be managed accross apps? a single excel for all the apps with a field for which app(s)? it would be good to date translation so updated translation requests are only requested on parts needed. … this needs to be done fairly soon, after the pm skills update to 5.0.3". Asked where shared work lives before the parent ledger exists, he answered "Stage 6 first (Recommended)"; asked how colleagues receive work, "Requests of changes only (Recommended)". The register keeps the English each translation was made from, by date and by a fingerprint of its text: a date alone cannot tell an edited string from an unchanged one, and the fingerprint is what marks a row out of date. The spreadsheet is what colleagues receive and return, not the record, so two colleagues never edit one file and the code never reads a hand-kept sheet. The first round waits for VH-129's words, so the student edition's are translated with the rest; Name Graphics' words join in later rounds as its page settles (VNG-12), and only what changed is asked for. The parent's items are written in RESTRUCTURE-LOG.md, "Stages 6 and 7", for stage 6 to open. VH-129's deferral (PLAN-1, 2026-10-18) ends; its staff-and-student lobby criterion is the owner's word of 2026-11-25 in the same log.
+
+**Supersedes:** 2026-10-18 — PLAN-1 — Band 8: a title card and an Internal only closing, in one app for staff and students
+
+**Items:** VH-129, VH-247
+
+**Deferred:** VH-129, VH-247

@@ -1,10 +1,10 @@
 # Structure — UoN Video Finisher
 
-<!-- Written by hand on 2026-11-26 (VH-226) in tools/structure.mjs's form: below the repository's root that tool finds no `.git` of its own and walks the folder without the ignores, so it would count `samples/`, `release/` and `_archive/`. Counted with `git ls-files -co --exclude-standard -- finisher/`, its skip list applied (dot folders, `project/`, `node_modules/`, `dist/`). Directory counts include descendants; ./ counts root files only. Rows `./`, `src/` and `src/ui/` recounted the same way on 2026-11-28 (VH-250 step 1). -->
+<!-- Written by hand on 2026-11-26 (VH-226) in tools/structure.mjs's form: below the repository's root that tool finds no `.git` of its own and walks the folder without the ignores, so it would count `samples/`, `release/` and `_archive/`. Counted with `git ls-files -co --exclude-standard -- finisher/`, its skip list applied (dot files and folders, `project/`, `node_modules/`, `dist/`). Directory counts include descendants; ./ counts root files only. Recounted `./` and the `src/` tree on 2026-12-24 (VH-250 step 3). -->
 
 | Path | Files | Role |
 | --- | --- | --- |
-| `./` | 29 | the app shell (`index.html`), the spike pages, the Vite, TypeScript, ESLint and lint configs (extending the repository root's bases), the app pack's boundaries and Knip configs (`.dependency-cruiser.cjs`, `knip.json`, gated from VH-250's steps 8 and 10), the contract (`AGENTS.md`, `CLAUDE.md`), `package.json` (no dependencies of its own; the install is the root's) and the kept rulebooks `UI-STANDARDS.md` and `DEV-INFRASTRUCTURE.md` |
+| `./` | 30 | the app shell (`index.html`), spike pages, Vite, TypeScript (including `tsconfig.core.json`), ESLint and lint configs, the app pack's boundaries and Knip configs (`.dependency-cruiser.cjs`, `knip.json`, gated from VH-250's steps 8 and 10), the contract (`AGENTS.md`, `CLAUDE.md`), `package.json` (the install is the root's) and the rulebooks `UI-STANDARDS.md` and `DEV-INFRASTRUCTURE.md` |
 | `docs/` | 5 | the specification set — protected; docs/01-specification.md is authoritative, docs/02-technical-rationale.md the settled why, docs/03-open-decisions.md the human questions |
 | `pm_skills/` | 37 | the frozen canon 4.9.2 record and framework copy, pinned by `project/migration/inventory.json`; never edited (`project/history.md`) |
 | `pm_skills/integrations/` | 6 | canon workflows, frozen |
@@ -24,14 +24,15 @@
 | `reviews/2026-10-25/` | 13,847 | design pass 3, its walker and measurements; two load logs tracked though the log pattern ignores them, on purpose (VH-226) |
 | `reviews/2026-11-25/` | 20 | Phase 9's UX loops, the owner's sheet and the restructure prompt |
 | `scripts/` | 11 | maintainer and gate scripts: placeholders, the temp-directory build, the Xerte package, the cross-engine runner, branding builds, the strings sheet and table |
-| `src/` | 220 | the app |
+| `src/` | 223 | the app |
 | `src/acceptance/` | 5 | the §13 harness, dev-only |
+| `src/adapters/` | 2 | the page resolves the branding URL for the worker, with tests for each hosting arrangement |
 | `src/assets/` | 1 | a note: the logo, Lora and its licence are in `../shared/brand/uon/` (VH-260) |
 | `src/audio/` | 25 | the loudness meter and chain — pure functions over Float32Array; three files protected |
-| `src/config/` | 14 | every tuneable value; the home of numbers |
+| `src/config/` | 22 | every tuneable value and the build's edition declaration in `src/config/edition-define.d.ts` |
 | `src/core/` | 4 | the wake lock and the watchdog; the logger, diagnostics, redaction, egress watch and version are `../shared/core/` (UVT-2) |
 | `src/i18n/` | 12 | the three languages' tables, the compiler, the binder, the preference and the translation sheet |
-| `src/media/` | 56 | inspect, capability, probe, pre-flight, conform, pipeline, branding, OPFS, save |
+| `src/media/` | 57 | inspect, capability, probe, pre-flight, conform, pipeline, branding, OPFS, save |
 | `src/offline/` | 6 | the service worker, its registration and the offline file list (VH-161) |
 | `src/spike/` | 14 | maintainer probes, dev-only |
 | `src/styles/` | 1 | `src/styles/app.css`; the brand's tokens are `../shared/brand/uon/`, the Carbon tokens `../shared/styles/` |

@@ -22,8 +22,10 @@
   box-sizing: border-box;
 }
 
+/* What Tab or a link scrolls to stops short of the window's edge, so its focus outline is drawn whole (WCAG 2.4.13). */
 html {
   color-scheme: light dark;
+  scroll-padding-block: var(--spacing-05);
 }
 
 body {
@@ -128,6 +130,18 @@ h1 {
  */
 :root {
   --underline-offset: 0.2em;
+  --preview-width: 40rem;
+  /* The squares that stand for a clear ground, light in either scheme, as picture editors draw them: the graphic is the
+     same picture in both, and a dark bar would be lost on dark ones. */
+  --clear-square: var(--layer-active);
+  --clear-ground: var(--layer-00);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --clear-square: var(--text-secondary);
+    --clear-ground: var(--text-primary);
+  }
 }
 
 .segmented {
@@ -280,6 +294,25 @@ h1 {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
+  /* A link may quote what was typed, a pasted word of any length among it. */
+  overflow-wrap: anywhere;
+}
+
+/* What to put right (VNG-6): the same panel, its rail in the error's colour, a link to each field. */
+.notification--problem {
+  border-inline-start-color: var(--support-error);
+}
+
+.notification h3 {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: var(--line-height-body);
+}
+
+.notification ul {
+  margin: var(--spacing-03) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* The page's name, on the content's left edge. */
@@ -408,6 +441,133 @@ h1 {
 /* Carbon's mark on a refused field sits inside the field's box: a press on it reaches the field (UVT-13). */
 .step .cds--text-input__invalid-icon {
   pointer-events: none;
+}
+
+/*
+ * The mark stands at the end of the page's line, and Carbon keeps room for it
+ * at the end of the typed words' own: where the two run opposite ways, as with
+ * a Hebrew or Arabic name, the words would start under the mark (UVT-25).
+ */
+.step :dir(ltr) > .cds--text-input--invalid:dir(rtl),
+.step :dir(rtl) > .cds--text-input--invalid:dir(ltr) {
+  padding-inline: var(--spacing-08) var(--spacing-05);
+}
+
+/* Carbon's medium button is 40 px high: every one on the page meets the target's floor. */
+.step .cds--btn {
+  min-block-size: var(--target-min);
+}
+
+/*
+ * The preview (VNG-6): the file's whole frame, its shape kept whether the
+ * graphic or words fill it, so nothing beneath it moves. Where the graphic is
+ * clear a pattern of squares shows, as picture editors draw it.
+ */
+.preview-frame {
+  display: grid;
+  place-items: center;
+  max-inline-size: var(--preview-width);
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border: var(--border-width) solid var(--border-strong);
+}
+
+.preview-frame > p {
+  margin: 0;
+  padding: var(--spacing-05);
+}
+
+.preview-frame--clear {
+  background: repeating-conic-gradient(var(--clear-square) 0% 25%, var(--clear-ground) 0% 50%) 0 0 / var(--spacing-06) var(--spacing-06);
+}
+
+/* What to know about the graphic shown, a paragraph each, spaced as running text is (WCAG 1.4.8). */
+.notes > .help:not(:last-child) {
+  margin-block-end: var(--paragraph-spacing);
+}
+
+/* Words about the squares keep their place, unseen and unread, until there are squares. */
+.waiting {
+  visibility: hidden;
+}
+
+.preview-frame > canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* Making the graphic (VNG-6): its progress, what happened, its button, and the box that quiets the progress. */
+.make {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-05);
+}
+
+.make .cds--progress-bar {
+  max-inline-size: var(--measure);
+  inline-size: 100%;
+}
+
+.make .cds--progress-bar__label,
+.make .cds--progress-bar__helper-text {
+  font-size: var(--type-body-compact);
+  line-height: var(--line-height-body);
+}
+
+/* Carbon's progress bar keeps a live region of its own that says "Loading" in English: a second voice beside the
+   page's status line, which alone says the progress and which the box quiets (as RE in Schools, UVT-13). */
+.make .cds--progress-bar__helper-text > .cds--visually-hidden {
+  display: none;
+}
+
+.make-status {
+  margin: 0;
+}
+
+/* Empty, it takes no room, but stays in the page: a status line that comes with its words may not be read out. */
+.make-status:empty {
+  position: absolute;
+}
+
+/* Carbon's checkbox with its own input shown at the target's size, as RE in Schools draws it (UVT-13): Carbon hides
+   the input in a clipped 1 px box, its focus with it, and draws a 16 px one that forced colours take away. */
+.make .cds--checkbox-wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  column-gap: var(--spacing-04);
+}
+
+.make .cds--checkbox {
+  position: static;
+  flex: none;
+  overflow: visible;
+  margin: 0;
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+  clip: auto;
+  white-space: normal;
+  accent-color: var(--interactive);
+  cursor: pointer;
+}
+
+.make .cds--checkbox-label {
+  flex: 1 1 0;
+  align-items: center;
+  min-block-size: var(--target-min);
+  padding-inline-start: 0;
+}
+
+.make .cds--checkbox-label::before,
+.make .cds--checkbox-label::after {
+  content: none;
+}
+
+.make .cds--checkbox-label-text {
+  padding-inline-start: 0;
+  font-size: var(--type-body);
 }
 
 /* A choice's focus ring sits on the panel's ground, not the band's. */

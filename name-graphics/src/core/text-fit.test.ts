@@ -168,8 +168,40 @@ describe('text too long for the style', () => {
     expect(fitForm(form, STYLE, ruler(arabic))).toMatchObject({ problems: [{ kind: 'too-long', row: 0, over: '! أ' }] })
   })
 
+  it('finds it past a run of characters drawn as nothing, and does not measure each (Codex’s cases of 2026-12-24)', () => {
+    const start = 'م'.repeat(81) + 'بدلت'
+    const joiners = '\u2060'.repeat(90)
+    const arabic: TextRuler['inkOf'] = (text) => {
+      const drawn = text.replaceAll('\u2060', '')
+      return { leftPx: 0, rightPx: drawn.length < 85 ? 3100 : drawn === start ? 3208.27 : drawn === `${start}ا` ? 3185.25 : 3300, abovePx: 70, belowPx: 20 }
+    }
+    expect(fitForm({ name: 'Jo', lines: [`${start}${joiners}ا! أ`, '', ''] }, STYLE, ruler(arabic))).toMatchObject({ problems: [{ row: 0, over: '! أ' }] })
+
+    let measured = 0
+    const counting: TextRuler['inkOf'] = (text, ...rest) => {
+      measured += 1
+      return measure(text.replaceAll('\u200b', ''), ...rest)
+    }
+    const wide = 'W'.repeat(2_000)
+    expect(fitForm({ name: '\u200b'.repeat(2_000) + wide, lines: ['', '', ''] }, STYLE, ruler(counting))).toMatchObject({ problems: [{ row: 'name', over: wide.slice(NAME_ROOM) }] })
+    expect(measured).toBeLessThan(100)
+  })
+
+  it('keeps a letter that fits before a blank that does not, since a blank can be as wide as a letter', () => {
+    // Codex's case of 2026-12-24: the blank Braille pattern, which has nothing to see and takes room.
+    expect(fit('Jo', `${'b'.repeat(LINE_ROOM)}\u2800!`)).toMatchObject({ problems: [{ over: '\u2800!' }] })
+  })
+
+  it('finds the letter that joins and narrows a line past a long run of any unseen mark', () => {
+    // Codex's case of its second recheck: U+FFF9, which takes no room, between two letters narrower joined than apart.
+    const joining: TextRuler['inkOf'] = (text, ...rest) => measure(text.replaceAll('\ufff9', '').replace('cd', ''), ...rest)
+    expect(fitForm({ name: 'Jo', lines: [`${'b'.repeat(LINE_ROOM)}c${'\ufff9'.repeat(3 * LINE_ROOM)}d!`, '', ''] }, STYLE, ruler(joining))).toMatchObject({ problems: [{ over: '!' }] })
+  })
+
   it('keeps an accent typed after a space with its space', () => {
     expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} \u0301x`)).toMatchObject({ problems: [{ over: ' \u0301x' }] })
+    // An unseen joiner after the space is one character with it, and the space is still where the line is cut.
+    expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} \u200dx`)).toMatchObject({ problems: [{ over: ' \u200dx' }] })
   })
 
   it('fits to the last pixel either way a row runs', () => {
@@ -234,6 +266,11 @@ describe('the way a row runs', () => {
   it('is its first letter’s, whatever stands before it', () => {
     expect(['نورة', '«עברית»', '12 نورة', '(א) Jo', '\u0640نورة!', '\u200fJo'].map(directionOf)).toEqual(Array(6).fill('rtl'))
     expect(['Jo نورة', '李明', '2024', '', '…'].map(directionOf)).toEqual(['ltr', 'ltr', 'ltr', 'ltr', 'ltr'])
+  })
+
+  it('is not that of a letter inside an isolate, one in another among them', () => {
+    expect(['\u2066Dr\u2069 نورة', '\u2067\u2066Dr\u2069 Jo\u2069 نورة'].map(directionOf)).toEqual(['rtl', 'rtl'])
+    expect(['\u2068نورة\u2069 Jo', '\u2069Jo', '\u2067نورة'].map(directionOf)).toEqual(['ltr', 'ltr', 'ltr'])
   })
 
   it('is given to the measurer and the row, whose text still starts at the text’s start', () => {

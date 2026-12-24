@@ -13,7 +13,7 @@
 import { EncodedPacketSink } from 'mediabunny'
 
 import { PEAK_RESCUE, TARGET_INTEGRATED_LUFS, TRUE_PEAK_CEILING_DBTP } from '../config/audio'
-import { resolveBrandingBase } from '../config/branding'
+import { resolveBrandingBase } from '../adapters/branding-base'
 import { PRESETS, outputShapeFor } from '../config/presets'
 import { measureLoudness } from '../acceptance/measure'
 import { inspectFile, openInput } from '../media/inspect'

@@ -58,8 +58,11 @@ two lanes that meet only at the muxer.
 ```text
 src/
   main.ts                  entry — the whole UI, worker client, job lifecycle
+  adapters/
+    branding-base.ts       resolves the branding URL against the page for the worker
   config/                  ALL tuneable values. No magic numbers elsewhere.
-    presets.ts             the two output presets, output shape, AVC level (§6.1, §6.2)
+    edition-define.d.ts    declares the edition Vite sets at build time
+    presets.ts             the two output presets, output shape and encoder settings (§6.1, §6.2)
     audio.ts               loudness targets + every chain constant (§5.1, §5.2)
     branding.ts            durations (D2), closing defaults, controls -> job mapping (§4.2)
     thresholds.ts          pre-flight bands (§7.3), probe length, worker limits
@@ -131,6 +134,11 @@ test/
   helpers/                 shared signal generators
 samples/                   YOUR real recordings. Gitignored. Never committed.
 ```
+
+Since VH-250 step 3, `tsconfig.core.json` checks `src/config/` and
+`src/audio/` with ES libraries alone. The folder project covers the tests
+and `src/audio/warnings.ts`. Until step 5, that file's type imports reach
+Mediabunny, which would expose browser names throughout the core.
 
 ## Key modules
 

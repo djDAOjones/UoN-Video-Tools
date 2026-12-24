@@ -196,10 +196,10 @@ Target **WCAG 2.2 AAA** for all applicable UI. Document exceptions
 explicitly. Where a criterion cannot reasonably apply, record it in
 implementation notes.
 
-A temporary exception (narrowed by the owner, 2026-12-24): **no
-VoiceOver check for 1.1.1** while the page has no graphic, until
-VNG-6's preview. Re-rule it with the owner
-first; the gate catches most such changes.
+The temporary VoiceOver exception has ended: every applicable criterion
+VoiceOver checks has its journey, 1.1.1's since VNG-6's preview.
+`test/vo-journeys.test.ts` holds that; they are first heard at the
+owner's attended run (wish VNG-15.6).
 
 ### Perceivable
 

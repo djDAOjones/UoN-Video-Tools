@@ -19,7 +19,7 @@
  * Dev-only; not built.
  */
 
-import { resolveBrandingBase } from '../config/branding'
+import { resolveBrandingBase } from '../adapters/branding-base'
 import type { PresetId } from '../config/presets'
 import { verdictLine } from '../../scripts/verdict.mjs'
 import type { EstimateRunFailure, EstimateRunResult, StampedProgress } from './estimate.worker'
