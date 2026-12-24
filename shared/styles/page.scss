@@ -399,9 +399,12 @@
 /// The form's fields (`ui/text-field.tsx`, `ui/field-group.tsx`) and a choice's help, over Carbon's `form` and
 /// `text-input`.
 @mixin fields {
+  // Help's lines are drawn of a length, not the first one full: at the measure a Chinese line with digits in it can run
+  // over 1.4.8's 40 characters.
   .help {
     margin: 0;
     color: var(--text-secondary);
+    text-wrap: balance;
   }
 
   .segmented > .help {
