@@ -129,10 +129,13 @@ const sideways = {
     return page.evaluate(() => document.querySelector('.visually-hidden[role="status"]').textContent !== '' && document.documentElement.scrollWidth <= innerWidth);
   },
 };
-const underName = {
+// Reached by the Tab key from the answer before it: a control given focus by a script after a press of the mouse, as the
+// state's setup makes one, shows no outline, and then there is nothing here to measure.
+const underName = (tabKey) => ({
   name: "see the focus outline of what follows a group's name clear of the name",
   run: async ({ page }) => {
-    await page.locator('#under-a-name').focus();
+    await page.locator('.question-actions button:nth-child(2)').focus();
+    await page.keyboard.press(tabKey(page));
     return page.evaluate(() => {
       const control = document.activeElement;
       const style = getComputedStyle(control);
@@ -141,25 +144,25 @@ const underName = {
       return control.id === 'under-a-name' && style.outlineStyle === 'solid' && room >= 2 && control.getBoundingClientRect().top - room >= name.bottom;
     });
   },
-};
+});
 
-const KEEPS = {
+const keeps = (tabKey) => ({
   content: [
     'h1', ...KINDS.flatMap((kind) => [`#live-${kind}`, `#locked-${kind}`]),
     'label[for="locked-field"]', '#locked-field', '#locked-field-helper-text',
     '#mends-step', '.notification-title', '.notification p:nth-child(2)', '.notification h4', '.notification li:nth-child(1)', '.notification li:nth-child(2)',
     '.question-title', '.question > p:nth-child(2)', '.question-actions button:nth-child(1)', '.question-actions button:nth-child(2)', '.field-group legend', '#under-a-name', '#chinese',
   ],
-  functions: [answers, sideways, underName],
-};
+  functions: [answers, sideways, underName(tabKey)],
+});
 
-export const mends = ({ path, setup, toTop }) => ({
+export const mends = ({ path, setup, toTop, tabKey }) => ({
   states: ['light', 'dark'].map((scheme) => ({
     name: scheme === 'light' ? 'page-kit-mends' : 'page-kit-mends-dark',
     path: path('mends'),
     setup: setup(scheme, prove(toTop)),
     snapshot: SNAPSHOT,
-    keeps: KEEPS,
+    keeps: keeps(tabKey),
     interactions: [],
   })),
   keyboardFunctions: [],
