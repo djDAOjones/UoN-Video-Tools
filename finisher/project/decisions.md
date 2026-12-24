@@ -24,6 +24,13 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — PLAN-21 — The Finisher on the shared base: its brand from `shared/` first, VH-250 after the engine's map
+
+**Decision:** The Finisher's shared-code work resumes: it takes the University's brand and the language key from `shared/` (VH-260); VH-250 resumes at step 3 after Name Graphics' VNG-6 and the parent's UVT-29, so each general file moves once, into `shared/`; the protected sound files may move there, the EBU harness re-run and unweakened — on the owner's answers in the parent's PLAN-20. The signed wording of this ledger's rules waits on the branch `owner-PLAN-20-1` for the owner to land; until then today's signed rules hold.
+**Rationale:** The parent's PLAN-20 holds the owner's words, the evidence and the order across the ledgers. Of PLAN-15 only the resuming point changes; its editions shipped. This also ends the pause on shared-code work in VH-256's entry (2026-12-09), set because "other chats are focusing on this". Wish VH-254.1 is promoted to VH-260.
+**Supersedes:** 2026-11-30 — PLAN-15 — VH-129, the staff and student editions, comes before the rebuild: Phase 12 waits with VH-250 at step 2 of 19
+**Deferred:** VH-250
+
 ## 2026-12-23 — REFRESH-517 — The project takes pm-skills 5.1.7 by the refresh route: two files replaced, the JSDoc type check kept as the project's own
 
 **Decision:** The project runs pm-skills 5.1.7, build ca80af0, from 5.1.6 (9da1a07) by the release's refresh route: the intake verb and the stamp replaced; the project's own files, its JSDoc type check and digest among them, and settings kept. The JSDoc type check's upkeep is now the project's. Because the owner asked for it on 2026-12-23.
@@ -466,13 +473,3 @@
 **Supersedes:** 2026-11-18 — REFRESH-501 — The project runs pm-skills 5.0.1 (build fd5fb94), taken by the refresh route, after one trajectory line is mended
 
 **Deferred:** none
-
-## 2026-11-26 — VH-226 — Widened to the UoN Video Tools restructure: one repository, each tool a folder, shared code by path, three ledgers
-
-**Decision:** VH-226 is the whole restructure, not a folder rename: this repository becomes `djDAOjones/UoN-Video-Tools`, the Finisher moves as one block into `finisher/`, Video Name Graphics' history is merged in under `name-graphics/`, code two tools need lives in `shared/` imported by path under one install at the root, editions of one tool are build-time modes inside it, and the root holds a parent ledger (`UVT-n`) that owns the root, `shared/` and `lobby/` — on the owner's word of 2026-11-25.
-
-**Rationale:** The owner's words of 2026-11-25, verbatim: "the parent project should be UoN Video Tools, and there are standalone tools within that which share a lot of base code, the tools include the Video Name Graphics Generator and the Video Finisher (which soon must be split into staff and student versions). We need to figure out how to maintain a shared code base and differences." The options and the fifteen decisions are in `reviews/2026-11-25/UoN-Video-Tools-restructure-prompt.md`, answered "approves everything", the three rewritten rows "accept all, proceed". A throwaway spike outside OneDrive on 2026-11-26 proved the lift (15,180 pure renames, the tree equal), the merge (every cited SHA and tag resolves), one install (no version change), the three gates green, each ledger read from its own folder, and the service worker held to its folder; `RESTRUCTURE-LOG.md` in the parent folder holds the evidence. The parent folder has no contract and no hooks until the parent's ledger is founded. The side folders stay where they are (D11).
-
-**Supersedes:** 2026-10-28 — PLAN-8 — VH-225 raised: the app renamed UoN Video Finisher, before VH-203, on the owner's word
-
-**Deferred:** VH-129
