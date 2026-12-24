@@ -7,7 +7,7 @@
  */
 
 @import '../../../shared/styles/tokens.carbon.css';
-@import '../../../shared/brand/tokens.brand.css';
+@import '../../../shared/brand/uon/tokens.css';
 
 :root {
   /* The header's logo, and the clear space the brand asks around it. */

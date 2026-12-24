@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-27 — The University's brand is kept once, in `shared/brand/uon/`, each file held to a fixed digest
+
+**Decision:** `tokens.css`, `assets/logo.svg`, `assets/lora-bold.woff2` and `assets/OFL.txt` in `shared/brand/uon/` are the brand's one source, their bytes unchanged; `scripts/shared-brand.test.mjs` holds each to its SHA-256 and the language key to its value, in place of comparing them with the Finisher's copies, so VH-260 can delete those. A brand file changes only by a decision that names its new digest.
+**Rationale:** PLAN-20's order, on the owner's yes (PLAN-23). The names are those Name Graphics' UoN pack already uses, so UVT-28 can make one pack of the two without a second move. The digests are those of both copies on this commit. Between this commit and VH-260's nothing compares the two copies, so they land as a pair. The built lobbies are byte for byte as before; in RE in Schools' build the logo's bytes are the same under a new name, `logo-` for `uon-logo-white-`, so the app script and `index.html` that name it change with it, and nothing else does. `project/items/UVT-11.md`'s link to the Finisher's token file, which VH-260 deletes, now names the shared one.
+**Assumption:** UVT-27.A1 — the University logo's and Lora's sources are told in `shared/brand/README.md`, moved from the Finisher's `src/assets/README.md` — undo: move the two sections back.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — PLAN-20 — The shared base: general code starts in `shared/`, and the Finisher's rebuild waits for the engine's map
 
 **Decision:** Code another UoN video tool could use unchanged, passing in its own settings, words and actions, starts in `shared/`; existing code moves there whole, leaving no copy. The page kit and the one brand come first; the Finisher's sound files and Name Graphics' brand packs may move, each proved unchanged; the Finisher's rebuild resumes after VNG-6 and the engine's map (UVT-29). Because the owner asked for a "reasonably maximal shared base" on 2026-12-23. The signed wording of the brief and rules waits on the branch `owner-PLAN-20-1` for the owner to land; until then today's signed rules hold.

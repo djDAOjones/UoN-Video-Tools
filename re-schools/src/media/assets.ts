@@ -4,7 +4,7 @@
  * worker is sent. Every address is resolved against the page's own, so the
  * tool runs from any folder.
  */
-import uonLogoUrl from '../../../shared/brand/uon-logo-white.svg?url'
+import uonLogoUrl from '../../../shared/brand/uon/assets/logo.svg?url'
 import { FONT_PATHS, LOGO_RASTER_WIDTH_PX, mediaFile, MUSIC_PATHS, PARTNERS, PROJECT_LOGO_PATH, type Illustration, type PartnerId } from '../config/assets'
 import { registerFonts } from '../render/surface'
 

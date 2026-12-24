@@ -200,7 +200,7 @@ const ratio = (fg, bg) => {
 
 // Each state opens the page in one colour scheme, as the system asks for it, and proves the page is drawn in that
 // scheme before anything is measured, as Name Graphics' do: the page matches the scheme's media query, and its ground
-// is lighter than its text in light and darker in dark (shared/brand/tokens.brand.css); with colours forced, the
+// is lighter than its text in light and darker in dark (shared/brand/uon/tokens.css); with colours forced, the
 // browser's own system colours stand as the proof.
 const scheme = async (page, colorScheme) => {
   await page.emulateMedia({ colorScheme })
