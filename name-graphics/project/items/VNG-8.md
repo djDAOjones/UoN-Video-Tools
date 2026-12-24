@@ -45,7 +45,7 @@ Updated: 2026-12-24
 
 Next step: Stage 3, the pack's contacts and the words, once VNG-6 closes; stage 4 waits on the parent's UVT-41 and UVT-42.
 
-Open question: Owner: six, none blocking stages 2 and 3; each is in the Notes with its recommendation. The first blocks the report's stage.
+Open question: None.
 
 ## Context and sources
 
@@ -67,3 +67,4 @@ Open question: Owner: six, none blocking stages 2 and 3; each is in the Notes wi
 - 2026-12-24 — A second reader's Codex review of the plan at `fb3fb0d1`: four points and three wishes. Taken: wish VNG-8.1 before stage 4, the contacts among the build check's marks, a statement written from the latest record, and the three wishes. Answered: a message begun is kept when the dialogue is closed, as the Finisher keeps it, or one press of Escape would lose it (`UI-STANDARDS.md`, on accidental loss); it is in memory alone, on the person's own page.
 - 2026-12-24 — The accessibility journeys on VNG-5's lane count the page's fields and Tab stops; stages 4 to 7 add to those counts, never loosen them.
 - 2026-12-24 — Stage 2: `scripts/serve-build.mjs` serves each branded page at `/<id>` before the base path; `tests/a11y/project.mjs` declares it in English in every kind and in both translations with the form empty, in both schemes; the reading order, skip link and title journeys run on every page. The logo is drawn inline (VNG-8.A3).
+- 2026-12-24 — The owner answered the six questions above in four choices (decisions, 2026-12-24): the message may go into the email, the learning content team's address for all three, both help links labelled, "Partially compliant" for the draft, his name as reviewer once he has read it.
