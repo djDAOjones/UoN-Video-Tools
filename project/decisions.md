@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-36 — Name Graphics' preview and making messages drafted in Chinese and Malay, unreviewed
+
+**Decision:** Name Graphics' 21 messages for the graphic's preview, making and saving have machine drafts in zh-Hans and ms-MY, from the frozen `shared/i18n/seeds/name-graphics-vng-6.json`, unreviewed, so VNG-6's page can land with no message missing in either language. On the owner's go-wide word of 2026-12-24, which names these drafts as a wish that may become an item.
+**Rationale:** `node scripts/translations.mjs draft` took 21 of 21 in each language, none made from English changed since; the register goes from 566 to 587 rows, its 566 earlier rows unchanged, and Name Graphics' two tables are the only ones written. The owner's word is point 8 of the go-wide message, "VNG-6's Chinese and Malay drafts included": written for him by the sprint's lead, and taken as his because his next message calls it his own and adds to it (PLAN-24.A1). The drafts were made in VNG-6's lane; read again here against the English and the drafts already in: each placeholder is the English's, and the graphic keeps the words the page already uses, 姓名字幕 and "grafik". UVT-30's entry counted 18 of these messages; VNG-6 has 21. No person who reads either language has checked them: the colleagues' next request asks for them (UVT-5), and the pages keep their machine-translation note. Digest rule applied, house conventions: code in `shared/` closes with every tool that imports it green; Name Graphics' unit tests are, and the whole gate is the landing's.
+**Supersedes:** none
+**Deferred:** UVT-5
+
 ## 2026-12-24 — UVT-37 — The plan: the test that compares the Finisher's language code with the shared copy goes just before the Finisher's copy does
 
 **Decision:** `scripts/shared-language.test.mjs` is retired in the commit under the Finisher's VH-261, and all of it lands in one push; one check it made, that the remembered language's key is never defaulted, moves to `shared/core/language/preference.test.ts`, and a new test reads the Finisher's real translation sheet.
