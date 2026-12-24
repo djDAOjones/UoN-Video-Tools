@@ -16,18 +16,21 @@ hold the other two copies.
 - Every other control is asked exactly what it was.
 - The four copies of `tests/a11y/helpers.ts` are one file, and a test says so.
 - Tests in the root's gate: a whole ring on a wrapped link passes; one missing, broken or faint on a line fails; controls of one box are asked today's number.
+- Stage 2: the Tab walk counts the controls of an open modal dialog alone, and a native radio group as one stop. A test shows each real fault still fails: a control Tab cannot reach, inside the dialog or on a page with none; a group skipped whole; one of two groups skipped.
 - No test deleted, skipped or loosened; nothing anyone sees in a tool changes.
 
 ## Now
 
 Updated: 2026-12-24
 
-Next step: None.
+Next step: stage 2, once stage 1 is on main.
 
 Open question: None.
 
 ## Context and sources
 
 - [The decision](../decisions.md): 2026-12-24, UVT-50
+- The owner's answer for stage 2, questions chat, 2026-12-24, 21:50: may the Tab walk's two known faults "be corrected here as well?" "Yes, correct those too (Recommended)"
+- [The wishes stage 2 pays](../wish-list.md): PLAN-25.1, and the first part of UVT-11.1
 - [The check](../../tests/a11y/helpers.ts)
 - [The digest](../digests/wcag-2.2-aaa.md): 2.4.13
