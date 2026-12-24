@@ -19,6 +19,14 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-19 — Opened: the tests' browser on a Mac leaves its lowest-priority work undone, as RE in Schools' does
+
+**Decision:** `npm run a11y` starts Chromium with `--disable-best-effort-tasks` on a Mac, no test, limit or check changed. Because the parent's UVT-24 found it the likely mend for RE in Schools' tests stopping for seconds, and these tests run the same browser, four at once.
+**Rationale:** No test of this tool is known to have stopped so; the cause is the browser's, not the page's, and a chance failure here would cost a landing. The captures, what is inferred and what would overturn it are in the parent's `project/items/UVT-24.md`. What it hides: the tests can no longer meet such a stall, which a person on a very busy Mac still could.
+**Supersedes:** none
+**Assumption:** VNG-19.A1 — opened from the parent's UVT-24 on the owner's go-wide word, without his own word for this tool — undo: take the switch out of `tests/a11y/playwright.config.ts` and strike the item
+**Deferred:** none
+
 ## 2026-12-24 — VNG-8 — The gate opens every brand pack's page, and a pack's logo is drawn inline so it can be measured
 
 **Decision:** `npm run a11y` builds and opens each branded page beside the neutral one, in sixteen states, and the page draws a pack's logo inline, as one path from the pack's own file in the band's text colour, not as an image. Because the statement will speak of the University's page, and the gate cannot measure an image's contrast.
