@@ -28,11 +28,11 @@
     },
     "flashing": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation or transition, and its one script (lobby/page-script.ts) changes only words, a link and which language is marked current, when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and a press changes only words, colours and which part is drawn"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css, and the page kit's through lobby/kit.scss) have no animation or transition, and its one script (lobby/page-script.ts) changes only words, a link and which language is marked current, when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and a press changes only words, colours and which part is drawn"
     },
     "moving-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and nothing changes but on a press"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css, and the page kit's through lobby/kit.scss) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and nothing changes but on a press"
     },
     "authentication": {
       "state": "absent",
