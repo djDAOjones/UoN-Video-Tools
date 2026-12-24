@@ -15,7 +15,7 @@ const STYLE = first
 const UHD = { width: 3840, height: 2160 }
 const WHITE = [255, 255, 255, 255] as const
 /** A frame as decoded, the bar this opaque and the words as far shown as it is. */
-const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, bar: [22, 22, 22, alpha], word: [255, 255, 255, Math.round((alpha / 242) * 255)], words: 20 })
+const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], word: [255, 255, 255, Math.round((alpha / 242) * 255)], words: 20, apart: 7 })
 const VIDEO: FileReading = {
   ...UHD,
   container: 'WebM',
@@ -45,6 +45,10 @@ it.each([
   ['a bar that never goes', videoFrame('last', {})],
   ['words that start shown', video({ frames: { ...VIDEO.frames, first: { ...frame(0), most: 255, word: WHITE } } })],
   ['a mark left on the bar at the end', video({ frames: { ...VIDEO.frames, last: { ...frame(0), most: 40 } } })],
+  // Codex's cases of its second recheck, 2026-12-24.
+  ['a bar left faint all over at the end', video({ frames: { ...VIDEO.frames, last: { ...frame(0), most: 12, faint: 667 } } })],
+  ['a rise without its name', videoFrame('rising', { bar: [22, 22, 22, 121], word: [251, 251, 251, 127], apart: 478 })],
+  ['a near-black bar darkened by half as it rises', videoFrame('rising', { bar: [11, 11, 11, 121], word: [255, 255, 255, 128] })],
   ['a rise with the bar bare', videoFrame('rising', { bar: [22, 22, 22, 121], word: [22, 22, 22, 121] })],
   ['words darkened as they rise', videoFrame('rising', { bar: [22, 22, 22, 121], word: [128, 128, 128, 128] })],
   ['a bar darkened as it falls', videoFrame('falling', { bar: [8, 8, 8, 122], word: [255, 255, 255, 128] })],

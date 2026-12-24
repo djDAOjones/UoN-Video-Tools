@@ -23,8 +23,12 @@ const CONTRAST_AAA = 7
 const FLARE = 0.05
 /** How far from the bar a video's frame must be clear, at 3840 × 2160: a lossy encoder may soften the bar's own edge. A still's is clear up to it. */
 const VIDEO_EDGE_PX = 8
-/** How far a colour may read from itself held, of 255, halfway through a fade: a fade changes how much of a colour shows, never the colour. */
-const COLOUR_TOLERANCE = 12
+/** How far a colour may read from itself held, of 255, halfway through a fade: a fade changes how much of a colour shows, never the colour. Half the near-black bar's own is 11 away; the real files read 0. */
+const COLOUR_TOLERANCE = 6
+/** How many in a thousand of the words' pixels may read apart from the rest of them in a frame, so no row can go missing in a fade. The real files' letter edges read 7 at the most. */
+const WORDS_APART_PER_THOUSAND = 30
+/** How many in a thousand of the bar's pixels an end frame may leave faintly shown, where a lossy file leaves some. The real files read 0.6 at the most. */
+const FAINT_PER_THOUSAND = 2
 /** What is typed: a mark in each row, looked for afterwards in what the page asked the network for. */
 const ROWS = ['Zqname Bell', 'Zqone in Film', 'محاضر Zqtwo', '电影 Zqthree']
 /** The bundle that reads the files back, run in the page beside the build, which does not ship it. */
@@ -36,11 +40,12 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  * @typedef {readonly [number, number, number, number]} Rgba
  */
 /**
- * One frame read back: the most opaque pixel about the bar, on every side, and the most opaque in it; the bar where no
- * words are; the words, the middle value of each channel where the held frame has them; and how many pixels in a
- * thousand of the bar those are.
+ * One frame read back: the most opaque pixel about the bar, on every side; the most opaque in it and its own edge,
+ * and how many in a thousand there show more than an end frame may; the bar where no words are; the words, the middle
+ * value of each channel where the held frame has them; how many in a thousand of the bar's pixels those are, and how
+ * many in a thousand of them read apart from that middle.
  *
- * @typedef {{ about: number, most: number, bar: Rgba, word: Rgba, words: number }} FrameReading
+ * @typedef {{ about: number, most: number, faint: number, bar: Rgba, word: Rgba, words: number, apart: number }} FrameReading
  */
 /**
  * A file read back: its frame's size, and its frames by name; a video's container, codec, packets and seconds besides.
@@ -91,7 +96,7 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
   const names = Object.keys(file.frames)
   const wanted = isVideo ? Object.keys(framesOf(timing)) : ['held']
   if (names.join() !== wanted.join()) found.push(`was read at ${names.join()}, not ${wanted.join()}`)
-  for (const [name, { about, most, bar, word, words }] of Object.entries(file.frames)) {
+  for (const [name, { about, most, faint, bar, word, words, apart }] of Object.entries(file.frames)) {
     const at = isVideo ? (framesOf(timing)[name] ?? 0) : null
     // A lossy encoder may hold a flat area a frame early or late, so a fading place may read as the frames either side.
     const near = at === null ? [1] : [at - 1, at, at + 1].map((n) => opacityAt(Math.min(count - 1, Math.max(0, n)), timing, FRAME_RATE))
@@ -99,8 +104,8 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
     if (name === 'first' || name === 'last') {
       const [barLeft, wordsLeft] = [bar[3], word[3]]
       if (barLeft > endTolerance || wordsLeft > endTolerance) found.push(`is not clear in its ${name} frame: the bar at ${barLeft} of 255, the words at ${wordsLeft}`)
-      // The most opaque of the bar's half a million pixels or more, where a lossy file leaves a stray one or two.
-      else if (most > middleTolerance) found.push(`is not clear in its ${name} frame: ${most} of 255 somewhere in the bar`)
+      // The most opaque of the bar's half a million pixels or more, and how many show at all.
+      else if (most > middleTolerance || faint > FAINT_PER_THOUSAND) found.push(`is not clear in its ${name} frame: up to ${most} of 255 in the bar, on ${faint.toFixed(1)} in a thousand`)
       continue
     }
     for (const [what, alpha, opacity] of /** @type {const} */ ([['bar', bar[3], colours.barOpacity], ['words', word[3], 1]])) {
@@ -108,6 +113,7 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
       const [low, high] = [Math.round(Math.min(...near) * opacity * FULL - middleTolerance), Math.round(Math.max(...near) * opacity * FULL + middleTolerance)]
       if (alpha < low || alpha > high) found.push(`has the ${what} at ${alpha} of 255 in its ${name} frame, not ${low} to ${Math.min(FULL, high)}`)
     }
+    if (apart > WORDS_APART_PER_THOUSAND) found.push(`has ${Math.round(apart)} in a thousand of its words' pixels apart from the rest in its ${name} frame`)
     if (name !== 'held') {
       // The words themselves too, not the bar left bare where they were, whose own share of a fade is within theirs.
       for (const [what, now, held] of /** @type {const} */ ([['bar', bar, file.frames['held']?.bar], ['words', word, file.frames['held']?.word]]))
@@ -153,7 +159,7 @@ function framesOf(timing) {
  */
 async function readBack(page, bytes, isVideo, { bar, timing }) {
   return page.evaluate(
-    async ({ base64, reader, frames, bar, nativeWidth, frameRate, about }) => {
+    async ({ base64, reader, frames, bar, nativeWidth, frameRate, about, tolerance }) => {
       const data = Uint8Array.from(globalThis.atob(base64), (c) => c.charCodeAt(0))
       /** Where the held frame has the words' own colour, wholly opaque: the bar's pixels by number. @type {number[]} */
       let lettered = []
@@ -174,8 +180,14 @@ async function readBack(page, bytes, isVideo, { bar, timing }) {
         }
         const inside = area(bar.leftPx, bar.topPx, bar.widthPx, bar.heightPx)
         if (isHeld) for (let i = 0; i < inside.length; i += 4) if (Math.min(inside[i], inside[i + 1], inside[i + 2]) >= 240 && inside[i + 3] >= 249) lettered.push(i)
+        // The bar with its own edge, which is read apart from neither it nor what is about it.
+        const whole = area(bar.leftPx - about, bar.topPx - about, bar.widthPx + 2 * about, bar.heightPx + 2 * about)
+        let faint = 0
+        for (let i = 3; i < whole.length; i += 4) if (whole[i] > tolerance.endTolerance) faint += 1
         /** The words' middle value of one channel. @param {number} channel */
         const middle = (channel) => lettered.map((i) => inside[i + channel]).sort((one, other) => one - other)[Math.floor(lettered.length / 2)] ?? 0
+        const word = /** @type {Rgba} */ ([middle(0), middle(1), middle(2), middle(3)])
+        const apart = lettered.filter((i) => word.some((value, channel) => Math.abs(inside[i + channel] - value) > tolerance.middleTolerance)).length
         const [right, bottom] = [bar.leftPx + bar.widthPx + about, bar.topPx + bar.heightPx + about]
         return {
           about: Math.max(
@@ -184,11 +196,13 @@ async function readBack(page, bytes, isVideo, { bar, timing }) {
             mostOf(area(0, 0, bar.leftPx - about, height / scale)),
             mostOf(area(right, 0, nativeWidth - right, height / scale)),
           ),
-          most: mostOf(inside),
+          most: mostOf(whole),
+          faint: (faint / (whole.length / 4)) * 1000,
           // Near its right end, clear of the words, which are all short.
           bar: pixel(area(bar.leftPx + bar.widthPx * 0.95, bar.topPx + bar.heightPx / 2, 1, 1)),
-          word: /** @type {Rgba} */ ([middle(0), middle(1), middle(2), middle(3)]),
+          word,
           words: (lettered.length / (inside.length / 4)) * 1000,
+          apart: lettered.length === 0 ? 0 : (apart / lettered.length) * 1000,
         }
       }
       if (frames === null) {
@@ -224,7 +238,7 @@ async function readBack(page, bytes, isVideo, { bar, timing }) {
         frames: seen,
       }
     },
-    { base64: bytes.toString('base64'), reader: isVideo ? READER : '', frames: isVideo ? framesOf(timing) : null, bar, nativeWidth: OUTPUT_SIZES.uhd.width, frameRate: FRAME_RATE, about: isVideo ? VIDEO_EDGE_PX : 0 },
+    { base64: bytes.toString('base64'), reader: isVideo ? READER : '', frames: isVideo ? framesOf(timing) : null, bar, nativeWidth: OUTPUT_SIZES.uhd.width, frameRate: FRAME_RATE, about: isVideo ? VIDEO_EDGE_PX : 0, tolerance: ALPHA_TOLERANCE },
   )
 }
 

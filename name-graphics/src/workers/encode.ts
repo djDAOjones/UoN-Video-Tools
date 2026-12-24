@@ -61,8 +61,11 @@ async function encodeVideo(
     // The browser copies the bytes here, so the next frame may be written over them.
     const pixels = new VideoFrame(pixelsAt(opacityAt(frame, timing, frameRate)), { format: 'RGBA', codedWidth: width, codedHeight: height, timestamp: 0 })
     const sample = new VideoSample(pixels, { timestamp: frame / frameRate, duration: 1 / frameRate })
-    await source.add(sample)
-    sample.close()
+    try {
+      await source.add(sample)
+    } finally {
+      sample.close()
+    }
     onProgress((frame + 1) / frames)
   }
   await output.finalize()

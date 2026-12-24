@@ -8,9 +8,11 @@ type Rgba = readonly [number, number, number, number]
 export interface FrameReading {
   readonly about: number
   readonly most: number
+  readonly faint: number
   readonly bar: Rgba
   readonly word: Rgba
   readonly words: number
+  readonly apart: number
 }
 export interface FileReading {
   readonly width: number

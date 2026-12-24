@@ -119,8 +119,8 @@ function mostThatFits(count: number, fits: (many: number) => boolean): number {
 const charactersOf = (text: string): string[] =>
   [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(({ segment }) => segment)
 
-/** Characters that take no room, joiners and direction marks among them: one with nothing to see may still be as wide as a letter, as the blank Braille pattern is. */
-const NO_ROOM = /^(?:(?=\p{Cf})\p{Default_Ignorable_Code_Point})+$/u
+/** The characters with nothing to see that may still be as wide as a letter: the blank Braille pattern and the Hangul fillers. */
+const BLANK_WITH_ROOM = /[\u2800\u115f\u1160\u3164\uffa0]/
 
 /**
  * A text's characters as the places it can be cut: one that takes no room
@@ -131,7 +131,8 @@ const cutsOf = (text: string): string[] => {
   const cuts: string[] = []
   for (const character of charactersOf(text)) {
     const before = cuts.at(-1)
-    const joins = NO_ROOM.test(character) && before !== undefined && before !== ' '
+    const takesRoom = character === ' ' || isSeen(character) || BLANK_WITH_ROOM.test(character)
+    const joins = !takesRoom && before !== undefined && before !== ' '
     if (joins) cuts.pop()
     cuts.push(joins ? before + character : character)
   }

@@ -192,6 +192,12 @@ describe('text too long for the style', () => {
     expect(fit('Jo', `${'b'.repeat(LINE_ROOM)}\u2800!`)).toMatchObject({ problems: [{ over: '\u2800!' }] })
   })
 
+  it('finds the letter that joins and narrows a line past a long run of any unseen mark', () => {
+    // Codex's case of its second recheck: U+FFF9, which takes no room, between two letters narrower joined than apart.
+    const joining: TextRuler['inkOf'] = (text, ...rest) => measure(text.replaceAll('\ufff9', '').replace('cd', ''), ...rest)
+    expect(fitForm({ name: 'Jo', lines: [`${'b'.repeat(LINE_ROOM)}c${'\ufff9'.repeat(3 * LINE_ROOM)}d!`, '', ''] }, STYLE, ruler(joining))).toMatchObject({ problems: [{ over: '!' }] })
+  })
+
   it('keeps an accent typed after a space with its space', () => {
     expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} \u0301x`)).toMatchObject({ problems: [{ over: ' \u0301x' }] })
   })
