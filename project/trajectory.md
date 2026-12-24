@@ -28,6 +28,7 @@
 - UVT-38 — the kit's checkbox, the system's own box with its help and its reason for a lock tied to it; and `Choice` with a line under each option, a colour swatch and a locked state, as buttons, each only when asked for (2026-12-24) — see decisions
 - UVT-40 — the kit's text area and select, the browser's own controls in Carbon's styles, each described by its help, its problem or its lock's reason and by every id it is given; and `TextField` with its help kept beside its problem, or locked with a reason, only when asked for (2026-12-24) — see decisions
 - UVT-43 — the kit's file picker, the browser's own input in a box that takes a dropped file or says beside it, aloud, why not, the reason gone when its cause is; and a file dropped elsewhere no longer replaces the page (2026-12-24) — see decisions
+- UVT-44 — the kit's trim range, two of the browser's own range inputs above and below one bar, each whole where they meet, saying its time in words and kept its own side of the other by key, by mouse and by finger; with the Finisher's general trim routines beside it (2026-12-24) — see decisions
 - UVT-39 — the page kit's progress bar, the browser's own, named and described by its tool's words with none of its own, its edge and fill at 3:1 and its shape kept with colours forced (2026-12-24) — see decisions
 - UVT-49 — the file picker's keyboard check no longer fails by chance on Linux: it presses only once the page has the request to hand its chooser over; the picker itself was sound (2026-12-24) — see decisions
 

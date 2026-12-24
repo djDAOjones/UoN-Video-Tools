@@ -32,7 +32,7 @@
     },
     "moving-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css, and the page kit's through lobby/kit.scss) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and nothing changes but on a press, or as a file is dragged over the file picker"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css, and the page kit's through lobby/kit.scss) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and nothing changes but on a press, as focus leaves a time typed for the trim range, or as a file is dragged over the file picker or a handle along the trim range"
     },
     "authentication": {
       "state": "absent",
@@ -52,7 +52,7 @@
     },
     "pointer-gestures": {
       "state": "present",
-      "evidence": "lobby/Lobby.tsx's only controls are its links, the language switch's buttons, the copy button and the accessibility statement's disclosure, each activated by a single click or tap; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has one on its file picker's own page (shared/ui/file-picker.tsx, UVT-43): a file may be dragged onto the box and dropped, which one press on the browser's own file input inside it does too (the page-kit-file-picker-drop journey); every other control there answers one click or tap"
+      "evidence": "lobby/Lobby.tsx's only controls are its links, the language switch's buttons, the copy button and the accessibility statement's disclosure, each activated by a single click or tap; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has one on its file picker's own page (shared/ui/file-picker.tsx, UVT-43): a file may be dragged onto the box and dropped, which one press on the browser's own file input inside it does too (the page-kit-file-picker-drop journey), and one on its trim range's (shared/ui/trim-range.tsx, UVT-44): a handle may be dragged, which its keys, a time typed beside it and a button do too (the page-kit-trim-range-drag journey); every other control there answers one click or tap"
     },
     "device-motion": {
       "state": "absent",
@@ -64,11 +64,11 @@
     },
     "keyboard-shortcuts": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) listens for no key: its buttons and links answer the browser's own Enter and Space; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) listens for no key either: its buttons answer the browser's own Enter and Space, its checkboxes Space, its links Enter, its lists the browser's own choosing keys, and its fields and text areas its own typing and editing keys, Enter starting a line in a text area"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) listens for no key: its buttons and links answer the browser's own Enter and Space; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has no shortcut either: its trim range's handles (shared/ui/trim-range.tsx, UVT-44) take the arrows, Page Up, Page Down, Home and End, no character key and only while focused, and nothing else there listens for a key: its buttons answer the browser's own Enter and Space, its checkboxes Space, its links Enter, its lists the browser's own choosing keys, and its fields and text areas its own typing and editing keys, Enter starting a line in a text area"
     },
     "user-input": {
       "state": "present",
-      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey); the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has four text fields and a choice of two buttons (shared/ui/text-field.tsx, choice.tsx), and on its parts' own pages more fields, text areas and lists (text-area.tsx, select.tsx) and a file input (file-picker.tsx), examples whose words and files go nowhere"
+      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey); the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has four text fields and a choice of two buttons (shared/ui/text-field.tsx, choice.tsx), and on its parts' own pages more fields, text areas and lists (text-area.tsx, select.tsx), a file input (file-picker.tsx) and pairs of range inputs (trim-range.tsx), examples whose words, files and times go nowhere"
     },
     "page-set": {
       "state": "absent",
