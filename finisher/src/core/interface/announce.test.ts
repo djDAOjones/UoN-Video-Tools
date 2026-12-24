@@ -8,8 +8,8 @@ import {
   detectFinishedWarnings,
   detectProductionWarnings,
   type AudioWarning,
-} from '../audio/warnings'
-import { setLanguage, t } from '../i18n'
+} from '../../audio/warnings'
+import { setLanguage, t } from '../../i18n'
 import { lossesSpoken, spoken, warningsSpoken } from './announce'
 import { warningText } from './warning-text'
 

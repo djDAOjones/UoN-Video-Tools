@@ -13,7 +13,7 @@
  * checked in the browser.
  */
 
-import { t } from './index'
+import { t } from '../i18n/index'
 
 /** The string at a dotted key in a table or the page's API, or `undefined` for a key that is not a string. */
 export function messageAt(messages: object, key: string): string | undefined {

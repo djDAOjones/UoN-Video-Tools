@@ -12,8 +12,8 @@
  * Pure, so every sentence is tested in Node and read by the gate.
  */
 
-import type { AudioWarning } from '../audio/warnings'
-import { sentenceGap, t } from '../i18n'
+import type { AudioWarning } from '../../audio/warnings'
+import { sentenceGap, t } from '../../i18n'
 import type { Loss } from './source-panel'
 import { warningText } from './warning-text'
 

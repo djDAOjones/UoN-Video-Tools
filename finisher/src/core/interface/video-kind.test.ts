@@ -7,8 +7,8 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { VIDEO_KIND_PREFERENCE_KEY } from '../config/video-kind'
-import { setLanguage, t } from '../i18n'
+import { VIDEO_KIND_PREFERENCE_KEY } from '../../config/video-kind'
+import { setLanguage, t } from '../../i18n'
 import { readVideoKindPreference, videoKindResultText, writeVideoKindPreference } from './video-kind'
 
 /** A store over a map, so what was written can be read straight back. */

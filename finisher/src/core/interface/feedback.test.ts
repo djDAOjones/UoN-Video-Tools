@@ -14,10 +14,10 @@ import {
   buildDiagnosticsBundle,
   resetDiagnosticsContext,
   setDiagnosticsContext,
-} from '../../../shared/core/diagnostics'
-import { clearLogRecords, log } from '../../../shared/core/logger'
-import { setLanguage } from '../i18n'
-import { REDACTED } from '../../../shared/core/redact'
+} from '../../../../shared/core/diagnostics'
+import { clearLogRecords, log } from '../../../../shared/core/logger'
+import { setLanguage } from '../../i18n'
+import { REDACTED } from '../../../../shared/core/redact'
 import {
   describeBrowser,
   feedbackDetails,
@@ -60,7 +60,11 @@ const capability = {
 }
 
 const details = (fileNames: readonly string[] = [FILE]) =>
-  feedbackDetails(buildDiagnosticsBundle(), { browser: 'Chrome 142 on macOS', fileNames })
+  feedbackDetails(buildDiagnosticsBundle(), {
+    browser: 'Chrome 142 on macOS',
+    fileNames,
+    marker: REDACTED,
+  })
 
 beforeEach(() => {
   clearLogRecords()
@@ -80,6 +84,7 @@ describe('what a report says', () => {
     const student = feedbackDetails(buildDiagnosticsBundle(), {
       browser: 'Chrome 142 on macOS',
       fileNames: [],
+      marker: REDACTED,
       edition: 'student',
     })
     expect(student[0]).toMatch(/^App: UoN Student Video Finisher v\d/)

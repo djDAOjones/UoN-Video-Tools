@@ -19,14 +19,14 @@ import {
   closingTypeUsesInternal,
   type BrandingMode,
   type ClosingControls,
-} from '../config/branding'
-import { TITLE_CARD_SECONDS } from '../config/cards'
-import { LANGUAGE_NAMES, type LanguageTag } from '../../../shared/core/language/languages'
-import type { PresetId } from '../config/presets'
-import type { VideoKind } from '../config/video-kind'
-import { closingWords, language, sentenceGap, t } from '../i18n'
-import type { KeptRange } from '../../../shared/core/media/kept-range'
-import type { EndedEarly } from '../../../shared/core/media/shortfall'
+} from '../../config/branding'
+import { TITLE_CARD_SECONDS } from '../../config/cards'
+import { LANGUAGE_NAMES, type LanguageTag } from '../../../../shared/core/language/languages'
+import type { PresetId } from '../../config/presets'
+import type { VideoKind } from '../../config/video-kind'
+import { closingWords, language, sentenceGap, t } from '../../i18n'
+import type { KeptRange } from '../../../../shared/core/media/kept-range'
+import type { EndedEarly } from '../../../../shared/core/media/shortfall'
 import { formatDuration } from './format'
 import { formatTrimTime } from './trim'
 import { shortfallTimes } from './warning-text'

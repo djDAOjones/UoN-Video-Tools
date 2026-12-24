@@ -7,7 +7,7 @@
  * Pure, so the wording and the open-on-failure rule are tested in Node.
  */
 
-import { t } from '../i18n'
+import { t } from '../../i18n'
 
 export type CheckState = 'pass' | 'fail' | 'warn' | 'pending'
 

@@ -6,12 +6,12 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { CLOSING_CONTROL_DEFAULTS, type ClosingControls } from '../config/branding'
-import { TITLE_CARD_SECONDS } from '../config/cards'
-import { LANGUAGE_NAMES } from '../../../shared/core/language/languages'
-import { LANGUAGES_OFFERED } from '../config/languages'
-import { closingWords, setLanguage } from '../i18n'
-import type { EndedEarly } from '../../../shared/core/media/shortfall'
+import { CLOSING_CONTROL_DEFAULTS, type ClosingControls } from '../../config/branding'
+import { TITLE_CARD_SECONDS } from '../../config/cards'
+import { LANGUAGE_NAMES } from '../../../../shared/core/language/languages'
+import { LANGUAGES_OFFERED } from '../../config/languages'
+import { closingWords, setLanguage } from '../../i18n'
+import type { EndedEarly } from '../../../../shared/core/media/shortfall'
 import {
   closingOutcomeText,
   endedEarlyText,

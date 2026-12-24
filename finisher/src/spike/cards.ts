@@ -44,7 +44,7 @@ import { drawTitleCard } from '../adapters/title-card-draw'
 import { closingTailName, CLOSING_TAIL_SECONDS, type BrandingColour } from '../config/branding'
 import type { LanguageTag } from '../../../shared/core/language/languages'
 import { closingWords } from '../i18n'
-import { submissionCardText } from '../ui/title-card-step'
+import { submissionCardText } from '../core/interface/title-card-step'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
 const log = document.getElementById('log') as HTMLPreElement

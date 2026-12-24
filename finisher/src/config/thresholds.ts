@@ -277,8 +277,8 @@ export const ESTIMATE_ROUNDING = {
 
 /**
  * Where the encode's progress is announced (VH-109), as fractions of the
- * stage. Each names its own words in `ui/progress.ts`, which must change with
- * it — a quarter is said as "a quarter done".
+ * stage. Each names its own words in `core/interface/progress.ts`, which must
+ * change with it — a quarter is said as "a quarter done".
  */
 export const PROGRESS_MILESTONE_FRACTIONS = [0.25, 0.5, 0.75] as const
 

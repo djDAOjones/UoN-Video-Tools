@@ -10,8 +10,8 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-import { KEPT_MIN_SECONDS } from '../config/trim'
-import { setLanguage } from '../i18n'
+import { KEPT_MIN_SECONDS } from '../../config/trim'
+import { setLanguage } from '../../i18n'
 import {
   formatTrimTime,
   parseTrimTime,
@@ -332,7 +332,7 @@ describe('trimFieldTextOnLeave (VH-246, F-04)', () => {
   })
 
   it('is wired to each field leaving focus, after the field is taken', () => {
-    const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8')
+    const main = readFileSync(new URL('../../main.ts', import.meta.url), 'utf8')
     expect(main).toMatch(/field\.addEventListener\('focusout', \(\) => \{\n\s+if \(trimNotice !== null\) return\n\s+const text = trimFieldTextOnLeave\(/)
   })
 })

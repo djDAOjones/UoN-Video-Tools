@@ -16,12 +16,21 @@
  * Pure, so what a report contains is tested in Node.
  */
 
-import type { DiagnosticsBundle } from '../../../shared/core/diagnostics'
-import { REDACTED } from '../../../shared/core/redact'
-import { EDITION, type Edition } from '../config/edition'
-import { EDITION_NAMES } from '../config/edition-build'
-import { FEEDBACK_LOG_LINE_MAX_CHARACTERS, FEEDBACK_RECENT_LOG_LINES } from '../config/feedback'
-import { language, t } from '../i18n'
+import { EDITION, type Edition } from '../../config/edition'
+import { EDITION_NAMES } from '../../config/edition-build'
+import { FEEDBACK_LOG_LINE_MAX_CHARACTERS, FEEDBACK_RECENT_LOG_LINES } from '../../config/feedback'
+import { language, t } from '../../i18n'
+
+/**
+ * What the details read of the redacted diagnostics bundle
+ * (`shared/core/diagnostics.ts`, whose own types name the browser).
+ */
+export interface FeedbackBundle {
+  readonly buildId: string
+  readonly context: unknown
+  readonly errors: readonly unknown[]
+  readonly logs: readonly unknown[]
+}
 
 type Loose = Record<string, unknown> | undefined
 
@@ -81,14 +90,14 @@ function clip(line: string): string {
  * depend on the rule being kept. A stem shorter than four characters is left,
  * since removing "a" from every line would destroy the report.
  */
-function withoutFileNames(line: string, fileNames: readonly string[]): string {
+function withoutFileNames(line: string, fileNames: readonly string[], marker: string): string {
   const needles = fileNames
     .flatMap((name) => [name, name.replace(/\.[^.]*$/, '')])
     .filter((needle) => needle.length >= 4)
   let out = line
   for (const needle of needles) {
     // Case-insensitive, because an error message may have changed the case.
-    out = out.replace(new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), REDACTED)
+    out = out.replace(new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), () => marker)
   }
   return out
 }
@@ -106,14 +115,16 @@ function withoutFileNames(line: string, fileNames: readonly string[]): string {
  * @param options.browser - {@link describeBrowser}'s few words.
  * @param options.fileNames - The names of files the user has chosen, removed
  *   from every line wherever they appear.
+ * @param options.marker - What stands where a name was: `redact()`'s own.
  * @param options.edition - The edition, named on the App line beside the
  *   build (VH-129); this build's by default.
  */
 export function feedbackDetails(
-  bundle: DiagnosticsBundle,
+  bundle: FeedbackBundle,
   options: {
     readonly browser: string
     readonly fileNames: readonly string[]
+    readonly marker: string
     readonly edition?: Edition
   },
 ): string[] {
@@ -195,7 +206,7 @@ export function feedbackDetails(
       )
     }
   }
-  return lines.map((line) => withoutFileNames(line, options.fileNames))
+  return lines.map((line) => withoutFileNames(line, options.fileNames, options.marker))
 }
 
 /** The message and its details as one piece of text, for the clipboard. */

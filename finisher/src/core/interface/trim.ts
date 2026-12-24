@@ -14,7 +14,7 @@ import {
   normaliseKeptRange,
   type KeptRange,
   type KeptRangeReason,
-} from '../../../shared/core/media/kept-range'
+} from '../../../../shared/core/media/kept-range'
 import {
   KEPT_MIN_SECONDS,
   KEPT_RANGE_LIMITS,
@@ -24,8 +24,8 @@ import {
   TRIM_TIME_DECIMAL_POINT,
   TRIM_TIME_FOLD,
   TRIM_TIME_FULL_STOPS,
-} from '../config/trim'
-import { t } from '../i18n'
+} from '../../config/trim'
+import { t } from '../../i18n'
 import { formatDuration } from './format'
 
 /**

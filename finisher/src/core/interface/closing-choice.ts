@@ -18,10 +18,10 @@ import {
   closingTypeUsesOnset,
   type ClosingControls,
   type ClosingType,
-} from '../config/branding'
-import type { LanguageTag } from '../../../shared/core/language/languages'
-import type { VideoKind } from '../config/video-kind'
-import { closingWords, language, t } from '../i18n'
+} from '../../config/branding'
+import type { LanguageTag } from '../../../../shared/core/language/languages'
+import type { VideoKind } from '../../config/video-kind'
+import { closingWords, language, t } from '../../i18n'
 
 /** The option text of "Animation type", which the disabled reasons quote. */
 export function closingTypeLabel(type: ClosingType): string {

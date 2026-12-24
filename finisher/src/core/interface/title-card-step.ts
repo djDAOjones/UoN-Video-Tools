@@ -17,10 +17,10 @@
  * right. What is typed is the user's own: nothing here logs it.
  */
 
-import { STUDENT_IDS_MAX, STUDENT_ID_DIGITS, STUDENT_ID_FOLD, STUDENT_ID_PATTERN } from '../config/cards'
-import type { LanguageTag } from '../../../shared/core/language/languages'
-import type { VideoKind } from '../config/video-kind'
-import { sentenceGap, t, textIn } from '../i18n'
+import { STUDENT_IDS_MAX, STUDENT_ID_DIGITS, STUDENT_ID_FOLD, STUDENT_ID_PATTERN } from '../../config/cards'
+import type { LanguageTag } from '../../../../shared/core/language/languages'
+import type { VideoKind } from '../../config/video-kind'
+import { sentenceGap, t, textIn } from '../../i18n'
 import {
   STAFF_CARD_FIELDS,
   SUBMISSION_CARD_FIELDS,
@@ -32,8 +32,8 @@ import {
   type SubmissionCardBlockName,
   type SubmissionCardField,
   type SubmissionCardText,
-} from '../core/title-card'
-import type { TitleCardRequest } from '../core/title-card-request'
+} from '../title-card'
+import type { TitleCardRequest } from '../title-card-request'
 import { formatClockTime } from './format'
 
 /** One character as a reader sees it: a letter with its accents, an emoji with its joiners. */

@@ -1,9 +1,9 @@
 /**
  * Plain language, measured: spec 9.2 and 9.3 (WCAG 3.1.5, 3.1.3, 3.1.4), VH-114.
  *
- * Every string the page can show — the static markup, the message tables in
- * `src/ui/*.ts`, the strings in `src/main.ts`, `src/config/` and the worker's
- * error paths — is read here as text and held to two rules: prose reads at a
+ * Every string the page can show — the static markup, the messages in
+ * `src/core/interface/` and `src/ui/`, the strings in `src/main.ts`,
+ * `src/config/` and the worker's error paths — is read here as text and held to two rules: prose reads at a
  * lower-secondary level, and every abbreviation it keeps has its meaning
  * beside it, bar the exceptions spec 9.3 records one by one.
  *
@@ -40,10 +40,13 @@ const FILES = [
   '../shared/media/inspect.ts',
   '../shared/core/media/kept-range.ts',
   'src/adapters/save.ts',
+  'src/core/clock-time.ts',
   '../shared/media/save.ts',
-  ...readdirSync(new URL('src/ui/', root))
-    .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
-    .map((name) => `src/ui/${name}`),
+  ...['src/core/interface/', 'src/ui/'].flatMap((folder) =>
+    readdirSync(new URL(folder, root))
+      .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
+      .map((name) => `${folder}${name}`),
+  ),
 ]
 
 /** What a person would read, from one file: the markup's text, or a module's string literals. */

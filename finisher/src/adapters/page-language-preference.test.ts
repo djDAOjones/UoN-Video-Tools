@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 
 import { LANGUAGE_PREFERENCE_KEY } from '../../../shared/core/language-preference'
 import type { LanguageTag } from '../../../shared/core/language/languages'
-import { readPageLanguagePreference, writePageLanguagePreference } from './preference'
+import { readPageLanguagePreference, writePageLanguagePreference } from './page-language-preference'
 
 const ALL: readonly LanguageTag[] = ['en-GB', 'zh-Hans', 'ms-MY']
 

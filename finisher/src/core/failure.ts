@@ -5,8 +5,8 @@
  * a different file was the whole of a failed job's message (U-06), whatever
  * had happened — a sound that could not be levelled, a device out of space,
  * an encoder that gave up. The worker knows the cause at the point it is
- * caught; this names it, and `ui/failure-text.ts` turns the name into a
- * sentence and a next step. No DOM here: the worker imports it.
+ * caught; this names it, and `core/interface/failure-text.ts` turns the name
+ * into a sentence and a next step. No DOM here: the worker imports it.
  */
 
 import { KeptRangeError, type KeptRangeReason } from '../../../shared/core/media/kept-range'

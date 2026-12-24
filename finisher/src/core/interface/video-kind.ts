@@ -3,7 +3,8 @@
  * (VH-131, VH-216): in the student edition, Coursework submission or Other
  * video; the staff edition has no switch (VH-129).
  *
- * Remembered in this browser, as the language is (`i18n/preference.ts`), and
+ * Remembered in this browser, as the language is
+ * (`adapters/page-language-preference.ts`), and
  * with the same guarded read and write, because a private window or a full
  * store refuses and the page works without it. Pure, so the storage failing
  * is tested in Node; the DOM is checked in the browser.
@@ -13,10 +14,11 @@ import {
   VIDEO_KIND_PREFERENCE_KEY,
   VIDEO_KINDS_BY_EDITION,
   type VideoKind,
-} from '../config/video-kind'
-import { EDITION, type Edition } from '../config/edition'
-import type { LanguageTag } from '../../../shared/core/language/languages'
-import { closingWords, language, t } from '../i18n'
+} from '../../config/video-kind'
+import { EDITION, type Edition } from '../../config/edition'
+import type { LanguageTag } from '../../../../shared/core/language/languages'
+import { closingWords, language, t } from '../../i18n'
+import type { ReadableStore, WritableStore } from './store'
 
 /**
  * The remembered side, or `null` when nothing valid is remembered or the store
@@ -26,7 +28,7 @@ import { closingWords, language, t } from '../i18n'
  * edition's own (a legacy Staff video) reads as nothing remembered.
  */
 export function readVideoKindPreference(
-  storage: Pick<Storage, 'getItem'> | null,
+  storage: ReadableStore | null,
   edition: Edition = EDITION,
 ): VideoKind | null {
   if (edition === 'staff') return null
@@ -43,7 +45,7 @@ export function readVideoKindPreference(
  * refuses is ignored and the tab keeps the choice.
  */
 export function writeVideoKindPreference(
-  storage: Pick<Storage, 'setItem'> | null,
+  storage: WritableStore | null,
   kind: VideoKind,
   edition: Edition = EDITION,
 ): void {

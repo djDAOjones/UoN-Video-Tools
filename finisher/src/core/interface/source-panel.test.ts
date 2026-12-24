@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import type { SourceReport } from '../../../shared/core/media/source-report'
+import type { SourceReport } from '../../../../shared/core/media/source-report'
 import { buildLosses, buildRows, readLine } from './source-panel'
 
 /** The ISOBMFF handler scan; separate from Mediabunny's own track counts. */

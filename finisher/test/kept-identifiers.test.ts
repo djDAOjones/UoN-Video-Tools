@@ -19,7 +19,7 @@ import { LANGUAGE_PREFERENCE_KEY } from '../../shared/core/language-preference'
 import { JOB_STORE } from '../src/config/job-store'
 import { VIDEO_LANGUAGE_PREFERENCE_KEY } from '../src/config/languages'
 import { VIDEO_KIND_PREFERENCE_KEY } from '../src/config/video-kind'
-import { ANNOUNCE_PROGRESS_KEY } from '../src/ui/progress'
+import { ANNOUNCE_PROGRESS_KEY } from '../src/core/interface/progress'
 
 const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 

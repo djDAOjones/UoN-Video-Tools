@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { sentenceGap, t } from '../i18n'
+import { sentenceGap, t } from '../../i18n'
 
 import {
   CLOSING_COLOURS,
@@ -16,7 +16,7 @@ import {
   brandingChoiceFor,
   closingAddedSeconds,
   type ClosingControls,
-} from '../config/branding'
+} from '../../config/branding'
 import {
   closingResultLines,
   colourDisabledReason,

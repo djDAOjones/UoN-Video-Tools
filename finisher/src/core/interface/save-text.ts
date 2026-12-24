@@ -9,7 +9,7 @@
  * wording is tested in Node and read by the gate.
  */
 
-import { t } from '../i18n'
+import { t } from '../../i18n'
 
 /** Where a download lands, as far as the user agent tells. */
 export type DownloadDestination = 'ios' | 'other'

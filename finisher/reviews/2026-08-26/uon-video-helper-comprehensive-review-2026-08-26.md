@@ -420,7 +420,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Silent data loss / source interpretation
-- **Location:** [src/media/inspect.ts](../../../shared/media/inspect.ts), [src/media/pipeline.ts](../../src/adapters/pipeline.ts), [src/ui/source-panel.ts](../../src/ui/source-panel.ts)
+- **Location:** [src/media/inspect.ts](../../../shared/media/inspect.ts), [src/media/pipeline.ts](../../src/adapters/pipeline.ts), [src/ui/source-panel.ts](../../src/core/interface/source-panel.ts)
 - **Affected component or flow:** Track inspection → preflight → primary-track selection → output mux
 - **Evidence:** Inspection uses array element zero, while processing uses Mediabunny’s `getPrimary*Track()` selection. Only one video and audio stream are emitted. Extra A/V track counts are not presented as a pre-processing loss warning.
 - **Current behaviour:** Capability can be reported for one stream while another is processed, and additional language/commentary/angle tracks disappear silently.

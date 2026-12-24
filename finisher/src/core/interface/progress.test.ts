@@ -5,8 +5,8 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { TIME_LEFT_AFTER_ENCODING_SECONDS } from '../config/thresholds'
-import { setLanguage } from '../i18n'
+import { TIME_LEFT_AFTER_ENCODING_SECONDS } from '../../config/thresholds'
+import { setLanguage } from '../../i18n'
 import {
   encodeSecondsLeft,
   NO_PROGRESS,

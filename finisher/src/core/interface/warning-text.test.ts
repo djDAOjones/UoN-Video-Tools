@@ -6,12 +6,12 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { detectSourceWarnings } from '../audio/warnings'
-import type { AudioWarningCode, NoAudioReason } from '../audio/warnings'
-import { DECODE_DAMAGE } from '../config/audio'
-import { LANGUAGES_OFFERED } from '../config/languages'
-import type { LanguageTag } from '../../../shared/core/language/languages'
-import { setLanguage, t } from '../i18n'
+import { detectSourceWarnings } from '../../audio/warnings'
+import type { AudioWarningCode, NoAudioReason } from '../../audio/warnings'
+import { DECODE_DAMAGE } from '../../config/audio'
+import { LANGUAGES_OFFERED } from '../../config/languages'
+import type { LanguageTag } from '../../../../shared/core/language/languages'
+import { setLanguage, t } from '../../i18n'
 import { damageTimes, shortfallTimes, warningText } from './warning-text'
 
 /**

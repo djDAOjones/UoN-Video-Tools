@@ -11,17 +11,17 @@
  * testable rather than a matter of opinion discovered at review time.
  */
 
-import { ESTIMATE_ROUNDING } from '../config/thresholds'
-import { locale, t } from '../i18n'
+import { ESTIMATE_ROUNDING } from '../../config/thresholds'
+import { locale, t } from '../../i18n'
 import {
   durationFormatter,
   durationParts,
   unitFormatter,
   type DurationParts,
-} from '../../../shared/core/language/intl'
+} from '../../../../shared/core/language/intl'
 
 // Its own module, free of the language tables, so the worker can print by it (VH-215).
-export { formatClockTime } from '../core/clock-time'
+export { formatClockTime } from '../clock-time'
 
 /** One duration formatter per language, built on first use. */
 const durationFormatters = new Map<string, (parts: DurationParts) => string>()

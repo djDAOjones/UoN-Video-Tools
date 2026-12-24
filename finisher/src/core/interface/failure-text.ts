@@ -12,8 +12,8 @@
  * Pure, so every sentence is tested in Node and read by the gate.
  */
 
-import { sentenceGap, t } from '../i18n'
-import type { FailureCode, FailureReason } from '../core/failure'
+import { sentenceGap, t } from '../../i18n'
+import type { FailureCode, FailureReason } from '../failure'
 import { keptRangeProblemText } from './trim'
 
 export interface FailureText {

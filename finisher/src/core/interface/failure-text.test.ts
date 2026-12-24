@@ -5,8 +5,8 @@
 
 import { describe, expect, it } from 'vitest'
 
-import type { FailureCode } from '../core/failure'
-import { t } from '../i18n'
+import type { FailureCode } from '../failure'
+import { t } from '../../i18n'
 import { failureSentence, failureText, startupFailureText } from './failure-text'
 
 const CODES: readonly FailureCode[] = [

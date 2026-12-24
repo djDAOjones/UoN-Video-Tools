@@ -22,12 +22,13 @@
  * Pure, so every sentence and every milestone is tested in Node.
  */
 
-import { EDITION, type Edition } from '../config/edition'
-import { PROGRESS_MILESTONE_FRACTIONS, TIME_LEFT_AFTER_ENCODING_SECONDS } from '../config/thresholds'
-import { locale, t } from '../i18n'
-import { percentFormatter } from '../../../shared/core/language/intl'
-import type { PipelineStage } from '../core/pipeline-stage'
+import { EDITION, type Edition } from '../../config/edition'
+import { PROGRESS_MILESTONE_FRACTIONS, TIME_LEFT_AFTER_ENCODING_SECONDS } from '../../config/thresholds'
+import { locale, t } from '../../i18n'
+import { percentFormatter } from '../../../../shared/core/language/intl'
+import type { PipelineStage } from '../pipeline-stage'
 import { approximateDuration, formatDuration } from './format'
+import type { ReadableStore, WritableStore } from './store'
 
 /** Spec 9.2: named stages, not one opaque bar. */
 export function stageWord(stage: PipelineStage): string {
@@ -204,7 +205,7 @@ export function outcomeEndsAtNewCheck(of: 'ready' | 'failed' | 'cancelled' | 'no
 export const ANNOUNCE_PROGRESS_KEY = 'uon-video-helper:announce-progress'
 
 /** Reads the remembered setting; `true` when nothing is remembered or storage is unavailable. */
-export function readAnnounceProgress(storage: Pick<Storage, 'getItem'> | null): boolean {
+export function readAnnounceProgress(storage: ReadableStore | null): boolean {
   try {
     return storage?.getItem(ANNOUNCE_PROGRESS_KEY) !== 'off'
   } catch {
@@ -213,7 +214,7 @@ export function readAnnounceProgress(storage: Pick<Storage, 'getItem'> | null): 
 }
 
 /** Remembers the setting; a storage that refuses is ignored. */
-export function writeAnnounceProgress(storage: Pick<Storage, 'setItem'> | null, on: boolean): void {
+export function writeAnnounceProgress(storage: WritableStore | null, on: boolean): void {
   try {
     storage?.setItem(ANNOUNCE_PROGRESS_KEY, on ? 'on' : 'off')
   } catch {

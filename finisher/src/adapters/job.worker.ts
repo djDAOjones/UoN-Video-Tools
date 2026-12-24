@@ -468,7 +468,7 @@ async function handleProcess(
     }
     const reason = cause instanceof Error ? cause.message : String(cause)
     // Named here, where the cause is known; the page turns the name into a
-    // sentence and a next step (VH-110, `ui/failure-text.ts`).
+    // sentence and a next step (VH-110, `core/interface/failure-text.ts`).
     const code = classifyFailure(cause)
     log.warn('worker', 'processing failed', { code, reason })
     const why = failureReasonFor(cause)
