@@ -24,9 +24,9 @@
 | `reviews/2026-10-25/` | 13,847 | design pass 3, its walker and measurements; two load logs tracked though the log pattern ignores them, on purpose (VH-226) |
 | `reviews/2026-11-25/` | 20 | Phase 9's UX loops, the owner's sheet and the restructure prompt |
 | `scripts/` | 11 | maintainer and gate scripts: placeholders, the temp-directory build, the Xerte package, the cross-engine runner, branding builds, the strings sheet and table |
-| `src/` | 215 | the app |
+| `src/` | 220 | the app |
 | `src/acceptance/` | 5 | the §13 harness, dev-only |
-| `src/assets/` | 4 | brand files wanted and optional at build time |
+| `src/assets/` | 1 | a note: the logo, Lora and its licence are in `../shared/brand/uon/` (VH-260) |
 | `src/audio/` | 25 | the loudness meter and chain — pure functions over Float32Array; three files protected |
 | `src/config/` | 14 | every tuneable value; the home of numbers |
 | `src/core/` | 4 | the wake lock and the watchdog; the logger, diagnostics, redaction, egress watch and version are `../shared/core/` (UVT-2) |
@@ -34,8 +34,8 @@
 | `src/media/` | 56 | inspect, capability, probe, pre-flight, conform, pipeline, branding, OPFS, save |
 | `src/offline/` | 6 | the service worker, its registration and the offline file list (VH-161) |
 | `src/spike/` | 14 | maintainer probes, dev-only |
-| `src/styles/` | 2 | `src/styles/app.css` and the brand tokens; the Carbon tokens are `../shared/styles/` |
-| `src/ui/` | 61 | panels, choices, text and formatting; the React shell `src/ui/App.tsx` and its Carbon theme `src/ui/theme.scss` (VH-250), served by no page until VH-251 |
+| `src/styles/` | 1 | `src/styles/app.css`; the brand's tokens are `../shared/brand/uon/`, the Carbon tokens `../shared/styles/` |
+| `src/ui/` | 62 | panels, choices, text and formatting; the React shell `src/ui/App.tsx` and its Carbon theme `src/ui/theme.scss` (VH-250), served by no page until VH-251 |
 | `src/workers/` | 9 | the job worker, cancellation, the typed protocol |
 | `test/` | 14 | the Vitest suite and its helpers |
 | `test/ebu3341/` | 2 | the EBU Tech 3341 acceptance harness — protected, never weakened |

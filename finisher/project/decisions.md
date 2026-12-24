@@ -24,6 +24,13 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-260 — The Finisher reads the University's brand and the language key from `../shared/`, in three stages, and keeps no copy
+
+**Decision:** The colours, then the logo with Lora and its licence, then the language key are read from `../shared/brand/uon/` and `../shared/core/language-preference.ts`, each of this tool's copies deleted as its readers switch, so the brand is changed in one place. The logo and the font are still found by name at build time, as VH-92 has it, and from stage 2 a test fails when either is missing.
+**Rationale:** PLAN-21, on the owner's yes. Stage 1 lands straight after the parent's UVT-27, which replaced the comparison of the two copies with fixed digests. The four builds are compared file by file at each stage (the item's Notes). The key is imported where it is used, not passed on from `src/config/languages.ts`, which must import nothing: the root's `scripts/shared-language.test.mjs` loads it in Node.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — PLAN-21 — The Finisher on the shared base: its brand from `shared/` first, VH-250 after the engine's map
 
 **Decision:** The Finisher's shared-code work resumes: it takes the University's brand and the language key from `shared/` (VH-260); VH-250 resumes at step 3 after Name Graphics' VNG-6 and the parent's UVT-29, so each general file moves once, into `shared/`; the protected sound files may move there, the EBU harness re-run and unweakened — on the owner's answers in the parent's PLAN-20. The signed wording of this ledger's rules waits on the branch `owner-PLAN-20-1` for the owner to land; until then today's signed rules hold.
