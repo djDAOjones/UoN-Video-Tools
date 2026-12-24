@@ -34,6 +34,16 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-38 — The kit's checkbox is the system's own box, and its choice takes a line, a swatch or a lock
+
+**Decision:** `shared/ui/checkbox.tsx` is Carbon's checkbox with the system's own box drawn, or the kit's where it is locked, its help and the reason it is locked tied to it; `Choice` gains `detail` and `swatch` on an option and `isLocked` on the whole, each only when asked for, today's uses drawn as before. Because three tools each restyle or need the box, and the owner chose buttons for the choices.
+**Rationale:** The box's rules are RE in Schools', the fuller of the two copies, with no tool's class in them. Carbon's own help is not tied to its box, so the kit writes the words. The system draws a locked box so faint that the gate found no part of it at 3:1, so the kit draws that one, its edge dashed and its tick whole. The three additions' styles are a sheet of their own, `styles/parts/choice.scss`, so `page.scss` is unedited and a page with a plain choice loads nothing new. Both sections measure a locked control's words before each state is judged, since the gate leaves them alone. Digest rules applied: wcag-2.2-aaa 1.4.1, 1.4.6 and 2.5.5; carbon, its components first; house-conventions, a shared module's test beside it.
+**Assumption:** UVT-38.A1 — a locked box or choice is disabled, so Tab passes over it, as in today's Finisher; its reason is words on the page — undo: `aria-disabled` in place of `disabled`, and the press refused.
+**Assumption:** UVT-38.A2 — both take `describedBy`, the id of words elsewhere, since the Finisher gives several locked controls one reason — undo: drop the property.
+**Assumption:** UVT-38.A3 — a line under an option is part of its button's name, as it is of the radio's in today's Finisher, so a screen reader reads both — undo: `aria-describedby` on the button.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-46 — A new draft may replace an unreviewed one whose English has changed
 
 **Decision:** `draft` replaces a row's machine draft where no colleague ever reviewed it, its English has changed since, and the new draft was made from the English now. A reviewed translation is never replaced. Because a corrected English sentence otherwise leaves the old one on the Chinese and Malay pages until a colleague is found.

@@ -21,6 +21,7 @@ import { Step } from '../ui/step'
 import { TextField } from '../ui/text-field'
 import type { PartProps } from './part'
 import { CheckboxProof } from './parts/checkbox'
+import { ChoiceProof } from './parts/choice'
 import { DialogProof } from './parts/dialog'
 import { DisclosureProof } from './parts/disclosure'
 import { FilePickerProof } from './parts/file-picker'
@@ -272,6 +273,7 @@ export const PARTS: Readonly<Record<string, { readonly title: string; readonly P
   'report-dialog': { title: 'Problem report', Proof: ReportDialogProof },
   'file-picker': { title: 'File picker', Proof: FilePickerProof },
   'trim-range': { title: 'Trim range', Proof: TrimRangeProof },
+  choice: { title: 'Choice', Proof: ChoiceProof },
   mends: { title: 'Mends', Proof: MendsProof },
 }
 

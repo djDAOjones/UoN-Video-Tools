@@ -23,6 +23,7 @@
 - UVT-37 — the test that compared the Finisher's language code with the shared copy retired as the Finisher's copy went (VH-261); the saved language's key held to have no default, and the Finisher's own sheet of words read by a root test (2026-12-24) — see decisions
 - UVT-45 — the shared save neither writes to nor removes a file it could not read, and the source file's check no longer lets one through; a file Chrome empties as it is picked is still open, wish UVT-45.1 (2026-12-24) — see decisions
 - UVT-25 — the page kit in `shared/`: its theme and page styles as mixins, ten parts, and a proof page only the gate opens, each at AAA in light and dark; and an empty place, already joined, for each part still missing (UVT-38 to UVT-44) (2026-12-24) — see decisions
+- UVT-38 — the kit's checkbox, the system's own box with its help and its reason for a lock tied to it; and `Choice` with a line under each option, a colour swatch and a locked state, as buttons, each only when asked for (2026-12-24) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26
 
