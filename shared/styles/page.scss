@@ -190,7 +190,8 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    min-width: var(--target-min);
+    // Each overlaps its neighbours by its border, so the shortest name still leaves a whole target between them (2.5.5).
+    min-width: calc(var(--target-min) + 2 * var(--border-width));
     min-height: var(--target-min);
     margin: 0;
     padding: var(--spacing-03) var(--spacing-05);

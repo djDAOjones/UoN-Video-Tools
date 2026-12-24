@@ -81,7 +81,7 @@ export interface GalleryProps {
   readonly plain: boolean
   /** The language the page opens in. */
   readonly opensIn: LanguageTag
-  /** A language chosen waits for the event `gallery-language`, as a tool's does while its words are on their way. */
+  /** A language chosen waits for the event `gallery-language` that names it, as a tool's does while its words are on their way. */
   readonly isHeld: boolean
 }
 
@@ -89,7 +89,12 @@ export interface GalleryProps {
 export function Gallery({ plain, opensIn, isHeld }: GalleryProps) {
   const [shown, setShown] = useState(opensIn)
   const showLater = (tag: LanguageTag) => {
-    window.addEventListener('gallery-language', () => setShown(tag), { once: true })
+    const show = (event: Event) => {
+      if (!(event instanceof CustomEvent) || event.detail !== tag) return
+      window.removeEventListener('gallery-language', show)
+      setShown(tag)
+    }
+    window.addEventListener('gallery-language', show)
   }
   useLayoutEffect(() => {
     document.documentElement.lang = shown

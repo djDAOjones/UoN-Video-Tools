@@ -3,7 +3,7 @@
 // gate's server builds it fresh and serves it at `page-kit/` under the lobbies' base path (scripts/serve-lobby.mjs);
 // nothing publishes it (scripts/build-gallery.test.mjs). Its colours are plain greys and its bands' class its own, so
 // what is judged here is the parts and not an organisation's tokens, which each tool's own gate judges.
-/* global document, window, matchMedia, getComputedStyle, Event -- in the callbacks page.evaluate runs in the browser */
+/* global document, window, matchMedia, getComputedStyle, CustomEvent, MutationObserver -- in the callbacks page.evaluate runs in the browser */
 const READY_MILLISECONDS = 5_000;
 // The proof page's folder under the base path.
 const FOLDER = 'page-kit/';
@@ -372,8 +372,8 @@ export function pageKit({ base, guard }) {
         // The two status lines: in the page and empty from the start, on a page opened in another language too, since no
         // one pressed anything; said, shown and in the new language on a change, focus left where it was; nothing on a
         // press that changes nothing; and the question's answer said, then taken away when it is asked again. Each line is
-        // the same element throughout, as a live region must be. A language whose words come late is said when it comes,
-        // the language still shown pressed meanwhile.
+        // the same element throughout, as a live region must be. Languages whose words come late are each said when
+        // they come, whatever is pressed meanwhile, in that line and in no other change of it.
         name: 'page-kit-status',
         method: 'j-forms',
         rows: ['4.1.3', 'SUP05'],
@@ -402,13 +402,29 @@ export function pageKit({ base, guard }) {
           }
           const sameLines = await page.evaluate((lines) => lines.every((l, i) => document.querySelector(l) === window.__lines[i]), [LANGUAGE_STATUS, ANSWER_STATUS]);
           await page.goto(`${base}${FOLDER}?held`);
-          await page.locator(languageButton('zh-Hans')).click();
-          await page.locator(languageButton('en-GB')).click();
-          const waiting = await says(page, LANGUAGE_STATUS);
-          await page.evaluate(() => { window.dispatchEvent(new Event('gallery-language')); });
-          await page.waitForFunction(() => document.documentElement.lang === 'zh-Hans', null, { timeout: READY_MILLISECONDS });
-          const come = await says(page, LANGUAGE_STATUS);
-          const late = { waiting, come, ok: said(waiting, '') && said(come, WORDS['zh-Hans'].switched) };
+          await page.evaluate((selector) => {
+            const line = document.querySelector(selector);
+            window.__said = [];
+            new MutationObserver(() => window.__said.push(line.textContent)).observe(line, { childList: true, characterData: true, subtree: true });
+          }, LANGUAGE_STATUS);
+          const choose = (tag) => page.locator(languageButton(tag)).click();
+          const come = async (tag) => {
+            await page.evaluate((detail) => { window.dispatchEvent(new CustomEvent('gallery-language', { detail })); }, tag);
+            await page.waitForFunction((lang) => document.documentElement.lang === lang, tag, { timeout: READY_MILLISECONDS });
+            return says(page, LANGUAGE_STATUS);
+          };
+          // The one shown pressed while another is on its way; then two on their way, the first to come pressed again.
+          await choose('zh-Hans');
+          await choose('en-GB');
+          const lines = [await says(page, LANGUAGE_STATUS), await come('zh-Hans')];
+          await choose('en-GB');
+          await choose('ms-MY');
+          lines.push(await says(page, LANGUAGE_STATUS), await come('en-GB'));
+          await choose('en-GB');
+          lines.push(await says(page, LANGUAGE_STATUS), await come('ms-MY'));
+          const due = ['', WORDS['zh-Hans'].switched, '', WORDS['en-GB'].switched, '', WORDS['ms-MY'].switched];
+          const heard = await page.evaluate(() => window.__said);
+          const late = { lines, heard, ok: lines.every((l, i) => said(l, due[i])) && same(heard, due.slice(1)) };
           const ok = sameLines && late.ok && opening.every((o) => o.empty) && changed.every((c) => c.ok) && repeated.ok && answered.every((a) => a.ok);
           const evidence = JSON.stringify({ opening, changed, repeated, answered, sameLines, late });
           record('4.1.3', ok, `each change is said once in a status that was there and empty, and a press that changes nothing says nothing: ${evidence}`);
