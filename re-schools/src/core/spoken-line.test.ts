@@ -45,6 +45,17 @@ describe('the spoken line', () => {
     ])
   })
 
+  it('says a problem met while typing once, with a warning that comes with it, and nothing once it is put right', () => {
+    const PROBLEM = 'The subtitle needs 5 lines and the card has room for 4 lines.'
+    let line = nextSpokenLine(SILENT, ['', READY, '', ''])
+    const heard = [
+      ['', READY, OUTDATED, PROBLEM],
+      ['', READY, OUTDATED, PROBLEM],
+      ['', READY, OUTDATED, ''],
+    ].map((step) => (line = nextSpokenLine(line, step)).says)
+    expect(heard).toEqual([`${OUTDATED} ${PROBLEM}`, `${OUTDATED} ${PROBLEM}`, ''])
+  })
+
   it('is the same line where nothing has changed', () => {
     const line = nextSpokenLine(SILENT, ['', READY, ''])
     expect(nextSpokenLine(line, ['', READY, ''])).toBe(line)

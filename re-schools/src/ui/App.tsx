@@ -4,24 +4,20 @@
  * ending, and create the video. Everything is made in this browser; the
  * recording never leaves the device.
  */
-import {
-  Button,
-  Checkbox,
-  FileUploaderDropContainer,
-  Heading,
-  ProgressBar,
-  TextArea,
-} from '@carbon/react'
+import { Button, FileUploaderDropContainer, Heading } from '@carbon/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import uonLogoSvg from '../../../shared/brand/uon/assets/logo.svg?raw'
+import { Checkbox } from '../../../shared/ui/checkbox'
 import { FieldGroup } from '../../../shared/ui/field-group'
 import { Notice } from '../../../shared/ui/notice'
 import { PageFrame } from '../../../shared/ui/page-frame'
+import { ProgressBar } from '../../../shared/ui/progress-bar'
 import { Question } from '../../../shared/ui/question'
 import { StatusLine } from '../../../shared/ui/status-line'
 import { Step } from '../../../shared/ui/step'
+import { TextArea } from '../../../shared/ui/text-area'
 import { TextField } from '../../../shared/ui/text-field'
 import { ILLUSTRATIONS, PARTNERS, type PartnerId } from '../config/assets'
 import { PREVIEW } from '../config/card'
@@ -249,6 +245,10 @@ export function App({ version }: AppProps) {
     cardProblem !== null && (cardProblem.kind === 'title-missing' || cardProblem.field === 'title')
       ? describeProblem(cardProblem)
       : null
+  const subtitleProblem =
+    cardProblem !== null && cardProblem.kind !== 'title-missing' && cardProblem.field === 'subtitle'
+      ? describeProblem(cardProblem)
+      : null
 
   const art = useMemo<SceneArt | null>(() => {
     if (assets === null) return null
@@ -433,9 +433,9 @@ export function App({ version }: AppProps) {
   const outdated = job.state.status === 'done' && choices !== job.state.madeFrom
 
   const percent = job.state.status === 'working' ? Math.floor(job.state.share * PERCENT) : 0
-  // What the job has come to, in words: the page's one spoken line says it, a refused recording and the warning that a
-  // video predates a change, each when it is new (`core/spoken-line.ts`), since a notice makes no sound of its own
-  // (UVT-26).
+  // What the job has come to, in words: the page's one spoken line says it, a refused recording, the warning that a
+  // video predates a change and what is wrong with the subtitle, each when it is new (`core/spoken-line.ts`), since the
+  // kit's notice and text area make no sound of their own (UVT-26).
   let result = ''
   // With Announce progress off, the start is said once and nothing more until the outcome (WCAG 2.2.4).
   if (job.state.status === 'working')
@@ -453,6 +453,7 @@ export function App({ version }: AppProps) {
     outdated
       ? 'This video was made before your latest changes. Create it again to include them.'
       : '',
+    subtitleProblem ?? '',
   ])
   if (spoken !== line) setLine(spoken)
 
@@ -639,9 +640,9 @@ export function App({ version }: AppProps) {
       <Step number={3} id="step-card" title="Title card">
         <Checkbox
           id="has-title-card"
-          labelText="Open the video with the title card"
-          checked={settings.hasTitleCard}
-          onChange={(_event, { checked }) => change({ hasTitleCard: checked })}
+          label="Open the video with the title card"
+          isTicked={settings.hasTitleCard}
+          onTick={(isTicked) => change({ hasTitleCard: isTicked })}
         />
         {settings.hasTitleCard && (
           <>
@@ -656,17 +657,12 @@ export function App({ version }: AppProps) {
               />
               <TextArea
                 id="card-subtitle"
-                labelText="Subtitle"
-                helperText="Press Enter to start a new line. A longer subtitle moves the text up; the type never gets smaller."
+                label="Subtitle"
+                help="Press Enter to start a new line. A longer subtitle moves the text up; the type never gets smaller."
                 rows={3}
                 value={settings.subtitle}
-                invalid={
-                  cardProblem !== null &&
-                  cardProblem.kind !== 'title-missing' &&
-                  cardProblem.field === 'subtitle'
-                }
-                invalidText={cardProblem === null ? '' : describeProblem(cardProblem)}
-                onChange={(event) => change({ subtitle: event.target.value })}
+                {...refusedFor(subtitleProblem)}
+                onType={(typed) => change({ subtitle: typed })}
               />
             </div>
             {/* Buttons, not radios (UVT-13): the owner's choice of 2026-12-08, as the lobby's language switch (UVT-11),
@@ -704,9 +700,9 @@ export function App({ version }: AppProps) {
             </FieldGroup>
             <Checkbox
               id="opening-music"
-              labelText="Play the music under the title card"
-              checked={settings.openingMusic}
-              onChange={(_event, { checked }) => change({ openingMusic: checked })}
+              label="Play the music under the title card"
+              isTicked={settings.openingMusic}
+              onTick={(isTicked) => change({ openingMusic: isTicked })}
             />
             <ScenePreview
               description={`Preview of the title card. Title: ${settings.title === '' ? 'none yet' : settings.title}. Subtitle: ${settings.subtitle === '' ? 'none' : settings.subtitle.replace(/\n/g, ', ')}.`}
@@ -730,32 +726,32 @@ export function App({ version }: AppProps) {
         <FieldGroup legend="Logos to close the video with">
           <Checkbox
             id="ending-project"
-            labelText="Introducing Religion and Worldviews, the project’s logo"
-            checked={settings.projectLogoOnEnding}
-            onChange={(_event, { checked }) => change({ projectLogoOnEnding: checked })}
+            label="Introducing Religion and Worldviews, the project’s logo"
+            isTicked={settings.projectLogoOnEnding}
+            onTick={(isTicked) => change({ projectLogoOnEnding: isTicked })}
           />
           {PARTNERS.map((partner) => (
             <Checkbox
               key={partner.id}
               id={`ending-${partner.id}`}
-              labelText={partner.name}
-              checked={settings.partnerIds.includes(partner.id)}
-              onChange={(_event, { checked }) => togglePartner(partner.id, checked)}
+              label={partner.name}
+              isTicked={settings.partnerIds.includes(partner.id)}
+              onTick={(isTicked) => togglePartner(partner.id, isTicked)}
             />
           ))}
           <Checkbox
             id="ending-uon"
-            labelText="University of Nottingham, on its own card at the end"
-            checked={settings.hasUonCard}
-            onChange={(_event, { checked }) => change({ hasUonCard: checked })}
+            label="University of Nottingham, on its own card at the end"
+            isTicked={settings.hasUonCard}
+            onTick={(isTicked) => change({ hasUonCard: isTicked })}
           />
         </FieldGroup>
         {hasEnding && (
           <Checkbox
             id="closing-music"
-            labelText="Play the music under the ending"
-            checked={settings.closingMusic}
-            onChange={(_event, { checked }) => change({ closingMusic: checked })}
+            label="Play the music under the ending"
+            isTicked={settings.closingMusic}
+            onTick={(isTicked) => change({ closingMusic: isTicked })}
           />
         )}
         {firstEnding === undefined ? (
@@ -785,16 +781,11 @@ export function App({ version }: AppProps) {
         <StatusLine className="visually-hidden" says={spoken.says} />
         <Checkbox
           id="announce-progress"
-          labelText="Announce progress"
-          aria-describedby="announce-progress-help"
-          checked={settings.announceProgress}
-          onChange={(_event, { checked }) => change({ announceProgress: checked })}
+          label="Announce progress"
+          help="Tells a screen reader how far the video has got while it is made. The result is always announced."
+          isTicked={settings.announceProgress}
+          onTick={(isTicked) => change({ announceProgress: isTicked })}
         />
-        {/* Carbon draws a checkbox's help without naming it as the box's description, so the page draws its own (WCAG 3.3.5). */}
-        <div id="announce-progress-help" className="cds--form__helper-text">
-          Tells a screen reader how far the video has got while it is made. The result is always
-          announced.
-        </div>
         {question?.kind === 'create' && (
           <Question
             key={question.turn}
@@ -833,10 +824,9 @@ export function App({ version }: AppProps) {
           <div className="progress">
             <ProgressBar
               label="Creating the video"
-              helperText={`${percent}% · keep this tab open and in front`}
+              help={`${percent}% · keep this tab open and in front`}
               value={percent}
               max={PERCENT}
-              status="active"
             />
             <Button kind="tertiary" size="md" onClick={job.cancel}>
               Cancel

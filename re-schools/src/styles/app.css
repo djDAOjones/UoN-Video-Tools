@@ -163,24 +163,6 @@ p {
   margin: 0;
 }
 
-.progress .cds--progress-bar {
-  width: 100%;
-  max-width: var(--media-max-width);
-}
-
-/* Its words wrap: Carbon keeps them on one line and cuts off the rest. */
-.progress .cds--progress-bar__label-text {
-  overflow: visible;
-  white-space: normal;
-}
-
-/* Carbon's progress bar keeps a live region of its own, cut to one pixel, that says "Loading": a second voice beside
-   the page's status line, which alone says the job's progress and which Announce progress quiets (WCAG 2.2.4). The
-   status line is the one announcer (UVT-13). */
-.progress .cds--progress-bar__helper-text > .cds--visually-hidden {
-  display: none;
-}
-
 /* Carbon's drop zone keeps a hidden file input with a visually hidden label of the same words: a second, unfocusable
    control of the same name to a screen reader, and a label cut to one pixel. The zone's button, which opens the same
    chooser, is the one control (UVT-13); the input still takes the file. */
@@ -236,71 +218,9 @@ p {
   margin-block-end: var(--spacing-03);
 }
 
-/* The subtitle, Carbon's own until the kit has its field (UVT-40), on the ground the kit's fields take and never wider
-   than its panel: Carbon gives it a least width. */
-.card-fields .cds--text-area {
-  min-inline-size: 0;
-  background: var(--layer-02);
-}
-
-/* A problem's words, all shown however long, as the kit's fields show theirs: Carbon caps their height, and a long word
-   repeated in them would run over what follows. */
-.card-fields [data-invalid] ~ .cds--form-requirement.cds--form-requirement {
-  max-block-size: none;
-  overflow-wrap: anywhere;
-}
-
-/*
- * Carbon's checkbox with its own input shown, as the Finisher draws its checkboxes, at the 44 px target (WCAG 2.5.5)
- * (UVT-13). Carbon hides the input in a clipped 1 px box and draws a 16 px box on the label: the accessibility gate
- * measured the input as a 1 × 1 px target, its focus hidden, no edge at 3:1 and no change of state with colours forced.
- * The system's own box is drawn instead, in the interactive colour, its focus the page's outline; the label beside it
- * is still a target that ticks it, no wider than its words, and the helper text sits on a line of its own below.
- */
+/* A checkbox no wider than its words, though a step stretches what is in it: a press beside them ticks nothing. */
 .step .cds--checkbox-wrapper {
-  display: flex;
-  align-self: flex-start;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--spacing-04);
-}
-
-.step .cds--checkbox {
-  position: static;
-  flex: none;
-  overflow: visible;
-  margin: 0;
-  inline-size: var(--target-min);
-  block-size: var(--target-min);
-  clip: auto;
-  white-space: normal;
-  accent-color: var(--interactive);
-  cursor: pointer;
-}
-
-.step .cds--checkbox:disabled {
-  cursor: not-allowed;
-}
-
-.step .cds--checkbox-label {
-  flex: 1 1 0;
-  align-items: center;
-  min-block-size: var(--target-min);
-  padding-inline-start: 0;
-}
-
-.step .cds--checkbox-label::before,
-.step .cds--checkbox-label::after {
-  content: none;
-}
-
-.step .cds--checkbox-label-text {
-  padding-inline-start: 0;
-}
-
-.step .cds--checkbox-wrapper .cds--form__helper-text {
-  flex-basis: 100%;
+  inline-size: fit-content;
 }
 
 /* The illustration picker: a button each, as the lobby's language switch (UVT-11, UVT-13), the chosen one marked. */
