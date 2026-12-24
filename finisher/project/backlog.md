@@ -30,7 +30,8 @@ No release awaits its Xerte upload (PLAN-6): VH-258's cut, 0.4.3, is on both pag
 
 ### Phase 6 — the public release: the feedback form, the statement, the cut, Xerte
 
-- [!] VH-137 — The accessibility statement's review, due 2026-11-18, with its contradictions and its two lists corrected — since 2026-10-20 — (from: VH-130, 2026-10-18) — blocked: the owner's review and the further tests chosen
+- [!] VH-137 — The accessibility statement's review, next due 2027-03-02, with its contradictions and its two lists corrected — since 2026-10-20 — (from: VH-130, 2026-10-18) — blocked: the owner's review and the further tests chosen
+- [ ] VH-264 — Both editions' accessibility statements say only what is true today of who has checked the Chinese and Malay, in all three languages, until colleagues are asked — since 2026-12-24 — (from: VH-250, 2026-12-24) — blocked: VH-250's step 6b
 
 ### Phase 12 — The full pm-skills stack: the Finisher rebuilt on it — the owner's word of 2026-11-26
 

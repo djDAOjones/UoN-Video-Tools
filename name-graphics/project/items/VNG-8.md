@@ -68,3 +68,4 @@ Open question: None.
 - 2026-12-24 — The accessibility journeys on VNG-5's lane count the page's fields and Tab stops; stages 4 to 7 add to those counts, never loosen them.
 - 2026-12-24 — Stage 2: `scripts/serve-build.mjs` serves each branded page at `/<id>` before the base path; `tests/a11y/project.mjs` declares it in English in every kind and in both translations with the form empty, in both schemes; the reading order, skip link and title journeys run on every page. The logo is drawn inline (VNG-8.A3).
 - 2026-12-24 — The owner answered the six questions above in four choices (decisions, 2026-12-24): the message may go into the email, the learning content team's address for all three, both help links labelled, "Partially compliant" for the draft, his name as reviewer once he has read it.
+- 2026-12-24 — The logo's colours in high-contrast mode: allowed, as far as the decision of this date says.
