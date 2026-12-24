@@ -36,11 +36,22 @@ import type { EndedEarly } from '../../../shared/core/media/shortfall'
 import { deriveSourceTimeline } from '../../../shared/core/media/source-timeline'
 import { CancelledError, throwIfAborted } from '../../../shared/media/abort'
 import { toPlanar, toSample } from '../../../shared/media/audio-frames'
+import { ClipRenderer, feedClipAudio, feedClipVideo } from '../../../shared/media/clips'
+import { OverlayCompositor } from '../../../shared/media/composite'
+import { measureEncoderDelay } from '../../../shared/media/encoder-delay'
+import { audioEncodingConfigFor, videoEncodingConfigFor } from '../../../shared/media/encoding'
 import { declaredExtent, endedEarly, madeSpanSeconds } from '../../../shared/media/ends-early'
 import { findFreezeFrame } from '../../../shared/media/freeze'
 import { keptRangeOnFrames } from '../../../shared/media/kept-range-frames'
 import { settleLanes } from '../../../shared/media/lanes'
 import { carryTrackMetadata } from '../../../shared/media/track-metadata'
+import { brandingError } from '../adapters/branding-error'
+import {
+  BOUNDARY_FADE_MS,
+  ENCODER_DELAY_PROBE,
+  INTEGRATED_TOLERANCE_LU,
+  TARGET_INTEGRATED_LUFS,
+} from '../config/audio'
 import {
   CLOSING_DEFAULTS,
   CLOSING_ONSET_SECONDS,
@@ -51,8 +62,12 @@ import {
   type BrandingMode,
 } from '../config/branding'
 import { EDITION } from '../config/edition'
-import type { OutputShape, Preset } from '../config/presets'
-import { INTEGRATED_TOLERANCE_LU, TARGET_INTEGRATED_LUFS } from '../config/audio'
+import {
+  OUTPUT_SAMPLE_RATE,
+  videoEncodingSettingsFor,
+  type OutputShape,
+  type Preset,
+} from '../config/presets'
 import { CLEAN_FRAME_SETTINGS, ENDS_EARLY_MARGIN_SECONDS } from '../config/thresholds'
 import { KEPT_EDGE_TOLERANCE_SECONDS } from '../config/trim'
 import type { KeptSilence } from '../core/kept-silence'
@@ -62,18 +77,7 @@ import {
   planAudio,
   type AudioPlan,
 } from './audio-plan'
-import {
-  BrandingRenderer,
-  closingTimeline,
-  feedBrandingAudio,
-  feedBrandingVideo,
-  loadBrandingClip,
-  loadClosingOnset,
-  type BrandingClip,
-} from './branding'
-import { BrandingCompositor } from './composite'
-import { audioEncodingConfigFor, videoEncodingConfigFor } from './encoding'
-import { measureEncoderDelay } from './encoder-delay'
+import { closingTimeline, loadBrandingClip, loadClosingOnset, type BrandingClip } from './branding'
 import type { OpfsWorkspace } from './opfs'
 import { cardSilence, titleCardSpan } from './title-card-frame'
 
@@ -230,6 +234,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       log.info('pipeline', 'cancelled; workspace disposed')
       throw new CancelledError()
     }
+    if (cause instanceof Error) throw brandingError(cause)
     throw cause
   }
 }
@@ -293,6 +298,8 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
 
   // Passes A and B. The encode cannot start until the single linear gain is
   // known, and the gain is not knowable until the chain has been measured.
+  const audioConfigFor = (channelCount: number) =>
+    audioEncodingConfigFor(preset, { channelCount, sampleRate: OUTPUT_SAMPLE_RATE })
   let audioPlan: AudioPlan | null = null
   /** A part kept with too little sound to level: a silent job (VH-185). */
   let silentKeep: KeptSilence | null = null
@@ -313,7 +320,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
       // The job's exact audio config, so the gain allows for what THIS encode
       // will cost in loudness rather than aiming at the encoder's input
       // (VH-83).
-      (channelCount) => audioEncodingConfigFor(preset, channelCount),
+      audioConfigFor,
       // Measured on the kept part only: a trimmed-off minute of room tone or
       // applause must not drag the gain the viewer hears (VH-95).
       keptRange,
@@ -448,7 +455,9 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     carryTrackMetadata(audioTrack, noteLoss),
   ])
 
-  const videoSource = new VideoSampleSource(videoEncodingConfigFor(shape))
+  const videoSource = new VideoSampleSource(
+    videoEncodingConfigFor(shape, videoEncodingSettingsFor(shape)),
+  )
   output.addVideoTrack(videoSource, { frameRate: shape.frameRate, ...videoMetadata })
 
   // Spec 8.3.4: preserve creation metadata where the muxer supports it.
@@ -489,7 +498,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
    */
   let videoDelaySeconds = 0
   if (audioTrack && audioPlan) {
-    audioConfig = audioEncodingConfigFor(preset, audioPlan.channelCount)
+    audioConfig = audioConfigFor(audioPlan.channelCount)
     audioSource = new AudioSampleSource(audioConfig)
     output.addAudioTrack(audioSource, audioMetadata)
 
@@ -498,7 +507,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     // worse than leaving it alone. `null` is an unmeasurable encoder, not a
     // zero-delay one; both go uncompensated, only one of them is right to
     // (review R-03), and the warning is raised by `measureEncoderDelay`.
-    videoDelaySeconds = (await measureEncoderDelay(audioConfig)) ?? 0
+    videoDelaySeconds = (await measureEncoderDelay(audioConfig, ENCODER_DELAY_PROBE)) ?? 0
   }
 
   const timelineSeconds = timeline.timelineSeconds
@@ -511,7 +520,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
   // early: it is where the decode ended, never the start of the part kept.
   let soundEndSeconds: number | null = silentKeep?.decodedEndSeconds ?? null
 
-  const renderer = new BrandingRenderer(shape, options.backgroundColour)
+  const renderer = new ClipRenderer(shape, options.backgroundColour)
 
   // One failing lane must stop the other (VH-37). Both push into the same
   // `Output`, so a lane that keeps feeding one that is already cancelling
@@ -539,7 +548,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
   // track to completion first would make it buffer the whole of that track.
   const feedVideo = async (): Promise<void> => {
     if (opening) {
-      await feedBrandingVideo(opening, videoSource, videoDelaySeconds, renderer, laneSignal)
+      await feedClipVideo(opening, videoSource, videoDelaySeconds, renderer, laneSignal)
     }
 
     if (titleCard && cardSpan) {
@@ -564,7 +573,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
 
     const buildTrack = build ? await build.input.getPrimaryVideoTrack() : null
     const buildSink = buildTrack ? new VideoSampleSink(buildTrack) : null
-    const compositor = buildSink ? new BrandingCompositor(shape) : null
+    const compositor = buildSink ? new OverlayCompositor(shape) : null
     // The build is authored 16:9. A source of another shape gets it centred
     // rather than stretched; whatever it does not cover stays transparent, so
     // the picture shows through there.
@@ -681,7 +690,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     }
 
     if (closing) {
-      await feedBrandingVideo(
+      await feedClipVideo(
         closing,
         videoSource,
         closingOffset + videoDelaySeconds,
@@ -736,7 +745,13 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     }
 
     if (opening) {
-      await feedBrandingAudio(opening, emit, 0, { fadeIn: false, fadeOut: true }, laneSignal)
+      await feedClipAudio(
+        opening,
+        emit,
+        0,
+        { fadeIn: false, fadeOut: true, fadeMs: BOUNDARY_FADE_MS },
+        laneSignal,
+      )
     }
 
     if (titleCard) {
@@ -807,7 +822,13 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     await emitEach(processContent.flush())
 
     if (closing) {
-      await feedBrandingAudio(closing, emit, closingOffset, { fadeIn: true, fadeOut: false }, laneSignal)
+      await feedClipAudio(
+        closing,
+        emit,
+        closingOffset,
+        { fadeIn: true, fadeOut: false, fadeMs: BOUNDARY_FADE_MS },
+        laneSignal,
+      )
     }
     target.close()
   }

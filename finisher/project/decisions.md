@@ -24,6 +24,15 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-250 — Step 6a uses the shared encoders with the Finisher's settings
+
+**Decision:** On the sprint lead's word, step 6 splits into 6a for encoding and 6b for storing and saving. The Finisher uses UVT-34's encoders, probes, capability checks, verdict and clip handling. Its settings stay in `src/config/` so the probe and the job ask for the same encoding.
+**Rationale:** Pre-flight and the encoder take the codec string from the same function. Planning and encoding use the same sound settings. The shared delay probe times the returned sound at its decoded rate and reuses the result only if the output rate and probe settings also match. The Finisher asks for the same rate throughout. Two drawing errors read differently in the shared code. The worker logs them and the problem report shows a person the recent log, so `src/adapters/branding-error.ts` gives them back the Finisher's words. The cases kept here check the Finisher's numbers (VH-250.A8).
+**Assumption:** VH-250.A10 — the delay probe takes its sample rate from `OUTPUT_SAMPLE_RATE` so the rate is stated once — undo: give the probe an independent rate in `src/config/audio.ts`.
+**Assumption:** VH-250.A11 — those two errors are recognised by the shared code's exact words, and a test raises each from the shared code itself — undo: let the shared code take the words from its caller, or drop the adapter if VH-262 keeps no error's words in the log.
+**Supersedes:** none
+**Deferred:** VH-250
+
 ## 2026-12-24 — VH-263 — A save neither writes to nor removes a file it could not read
 
 **Decision:** In `src/media/save.ts`, only `NotFoundError` means nothing is at the chosen destination. Any other failure to read it ends the save there before anything is written, so the file is neither written to nor removed; the result goes by the download route, or the save is cancelled if the person stopped it or the browser reported the read as aborted. Because a file that cannot be read cannot be told from one the person has, nor from the source file.

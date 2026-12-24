@@ -6,11 +6,59 @@
  * count the video and two audio passes, and a job makes six or seven (VH-100).
  */
 
-import { describe, expect, it } from 'vitest'
+import type { Input } from 'mediabunny'
+import { describe, expect, it, vi } from 'vitest'
 
+import * as timing from '../../../shared/media/probe'
+import { encoder } from '../../../shared/media/test-helpers/fake-encoder'
 import { CODEC_PROBE, GAIN_SOLVE } from '../config/audio'
+import { PRESETS, outputShapeFor } from '../config/presets'
 import { AUDIO_STAGE_PASSES, CALIBRATION_PROBE_WARM_UP_FRACTION } from '../config/thresholds'
-import { jobTimeEstimate, warmedUpTiming } from './probe'
+import { calibrationProbe, jobTimeEstimate } from './probe'
+
+vi.mock('mediabunny', async (original) => ({
+  ...(await original<object>()),
+  ...(await import('../../../shared/media/test-helpers/fake-encoder')).fakes,
+}))
+
+const warmedUpTiming = (probe: Parameters<typeof timing.warmedUpTiming>[0]) =>
+  timing.warmedUpTiming(probe, CALIBRATION_PROBE_WARM_UP_FRACTION)
+
+describe('calibrationProbe', () => {
+  // The stand-in sink supplies the frames. All it needs is a track to open.
+  const input = { getPrimaryVideoTrack: () => Promise.resolve({}) } as unknown as Input
+  const shape = outputShapeFor(PRESETS.best, { width: 3840, height: 2160, frameRate: 60 })
+  const options = {
+    input,
+    shape,
+    durationSeconds: 60,
+    fromSeconds: 12,
+    closingSeconds: 0,
+    analysis: null,
+  }
+
+  it('encodes three seconds from the cut with the job’s codec and keyframe interval', async () => {
+    encoder.reset()
+    encoder.videoFrames = 10
+    const result = await calibrationProbe(options)
+    expect(encoder.askedFor).toEqual([12, 15])
+    expect(encoder.videoConfig).toMatchObject({
+      fullCodecString: 'avc1.640034',
+      keyFrameInterval: 2,
+    })
+    expect(result).toMatchObject({ measured: true, framesEncoded: 10 })
+  })
+
+  it('withholds the estimate one frame short of ten', async () => {
+    encoder.reset()
+    encoder.videoFrames = 9
+    expect(await calibrationProbe(options)).toMatchObject({
+      measured: false,
+      framesEncoded: 9,
+      estimatedSeconds: null,
+    })
+  })
+})
 
 // 300 frames a second measured; 60 s kept at 25 fps is 1,500 frames.
 const base = {
@@ -43,6 +91,9 @@ describe('jobTimeEstimate', () => {
     expect(estimate.audioPlanningSeconds).toBeCloseTo(2 * planningPasses, 12)
     // Pass C is one more trip through the chain.
     expect(estimate.audioProcessingSeconds).toBeCloseTo(2 * AUDIO_STAGE_PASSES.chain, 12)
+    // Two seconds a pass, with six refinements and the whole probe budget available.
+    expect(estimate.audioPlanningSeconds).toBe(39)
+    expect(estimate.audioProcessingSeconds).toBe(4)
     // The check reads the finished file's audio once; the closings are silent.
     expect(estimate.verificationSeconds).toBe(2)
     // Six or seven traversals at least: never the two the estimate once counted.
@@ -148,28 +199,14 @@ describe('warmedUpTiming', () => {
   it('skips the same share of a 25 fps and a 30 fps window', () => {
     const skipped = (frames: number): number =>
       frames - warmedUpTiming({ frames, seconds: 1, acceptedAtSeconds: steady(frames, 0.01, 0.005) }).frames
+    expect(CALIBRATION_PROBE_WARM_UP_FRACTION).toBe(1 / 6)
     expect(skipped(91)).toBe(Math.floor(91 * CALIBRATION_PROBE_WARM_UP_FRACTION))
     expect(skipped(91)).toBe(15)
     expect(skipped(75)).toBe(12)
   })
 
-  it('times a steady encode at its own rate, the window unchanged', () => {
-    // No stall: the warm-up neither speeds nor slows a rate that holds still,
-    // and every frame was still encoded inside the same window.
-    const acceptedAtSeconds = steady(90, 0.004, 0.004)
-    const timed = warmedUpTiming({ frames: 90, seconds: 0.36, acceptedAtSeconds })
-    expect(timed.frames / timed.seconds).toBeCloseTo(250, 6)
-  })
-
   it('times a probe of fewer than six frames whole', () => {
     const timed = warmedUpTiming({ frames: 5, seconds: 0.5, acceptedAtSeconds: steady(5, 0.1, 0.1) })
     expect(timed).toEqual({ frames: 5, seconds: 0.5 })
-  })
-
-  it('returns nothing to time for an empty probe, without throwing', () => {
-    expect(warmedUpTiming({ frames: 0, seconds: 0.2, acceptedAtSeconds: [] })).toEqual({
-      frames: 0,
-      seconds: 0.2,
-    })
   })
 })

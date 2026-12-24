@@ -9,6 +9,7 @@
 import { installGlobalErrorCapture, type CapturedError } from '../../../shared/core/diagnostics'
 import { EgressWatch, type EgressReport } from '../../../shared/core/egress'
 import { getLogRecords, log, setMinimumLogLevel } from '../../../shared/core/logger'
+import type { DeviceClass } from '../../../shared/core/media/capability-report'
 import type { ContentClass } from '../../../shared/core/media/content-class'
 import {
   KeptRangeError,
@@ -17,8 +18,14 @@ import {
   type KeptRange,
 } from '../../../shared/core/media/kept-range'
 import { peakRescueTrimDb, verifyOutputAudio } from '../../../shared/core/media/output-verification'
+import { preflightVerdict } from '../../../shared/core/media/preflight'
 import { UnreadableFileError } from '../../../shared/core/media/unreadable-file'
 import { CancelledError, throwIfAborted } from '../../../shared/media/abort'
+import {
+  canEncodeAudio,
+  checkEncodeSupport,
+  inspectCapabilities,
+} from '../../../shared/media/capability'
 import { measureContentClass } from '../../../shared/media/content-class'
 import {
   declaredExtent,
@@ -56,21 +63,16 @@ import {
   CONTENT_CLASS_SETTINGS,
   ENDS_EARLY_MARGIN_SECONDS,
   MADE_LENGTH_LOG_ROUNDING_SCALE,
+  PREFLIGHT_LIMITS,
   REMAKE_ALIVE_INTERVAL_MS,
 } from '../config/thresholds'
 import { KEPT_EDGE_TOLERANCE_SECONDS, KEPT_RANGE_LIMITS } from '../config/trim'
 import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
-import {
-  canEncodeAudio,
-  checkEncodeSupport,
-  inspectCapabilities,
-  type DeviceClass,
-} from '../media/capability'
 import { cardTellsMade } from '../media/ends-early'
 import { OpfsWorkspace, sweepOrphanedJobs } from '../media/opfs'
 import { JobFailureError, classifyFailure, failureReasonFor, type FailureCode } from './failure'
 import { runPipeline } from '../media/pipeline'
-import { preflightVerdict, type PreflightSummary } from '../media/preflight'
+import type { PreflightSummary } from '../media/preflight'
 import { calibrationProbe } from '../media/probe'
 import { brandingAllowanceSeconds, drawTitleCardFrame } from '../media/title-card-frame'
 import { CancellationRegistry } from './cancellation'
@@ -755,18 +757,21 @@ async function handlePreflight(
       projectedOutputBytes: projected,
       audioWarnings,
       madeSeconds,
-      verdict: preflightVerdict({
-        hasWebCodecs: capability.hasWebCodecs,
-        hasOpfs: capability.hasOpfs,
-        isSecureContext: capability.isSecureContext,
-        canDecodeSource,
-        canEncodeH264: encode.supported,
-        canEncodeAac,
-        availableStorageBytes: capability.storage.availableBytes,
-        projectedOutputBytes: projected,
-        isMobileDevice: capability.deviceClass === 'mobile',
-        estimatedSeconds: probe.estimatedSeconds,
-      }),
+      verdict: preflightVerdict(
+        {
+          hasWebCodecs: capability.hasWebCodecs,
+          hasOpfs: capability.hasOpfs,
+          isSecureContext: capability.isSecureContext,
+          canDecodeSource,
+          canEncodeH264: encode.supported,
+          canEncodeAac,
+          availableStorageBytes: capability.storage.availableBytes,
+          projectedOutputBytes: projected,
+          isMobileDevice: capability.deviceClass === 'mobile',
+          estimatedSeconds: probe.estimatedSeconds,
+        },
+        PREFLIGHT_LIMITS,
+      ),
     }
     throwIfAborted(signal)
     post({ kind: 'preflighted', id, summary })

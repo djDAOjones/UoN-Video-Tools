@@ -1,7 +1,7 @@
 /**
  * Which encoder configurations does THIS engine actually support?
  *
- * `capability.ts` asks `VideoEncoder.isConfigSupported` for the exact video
+ * `shared/media/capability.ts` asks `VideoEncoder.isConfigSupported` for the exact video
  * config a job will use, and asks nothing at all about audio beyond whether the
  * `AudioEncoder` constructor exists. A browser that has the class and refuses
  * the config therefore passes pre-flight and fails mid-job — which is what the

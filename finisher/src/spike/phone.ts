@@ -11,7 +11,7 @@
  * `scripts/run-in-engines.mjs` expects: a `#log` that ends with `done`.
  */
 
-import { detectDeviceClass } from '../media/capability'
+import { detectDeviceClass } from '../../../shared/media/device-class'
 import type { SourceReport } from '../../../shared/core/media/source-report'
 import type { PreflightSummary } from '../media/preflight'
 import { verdictText } from '../ui/preflight-panel'

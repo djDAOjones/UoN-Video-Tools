@@ -16,7 +16,7 @@
  *      The first of these passes also encodes a sample of its own output,
  *      and every pass subtracts what that showed the codec costs — so "on
  *      target" means in the delivered file rather than at the encoder's input
- *      (VH-83, `codec-probe.ts`).
+ *      (VH-83, `shared/media/codec-probe.ts`).
  *   C. Apply steps 2-6 with the solved gain.
  *
  * Several passes are the longest wait before the encode starts. Measured on
@@ -49,19 +49,23 @@ import {
 } from '../../../shared/core/media/kept-range'
 import { AudioGapFiller } from '../../../shared/core/media/source-timeline'
 import { toPlanar, toSample } from '../../../shared/media/audio-frames'
+import { applyBoundaryFade } from '../../../shared/media/clips'
+import { CodecProbe, limiterCeilingFor, type CodecCost } from '../../../shared/media/codec-probe'
 import { AudioAnalyser } from '../audio/analyse'
 import {
+  BOUNDARY_FADE_MS,
+  CODEC_PROBE,
   DECODE_DAMAGE,
   GAIN_SOLVE,
   GAP_SILENCE_BLOCK_SECONDS,
   LIMITER,
+  LIMITER_CEILING_SETTINGS,
   MACRO_LEVEL,
   TARGET_INTEGRATED_LUFS,
+  WARNING_THRESHOLDS,
   audioChainSettings,
 } from '../config/audio'
 import type { KeptSilence } from '../core/kept-silence'
-import { applyBoundaryFade } from './branding'
-import { CodecProbe, limiterCeilingFor, type CodecCost } from './codec-probe'
 
 export interface AudioPlan {
   readonly analysis: AudioAnalysis
@@ -386,6 +390,8 @@ export async function planAudio(
       candidateGainDb !== null && encodingFor && !probed && !signal?.aborted
         ? await CodecProbe.open({
             config: encodingFor(channelCount),
+            settings: CODEC_PROBE,
+            clippingDbtp: WARNING_THRESHOLDS.clippingDbtp,
             sampleRate,
             channelCount,
             // The chain returns every frame it is given — the limiter's
@@ -439,7 +445,7 @@ export async function planAudio(
         // by more than the standing allowance would put the finished file over
         // the ceiling and have the job refused at the end (VH-83).
         const ceilingProbedUnder = limiterCeilingDbtp
-        limiterCeilingDbtp = limiterCeilingFor(codec?.overshootDb ?? null)
+        limiterCeilingDbtp = limiterCeilingFor(codec?.overshootDb ?? null, LIMITER_CEILING_SETTINGS)
         // If that moved the ceiling, the loudness just measured belongs to a
         // chain the job will not run: a lower ceiling limits harder. Were it
         // inside tolerance the solver would accept this gain on the strength
@@ -595,6 +601,7 @@ export function createContentAudioProcessor(
       sampleRate,
       fadeIn: options.fadeIn,
       fadeOut: options.fadeOut,
+      fadeMs: BOUNDARY_FADE_MS,
     })
 
     const output = toSample(processed, sampleRate, options.offsetSeconds + chunkStartSeconds)

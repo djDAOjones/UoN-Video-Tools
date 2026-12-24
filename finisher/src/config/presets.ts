@@ -327,7 +327,7 @@ function bitrateFromSource(
 /**
  * Projected output size in bytes. Deliberately an over-estimate: it assumes
  * each encoder that the job will use spends its whole bitrate budget and adds
- * container overhead, so the storage check in `capability.ts` errs toward
+ * container overhead, so the storage check in `shared/media/capability.ts` errs toward
  * refusing a job that would have just fit rather than running out of disk an
  * hour in.
  *
@@ -430,4 +430,16 @@ export function videoEncoderConfigFor(shape: OutputShape): OutputEncoderConfig {
     latencyMode: 'quality',
     avc: { format: 'avc' },
   }
+}
+
+/**
+ * The probe and the job must encode with the codec pre-flight checked (VH-72).
+ * @param shape - The output after applying the preset and source limits.
+ * @returns The codec string for this shape and the interval between keyframes.
+ */
+export function videoEncodingSettingsFor(shape: OutputShape) {
+  return {
+    fullCodecString: videoEncoderConfigFor(shape).codec,
+    keyFrameIntervalSeconds: KEYFRAME_INTERVAL_SECONDS,
+  } as const
 }

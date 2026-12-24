@@ -1,6 +1,6 @@
 # Structure — UoN Video Finisher
 
-<!-- Written by hand on 2026-11-26 (VH-226) in tools/structure.mjs's form: below the repository's root that tool finds no `.git` of its own and walks the folder without the ignores, so it would count `samples/`, `release/` and `_archive/`. Counted with `git ls-files -co --exclude-standard -- finisher/`, its skip list applied (dot files and folders, `project/`, `node_modules/`, `dist/`). Directory counts include descendants; ./ counts root files only. Recounted `./` and the `src/` tree on 2026-12-24 (VH-250 step 3), `src/` and `src/i18n/` again the same day (VH-261), and `src/`, `src/audio/`, `src/media/` and `test/` for step 4. `src/`, its `adapters/`, `config/`, `core/` and `media/`, and `test/` recounted for step 5. -->
+<!-- Written by hand on 2026-11-26 (VH-226) in tools/structure.mjs's form: below the repository's root that tool finds no `.git` of its own and walks the folder without the ignores, so it would count `samples/`, `release/` and `_archive/`. Counted with `git ls-files -co --exclude-standard -- finisher/`, its skip list applied (dot files and folders, `project/`, `node_modules/`, `dist/`). Directory counts include descendants; ./ counts root files only. Recounted `./` and the `src/` tree on 2026-12-24 (VH-250 step 3), `src/` and `src/i18n/` again the same day (VH-261), and `src/`, `src/audio/`, `src/media/` and `test/` for step 4. `src/`, its `adapters/`, `config/`, `core/` and `media/`, and `test/` recounted for step 5. Recounted `src/`, `src/adapters/` and `src/media/` for VH-250 step 6a. -->
 
 | Path | Files | Role |
 | --- | --- | --- |
@@ -24,15 +24,15 @@
 | `reviews/2026-10-25/` | 13,847 | design pass 3, its walker and measurements; two load logs tracked though the log pattern ignores them, on purpose (VH-226) |
 | `reviews/2026-11-25/` | 20 | Phase 9's UX loops, the owner's sheet and the restructure prompt |
 | `scripts/` | 11 | maintainer and gate scripts: placeholders, the temp-directory build, the Xerte package, the cross-engine runner, branding builds, the strings sheet and table |
-| `src/` | 190 | the app |
+| `src/` | 187 | the app |
 | `src/acceptance/` | 5 | the §13 harness, dev-only |
-| `src/adapters/` | 4 | the branding URL resolved for the worker, and the shared file reader with the Finisher's formats and settings, each with its tests |
+| `src/adapters/` | 6 | the branding URL resolved for the worker, the Finisher's words for two drawing errors, and the shared file reader with the Finisher's formats and settings, each with its tests |
 | `src/assets/` | 1 | a note: the logo, Lora and its licence are in `../shared/brand/uon/` (VH-260) |
 | `src/audio/` | 10 | warnings, wrappers for the analyser and true-peak detector, and tests of the Finisher’s settings. The meter and chain are in `../shared/core/audio/` (VH-250 step 4) |
 | `src/config/` | 23 | every tuneable value and the build's edition declaration in `src/config/edition-define.d.ts` |
 | `src/core/` | 5 | the wake lock, the watchdog and the silent part's type; the logger, diagnostics, redaction, egress watch and version are `../shared/core/` (UVT-2) |
 | `src/i18n/` | 10 | the three languages' tables, the binder, the page's key joined to the shared preference, and the translation sheet; the compiler and the number and date writers are `../shared/core/language/` (VH-261) |
-| `src/media/` | 37 | capability, probe, pre-flight, pipeline, branding, OPFS, save. Reading and timing are in `../shared/media/` and `../shared/core/media/` (VH-250 step 5), the audio check in the second |
+| `src/media/` | 32 | calibration, job estimate, pre-flight summary, audio planning, pipeline, branding, OPFS and save. Reading, timing, capability checks, encoders, clips and the verdict are in `../shared/media/` and `../shared/core/media/` (VH-250 steps 5 and 6a), the audio check in the second |
 | `src/offline/` | 6 | the service worker, its registration and the offline file list (VH-161) |
 | `src/spike/` | 14 | maintainer probes, dev-only |
 | `src/styles/` | 1 | `src/styles/app.css`; the brand's tokens are `../shared/brand/uon/`, the Carbon tokens `../shared/styles/` |

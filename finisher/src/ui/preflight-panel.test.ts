@@ -10,11 +10,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { PRESETS, type OutputShape } from '../config/presets'
-import type {
-  PreflightOutcome,
-  PreflightReasonCode,
-  PreflightSummary,
-} from '../media/preflight'
+import type { PreflightOutcome, PreflightReasonCode } from '../../../shared/core/media/preflight'
+import type { PreflightSummary } from '../media/preflight'
 import {
   blockContextFor,
   preflightAnnouncement,
