@@ -54,7 +54,7 @@ the University.
 - Small and cheap: short graphics, the smallest file and the least computation the format allows
 - WCAG 2.2 AAA, and Carbon productive by the Carbon rule in the root brief's Constraints, for the page in every brand pack
 - Three page languages, en-GB, zh-Hans and ms-MY; the graphic's text is whatever the person types, in any script
-- Code copied from the Finisher names its source commit; no shared package until a third app needs one
+- General code comes from `../shared/`, never copied from another tool; what was copied before names its source commit until it moves
 
 ## Out of scope
 
@@ -69,4 +69,4 @@ the University.
 
 ## Signed
 
-- Owner (delegated, not reviewed): Joe, 2026-11-27 — see the parent's PLAN-11, "everything approved"; VNG-14's Carbon lines; PLAN-18's up to three lines and fixed height, on the owner's own words and choices of 2026-12-08
+- Owner (delegated, not reviewed): Joe, 2026-11-27 — see the parent's PLAN-11, "everything approved"; VNG-14's Carbon lines; PLAN-18's up to three lines and fixed height, on the owner's own words and choices of 2026-12-08; PLAN-22's shared base, 2026-12-24
