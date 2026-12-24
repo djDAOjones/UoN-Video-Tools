@@ -44,6 +44,11 @@ Its items are shipped; its close waits on the attended extended run (wish VNG-15
 
 ### The shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 
+### The shared base — the owner's word of 2026-12-24
+
+- [ ] VNG-16 — The page's general parts taken from `../shared/`, this tool's copies deleted — since 2026-12-24 — (from: PLAN-22, 2026-12-24) — blocked: VNG-6, UVT-25
+- [ ] VNG-17 — The brand packs read from `../shared/brand/`, `brands/` deleted — since 2026-12-24 — (from: PLAN-22, 2026-12-24) — blocked: UVT-28
+
 ## Next
 
 The public release.
