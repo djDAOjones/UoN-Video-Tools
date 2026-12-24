@@ -131,7 +131,7 @@ const cutsOf = (text: string): string[] => {
   const cuts: string[] = []
   for (const character of charactersOf(text)) {
     const before = cuts.at(-1)
-    const takesRoom = character === ' ' || isSeen(character) || BLANK_WITH_ROOM.test(character)
+    const takesRoom = character.startsWith(' ') || isSeen(character) || BLANK_WITH_ROOM.test(character)
     const joins = !takesRoom && before !== undefined && before !== ' '
     if (joins) cuts.pop()
     cuts.push(joins ? before + character : character)

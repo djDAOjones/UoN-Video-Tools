@@ -200,6 +200,8 @@ describe('text too long for the style', () => {
 
   it('keeps an accent typed after a space with its space', () => {
     expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} \u0301x`)).toMatchObject({ problems: [{ over: ' \u0301x' }] })
+    // An unseen joiner after the space is one character with it, and the space is still where the line is cut.
+    expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} \u200dx`)).toMatchObject({ problems: [{ over: ' \u200dx' }] })
   })
 
   it('fits to the last pixel either way a row runs', () => {
