@@ -1,9 +1,11 @@
 # shared/
 
-Code two tools need, imported by path, never copied. Owned by the
-parent's ledger (`../project/`, IDs `UVT-n`).
+The base every tool is built on, imported by path, never copied. Owned
+by the parent's ledger (`../project/`, IDs `UVT-n`).
 
-- A file moves here when a second tool needs it, in three green steps: a
+- Code any UoN video tool could use unchanged, by passing in its own
+  settings, words and actions, starts here (PLAN-20). Code a tool already
+  holds moves here whole, in three green steps, and leaves no copy: a
   parent commit adds it in the bytes of the tool that had it; a commit in
   that tool switches its imports and deletes its copy; a commit in the
   other tool takes it up. Where the tool's file also holds what only it
