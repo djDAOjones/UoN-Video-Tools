@@ -96,6 +96,14 @@
 **Supersedes:** none
 **Deferred:** none
 
+## 2026-12-24 — UVT-47 — Name Graphics' three messages for the University style drafted in Chinese and Malay, unreviewed
+
+**Decision:** Name Graphics' three messages for VNG-7's style, its name, the label over the choice and what the page says when the logo does not load, have machine drafts in zh-Hans and ms-MY, from the frozen `shared/i18n/seeds/name-graphics-vng-7.json`, unreviewed. Because the page would otherwise show them in English among its Chinese and Malay.
+**Rationale:** `node scripts/translations.mjs draft` took three of three in each language, none made from English changed since; the register goes from 586 to 589 rows, the 586 unchanged, and Name Graphics' two tables are the only ones written. The drafts keep the words the page already uses, 姓名字幕, 样式, "grafik" and "gaya". It lands with VNG-7's stage 4, whose English it is made from. Digest rule applied, house conventions: code in `shared/` closes with every tool that imports it green.
+**Assumption:** UVT-47.A1 — opened on the sprint lead's word, under the owner's go-wide allowance — undo: revert the item's commits.
+**Supersedes:** none
+**Deferred:** UVT-5
+
 ## 2026-12-24 — UVT-26 — RE in Schools' last three controls are the kit's, and the snapshots change at them
 
 **Decision:** RE in Schools' checkboxes, subtitle and progress bar are the page kit's, which closes the item; its reviewed snapshots change at the help under Announce progress and the bar's name and share, the same words now paragraphs, and at the subtitle, whose empty alert is gone, though the item's criterion allowed a change only at a notice; and the status line says what is wrong with a subtitle, as Carbon's field did. Because the kit's parts have other elements and make no sound.

@@ -17,19 +17,40 @@ export interface GraphicPreviewProps {
   /** The width of the frame the drawing's lengths are in. */
   readonly nativeWidth: number
   readonly drawing: GraphicDrawing | null
+  /** The pack's logo file, loaded or on its way, for a drawing that has its square. */
+  readonly logoPicture?: Promise<HTMLImageElement>
   readonly alternative: string
   readonly instead: string
 }
 
 /** The preview. */
-export function GraphicPreview({ width, height, nativeWidth, drawing, alternative, instead }: GraphicPreviewProps) {
+export function GraphicPreview({ width, height, nativeWidth, drawing, logoPicture, alternative, instead }: GraphicPreviewProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const surface = canvas.current?.getContext('2d')
     if (surface === null || surface === undefined || drawing === null) return
+    // Cleared at once, so a graphic that waits for its logo never leaves the one before it on show under its own words.
     surface.clearRect(0, 0, width, height)
-    drawGraphic(surface, drawing, width / nativeWidth)
-  }, [drawing, width, height, nativeWidth])
+    const draw = (picture?: HTMLImageElement): void => {
+      drawGraphic(surface, drawing, width / nativeWidth, picture)
+    }
+    if (drawing.logo === undefined) {
+      draw()
+      return
+    }
+    // Drawn once the logo is there, and only if the graphic is still this one. A logo that does not load is the form's
+    // to say, in this one's place.
+    let isShown = true
+    logoPicture?.then(
+      (picture) => {
+        if (isShown) draw(picture)
+      },
+      () => undefined,
+    )
+    return () => {
+      isShown = false
+    }
+  }, [drawing, logoPicture, width, height, nativeWidth])
   if (drawing === null)
     return (
       <div className="preview-frame">
