@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-24 — The watcher goes after ten gates without a stop; the item waits only for the owner's trial push
+
+**Decision:** RE in Schools' tests no longer watch for a stopped step: the reporter, its line and the looks at the page are deleted, the browser's switch on a Mac stays. The item stays open for one thing, the owner's trial push of the gate for any branch (`owner-UVT-24-1`, PLAN-26). Because ten of the lander's gates running passed with the switch and nothing caught, the number set for it (UVT-24.A4).
+**Rationale:** The gates are named in `project/items/UVT-24.md`, with what they do not show: the cause stays the likely one. The watcher stood in the pack's copied configuration, one change less to carry at the next refresh. Digest rule applied: house-conventions, the Finisher's (no test deleted, skipped or weakened).
+**Supersedes:** none
+**Deferred:** UVT-24
+
 ## 2026-12-24 — UVT-26 — RE in Schools' last three controls are the kit's, and the snapshots change at them
 
 **Decision:** RE in Schools' checkboxes, subtitle and progress bar are the page kit's, which closes the item; its reviewed snapshots change at the help under Announce progress and the bar's name and share, the same words now paragraphs, and at the subtitle, whose empty alert is gone, though the item's criterion allowed a change only at a notice; and the status line says what is wrong with a subtitle, as Carbon's field did. Because the kit's parts have other elements and make no sound.
