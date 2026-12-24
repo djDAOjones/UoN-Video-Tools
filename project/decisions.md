@@ -34,6 +34,27 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — PLAN-25 — The page kit's missing parts are seven parent items, UVT-38 to UVT-44
+**Decision:** What the tools need and the page kit lacks is built as UVT-38 to UVT-44, side by side, once UVT-25's stage 5 has made an empty place for each. The radios wait for the owner. The Finisher switches to the shared report code before Name Graphics takes it up. Opened under PLAN-20 by the sprint's lead, because each tool's rebuild would otherwise draw its own.
+**Assumption:** PLAN-25.A1 — the seven items are opened without the owner's own word, as the parts PLAN-20's page kit lacks — undo: strike the seven lines.
+**Rationale:** Read, not run: the four tools' pages against the kit at its stage 4, `31b002a9`. Twelve of its 22 gaps are more than one tool's. Codex (gpt-6.3-astra, max) drafted its own cut blind, then read this one four times, the last as staged here, blocking each time on real points, all taken.
+
+What binds all seven, so their files need not repeat it:
+
+- **UVT-25's stage 5 comes first.** Today every new part edits the same six files. It is three commits. (1) Mends by adding alone, changing no default, style or proof the kit has: Carbon's colour for a locked control's words mapped at 7:1; a danger and a secondary button; a notice or question inside a step told apart from it; a list and a heading inside a notice; a Chinese typeface for a Chinese passage on another language's page, a mixin of its own that a page chooses. (2) For each of `checkbox`, `progress-bar`, `text-area`, `select`, `text-field`, `disclosure`, `help-tip`, `dialog`, `report-dialog`, `file-picker` and `trim-range`, an empty place already joined up, shown alone at `?part=<name>`, and a twelfth, `mends`, that proves the first commit; their states, keys and journeys are joined beside `FORMS` in `tests/a11y/page-kit.mjs`, never into it, since its checks assume the first page's order and words. (3) Room in the hand sampling, in `tests/a11y/project.mjs`: each section's address in `sample.routes`, read from the list of sections, and `sample.cap` from 150 to 280. Its builder writes this into UVT-25.
+- **An item writes five places, each only under its own names:** `shared/ui/<name>` with its test, `shared/styles/parts/<name>.scss`, `shared/gallery/parts/<name>.tsx`, `tests/a11y/page-kit/<name>.mjs`, and its own item file; and what its criteria add. No file is in two items.
+- **The lander alone writes the common three:** `project/a11y/coverage.json`, `shared/README.md` and the record. A builder hands over its lines.
+- **Each part is one commit that lands alone,** with every state in its proof section, reviewed snapshots, and the gate at AAA: 7:1 words, 44 px targets, a 3 px focus outline, forced colours, 320 px, text spacing, no reliance on colour. Words, limits and actions are arguments, with no default for a tool's own setting, and no English of Carbon's reaches the page.
+- **Code taken from a tool names its file and commit, and moves in three green steps:** added here, switched and deleted in the tool it came from, taken up by the next.
+- **Types:** `exactOptionalPropertyTypes` is on and Carbon's own properties do not take `undefined`, so an optional one is spread in only when it is there.
+
+**The order:** UVT-38's checkbox, UVT-39 and UVT-40 first, which three tools need; then UVT-41's disclosure, UVT-42's first two commits and UVT-43; then UVT-42's report, the Finisher's switch in its own ledger, and VNG-8's stage 4; UVT-44 beside them. UVT-42's second commit waits for UVT-31, not UVT-25. By path all seven can run at once; the Mac's load and the one lander allow about three.
+
+Left as wishes: PLAN-25.1, the gate and an open dialog, for pm-skills; PLAN-25.2, the radios, and PLAN-25.3, RE in Schools' look, for the owner; PLAN-25.4, UVT-26's words.
+**Items:** UVT-38, UVT-39, UVT-40, UVT-41, UVT-42, UVT-43, UVT-44
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-36 — Name Graphics' preview and making messages drafted in Chinese and Malay, unreviewed
 
 **Decision:** Name Graphics' 21 messages for the graphic's preview, making and saving have machine drafts in zh-Hans and ms-MY, from the frozen `shared/i18n/seeds/name-graphics-vng-6.json`, unreviewed, so VNG-6's page can land with no message missing in either language. On the owner's go-wide word of 2026-12-24, which names these drafts as a wish that may become an item.
