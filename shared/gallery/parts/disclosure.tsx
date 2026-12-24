@@ -84,17 +84,19 @@ const ABOUT = 'example-about'
 const LINES = `kind: example
 address: https://example.org/${'a-long-folder-name/'.repeat(6)}example`
 
-/** A sentence with its link where the language puts it. */
-function Sentence({ text, link, to }: { readonly text: Linked; readonly link: string; readonly to: string }) {
+/** A sentence with its link where the language puts it; with nowhere to lead, the link's words alone. */
+function Sentence({ text, link, to }: { readonly text: Linked; readonly link: string; readonly to: string | undefined }) {
   return (
     <p>
       {messageParts(text, ['link']).map((part) =>
-        'slot' in part ? (
+        'text' in part ? (
+          part.text
+        ) : to === undefined ? (
+          link
+        ) : (
           <a key="link" href={to}>
             {link}
           </a>
-        ) : (
-          part.text
         ),
       )}
     </p>
@@ -104,6 +106,9 @@ function Sentence({ text, link, to }: { readonly text: Linked; readonly link: st
 /** The section. */
 export function DisclosureProof({ query }: PartProps) {
   const asked = query.get('lang')
+  // Without its link for the pack's checks of a closed panel, which count a link they could measure though no key or
+  // screen reader comes to it; the page kit's own journey walks past a closed panel that holds one.
+  const help = query.get('link') === 'none' ? undefined : 'https://example.org/help'
   const [shown, setShown] = useState(OFFERED.find((tag) => tag === asked) ?? DEFAULT_LANGUAGE)
   const { leads, about, step, made } = WORDS[shown]
   // The page takes the language, as a tool's does; its title, which is in English on every part's page, keeps its own.
@@ -117,7 +122,7 @@ export function DisclosureProof({ query }: PartProps) {
       <Sentence {...leads} to={`#${ABOUT}`} />
       <Disclosure id={ABOUT} title={about.title}>
         <p>{about.first}</p>
-        <Sentence {...about.second} to="https://example.org/help" />
+        <Sentence {...about.second} to={help} />
         <Heading>{about.heading}</Heading>
         <ul>
           {about.points.map((point) => (

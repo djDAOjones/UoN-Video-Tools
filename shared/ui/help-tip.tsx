@@ -39,10 +39,21 @@ export function HelpTip({ id, label, beside, children }: HelpTipProps) {
     const [mark, words] = [button.current, tip.current]
     if (!isOpen || mark === null || words === null) return undefined
     // A press on something else moves focus as the mouse goes down. Closed then, the tip would draw the page up under
-    // the pointer, and the press would end on another thing and do nothing: the click that ends it closes the tip.
+    // the pointer, and the press would end on another thing and do nothing. So focus that leaves during a press closes
+    // the tip once the press is over: after its click, or, where it became a drag, which has none, as the drag ends.
     let isPressing = false
-    const onMouse = (event: MouseEvent) => {
-      isPressing = event.type === 'mousedown' && event.button === MAIN_BUTTON
+    let hasLeft = false
+    let afterClick: number | undefined
+    const settle = () => {
+      isPressing = false
+      if (hasLeft) setIsOpen(false)
+    }
+    const onMouseDown = (event: MouseEvent) => {
+      isPressing = event.button === MAIN_BUTTON
+    }
+    const onMouseUp = () => {
+      isPressing = false
+      afterClick = window.setTimeout(settle)
     }
     const onKey = (event: KeyboardEvent) => {
       isPressing = false
@@ -52,19 +63,23 @@ export function HelpTip({ id, label, beside, children }: HelpTipProps) {
       if (isBack) mark.focus()
     }
     const onFocus = (event: FocusEvent) => {
-      if (!isPressing && focusClosesTip(event.target, mark, words)) setIsOpen(false)
+      hasLeft = focusClosesTip(event.target, mark, words)
+      if (hasLeft && !isPressing) setIsOpen(false)
     }
     const onClick = (event: MouseEvent) => {
       if (focusClosesTip(event.target, mark, words)) setIsOpen(false)
     }
-    document.addEventListener('mousedown', onMouse, true)
-    document.addEventListener('mouseup', onMouse, true)
+    document.addEventListener('mousedown', onMouseDown, true)
+    document.addEventListener('mouseup', onMouseUp, true)
+    document.addEventListener('dragend', settle, true)
     document.addEventListener('keydown', onKey)
     document.addEventListener('focusin', onFocus)
     document.addEventListener('click', onClick)
     return () => {
-      document.removeEventListener('mousedown', onMouse, true)
-      document.removeEventListener('mouseup', onMouse, true)
+      window.clearTimeout(afterClick)
+      document.removeEventListener('mousedown', onMouseDown, true)
+      document.removeEventListener('mouseup', onMouseUp, true)
+      document.removeEventListener('dragend', settle, true)
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('focusin', onFocus)
       document.removeEventListener('click', onClick)

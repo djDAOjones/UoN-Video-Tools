@@ -23,17 +23,17 @@ export function HelpTipProof() {
       <HelpTip id="example-format" label="About the format" beside={<p>Saves the example in a format that plays on every computer.</p>}>
         <p>The example is one file, which holds its picture and its sound.</p>
         <p>
-          If a computer cannot open it, see <a href="https://example.org/format">the page about opening the example on an older computer</a>, which has other ways.
+          If it will not open, see <a href="https://example.org/format">opening the example on an older computer</a>.
         </p>
       </HelpTip>
-      <p style={{ marginBlockStart: 'var(--spacing-05)' }}>
+      <div id="example-save" style={{ marginBlockStart: 'var(--spacing-05)' }}>
         <Button onClick={() => setSaves(saves + 1)}>Save the example</Button>
-      </p>
+      </div>
       <StatusLine className="gallery-status" says={saves === 0 ? '' : `Saved: ${saves}.`} />
       <Heading className="gallery-heading">Beside a field</Heading>
       <Step number={1} id="example-step" title="Name the example">
         <HelpTip id="example-title-tip" label="About the title" beside={<TextField id="example-title" label="Title" value={title} onType={setTitle} />}>
-          <p>The title is drawn over the first picture, and is read out where the example is listed.</p>
+          <p>The title is drawn over the first picture, and read out in the list.</p>
         </HelpTip>
       </Step>
     </>

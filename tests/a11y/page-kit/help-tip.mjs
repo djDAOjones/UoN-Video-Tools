@@ -5,12 +5,12 @@ import { measure } from './mends.mjs';
 
 const TIPS = {
   format: { id: '#example-format', name: 'About the format', words: ['The example is one file, which holds its picture and its sound.'] },
-  title: { id: '#example-title-tip', name: 'About the title', words: ['The title is drawn over the first picture, and is read out where the example is listed.'] },
+  title: { id: '#example-title-tip', name: 'About the title', words: ['The title is drawn over the first picture, and read out in the list.'] },
 };
 const BESIDE = 'Saves the example in a format that plays on every computer.';
-const LINK = 'the page about opening the example on an older computer';
+const LINK = 'opening the example on an older computer';
 const button = (tip) => `button[aria-controls="${TIPS[tip].id.slice(1)}"]`;
-const SAVE = 'main p > button';
+const SAVE = '#example-save > button';
 const FIELD = '#example-title';
 
 // Both closed; the one beside words open; the one beside the field open.
@@ -32,12 +32,11 @@ const snapshot = ({ open, saved = '' }) => `
   - button "${TIPS.format.name}"${expanded(open, 'format')}: "?"${open === 'format' ? `
   - paragraph: ${TIPS.format.words[0]}
   - paragraph:
-    - text: If a computer cannot open it, see
+    - text: If it will not open, see
     - link "${LINK}":
       - /url: https://example.org/format
-    - text: ", which has other ways."` : ''}
-  - paragraph:
-    - button "Save the example"
+    - text: .` : ''}
+  - button "Save the example"
   - status${saved && `: "${saved}"`}
   - heading "Beside a field" [level=2]
   - region "1. Name the example":
@@ -57,18 +56,38 @@ const read = (page) => page.evaluate((tips) => {
     if (shown !== said) throw new Error(`${id} is ${shown ? '' : 'not '}shown and its button says ${said}`);
     return shown;
   }).map(([name]) => name);
+  if (open.length > 1) throw new Error(`${open.join(' and ')} are open at once`);
   const e = document.activeElement;
   return { open: open[0] ?? null, on: !e || e === document.body ? null : (e.getAttribute('aria-label') ?? (e.labels?.[0] ?? e).textContent.trim()), said: document.querySelector('.gallery-status').textContent };
 }, TIPS);
 
+// The most characters on a line of an open tip, had it a paragraph as long as any (1.4.8). The section's own are short:
+// the pack's check takes a closed tip's paragraph, which has no lines, for one line of all its characters.
+const longestLine = (page, id) => page.evaluate((selector) => {
+  const words = document.querySelector(selector);
+  const long = words.appendChild(document.createElement('p'));
+  long.textContent = 'The example is one file, which holds its picture and its sound. '.repeat(8);
+  const range = document.createRange();
+  const lines = new Map();
+  for (let i = 0; i < long.firstChild.length; i += 1) {
+    range.setStart(long.firstChild, i);
+    range.setEnd(long.firstChild, i + 1);
+    const top = Math.round(range.getBoundingClientRect().top);
+    lines.set(top, (lines.get(top) ?? 0) + 1);
+  }
+  long.remove();
+  return lines.size > 1 ? Math.max(...lines.values()) : Infinity;
+}, id);
+
 // What is not as the styles have it, in words: each "?" a square target beside what it explains, never under it; the
-// open words beneath both, inside the page, over nothing, with what follows below them; the open "?" filled.
+// open words beneath both, inside the page, over nothing, with what follows below them, no line of them over 80
+// characters; the open "?" filled.
 const faults = async (page, open) => {
   const boxes = await page.evaluate((tips) => Object.entries(tips).map(([name, { id }]) => {
     const words = document.querySelector(id);
     const tip = words.closest('.help-tip');
     const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
-    const next = name === 'format' ? document.querySelector('main p > button') : null;
+    const next = name === 'format' ? document.querySelector('#example-save > button') : null;
     return { name, beside: box(tip.querySelector('.help-tip-beside')), mark: box(tip.querySelector('button')), words: box(words), next: next && box(next), position: getComputedStyle(words).position, wide: document.documentElement.clientWidth };
   }), TIPS);
   const wrong = [];
@@ -76,6 +95,8 @@ const faults = async (page, open) => {
     if (mark.right - mark.left < 44 || mark.bottom - mark.top < 44 || mark.left < beside.right || mark.top >= beside.bottom || mark.bottom <= beside.top || mark.right > wide) wrong.push(`the "?" of ${name} is not beside what it explains`);
     if (name === open && (position !== 'static' || words.top < Math.max(mark.bottom, beside.bottom) || words.right > wide || (next && next.top < words.bottom))) wrong.push(`the words of ${name} do not stand in the page's flow`);
   }
+  const longest = open ? await longestLine(page, TIPS[open].id) : 0;
+  if (longest > 80) wrong.push(`the words of ${open} run to ${longest} characters a line`);
   if (await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) return wrong;
   const marks = await measure(page, Object.keys(TIPS).map(button));
   const grounds = await measure(page, ['main', '.step']);
@@ -106,16 +127,14 @@ const pressed = async (page) => {
 };
 
 // A tip closes as focus lands elsewhere, so an open one is reached by the walk only where nothing focusable stands
-// before it: the words' own, whose "?" is the page's first control. The field's holds nothing to reach.
+// before it: the words' own, whose "?" is the page's first control. The field's holds nothing to reach. It is opened by
+// a press the page makes, not the pointer, so focus stays at the top: put back there by hand, it would close the tip.
 const prove = (open, toTop) => async (page) => {
   await page.locator(button('format')).waitFor();
+  await page.mouse.move(0, 0); // A check before this one can leave the pointer where a "?" is drawn, filled under it.
   const wrong = open ? [] : await pressed(page);
-  if (open) {
-    await page.locator(button(open)).click();
-    await page.mouse.move(0, 0);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await toTop(page);
-  }
+  if (open) await page.locator(button(open)).evaluate((e) => e.click());
+  else await toTop(page);
   wrong.push(...(await faults(page, open)));
   if ((await read(page)).open !== open) wrong.push(`the tip open is not ${open}`);
   if (wrong.length) throw new Error(`the tips are not drawn as they should be: ${wrong.join('; ')}`);
@@ -236,6 +255,21 @@ export const helpTip = ({ path, setup, toTop, same }) => ({
         await fresh();
         await page.locator('h1').click();
         await see('a press outside', [null, null]);
+        // Two presses whose click never comes to the page: one kept by the control it was on, and one that became a drag.
+        await fresh();
+        await page.locator(SAVE).evaluate((e) => e.addEventListener('click', (event) => event.stopPropagation()));
+        await page.locator(SAVE).click();
+        await page.waitForFunction((id) => document.querySelector(id).hidden, words, { timeout: 2_000 }).catch(() => {});
+        await see('a press kept from the page', [null, 'Save the example']);
+        await fresh();
+        await page.locator('h1').evaluate((e) => { e.tabIndex = -1; e.draggable = true; });
+        await page.locator('h1').hover();
+        await page.mouse.down();
+        await see('a drag not yet begun', ['format', 'Help tip']);
+        await page.mouse.move(400, 300, { steps: 5 });
+        await page.mouse.up();
+        await page.waitForFunction((id) => document.querySelector(id).hidden, words, { timeout: 2_000 }).catch(() => {});
+        await see('a drag', [null, 'Help tip']);
         record('2.4.3', Object.values(steps).every((s) => s.ok), `the tip opens by a press alone, keeps focus on its button, and closes as focus, Escape or a press leaves it: ${JSON.stringify(steps)}`);
       },
     },

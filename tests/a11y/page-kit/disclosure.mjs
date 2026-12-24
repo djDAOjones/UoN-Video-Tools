@@ -1,6 +1,6 @@
 // The opening panel's declarations (UVT-41), which page-kit.mjs joins to its own: shared/gallery/parts/disclosure.tsx,
 // closed and, where the page's address asks for it, open, in each scheme and between them each language.
-/* global document, window, getComputedStyle, matchMedia -- in the callbacks page.evaluate runs in the browser */
+/* global document, window, Event, getComputedStyle, matchMedia, requestAnimationFrame -- in the callbacks page.evaluate runs in the browser */
 import { measure } from './mends.mjs';
 
 const ABOUT = '#example-about';
@@ -37,7 +37,10 @@ const WORDS = {
   },
 };
 
-// The states: both panels closed, or the first opened by the address and the second by a press.
+// The states: both panels closed, or the first opened by the address and the second by a press. The closed ones' first
+// panel holds no link: Chrome gives what is in a closed panel a size, so the pack's Tab walk counts a link there as one
+// to be reached and its label check finds one with no name, though it is rightly neither reached nor named. The order
+// journey walks past a closed panel that holds one.
 const FORMS = {
   'page-kit-disclosure': { scheme: 'light', lang: 'en-GB', open: false },
   'page-kit-disclosure-dark': { scheme: 'dark', lang: 'ms-MY', open: false },
@@ -45,15 +48,17 @@ const FORMS = {
   'page-kit-disclosure-open-dark': { scheme: 'dark', lang: 'zh-Hans', open: true },
 };
 
-const quoted = (text) => (/[:"]/.test(text) ? JSON.stringify(text) : text);
+const quoted = (text) => (/[:"]|^[,[\]{}]/.test(text) ? JSON.stringify(text) : text);
 const linked = (indent, [before, link, after], url) => `${indent}- paragraph:
 ${indent}  - text: ${quoted(before)}
 ${indent}  - link "${link}":
 ${indent}    - /url: ${url}
 ${indent}  - text: ${quoted(after)}`;
+// The sentence whose link is words alone, a space each side of them where the language has one.
+const joined = ([before, link, after], lang) => `${before}${lang === 'zh-Hans' ? '' : ' '}${link}${after}`;
 // Captured with Playwright's ariaSnapshot from the gate's own build, 2026-12-24, and reviewed against the section: a
 // panel is a group, its heading there open or shut, at the level of its place, and its words only when it is open.
-const snapshot = ({ lang, about, made, switched = '' }) => {
+const snapshot = ({ lang, about, made, link, switched = '' }) => {
   const w = WORDS[lang];
   return `
 - main:
@@ -66,7 +71,7 @@ ${linked('  ', w.leads, `"${ABOUT}"`)}
   - group:
     - heading "${w.about}" [level=2]${about ? `
     - paragraph: ${w.first}
-${linked('    ', w.second, 'https://example.org/help')}
+${link ? linked('    ', w.second, 'https://example.org/help') : `    - paragraph: ${quoted(joined(w.second, lang))}`}
     - heading "${w.heading}" [level=3]
     - list:
 ${w.points.map((point) => `      - listitem: ${point}`).join('\n')}` : ''}
@@ -79,6 +84,13 @@ ${w.points.map((point) => `      - listitem: ${point}`).join('\n')}` : ''}
 };
 
 const isOpen = (page, panel) => page.locator(panel).evaluate((e) => e.open);
+// A link followed is done with: the browser takes focus off the page as it follows one, and only then is it known where
+// focus ends.
+const followed = (page) => page.evaluate(() => new Promise((done) => {
+  let frames = 10;
+  const next = () => { frames -= 1; if (frames) requestAnimationFrame(next); else done(); };
+  requestAnimationFrame(next);
+}));
 // The focused control: a panel's summary by the panel's place, any other by its words; null on the page itself.
 const reached = (page) => page.evaluate(() => {
   const e = document.activeElement;
@@ -141,17 +153,18 @@ const follow = {
   name: 'be brought to the first panel, open, by the link that leads to it',
   run: async ({ page }) => {
     await page.locator(LEAD).click();
+    await followed(page);
     return (await isOpen(page, ABOUT)) && (await reached(page)) === 'panel 1';
   },
 };
 
 export const disclosure = ({ path, setup, toTop, same }) => ({
   states: Object.entries(FORMS).map(([name, { scheme, lang, open }]) => {
-    const drawn = { lang, about: open, made: open };
+    const drawn = { lang, about: open, made: open, link: open };
     const other = lang === 'ms-MY' ? 'zh-Hans' : 'ms-MY';
     return {
       name,
-      path: path('disclosure', `&lang=${lang}`),
+      path: path('disclosure', `&lang=${lang}${open ? '' : '&link=none'}`),
       setup: setup(scheme, prove(open, toTop)),
       snapshot: snapshot(drawn),
       keeps: {
@@ -193,8 +206,14 @@ export const disclosure = ({ path, setup, toTop, same }) => ({
       rows: ['2.4.3'],
       run: async ({ page, open, record, tab }) => {
         const walked = [];
-        for (const [state, form] of Object.entries(FORMS)) {
-          await open(state);
+        const walks = [...Object.entries(FORMS), ['a closed panel that holds a link', { lang: 'en-GB', open: false }]];
+        for (const [state, form] of walks) {
+          if (state in FORMS) await open(state);
+          else {
+            await page.goto('about:blank');
+            await page.goto(path('disclosure', '&lang=en-GB'));
+            await page.locator(HELP).waitFor({ state: 'attached' });
+          }
           const w = WORDS[form.lang];
           const due = [...Object.values(NAMES), w.leads[1], 'panel 1', ...(form.open ? [w.second[1]] : []), 'panel 2'];
           const got = [];
@@ -202,22 +221,37 @@ export const disclosure = ({ path, setup, toTop, same }) => ({
             await tab();
             got.push(await reached(page));
           }
-          walked.push({ state, ok: same(got, due), got });
+          // What Tab passes a screen reader passes too: a link in a closed panel is in neither's way.
+          const links = await page.locator(ABOUT).getByRole('link').count();
+          walked.push({ state, ok: same(got, due) && links === (form.open ? 1 : 0), got, links });
         }
-        const arrived = () => page.evaluate((selector) => {
+        const arrived = async () => {
+          await followed(page);
+          return page.evaluate(landed, ABOUT);
+        };
+        const landed = (selector) => {
           const panel = document.querySelector(selector);
           const [bar, style] = [panel.querySelector('summary').getBoundingClientRect(), getComputedStyle(panel.querySelector('summary'))];
           const room = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
           return { open: panel.open, focused: document.activeElement === panel.querySelector('summary'), whole: bar.top - room >= 0 && bar.bottom + room <= window.innerHeight };
-        }, ABOUT);
+        };
         const brought = { open: true, focused: true, whole: true };
-        // A window too short for the page, so a panel that is not scrolled to is not seen.
-        await page.setViewportSize({ width: 1280, height: 320 });
+        // A window too short to show the first panel's summary from the top, so a panel not scrolled to is not whole.
+        await page.setViewportSize({ width: 1280, height: 180 });
         const asked = {};
         await page.goto('about:blank');
         await page.goto(path('disclosure', ABOUT));
         await page.locator(ABOUT).waitFor();
         asked.loading = await arrived();
+        // As on a page drawn once the browser has looked for the address: nothing but the panel brings the reader to it.
+        await toTop(page);
+        await page.evaluate(() => { window.scrollTo(0, 0); window.dispatchEvent(new Event('hashchange')); });
+        asked.late = await arrived();
+        // The same address with a character of it encoded, as a browser writes one that is not English.
+        await page.goto('about:blank');
+        await page.goto(path('disclosure', ABOUT.replace('-', '%2D')));
+        await page.locator(ABOUT).waitFor();
+        asked.encoded = await arrived();
         await page.goto('about:blank');
         await page.goto(path('disclosure'));
         await page.locator(ABOUT).waitFor();
@@ -235,8 +269,29 @@ export const disclosure = ({ path, setup, toTop, same }) => ({
         await page.keyboard.press('Enter');
         await page.waitForFunction((selector) => document.querySelector(selector).open, ABOUT, { timeout: 2_000 }).catch(() => {});
         asked.again = await arrived();
-        const ok = walked.every((w) => w.ok) && Object.values(asked).every((a) => same(a, brought)) && [before, another, closed].every((a) => !a.open);
-        record('2.4.3', ok, `Tab reaches each control in order, an open panel's among them, and the address opens its panel and brings the reader to it: ${JSON.stringify({ walked, asked, before, another, closed })}`);
+        // Pressed where what is round it keeps the press from the page, and where it is for the whole window, which this
+        // is; a link for another tab, by its own word or the page's, and one refused, leave the panel closed.
+        const pressed = async (kind) => {
+          await page.locator(ABOUT).evaluate((e) => { e.open = false; });
+          await page.locator(LEAD).evaluate((e, how) => {
+            if (how === 'kept') e.parentElement.addEventListener('click', (event) => event.stopPropagation(), { once: true });
+            if (how === 'refused') e.addEventListener('click', (event) => event.preventDefault(), { once: true });
+            e.target = { 'another tab': 'example-tab', 'the whole window': '_top' }[how] ?? '';
+            if (how === "the page's own tab") document.head.appendChild(document.createElement('base')).target = 'example-tab';
+            e.focus();
+          }, kind);
+          const tab = kind.endsWith('tab') ? page.context().waitForEvent('page') : null;
+          await page.keyboard.press('Enter');
+          await (await tab)?.close();
+          const seen = await arrived();
+          await page.evaluate(() => document.querySelector('base')?.remove());
+          return seen;
+        };
+        asked.kept = await pressed('kept');
+        asked.top = await pressed('the whole window');
+        const [elsewhere, based, refused] = [await pressed('another tab'), await pressed("the page's own tab"), await pressed('refused')];
+        const ok = walked.every((w) => w.ok) && Object.values(asked).every((a) => same(a, brought)) && [before, another, closed, elsewhere, based, refused].every((a) => !a.open);
+        record('2.4.3', ok, `Tab reaches each control in order, an open panel's among them, and the address opens its panel and brings the reader to it: ${JSON.stringify({ walked, asked, before, another, closed, elsewhere, based, refused })}`);
       },
     },
     {

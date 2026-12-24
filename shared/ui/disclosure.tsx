@@ -22,6 +22,27 @@ export interface DisclosureProps {
   readonly id?: string
 }
 
+/** Whether the page's address asks for `id`, looked for as the browser looks: its end as written, then decoded. */
+function isAskedFor(id: string): boolean {
+  const asked = window.location.hash.slice(1)
+  if (asked === id) return true
+  if (document.getElementById(asked) !== null) return false
+  try {
+    return decodeURIComponent(asked) === id
+  } catch {
+    return false // A stray "%", which decodes to nothing.
+  }
+}
+
+/** Whether `link`, by its own target or the page's, opens in this window and not in another tab or frame. */
+function opensHere(link: HTMLAnchorElement): boolean {
+  const target = link.target || document.querySelector<HTMLBaseElement>('base[target]')?.target || '_self'
+  const name = target.toLowerCase()
+  if (name === '_top') return window.top === window
+  if (name === '_parent') return window.parent === window
+  return name === '_self' || target === window.name
+}
+
 /**
  * The panel, closed at first. From then on whether it is open is the
  * browser's to hold and never a property here, so new words, as on a change
@@ -33,20 +54,33 @@ export function Disclosure({ title, children, id }: DisclosureProps) {
   useEffect(() => {
     if (id === undefined) return undefined
     const openIfAsked = () => {
-      if (window.location.hash !== `#${id}` || panel.current === null) return
+      if (!isAskedFor(id) || panel.current === null) return
       panel.current.open = true
       // React draws the panel after the browser has looked for the address, so the reader is brought here: focus, for
       // the keys and a screen reader, and as much of the panel as the window holds.
       summary.current?.focus({ preventScroll: true })
       panel.current.scrollIntoView()
     }
+    // A link to the panel pressed again, once it was closed, leaves the address as it was, and not every browser tells
+    // of that: Firefox does not. Caught before anything on the page can keep the press to itself, and acted on two
+    // frames later, unless something refused it: by then the browser has followed the link, which takes focus off the
+    // page, in Firefox after a moment. A press that opens another tab or saves a file is not for here.
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest('a') : null
+      if (link?.href !== window.location.href || !opensHere(link) || link.hasAttribute('download')) return
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (!event.defaultPrevented) openIfAsked()
+        })
+      })
+    }
     openIfAsked()
-    // A link to the panel pressed again leaves the address as it was, which `popstate` tells and `hashchange` does not.
     window.addEventListener('hashchange', openIfAsked)
-    window.addEventListener('popstate', openIfAsked)
+    document.addEventListener('click', onClick, true)
     return () => {
       window.removeEventListener('hashchange', openIfAsked)
-      window.removeEventListener('popstate', openIfAsked)
+      document.removeEventListener('click', onClick, true)
     }
   }, [id])
   return (

@@ -15,6 +15,8 @@
     border: var(--border-width) solid var(--border-subtle);
     background: var(--layer-01);
     overflow-wrap: anywhere;
+    // Brought into view by the page's address, it stops short of the window's edge, its summary's outline whole (2.4.13).
+    scroll-margin-block: var(--spacing-06);
   }
 
   // On a step, whose ground is the panel's own, it takes the layer above, and the step's gaps are its room.
@@ -64,9 +66,10 @@
     line-height: var(--line-height-heading-03);
   }
 
-  // Clear of the summary's focus outline.
+  // Clear of the summary's focus outline, by room that is no part of it, so nothing of it touches the summary (2.4.12).
   .disclosure-body {
-    padding: var(--spacing-03) var(--spacing-05) var(--spacing-05);
+    margin-block-start: var(--spacing-03);
+    padding: 0 var(--spacing-05) var(--spacing-05);
   }
 
   // Running text at the measure, a blank line between paragraphs (1.4.8).
