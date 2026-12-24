@@ -352,3 +352,117 @@
     gap: var(--spacing-05);
   }
 }
+
+/// A numbered step (`ui/step.tsx`): a panel, its parts in a column, its heading Carbon's heading-03.
+@mixin step {
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-06);
+    margin: 0 0 var(--spacing-06);
+    padding: var(--spacing-06);
+    border: var(--border-width) solid var(--border-subtle);
+    background: var(--layer-01);
+  }
+
+  .step > * {
+    margin: 0;
+  }
+
+  .step-title {
+    font-family: var(--font-heading);
+    font-size: var(--type-heading-03);
+    font-weight: var(--type-weight-heading);
+    line-height: var(--line-height-heading-03);
+  }
+
+  // The number is part of the heading's text, quieter than its words.
+  .step-number {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // A choice's ring beyond its focus outline is the panel's ground here, not the page's.
+  .step .segment:focus-visible {
+    box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-outline-width)) var(--layer-01);
+  }
+
+  @media (forced-colors: active) {
+    .step .segment:focus-visible {
+      box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-outline-width)) Canvas;
+    }
+  }
+}
+
+/// The form's fields (`ui/text-field.tsx`, `ui/field-group.tsx`) and a choice's help, over Carbon's `form` and
+/// `text-input`.
+@mixin fields {
+  .help {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .segmented > .help {
+    margin-block-start: var(--spacing-03);
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-05);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .field-group > legend {
+    padding: 0;
+    font-weight: var(--type-weight-emphasis);
+  }
+
+  // The fields stop at the measure, as the words beside them do; the typed text at the body's size, and every one at
+  // least the target's height, over Carbon's 40 px (WCAG 2.5.5).
+  .cds--text-input-wrapper {
+    max-width: var(--measure);
+  }
+
+  .cds--text-input-wrapper .cds--text-input {
+    min-block-size: var(--target-min);
+    background: var(--layer-02);
+    font-size: var(--type-body);
+  }
+
+  .cds--text-input-wrapper .cds--label,
+  .cds--text-input-wrapper .cds--form__helper-text,
+  .cds--text-input-wrapper .cds--form-requirement {
+    font-size: var(--type-body-compact);
+    line-height: var(--line-height-body);
+  }
+
+  // A problem's words, all shown however long: Carbon caps their height, by a rule this one must outrank.
+  .cds--text-input-wrapper [data-invalid] ~ .cds--form-requirement.cds--form-requirement {
+    max-block-size: none;
+    overflow-wrap: anywhere;
+  }
+
+  // Carbon's mark on a refused field sits inside the field's box: a press on it reaches the field.
+  .cds--text-input__invalid-icon {
+    pointer-events: none;
+  }
+}
+
+/// Read out, not seen: words also shown where they belong. Hidden by its shape, not cut to a pixel, so its words are
+/// never squeezed into one.
+@mixin visually-hidden {
+  .visually-hidden {
+    position: absolute;
+    inset-inline-start: 0;
+    inline-size: 20ch;
+    margin: 0;
+    padding: 0;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+}
