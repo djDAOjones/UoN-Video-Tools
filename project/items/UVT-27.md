@@ -21,7 +21,7 @@ and delete its copies (VH-260).
 
 Updated: 2026-12-24
 
-Next step: stage 2, once VH-260 is on main.
+Next step: None.
 
 Open question: None.
 
@@ -36,3 +36,4 @@ Open question: None.
 ## Notes
 
 - 2026-12-24 — Stage 1. The four files moved by `git mv`, the lobbies' build, the lobby mock-ups and RE in Schools following in the same commit. Two readers the plan did not name: `project/items/UVT-11.md` linked to the Finisher's token file, a dead link once VH-260 deletes it; and RE in Schools' `re-schools/src/config/card.ts`, `re-schools/src/ui/theme.scss` and `re-schools/tests/a11y/project.mjs` named the old path in comments. One byte added to each of the four files, in a copy, failed the test each time. Codex approved the stage; its wording points are taken, its two others are wish UVT-27.1.
+- 2026-12-24 — Stage 2 and the close. VH-260 took the Finisher's three switches (`2400a2e7`, `f55e30c4`, `b012ed84`), so the shared READMEs name it as a reader and `shared/` holds the one copy but for Name Graphics' own changed pack, UVT-28's and VNG-17's to join. RE in Schools' whole check ran green on the pair, its snapshots unchanged. Every criterion met. The owner's words still in force for it, typed to the sprint's lead on 2026-12-24: "yes to all, but note to review each later in the project" (PLAN-23, whose wish line keeps the review).

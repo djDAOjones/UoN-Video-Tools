@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## The shared base — the owner's word of 2026-12-24
+
+- UVT-27 — the University's brand kept once, in `shared/brand/uon/`, its bytes unchanged and each file held to a fixed SHA-256; the lobbies, RE in Schools (its logo and colours) and, by VH-260, the Finisher read it, their built pages drawn as before (2026-12-24) — see decisions
+
 ## pm-skills 5.1.7 — the owner's word of 2026-12-23
 
 - REFRESH-517 — the project runs pm-skills 5.1.7, canon's ca80af0, from 5.1.6: the intake verb and the stamp replaced; the JSDoc type check and digest kept, their upkeep now the project's; a landing here still runs `check <ID> --fresh`; no hook, setting or signed file touched (2026-12-23) — see decisions

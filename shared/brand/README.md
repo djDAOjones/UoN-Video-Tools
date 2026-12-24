@@ -39,8 +39,7 @@ public repository. The body text uses Arial, the brand's stated substitute.
 
 ## Who reads it
 
-The lobbies and RE in Schools. The Finisher switches from its own copies in its
-VH-260. Name Graphics' UoN pack is a changed copy of its own (VNG-2), until its
-VNG-17.
+The lobbies, RE in Schools and, since VH-260, the Finisher. Name Graphics' UoN
+pack is a changed copy of its own (VNG-2), until its VNG-17.
 
 These files are not covered by the repository's MIT licence.
