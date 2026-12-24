@@ -1,3 +1,28 @@
-// Two-line field: its styles, for `ui/text-field.tsx` (UVT-40). Empty until it is built.
+// Two-line field: its styles, for `ui/text-field.tsx` where it keeps its help in view or is locked (UVT-40), over
+// `fields` in `page.scss` and Carbon's `text-input`, which every field has.
 @mixin styles {
+  // The help that stays, in the size of the words it stands beneath.
+  .text-field-two-line {
+    max-width: var(--measure);
+  }
+
+  .text-field-two-line > .help {
+    margin-block-start: var(--spacing-02);
+    font-size: var(--type-body-compact);
+  }
+
+  // A reason may name a file, whose name breaks where it must rather than push a phone's page sideways (1.4.10).
+  .text-field--locked .cds--form__helper-text {
+    overflow-wrap: anywhere;
+  }
+
+  // Locked, it loses the field's fill and its edge breaks into dashes, as the kit's locked buttons do: seen without
+  // colour, its words still 7:1, which Safari would fade by a colour of its own.
+  .text-field--locked .cds--text-input:disabled {
+    border: var(--border-width) dashed var(--border-subtle);
+    background: transparent;
+    color: var(--text-secondary);
+    opacity: 1;
+    -webkit-text-fill-color: currentcolor;
+  }
 }

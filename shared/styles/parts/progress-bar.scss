@@ -1,3 +1,87 @@
-// Progress bar: its styles, for `ui/progress-bar.tsx` (UVT-39). Empty until it is built.
+// Progress bar: its styles, for `ui/progress-bar.tsx` (UVT-39), over the browser's own `<progress>`: nothing of Carbon's
+// is loaded. From the Finisher's `.progress` at `af2e6f9e`, with an edge of its own, since a track drawn by its fill
+// alone was a shade off the panel: here what is not done yet is the ground itself, inside an edge that shows on it.
 @mixin styles {
+  .progress-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-03);
+    inline-size: 100%;
+    max-inline-size: var(--measure);
+  }
+
+  // However long, all of it is shown, a word longer than its line broken where it must be (1.4.10, 1.4.12). Two classes,
+  // so a notice's own spacing for the paragraphs in it gives way.
+  .progress-bar > .progress-bar-label,
+  .progress-bar > .progress-bar-help {
+    margin: 0;
+    font-size: var(--type-body-compact);
+    line-height: var(--line-height-body);
+    overflow-wrap: anywhere;
+  }
+
+  // Lines of a length, as the kit's other help has them, so a Chinese one with digits in it keeps to 1.4.8's 40
+  // characters; and figures of one width, so the words after them stay still as the share changes.
+  .progress-bar-help {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    text-wrap: balance;
+  }
+
+  .progress-bar-track {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--spacing-03);
+    border: var(--border-width) solid var(--border-strong);
+    background: transparent;
+    appearance: none;
+  }
+
+  // Each engine's own names for the bar's parts, a rule each: a list with a name an engine does not know is dropped
+  // whole. In Firefox `-moz-progress-bar` is the part that is done; in the others it is the track.
+  .progress-bar-track::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  .progress-bar-track::-webkit-progress-value {
+    background: var(--interactive);
+  }
+
+  .progress-bar-track::-moz-progress-bar {
+    background: var(--interactive);
+  }
+
+  // Of unknown length: hatched from end to end, so it is told from every share by its shape. It is still: a band that
+  // travels would have to stop within five seconds, or be stopped by whoever is reading (2.2.2).
+  .progress-bar-track:indeterminate {
+    background: repeating-linear-gradient(135deg, var(--interactive) 0 var(--spacing-02), transparent var(--spacing-02) var(--spacing-03));
+  }
+
+  .progress-bar-track:indeterminate::-webkit-progress-value {
+    background: transparent;
+  }
+
+  .progress-bar-track:indeterminate::-moz-progress-bar {
+    background: transparent;
+  }
+
+  // Forced colours take a fill away, so the bar paints itself in the system's text colour, never a token.
+  @media (forced-colors: active) {
+    .progress-bar-track {
+      border-color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .progress-bar-track::-webkit-progress-value {
+      background: CanvasText;
+    }
+
+    .progress-bar-track::-moz-progress-bar {
+      background: CanvasText;
+    }
+
+    .progress-bar-track:indeterminate {
+      background: repeating-linear-gradient(135deg, CanvasText 0 var(--spacing-02), transparent var(--spacing-02) var(--spacing-03));
+    }
+  }
 }

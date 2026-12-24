@@ -34,6 +34,22 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-26 — The lobbies take the page kit's styles, not its parts
+
+**Decision:** The lobbies' build compiles the kit's base, frame, choice, language, notice and Chinese-passage styles from `lobby/kit.scss` and inlines them ahead of `lobby.css`, whose copies are deleted; `Lobby.tsx` and its script are unchanged. Because a lobby is one static page whose script finds what it changes by ids and data attributes the kit's React parts do not give, and a kit button's press does nothing without React.
+**Rationale:** The item's plan is six stages, the lobbies first (`project/items/UVT-26.md`), which also names each place the kit's look shows; everything else is drawn as before, to the pixel. Where the two differed the kit's is taken, so its one copy is the one that is mended. The kit leaves the focus outline under forced colours to its Carbon theme, which the lobbies do not load, so `lobby.css` sets it and the build's test holds it; whether the kit should is a wish handed over with this stage. Digest rules applied: wcag-2.2-aaa 2.4.7 and 2.4.13; house-conventions, no behaviour change hidden in a move.
+**Assumption:** UVT-26.A1 — the focused language button's ring ends level with its outline, as the kit draws it, where the lobbies' own reached 2 px past it — undo: one `box-shadow` rule for `.segment:focus-visible` in `lobby.css`.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — UVT-40 — The page kit's text area and select are the browser's own in Carbon's styles; a field may keep its help beside its problem
+
+**Decision:** `shared/ui/text-area.tsx` and `select.tsx` draw the browser's own controls with Carbon's classes, not Carbon's components, and `TextField` gains `keepsHelp` and `locked`, both off unless asked for. Because Carbon's two drop the ids that describe them, and its fields show a problem in the help's place, never beside it.
+**Rationale:** Read in `@carbon/react` 1.118.0. `TextArea` writes `aria-describedby` after the caller's own, to nothing when refused, and holds an assertive live region for a counter that speaks English. `Select` drops the caller's, and sets a `title` that stays in the old language after a switch. A layout effect could write the first back, but would hang on when Carbon draws; the browser's own needs none. Carbon's digest asks a reason for a custom control: that is it, and the look stays Carbon's. Each is described by its own words, then every id it is given. `TextField` drops the caller's id where it has words of its own, as its test holds; only `keepsHelp` or `locked` keeps every one, so no present use changes. A lock is given as its reason, so a tool that locks says why; it stands before a problem no one can put right then. It is `disabled`, so Tab passes it; its words stay at 7:1 and its edge breaks into dashes, as the kit's locked buttons'. Digest rules applied: wcag-2.2-aaa 1.4.6, 2.5.5, 3.3.1 and 3.3.5; carbon, its components first, a custom one with its reason.
+**Assumption:** UVT-40.A1 — Tab passes over a locked field, as it does the kit's other locked controls, its reason read by whoever reads down the page — undo: in place of `disabled`, `readOnly` on the two fields and, on the select, which has none, `aria-disabled` with every change refused.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-38 — The kit's checkbox is the system's own box, and its choice takes a line, a swatch or a lock
 
 **Decision:** `shared/ui/checkbox.tsx` is Carbon's checkbox with the system's own box drawn, or the kit's where it is locked, its help and the reason it is locked tied to it; `Choice` gains `detail` and `swatch` on an option and `isLocked` on the whole, each only when asked for, today's uses drawn as before. Because three tools each restyle or need the box, and the owner chose buttons for the choices.
@@ -44,11 +60,11 @@
 **Supersedes:** none
 **Deferred:** none
 
-## 2026-12-24 — UVT-26 — The lobbies take the page kit's styles, not its parts
+## 2026-12-24 — UVT-39 — The kit's progress bar is the browser's own, and still when its length is not known
 
-**Decision:** The lobbies' build compiles the kit's base, frame, choice, language, notice and Chinese-passage styles from `lobby/kit.scss` and inlines them ahead of `lobby.css`, whose copies are deleted; `Lobby.tsx` and its script are unchanged. Because a lobby is one static page whose script finds what it changes by ids and data attributes the kit's React parts do not give, and a kit button's press does nothing without React.
-**Rationale:** The item's plan is six stages, the lobbies first (`project/items/UVT-26.md`), which also names each place the kit's look shows; everything else is drawn as before, to the pixel. Where the two differed the kit's is taken, so its one copy is the one that is mended. The kit leaves the focus outline under forced colours to its Carbon theme, which the lobbies do not load, so `lobby.css` sets it and the build's test holds it; whether the kit should is a wish handed over with this stage. Digest rules applied: wcag-2.2-aaa 2.4.7 and 2.4.13; house-conventions, no behaviour change hidden in a move.
-**Assumption:** UVT-26.A1 — the focused language button's ring ends level with its outline, as the kit draws it, where the lobbies' own reached 2 px past it — undo: one `box-shadow` rule for `.segment:focus-visible` in `lobby.css`.
+**Decision:** `shared/ui/progress-bar.tsx` draws the browser's own `<progress>`, named by the label over it and described by the words beneath, and announces nothing: the page's status line does. Its edge is drawn at 3:1, what is not done is the ground inside it, and a job of unknown length is hatched from end to end. Because Carbon's bar, given help, says "Loading" and "Done" in English on every page, and cuts its label short.
+**Rationale:** A custom control over Carbon's, as the item gives it. The Finisher's bar had a track a shade off its panel; an edge with the ground inside it needs one pair of colours at 3:1 on any layer, and the same shape stands with colours forced. The gate measures no bar, so each state's setup reads its edge, its fill and its hatching from the page as drawn. The proof page shows the four states on a step and one bar moving on the page's ground, in English, Chinese and Malay. Digest rules applied: wcag-2.2-aaa 1.4.6, and the source's 1.4.11, 2.2.2 and 4.1.3; carbon, a custom control says why; house-conventions, a shared module's test beside it.
+**Assumption:** UVT-39.A1 — a bar of unknown length is still, where the Finisher's and Carbon's have a band that travels: moving content that can outlast five seconds needs a way to stop it (2.2.2) — undo: an animation on `:indeterminate` in `styles/parts/progress-bar.scss`, and the root's record of moving content.
 **Supersedes:** none
 **Deferred:** none
 
