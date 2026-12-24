@@ -34,6 +34,20 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-33 — The Finisher's reading and timing code added to `shared/`, every setting an argument
+
+**Decision:** Twelve of the Finisher's files, and the general parts of `pipeline.ts` and `ends-early.ts`, are added to `shared/core/media/` and `shared/media/`, each setting a required argument; the Finisher keeps its own copies until VH-250's step 5. Because general code starts in `shared/` (PLAN-20).
+
+**Rationale:** The engine's map (UVT-29) says which folder: code that names the browser or Mediabunny is in `shared/media/`, the rest in `shared/core/media/`, with the types and the one error class that a page, a worker's messages or VH-250's core must name. Each function gave the same answers as the Finisher's on the same inputs, errors and log lines included; a setting changed on purpose was caught. `pipeline.ts`'s general parts take three files, so a reader that answers Cancel imports no lane or packet code; the file builders for tests sit beside the tests that use them, in `shared/media/test-helpers/`.
+
+**Assumption:** UVT-33.A1 — the inspection takes all three sentences for an unreadable file as arguments, not only the one about branding, since another names the accepted formats and formats are now an argument — undo: put the other two back in `shared/media/inspect.ts`
+
+**Items:** UVT-33
+
+**Supersedes:** none
+
+**Deferred:** none
+
 ## 2026-12-24 — UVT-27 — The University's brand is kept once, in `shared/brand/uon/`, each file held to a fixed digest
 
 **Decision:** `tokens.css`, `assets/logo.svg`, `assets/lora-bold.woff2` and `assets/OFL.txt` in `shared/brand/uon/` are the brand's one source, their bytes unchanged; `scripts/shared-brand.test.mjs` holds each to its SHA-256 and the language key to its value, in place of comparing them with the Finisher's copies, so VH-260 can delete those. A brand file changes only by a decision that names its new digest.
