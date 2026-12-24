@@ -21,7 +21,7 @@ in view while they say what is wrong.
 
 Updated: 2026-12-24
 
-Next step: once UVT-25's stage 5 has landed, the text area, from RE in Schools' fields.
+Next step: None; closed. The tools take the parts up in items of their own.
 
 Open question: None.
 
@@ -40,3 +40,6 @@ Open question: None.
 - 2026-12-24 — Trap: Carbon's fields show the error instead of the help, never both: keep the help in the part's own paragraph.
 - 2026-12-24 — Trap: Carbon's one-line field and select are 40 px high by default; pass `lg`. Its text area takes no size. Do not use its character counter, which speaks English.
 - 2026-12-24 — The two-line field has a proof section and a style sheet of its own, named `text-field`, apart from the section stage 4 drew.
+- 2026-12-24 — Built: `text-area.tsx` and `select.tsx`, the browser's own controls in Carbon's classes and icons; `text-field.tsx` gains `keepsHelp` and `locked`. Its present uses were drawn by the old file and the new in 54 combinations of its settings: the same HTML each time.
+- 2026-12-24 — For whoever takes one up: `locked` is the reason, and its presence locks the field. The words have the ids Carbon's fields give them, `<id>-helper-text` and `<id>-error-msg`; help that stays is `<id>-help`. `describedBy` takes one id or several with spaces between. A tool loads the sheet of its name after the theme, and `text-field` over `fields`. `rows` has no default.
+- 2026-12-24 — For the Finisher: each of its selects has an option chosen from the start, so `unchosen` is for a page that must not choose for a person. Its line that is always there, such as what the ending does, is `describedBy`; a reason that locks is `locked`.
