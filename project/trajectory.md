@@ -20,6 +20,7 @@
 - UVT-16 — the root reads each Finisher row's own `drawn`, `FINISHER_DRAWN` retired, and seeds from the frozen filled sheet alone, a fresh seed byte-equal; two Codex-reviewed steps between VH-247's steps 2 and 3 (2026-12-09) — see decisions
 - UVT-20 — the register takes machine drafts for messages a tool adds after its seed: `draft <file>` gives the rows a frozen drafts file names their drafts, unreviewed, the tables' review unchanged; VH-257's four in Chinese and Malay from `shared/i18n/seeds/finisher-vh-257.json`, `titleCard.forOther` dropped, 541 rows (2026-12-11) — see decisions
 - UVT-30 — Name Graphics' form in Chinese and Malay: machine drafts of its 25 new messages in both languages taken into the register from `shared/i18n/seeds/name-graphics-vng-5.json`, unreviewed, its two tables written, 566 rows (2026-12-24) — see decisions
+- UVT-36 — Name Graphics' preview, making and saving in Chinese and Malay: machine drafts of its 21 new messages in both languages taken into the register from `shared/i18n/seeds/name-graphics-vng-6.json`, unreviewed, its two tables written, 587 rows (2026-12-24) — see decisions
 
 ## pm-skills 5.1.7 — the owner's word of 2026-12-23
 

@@ -147,6 +147,90 @@
     "form.problems.said": {
       "text": "{field}: {problem}",
       "status": "machine"
+    },
+    "graphic.preview.empty": {
+      "text": "Taip nama untuk melihat grafik anda di sini.",
+      "status": "machine"
+    },
+    "graphic.preview.blocked": {
+      "text": "Grafik anda dipaparkan di sini setelah semua masalah di langkah 1 dibetulkan.",
+      "status": "machine"
+    },
+    "graphic.preview.alt": {
+      "text": "Grafik anda dalam gaya {style}. Tertulis: {words}.",
+      "status": "machine"
+    },
+    "graphic.preview.ground": {
+      "text": "Petak-petak menunjukkan bahagian yang lut sinar.",
+      "status": "machine"
+    },
+    "graphic.preview.motion": {
+      "text": "Video ini berdurasi {length} saat. Grafik anda muncul perlahan-lahan, kekal selama {held} saat, kemudian pudar.",
+      "status": "machine"
+    },
+    "graphic.make.start": {
+      "text": "Buat grafik saya",
+      "status": "machine"
+    },
+    "graphic.make.cancel": {
+      "text": "Batal",
+      "status": "machine"
+    },
+    "graphic.make.working": {
+      "text": "Grafik anda sedang dibuat",
+      "status": "machine"
+    },
+    "graphic.make.share": {
+      "text": "{percent}% selesai",
+      "status": "machine"
+    },
+    "graphic.make.tellMe": {
+      "text": "Bacakan kemas kini kemajuan melalui pembaca skrin",
+      "status": "machine"
+    },
+    "graphic.make.ready": {
+      "text": "Grafik anda sudah siap: {file}, {megabytes} MB.",
+      "status": "machine"
+    },
+    "graphic.make.saveVideo": {
+      "text": "Simpan video",
+      "status": "machine"
+    },
+    "graphic.make.saveStill": {
+      "text": "Simpan gambar",
+      "status": "machine"
+    },
+    "graphic.make.again": {
+      "text": "Anda telah mengubah borang, jadi grafik yang dibuat sebelum ini tidak lagi boleh disimpan dari sini. Buat semula apabila anda bersedia.",
+      "status": "machine"
+    },
+    "graphic.make.stopped": {
+      "text": "Anda telah mengubah borang, jadi grafik yang sedang dibuat telah dihentikan. Buat semula apabila anda bersedia.",
+      "status": "machine"
+    },
+    "graphic.make.cancelled": {
+      "text": "Dibatalkan. Tiada apa-apa dibuat, dan apa yang anda taip masih ada di sini.",
+      "status": "machine"
+    },
+    "graphic.make.failed": {
+      "text": "Grafik tidak dapat dibuat. Tutup tab lain dan cuba lagi, atau gunakan pelayar atau komputer lain.",
+      "status": "machine"
+    },
+    "graphic.make.failedLarge": {
+      "text": "Grafik tidak dapat dibuat. Pilih HD atau tutup tab lain dan cuba lagi, atau gunakan pelayar atau komputer lain.",
+      "status": "machine"
+    },
+    "graphic.make.noEncoder": {
+      "text": "Pelayar ini tidak dapat membuat video. Pilih gambar pegun, atau buka halaman ini dalam Chrome.",
+      "status": "machine"
+    },
+    "graphic.make.noEncoderLarge": {
+      "text": "Pelayar ini tidak dapat membuat video pada 4K. Pilih HD atau gambar pegun, atau buka halaman ini dalam Chrome.",
+      "status": "machine"
+    },
+    "graphic.make.problems": {
+      "text": "Betulkan perkara ini sebelum membuat grafik anda",
+      "status": "machine"
     }
   }
 }
