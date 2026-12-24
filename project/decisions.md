@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-26 — RE in Schools says its notices in its one status line
+
+**Decision:** The page kit's silent notice replaces Carbon's six in RE in Schools, and the page's one status line says the words of each that follows something the user did, when they are new. Because a second live region could speak over the first, and one that joins all its words would say old ones again.
+**Rationale:** What was announced before is announced still: a refused recording, a failed video, a finished one, and one older than the latest changes. Codex showed that a line made of all the page's words dropped the finish of a video changed while it was made, and repeated it when a change was undone; `re-schools/src/core/spoken-line.ts` says only what is new, held by unit tests and a journey (`project/items/UVT-26.md`, stage 4). Digest rules applied: wcag-2.2-aaa 3.3.1, the error said in text; carbon, component first, the kit's own notice in its place by UVT-25.A5.
+**Assumption:** UVT-26.A2 — on finishing, "The video is ready." is followed by its length, size and "Check it, then save it.", in place of "Play it or save it below." — undo: the words after "The video is ready." in `re-schools/src/ui/App.tsx`'s `result`, and the pattern `READY` in its accessibility tests.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-46 — A new draft may replace an unreviewed one whose English has changed
 
 **Decision:** `draft` replaces a row's machine draft where no colleague ever reviewed it, its English has changed since, and the new draft was made from the English now. A reviewed translation is never replaced. Because a corrected English sentence otherwise leaves the old one on the Chinese and Malay pages until a colleague is found.

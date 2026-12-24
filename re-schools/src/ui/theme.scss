@@ -11,23 +11,12 @@
 @use '@carbon/react/scss/components/checkbox';
 @use '@carbon/react/scss/components/file-uploader';
 @use '@carbon/react/scss/components/progress-bar';
-@use '@carbon/react/scss/components/notification';
 @use '@carbon/react/scss/components/slider';
 
 @include carbon.theme('.on-brand-blue');
 @include carbon.buttons('.on-brand-blue');
 @include page.base;
 @include page.frame;
+@include page.notice;
 @include page.question;
 @include page.visually-hidden;
-
-:root,
-.on-brand-blue {
-  // The low-contrast notices on the layer role in either scheme (UVT-13): Carbon's tinted grounds are white-theme
-  // values that stayed light in the dark scheme under its white text-primary, unreadable. The kind is still said by
-  // the title, the icon and the stripe in its support colour.
-  --cds-notification-background-error: var(--layer-01);
-  --cds-notification-background-success: var(--layer-01);
-  --cds-notification-background-info: var(--layer-01);
-  --cds-notification-background-warning: var(--layer-01);
-}

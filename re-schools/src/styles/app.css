@@ -3,8 +3,8 @@
  * targets, every colour a role from the University's brand tokens and every
  * length a shared token. Loaded after Carbon's styles and the page kit's
  * (src/ui/theme.scss), so these rules win where both set a property. The
- * document, the bands, the logo, the content's column and the question before
- * a video is let go are the kit's (UVT-26).
+ * document, the bands, the logo, the content's column, the notices and the
+ * question before a video is let go are the kit's (UVT-26).
  */
 
 @import '../../../shared/styles/tokens.carbon.css';
@@ -157,6 +157,11 @@ h2 {
   align-items: flex-start;
   gap: var(--spacing-05);
   width: 100%;
+}
+
+/* The column's own gap spaces a notice in it. */
+.result > .notification {
+  margin: 0;
 }
 
 .progress .cds--progress-bar {
@@ -357,10 +362,4 @@ h2 {
 
 .save-link {
   text-decoration: none;
-}
-
-/* Carbon draws a warning's "!" in black over the warning colour, 1.8:1 on the light scheme's dark yellow (WCAG 1.4.11):
-   it is cut out of the mark in the notification's own ground instead, clear of the mark in both schemes (UVT-13). */
-.cds--inline-notification--warning .cds--inline-notification__icon path[opacity='0'] {
-  fill: var(--layer-01);
 }

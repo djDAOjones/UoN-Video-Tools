@@ -9,7 +9,6 @@ import {
   Checkbox,
   FileUploaderDropContainer,
   Heading,
-  InlineNotification,
   ProgressBar,
   TextArea,
   TextInput,
@@ -18,6 +17,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import uonLogoSvg from '../../../shared/brand/uon/assets/logo.svg?raw'
+import { Notice } from '../../../shared/ui/notice'
 import { PageFrame } from '../../../shared/ui/page-frame'
 import { Question } from '../../../shared/ui/question'
 import { StatusLine } from '../../../shared/ui/status-line'
@@ -26,6 +26,7 @@ import { PREVIEW } from '../config/card'
 import { PREVIEW_TIMING } from '../config/timing'
 import { describeProblem, layoutCard } from '../core/card-layout'
 import { fitInside } from '../core/frame'
+import { nextSpokenLine, SILENT } from '../core/spoken-line'
 import { formatSize, formatTime, outputFileName } from '../core/text'
 import { exactField, fieldSeconds, readTrim, typedField, type TimeField } from '../core/trim'
 import { buildTimeline } from '../core/timeline'
@@ -428,18 +429,36 @@ export function App({ version }: AppProps) {
     else create()
   }
 
+  // The finished video's length and size; and whether it was made before the latest changes.
+  const finishedFacts =
+    job.state.status === 'done'
+      ? `${formatTime(job.state.seconds)} long, ${formatSize(job.state.bytes)}. Check it, then save it.`
+      : ''
+  const outdated = job.state.status === 'done' && choices !== job.state.madeFrom
+
   const percent = job.state.status === 'working' ? Math.floor(job.state.share * PERCENT) : 0
-  let announcement = ''
+  // What the job has come to, in words: the page's one spoken line says it, a refused recording and the warning that a
+  // video predates a change, each when it is new (`core/spoken-line.ts`), since a notice makes no sound of its own
+  // (UVT-26).
+  let result = ''
   // With Announce progress off, the start is said once and nothing more until the outcome (WCAG 2.2.4).
   if (job.state.status === 'working')
-    announcement = settings.announceProgress
+    result = settings.announceProgress
       ? `Creating the video: ${Math.floor(percent / ANNOUNCE_STEP_PERCENT) * ANNOUNCE_STEP_PERCENT} percent.`
       : 'Creating the video.'
-  else if (job.state.status === 'done')
-    announcement = 'The video is ready. Play it or save it below.'
-  else if (job.state.status === 'cancelled') announcement = 'Cancelled. No video was made.'
+  else if (job.state.status === 'done') result = `The video is ready. ${finishedFacts}`
+  else if (job.state.status === 'cancelled') result = 'Cancelled. No video was made.'
   else if (job.state.status === 'error')
-    announcement = `The video could not be made. ${job.state.message}`
+    result = `The video could not be made. ${job.state.message}`
+  const [line, setLine] = useState(SILENT)
+  const spoken = nextSpokenLine(line, [
+    recordingError === null ? '' : `This recording cannot be used. ${recordingError}`,
+    result,
+    outdated
+      ? 'This video was made before your latest changes. Create it again to include them.'
+      : '',
+  ])
+  if (spoken !== line) setLine(spoken)
 
   const togglePartner = (id: PartnerId, chosen: boolean): void =>
     change({
@@ -476,22 +495,18 @@ export function App({ version }: AppProps) {
         <p>The video is made on this computer. Your recording is not uploaded anywhere.</p>
       </div>
       {PLACEHOLDER_MEDIA && (
-        <InlineNotification
-          kind="info"
-          lowContrast
-          hideCloseButton
-          title="This copy uses placeholder pictures and music."
-          subtitle="The project’s illustrations, the partners’ logos and the music are not kept in the public repository. Videos for the project are made on the project team’s copy, which has them."
-        />
+        <Notice kind="info" title="This copy uses placeholder pictures and music.">
+          <p>
+            The project’s illustrations, the partners’ logos and the music are not kept in the
+            public repository. Videos for the project are made on the project team’s copy, which has
+            them.
+          </p>
+        </Notice>
       )}
       {!SUPPORTED && (
-        <InlineNotification
-          kind="error"
-          lowContrast
-          hideCloseButton
-          title="This browser cannot make videos."
-          subtitle="Open this page in Chrome or Edge on a computer."
-        />
+        <Notice kind="error" title="This browser cannot make videos.">
+          <p>Open this page in Chrome or Edge on a computer.</p>
+        </Notice>
       )}
 
       <section className="step" aria-labelledby="step-recording">
@@ -539,13 +554,9 @@ export function App({ version }: AppProps) {
           </p>
         )}
         {recordingError !== null && (
-          <InlineNotification
-            kind="error"
-            lowContrast
-            hideCloseButton
-            title="This recording cannot be used."
-            subtitle={recordingError}
-          />
+          <Notice kind="error" title="This recording cannot be used.">
+            <p>{recordingError}</p>
+          </Notice>
         )}
       </section>
 
@@ -788,7 +799,7 @@ export function App({ version }: AppProps) {
 
       <section className="step" aria-labelledby="step-create">
         <h2 id="step-create">5. Create the video</h2>
-        <StatusLine className="visually-hidden" says={announcement} />
+        <StatusLine className="visually-hidden" says={spoken.says} />
         <Checkbox
           id="announce-progress"
           labelText="Announce progress"
@@ -851,31 +862,19 @@ export function App({ version }: AppProps) {
         )}
         {job.state.status === 'cancelled' && <p className="facts">Cancelled. No video was made.</p>}
         {job.state.status === 'error' && (
-          <InlineNotification
-            kind="error"
-            lowContrast
-            hideCloseButton
-            title="The video could not be made."
-            subtitle={job.state.message}
-          />
+          <Notice kind="error" title="The video could not be made.">
+            <p>{job.state.message}</p>
+          </Notice>
         )}
         {job.state.status === 'done' && (
           <div className="result">
-            <InlineNotification
-              kind="success"
-              lowContrast
-              hideCloseButton
-              title="The video is ready."
-              subtitle={`${formatTime(job.state.seconds)} long, ${formatSize(job.state.bytes)}. Check it, then save it.`}
-            />
-            {choices !== job.state.madeFrom && (
-              <InlineNotification
-                kind="warning"
-                lowContrast
-                hideCloseButton
-                title="This video was made before your latest changes."
-                subtitle="Create it again to include them."
-              />
+            <Notice kind="success" title="The video is ready.">
+              <p>{finishedFacts}</p>
+            </Notice>
+            {outdated && (
+              <Notice kind="warning" title="This video was made before your latest changes.">
+                <p>Create it again to include them.</p>
+              </Notice>
             )}
             {/* The tool adds no captions to the video: they are its maker's to add afterwards (UVT-13, 2026-12-23). */}
             <Player key={job.state.url} noun="video" src={job.state.url} />
