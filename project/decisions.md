@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-32 — The Finisher's sound engine added to `shared/core/`, every setting an argument, its numbers identical bit for bit
+
+**Decision:** The twelve general sound files and the output check are in `shared/core/audio/` and `shared/core/media/`, each setting a required argument, for VH-250's step 4 to switch to; the Finisher is unchanged. Because the engine gets one home (PLAN-20) and the sound may not change with it.
+**Rationale:** `biquad.ts`, `kweighting.ts` and `loudness.ts` are the Finisher's bytes; `truepeak.ts` differs only in its clipping level, a commit of its own. Eight signals, from a 5.1 tone to noise over full scale, went through the old files and the new under the Finisher's settings: every result has the same bits, and moving any one of 30 settings is noticed. The EBU harness, unedited, passes on the shared files. The compressor and limiter take their settings whole, since Codex showed that spreading them loses a setting given by a class's getter. Until step 4 the gate's own harness reads the Finisher's copies, not these, so nothing here is changed before then. The rules' line that protects the three files names their new place on the branch `owner-UVT-32-1`, two commits, one for each ledger, for the owner to land.
+**Assumption:** UVT-32.A1 — the chain's optional `limiterCeilingDbtp` is gone, a job's ceiling being the limiter's own setting, since every production caller already passes one — undo: put the option back in `chain.ts`. **Assumption:** UVT-32.A2 — criterion 2's seven recordings and the two 120-second drifting ones stay in the Finisher's tests, as proofs of its numbers — undo: move them to `shared/core/audio/chain.test.ts`. **Assumption:** UVT-32.A3 — the test signals live in `shared/core/audio/test/` — undo: rename the folder.
+**Supersedes:** none
+**Deferred:** UVT-32
+
 ## 2026-12-24 — UVT-36 — Name Graphics' preview and making messages drafted in Chinese and Malay, unreviewed
 
 **Decision:** Name Graphics' 21 messages for the graphic's preview, making and saving have machine drafts in zh-Hans and ms-MY, from the frozen `shared/i18n/seeds/name-graphics-vng-6.json`, unreviewed, so VNG-6's page can land with no message missing in either language. On the owner's go-wide word of 2026-12-24, which names these drafts as a wish that may become an item.
@@ -108,13 +116,19 @@ PLAN-19 had each item built in its own worktree and Codex writing in a lane's wo
 
 **Deferred:** none
 
-## 2026-12-24 — UVT-32 — The Finisher's sound engine added to `shared/core/`, every setting an argument, its numbers identical bit for bit
+## 2026-12-24 — UVT-33 — The Finisher's reading and timing code added to `shared/`, every setting an argument
 
-**Decision:** The twelve general sound files and the output check are in `shared/core/audio/` and `shared/core/media/`, each setting a required argument, for VH-250's step 4 to switch to; the Finisher is unchanged. Because the engine gets one home (PLAN-20) and the sound may not change with it.
-**Rationale:** `biquad.ts`, `kweighting.ts` and `loudness.ts` are the Finisher's bytes; `truepeak.ts` differs only in its clipping level, a commit of its own. Eight signals, from a 5.1 tone to noise over full scale, went through the old files and the new under the Finisher's settings: every result has the same bits, and moving any one of 30 settings is noticed. The EBU harness, unedited, passes on the shared files. The compressor and limiter take their settings whole, since Codex showed that spreading them loses a setting given by a class's getter. Until step 4 the gate's own harness reads the Finisher's copies, not these, so nothing here is changed before then. The rules' line that protects the three files names their new place on the branch `owner-UVT-32-1`, two commits, one for each ledger, for the owner to land.
-**Assumption:** UVT-32.A1 — the chain's optional `limiterCeilingDbtp` is gone, a job's ceiling being the limiter's own setting, since every production caller already passes one — undo: put the option back in `chain.ts`. **Assumption:** UVT-32.A2 — criterion 2's seven recordings and the two 120-second drifting ones stay in the Finisher's tests, as proofs of its numbers — undo: move them to `shared/core/audio/chain.test.ts`. **Assumption:** UVT-32.A3 — the test signals live in `shared/core/audio/test/` — undo: rename the folder.
+**Decision:** Twelve of the Finisher's files, and the general parts of `pipeline.ts` and `ends-early.ts`, are added to `shared/core/media/` and `shared/media/`, each setting a required argument; the Finisher keeps its own copies until VH-250's step 5. Because general code starts in `shared/` (PLAN-20).
+
+**Rationale:** The engine's map (UVT-29) says which folder: code that names the browser or Mediabunny is in `shared/media/`, the rest in `shared/core/media/`, with the types and the one error class that a page, a worker's messages or VH-250's core must name. Each function gave the same answers as the Finisher's on the same inputs, errors and log lines included; a setting changed on purpose was caught. `pipeline.ts`'s general parts take three files, so a reader that answers Cancel imports no lane or packet code; the file builders for tests sit beside the tests that use them, in `shared/media/test-helpers/`.
+
+**Assumption:** UVT-33.A1 — the inspection takes all three sentences for an unreadable file as arguments, not only the one about branding, since another names the accepted formats and formats are now an argument — undo: put the other two back in `shared/media/inspect.ts`
+
+**Items:** UVT-33
+
 **Supersedes:** none
-**Deferred:** UVT-32
+
+**Deferred:** none
 
 ## 2026-12-24 — UVT-27 — The University's brand is kept once, in `shared/brand/uon/`, each file held to a fixed digest
 
