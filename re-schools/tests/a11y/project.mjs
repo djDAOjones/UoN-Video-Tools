@@ -29,7 +29,7 @@
 //   the page, and synthetic drag events are not real input. The drop's alternative, the chooser, is in every state.
 // - A preview playing: it plays for a few seconds and stops on its own; the play button's "Stop" is a reviewed
 //   interaction snapshot.
-/* global document, window, requestAnimationFrame, localStorage, matchMedia, getComputedStyle, MutationObserver, OffscreenCanvas, OfflineAudioContext, Blob, btoa, navigator, performance */
+/* global document, window, requestAnimationFrame, localStorage, matchMedia, getComputedStyle, MutationObserver, OffscreenCanvas, OfflineAudioContext, Blob, btoa, navigator, performance, Storage, self */
 import { Buffer } from 'node:buffer'
 import { appendFileSync, existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -264,7 +264,12 @@ const firstVisit = async (page) => {
   OPENED.add(page.context())
   const now = await kept(page)
   if (now === '[]' || now === FIRST_KEPT) return
-  await page.evaluate(() => localStorage.clear())
+  // A page still drawing itself could save the choices it opened with after they are cleared, and the page loaded again
+  // would start from them, so the page left behind saves nothing more; the one loaded again is a new document, and does.
+  await page.evaluate(() => {
+    localStorage.clear()
+    Storage.prototype.setItem = () => undefined
+  })
   await page.reload()
   if (!isNew || FIRST_KEPT !== null) return
   const first = await kept(page)
@@ -298,19 +303,63 @@ const status = (page) => text(page, 'p[role=status]')
 // here, 5 s.
 const LOOK_MS = 3_000
 const ANSWER_MS = 1_500
+const EVENTS_KEPT = 16
+const EVENTS = new WeakMap()
+// The page's requests and workers as Playwright tells of them, the last few kept: a request never answered, or a worker
+// never started, is seen by its missing second line.
+const listen = (page) => {
+  const events = { last: [], open: new Map(), unanswered: 0 }
+  EVENTS.set(page, events)
+  const say = (what) => {
+    events.last.push(`${new Date().toISOString().slice(17, 23)} ${what}`)
+    if (events.last.length > EVENTS_KEPT) events.last.shift()
+  }
+  const named = (request) => `${request.resourceType()} ${request.url().split('/').pop().slice(0, 60)}`
+  page.on('request', (request) => {
+    events.open.set(request, named(request))
+    say(`asked ${named(request)}`)
+  })
+  for (const [event, word] of [
+    ['requestfinished', 'got'],
+    ['requestfailed', 'failed'],
+  ])
+    page.on(event, (request) => {
+      events.open.delete(request)
+      say(`${word} ${named(request)}`)
+    })
+  page.on('worker', (worker) => {
+    say('worker attached')
+    worker.on('close', () => say('worker gone'))
+  })
+  page.on('framenavigated', () => say('navigated'))
+  page.on('crash', () => say('crashed'))
+}
 const pageState = async (page) => {
+  const events = EVENTS.get(page)
+  const { last, open } = events
+  const waiting = [...open.values()]
+  const before = [...last]
   const asked = Date.now()
-  const ask = (what) =>
-    Promise.race([
-      what().then(
-        (answer) => `${JSON.stringify(answer)} in ${Date.now() - asked} ms`,
-        (cause) => `refused: ${String(cause).split('\n')[0]}`,
-      ),
+  const ask = (what) => {
+    events.unanswered += 1
+    return Promise.race([
+      what()
+        .finally(() => (events.unanswered -= 1))
+        .then(
+          (answer) => `${JSON.stringify(answer)} in ${Date.now() - asked} ms`,
+          (cause) => `refused: ${String(cause).split('\n')[0]}`,
+        ),
       new Promise((resolve) => setTimeout(() => resolve(`no answer in ${ANSWER_MS} ms`), ANSWER_MS).unref()),
     ])
-  const [answers, frame, locks, stored] = await Promise.all([
+  }
+  const [answers, frame, locks, stored, ...workers] = await Promise.all([
     ask(() =>
-      page.evaluate(() => ({ ready: document.readyState, shown: document.visibilityState, age: Math.round(performance.now()) })),
+      page.evaluate(() => ({
+        ready: document.readyState,
+        shown: document.visibilityState,
+        dark: matchMedia('(prefers-color-scheme: dark)').matches,
+        age: Math.round(performance.now()),
+      })),
     ),
     ask(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve('drawn'))))),
     ask(() =>
@@ -326,21 +375,40 @@ const pageState = async (page) => {
         return { files: files.length }
       }),
     ),
+    // A stand-in's script has run once its handler is there; the real worker listens another way.
+    ...page.workers().map((worker) => ask(() => worker.evaluate(() => ({ handler: typeof self.onmessage })))),
   ])
-  return `the page: ${answers}; a frame: ${frame}; locks: ${locks}; storage: ${stored}; workers: ${page.workers().length}`
+  return `the page: ${answers}; a frame: ${frame}; locks: ${locks}; storage: ${stored}; workers: ${workers.length === 0 ? 'none' : workers.join(', ')}; requests not answered: ${JSON.stringify(waiting)}; before: ${before.join(', ')}`
+}
+// stuck.mjs samples the browser of the test that stopped alone, found by its worker's process number.
+let isSaid = false
+const sayWorker = (run) => {
+  if (isSaid) return
+  isSaid = true
+  try {
+    mkdirSync(join(run, 'stuck'), { recursive: true })
+    writeFileSync(join(run, 'stuck', `worker-${process.env.TEST_WORKER_INDEX}.pid`), String(process.pid))
+  } catch {
+    // Its browser is then not sampled.
+  }
 }
 const watched = async (page, name, steps) => {
   // The gate's own runs alone have a folder: the extended tools open a state without one, and are not watched.
   const run = process.env.A11Y_RUN_DIR
   if (!run) return steps()
+  if (!EVENTS.has(page)) listen(page)
+  sayWorker(run)
   const began = Date.now()
   const look = async () => {
     try {
       const at = Date.now() - began
-      const line = `${new Date().toISOString()} ${name}, its steps ${at} ms in: ${await pageState(page)}\n`
-      const folder = join(run, 'stuck')
-      mkdirSync(folder, { recursive: true })
-      appendFileSync(join(folder, 'pages.log'), line)
+      // A page that has not answered the last look is not asked again: its questions would only pile up.
+      const { unanswered } = EVENTS.get(page)
+      const said = unanswered > 0 ? `${unanswered} question(s) of an earlier look still not answered` : await pageState(page)
+      appendFileSync(
+        join(run, 'stuck', 'pages.log'),
+        `${new Date().toISOString()} ${name}, worker ${process.env.TEST_WORKER_INDEX}, its steps ${at} ms in: ${said}\n`,
+      )
     } catch {
       // Looking never fails a test.
     }
