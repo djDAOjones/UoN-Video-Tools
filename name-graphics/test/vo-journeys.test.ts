@@ -515,6 +515,9 @@ describe('the VoiceOver journeys', () => {
     const after = [[error], ['Line 2'], ['Line 2, edit text'], ['Line 3']]
     expect(judge('form-problem-vo', [...before, ['Name, edit text'], refused, ...after])).toBe(-1)
     expect(judge('form-problem-vo', [...before, ['Name, edit text'], [`${refused.join()} ${error}`], ...after])).toBe(-1)
+    // Another field, or one with no name, heard as refused: each fails, though Line 1's words follow (Codex's recheck).
+    expect(judge('form-problem-vo', [...before, ['Name, edit text'], ['Line 2, invalid data, edit text'], ...after])).toBe(0)
+    expect(judge('form-problem-vo', [...before, ['Name, edit text'], ['invalid data, edit text'], ...after])).toBe(0)
     // Not heard as refused, or refused and never told what to do: each fails.
     expect(judge('form-problem-vo', [...before, ['Name, edit text'], ['Line 1, edit text'], ...after])).toBe(0)
     expect(judge('form-problem-vo', [...before, ['Name, edit text'], refused, ['This is too long for the graphic.'], ...after.slice(1)])).toBe(1)

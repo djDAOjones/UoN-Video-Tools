@@ -961,7 +961,7 @@ export default {
       },
       {
         // A refused field (4.1.2's state, 3.3.1, 3.3.3): the state's line too long, reached the same way as Line 1 above,
-        // is heard as invalid; then, moving on by item, the words after it say what is wrong and what to do. One spoken
+        // is heard by its name as invalid; then, moving on by item, the words after it say what is wrong and what to do. One spoken
         // phrase meets one expected entry, so the two are asked for at different moves, and the words across the end of
         // the error and the start of its suggestion are one entry.
         name: 'form-problem-vo',
@@ -969,7 +969,7 @@ export default {
         engines: ['webkit', 'chromium'],
         rows: ['3.3.1', '3.3.3', '4.1.2'],
         steps: [...Array.from({ length: 5 }, () => ({ perform: 'findNextControl' })), ...Array.from({ length: 4 }, () => ({ next: true }))],
-        expected: [{ phrase: 'invalid', step: 5 }, 'does not fit. Shorten it'],
+        expected: [{ phrase: 'Line 1 invalid', step: 5 }, 'does not fit. Shorten it'],
       },
     ],
   },
