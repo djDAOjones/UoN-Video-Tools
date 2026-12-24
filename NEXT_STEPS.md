@@ -7,7 +7,7 @@ stack. The phases are the root's Phase 11 (PLAN-11), the Finisher's
 Phase 12 (PLAN-12, PLAN-15) and Name Graphics' Phase 13 (PLAN-13,
 PLAN-16), which has closed.
 Since 2026-12-24 (PLAN-20 to PLAN-22) the shared base goes beside Name
-Graphics' build: the page kit (UVT-25) and the engine (UVT-31 to UVT-35,
+Graphics' build: the page kit (UVT-25) and the engine (UVT-32 to UVT-35,
 by UVT-29's map); the brand has moved (UVT-27, the Finisher's VH-260).
 The Finisher's rebuild resumes after VNG-6.
 Each ledger is the live record; this page names the next item in each
@@ -70,7 +70,7 @@ what VH-129 changes there.
 
 | Ledger | Folder | Next | Then |
 | --- | --- | --- | --- |
-| UoN Video Tools, `UVT-n` | the root | UVT-25 and UVT-31 to UVT-35; UVT-5, once the owner names the colleagues | UVT-9, Phase 11's close, after VH-252 |
+| UoN Video Tools, `UVT-n` | the root | UVT-25 and UVT-32 to UVT-35; UVT-5, once the owner names the colleagues | UVT-9, Phase 11's close, after VH-252 |
 | Video Finisher, `VH-n` | `finisher/` | VH-250 (from step 3 of 19), after VNG-6 | VH-251 and VH-252 |
 | Video Name Graphics, `VNG-n` | `name-graphics/` | VNG-3, after the owner's Clipchamp check | VNG-4 to VNG-7 |
 

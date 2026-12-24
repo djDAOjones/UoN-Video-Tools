@@ -79,3 +79,11 @@
 **Supersedes:** none
 
 **Deferred:** none
+
+## 2026-11-27 — UVT-8 — Phase 11's order as run
+
+**Decision:** VH-249 and VNG-14 began on UVT-7's steps 1–2 and resumed their pack steps on step 5, before UVT-7 closed — the owner's word and the orchestrator's ruling, 2026-11-27.
+
+**Rationale:** PLAN-11's order put UVT-7 first, everything building on it, then UVT-8, VNG-14 and VH-249 in parallel. On the owner's words of 2026-11-27, "open additional sub chats when needed, dont pause by asking", the orchestrator started VH-249 and VNG-14 on UVT-7's landed steps 1 and 2 (`d88d7d0c`, `8fc7cf9f`), their pack steps paused until UVT-7 closed. When UVT-7's close was held on record wording and one CI test, nothing the tools build on, the orchestrator ruled that its step 5 (`c66ffdd1`) stand for the close, and both resumed their pack steps on it before UVT-7 closed at `d655d9ce`. Codex asked for this record on VH-249's review, and only a root commit may write it. Of PLAN-11 it supersedes the timing of the order's first point alone; the rest stands.
+
+**Supersedes:** 2026-11-26 — PLAN-11 — Phase 11, the full pm-skills stack: every pack that fits taken in full, both tools rebuilt on it, each step reviewed by Codex, before all other work

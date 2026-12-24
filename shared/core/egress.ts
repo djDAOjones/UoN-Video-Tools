@@ -61,6 +61,12 @@ export interface EgressReport {
   readonly crossOrigin: readonly string[]
 }
 
+/** What this file asks of `navigator`: a page's can send a beacon, a worker's cannot. */
+interface BeaconSender {
+  readonly userAgent: string
+  sendBeacon?: (url: string | URL, data?: BodyInit | null) => boolean
+}
+
 /**
  * Watches for any data leaving one global.
  *
@@ -109,14 +115,15 @@ export class EgressWatch {
       globalThis.fetch = originalFetch
     })
 
-    if (typeof navigator.sendBeacon === 'function') {
-      const originalBeacon = navigator.sendBeacon.bind(navigator)
-      navigator.sendBeacon = (url: string | URL, data?: BodyInit | null) => {
+    const sender: BeaconSender = navigator
+    if (typeof sender.sendBeacon === 'function') {
+      const originalBeacon = sender.sendBeacon.bind(navigator)
+      sender.sendBeacon = (url: string | URL, data?: BodyInit | null) => {
         records.push({ url: String(url), method: 'beacon', bodyBytes: bodySize(data) })
         return originalBeacon(url, data)
       }
       this.restore.push(() => {
-        navigator.sendBeacon = originalBeacon
+        sender.sendBeacon = originalBeacon
       })
     }
   }
