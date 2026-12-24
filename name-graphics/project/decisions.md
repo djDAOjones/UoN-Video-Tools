@@ -19,6 +19,13 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-21 — The focus check measures a wrapped link as the parent's does
+
+**Decision:** `tests/a11y/helpers.ts` takes the parent's correction of what 2.4.13 asks of a link over several lines, byte for byte. Because the owner's "Yes, correct the test" of 2026-12-24 is for all four copies.
+**Rationale:** The parent's 2026-12-24, UVT-50, has his words, the measure and its tests, which drive this copy too and fail if it differs.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-20 — A typeface's picture of an empty place is not a letter
 
 **Decision:** The page refuses, besides what measures as the browser's empty box: a place Unicode has no letter in that measures as one it leaves empty for good; a lone mark drawn as the empty box on its circle; and a place kept for no letter. Because GNU Unifont, on GitHub's Linux, draws a picture of the number at an empty place, so the form took U+0378 for a letter and the deploy failed.
