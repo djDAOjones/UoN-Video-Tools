@@ -19,6 +19,15 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-8 — The plan: help with the saved file, a problem report that holds nothing typed, and a statement tied to its test records
+
+**Decision:** VNG-8 follows the Finisher's pattern with its general code in `shared/` first, contacts in the brand pack, reports chosen fact by fact, and a statement whose every test claim names its record. It starts after VNG-6. Because the Finisher's claims and forms are not true here.
+**Rationale:** The criteria, stages, the owner's six questions and how Codex's blind draft was settled are in `project/items/VNG-8.md`. The shared bundle's redaction cannot hold this page's promise: `redact()` passes a role or a list of lines (wish VNG-1.1), and an error's message can quote what was typed, so a report takes neither. `npm run a11y` opens the neutral build alone (wish VNG-2.1), so a statement on the UoN page would claim tests of another page; that comes first.
+**Assumption:** VNG-8.A1 — the neutral build shows the known limits and the tests under "Accessibility", with no compliance status, law or contact, and its report is a copy to send to whoever gave the page — undo: drop both from a pack with no address.
+**Assumption:** VNG-8.A2 — the report opens in the browser's own `dialog` with Carbon's controls in it, as the Finisher's, not Carbon's modal, which draws its cancelling button in the secondary kind, whose Carbon colours fail 7:1 in the dark scheme — undo: change the shared part.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-5 — VNG-5 ships: the form on the page in three languages, its text measured in the face the export draws
 
 **Decision:** VNG-5 ships, its criteria met: a name and up to three lines, each problem said at its field with what to do, the style said, the size and what to save chosen by buttons. Phase 2 stays open on VNG-6 and VNG-7. Because VNG-6's page and the shared page kit (the parent's UVT-25) both take the form from here.
