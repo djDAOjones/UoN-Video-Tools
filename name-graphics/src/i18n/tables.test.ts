@@ -82,6 +82,7 @@ describe('the English table', () => {
       'graphic.make.saveVideo',
       'graphic.make.saveStill',
       'graphic.make.again',
+      'graphic.make.stopped',
       'graphic.make.cancelled',
       'graphic.make.failed',
       'graphic.make.failedLarge',

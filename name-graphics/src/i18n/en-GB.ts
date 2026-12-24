@@ -121,7 +121,7 @@ export const enGB = {
   graphic: {
     preview: {
       empty: 'Type a name to see your graphic here.',
-      blocked: 'Your graphic shows here once everything marked in step 1 is put right.',
+      blocked: 'Your graphic shows here once every problem in step 1 is put right.',
       alt: 'Your graphic in the style {style}. It reads: {words}.',
       ground: 'The squares show what will be see-through.',
       motion: 'The video lasts {length} seconds. Your graphic fades in, stays for {held} seconds and fades out.',
@@ -136,6 +136,7 @@ export const enGB = {
       saveVideo: 'Save the video',
       saveStill: 'Save the picture',
       again: 'You changed the form, so the graphic made before can no longer be saved from here. Make it again when you are ready.',
+      stopped: 'You changed the form, so the graphic being made was stopped. Make it again when you are ready.',
       cancelled: 'Cancelled. Nothing was made, and what you typed is still here.',
       failed: 'The graphic could not be made. Close other tabs and try again, or use another browser or computer.',
       failedLarge: 'The graphic could not be made. Choose HD or close other tabs and try again, or use another browser or computer.',
