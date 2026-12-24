@@ -17,7 +17,7 @@
 
 Updated: 2026-12-24
 
-Next step: the close, once the checks and Codex's read have passed.
+Next step: None.
 
 Open question: None.
 
@@ -31,3 +31,4 @@ Open question: None.
 
 - 2026-12-24 — **Assumption:** UVT-45.A1 — opened from wish UVT-34.1 on the owner's go-wide word (PLAN-24), without his own word for it — undo: revert the item's commits and restore the wish.
 - 2026-12-24 — Not the whole cure. By Chromium's source and the draft standard, read and not tried in a browser, Chrome's save picker empties an existing file before the save is handed it. This mend does not cover a file so emptied: wish UVT-45.1 does, and the choice there is the owner's.
+- 2026-12-24 — Built and closed. **Shown by tests, with a stand-in for the browser's file:** five cases fail on the old code, by removing or opening a file that could not be read, and pass on the mend. **Read, not tried:** what Chrome does as a file is picked. **Only a person can check:** a real destination that cannot be read, such as a file kept only on cloud storage.

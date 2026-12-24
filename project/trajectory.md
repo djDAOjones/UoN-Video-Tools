@@ -19,6 +19,7 @@
 - UVT-29 — the engine's map: 38 of the Finisher's 51 engine files go to `shared/` whole, six in part, seven stay; each file's settings, tests and RE in Schools counterpart listed, the moves filed as UVT-31 to UVT-35, VH-250's steps restated (2026-12-24) — see decisions
 - UVT-31 — the engine's ground: every TypeScript file in `shared/core/` but its tests checked on ES libraries alone, six older files excepted by name, a probe for each fault; its diagnostics and egress files fit for a worker (2026-12-24) — see decisions
 - UVT-37 — the test that compared the Finisher's language code with the shared copy retired as the Finisher's copy went (VH-261); the saved language's key held to have no default, and the Finisher's own sheet of words read by a root test (2026-12-24) — see decisions
+- UVT-45 — the shared save neither writes to nor removes a file it could not read, and the source file's check no longer lets one through; a file Chrome empties as it is picked is still open, wish UVT-45.1 (2026-12-24) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26
 
