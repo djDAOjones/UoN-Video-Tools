@@ -230,6 +230,10 @@ a long job cannot grow it without limit). The buffer lives in both the
 main thread and the worker; the worker's is drained across the boundary
 when diagnostics are copied.
 
+An error can quote what somebody typed, so the log keeps its kind alone:
+`{ reason: errorKind(cause) }`, from `shared/core/error-kind.ts`, never its
+message, its own name or a thrown string (VH-262).
+
 Scopes match the module tree: `boot`, `inspect`, `capability`, `probe`,
 `pipeline`, `audio`, `branding`, `opfs`, `ui`.
 
@@ -252,7 +256,7 @@ affordance". Contains:
 
 - `appVersion` and `buildId`
 - recent log records from both threads
-- uncaught errors with stacks
+- uncaught errors, each by its kind
 - capability report: browser, WebCodecs support, encode-config results,
   OPFS quota, device class
 - the `SourceReport` **shape** and the `JobSpec`
@@ -391,7 +395,7 @@ media.**
 - **Editions** (VH-129): the mode picks staff or student
   (`src/config/edition-build.ts`); `editionHtml` writes each one's page.
 - **Workers:** bundled via
-  `new Worker(new URL('./workers/job.worker.ts', import.meta.url), { type: 'module' })`.
+  `new Worker(new URL('./adapters/job.worker.ts', import.meta.url), { type: 'module' })`.
   Vite handles this natively; do not hand-roll a worker build step.
 - **Target:** `esnext`. This app already requires WebCodecs; there is no
   browser that supports WebCodecs and needs ES5 output, so downlevelling

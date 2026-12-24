@@ -24,6 +24,24 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-262 — Every log call gives a caught error by `errorKind`, and a test reads them all
+
+**Decision:** A log call in `src/` gives a caught error only as `errorKind(cause)`, or by a code from the tool's own closed lists; `src/adapters/caught-errors.test.ts` reads every call and fails on any other. Because the page's calls cannot be run in Node, and one new line that kept the words would put them back in a report.
+**Rationale:** The test follows names within a file, not types: a caught error passed to a function under another name is not seen. The logger's own copy (UVT-42) is the second guard, for an error object handed to it whole. The page still shows an error's words where it did.
+**Assumption:** VH-262.A1 — no script is named to the error capture yet, so an uncaught error is kept with its kind and no place; commit 2 names them, with the shared report that prints the place — undo: call `nameOwnScripts` in `src/main.ts`.
+**Supersedes:** none
+**Deferred:** VH-262
+
+## 2026-12-24 — VH-250 — Step 7 gives the Finisher its own core, adapters and interface
+
+**Decision:** `src/core/` holds what the Finisher decides on plain values, `src/core/interface/` what its page says, `src/adapters/` what names the browser, Mediabunny or a worker, and `src/ui/` what draws the page; `src/media/` and `src/workers/` are gone. The core project checks `src/config/`, `src/audio/`, `src/core/` and `src/i18n/` on ES libraries alone. Because the rebuilt interface can then use the same decisions and words.
+**Rationale:** Moves only: of 1,277 distinct top-level statements in `src/`, imports aside, 1,260 are the same text, and the rest change a path, a type or how the report's removal marker arrives. Every test case moved with its code. The core may read four files outside itself and `../shared/core/`: the Finisher's generated language tables, each by name. `src/offline/` waits for UVT-35. A file that both says and draws is split under one name: its words in `src/core/interface/`, its drawing in `src/ui/`.
+**Assumption:** VH-250.A13 — the closing's place on the timeline, the time estimate, the card's release check and the pre-flight summary's type go to `src/core/` with the parts the plan named, being pure — undo: move each back beside its caller.
+**Assumption:** VH-250.A14 — `src/i18n/` keeps its path as a core area, as `src/config/` and `src/audio/` do; its binder goes to `src/ui/` and the page's remembered language to `src/adapters/` — undo: move the two back and leave them out of the core project by name.
+**Assumption:** VH-250.A15 — the problem report's words are given `redact()`'s marker by the page, since `../shared/core/redact.ts` names the browser — undo: import it again once that file reads cleanly in a core.
+**Supersedes:** none
+**Deferred:** VH-250
+
 ## 2026-12-24 — VH-250 — Step 7 starts before the statement page's old test declarations are mended
 
 **Decision:** At 15:04 in the chat "Questions needing answers": 7 of the 15 accessibility tests on the statement page fail in the staff edition; should the one from an out-of-date expected copy of the page (wish VH-129.5) be mended before VH-250's step 7? "No, start the next step". Because, as he was told, these tests are not in the check that guards main, so nothing is blocked.

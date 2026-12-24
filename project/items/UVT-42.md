@@ -36,7 +36,7 @@ Open question: None.
 - [The decision that opened it](../decisions.md): PLAN-25, whose Rationale holds what binds all seven parts
 - [The page kit](UVT-25.md): its criteria, and stage 5, the empty places
 - [The error capture](../../shared/core/diagnostics.ts) and [the redactor](../../shared/core/redact.ts), each with its test beside it
-- [The Finisher's report](../../finisher/src/ui/feedback.ts) and its test beside it
+- [The Finisher's report](../../finisher/src/core/interface/feedback.ts) and its test beside it
 - Name Graphics' wish VNG-8.1, which b carries out, and VNG-8, whose stage 4 needs c
 
 ## Notes

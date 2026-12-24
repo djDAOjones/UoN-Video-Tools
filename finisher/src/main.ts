@@ -24,7 +24,9 @@ import {
   shouldWarnBeforeLeaving,
   warnBeforeLeaving,
 } from '../../shared/media/keep-awake'
+import { errorKind } from '../../shared/core/error-kind'
 import { adoptLogRecords, log, setMinimumLogLevel } from '../../shared/core/logger'
+import { REDACTED } from '../../shared/core/redact'
 import { APP_VERSION, BUILD_ID } from '../../shared/core/version'
 import {
   brandingChoiceFor,
@@ -73,7 +75,7 @@ import type { ContentClass } from '../../shared/core/media/content-class'
 import type { KeptRange } from '../../shared/core/media/kept-range'
 import { saveFile } from '../../shared/media/save'
 import { createWatchdog } from '../../shared/media/watchdog'
-import { pickerSettings, suggestedFileName } from './media/save'
+import { pickerSettings, suggestedFileName } from './adapters/save'
 import {
   STAFF_CARD,
   STAFF_CARD_FIELDS,
@@ -90,26 +92,29 @@ import {
   type StaffCardText,
   type SubmissionCardField,
   type SubmissionTextField,
-} from './media/title-card'
+} from './core/title-card'
 import {
   closingResultLines,
   colourDisabledReason,
   internalCheckboxState,
   onsetDisabledReason,
   visibleClosingReasons,
-} from './ui/closing-choice'
+} from './core/interface/closing-choice'
 import {
   readVideoKindPreference,
   videoKindResultText,
   writeVideoKindPreference,
-} from './ui/video-kind'
+} from './core/interface/video-kind'
+import { videoLanguageFor, wordsLanguageParts } from './core/interface/video-language'
 import {
   paintParts,
   readVideoLanguagePreference,
-  videoLanguageFor,
-  wordsLanguageParts,
   writeVideoLanguagePreference,
 } from './ui/video-language'
+import { renderPreflight } from './ui/preflight-panel'
+import { renderWarnings } from './ui/warning-text'
+import { wireAccessibilityStatement } from './ui/accessibility-statement'
+import { renderSourceError, renderSourceReport } from './ui/source-panel'
 import { pickedAgain } from './ui/chosen-file'
 import { createHeightHold, createPlaceHold } from './ui/height-hold'
 import { installDropZone } from './ui/drop-zone'
@@ -119,14 +124,13 @@ import {
   feedbackDisclosureParts,
   feedbackMailto,
   feedbackText,
-} from './ui/feedback'
-import { formatClockTime, formatFileSize } from './ui/format'
+} from './core/interface/feedback'
+import { formatClockTime, formatFileSize } from './core/interface/format'
 import {
   blockContextFor,
   preflightAnnouncement,
-  renderPreflight,
   setupStepsResolve,
-} from './ui/preflight-panel'
+} from './core/interface/preflight-panel'
 import {
   NO_PROGRESS,
   outcomeEndsAtNewCheck,
@@ -135,7 +139,7 @@ import {
   readAnnounceProgress,
   writeAnnounceProgress,
   type ProgressMemo,
-} from './ui/progress'
+} from './core/interface/progress'
 import {
   closingOutcomeText,
   endedEarlyText,
@@ -144,12 +148,11 @@ import {
   runningJobText,
   type ClosingOutcome,
   type JobRecord,
-} from './ui/result-summary'
+} from './core/interface/result-summary'
 import { body, notification } from './ui/notification'
-import { downloadDestinationFor, downloadStatusText } from './ui/save-text'
+import { downloadDestinationFor, downloadStatusText } from './core/interface/save-text'
 import type { AudioWarning } from './audio/warnings'
-import { renderWarnings } from './ui/warning-text'
-import { failureSentence, failureText, startupFailureText, type FailureText } from './ui/failure-text'
+import { failureSentence, failureText, startupFailureText, type FailureText } from './core/interface/failure-text'
 import {
   closingWords,
   language,
@@ -160,8 +163,8 @@ import {
   t,
 } from './i18n'
 import { unitFormatter } from '../../shared/core/language/intl'
-import { applyStaticText } from './i18n/bind'
-import { readPageLanguagePreference, writePageLanguagePreference } from './i18n/preference'
+import { applyStaticText } from './ui/bind'
+import { readPageLanguagePreference, writePageLanguagePreference } from './adapters/page-language-preference'
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_NAMES,
@@ -170,20 +173,16 @@ import {
 import { LANGUAGES_OFFERED } from './config/languages'
 import { languageOptions } from '../../shared/core/language/options'
 import { buildLanguageSwitcher, languageSegments } from './ui/language-switcher'
-import {
-  fragmentOpensStatement,
-  STATEMENT_ID,
-  wireAccessibilityStatement,
-} from './ui/accessibility-statement'
-import { buildLosses, readLine, renderSourceError, renderSourceReport } from './ui/source-panel'
+import { fragmentOpensStatement, STATEMENT_ID } from './core/interface/accessibility-statement'
+import { buildLosses, readLine } from './core/interface/source-panel'
 import type { SourceReport } from '../../shared/core/media/source-report'
-import { lossesSpoken, spoken, warningsSpoken } from './ui/announce'
+import { lossesSpoken, spoken, warningsSpoken } from './core/interface/announce'
 import { focusHeldBy as handOnFocus, type HandOn } from './ui/focus-hand-on'
 import { progressRevealScroll } from './ui/progress-reveal'
 import { focusInside, outlineReach, revealStatus } from './ui/reveal-status'
 import { createPreviewRefusal } from './ui/preview-refusal'
 import { createFeedbackOpening, settleCopy } from './ui/feedback-opening'
-import { browserNote, summariseChecks, type CheckState } from './ui/system-check'
+import { browserNote, summariseChecks, type CheckState } from './core/interface/system-check'
 import { headingFontUrl, installBrandAssets } from './ui/brand-assets'
 import {
   cardDate,
@@ -209,7 +208,7 @@ import {
   type SubmissionProblem,
   type SubmissionTyped,
   type TitleCardAssets,
-} from './ui/title-card-step'
+} from './core/interface/title-card-step'
 import {
   formatTrimTime,
   trimFieldTextOnLeave,
@@ -222,13 +221,13 @@ import {
   trimSummary,
   type TrimCommit,
   type TrimProblem,
-} from './ui/trim'
+} from './core/interface/trim'
 import { escapeFocusesButton, focusClosesTip } from './ui/toggletip'
 import { createPreviewSeeker } from './ui/preview-seek'
-import type { PipelineStage } from './media/pipeline'
+import type { PipelineStage } from './core/pipeline-stage'
 import { registerOfflineCache } from './offline/register'
-import type { WorkerOutbound, WorkerRequest } from './workers/protocol'
-import type { FailureCode, FailureReason } from './workers/failure'
+import type { WorkerOutbound, WorkerRequest } from './adapters/protocol'
+import type { FailureCode, FailureReason } from './core/failure'
 
 const isDev = import.meta.env.DEV
 
@@ -1121,7 +1120,7 @@ interface Failure {
 /**
  * A worker's `failed` reply as a failure (VH-110). An unreadable file and a
  * trim that cannot be honoured carry a reason the page says in its own
- * language; the worker's English sentence for them is for the logs. Anything
+ * language, not in the worker's English sentence for them. Anything
  * else it sent is a development-only reason, which rides along after the
  * next step.
  */
@@ -1282,7 +1281,7 @@ log.info('boot', 'device class', { deviceClass })
 
 // --- Worker round-trip -----------------------------------------------------
 
-const worker = new Worker(new URL('./workers/job.worker.ts', import.meta.url), {
+const worker = new Worker(new URL('./adapters/job.worker.ts', import.meta.url), {
   type: 'module',
   name: 'uon-video-helper-job',
 })
@@ -1404,6 +1403,7 @@ worker.addEventListener('error', (event) => {
     message: event.message || 'The background worker failed to start',
     origin: 'error',
     thread: 'worker',
+    kind: errorKind(event.error),
   })
   renderCheck('worker', 'fail', checkValue('failedToStart'))
 })
@@ -1482,6 +1482,7 @@ void Promise.all([checkWorker(), bootEncodeSupport])
       ...(cause instanceof Error && cause.stack ? { stack: cause.stack } : {}),
       origin: 'error',
       thread: 'main',
+      kind: errorKind(cause),
     })
   })
 
@@ -1699,7 +1700,7 @@ fileInput.addEventListener('change', () => {
       setSourceStatus('', () => failureSentence(failureWords(failure)))
       clearTrim('unreadable')
       log.error('ui', 'inspection request failed', {
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
     }
   })()
@@ -1879,7 +1880,7 @@ async function runPreflight(file: File, current: () => boolean): Promise<void> {
     setStatus('', () => failureSentence(failureWords(failure)))
     fromStop(checkAgainButton)
     log.error('ui', 'preflight request failed', {
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
   } finally {
     // However this check ended, a verdict, a block, a failure or nothing at
@@ -3507,7 +3508,7 @@ function beginJob(file: File): void {
       setTitle('failed')
       setDiagnosticsContext({ stage: 'failed' })
       log.error('ui', 'process request failed', {
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
       // The watchdog posts `cancel` and rejects in the same breath, so this
       // path is reached while the worker is still winding the job down. Start
@@ -3859,7 +3860,7 @@ function renderResult(kept: RetainedResult): HTMLElement {
           await request({ kind: 'discard', jobId }, 10_000)
         } catch (cause) {
           log.warn('ui', 'scratch clean-up failed after a save', {
-            reason: cause instanceof Error ? cause.message : String(cause),
+            reason: errorKind(cause),
           })
         }
       } catch (cause) {
@@ -3875,7 +3876,7 @@ function renderResult(kept: RetainedResult): HTMLElement {
           )
         })
         log.error('ui', 'save failed', {
-          reason: cause instanceof Error ? cause.message : String(cause),
+          reason: errorKind(cause),
         })
       } finally {
         if (leaseHeld) {
@@ -3979,6 +3980,7 @@ function gatherFeedbackDetails(): void {
   feedbackLines = feedbackDetails(buildDiagnosticsBundle(), {
     browser: describeBrowser(navigator.userAgent),
     fileNames: [...chosenFileNames],
+    marker: REDACTED,
   })
   renderFeedbackDisclosure()
 }
@@ -4072,7 +4074,7 @@ required<HTMLButtonElement>('#feedback-copy').addEventListener('click', () => {
     couldNotCopy: () => setFeedbackStatus(() => t().feedback.couldNotCopy),
     warn: (cause) =>
       log.warn('feedback', 'could not copy', {
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       }),
   })
 })
@@ -4298,7 +4300,7 @@ window.addEventListener(
       scriptUrl: `${import.meta.env.BASE_URL}${__OFFLINE_WORKER_FILE__}`,
       onError: (error) => {
         log.warn('boot', 'offline cache not registered', {
-          error: error instanceof Error ? error.message : String(error),
+          error: errorKind(error),
         })
       },
     })

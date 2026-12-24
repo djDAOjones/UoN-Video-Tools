@@ -3,8 +3,8 @@
  *
  * This tool's words: they name the formats it accepts and what it is for, so
  * the shared reader takes them as a setting. The page shows its own sentence
- * for each reason, in the page's language (`ui/failure-text.ts`); these are
- * the English the logs keep.
+ * for each reason, in the page's language (`core/interface/failure-text.ts`);
+ * these are the English the logs keep.
  */
 
 import type { UnreadableReason } from '../../../shared/core/media/unreadable-file'

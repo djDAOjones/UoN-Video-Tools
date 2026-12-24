@@ -19,6 +19,14 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-20 — A typeface's picture of an empty place is not a letter
+
+**Decision:** The page refuses, besides what measures as the browser's empty box: a place Unicode has no letter in that measures as one it leaves empty for good; a lone mark drawn as the empty box on its circle; and a place kept for no letter. Because GNU Unifont, on GitHub's Linux, draws a picture of the number at an empty place, so the form took U+0378 for a letter and the deploy failed.
+**Rationale:** On a Linux machine with Unifont, a person who typed U+0378 was told nothing, and the graphic would have been made with the typeface's picture of a number in the name; now the field says this device cannot draw that character and to try another spelling, as on a Mac. It cannot refuse a letter Unicode has given a place, so far as the browser knows Unicode: the comparison with an empty place is made only for a place with no letter in it. Not every such place is refused, because a browser's Unicode can be older than the device's typefaces, and a new emoji the device draws would be lost; one is refused only if its ink reaches exactly as far on all four sides as the picture does. A mark's comparison is with the empty box on its circle, which a typeface that has the mark does not draw. The check was right and is unchanged. The boxes are in `project/items/VNG-20.md`, from GitHub's runs. The accessibility run then failed on Linux in `make-refused`, whose four rows fit in Liberation Sans: its letters are taller now, over by 118 px in Arial and 72 there, and what it expects is unchanged. Digest rule applied: house-conventions (fail loudly; comments say why; no test weakened).
+**Assumption:** VNG-20.A1 — opened on the lead's word to mend the red deploy, under the owner's "Main first" — undo: revert its commits
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-7 — One fixed timing for every name graphic
 
 **Decision:** At 15:04 in the chat "Questions needing answers": every name fades in over 2 seconds, stays for 6 and fades out over 2, whether it has one line or three; keep that, or let people change it? "Keep one fixed time". Both styles keep it, and the form has no field for it. Because, as he was told, the form stays simple, and someone who needs longer can extend the PNG in their video editor.
