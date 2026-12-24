@@ -46,6 +46,31 @@ export const WHERE: Readonly<Record<string, string>> = {
   'lede.promise': 'The first paragraph of the page: what the tool makes',
   'lede.privacy': 'The second paragraph of the page: what happens to what you type',
   'lede.empty': 'The third paragraph of the page, until the page can make a graphic',
+  'form.steps.words': 'The heading of step 1, after its number: where the name and the lines are typed',
+  'form.steps.style': 'The heading of step 2, after its number: how the graphic looks',
+  'form.steps.output': 'The heading of step 3, after its number: the kind of file and its size',
+  'form.name.label': 'Step 1, the label of the first field',
+  'form.name.help': 'Step 1, under the name’s field',
+  'form.lines.legend': 'Step 1, over the three fields for the lines beneath the name',
+  'form.lines.help': 'Step 1, under the words over the three fields',
+  'form.lines.label': 'Step 1, the label of each of the three fields',
+  'form.styles.darkBar': 'Step 2, the name of a style: a dark bar with white words on it',
+  'form.style.only': 'Step 2, while there is one style and nothing to choose',
+  'form.output.label': 'Step 3, the label over two buttons: the kind of file',
+  'form.output.video': 'Step 3, a button: save a video with a see-through background',
+  'form.output.still': 'Step 3, a button: save a picture, not a video',
+  'form.output.help': 'Step 3, under the two buttons for the kind of file',
+  'form.size.label': 'Step 3, the label over two buttons: how large the picture is',
+  'form.size.uhd': 'Step 3, a button: the larger size',
+  'form.size.hd': 'Step 3, a button: the smaller size',
+  'form.size.help': 'Step 3, under the two buttons for the size',
+  'form.problems.noName': 'Step 1, under the name’s field, when the name was taken out again',
+  'form.problems.tooLong': 'Step 1, under a field whose words are too long, when all three lines are in use',
+  'form.problems.tooLongMove': 'Step 1, under a field whose words are too long, when a line is still empty',
+  'form.problems.tooTall': 'Step 1, under a field, in the rare case that its letters, with their accents, are too tall',
+  'form.problems.tooTallLine': 'Step 1, under a line’s field, in the rare case that its letters and the other lines’, with their accents, are too tall together',
+  'form.problems.noLetters': 'Step 1, under a field, when the device has no typeface for a character typed in it',
+  'form.problems.said': 'Not seen: read out by screen readers when a field with a problem is left',
 }
 
 /** What a translator needs to know of a message, by its key; a key not here needs nothing beyond its placeholders. */
@@ -58,13 +83,28 @@ export const NOTES: Readonly<Record<string, string>> = {
   'language.machine.link': 'The words of a link that opens an email to the address it names.',
   'lede.promise':
     'A name graphic is a lower third: a bar with a person’s name, alone or with up to three lines beneath it, laid over a video. Clipchamp is the name of a video editor: keep it as it is.',
-  'lede.empty': 'Said where the form will be, until it is built.',
+  'lede.empty': 'Said until the page can save a graphic.',
+  'form.lines.legend': 'The lines are optional: a name alone is enough.',
+  'form.lines.label': 'The number is 1, 2 or 3.',
+  'form.styles.darkBar': 'A name for a design, so short.',
+  'form.output.video': 'Transparent: the video behind it shows through everywhere but the bar.',
+  'form.output.help': 'Clipchamp is the name of a video editor and PNG of a kind of picture file: keep both as they are.',
+  'form.size.uhd': 'The usual name of a size of video, 3840 by 2160 pixels.',
+  'form.size.hd': 'The usual name of a size of video, 1920 by 1080 pixels.',
 }
 
 /** What each placeholder holds, for the note that says to keep it as written. */
 const PLACEHOLDERS: Readonly<Record<string, string>> = {
   name: 'a language’s own name, such as 中文 or Bahasa Malaysia',
   address: 'an email address',
+  number: 'a number',
+  style: 'the style’s name',
+  uhd: 'a size in pixels, such as 3840 × 2160',
+  hd: 'a size in pixels, such as 1920 × 1080',
+  over: 'the end of what the person typed, the part that does not fit',
+  field: 'the field’s label, such as Name or Line 1',
+  problem: 'the whole message about the problem',
+  letters: 'the characters that cannot be drawn, usually one',
 }
 
 /**
