@@ -19,6 +19,14 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-8 — His yes to the corrected wording, and the form's parts stay where they are
+
+**Decision:** At 21:53 in the chat "Questions needing answers". Should wording his answers outdated go into his one push command? "Yes, show me first"; shown the brief's and rules' lines on what leaves the device, and the brief's open question on how long a graphic runs, he typed "Happy with it". They wait for his push. Asked whether to keep the builders' ten small choices, "Keep them all": VNG-5.A1 stands. Because, as he was told, it takes no extra push, and no choice changes how the tools look.
+**Rationale:** Recorded under PLAN-39; the parent's 2026-12-24 — PLAN-37 gives both questions and their choices whole, says where the draft is and records his typed yes of 21:59 to it as it stood; any change to its words goes back to him first. It changes the brief's Direction line and open question and the first Always line of the rules; that line also loses "network or analytics" before "call", the file being at its word limit. No signed file changes here: wishes VNG-8.2 and VNG-7.2 stay open until he pushes, which is needed before the problem report ships. He was told what VNG-5.A1's group is about, where code is kept, not its wording.
+**Reviewed:** VNG-5.A1
+**Supersedes:** none
+**Deferred:** VNG-7, VNG-8
+
 ## 2026-12-24 — VNG-20 — A typeface's picture of an empty place is not a letter
 
 **Decision:** The page refuses, besides what measures as the browser's empty box: a place Unicode has no letter in that measures as one it leaves empty for good; a lone mark drawn as the empty box on its circle; and a place kept for no letter. Because GNU Unifont, on GitHub's Linux, draws a picture of the number at an empty place, so the form took U+0378 for a letter and the deploy failed.
