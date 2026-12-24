@@ -1,0 +1,201 @@
+# The gate on GitHub's machines, for any branch (UVT-24): the deploy's gate, the
+# same commands on the same runner, cut into parts that run side by side, so a
+# landing can be checked without waiting for the owner's Mac. It runs on a push
+# to a `gate/` branch and by hand; it builds no site, publishes nothing and
+# holds no secret. `node scripts/gate-status.mjs <sha>` reads its answer.
+#
+# scripts/gate-branch.test.mjs holds this file to deploy-pages.yml: apart from
+# comments it must equal what that test writes from the deploy's own steps, so a
+# command in one and not the other, a step made conditional or a permission
+# added fails the root's gate. Change the deploy first, then this. Why each step
+# is as it is, and how a pinned action is updated, is said there.
+
+name: Gate a branch
+
+on:
+  push:
+    branches: ['gate/**']
+  workflow_dispatch:
+
+# Read, and nothing more, for every job (VH-65).
+permissions:
+  contents: read
+
+# A branch pushed again stops its own earlier run, never another branch's; two
+# names that differ only in capitals are one name to GitHub here.
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Each part is one tool's own check, on its own runner. Two things differ from
+  # the deploy's job: the whole history is fetched, not two commits, so the
+  # commit-ID check judges every commit the branch brings, as on the Mac, where
+  # the deploy's shallow copy leaves a merge out (UVT-21); and the checkout keeps
+  # no token for the third-party code the later steps run. A part that hangs is
+  # stopped at 20 minutes, about three times the longest.
+  finisher:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Install Playwright's Chromium headless shell
+        run: |
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/ms-playwright" >> "$GITHUB_ENV"
+          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/ms-playwright" npm exec --no -- playwright install --with-deps --only-shell chromium
+
+      - run: npm run check
+        working-directory: finisher
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/finisher/
+
+      - name: Check the gate left the checkout as it found it
+        run: |
+          test ! -e finisher/dist
+          test ! -e finisher/dist-student
+          test ! -e name-graphics/dist
+          test ! -e re-schools/dist
+          git status --porcelain --untracked-files=all
+          test -z "$(git status --porcelain --untracked-files=all)"
+
+  name-graphics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Install Playwright's Chromium headless shell
+        run: |
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/ms-playwright" >> "$GITHUB_ENV"
+          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/ms-playwright" npm exec --no -- playwright install --with-deps --only-shell chromium
+
+      - run: npm run check
+        working-directory: name-graphics
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/name-graphics/
+
+      - name: Check the gate left the checkout as it found it
+        run: |
+          test ! -e finisher/dist
+          test ! -e finisher/dist-student
+          test ! -e name-graphics/dist
+          test ! -e re-schools/dist
+          git status --porcelain --untracked-files=all
+          test -z "$(git status --porcelain --untracked-files=all)"
+
+  # The longest part, nearly all of it its browser tests. They are not cut
+  # further: the accessibility pack's runner takes no `--shard`, and its report
+  # fails a run that holds only some of the declared states.
+  re-schools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Install Playwright's Chromium headless shell
+        run: |
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/ms-playwright" >> "$GITHUB_ENV"
+          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/ms-playwright" npm exec --no -- playwright install --with-deps --only-shell chromium
+
+      - run: npm run check
+        working-directory: re-schools
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/re-schools/
+
+      - name: Check the gate left the checkout as it found it
+        run: |
+          test ! -e finisher/dist
+          test ! -e finisher/dist-student
+          test ! -e name-graphics/dist
+          test ! -e re-schools/dist
+          git status --porcelain --untracked-files=all
+          test -z "$(git status --porcelain --untracked-files=all)"
+
+  # The parent's own checks, after the two tests that hold the deploy to the root
+  # gate and this file to the deploy, each first and on its own, so a step
+  # removed here cannot also remove the test that misses it.
+  root:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Install Playwright's Chromium headless shell
+        run: |
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/ms-playwright" >> "$GITHUB_ENV"
+          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/ms-playwright" npm exec --no -- playwright install --with-deps --only-shell chromium
+
+      - name: Check CI runs every command of the gate
+        run: node --test scripts/deploy-workflow.test.mjs
+
+      - run: node --test scripts/gate-branch.test.mjs
+
+      - run: npm run check:root
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+      - name: Check the gate left the checkout as it found it
+        run: |
+          test ! -e finisher/dist
+          test ! -e finisher/dist-student
+          test ! -e name-graphics/dist
+          test ! -e re-schools/dist
+          git status --porcelain --untracked-files=all
+          test -z "$(git status --porcelain --untracked-files=all)"
+
+  # The one answer: green only when every part ran and passed. It runs whatever
+  # became of them, since a job left out because its need failed reads as skipped,
+  # not failed. One test a line, as bash -e needs.
+  gate:
+    needs: [finisher, name-graphics, re-schools, root]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check every part passed
+        run: |
+          test "${{ needs.finisher.result }}" = success
+          test "${{ needs.name-graphics.result }}" = success
+          test "${{ needs.re-schools.result }}" = success
+          test "${{ needs.root.result }}" = success

@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-24 — The gate runs on GitHub's machines for any branch, in four parts side by side, once the owner lands it
+
+**Decision:** A push to a `gate/` branch runs the deploy's gate on GitHub's runners as four jobs, the Finisher, Name Graphics, RE in Schools and the root, and a last job, `gate`, green only when all four are; `node scripts/gate-status.mjs <sha>` exits 0 only on that commit's green. It waits on `owner-UVT-24-1` for the owner, and so do pushes to `gate/`. Because the owner's Mac runs one gate at a time.
+**Rationale:** `scripts/gate-branch.test.mjs` writes the expected workflow from the deploy's own steps and requires equality, comments apart, and pins what stands around the deploy's gate, so a check added to either workflow alone fails; the deploy and its test are untouched. It differs in three things: the whole history is fetched, since the deploy's two commits leave a merge's commit-ID check out (UVT-21); no token is kept in the checkout; each part stops at 20 minutes. The site's builds are the deploy's, not the gate's, and stay there. The time, reckoned from run 51482103044's steps and not yet measured: RE in Schools' part is the longest, 370 s of checks after about 90 s of setup, so about 8 minutes against 13.5 in the deploy's one job. Its browser tests, 346 s of that, are not sharded: the pack's runner takes no `--shard` and its report fails a run without every declared state, and `tools/` is the owner's; moving its other checks to a job of their own would save 24 s. A branch's own copy of the workflow is the one that runs, so a branch that changes `.github/workflows/` is never landed on this answer; the landing tool keeps those for the owner already. House conventions applied: a number has one home. **Assumption:** UVT-24.A3 — a newer run of a commit replaces an older one's answer, green or red — undo: `newestRun` in `scripts/gate-status.mjs`.
+**Supersedes:** none
+**Deferred:** UVT-24
+
 ## 2026-12-24 — UVT-27 — The University's brand is kept once, in `shared/brand/uon/`, each file held to a fixed digest
 
 **Decision:** `tokens.css`, `assets/logo.svg`, `assets/lora-bold.woff2` and `assets/OFL.txt` in `shared/brand/uon/` are the brand's one source, their bytes unchanged; `scripts/shared-brand.test.mjs` holds each to its SHA-256 and the language key to its value, in place of comparing them with the Finisher's copies, so VH-260 can delete those. A brand file changes only by a decision that names its new digest.
