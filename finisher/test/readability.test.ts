@@ -36,10 +36,10 @@ const FILES = [
   'src/config/presets.ts',
   'src/config/branding.ts',
   'src/config/unreadable-file.ts',
-  'src/workers/job.worker.ts',
+  'src/adapters/job.worker.ts',
   '../shared/media/inspect.ts',
   '../shared/core/media/kept-range.ts',
-  'src/media/save.ts',
+  'src/adapters/save.ts',
   '../shared/media/save.ts',
   ...readdirSync(new URL('src/ui/', root))
     .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))

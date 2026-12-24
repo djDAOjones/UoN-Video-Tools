@@ -47,6 +47,6 @@
 
 - [`index.html`](../index.html) → [`src/main.ts`](../src/main.ts) — the whole UI, the worker client, the job lifecycle
 - [`src/root.tsx`](../src/root.tsx) — the React entry (VH-250), loaded by no page until VH-251
-- [`src/workers/job.worker.ts`](../src/workers/job.worker.ts) — the whole job
+- [`src/workers/job.worker.ts`](../src/adapters/job.worker.ts) — the whole job
 - [`package.json`](../package.json) — the scripts; npm run check is the gate
 - [`README.md`](../README.md) — the product description

@@ -1,7 +1,7 @@
 /**
  * VH-244, wish line VH-215.3: the release guard through the worker's own
  * path, not by its predicate alone (`cardTellsMade`, proved in
- * `media/ends-early.test.ts`). A Student submission job whose encode made a
+ * `ends-early.test.ts`). A Student submission job whose encode made a
  * length that prints other than its card says is refused: one `failed` reply,
  * the working output disposed of, nothing kept for a later request to find.
  *
@@ -43,11 +43,11 @@ const heavy = vi.hoisted(() => ({
   requireReadableOutputVideo: vi.fn(),
 }))
 
-vi.mock('../adapters/source-file', () => ({
+vi.mock('./source-file', () => ({
   inspectFile: heavy.inspectFile,
   openInput: heavy.openInput,
 }))
-vi.mock('../media/pipeline', () => ({ runPipeline: heavy.runPipeline }))
+vi.mock('./pipeline', () => ({ runPipeline: heavy.runPipeline }))
 vi.mock('../../../shared/media/kept-range-frames', () => ({ keptRangeOnFrames: vi.fn() }))
 vi.mock('../../../shared/media/opfs', () => ({
   OpfsWorkspace: { open: heavy.openWorkspace },
@@ -64,7 +64,7 @@ vi.mock('../../../shared/media/retained', async (importOriginal) => {
     },
   }
 })
-vi.mock('../media/title-card-frame', () => ({
+vi.mock('./title-card-frame', () => ({
   drawTitleCardFrame: heavy.drawTitleCardFrame,
 }))
 vi.mock('../../../shared/media/output-integrity', () => ({

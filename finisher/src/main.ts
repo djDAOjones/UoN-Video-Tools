@@ -73,7 +73,7 @@ import type { ContentClass } from '../../shared/core/media/content-class'
 import type { KeptRange } from '../../shared/core/media/kept-range'
 import { saveFile } from '../../shared/media/save'
 import { createWatchdog } from '../../shared/media/watchdog'
-import { pickerSettings, suggestedFileName } from './media/save'
+import { pickerSettings, suggestedFileName } from './adapters/save'
 import {
   STAFF_CARD,
   STAFF_CARD_FIELDS,
@@ -227,7 +227,7 @@ import { escapeFocusesButton, focusClosesTip } from './ui/toggletip'
 import { createPreviewSeeker } from './ui/preview-seek'
 import type { PipelineStage } from './core/pipeline-stage'
 import { registerOfflineCache } from './offline/register'
-import type { WorkerOutbound, WorkerRequest } from './workers/protocol'
+import type { WorkerOutbound, WorkerRequest } from './adapters/protocol'
 import type { FailureCode, FailureReason } from './core/failure'
 
 const isDev = import.meta.env.DEV
@@ -1282,7 +1282,7 @@ log.info('boot', 'device class', { deviceClass })
 
 // --- Worker round-trip -----------------------------------------------------
 
-const worker = new Worker(new URL('./workers/job.worker.ts', import.meta.url), {
+const worker = new Worker(new URL('./adapters/job.worker.ts', import.meta.url), {
   type: 'module',
   name: 'uon-video-helper-job',
 })

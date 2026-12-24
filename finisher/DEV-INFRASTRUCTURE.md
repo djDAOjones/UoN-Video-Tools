@@ -391,7 +391,7 @@ media.**
 - **Editions** (VH-129): the mode picks staff or student
   (`src/config/edition-build.ts`); `editionHtml` writes each one's page.
 - **Workers:** bundled via
-  `new Worker(new URL('./workers/job.worker.ts', import.meta.url), { type: 'module' })`.
+  `new Worker(new URL('./adapters/job.worker.ts', import.meta.url), { type: 'module' })`.
   Vite handles this natively; do not hand-roll a worker build step.
 - **Target:** `esnext`. This app already requires WebCodecs; there is no
   browser that supports WebCodecs and needs ES5 output, so downlevelling

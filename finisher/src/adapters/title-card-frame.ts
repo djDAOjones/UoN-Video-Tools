@@ -8,7 +8,7 @@
  */
 
 import { log } from '../../../shared/core/logger'
-import { drawTitleCard } from '../adapters/title-card-draw'
+import { drawTitleCard } from './title-card-draw'
 import { CARD_HEADING_FAMILY, cardFamilies, type FrameSize } from '../core/title-card'
 import { fitTitleCardForJob } from '../core/title-card-job'
 import type { TitleCardRequest } from '../core/title-card-request'

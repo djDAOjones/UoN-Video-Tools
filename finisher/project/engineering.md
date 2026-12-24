@@ -175,22 +175,22 @@ core reads anything from a package. The folder project covers the tests.
 | --- | --- |
 | [`../shared/media/inspect.ts`](../../shared/media/inspect.ts) | Called through `adapters/source-file.ts`. Turn a `File` into a `SourceReport`: resolution, duration, codecs, rotation, audio presence, and a VFR verdict from `computeFrameRateMetrics()`. |
 | [`../shared/media/capability.ts`](../../shared/media/capability.ts), [`device-class.ts`](../../shared/media/device-class.ts), [`preflight.ts`](../../shared/core/media/preflight.ts) | Can this device do this job? Check the exact target config with `checkEncodeSupport()`, compare `navigator.storage.estimate()` with 2.5x the projected output and take account of the device class. |
-| `media/probe.ts`, [`../shared/media/probe.ts`](../../shared/media/probe.ts) | Decode+encode 3 s of the *actual* file, measure throughput from after its first sixth of frames so the encoder's start-up is not extrapolated (VH-116), extrapolate. Turns spec §7.3's thresholds from guesses into measurements. The audio stages are priced from pre-flight's own timed analysis pass instead (VH-100). |
+| `adapters/probe.ts`, [`../shared/media/probe.ts`](../../shared/media/probe.ts) | Decode+encode 3 s of the *actual* file, measure throughput from after its first sixth of frames so the encoder's start-up is not extrapolated (VH-116), extrapolate. Turns spec §7.3's thresholds from guesses into measurements. The audio stages are priced from pre-flight's own timed analysis pass instead (VH-100). |
 | [`../shared/core/media/framerate.ts`](../../shared/core/media/framerate.ts), [`conform.ts`](../../shared/core/media/conform.ts) | The timing maths: CFR timestamps at the rounded source rate. The geometry: scale-to-fit, pad rectangle. Pure functions, heavily unit-tested. |
 | [`../shared/media/opfs.ts`](../../shared/media/opfs.ts) | The working store: a job-scoped OPFS directory, `createWritable()` handles wrapped for `StreamTarget`, and the orphan sweep at app start. Output lands in OPFS first and is copied to the user's destination only on success — writing straight to their chosen file would leave a partial on cancel, breaking spec §13 criterion 8. |
 | [`../shared/core/audio/loudness.ts`](../../shared/core/audio/loudness.ts) | The BS.1770-4 meter validated by `test/ebu3341/`. |
 | [`../shared/core/audio/chain.ts`](../../shared/core/audio/chain.ts) | Applies steps 2–6 to a stream of planar blocks. `audioChainSettings` in `src/config/audio.ts` supplies the same filter, compressor and limiter to planning and encoding. |
-| `media/branding.ts`, [`../shared/media/clips.ts`](../../shared/media/clips.ts) | The Finisher picks the master variant nearest the output frame rate and resolution class, fetches it and sets the closing timeline. The shared code applies the boundary fades. |
-| `media/save.ts`, [`../shared/media/save.ts`](../../shared/media/save.ts) | The Finisher names the file and gives the picker its words. The shared code streams the result to the user's chosen location, and refuses a destination that IS the source (VH-56). |
+| `adapters/branding.ts`, [`../shared/media/clips.ts`](../../shared/media/clips.ts) | The Finisher picks the master variant nearest the output frame rate and resolution class, fetches it and sets the closing timeline. The shared code applies the boundary fades. |
+| `adapters/save.ts`, [`../shared/media/save.ts`](../../shared/media/save.ts) | The Finisher names the file and gives the picker its words. The shared code streams the result to the user's chosen location, and refuses a destination that IS the source (VH-56). |
 | [`../shared/core/audio/gain-solve.ts`](../../shared/core/audio/gain-solve.ts) | Solves spec §5.2 step 5's gain against the chain that limits, over an injected measurement, so the harness and the product cannot diverge (VH-50). |
 | [`../shared/core/media/output-verification.ts`](../../shared/core/media/output-verification.ts) | Checks decoded sound against `OUTPUT_AUDIO_TARGET`. On a peak rescue only the loudness tolerance widens (VH-255). |
 | [`../shared/media/cancellation.ts`](../../shared/media/cancellation.ts) | The registry that makes a request cancellable from before its first await (VH-57). |
-| `workers/job.worker.ts` | Owns the job lifecycle: pass 1, pass 2, progress reporting, cancellation, OPFS cleanup. |
+| `adapters/job.worker.ts` | Owns the job lifecycle: pass 1, pass 2, progress reporting, cancellation, OPFS cleanup. |
 
 ## Communication patterns
 
 - **Across the worker boundary** — a typed request/response + progress-event
-  protocol in `workers/protocol.ts`. The main thread sends `inspect`,
+  protocol in `adapters/protocol.ts`. The main thread sends `inspect`,
   `preflight`, `process`, `cancel`, `discard`, `lease` and `egress`, and
   receives `inspected`, `preflighted`, `stage`, `processed`, `cancelled`,
   `discarded`, `failed` and `uncaught`. Cancellation is an `AbortController`
@@ -226,7 +226,7 @@ avoiding that exposure is one of the reasons this architecture exists.
 
 ## Configuration strategy
 
-Every tuneable value lives in `src/config/`. Nothing in `media/`, `audio/`
+Every tuneable value lives in `src/config/`. Nothing in `core/`, `adapters/`, `audio/`
 or `ui/` may hard-code a threshold, target, duration, bitrate or colour.
 This is not tidiness — it is how the four open decisions stay cheap:
 
@@ -303,7 +303,7 @@ down — never mutated in place by a consumer.
 | Object | Created by | Holds |
 | --- | --- | --- |
 | `SourceReport` | `../shared/media/inspect.ts` | What the file *is*: dimensions, rotation, duration, average frame rate, VFR verdict, codecs, audio presence, non-A/V track counts. |
-| `Capability` | `../shared/media/capability.ts`, `../shared/media/device-class.ts` + `media/probe.ts` | What this *device* can do: encode support for the exact target config, OPFS headroom, device class, measured throughput, time estimate. |
+| `Capability` | `../shared/media/capability.ts`, `../shared/media/device-class.ts` + `adapters/probe.ts` | What this *device* can do: encode support for the exact target config, OPFS headroom, device class, measured throughput, time estimate. |
 | `AudioAnalysis` | `../shared/core/audio/analyse.ts` | Adds true peak and clipping to the meter's `LoudnessReport`. Source analysis covers **only the kept content**. |
 | `JobSpec` | the UI | What the user asked for: preset, opening on/off, closing on/off and the closing's mode, style and colour, and the kept range when the ends are trimmed — plus the picture class pre-flight measured, handed back so the job is encoded as its verdict said. The only object that crosses into the worker as a command. |
 
@@ -347,7 +347,7 @@ stage before it waits.
 No global event bus. Three surfaces, each with its own rule:
 
 - **Worker boundary** — a typed message protocol in
-  `src/workers/protocol.ts`. Main thread sends `start` and `cancel`; the
+  `src/adapters/protocol.ts`. Main thread sends `start` and `cancel`; the
   worker emits `stage`, `progress`, `warning`, `done`, `error`. Progress
   is fire-and-forget and may be dropped; `warning` and `error` are
   acknowledged and must not be.

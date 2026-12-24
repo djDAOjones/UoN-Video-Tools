@@ -46,7 +46,7 @@ import { keptRangeOnFrames } from '../../../shared/media/kept-range-frames'
 import { settleLanes } from '../../../shared/media/lanes'
 import type { OpfsWorkspace } from '../../../shared/media/opfs'
 import { carryTrackMetadata } from '../../../shared/media/track-metadata'
-import { brandingError } from '../adapters/branding-error'
+import { brandingError } from './branding-error'
 import {
   BOUNDARY_FADE_MS,
   ENCODER_DELAY_PROBE,

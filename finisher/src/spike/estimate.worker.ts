@@ -16,11 +16,11 @@ import { requireReadableOutputVideo } from '../../../shared/media/output-integri
 import { probeVideo } from '../../../shared/media/probe'
 import { PRESETS, outputShapeFor, videoEncodingSettingsFor, type PresetId } from '../config/presets'
 import { CALIBRATION_PROBE_SECONDS, CONTENT_CLASS_SETTINGS } from '../config/thresholds'
-import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
+import { analyseOutputAudio, analyseSourceAudio } from '../adapters/audio-plan'
 import { inspectFile, openInput } from '../adapters/source-file'
 import { JOB_STORE } from '../config/job-store'
 import { OpfsWorkspace } from '../../../shared/media/opfs'
-import { runPipeline } from '../media/pipeline'
+import { runPipeline } from '../adapters/pipeline'
 import { jobTimeEstimate, type JobTimeEstimate } from '../core/job-time'
 import { brandingAllowanceSeconds } from '../core/title-card-job'
 
