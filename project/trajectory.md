@@ -15,6 +15,7 @@
 
 ## The shared base — the owner's word of 2026-12-24
 
+- UVT-26 — the lobbies on the page kit's styles and RE in Schools on its theme, frame, status line, question, notices, steps, fields, checkboxes and progress bar, their own copies deleted; RE in Schools' status line now says its notices and a subtitle's problem, and its fields fit narrow windows at large text sizes (2026-12-24) — see decisions
 - UVT-34 — encoding, storing and saving in `shared/media/` and `shared/core/media/`, each setting and stored name an argument; the Finisher uses them there (VH-250's step 6), its copies deleted, 95 of its tests held in the shared suite and its own settings guarded by its own tests (2026-12-24) — see decisions
 - UVT-33 — reading and timing in `shared/core/media/` and `shared/media/`, each setting an argument; the Finisher reads them there (VH-250's step 5), its copies deleted, 121 of its test cases held in the shared suite and its own settings guarded by its own tests (2026-12-24) — see decisions
 - UVT-27 — the University's brand kept once, in `shared/brand/uon/`, its bytes unchanged and each file held to a fixed SHA-256; the lobbies, RE in Schools (its logo and colours) and, by VH-260, the Finisher read it, their built pages drawn as before (2026-12-24) — see decisions
