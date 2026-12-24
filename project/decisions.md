@@ -34,6 +34,15 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-25 — An empty place in the page kit for each part it lacks, so seven items can be built side by side
+
+**Decision:** Each part PLAN-25 names has its own style sheet, proof section and declarations, empty and already joined, and is shown alone at `?part=<name>`; the kit's styles gain the five rules those parts need, and today's parts are drawn as before. Because every new part edited the same six files, and two builders would always have collided.
+**Rationale:** A section has no band, switcher or skip link, since the gate's Tab walk counts every control it sees and an open dialog must be alone on its page. Its declarations are joined beside the first page's, never among them, whose checks assume that page's order and words. `shared/gallery/gallery.test.tsx` fails where a part lacks one of its files, and the journey `page-kit-parts` where one is not joined, and opens all twelve pages. The gate leaves a locked control's contrast alone, as 1.4.6 does, so the `mends` section measures it, and the other mends, before each of its states is judged. Digest rules applied: wcag-2.2-aaa 1.4.6, 1.4.1 and 2.5.5; carbon, its components and patterns first; house-conventions, a shared module's test beside it.
+**Assumption:** UVT-25.A6 — the secondary button is Carbon's filled one, in the role the primary takes when hovered; the outlined one, which the Finisher calls secondary, stays Carbon's tertiary, as the kit's question has it — undo: the three `--cds-button-secondary` lines in `carbon-theme.scss`.
+**Assumption:** UVT-25.A7 — a list in a notice has no marks, as in the Finisher's and Name Graphics' — undo: `list-style` in `page.scss`'s `notice`.
+**Supersedes:** none
+**Deferred:** UVT-38, UVT-39, UVT-40, UVT-41, UVT-42, UVT-43, UVT-44
+
 ## 2026-12-24 — UVT-24 — The tests' browser on a Mac leaves its lowest-priority work undone, the likely cause of the stops
 
 **Decision:** RE in Schools' accessibility tests start Chromium with `--disable-best-effort-tasks` on a Mac, in `re-schools/tests/a11y/playwright.config.ts`; no test, limit or check changes. The item and its watcher stay until ten of the lander's gates have passed with it and no stop caught. Because both stops caught show the page's drawing waiting while a low-priority thread draws a letter.

@@ -53,19 +53,18 @@
 
 ### The shared base — the owner's word of 2026-12-24
 
-- [ ] UVT-25 — The page kit in `shared/`: the frame, theme, base styles, notices, question, language switcher and numbered step, each proved at AAA on a page only the gate opens — since 2026-12-24 — (from: PLAN-20, 2026-12-24)
-- [ ] UVT-26 — RE in Schools and the lobbies on the page kit, their own versions deleted — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: UVT-24, UVT-25
+- [ ] UVT-26 — RE in Schools and the lobbies on the page kit, their own versions deleted — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: UVT-24
 - [ ] UVT-28 — The brand packs in `shared/brand/`: the neutral pack added, the University's made one pack every tool reads — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: VNG-7
 - [~] UVT-32 — The sound: the Finisher's 12 general sound files and its output check in shared/core/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250's step 4, the Finisher's switch; the owner lands the rules' line on `owner-UVT-32-1`
 - [~] UVT-34 — Encoding, storing and saving: the Finisher's encoders, browser store and save in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250, whose step 6 switches the Finisher to these files
 - [ ] UVT-35 — Offline: the Finisher's offline cache and service worker in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: to land, the owner lands the signed wording (PLAN-20.4)
-- [ ] UVT-38 — The page kit's checkbox — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: UVT-25
-- [ ] UVT-39 — The page kit's progress bar — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: UVT-25
-- [ ] UVT-40 — The page kit's text area, select and two-line field — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: UVT-25
-- [ ] UVT-41 — The page kit's opening panel and help tip — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: UVT-25
-- [ ] UVT-42 — The page kit's dialog and problem report, and no typed word in a report — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: UVT-25; its third commit, UVT-40 and UVT-41
-- [ ] UVT-43 — The page kit's file picker — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: UVT-25
-- [ ] UVT-44 — The page kit's trim range — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: UVT-25
+- [ ] UVT-38 — The page kit's checkbox — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
+- [ ] UVT-39 — The page kit's progress bar — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
+- [ ] UVT-40 — The page kit's text area, select and two-line field — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
+- [ ] UVT-41 — The page kit's opening panel and help tip — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
+- [ ] UVT-42 — The page kit's dialog and problem report, and no typed word in a report — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: its third commit, UVT-40 and UVT-41
+- [ ] UVT-43 — The page kit's file picker — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
+- [ ] UVT-44 — The page kit's trim range — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
 
 ## Next
 

@@ -401,7 +401,6 @@ export function pageKit({ base, guard }) {
   };
   const sections = Object.values(SECTIONS).map((section) => section(kit));
   return {
-    route: `${base}${FOLDER}`,
     routes: [`${base}${FOLDER}`, ...Object.keys(SECTIONS).map((name) => partPath(base, name))],
     states: [...Object.entries(FORMS).map(([name, form]) => ({
       name,

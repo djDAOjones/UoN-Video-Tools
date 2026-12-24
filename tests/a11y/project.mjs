@@ -989,7 +989,8 @@ export default {
       P10: { state: 'pass', note: 'no open finding from the standard run: the first run failed 2.5.5 and SUP03, the links 18 px high, fixed in lobby/Lobby.tsx as 44 px targets; it left the keyboard rows only a journey checks not run, and the journeys here were written; all retested and passing (UVT-8); on the real lobby (UVT-11) the first runs failed 2.4.7, 2.4.13 and forced colours on the tools\' links, their ring drawn round the tile, 2.5.3 on the statement\'s summary, unnamed, and 1.4.8 on paragraphs 16 px apart, and could not measure the logo, an image, nor the tiles\' arrow glyphs: fixed in lobby/ as each link\'s own ring, a heading in the summary, paragraphs 1.5 lines apart and the logo and arrows drawn inline, all retested and passing; when its script came (UVT-11), the first run of the six states failed 2.1.1 on the language switch\'s radios, which Tab reaches as one stop, 2.4.11 and 2.4.12 on a focused radio covered by its own face, 1.4.10 and 1.4.12 on the switch\'s status, hidden from sight, and timed out measuring the radios\' state cues: fixed in lobby/ as three buttons, the current one marked and its focus ring its own, and the status shown as well as said, all retested and passing; the extended run\'s, the VoiceOver journeys and the touch probe on links, are UVT-9\'s (UVT-8.4, UVT-8.5)' },
     },
   },
-  // The sampling, by hand through `npm run a11y:sample`: the four pages, listed, so nothing is walked; the links lead
+  // The sampling, by hand through `npm run a11y:sample`: the three lobbies, the page kit's page and each of its parts'
+  // (page-kit.mjs lists them, a new one joining by itself), listed, so nothing is walked; the links lead
   // out of the lobby to the tools' pages, which the lobby's server does not serve, or to other sites.
-  sample: { routes: [base, `${base}xerte-staff/`, `${base}xerte-student/`, kit.route], engines: ['chromium'] },
+  sample: { routes: [base, `${base}xerte-staff/`, `${base}xerte-student/`, ...kit.routes], engines: ['chromium'], cap: 280 },
 };
