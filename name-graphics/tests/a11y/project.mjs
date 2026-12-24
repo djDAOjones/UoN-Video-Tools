@@ -432,9 +432,9 @@ export default {
         const tabs = [];
         for (const tag of TAGS) {
           await open(stateName(tag, 'light'));
-          const blocks = await page.locator(`main .notification p, main h1, main .lede p, ${FORM_WORDS}, footer p`).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { text: e.textContent.replace(/\s+/g, ' ').trim(), top: r.top, left: r.left }; }));
+          const blocks = await page.locator(`main .notification p, main h1, main .lede p, ${FORM_WORDS}, footer p`).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { text: e.textContent.replace(/\s+/g, ' ').trim(), top: r.top, left: r.left, option: e.matches('.segment') }; }));
           const texts = blocks.map((b) => b.text);
-          const descending = blocks.every((b, i) => i === 0 || b.top > blocks[i - 1].top || (b.top === blocks[i - 1].top && b.left > blocks[i - 1].left));
+          const descending = blocks.every((b, i) => i === 0 || b.top > blocks[i - 1].top || (b.option && blocks[i - 1].option && b.top === blocks[i - 1].top && b.left > blocks[i - 1].left));
           const band = await page.locator('header legend, header button').evaluateAll((els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
           const ordered = JSON.stringify(texts.slice(0, -1)) === JSON.stringify(reading(tag)) && texts.length === reading(tag).length + 1 && VERSION.test(texts.at(-1) ?? '') && JSON.stringify(band) === JSON.stringify([WORDS[tag].label, ...NAMES]);
           orders.push({ tag, ordered, descending, texts: texts.length });
@@ -713,7 +713,8 @@ export default {
       // a letter no typeface has are each said beside the field, which is refused and described by the words, in view, and
       // once in the form's status when the field is left, focus gone on to the next (3.3.1, 4.1.3); each says what to do
       // (3.3.3); each goes as soon as the typing puts it right, the status then silent; and a line too long is said in
-      // the page's language after a change of it. Everything typed can be read, changed and taken out at any time,
+      // the page's language after a change of it, and not announced again when the language is changed back; an error of
+      // any length is shown whole, clear of the next field. Everything typed can be read, changed and taken out at any time,
       // nothing is sent or saved, and nothing typed is lost by an error or a change of language, nor asked twice (3.3.4,
       // 3.3.6). The letter is U+FFFF, which Unicode gives to none, so no machine has a typeface for it.
       name: 'form-problems',
@@ -744,11 +745,16 @@ export default {
         await put(line, LONG);
         await button(page, 'ms-MY').click();
         const malay = await says(page, line);
+        await button(page, 'en-GB').click();
+        const back = await says(page, line);
+        await put(line, 'W'.repeat(2_000));
+        const room = await page.evaluate(() => { const box = (id) => document.getElementById(id).getBoundingClientRect(); return { error: box('graphic-line-1-error-msg').height, clear: document.querySelector('label[for="graphic-line-2"]').getBoundingClientRect().top - box('graphic-line-1-error-msg').bottom }; });
+        await put(line, LONG);
         const kept = [await page.locator(`#${name}`).inputValue(), await page.locator(`#${line}`).inputValue()];
         const sends = await page.locator('form, [type=submit]').count();
         const words = { missing: w['problems.noName'], long: TOO_LONG('en-GB'), lacking: fill(w['problems.noLetters'], { letters: isolated('\uffff') }) };
-        const identified = quiet(pass) && told(missing, w['name.label'], words.missing) && onwards === w.lines[0] && !named.refused && told(long, w.lines[0], words.long) && after === w.lines[1] && !shortened.refused && quiet(left) && told(lacking, w.lines[0], words.lacking) && malay.refused && malay.words === TOO_LONG('ms-MY') && malay.status === '';
-        const evidence = JSON.stringify({ pass, missing, onwards, named, long, after, shortened, left, lacking, malay });
+        const identified = quiet(pass) && told(missing, w['name.label'], words.missing) && onwards === w.lines[0] && !named.refused && told(long, w.lines[0], words.long) && after === w.lines[1] && !shortened.refused && quiet(left) && told(lacking, w.lines[0], words.lacking) && malay.refused && malay.words === TOO_LONG('ms-MY') && malay.status === '' && back.refused && back.status === '' && room.error > 200 && room.clear >= 0;
+        const evidence = JSON.stringify({ pass, missing, onwards, named, long, after, shortened, left, lacking, malay, back, room });
         const keeps = JSON.stringify(kept) === JSON.stringify([NAME, LONG]) && sends === 0;
         record('3.3.1', identified, `no error on a first pass; each error beside its refused field, described by it, and gone when put right: ${evidence}`);
         record('3.3.3', identified, `each error says what to do: ${JSON.stringify(words)}`);
@@ -765,12 +771,14 @@ export default {
       rows: ['3.3.7'],
       run: async ({ page, open, record }) => {
         await open('filled-light');
+        await typeInto(page, [['graphic-line-2', 'Film'], ['graphic-line-3', 'Nottingham']]);
         await page.locator('.choice-output .segment').last().click();
+        await page.locator('.choice-size .segment').last().click();
         const labels = await page.locator('main label').allTextContents();
         await button(page, 'zh-Hans').click();
-        const now = { name: await page.locator('#graphic-name').inputValue(), line: await page.locator('#graphic-line-1').inputValue(), chosen: await chosen(page) };
+        const now = { typed: await page.locator(INPUTS).evaluateAll((els) => els.map((e) => e.value)), chosen: await chosen(page) };
         const w = WORDS['zh-Hans'].form;
-        record('3.3.7', new Set(labels).size === 4 && labels.length === 4 && now.name === NAME && now.line === ROLE && JSON.stringify(now.chosen) === JSON.stringify([w['output.still'], w['size.uhd']]), `four fields, no two alike: ${JSON.stringify(labels)}; after a change of language the form still held ${JSON.stringify(now)}`);
+        record('3.3.7', new Set(labels).size === 4 && labels.length === 4 && JSON.stringify(now.typed) === JSON.stringify([NAME, ROLE, 'Film', 'Nottingham']) && JSON.stringify(now.chosen) === JSON.stringify([w['output.still'], w['size.hd']]), `four fields, no two alike: ${JSON.stringify(labels)}; after a change of language the form still held ${JSON.stringify(now)}`);
       },
     },
     {
@@ -952,14 +960,16 @@ export default {
         expected: [...[ENGLISH.form['name.label'], 'Line 1', 'Line 2', 'Line 3'].map((label, i) => ({ phrase: `${label} edit text`, step: i + 4 })), ...['output.video', 'output.still', 'size.uhd', 'size.hd'].map((key, i) => ({ phrase: ENGLISH.form[key], step: i + 8 }))],
       },
       {
-        // A refused field (4.1.2's state, 3.3.1): the state's line too long, reached the same way, is heard as invalid
-        // with the words that say what is wrong.
+        // A refused field (4.1.2's state, 3.3.1, 3.3.3): the state's line too long, reached the same way as Line 1 above,
+        // is heard as invalid; then, moving on by item, the words after it say what is wrong and what to do. One spoken
+        // phrase meets one expected entry, so the two are asked for at different moves, and the words across the end of
+        // the error and the start of its suggestion are one entry.
         name: 'form-problem-vo',
         state: 'long-light',
         engines: ['webkit', 'chromium'],
-        rows: ['3.3.1', '4.1.2'],
-        steps: [...Array.from({ length: 5 }, () => ({ perform: 'findNextControl' })), { wait: 3_000 }],
-        expected: [{ phrase: 'Line 1', step: 5 }, 'invalid', 'This is too long for the graphic'],
+        rows: ['3.3.1', '3.3.3', '4.1.2'],
+        steps: [...Array.from({ length: 5 }, () => ({ perform: 'findNextControl' })), ...Array.from({ length: 4 }, () => ({ next: true }))],
+        expected: [{ phrase: 'invalid', step: 5 }, 'does not fit. Shorten it'],
       },
     ],
   },
@@ -972,5 +982,5 @@ export default {
     },
   },
   // The sampling, by hand through `npm run a11y:sample`: the one route, listed, so nothing is walked.
-  sample: { routes: [base], maxStates: 6, engines: ['chromium'] },
+  sample: { routes: [base], maxStates: 14, engines: ['chromium'] },
 };

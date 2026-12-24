@@ -6,19 +6,19 @@
  *
  * What does not fit is the core's to say (`fitForm`), over ink measured in the
  * face the export draws. A row's problem shows once the row has been left,
- * then follows the typing; it is said once, when the row is left, since by
- * then focus has moved on and the words beside the field are behind the
- * reader.
+ * then follows the typing. It is said when a row is left (`problemNews`),
+ * since by then focus has moved on and the words beside the field are behind
+ * the reader; the line falls silent at the next typing or change of language.
  */
 
 import { useEffect, useMemo, useState } from 'react'
 
 import { setDiagnosticsContext } from '../../../shared/core/diagnostics'
-import type { LanguageTag } from '../../../shared/core/language/languages'
 import { rulerOn } from '../adapters/ink'
 import { OUTPUT_SIZES } from '../config/output'
 import { STYLES } from '../config/styles'
 import { formFacts, tidy, type GraphicForm, type RowId, type TypedLines } from '../core/name-graphic'
+import { problemNews } from '../core/problem-news'
 import { fitForm, type FitProblem, type TextRuler } from '../core/text-fit'
 import { t } from '../i18n'
 import { Choice } from './choice'
@@ -58,12 +58,6 @@ function pageRuler(): TextRuler {
   return rulerOn(surface)
 }
 
-/** What the status line last said, and the language it was said in, so a change of language does not leave it in the one before. */
-interface Said {
-  readonly words: string
-  readonly language: LanguageTag
-}
-
 /** The form, in the language shown. */
 export function GraphicForm() {
   const shown = useLanguage()
@@ -73,7 +67,15 @@ export function GraphicForm() {
   /** The rows left since the page opened, whose problems show; the name's only once something was typed in it. */
   const [left, setLeft] = useState<ReadonlySet<RowId>>(new Set())
   const [nameTyped, setNameTyped] = useState(false)
-  const [said, setSaid] = useState<Said | null>(null)
+  /** What the status line says, the language it says it in, the problems said and still standing, and the rows typed in since they were left. */
+  const [said, setSaid] = useState('')
+  const [saidIn, setSaidIn] = useState(shown)
+  const [told, setTold] = useState<ReadonlySet<string>>(new Set())
+  const [retyped, setRetyped] = useState<ReadonlySet<RowId>>(new Set())
+  if (saidIn !== shown) {
+    setSaidIn(shown)
+    setSaid('')
+  }
 
   useEffect(() => setDiagnosticsContext({ job: formFacts(form) }), [form])
 
@@ -84,9 +86,12 @@ export function GraphicForm() {
     return fit.fits ? [] : fit.problems
   }, [name, lines, style, ruler])
 
-  /** The first problem to show at a row, once `rows` have been left. */
-  const problemAt = (row: RowId, rows: ReadonlySet<RowId>): FitProblem | undefined =>
-    rows.has(row) ? problems.find((problem) => problem.row === row && (problem.kind !== 'no-name' || nameTyped)) : undefined
+  /** The problems to show once `rows` have been left: the first at each. */
+  const shownAfter = (rows: ReadonlySet<RowId>): FitProblem[] =>
+    (['name', ...LINE_ROWS] as const).flatMap((row) => {
+      const first = problems.find((problem) => problem.row === row && (problem.kind !== 'no-name' || nameTyped))
+      return first !== undefined && rows.has(row) ? [first] : []
+    })
 
   /** A problem in words, with what to do about it. */
   const inWords = (problem: FitProblem): string => {
@@ -107,6 +112,8 @@ export function GraphicForm() {
   const labelOf = (row: RowId): string => (row === 'name' ? words.name.label : words.lines.label({ number: row + 1 }))
 
   const type = (row: RowId, typed: string): void => {
+    setSaid('')
+    setRetyped((rows) => new Set(rows).add(row))
     if (row === 'name') {
       setNameTyped(true)
       setForm((now) => ({ ...now, name: typed }))
@@ -120,13 +127,15 @@ export function GraphicForm() {
   const leave = (row: RowId): void => {
     const rows = new Set(left).add(row)
     setLeft(rows)
-    const problem = problemAt(row, rows)
-    setSaid(problem === undefined ? null : { words: words.problems.said({ field: labelOf(row), problem: inWords(problem) }), language: shown })
+    const news = problemNews(shownAfter(rows), told, row, retyped.has(row))
+    setTold(news.told)
+    setRetyped((others) => new Set([...others].filter((other) => other !== row)))
+    setSaid(news.fresh.map((problem) => words.problems.said({ field: labelOf(problem.row), problem: inWords(problem) })).join(' '))
   }
 
   /** A row's field: the name by itself, the lines described by their group's help. */
   const field = (row: RowId, value: string) => {
-    const problem = problemAt(row, left)
+    const problem = shownAfter(left).find((one) => one.row === row)
     const shared = {
       id: fieldId(row),
       label: labelOf(row),
@@ -153,7 +162,7 @@ export function GraphicForm() {
           </p>
           {LINE_ROWS.map((row) => field(row, lines[row]))}
         </fieldset>
-        <StatusLine className="visually-hidden" says={said?.language === shown ? said.words : ''} />
+        <StatusLine className="visually-hidden" says={saidIn === shown ? said : ''} />
       </Step>
       <Step number={2} id="step-style" title={words.steps.style}>
         {/* One style is said, not offered: a choice of one is no choice. VNG-7's second brings `Choice` here. */}

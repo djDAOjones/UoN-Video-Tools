@@ -54,7 +54,7 @@ export type FitProblem =
     }
   /** `canGo` where the row is a line and leaving it empty lets the rest clear. */
   | { readonly kind: 'too-tall'; readonly row: RowId; readonly canGo: boolean }
-  /** Characters no typeface on the device has, each once, in the row's order. */
+  /** What no typeface on the device draws, each once, in the row's order: whole characters as a reader sees them, a joined emoji or an accented letter never in parts. */
   | { readonly kind: 'no-letters'; readonly row: RowId; readonly letters: string }
 
 /** The rows in their places, or every problem in the way. */
@@ -106,6 +106,10 @@ function mostThatFits(count: number, fits: (many: number) => boolean): number {
   return kept
 }
 
+/** A text's characters as a reader sees them: a joined letter, an accented one or an emoji is one. */
+const charactersOf = (text: string): string[] =>
+  [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(({ segment }) => segment)
+
 /**
  * The end of a row that does not fit: the words after the last that does, or,
  * where not even the first fits, the characters. Words are measured whole,
@@ -114,9 +118,7 @@ function mostThatFits(count: number, fits: (many: number) => boolean): number {
  * letter, an accented one or an emoji.
  */
 function overOf(text: string, fits: (start: string) => boolean): string {
-  const characters = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(
-    ({ segment }) => segment,
-  )
+  const characters = charactersOf(text)
   const startOf = (length: number): string => characters.slice(0, length).join('')
   const spaces = characters.flatMap((character, index) => (character === ' ' ? [index] : []))
   const words = mostThatFits(spaces.length, (many) => fits(startOf(spaces[many - 1] ?? 0)))
@@ -182,7 +184,8 @@ export function fitForm(form: Pick<GraphicForm, 'name' | 'lines'>, style: Graphi
     const face = row.row === 'name' ? style.name : style.line
     const direction = directionOf(row.text)
     const inkOf = (text: string): Ink => ruler.inkOf(text, face, style.fontFamily, direction)
-    const letters = [...new Set(row.text)].filter((one) => isSeen(one) && !ruler.canDraw(one, face, style.fontFamily)).join('')
+    const draws = (one: string): boolean => !isSeen(one) || ruler.canDraw(one, face, style.fontFamily)
+    const letters = [...new Set(charactersOf(row.text))].filter((whole) => ![...whole].every(draws)).join('')
     return { ...row, face, direction, inkOf, letters, ink: inkOf(row.text) }
   })
 

@@ -87,6 +87,10 @@ const TYPED = [
     rows: ['Jo \uffff'],
     refused: { 'graphic-name': '\uffff' },
   },
+  // U+0378 is unassigned, so no typeface has it, and it is not the character the page compares with.
+  { what: 'another no typeface has', rows: ['Jo \u0378'], refused: { 'graphic-name': '\u0378' } },
+  // Last, a mark of its own in each field, looked for afterwards wherever the browser keeps things.
+  { what: 'a mark in each field', rows: ['Zqname', 'Zqone', 'Zqtwo', 'Zqthree'], refused: {} },
 ]
 
 /**
@@ -129,7 +133,7 @@ async function formProblems(page) {
       globalThis.document.title,
     ]),
   )
-  if (kept.includes('Bell') || page.url() !== before || requests.length > 0)
+  if (kept.includes('Zq') || page.url() !== before || requests.length > 0)
     found.push(
       `typing in the form left ${kept} in the browser, ${page.url()} as the address and ${requests.length} request(s)`,
     )

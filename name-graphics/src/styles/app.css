@@ -396,8 +396,8 @@ h1 {
   line-height: var(--line-height-body);
 }
 
-/* A problem's words, all shown however long: Carbon caps their height. */
-.step .cds--form-requirement {
+/* A problem's words, all shown however long: Carbon caps their height, by a rule this one must outrank. */
+.step [data-invalid] ~ .cds--form-requirement.cds--form-requirement {
   max-block-size: none;
   overflow-wrap: anywhere;
 }

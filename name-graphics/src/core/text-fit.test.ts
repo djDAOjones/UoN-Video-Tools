@@ -200,6 +200,12 @@ describe('a letter the device has no typeface for', () => {
     })
   })
 
+  it('is quoted with all it is joined to, never in parts (Codex\'s cases of 2026-12-24)', () => {
+    const lettersOf = (name: string, gone: string) => fitForm({ name, lines: ['', '', ''] }, STYLE, lacking(gone))
+    expect(lettersOf('Jo 👩\u200d🔬', '🔬')).toMatchObject({ problems: [{ kind: 'no-letters', letters: '👩\u200d🔬' }] })
+    expect(lettersOf('Rene\u0301e', '\u0301')).toMatchObject({ problems: [{ kind: 'no-letters', letters: 'e\u0301' }] })
+  })
+
   it('is never a character drawn as nothing', () => {
     const joined = 'Jo \u200d\ufe0f'
     expect(fitForm({ name: joined, lines: ['', '', ''] }, STYLE, lacking(' ', '\u200d', '\ufe0f')).fits).toBe(true)
