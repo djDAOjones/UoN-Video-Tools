@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-36 — Name Graphics' preview and making messages drafted in Chinese and Malay, unreviewed
+
+**Decision:** Name Graphics' 21 messages for the graphic's preview, making and saving have machine drafts in zh-Hans and ms-MY, from the frozen `shared/i18n/seeds/name-graphics-vng-6.json`, unreviewed, so VNG-6's page can land with no message missing in either language. On the owner's go-wide word of 2026-12-24, which names these drafts as a wish that may become an item.
+**Rationale:** `node scripts/translations.mjs draft` took 21 of 21 in each language, none made from English changed since; the register goes from 566 to 587 rows, its 566 earlier rows unchanged, and Name Graphics' two tables are the only ones written. The owner's word is point 8 of the go-wide message, "VNG-6's Chinese and Malay drafts included": written for him by the sprint's lead, and taken as his because his next message calls it his own and adds to it (PLAN-24.A1). The drafts were made in VNG-6's lane; read again here against the English and the drafts already in: each placeholder is the English's, and the graphic keeps the words the page already uses, 姓名字幕 and "grafik". UVT-30's entry counted 18 of these messages; VNG-6 has 21. No person who reads either language has checked them: the colleagues' next request asks for them (UVT-5), and the pages keep their machine-translation note. Digest rule applied, house conventions: code in `shared/` closes with every tool that imports it green; Name Graphics' unit tests are, and the whole gate is the landing's.
+**Supersedes:** none
+**Deferred:** UVT-5
+
 ## 2026-12-24 — UVT-37 — The plan: the test that compares the Finisher's language code with the shared copy goes just before the Finisher's copy does
 
 **Decision:** `scripts/shared-language.test.mjs` is retired in the commit under the Finisher's VH-261, and all of it lands in one push; one check it made, that the remembered language's key is never defaulted, moves to `shared/core/language/preference.test.ts`, and a new test reads the Finisher's real translation sheet.
@@ -48,13 +55,6 @@
 **Items:** UVT-14
 **Supersedes:** none
 **Deferred:** UVT-14
-
-## 2026-12-24 — UVT-31 — The engine's ground: `shared/core/` is held to ES libraries, and its diagnostics and egress files compile for a worker
-
-**Decision:** Every TypeScript file in `shared/core/` but its tests, a new one included, is checked on ES libraries alone by `shared/tsconfig.core.json`; the six older files that name the browser, the console or a build constant are left out by name, and nothing checked may import them. `diagnostics.ts` and `egress.ts` now compile for a worker, `shared/tsconfig.worker.json` holding them to it. Because the engine's files are about to move there, and a browser name must fail before they arrive.
-**Rationale:** Naming the six exceptions, where the map would have listed the folders to check, means a new folder is checked without anyone remembering. The compiler alone is not enough: a line asking for the browser's library brings its names in and passes, so `scripts/shared-core.test.mjs` also refuses any file from outside the folder and TypeScript's ES libraries, mediabunny's types among them. A name built as text at run time, or declared by the file itself, can still pass; no type check sees it. Both mends state the one thing each file asks of `navigator`; what they do is unchanged, but for the logged reason when there is no clipboard, and their new tests pass on the old code too. **Assumption:** UVT-31.A1 — the two projects run in the root gate's script tests and not in `npm run typecheck`, since the root's package file is not this item's to change — undo: add both to the root's `typecheck`.
-**Supersedes:** none
-**Deferred:** UVT-32, UVT-33
 
 ## 2026-12-24 — UVT-25 — The page kit's shape: styles as mixins, words and marks as arguments, one proof page only the gate opens
 
@@ -108,6 +108,14 @@ PLAN-19 had each item built in its own worktree and Codex writing in a lane's wo
 
 **Deferred:** none
 
+## 2026-12-24 — UVT-32 — The Finisher's sound engine added to `shared/core/`, every setting an argument, its numbers identical bit for bit
+
+**Decision:** The twelve general sound files and the output check are in `shared/core/audio/` and `shared/core/media/`, each setting a required argument, for VH-250's step 4 to switch to; the Finisher is unchanged. Because the engine gets one home (PLAN-20) and the sound may not change with it.
+**Rationale:** `biquad.ts`, `kweighting.ts` and `loudness.ts` are the Finisher's bytes; `truepeak.ts` differs only in its clipping level, a commit of its own. Eight signals, from a 5.1 tone to noise over full scale, went through the old files and the new under the Finisher's settings: every result has the same bits, and moving any one of 30 settings is noticed. The EBU harness, unedited, passes on the shared files. The compressor and limiter take their settings whole, since Codex showed that spreading them loses a setting given by a class's getter. Until step 4 the gate's own harness reads the Finisher's copies, not these, so nothing here is changed before then. The rules' line that protects the three files names their new place on the branch `owner-UVT-32-1`, two commits, one for each ledger, for the owner to land.
+**Assumption:** UVT-32.A1 — the chain's optional `limiterCeilingDbtp` is gone, a job's ceiling being the limiter's own setting, since every production caller already passes one — undo: put the option back in `chain.ts`. **Assumption:** UVT-32.A2 — criterion 2's seven recordings and the two 120-second drifting ones stay in the Finisher's tests, as proofs of its numbers — undo: move them to `shared/core/audio/chain.test.ts`. **Assumption:** UVT-32.A3 — the test signals live in `shared/core/audio/test/` — undo: rename the folder.
+**Supersedes:** none
+**Deferred:** UVT-32
+
 ## 2026-12-24 — UVT-27 — The University's brand is kept once, in `shared/brand/uon/`, each file held to a fixed digest
 
 **Decision:** `tokens.css`, `assets/logo.svg`, `assets/lora-bold.woff2` and `assets/OFL.txt` in `shared/brand/uon/` are the brand's one source, their bytes unchanged; `scripts/shared-brand.test.mjs` holds each to its SHA-256 and the language key to its value, in place of comparing them with the Finisher's copies, so VH-260 can delete those. A brand file changes only by a decision that names its new digest.
@@ -115,6 +123,13 @@ PLAN-19 had each item built in its own worktree and Codex writing in a lane's wo
 **Assumption:** UVT-27.A1 — the University logo's and Lora's sources are told in `shared/brand/README.md`, moved from the Finisher's `src/assets/README.md` — undo: move the two sections back.
 **Supersedes:** none
 **Deferred:** none
+
+## 2026-12-24 — UVT-31 — The engine's ground: `shared/core/` is held to ES libraries, and its diagnostics and egress files compile for a worker
+
+**Decision:** Every TypeScript file in `shared/core/` but its tests, a new one included, is checked on ES libraries alone by `shared/tsconfig.core.json`; the six older files that name the browser, the console or a build constant are left out by name, and nothing checked may import them. `diagnostics.ts` and `egress.ts` now compile for a worker, `shared/tsconfig.worker.json` holding them to it. Because the engine's files are about to move there, and a browser name must fail before they arrive.
+**Rationale:** Naming the six exceptions, where the map would have listed the folders to check, means a new folder is checked without anyone remembering. The compiler alone is not enough: a line asking for the browser's library brings its names in and passes, so `scripts/shared-core.test.mjs` also refuses any file from outside the folder and TypeScript's ES libraries, mediabunny's types among them. A name built as text at run time, or declared by the file itself, can still pass; no type check sees it. Both mends state the one thing each file asks of `navigator`; what they do is unchanged, but for the logged reason when there is no clipboard, and their new tests pass on the old code too. **Assumption:** UVT-31.A1 — the two projects run in the root gate's script tests and not in `npm run typecheck`, since the root's package file is not this item's to change — undo: add both to the root's `typecheck`.
+**Supersedes:** none
+**Deferred:** UVT-32, UVT-33
 
 ## 2026-12-24 — UVT-29 — The engine's map: 38 of the Finisher's 51 engine files go to `shared/` whole, six in part, seven stay
 
