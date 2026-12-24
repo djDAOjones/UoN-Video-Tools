@@ -59,9 +59,9 @@ interface HandleProps extends Pick<TrimRangeProps, 'durationSeconds' | 'steps' |
 
 /** The handle and its label. */
 function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says, isLocked, description, onMove, onCommit }: HandleProps) {
-  // The press that holds the handle, where it began and whether it has moved since; whether a drag has moved the handle
-  // and is not done yet; how many moves are done; and how many of those were committed.
-  const press = useRef<{ readonly x: number; hasMoved: boolean } | null>(null)
+  // The press that holds the handle, where it began, whether it has moved since and whether its pointer is up; whether a
+  // drag has moved the handle and is not done yet; how many moves are done; and how many of those were committed.
+  const press = useRef<{ readonly x: number; hasMoved: boolean; isUp: boolean } | null>(null)
   const isDragged = useRef(false)
   const [done, setDone] = useState(0)
   const committed = useRef(0)
@@ -73,9 +73,9 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
     press.current = null
     if (isDragged.current) finish()
   }
-  // Some browsers fire `change` too as the focus is taken away in the middle of a drag, which ends nothing.
+  // Chromium fires `change` as the focus is taken away in the middle of a drag, which ends nothing.
   const letGoUnlessHeld = () => {
-    if (press.current === null) letGo()
+    if (press.current?.isUp !== false) letGo()
   }
   // Committed once the page has answered the move, so with the time it holds: never one it rounded, refused or has
   // replaced since, as with a new video. Locked part-way through a drag, an input may never say it was let go. In the
@@ -93,8 +93,8 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
         {label}
       </label>
       <input
-        // The browser's own `change` comes when a drag is let go, after the pointer is up; React's `onChange` is its
-        // `input`, at every move.
+        // The browser's own `change` comes as a drag is let go, after the pointer is up, but not always: see
+        // `onPointerDown`. React's `onChange` is its `input`, at every move.
         ref={(input) => {
           input?.addEventListener('change', letGoUnlessHeld)
           return () => input?.removeEventListener('change', letGoUnlessHeld)
@@ -111,8 +111,9 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
         aria-valuetext={says(seconds)}
         aria-describedby={description}
         onChange={(event) => {
-          // A browser may bring the handle's middle to a finger that only touches its edge: a press alone moves nothing.
-          if (press.current?.hasMoved === false) return
+          // A press alone moves nothing, though Chromium brings the handle to a finger and Firefox to a mouse; nor does a
+          // pointer that is up, when Firefox takes the handle to it once more, over a time the page may have replaced.
+          if (press.current !== null && (!press.current.hasMoved || press.current.isUp)) return
           isDragged.current = true
           onMove(which, trimRest(event.target.valueAsNumber, reach))
         }}
@@ -124,18 +125,26 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
           onMove(which, target)
           finish()
         }}
-        // A finger's drag that the browser takes over, to scroll the page, may end with no `change`: what it moved is
-        // committed all the same. A pointer may come up anywhere on the page, or, over a menu, unseen: then the next move
-        // over the handle has no button down.
-        onPointerDown={(event) => {
-          press.current = { x: event.clientX, hasMoved: false }
-          const up = () => {
-            press.current = null
+        // A drag ends where its pointer comes up, anywhere on the page. No `change` may follow: Chromium spent it as the
+        // focus went, and WebKit fires none for a time the page set, such as the end of a handle's reach. So the drag is
+        // let go in the next turn, if `change` has not done so. A browser that takes a finger's drag over, to scroll the
+        // page, cancels it; and a pointer let go over a menu is seen by its next move, with no button down.
+        onPointerDown={({ pointerId, clientX }) => {
+          const held = { x: clientX, hasMoved: false, isUp: false }
+          press.current = held
+          const over = new AbortController()
+          const up = (event: PointerEvent) => {
+            if (event.pointerId !== pointerId) return
+            over.abort()
+            held.isUp = true
+            setTimeout(() => {
+              if (press.current === held) letGo()
+            })
           }
-          window.addEventListener('pointerup', up, { capture: true, once: true })
+          window.addEventListener('pointerup', up, { capture: true, signal: over.signal })
         }}
         onPointerMove={(event) => {
-          if (event.buttons === 0) press.current = null
+          if (event.buttons === 0) letGo()
           else if (press.current !== null && event.clientX !== press.current.x) press.current.hasMoved = true
         }}
         onPointerCancel={letGo}

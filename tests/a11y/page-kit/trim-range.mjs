@@ -117,7 +117,10 @@ const pull = async (page, pointer, selector, seconds) => {
   await pointer.down(a.x, a.y);
   for (const step of [0.25, 0.5, 0.75, 1]) await pointer.move(a.x + (b.x - a.x) * step, a.y);
 };
-const drag = async (page, pointer, selector, seconds) => { await pull(page, pointer, selector, seconds); await pointer.up(); };
+// Let go: where the browser says no more of a drag than that its pointer is up, the change is told in the page's next
+// turn, and drawn by the second frame after it.
+const release = async (page, end) => { await end(); await page.evaluate(() => new Promise((done) => { window.setTimeout(() => window.requestAnimationFrame(() => window.requestAnimationFrame(done))); })); };
+const drag = async (page, pointer, selector, seconds) => { await pull(page, pointer, selector, seconds); await release(page, () => pointer.up()); };
 // How far off a time a drag to it may rest: two pixels' worth.
 const slack = ({ box, length }) => (2 * length) / (box.width - 2 * (EDGE + HALF));
 
@@ -255,20 +258,20 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
 
           await page.locator(START).scrollIntoViewIfNeeded();
           const rest = place(await handle(page, START), 12.3);
-          for (const aside of [0, 15]) { await by.down(rest.x + aside, rest.y); await by.up(); }
+          for (const aside of [0, 15]) { await by.down(rest.x + aside, rest.y); await release(page, () => by.up()); }
           let got = await now();
           note('a press moves nothing', got.start === 12.3 && got.end === 40 && got.commits === 0, got);
 
           await pull(page, by, START, 25);
           const held = await now();
-          await by.up();
+          await release(page, () => by.up());
           got = await now();
           note('told as it goes', near(held.start, 25, within) && held.preview !== 'not moved' && held.commits === 0, held);
           note('one change when let go', got.start === held.start && got.preview === held.preview && got.commits === 1 && got.last === `start at ${held.start}`, got);
 
           await pull(page, by, START, 100);
           const past = await now();
-          await by.up();
+          await release(page, () => by.up());
           got = await now();
           note('the start stops the shortest keep short', past.start === 37 && past.preview === '0:37.0' && past.commits === 1 && got.start === 37 && got.commits === 2 && got.last === 'start at 37', { past, got });
 
@@ -281,7 +284,7 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
 
           if (by.cancel) {
             await pull(page, by, END, 70);
-            await by.cancel();
+            await release(page, () => by.cancel());
             got = await now();
             note('a drag taken away is one change too', near(got.end, 70, within) && got.commits === 5 && got.last === `end at ${got.end}`, got);
           }
@@ -291,7 +294,7 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
           const { commits: made } = await now();
           await pull(page, by, START, 20);
           await page.evaluate((at) => document.querySelector(at).click(), USE_WHOLE);
-          await (by.cancel ?? by.up)();
+          await release(page, () => (by.cancel ?? by.up)());
           got = await now();
           note('a drag whose time was replaced is not put back', got.start === 0 && got.commits === made + 1 && got.last === 'start at 0', got);
           const { commits } = got;
@@ -300,29 +303,35 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
           await page.waitForFunction((at) => document.querySelector(at).disabled, START);
           got = await now();
           note('a drag locked part-way is one change', near(got.start, 20, within) && got.commits === commits + 1 && got.last === `start at ${got.start}`, got);
-          await by.up();
+          await release(page, () => by.up());
           const after = await now();
           note('and moves no more', same(after, got), after);
 
-          // A page that holds whole seconds, and takes the focus each time it is told of a move: a key is one change and a
-          // drag of two moves another, each told by the time the page holds.
+          // A page that holds whole seconds, and takes the focus each time it is told of a move: a key is one change, a drag
+          // of one move another and a drag of two moves a third, none before it is let go, each told by the time the page
+          // holds.
           await open('page-kit-trim-range');
           await page.evaluate(() => window.dispatchEvent(new Event('gallery-round')));
           await page.locator(START).press('ArrowRight');
           got = await now();
           note('a key the page rounds is told as the page holds it', got.start === 13 && got.commits === 1 && got.last === 'start at 13', got);
-          await page.locator(START).scrollIntoViewIfNeeded();
-          const whole = await handle(page, START);
-          await by.down(place(whole, 13).x, place(whole, 13).y);
-          for (const seconds of [16.4, 20.4]) await by.move(place(whole, seconds).x, place(whole, seconds).y);
-          await by.up();
-          got = await now();
-          note('and a drag, once', Number.isInteger(got.start) && near(got.start, 20, 1 + within) && got.commits === 2 && got.last === `start at ${got.start}`, got);
+          for (const [count, moves] of [[2, [20.4]], [3, [26.4, 30.4]]]) {
+            await page.locator(START).scrollIntoViewIfNeeded();
+            const whole = await handle(page, START);
+            const from = place(whole, whole.seconds);
+            await by.down(from.x, from.y);
+            for (const seconds of moves) await by.move(place(whole, seconds).x, from.y);
+            const before = await now();
+            await release(page, () => by.up());
+            got = await now();
+            const ends = Math.floor(moves.at(-1));
+            note(`and a drag of ${moves.length}, once`, before.commits === count - 1 && Number.isInteger(got.start) && near(got.start, ends, 1 + within) && got.commits === count && got.last === `start at ${got.start}`, { before, got });
+          }
           await open('page-kit-trim-range');
 
           const before = await now();
           const own = await handle(page, START);
-          for (const spot of [place(own, 110), { x: place(own, 60).x, y: own.box.y + own.box.height + 12 }]) { await by.down(spot.x, spot.y); await by.up(); }
+          for (const spot of [place(own, 110), { x: place(own, 60).x, y: own.box.y + own.box.height + 12 }]) { await by.down(spot.x, spot.y); await release(page, () => by.up()); }
           got = await now();
           note('a press away from a handle does nothing', same(got, before), got);
 
