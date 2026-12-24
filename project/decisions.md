@@ -34,6 +34,37 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-46 — It stands, though opened without his word, and wish UVT-26.3 becomes an item
+
+**Decision:** At 15:06 in the chat "Questions needing answers": the lead opened UVT-46 without asking him, and wants another item because on a very narrow screen with doubled text some shared buttons run outside their box (wish UVT-26.3); is that all right? "Yes to both". Because, as he was told, UVT-46 is finished and checked, and the fault affects people who enlarge text.
+**Rationale:** Recorded under PLAN-32. The other choices were both, with the lead asking him before any new job after them, or UVT-46 only, the fault staying a wish. The new item is UVT-48, which its builder opens, retiring the wish there. The wish holds two smaller things besides, the hidden status line's width and the room under a group's name, which the question did not name.
+**Reviewed:** UVT-46.A1
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — UVT-26 — The finishing words, the still bar and the narrower title boxes are kept
+
+**Decision:** At 15:06 in the chat "Questions needing answers": asked to tick any of the builders' three visible choices he wants changed, "Keep them all": a finished video's length and size, then "Check it, then save it."; a still, striped bar where a job's length is not known; and narrower title and subtitle boxes. Because, as he was told, he can still change any once he has seen the preview after the push.
+**Rationale:** Recorded under PLAN-32. He was told that the words take the place of "Play it or save it below.", that a long title scrolls inside its box sooner, and that a moving bar would need a way to pause it where it can run longer than five seconds. The words and the boxes are RE in Schools'; the bar is the page kit's (UVT-39). UVT-26.A1, the language button's ring, was not asked and stays open.
+**Reviewed:** UVT-26.A2, UVT-26.A3, UVT-39.A1
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — UVT-38 — Tab goes on passing over a locked control
+
+**Decision:** At 15:06 in the chat "Questions needing answers": Tab passes over a locked box, choice or field in the shared page parts; is that right for tools that must be fully accessible? "Yes, skip locked ones". It holds for UVT-38's and UVT-40's parts alike. Because, as he was told, it is the browser's normal behaviour, and a screen reader still finds the control and its reason.
+**Rationale:** Recorded under PLAN-32. He was told that today's Finisher does the same, that the reason is shown in words on the page, but that someone moving by Tab alone could pass the control without knowing it is there, and that a screen reader finds it on reading down the page. The other choice, letting Tab reach them, would stop on each, read the reason and do nothing on a press: more stops for everyone, and finished parts reworked. UVT-38.A2 and A3 were not asked and stay open.
+**Reviewed:** UVT-38.A1, UVT-40.A1
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — PLAN-32 — Four fresh chats opened on his yes; he is at the Mac to push
+
+**Decision:** At 15:04 in the chat "Questions needing answers": shall fresh chats be opened for the four jobs whose chats are full? "Yes, open all four". Can you run the push command now? "Yes, I'm at the Mac now". Because, as he was told, each new chat works in its own folder, none sharing files, and only he can push.
+**Rationale:** The four jobs were UVT-41's opening panel and help tip, UVT-44's trim range, the Finisher's VH-250 step 7 and Name Graphics' VNG-7 stage 4. He was told that the lead's last report listed two as being built though neither had started, that only a message he types lets Claude open new chats, that the Mac's load was about 7 and 51% of the week's allowance used; the other choices were the two page parts only, or none. That chat opened the four at 15:04 and 15:05. Of the push he was told 214 commits, all four parts green at 14:35; the other choices were later today or after Christmas. The chat gave him the command at 15:06; at 15:16 main still stood at 91d7cf4e, so no push is recorded here. He gave seven answers from 15:04 to 15:06, read for this record from the questions and choices of Claude Code session `d219d19c`; each choice bore "(Recommended)" but the push's. The rest are in the three entries above and in the Finisher's and Name Graphics' ledgers (PLAN-33, PLAN-34).
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-24 — The watcher goes after ten gates without a stop; the item waits only for the owner's trial push
 
 **Decision:** RE in Schools' tests no longer watch for a stopped step: the reporter, its line and the looks at the page are deleted, the browser's switch on a Mac stays. The item stays open for one thing, the owner's trial push of the gate for any branch (`owner-UVT-24-1`, PLAN-26). Because ten of the lander's gates running passed with the switch and nothing caught, the number set for it (UVT-24.A4).
