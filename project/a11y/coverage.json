@@ -48,7 +48,7 @@
     },
     "interruptions": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) speaks only in two polite statuses, each answering what the person just did: no alert or update interrupts; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) interrupts with nothing either: its three polite statuses each answer a press or a field left, Carbon's count slot beside each field, an alert, stays empty, and its question appears only when its button is pressed, or, on the mends' own page, is there from the start"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) speaks only in two polite statuses, each answering what the person just did: no alert or update interrupts; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) interrupts with nothing either: its polite statuses, three on the first page and one on the progress bar's, each answer a press or a field left, Carbon's count slot beside each field, an alert, stays empty, and its question appears only when its button is pressed, or, on the mends' own page, is there from the start"
     },
     "pointer-gestures": {
       "state": "absent",

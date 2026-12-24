@@ -57,7 +57,6 @@
 - [ ] UVT-28 — The brand packs in `shared/brand/`: the neutral pack added, the University's made one pack every tool reads — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: VNG-7
 - [~] UVT-32 — The sound: the Finisher's 12 general sound files and its output check in shared/core/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250's step 4, the Finisher's switch; the owner lands the rules' line on `owner-UVT-32-1`
 - [ ] UVT-35 — Offline: the Finisher's offline cache and service worker in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: to land, the owner lands the signed wording (PLAN-20.4)
-- [ ] UVT-39 — The page kit's progress bar — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
 - [ ] UVT-41 — The page kit's opening panel and help tip — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
 - [ ] UVT-42 — The page kit's dialog and problem report, and no typed word in a report — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: its third commit, UVT-41
 - [ ] UVT-43 — The page kit's file picker — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
