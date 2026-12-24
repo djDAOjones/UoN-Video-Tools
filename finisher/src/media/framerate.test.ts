@@ -1,19 +1,20 @@
+/**
+ * The five rates this tool rounds to (spec 6.3), through the shared rounding.
+ * The rounding's own cases are `shared/core/media/framerate.test.ts`'s, on
+ * rates of its own (VH-250).
+ */
+
 import { describe, expect, it } from 'vitest'
 
-import {
-  STANDARD_FRAME_RATES,
-  conformCost,
-  conformedFrameRate,
-  frameCountFor,
-  frameTimestampUs,
-  nearestStandardFrameRate,
-} from './framerate'
+import * as rates from '../../../shared/core/media/framerate'
+import { STANDARD_FRAME_RATES } from '../config/presets'
+
+const nearestStandardFrameRate = (rate: number) =>
+  rates.nearestStandardFrameRate(rate, STANDARD_FRAME_RATES)
+const conformedFrameRate = (rate: number) => rates.conformedFrameRate(rate, STANDARD_FRAME_RATES)
+const conformCost = (rate: number) => rates.conformCost(rate, STANDARD_FRAME_RATES)
 
 describe('nearestStandardFrameRate', () => {
-  it('leaves an already-standard rate alone', () => {
-    for (const rate of STANDARD_FRAME_RATES) expect(nearestStandardFrameRate(rate)).toBe(rate)
-  })
-
   it('snaps the NTSC rates to their nominal neighbours', () => {
     expect(nearestStandardFrameRate(23.976)).toBe(24)
     expect(nearestStandardFrameRate(29.97)).toBe(30)
@@ -25,26 +26,9 @@ describe('nearestStandardFrameRate', () => {
     expect(nearestStandardFrameRate(26)).toBe(25)
     expect(nearestStandardFrameRate(48)).toBe(50)
   })
-
-  it('rejects a nonsensical rate rather than guessing', () => {
-    expect(() => nearestStandardFrameRate(0)).toThrow(RangeError)
-    expect(() => nearestStandardFrameRate(-30)).toThrow(RangeError)
-    expect(() => nearestStandardFrameRate(Number.NaN)).toThrow(RangeError)
-  })
 })
 
 describe('conformCost', () => {
-  it('costs nothing when the source is already standard', () => {
-    expect(conformCost(25).frameDeltaRatio).toBe(0)
-  })
-
-  it('reports the small duplication an NTSC source implies', () => {
-    const decision = conformCost(29.97)
-    expect(decision.frameRate).toBe(30)
-    // ~1 frame in 1000 duplicated.
-    expect(decision.frameDeltaRatio).toBeCloseTo(0.001, 3)
-  })
-
   it('costs nothing on a Teams recording, which is the point of VH-24', () => {
     // This assertion used to read `toBe(24)` with a 0.6 delta ratio, pinning
     // the defect rather than the rule: 16.000 fps became 24, duplicating half
@@ -89,40 +73,5 @@ describe('conformedFrameRate', () => {
     expect(conformedFrameRate(24)).toBe(24)
     expect(conformedFrameRate(24.5)).toBe(24)
     expect(conformedFrameRate(26)).toBe(25)
-  })
-
-  it('rejects a nonsensical rate rather than guessing', () => {
-    expect(() => conformedFrameRate(0)).toThrow(RangeError)
-    expect(() => conformedFrameRate(-30)).toThrow(RangeError)
-    expect(() => conformedFrameRate(Number.NaN)).toThrow(RangeError)
-  })
-})
-
-describe('frameTimestampUs', () => {
-  it('derives each timestamp from its index, so error cannot accumulate', () => {
-    // One hour at 60 fps. Computing from the index bounds the error at a
-    // microsecond; accumulating a rounded step would drift by seconds.
-    const frameRate = 60
-    const lastIndex = 60 * 60 * frameRate - 1
-    const expected = (lastIndex * 1_000_000) / frameRate
-    expect(frameTimestampUs(lastIndex, frameRate)).toBe(Math.round(expected))
-  })
-
-  it('produces a strictly increasing grid at awkward rates', () => {
-    for (const rate of [24, 25, 30, 50, 60]) {
-      let previous = -1
-      for (let i = 0; i < 500; i++) {
-        const ts = frameTimestampUs(i, rate)
-        expect(ts).toBeGreaterThan(previous)
-        previous = ts
-      }
-    }
-  })
-})
-
-describe('frameCountFor', () => {
-  it('counts frames for a duration', () => {
-    expect(frameCountFor(10, 25)).toBe(250)
-    expect(frameCountFor(0, 25)).toBe(0)
   })
 })

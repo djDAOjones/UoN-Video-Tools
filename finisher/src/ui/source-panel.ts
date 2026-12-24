@@ -12,7 +12,7 @@
 
 import { locale, sentenceGap, t } from '../i18n'
 import { listFormatter } from '../../../shared/core/language/intl'
-import type { SourceReport } from '../media/inspect'
+import type { SourceReport } from '../../../shared/core/media/source-report'
 import type { FailureText } from './failure-text'
 import { notification } from './notification'
 import {

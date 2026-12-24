@@ -23,7 +23,7 @@ import {
 import { resolveBrandingBase } from '../adapters/branding-base'
 import { PRESETS, outputShapeFor } from '../config/presets'
 import { measureLoudness } from '../acceptance/measure'
-import { inspectFile, openInput } from '../media/inspect'
+import { inspectFile, openInput } from '../adapters/source-file'
 import { OpfsWorkspace } from '../media/opfs'
 import { runPipeline } from '../media/pipeline'
 import { verdictLine } from '../../scripts/verdict.mjs'

@@ -12,8 +12,9 @@ import { PRESETS, outputShapeFor } from '../config/presets'
 import { INTEGRATED_TOLERANCE_LU, OUTPUT_AUDIO_TARGET, TARGET_INTEGRATED_LUFS } from '../config/audio'
 import { resolveBrandingBase } from '../adapters/branding-base'
 import { LONGEST_CLOSING_SECONDS } from '../config/branding'
-import { inspectFile, openInput } from '../media/inspect'
-import { normaliseKeptRange, type KeptRange } from '../media/kept-range'
+import { inspectFile, openInput } from '../adapters/source-file'
+import { normaliseKeptRange, type KeptRange } from '../../../shared/core/media/kept-range'
+import { KEPT_RANGE_LIMITS } from '../config/trim'
 import { OpfsWorkspace, ROOT_DIRECTORY, sweepOrphanedJobs } from '../media/opfs'
 import { runPipeline } from '../media/pipeline'
 import { buildFixture, syncMarkerTimes } from './fixtures'
@@ -67,7 +68,11 @@ async function process(
   },
 ): Promise<{ file: File; workspace: OpfsWorkspace; openingSeconds: number; frameRate: number }> {
   const report = await inspectFile(file)
-  const keptRange = normaliseKeptRange(options.keptRange, report.durationSeconds)
+  const keptRange = normaliseKeptRange(
+    options.keptRange,
+    report.durationSeconds,
+    KEPT_RANGE_LIMITS,
+  )
   const preset = PRESETS[options.presetId]
   const shape = outputShapeFor(preset, {
     width: report.video.displayWidth,

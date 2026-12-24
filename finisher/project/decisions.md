@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-250 — Step 5 reads and times video through the shared code, on the Finisher's own settings
+
+**Decision:** The Finisher reads a file, its kept part, its early end, its picture type and its held frame through the parent's UVT-33 code, and its copies are deleted. Every number and word it passes stays in `src/config/`. The formats are named once, in `src/adapters/source-file.ts`. The core check now reads `src/audio/warnings.ts` and refuses anything from a package.
+**Rationale:** One place opens a file because a reader that accepts more than the job can process would pass a file at inspection and fail it later. That place is an adapter: the formats are Mediabunny's own objects, `src/config/` is core and may not import Mediabunny, and `shared/` may not know one tool's list. Step 6 follows the same route: a plain number or word goes in `src/config/`, and an adapter joins it to whatever needs a Mediabunny or browser object. All callers of `CancelledError` move in this commit: with two classes of the name a cancelled job is reported as failed, and a worker test now holds that. `KeptSilence` has a file of its own so the warnings no longer reach Mediabunny. The core test pays wish VH-250.2. The files, the counts and the proof are in `project/items/VH-250.md`.
+**Assumption:** VH-250.A7 — the accepted formats stay out of `src/config/`, since they are Mediabunny's own objects and the core may not import it — undo: name the formats as words in config and turn them into Mediabunny's in the adapter.
+**Assumption:** VH-250.A8 — a Finisher test on a shared rule passes the Finisher's settings through a one-line function at its top, so each case kept reads as it did — undo: pass the settings in each call.
+**Assumption:** VH-250.A9 — the picture is no longer proved byte for byte, as the plan had it, because two browser runs of unchanged code give different picture bytes; it is compared frame by frame, as PSNR in dB, against the variation between runs of unchanged code, with a one-frame shift as the control that must show; the sound and every frame's time are still proved exactly — undo: run both sides through an encoder that repeats itself, such as Chrome's software one, and compare the bytes.
+**Supersedes:** none
+**Deferred:** VH-250
+
 ## 2026-12-24 — VH-250 — Step 4 takes the sound engine and output check from the shared core
 
 **Decision:** The Finisher uses the parent's UVT-32 code with its own settings from `src/config/audio.ts`. The two meter wrappers supply the clipping level so the EBU harness keeps its calls. The shared tests cover the algorithms and the Finisher's tests still exercise its numbers.
@@ -456,13 +466,3 @@
 **Supersedes:** none
 
 **Deferred:** VH-248
-
-## 2026-11-26 — VH-226 — D9's rule in the rules file, signed: every file belongs to one ledger by its folder; the line on local `main` dropped
-
-**Decision:** the rules file carries D9's rule, word for word as in the parent's rules and the other tool's, in its Environment where the line "Local `main` is stale by design; what is published is `origin/main`." was, which is dropped to stay within the 600-word budget; the Signed line names 2026-11-26 — on the owner's word of 2026-11-26, "Yes, sign both (Recommended)".
-
-**Rationale:** D9's words are the restructure prompt's Owner decisions table, accepted on 2026-11-25, and the first Always line of `../project/rules.md`; this file's copy was compared with both. The question the owner answered named the dropped line, to keep the file within 600 words; the restructure log at the repository's root, stage 6, step 1, has the answer. The rules file is now 598 words of 600; the checker warns that Always, with its Environment, is 451 words against a guideline of 400, inside the hard budget, so the warning stands until stage 7 of the restructure, which reviews this file's Environment lines under this item. No standard is touched.
-
-**Supersedes:** none
-
-**Deferred:** VH-226

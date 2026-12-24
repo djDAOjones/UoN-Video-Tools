@@ -1,67 +1,65 @@
+/**
+ * The numbers this tool samples and judges a picture by (VH-19), through the
+ * shared measurement. The rule's general cases are
+ * `shared/media/content-class.test.ts`'s, on thresholds of its own (VH-250).
+ */
+
 import { describe, expect, it } from 'vitest'
 
+import * as shared from '../../../shared/media/content-class'
 import {
   CONTENT_CAMERA_MIN_MEAN_DIFFERENCE,
+  CONTENT_CLASS_SETTINGS,
   CONTENT_SCREEN_MAX_MEAN_DIFFERENCE,
-  CONTENT_SCREEN_MAX_SOURCE_BITS_PER_PIXEL_PER_FRAME,
 } from '../config/thresholds'
-import { classifyContentMotion, type ContentMotionMeasurement } from './content-class'
 
-function measurement(overrides: Partial<ContentMotionMeasurement> = {}): ContentMotionMeasurement {
-  return {
-    windowMeanDifferences: [0.0002, 0.0003, 0.0001, 0.0004, 0.0002],
-    sourceBitsPerPixelPerFrame: 0.04,
-    complete: true,
-    ...overrides,
-  }
-}
-
-describe('classifyContentMotion', () => {
-  it('uses the screen class only when every sampled window is decisively static', () => {
-    expect(
-      classifyContentMotion(
-        measurement({
-          windowMeanDifferences: [CONTENT_SCREEN_MAX_MEAN_DIFFERENCE],
-          sourceBitsPerPixelPerFrame: CONTENT_SCREEN_MAX_SOURCE_BITS_PER_PIXEL_PER_FRAME,
-        }),
-      ),
-    ).toBe('screen')
-  })
-
-  it('uses the camera class when any sampled region has decisive motion', () => {
-    expect(
-      classifyContentMotion(
-        measurement({ windowMeanDifferences: [0.0001, CONTENT_CAMERA_MIN_MEAN_DIFFERENCE] }),
-      ),
-    ).toBe('camera')
-  })
-
-  it('keeps ambiguous and incomplete measurements on the safer setting', () => {
-    expect(
-      classifyContentMotion(measurement({ windowMeanDifferences: [0.002], complete: true })),
-    ).toBe('unknown')
-    expect(classifyContentMotion(measurement({ complete: false }))).toBe('unknown')
-    expect(classifyContentMotion(measurement({ windowMeanDifferences: [] }))).toBe('unknown')
-  })
-
-  it('does not mistake a nearly still, high-density camera source for slides', () => {
-    expect(
-      classifyContentMotion(
-        measurement({
-          sourceBitsPerPixelPerFrame:
-            CONTENT_SCREEN_MAX_SOURCE_BITS_PER_PIXEL_PER_FRAME + Number.EPSILON,
-        }),
-      ),
-    ).toBe('unknown')
-    expect(classifyContentMotion(measurement({ sourceBitsPerPixelPerFrame: null }))).toBe('unknown')
-  })
-})
+const classifyContentMotion = (measurement: shared.ContentMotionMeasurement) =>
+  shared.classifyContentMotion(measurement, CONTENT_CLASS_SETTINGS)
 
 describe('the thresholds (VH-19)', () => {
   it('leave a band between them, so an in-between source is never forced either way', () => {
     // The asymmetry is the safety: mistaking camera for slides costs picture
     // quality, the reverse costs only file size, so the two are not one line.
     expect(CONTENT_CAMERA_MIN_MEAN_DIFFERENCE).toBeGreaterThan(CONTENT_SCREEN_MAX_MEAN_DIFFERENCE)
+  })
+
+  it('call a picture slides up to 0.001 of motion, and camera from 0.003', () => {
+    const moving = (motion: number) =>
+      classifyContentMotion({
+        windowMeanDifferences: [motion],
+        sourceBitsPerPixelPerFrame: 0.04,
+        complete: true,
+      })
+    expect(moving(0.001)).toBe('screen')
+    expect(moving(0.0011)).toBe('unknown')
+    expect(moving(0.0029)).toBe('unknown')
+    expect(moving(0.003)).toBe('camera')
+  })
+
+  it('does not mistake a nearly still, high-density camera source for slides', () => {
+    const still = (sourceBitsPerPixelPerFrame: number | null) =>
+      classifyContentMotion({
+        windowMeanDifferences: [0.0002, 0.0003, 0.0001, 0.0004, 0.0002],
+        sourceBitsPerPixelPerFrame,
+        complete: true,
+      })
+    // As a figure: no recording below is still and dense at once, so none of
+    // them notices the ceiling move.
+    expect(still(0.08)).toBe('screen')
+    expect(still(0.08 + Number.EPSILON)).toBe('unknown')
+    expect(still(null)).toBe('unknown')
+  })
+
+  it('samples as it did when the recordings below were measured', () => {
+    // Their figures stand only for five one-second windows, ten frames a
+    // second, each drawn at 64 by 36: sampled another way, measure them again.
+    expect(CONTENT_CLASS_SETTINGS).toMatchObject({
+      sampleWindowFractions: [0, 0.25, 0.5, 0.75, 1],
+      sampleWindowSeconds: 1,
+      sampleFramesPerSecond: 10,
+      sampleWidth: 64,
+      sampleHeight: 36,
+    })
   })
 })
 

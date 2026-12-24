@@ -11,9 +11,9 @@
  */
 
 import type { AudioAnalysis } from '../../../shared/core/audio/analyse'
+import type { Shortfall } from '../../../shared/core/media/shortfall'
 import { HEAVY_LIMITING_LU, MINIMUM_GAP_DEPTH_LU, WARNING_THRESHOLDS } from '../config/audio'
-import type { KeptSilence } from '../media/audio-plan'
-import type { Shortfall } from '../media/ends-early'
+import type { KeptSilence } from '../core/kept-silence'
 
 export type AudioWarningCode =
   | 'cut-short'
@@ -84,9 +84,9 @@ function longestRunBelow(
  *   kept, trimmed or whole, holds too little sound to level, none decoded
  *   included (VH-185, VH-213); or `null` when the file has no audio track at all.
  * @param soundShort - Where the sound stops short of what the file's index
- *   declares (VH-139, `media/ends-early.ts`), or `null` when it does not.
+ *   declares (VH-139, `shared/media/ends-early.ts`), or `null` when it does not.
  * @param fileCutShort - Whether a Matroska or WebM file's own bytes show it
- *   cut short (VH-158, `media/matroska-cut.ts`), which has no index to name
+ *   cut short (VH-158, `shared/media/matroska-cut.ts`), which has no index to name
  *   the times by.
  */
 export function detectSourceWarnings(

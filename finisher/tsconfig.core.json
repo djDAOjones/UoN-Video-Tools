@@ -1,9 +1,12 @@
-// VH-250 step 3 checks the core with ES libraries alone. Even a type import
-// from Mediabunny would expose browser names throughout this project.
-// warnings.ts waits for step 5, when KeptSilence and Shortfall move out of
-// modules that import Mediabunny. The folder project checks it and the tests.
+// The core's check (VH-250 step 3): settings, sound and the silent-part type,
+// with ES libraries alone. Even a type import from Mediabunny would expose
+// browser names throughout this project, so test/core-project.test.ts refuses
+// anything it reads from outside. Step 7 adds the rest of src/core/ and the
+// pure files of src/i18n/.
 {
   "extends": ["../tsconfig.core.json", "../tsconfig.erasable.json"],
-  "include": ["src/config", "src/audio"],
-  "exclude": ["src/**/*.test.ts", "src/audio/warnings.ts"]
+  // The base skips declaration files, where a browser type would then pass unseen.
+  "compilerOptions": { "skipLibCheck": false },
+  "include": ["src/config", "src/audio", "src/core/kept-silence.ts"],
+  "exclude": ["src/**/*.test.ts"]
 }

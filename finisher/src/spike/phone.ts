@@ -12,7 +12,7 @@
  */
 
 import { detectDeviceClass } from '../media/capability'
-import type { SourceReport } from '../media/inspect'
+import type { SourceReport } from '../../../shared/core/media/source-report'
 import type { PreflightSummary } from '../media/preflight'
 import { verdictText } from '../ui/preflight-panel'
 import { buildLosses, buildRows } from '../ui/source-panel'

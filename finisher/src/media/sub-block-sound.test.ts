@@ -6,20 +6,22 @@
  * part kept has too little audio, not that the video has none. Since VH-213,
  * an untrimmed video takes the same rule, and its own words (wish VH-185.1).
  *
- * Read from real MP4s built in memory (`test/helpers/pcm-mp4.ts`), whose
+ * Read from real MP4s built in memory (`shared/media/test-helpers/`), whose
  * sound comes in 100 ms blocks of a steady level. The plan's measured bite
  * (VH-193) is read from the same files.
  */
 
 import { describe, expect, it } from 'vitest'
 
-import { cutShort, pcmMp4, soundTrackOf } from '../../test/helpers/pcm-mp4'
 import { BLOCK_SECONDS } from '../../../shared/core/audio/loudness'
 import { clearLogRecords, getLogRecords } from '../../../shared/core/logger'
+import { snapKeptRangeToFrames } from '../../../shared/core/media/kept-range'
+import { declaredExtent, shortfall } from '../../../shared/media/ends-early'
+import { cutShort, pcmMp4, soundTrackOf } from '../../../shared/media/test-helpers/pcm-mp4'
 import { detectSourceWarnings } from '../audio/warnings'
+import { ENDS_EARLY_MARGIN_SECONDS } from '../config/thresholds'
+import { KEPT_EDGE_TOLERANCE_SECONDS } from '../config/trim'
 import { analyseSourceAudio, planAudio } from './audio-plan'
-import { declaredExtent, shortfall } from './ends-early'
-import { snapKeptRangeToFrames } from './kept-range'
 
 /** Kept from the start to `endSeconds`, as a trim's out-point. */
 const keptTo = (endSeconds: number) => ({ startSeconds: 0, endSeconds })
@@ -38,9 +40,10 @@ async function preflight(
   const short = shortfall(
     {
       decodedEndSeconds: measured.decodedEndSeconds ?? null,
-      ...(await declaredExtent(track, range)),
+      ...(await declaredExtent(track, range, KEPT_EDGE_TOLERANCE_SECONDS)),
     },
     range?.startSeconds ?? 0,
+    ENDS_EARLY_MARGIN_SECONDS,
   )
   return detectSourceWarnings(measured, short, false).map((warning) => [warning.code, warning.reason])
 }
@@ -61,9 +64,10 @@ describe('a sliver of late sound in the part kept (VH-185)', () => {
     const short = shortfall(
       {
         decodedEndSeconds: measured.decodedEndSeconds ?? null,
-        ...(await declaredExtent(track, keptTo(4))),
+        ...(await declaredExtent(track, keptTo(4), KEPT_EDGE_TOLERANCE_SECONDS)),
       },
       0,
+      ENDS_EARLY_MARGIN_SECONDS,
     )
     expect(short).toBeNull()
     expect(await preflight(await sliver(), keptTo(4))).toEqual(TOO_LITTLE_KEPT)

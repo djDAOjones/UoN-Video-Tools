@@ -75,7 +75,7 @@ Rapid A → B selection can therefore show B while Start still submits A. A slow
 
 **Status:** Novel. **Evidence:** Code-proven.
 
-Inspection records exact video/audio decode support in [`inspect.ts`](../../src/media/inspect.ts#L213), and capability inspection records OPFS and secure-context support in [`capability.ts`](../../src/media/capability.ts#L28). None of those fields enter [`PreflightInput`](../../src/media/preflight.ts#L35) or the verdict assembled in [`job.worker.ts`](../../src/workers/job.worker.ts#L340). A decode failure during the calibration probe is also collapsed to “unmeasured” in [`probe.ts`](../../src/media/probe.ts#L189), which becomes only a warning.
+Inspection records exact video/audio decode support in [`inspect.ts`](../../../shared/media/inspect.ts#L141), and capability inspection records OPFS and secure-context support in [`capability.ts`](../../src/media/capability.ts#L28). None of those fields enter [`PreflightInput`](../../src/media/preflight.ts#L35) or the verdict assembled in [`job.worker.ts`](../../src/workers/job.worker.ts#L340). A decode failure during the calibration probe is also collapsed to “unmeasured” in [`probe.ts`](../../src/media/probe.ts#L189), which becomes only a warning.
 
 An unsupported source codec, unavailable OPFS, or insecure context can therefore reach a visible Start button and fail only after expensive work begins. The source panel even promises that full guidance will arrive with preflight for video decode failure, but no such blocking reason exists.
 
@@ -115,7 +115,7 @@ The user can press Cancel during cleanup, finalize, or verification and still re
 
 **Status:** Novel; embedded-subtitle extraction itself remains VH-29. **Evidence:** Code-proven.
 
-Inspection describes the first video/audio entries in [`inspect.ts`](../../src/media/inspect.ts#L189), while production later chooses Mediabunny's primary tracks in [`pipeline.ts`](../../src/media/pipeline.ts#L224). Those are not guaranteed to be the same tracks. Only one output video and audio track is created, `reportedTrackCount` is unused as a gate, and language/name/disposition are not carried. File-metadata failure is logged but never shown to the user in [`pipeline.ts`](../../src/media/pipeline.ts#L321).
+Inspection describes the first video/audio entries in [`inspect.ts`](../../../shared/media/inspect.ts#L110), while production later chooses Mediabunny's primary tracks in [`pipeline.ts`](../../src/media/pipeline.ts#L224). Those are not guaranteed to be the same tracks. Only one output video and audio track is created, `reportedTrackCount` is unused as a gate, and language/name/disposition are not carried. File-metadata failure is logged but never shown to the user in [`pipeline.ts`](../../src/media/pipeline.ts#L321).
 
 An OBS file with programme audio plus commentary can therefore be inspected against one track, processed from another, and silently lose the rest. This violates the explicit “warn before processing” rule for anything that cannot be carried.
 

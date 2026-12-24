@@ -4,8 +4,8 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { KeptRangeError } from '../media/kept-range'
-import { UnreadableFileError } from '../media/inspect'
+import { KeptRangeError } from '../../../shared/core/media/kept-range'
+import { UnreadableFileError } from '../../../shared/core/media/unreadable-file'
 import { JobFailureError, classifyFailure } from './failure'
 
 describe('classifyFailure', () => {

@@ -9,7 +9,26 @@
 import { installGlobalErrorCapture, type CapturedError } from '../../../shared/core/diagnostics'
 import { EgressWatch, type EgressReport } from '../../../shared/core/egress'
 import { getLogRecords, log, setMinimumLogLevel } from '../../../shared/core/logger'
+import type { ContentClass } from '../../../shared/core/media/content-class'
+import {
+  KeptRangeError,
+  keptDurationSeconds,
+  normaliseKeptRange,
+  type KeptRange,
+} from '../../../shared/core/media/kept-range'
 import { peakRescueTrimDb, verifyOutputAudio } from '../../../shared/core/media/output-verification'
+import { UnreadableFileError } from '../../../shared/core/media/unreadable-file'
+import { CancelledError, throwIfAborted } from '../../../shared/media/abort'
+import { measureContentClass } from '../../../shared/media/content-class'
+import {
+  declaredExtent,
+  madeSpanSeconds,
+  pictureMadeEndSeconds,
+  shortfall,
+} from '../../../shared/media/ends-early'
+import { keptRangeOnFrames } from '../../../shared/media/kept-range-frames'
+import { requireReadableOutputVideo } from '../../../shared/media/output-integrity'
+import { inspectFile, openInput } from '../adapters/source-file'
 import {
   CONTENT_CLASSES,
   OUTPUT_SAMPLE_RATE,
@@ -17,7 +36,6 @@ import {
   outputShapeFor,
   projectedOutputBytes,
   videoEncoderConfigFor,
-  type ContentClass,
   type PresetId,
 } from '../config/presets'
 import {
@@ -34,7 +52,13 @@ import {
 } from '../config/audio'
 import { officialClosingRefused, type BrandingChoice } from '../config/branding'
 import { EDITION } from '../config/edition'
-import { MADE_LENGTH_LOG_ROUNDING_SCALE, REMAKE_ALIVE_INTERVAL_MS } from '../config/thresholds'
+import {
+  CONTENT_CLASS_SETTINGS,
+  ENDS_EARLY_MARGIN_SECONDS,
+  MADE_LENGTH_LOG_ROUNDING_SCALE,
+  REMAKE_ALIVE_INTERVAL_MS,
+} from '../config/thresholds'
+import { KEPT_EDGE_TOLERANCE_SECONDS, KEPT_RANGE_LIMITS } from '../config/trim'
 import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
 import {
   canEncodeAudio,
@@ -42,30 +66,10 @@ import {
   inspectCapabilities,
   type DeviceClass,
 } from '../media/capability'
-import { measureContentClass } from '../media/content-class'
-import {
-  cardTellsMade,
-  declaredExtent,
-  madeSpanSeconds,
-  pictureMadeEndSeconds,
-  shortfall,
-} from '../media/ends-early'
-import { UnreadableFileError, inspectFile, openInput } from '../media/inspect'
-import {
-  KeptRangeError,
-  keptDurationSeconds,
-  normaliseKeptRange,
-  type KeptRange,
-} from '../media/kept-range'
+import { cardTellsMade } from '../media/ends-early'
 import { OpfsWorkspace, sweepOrphanedJobs } from '../media/opfs'
-import { requireReadableOutputVideo } from '../media/output-integrity'
 import { JobFailureError, classifyFailure, failureReasonFor, type FailureCode } from './failure'
-import {
-  CancelledError,
-  keptRangeOnFrames,
-  runPipeline,
-  throwIfAborted,
-} from '../media/pipeline'
+import { runPipeline } from '../media/pipeline'
 import { preflightVerdict, type PreflightSummary } from '../media/preflight'
 import { calibrationProbe } from '../media/probe'
 import { brandingAllowanceSeconds, drawTitleCardFrame } from '../media/title-card-frame'
@@ -229,7 +233,7 @@ async function handleProcess(
     post({ kind: 'stage', id, stage: 'preparing', fraction: 0 })
     const report = await inspectFile(file, { signal })
     // Checked against THIS file, once, before anything is written (VH-95).
-    const keptRange = normaliseKeptRange(options.keptRange, report.durationSeconds)
+    const keptRange = normaliseKeptRange(options.keptRange, report.durationSeconds, KEPT_RANGE_LIMITS)
     const preset = PRESETS[presetId]
     // The class pre-flight measured, as the verdict's size was built from it.
     // Checked, because it crossed the worker boundary as a string: anything
@@ -547,7 +551,7 @@ async function handlePreflight(
     const report = await inspectFile(file, { signal })
     // Everything below describes the kept part: the picture class, the size,
     // the warnings and the time (VH-95).
-    const keptRange = normaliseKeptRange(requestedRange, report.durationSeconds)
+    const keptRange = normaliseKeptRange(requestedRange, report.durationSeconds, KEPT_RANGE_LIMITS)
     const keptSeconds = keptDurationSeconds(keptRange, report.durationSeconds)
     const preset = PRESETS[presetId]
     // Both tracks, and a silent source asks nothing of the audio decoder.
@@ -570,14 +574,18 @@ async function handlePreflight(
         : null
     const contentClass: ContentClass = contentTrack
       ? (
-          await measureContentClass(contentTrack, {
-            width: report.video.displayWidth,
-            height: report.video.displayHeight,
-            sourceFrameRate: report.video.conform.sourceFrameRate,
-            sourceBitrateBps: report.video.averageBitrateBps,
-            keptRange,
-            signal,
-          })
+          await measureContentClass(
+            contentTrack,
+            {
+              width: report.video.displayWidth,
+              height: report.video.displayHeight,
+              sourceFrameRate: report.video.conform.sourceFrameRate,
+              sourceBitrateBps: report.video.averageBitrateBps,
+              keptRange,
+              signal,
+            },
+            CONTENT_CLASS_SETTINGS,
+          )
         ).contentClass
       : 'unknown'
     throwIfAborted(signal)
@@ -661,9 +669,10 @@ async function handlePreflight(
         ? shortfall(
             {
               decodedEndSeconds: measured?.decodedEndSeconds ?? null,
-              ...(await declaredExtent(audioTrack, soundRange)),
+              ...(await declaredExtent(audioTrack, soundRange, KEPT_EDGE_TOLERANCE_SECONDS)),
             },
             soundRange?.startSeconds ?? 0,
+            ENDS_EARLY_MARGIN_SECONDS,
           )
         : null
       // The silent result itself, not `analysis`: it is what tells too little
@@ -679,7 +688,12 @@ async function handlePreflight(
       // timing, which prices only the sound. Joined on the range the pipeline
       // places, so the card says what the encode will make.
       const pictureEnd = pictureTrack
-        ? await pictureMadeEndSeconds(pictureTrack, soundRange, signal)
+        ? await pictureMadeEndSeconds(
+            pictureTrack,
+            soundRange,
+            KEPT_EDGE_TOLERANCE_SECONDS,
+            signal,
+          )
         : null
       madeSeconds = madeSpanSeconds(
         pictureEnd,

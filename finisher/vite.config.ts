@@ -316,9 +316,14 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: 'node',
-      // The shared core's tests run here too, under this tool's build-time
-      // values: the Finisher depends on them (UVT-2).
-      include: ['test/**/*.test.ts', 'src/**/*.test.ts', '../shared/core/**/*.test.ts'],
+      // The shared code's tests run here too, under this tool's build-time
+      // values: the Finisher depends on them (UVT-2; shared/media/ from VH-250).
+      include: [
+        'test/**/*.test.ts',
+        'src/**/*.test.ts',
+        '../shared/core/**/*.test.ts',
+        '../shared/media/**/*.test.ts',
+      ],
       // The audio chain tests push 90-120 seconds of synthesised speech through
       // the full DSP chain, which legitimately takes seconds rather than
       // milliseconds. Locally the slowest sits at ~3.9 s, comfortably under

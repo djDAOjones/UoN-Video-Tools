@@ -7,7 +7,8 @@
  * part that is fully tested.
  */
 
-import type { ContentClass, OutputShape, PresetId } from '../config/presets'
+import type { ContentClass } from '../../../shared/core/media/content-class'
+import type { OutputShape, PresetId } from '../config/presets'
 import { ESTIMATE_BANDS, STORAGE_HEADROOM_MULTIPLE } from '../config/thresholds'
 import type { AudioWarning } from '../audio/warnings'
 import type { CapabilityReport, EncodeSupport } from './capability'

@@ -17,7 +17,7 @@ import {
 
 import { loadBrandingClip, loadClosingOnset } from '../media/branding'
 import { BrandingCompositor } from '../media/composite'
-import { fitRectangle } from '../media/conform'
+import { fitRectangle } from '../../../shared/core/media/conform'
 import { outputShapeFor, PRESETS } from '../config/presets'
 import { resolveBrandingBase } from '../adapters/branding-base'
 import { verdictLine } from '../../scripts/verdict.mjs'
