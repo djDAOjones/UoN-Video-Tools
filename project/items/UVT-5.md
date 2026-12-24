@@ -31,3 +31,4 @@ Open question: Owner: who checks zh-Hans, and who checks ms-MY?
 ## Notes
 
 - 2026-11-26 — Opened at the founding (INTAKE) from the item the restructure log wrote down for stage 6.
+- 2026-12-24 — At 02:19 the owner answered "Not yet" to whether he knows who will check the Chinese and the Malay; no decision, the question stays open and the pages keep their "machine translated" note.

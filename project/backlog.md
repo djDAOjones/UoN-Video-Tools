@@ -41,8 +41,8 @@
 
 - [~] UVT-12 — The RE in Schools Video Tool, release 1: one recording trimmed, the project's title card, a sting, the selectable partner ending and the University's, saved as an MP4 — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
 - [~] UVT-13 — RE in Schools' accessibility: the pack's extended run and declarations; the exception for the preview signed by the owner on 2026-12-08 — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
-- [~] UVT-18 — RE in Schools on Xerte, its primary home: the flat build and `npm run package:xerte`'s zip with the organisations' media, uploaded by the owner by hand — since 2026-12-09 — blocked: UVT-23
-- [!] UVT-23 — RE in Schools' new music: an opening and a closing sting cleared for the Xerte package and for the videos its makers publish, in place of "Kindred Discovery", whose licence does not cover making new videos — since 2026-12-23 — (from: UVT-12, 2026-12-08) — blocked: the owner contacts Tim
+- [~] UVT-18 — RE in Schools on Xerte, its primary home: the flat build and `npm run package:xerte`'s zip with the organisations' media, uploaded by the owner by hand — since 2026-12-09 — blocked: UVT-23, and UVT-13's full run
+- [!] UVT-23 — RE in Schools' new music: an opening and a closing sting cleared for the Xerte package and for the videos its makers publish, in place of "Kindred Discovery", whose licence does not cover making new videos — since 2026-12-23 — (from: UVT-12, 2026-12-08) — blocked: the owner contacts Tim (not yet on 2026-12-24; a draft asked for, given at 09:26)
 - [~] UVT-14 — RE in Schools' own ledger and prefix, its files moved out of this one — since 2026-12-08 — (from: PLAN-17, 2026-12-08) — blocked: PLAN-20.4, the owner's landing of PLAN-20's wording
 
 ### The gate's speed — the owner's word of 2026-12-23
@@ -53,7 +53,7 @@
 
 ### The shared base — the owner's word of 2026-12-24
 
-- [ ] UVT-26 — RE in Schools and the lobbies on the page kit, their own versions deleted — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: UVT-24
+- [ ] UVT-26 — RE in Schools and the lobbies on the page kit, their own versions deleted — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: UVT-24's likely mend on main
 - [ ] UVT-28 — The brand packs in `shared/brand/`: the neutral pack added, the University's made one pack every tool reads — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: VNG-7
 - [~] UVT-32 — The sound: the Finisher's 12 general sound files and its output check in shared/core/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250's step 4, the Finisher's switch; the owner lands the rules' line on `owner-UVT-32-1`
 - [~] UVT-34 — Encoding, storing and saving: the Finisher's encoders, browser store and save in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250, whose step 6 switches the Finisher to these files

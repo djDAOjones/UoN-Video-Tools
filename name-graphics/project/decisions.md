@@ -19,6 +19,20 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-8 — The report's message may go into the email; the contact, the help links and the statement's status
+
+**Decision:** At 02:16 in the chat "Questions needing answers": the message a person types may be put into the email that opens ("Yes, allow it"), only for this message and only by that button, the words beside it saying so; problem reports, accessibility barriers and opinions go to the "Learning content team"; the help links are "Both, labelled"; the statement's draft says "Partially compliant". Because the Finisher already does the first, and its address serves all three.
+**Rationale:** Recorded under PLAN-28; the parent's PLAN-26 says where the choices were read. He was told: an email app that is a website receives the message when "Open email app" is pressed, before Send, and the signed rule says nothing typed leaves the device; the address is the Finisher's, opinions coming by email, a form possible later; "Staff:" goes to the Creators team and "Students:" to Self Service; the status is with WCAG 2.2 AA, the reasons listed, he is named as its reviewer once he has read it, he reads the whole statement before it goes live, and it is settled only after the attended run. These answer the item's six questions. The item's recommendation also narrowed the page's opening promise that nothing typed is uploaded; the question he answered did not say so. The signed wording is wish VNG-8.2.
+**Supersedes:** none
+**Deferred:** VNG-8
+
+## 2026-12-24 — VNG-12 — The register's milestone stays open for an attended accessibility run
+
+**Decision:** At 09:23 in the chat "Questions needing answers": asked about the two finished milestones still open for want of an attended accessibility run, "Keep open for the runs": Name Graphics' translation register closes at its next attended run. Because it asks no extra work now.
+**Rationale:** Recorded under PLAN-28; the parent's PLAN-26 says where the choices were read. Closing both by exception would have had the record say they closed without the run. The Finisher's half is VH-247, in its ledger. This answers the question in the item and in wish VNG-12.2.
+**Supersedes:** none
+**Deferred:** VNG-12
+
 ## 2026-12-24 — VNG-19 — VNG-19 ships: the switch is on for a Mac, and the results are the same
 
 **Decision:** VNG-19 ships, its criteria met: `CHROMIUM` in `tests/a11y/playwright.config.ts` carries `--disable-best-effort-tasks` on a Mac and nothing elsewhere. Because one whole run with it gave the same 529 results and 115 rows as the lander's run without it.

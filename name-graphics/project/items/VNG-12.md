@@ -18,7 +18,7 @@ Updated: 2026-12-09
 
 Next step: None: shipped on 2026-12-09 (decisions, 2026-12-09 — VNG-12 — VNG-12 ships).
 
-Open question: Owner: close the milestone "The shared translation register" now, or first at an attended extended run (its Malay VoiceOver status phrase now read from the register's table), or by an exception? The wish list holds it as VNG-12's second wish.
+Open question: None.
 
 ## Context and sources
 
@@ -34,3 +34,4 @@ Open question: Owner: close the milestone "The shared translation register" now,
 - 2026-11-26 — Opened on the owner's word: "I have collegues willing to help with translation - how should that be managed accross apps? a single excel for all the apps with a field for which app(s)?" Answers: the register is the parent's, after stage 6; colleagues get change-only requests (decisions, PLAN-2). Name Graphics' words can join a later round than the Finisher's first; only what changed is asked for.
 - 2026-12-09 — Started on the owner's word to the orchestrator, "VNG-12 next". The plan drafted blind by Claude Opus 5.5 and Codex `gpt-6.2-astra`, both high; the differences and how each was settled are in the plan's decision.
 - 2026-12-09 — Closed. The owner's instructions still in force, verbatim: on 2026-11-26, "Stage 6 first (Recommended)" for where the shared work lives and "Requests of changes only (Recommended)" for how colleagues receive it (decisions-2026-11.md, PLAN-2); on 2026-12-09, to the orchestrator, "VNG-12 next" (decisions, the plan). Step 3 is `45f7c9bf`; the milestone's phase close is the owner's question above.
+- 2026-12-24 — The owner chose "Keep open for the runs" (decisions): the milestone closes at the next attended run.
