@@ -24,6 +24,13 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-265 — The focus check measures a wrapped link as the parent's does
+
+**Decision:** `tests/a11y/helpers.ts` takes the parent's correction of what 2.4.13 asks of a link over several lines, byte for byte. Because the owner's "Yes, correct the test" of 2026-12-24 is for all four copies.
+**Rationale:** The parent's 2026-12-24, UVT-50, has his words, the measure and its tests, which drive this copy too and fail if it differs.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VH-250 — Step 7 gives the Finisher its own core, adapters and interface
 
 **Decision:** `src/core/` holds what the Finisher decides on plain values, `src/core/interface/` what its page says, `src/adapters/` what names the browser, Mediabunny or a worker, and `src/ui/` what draws the page; `src/media/` and `src/workers/` are gone. The core project checks `src/config/`, `src/audio/`, `src/core/` and `src/i18n/` on ES libraries alone. Because the rebuilt interface can then use the same decisions and words.

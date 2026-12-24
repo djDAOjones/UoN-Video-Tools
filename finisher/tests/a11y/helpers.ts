@@ -515,6 +515,32 @@ async function changedPixels(page: Page, clip: { x: number; y: number; width: nu
   }, { a: before.toString('base64'), b: after.toString('base64') });
 }
 
+// The area of the 2 px perimeter 2.4.13 asks for, as a band just inside the component. WCAG 2.2's perimeter is the
+// boundary of the component's shape, shared edges left out, or its minimum bounding box, whichever is shorter; and the
+// box of a component that wraps in a sentence is the one it would have on a single line. `lines` are the boxes of a link
+// or other inline element that wraps, none for any other, which is asked for its one box (UVT-50; not the pack's).
+export function focusPerimeter(box: { w: number; h: number }, lines: { x: number; y: number; w: number; h: number }[]) {
+  if (lines.length < 2) return Math.max(0, 4 * box.w + 4 * box.h - 16);
+  const single = 4 * lines.reduce((sum, l) => sum + l.w, 0) + 4 * Math.max(...lines.map((l) => l.h)) - 16;
+  // The lines' shape on the grid of their own edges: 2 px along each outer edge, less 4 px² where two edges overlap at
+  // an outward corner and more by as much at an inward one.
+  const edges = (at: number[]) => [...new Set(at)].sort((a, b) => a - b);
+  const xs = edges(lines.flatMap((l) => [l.x, l.x + l.w])), ys = edges(lines.flatMap((l) => [l.y, l.y + l.h]));
+  const inside = (i: number, j: number) => i >= 0 && j >= 0 && i < xs.length - 1 && j < ys.length - 1
+    && lines.some((l) => l.x <= xs[i] && l.x + l.w >= xs[i + 1] && l.y <= ys[j] && l.y + l.h >= ys[j + 1]);
+  let shape = 0;
+  for (let i = 0; i < xs.length; i++) for (let j = 0; j < ys.length; j++) {
+    const [here, left, above, across] = [inside(i, j), inside(i - 1, j), inside(i, j - 1), inside(i - 1, j - 1)];
+    if (here !== left) shape += 2 * (ys[j + 1] - ys[j]);
+    if (here !== above) shape += 2 * (xs[i + 1] - xs[i]);
+    const filled = [here, left, above, across].filter(Boolean).length;
+    if (filled === 1) shape -= 4;
+    else if (filled === 3) shape += 4;
+    else if (filled === 2 && here === across) shape -= 8;
+  }
+  return Math.max(0, Math.min(shape, single));
+}
+
 // One keyboard step's focus evidence: an indicator visible, the element not hidden under author content, and at AAA
 // the changed area at least a 2 px perimeter of the unfocused component, changing by 3:1.
 export async function focusStep(page: Page) {
@@ -528,7 +554,11 @@ export async function focusStep(page: Page) {
     for (let x = r.x + 0.5; x < r.x + r.width; x += step) for (let y = r.y + 0.5; y < r.y + r.height; y += step) points.push([x, y]);
     for (const [x, y] of [[r.x + r.width - 0.5, r.y + 0.5], [r.x + 0.5, r.y + r.height - 0.5], [r.x + r.width - 0.5, r.y + r.height - 0.5]]) points.push([x, y]);
     const hits = points.map(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h) || h.contains(e)); });
-    return { el: e.id ? `#${e.id}` : e.tagName.toLowerCase(), x: r.x, y: r.y, w: r.width, h: r.height, hits };
+    // Its lines, where it is inline and wraps along a level line; a box of no size, as a line break has, is none of them.
+    const style = getComputedStyle(e);
+    const wraps = style.display === 'inline' && style.writingMode === 'horizontal-tb';
+    const lines = wraps ? [...e.getClientRects()].filter((l) => l.width > 0 && l.height > 0).map((l) => ({ x: l.x, y: l.y, w: l.width, h: l.height })) : [];
+    return { el: e.id ? `#${e.id}` : e.tagName.toLowerCase(), x: r.x, y: r.y, w: r.width, h: r.height, lines, hits };
   });
   if (!box) return null;
   const pad = 6, vp = page.viewportSize()!;
@@ -538,7 +568,7 @@ export async function focusStep(page: Page) {
   const plain = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
   await page.evaluate(() => { (window as any).__a11yRefocus.focus({ preventScroll: true }); });
   const { changed, strong } = await changedPixels(page, clip, plain, focused);
-  return { el: box.el, visible: changed > 0, hidden: box.hits.every((h) => !h), partly: box.hits.some((h) => !h), strong, perimeter: Math.max(0, 4 * box.w + 4 * box.h - 16) };
+  return { el: box.el, visible: changed > 0, hidden: box.hits.every((h) => !h), partly: box.hits.some((h) => !h), strong, perimeter: focusPerimeter(box, box.lines) };
 }
 
 // The engine-aware Tab (stage 4's second session). WebKit on macOS moves Tab among text fields alone, as Safari does by
