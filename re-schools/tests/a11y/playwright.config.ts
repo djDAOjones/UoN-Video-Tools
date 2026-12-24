@@ -33,7 +33,8 @@ export default defineConfig({
   testDir: '.',
   testMatch: process.env.A11Y_SAMPLE ? ['sample.spec.ts'] : process.env.A11Y_KNOWN_BAD ? ['known-bad/known-bad.spec.ts'] : ['states.spec.ts', 'keyboard.spec.ts', 'adaptation.spec.ts', 'journeys.spec.ts'],
   outputDir: join(run, 'output'),
-  reporter: [['list'], ['json', { outputFile: join(run, 'playwright.json') }]],
+  // The third, this tool's own, looks at a step open far too long (UVT-24).
+  reporter: [['list'], ['json', { outputFile: join(run, 'playwright.json') }], ['./stuck.mjs']],
   updateSnapshots: 'none',
   forbidOnly: true,
   retries: 0,
