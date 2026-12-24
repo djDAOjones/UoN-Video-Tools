@@ -63,7 +63,6 @@ export const enGB = {
     promise:
       'Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
     privacy: 'The graphic is made on your device, and nothing you type is uploaded.',
-    empty: 'This preview cannot make a graphic yet.',
   },
 
   /** The form (VNG-5): three numbered steps, the number the page's own. */
@@ -117,11 +116,11 @@ export const enGB = {
       said: '{field}: {problem}',
     },
   },
-  /** The graphic shown, made and saved (VNG-6). Not on the page yet. */
+  /** The graphic shown, made and saved (VNG-6). */
   graphic: {
     preview: {
       empty: 'Type a name to see your graphic here.',
-      blocked: 'Your graphic shows here once everything marked in step 1 is put right.',
+      blocked: 'Your graphic shows here once every problem in step 1 is put right.',
       alt: 'Your graphic in the style {style}. It reads: {words}.',
       ground: 'The squares show what will be see-through.',
       motion: 'The video lasts {length} seconds. Your graphic fades in, stays for {held} seconds and fades out.',
@@ -136,6 +135,7 @@ export const enGB = {
       saveVideo: 'Save the video',
       saveStill: 'Save the picture',
       again: 'You changed the form, so the graphic made before can no longer be saved from here. Make it again when you are ready.',
+      stopped: 'You changed the form, so the graphic being made was stopped. Make it again when you are ready.',
       cancelled: 'Cancelled. Nothing was made, and what you typed is still here.',
       failed: 'The graphic could not be made. Close other tabs and try again, or use another browser or computer.',
       failedLarge: 'The graphic could not be made. Choose HD or close other tabs and try again, or use another browser or computer.',
