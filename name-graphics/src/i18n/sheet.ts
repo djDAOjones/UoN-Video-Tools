@@ -45,7 +45,6 @@ export const WHERE: Readonly<Record<string, string>> = {
   'language.machine.link': MACHINE_NOTE,
   'lede.promise': 'The first paragraph of the page: what the tool makes',
   'lede.privacy': 'The second paragraph of the page: what happens to what you type',
-  'lede.empty': 'The third paragraph of the page, until the page can make a graphic',
   'form.steps.words': 'The heading of step 1, after its number: where the name and the lines are typed',
   'form.steps.style': 'The heading of step 2, after its number: how the graphic looks',
   'form.steps.output': 'The heading of step 3, after its number: the kind of file and its size',
@@ -104,7 +103,6 @@ export const NOTES: Readonly<Record<string, string>> = {
   'language.machine.link': 'The words of a link that opens an email to the address it names.',
   'lede.promise':
     'A name graphic is a lower third: a bar with a person’s name, alone or with up to three lines beneath it, laid over a video. Clipchamp is the name of a video editor: keep it as it is.',
-  'lede.empty': 'Said until the page can save a graphic.',
   'form.lines.legend': 'The lines are optional: a name alone is enough.',
   'form.lines.label': 'The number is 1, 2 or 3.',
   'form.styles.darkBar': 'A name for a design, so short.',

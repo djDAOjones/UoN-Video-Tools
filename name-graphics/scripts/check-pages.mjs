@@ -5,7 +5,8 @@
 // one under another pack's key is not; and in each translated language, chosen on the switcher, the note shows while
 // its register table is unreviewed (VNG-12), and its link is the pack's `mailto:` (its address, a subject naming the
 // page and the language, percent-encoded, no body), the Tab stop after the third button and back, or, where the pack
-// has no address, absent. Then the form's fit with real ink (VNG-5), which the core's tests cannot measure.
+// has no address, absent. Then the form's fit with real ink (VNG-5), which the core's tests cannot measure, and the
+// files the page makes (VNG-6, check-files.mjs).
 
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -13,6 +14,7 @@ import { createServer } from 'node:http'
 import { chromium } from '@playwright/test'
 
 import { packIds, readPack } from './brand-packs.mjs'
+import { graphicProblems } from './check-files.mjs'
 import { contentType, locate, readBuild } from './serve-files.mjs'
 
 /**
@@ -173,7 +175,7 @@ async function serve(directory, base) {
 
 /**
  * What is wrong with the built page in `directory` for the pack `pack`, one line each: its remembered language and its
- * machine-translation note's link, and its form's fit in real ink, checked in a browser.
+ * machine-translation note's link, its form's fit in real ink, and the files it makes, checked in a browser.
  *
  * @param {string} directory the build's folder
  * @param {string} base the base path it was built for
@@ -305,6 +307,7 @@ export async function pageProblems(directory, base, pack, browser, brands) {
     const { page, done } = await fresh()
     found.push(...(await formProblems(page)))
     await done()
+    found.push(...(await graphicProblems(fresh)))
   } finally {
     await close()
   }
