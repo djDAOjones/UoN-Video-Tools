@@ -44,6 +44,7 @@ import { declaredExtent, endedEarly, madeSpanSeconds } from '../../../shared/med
 import { findFreezeFrame } from '../../../shared/media/freeze'
 import { keptRangeOnFrames } from '../../../shared/media/kept-range-frames'
 import { settleLanes } from '../../../shared/media/lanes'
+import type { OpfsWorkspace } from '../../../shared/media/opfs'
 import { carryTrackMetadata } from '../../../shared/media/track-metadata'
 import { brandingError } from '../adapters/branding-error'
 import {
@@ -78,7 +79,6 @@ import {
   type AudioPlan,
 } from './audio-plan'
 import { closingTimeline, loadBrandingClip, loadClosingOnset, type BrandingClip } from './branding'
-import type { OpfsWorkspace } from './opfs'
 import { cardSilence, titleCardSpan } from './title-card-frame'
 
 /** Named stages, per spec section 9.2 — not one opaque bar. */

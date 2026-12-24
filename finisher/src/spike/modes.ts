@@ -14,7 +14,8 @@ import { resolveBrandingBase } from '../adapters/branding-base'
 import { CLOSING_TAIL_SECONDS, type BrandingMode } from '../config/branding'
 import { buildFixture } from '../acceptance/fixtures'
 import { inspectFile, openInput } from '../adapters/source-file'
-import { OpfsWorkspace } from '../media/opfs'
+import { JOB_STORE } from '../config/job-store'
+import { OpfsWorkspace } from '../../../shared/media/opfs'
 import { runPipeline } from '../media/pipeline'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
@@ -59,7 +60,7 @@ async function run(
       height: report.video.displayHeight,
       frameRate: report.video.conform.frameRate,
     })
-    workspace = await OpfsWorkspace.open(jobId)
+    workspace = await OpfsWorkspace.open(jobId, JOB_STORE)
     const result = await runPipeline({
       input: openInput(fixture),
       shape,
