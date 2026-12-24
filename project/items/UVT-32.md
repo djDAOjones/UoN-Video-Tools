@@ -19,7 +19,7 @@ same sound after the move as before it.
 
 Updated: 2026-12-24
 
-Next step: the owner lands the signed wording (PLAN-20.4); then these files land, his rules' line after them, and VH-250's step 4 straight behind.
+Next step: VH-250's step 4, the Finisher's switch to these files, after the owner lands the rules' line on `owner-UVT-32-1`. The files reach `main` with the signed wording or after it.
 
 Open question: None.
 
