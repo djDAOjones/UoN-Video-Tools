@@ -70,8 +70,6 @@ No release awaits its Xerte upload (PLAN-6): VH-258's cut, 0.4.3, is on both pag
 
 ### The shared base — the owner's word of 2026-12-24
 
-- [~] VH-263 — A save neither writes to nor removes a file it could not read — since 2026-12-24 — (from: VH-250, 2026-12-24)
-
 ## Next
 
 After the release.
