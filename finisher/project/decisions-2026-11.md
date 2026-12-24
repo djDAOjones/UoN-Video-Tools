@@ -620,3 +620,15 @@ Each walk records its machine. Two questions remain for the owner:
 **Supersedes:** 2026-11-18 — REFRESH-501 — The project runs pm-skills 5.0.1 (build fd5fb94), taken by the refresh route, after one trajectory line is mended
 
 **Deferred:** none
+
+## 2026-11-26 — PLAN-10 — The student edition out of the Icebox, and the Finisher's words to join a translation register every tool shares, both after pm-skills 5.0.3
+
+**Decision:** VH-129, the student edition, moves from the Icebox to a milestone under Current, blocked on pm-skills 5.0.3's refresh; VH-247 opens, blocked on the parent ledger's translation register (stage 6) and VH-129's words; the register is the parent's: one record of every tool's words, kept in the repository and built from the code, from which each colleague gets a workbook of only their language's new, changed and unreviewed rows — on the owner's word of 2026-11-26.
+
+**Rationale:** The owner's words in chat, 2026-11-26: "we need to split the video finisher app into staff and student versions; and I have collegues willing to help with translation - how should that be managed accross apps? a single excel for all the apps with a field for which app(s)? it would be good to date translation so updated translation requests are only requested on parts needed. … this needs to be done fairly soon, after the pm skills update to 5.0.3". Asked where shared work lives before the parent ledger exists, he answered "Stage 6 first (Recommended)"; asked how colleagues receive work, "Requests of changes only (Recommended)". The register keeps the English each translation was made from, by date and by a fingerprint of its text: a date alone cannot tell an edited string from an unchanged one, and the fingerprint is what marks a row out of date. The spreadsheet is what colleagues receive and return, not the record, so two colleagues never edit one file and the code never reads a hand-kept sheet. The first round waits for VH-129's words, so the student edition's are translated with the rest; Name Graphics' words join in later rounds as its page settles (VNG-12), and only what changed is asked for. The parent's items are written in RESTRUCTURE-LOG.md, "Stages 6 and 7", for stage 6 to open. VH-129's deferral (PLAN-1, 2026-10-18) ends; its staff-and-student lobby criterion is the owner's word of 2026-11-25 in the same log.
+
+**Supersedes:** 2026-10-18 — PLAN-1 — Band 8: a title card and an Internal only closing, in one app for staff and students
+
+**Items:** VH-129, VH-247
+
+**Deferred:** VH-129, VH-247

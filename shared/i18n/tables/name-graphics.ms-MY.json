@@ -47,6 +47,190 @@
     "lede.empty": {
       "text": "Pratonton ini belum boleh membuat grafik.",
       "status": "machine"
+    },
+    "form.steps.words": {
+      "text": "Nama dan baris",
+      "status": "machine"
+    },
+    "form.steps.style": {
+      "text": "Gaya",
+      "status": "machine"
+    },
+    "form.steps.output": {
+      "text": "Apa yang hendak disimpan",
+      "status": "machine"
+    },
+    "form.name.label": {
+      "text": "Nama",
+      "status": "machine"
+    },
+    "form.name.help": {
+      "text": "Perkataan paling besar pada grafik.",
+      "status": "machine"
+    },
+    "form.lines.legend": {
+      "text": "Baris di bawah nama, jika anda mahu",
+      "status": "machine"
+    },
+    "form.lines.help": {
+      "text": "Seperti jawatan, jabatan dan organisasi. Biarkan mana-mana baris kosong dan baris yang lain akan dirapatkan.",
+      "status": "machine"
+    },
+    "form.lines.label": {
+      "text": "Baris {number}",
+      "status": "machine"
+    },
+    "form.styles.darkBar": {
+      "text": "Bar gelap",
+      "status": "machine"
+    },
+    "form.style.only": {
+      "text": "Gayanya ialah {style}, satu-satunya gaya setakat ini.",
+      "status": "machine"
+    },
+    "form.output.label": {
+      "text": "Simpan sebagai",
+      "status": "machine"
+    },
+    "form.output.video": {
+      "text": "Video lut sinar",
+      "status": "machine"
+    },
+    "form.output.still": {
+      "text": "Gambar pegun",
+      "status": "machine"
+    },
+    "form.output.help": {
+      "text": "Anda boleh meletakkan video ini di atas rakaman anda dalam Clipchamp. Gambar pegun ialah fail PNG.",
+      "status": "machine"
+    },
+    "form.size.label": {
+      "text": "Saiz",
+      "status": "machine"
+    },
+    "form.size.uhd": {
+      "text": "4K",
+      "status": "machine"
+    },
+    "form.size.hd": {
+      "text": "HD",
+      "status": "machine"
+    },
+    "form.size.help": {
+      "text": "4K ialah {uhd} piksel. HD ialah {hd}, fail yang lebih kecil dan lebih cepat dibuat.",
+      "status": "machine"
+    },
+    "form.problems.noName": {
+      "text": "Grafik memerlukan nama. Taip nama di sini.",
+      "status": "machine"
+    },
+    "form.problems.tooLong": {
+      "text": "Ini terlalu panjang untuk grafik: “{over}” tidak muat. Pendekkannya.",
+      "status": "machine"
+    },
+    "form.problems.tooLongMove": {
+      "text": "Ini terlalu panjang untuk grafik: “{over}” tidak muat. Pendekkannya, atau bahagikannya kepada dua baris.",
+      "status": "machine"
+    },
+    "form.problems.tooTall": {
+      "text": "Huruf ini terlalu tinggi untuk grafik. Semak sama ada terdapat tanda tambahan di atas atau di bawahnya.",
+      "status": "machine"
+    },
+    "form.problems.tooTallLine": {
+      "text": "Huruf ini terlalu tinggi untuk dimuatkan bersama baris lain. Semak sama ada terdapat tanda tambahan di atas atau di bawahnya, atau biarkan baris ini kosong.",
+      "status": "machine"
+    },
+    "form.problems.noLetters": {
+      "text": "Peranti ini tidak dapat memaparkan “{letters}”. Cuba ejaan lain.",
+      "status": "machine"
+    },
+    "form.problems.said": {
+      "text": "{field}: {problem}",
+      "status": "machine"
+    },
+    "graphic.preview.empty": {
+      "text": "Taip nama untuk melihat grafik anda di sini.",
+      "status": "machine"
+    },
+    "graphic.preview.blocked": {
+      "text": "Grafik anda dipaparkan di sini setelah semua masalah di langkah 1 dibetulkan.",
+      "status": "machine"
+    },
+    "graphic.preview.alt": {
+      "text": "Grafik anda dalam gaya {style}. Tertulis: {words}.",
+      "status": "machine"
+    },
+    "graphic.preview.ground": {
+      "text": "Petak-petak menunjukkan bahagian yang lut sinar.",
+      "status": "machine"
+    },
+    "graphic.preview.motion": {
+      "text": "Video ini berdurasi {length} saat. Grafik anda muncul perlahan-lahan, kekal selama {held} saat, kemudian pudar.",
+      "status": "machine"
+    },
+    "graphic.make.start": {
+      "text": "Buat grafik saya",
+      "status": "machine"
+    },
+    "graphic.make.cancel": {
+      "text": "Batal",
+      "status": "machine"
+    },
+    "graphic.make.working": {
+      "text": "Grafik anda sedang dibuat",
+      "status": "machine"
+    },
+    "graphic.make.share": {
+      "text": "{percent}% selesai",
+      "status": "machine"
+    },
+    "graphic.make.tellMe": {
+      "text": "Bacakan kemas kini kemajuan melalui pembaca skrin",
+      "status": "machine"
+    },
+    "graphic.make.ready": {
+      "text": "Grafik anda sudah siap: {file}, {megabytes} MB.",
+      "status": "machine"
+    },
+    "graphic.make.saveVideo": {
+      "text": "Simpan video",
+      "status": "machine"
+    },
+    "graphic.make.saveStill": {
+      "text": "Simpan gambar",
+      "status": "machine"
+    },
+    "graphic.make.again": {
+      "text": "Anda telah mengubah borang, jadi grafik yang dibuat sebelum ini tidak lagi boleh disimpan dari sini. Buat semula apabila anda bersedia.",
+      "status": "machine"
+    },
+    "graphic.make.stopped": {
+      "text": "Anda telah mengubah borang, jadi grafik yang sedang dibuat telah dihentikan. Buat semula apabila anda bersedia.",
+      "status": "machine"
+    },
+    "graphic.make.cancelled": {
+      "text": "Dibatalkan. Tiada apa-apa dibuat, dan apa yang anda taip masih ada di sini.",
+      "status": "machine"
+    },
+    "graphic.make.failed": {
+      "text": "Grafik tidak dapat dibuat. Tutup tab lain dan cuba lagi, atau gunakan pelayar atau komputer lain.",
+      "status": "machine"
+    },
+    "graphic.make.failedLarge": {
+      "text": "Grafik tidak dapat dibuat. Pilih HD atau tutup tab lain dan cuba lagi, atau gunakan pelayar atau komputer lain.",
+      "status": "machine"
+    },
+    "graphic.make.noEncoder": {
+      "text": "Pelayar ini tidak dapat membuat video. Pilih gambar pegun, atau buka halaman ini dalam Chrome.",
+      "status": "machine"
+    },
+    "graphic.make.noEncoderLarge": {
+      "text": "Pelayar ini tidak dapat membuat video pada 4K. Pilih HD atau gambar pegun, atau buka halaman ini dalam Chrome.",
+      "status": "machine"
+    },
+    "graphic.make.problems": {
+      "text": "Betulkan perkara ini sebelum membuat grafik anda",
+      "status": "machine"
     }
   }
 }

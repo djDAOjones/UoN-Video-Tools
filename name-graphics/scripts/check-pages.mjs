@@ -5,7 +5,8 @@
 // one under another pack's key is not; and in each translated language, chosen on the switcher, the note shows while
 // its register table is unreviewed (VNG-12), and its link is the pack's `mailto:` (its address, a subject naming the
 // page and the language, percent-encoded, no body), the Tab stop after the third button and back, or, where the pack
-// has no address, absent.
+// has no address, absent. Then the form's fit with real ink (VNG-5), which the core's tests cannot measure, and the
+// files the page makes (VNG-6, check-files.mjs).
 
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -13,6 +14,7 @@ import { createServer } from 'node:http'
 import { chromium } from '@playwright/test'
 
 import { packIds, readPack } from './brand-packs.mjs'
+import { graphicProblems } from './check-files.mjs'
 import { contentType, locate, readBuild } from './serve-files.mjs'
 
 /**
@@ -50,6 +52,96 @@ const TRANSLATED = [
   { tag: 'ms-MY', name: 'Bahasa Malaysia', note: unreviewed('ms-MY') },
 ]
 
+/** A form's fields by their ids, the name first. */
+const FIELDS = ['graphic-name', 'graphic-line-1', 'graphic-line-2', 'graphic-line-3']
+
+/**
+ * What is typed into the form, in the fields' order, and the fields it leaves refused, each with words its error must
+ * show (VNG-5's criteria): texts that fit in any face of Arial's widths, and one too long in any.
+ */
+const TYPED = [
+  { what: 'a name alone', rows: ['Jo Bell'], refused: {} },
+  {
+    what: 'three lines',
+    rows: ['Jo Bell', 'Lecturer in Film', 'School of Education', 'University'],
+    refused: {},
+  },
+  { what: 'a right-to-left line', rows: ['Jo Bell', 'محاضر في الأفلام'], refused: {} },
+  { what: 'a line of Chinese', rows: ['Jo Bell', '电影系讲师'], refused: {} },
+  {
+    what: 'a long Malay line that fits',
+    rows: ['Jo Bell', 'Pensyarah Kanan Jabatan Kejuruteraan Mekanikal'],
+    refused: {},
+  },
+  { what: 'stacked accents on neighbouring lines', rows: ['Jo Bell', 'IȚ', 'iǺ'], refused: {} },
+  {
+    what: 'an overlong line',
+    rows: ['Jo Bell', '', 'Senior Lecturer '.repeat(12)],
+    refused: { 'graphic-line-2': 'Lecturer' },
+  },
+  {
+    what: 'an overlong right-to-left line',
+    rows: ['Jo Bell', 'محاضر في الأفلام '.repeat(12)],
+    refused: { 'graphic-line-1': 'الأفلام' },
+  },
+  {
+    what: 'a letter no typeface has',
+    rows: ['Jo \uffff'],
+    refused: { 'graphic-name': '\uffff' },
+  },
+  // U+0378 is unassigned, so no typeface has it, and it is not the character the page compares with.
+  { what: 'another no typeface has', rows: ['Jo \u0378'], refused: { 'graphic-name': '\u0378' } },
+  // Last, a mark of its own in each field, looked for afterwards wherever the browser keeps things.
+  { what: 'a mark in each field', rows: ['Zqname', 'Zqone', 'Zqtwo', 'Zqthree'], refused: {} },
+]
+
+/**
+ * What is wrong with the form of the page open in `page`: which rows it refuses, by ink the browser measured, and
+ * whether anything typed left the form for the browser's stores, the page's address, title or a request.
+ *
+ * @param {import('@playwright/test').Page} page the built page, just opened
+ * @returns {Promise<string[]>} the problems found
+ */
+async function formProblems(page) {
+  /** @type {string[]} */
+  const found = []
+  /** @type {string[]} */
+  const requests = []
+  page.on('request', (request) => requests.push(request.url()))
+  const before = page.url()
+  for (const { what, rows, refused } of TYPED) {
+    for (const [n, id] of FIELDS.entries()) await page.locator(`#${id}`).fill(rows[n] ?? '')
+    await page.locator('#graphic-line-3').blur()
+    /** @type {Record<string, string>} */
+    const now = {}
+    for (const id of FIELDS) {
+      if ((await page.locator(`#${id}`).getAttribute('aria-invalid')) === 'true')
+        now[id] = (await page.locator(`#${id}-error-msg`).textContent()) ?? ''
+    }
+    const wanted = Object.entries(refused)
+    if (
+      Object.keys(now).join() !== Object.keys(refused).join() ||
+      wanted.some(([id, words]) => !now[id]?.includes(words))
+    )
+      found.push(
+        `the form with ${what} refused ${JSON.stringify(now)}, not ${JSON.stringify(refused)}`,
+      )
+  }
+  const kept = await page.evaluate(() =>
+    JSON.stringify([
+      { ...globalThis.localStorage },
+      { ...globalThis.sessionStorage },
+      globalThis.document.cookie,
+      globalThis.document.title,
+    ]),
+  )
+  if (kept.includes('Zq') || page.url() !== before || requests.length > 0)
+    found.push(
+      `typing in the form left ${kept} in the browser, ${page.url()} as the address and ${requests.length} request(s)`,
+    )
+  return found
+}
+
 /**
  * Serves the build in `directory` at `base` on a free port of this machine.
  *
@@ -83,7 +175,7 @@ async function serve(directory, base) {
 
 /**
  * What is wrong with the built page in `directory` for the pack `pack`, one line each: its remembered language and its
- * machine-translation note's link, checked in a browser.
+ * machine-translation note's link, its form's fit in real ink, and the files it makes, checked in a browser.
  *
  * @param {string} directory the build's folder
  * @param {string} base the base path it was built for
@@ -114,7 +206,7 @@ export async function pageProblems(directory, base, pack, browser, brands) {
   const shown = async (page) => ({
     lang: await page.locator('html').getAttribute('lang'),
     current: await page.locator('header [aria-current="true"]').getAttribute('lang'),
-    status: await page.getByRole('status').textContent(),
+    status: await page.locator('header').getByRole('status').textContent(),
   })
   try {
     // A choice remembered under the pack's own key: restored before the first render, said by nothing.
@@ -212,6 +304,10 @@ export async function pageProblems(directory, base, pack, browser, brands) {
         await done()
       }
     }
+    const { page, done } = await fresh()
+    found.push(...(await formProblems(page)))
+    await done()
+    found.push(...(await graphicProblems(fresh)))
   } finally {
     await close()
   }

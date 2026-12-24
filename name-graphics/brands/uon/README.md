@@ -42,6 +42,8 @@ rules require), and `brand-rules.test.ts` holds those a test can:
 | `assets/logo.svg` | The white University of Nottingham logo, for the blue header band | The Finisher's `src/assets/uon-logo-white.svg` at `8fe61fa3`, byte for byte |
 | `assets/lora-bold.woff2` | Lora Bold, latin subset, for headings | The Finisher's `src/assets/lora-bold.woff2` at `8fe61fa3`, byte for byte |
 | `assets/OFL.txt` | Lora's licence, the SIL Open Font License 1.1, emitted beside the font in the build | The Finisher's `src/assets/OFL.txt` at `8fe61fa3`, byte for byte |
+| `styles.ts` | The pack's own name-graphic style, as data: the square, the bar, the words' room, the colours and the timing | VNG-7, from the owner's 2023 template under the rulings of PLAN-18 (`project/items/VNG-7.md`) |
+| `styles.test.ts` | The style's numbers held to those rulings | VNG-7 |
 | `brand-rules.test.ts` | The brand's rules above, tested | VNG-2, from the Finisher's contrast test (its VH-92) |
 
 The Finisher took the logo from the header of

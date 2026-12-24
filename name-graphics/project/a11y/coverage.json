@@ -4,7 +4,7 @@
   "features": {
     "media": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx renders no audio, video or other media: the skip link, the header band with the language switcher, on a translated page the machine-translation note, a heading, three paragraphs and the footer's version line"
+      "evidence": "src/ui/App.tsx renders no audio, video or other media: the skip link, the header band with the language switcher, on a translated page the machine-translation note, a heading, two paragraphs, the form and the footer's version line; the video made is saved, not played, and its preview is a still drawing (src/ui/graphic-preview.tsx)"
     },
     "live-media": {
       "state": "absent",
@@ -16,7 +16,7 @@
     },
     "pdf": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx offers no document or link to one: its links are the skip link to #main and, in a branded build's translated page, the note's mailto: link (src/ui/machine-note.tsx)"
+      "evidence": "src/ui/App.tsx offers no document or link to one: its links are the skip link to #main, a refused press's to their fields, the finished video or PNG and, in a branded build's translated page, the note's mailto: link (src/ui/machine-note.tsx)"
     },
     "native-ios": {
       "state": "absent",
@@ -28,31 +28,31 @@
     },
     "flashing": {
       "state": "absent",
-      "evidence": "src/styles/app.css and src/ui/theme.scss set no animation or transition, and Carbon's skip link, the one component drawn with motion rules, has none (its computed transition is all 0s); nothing blinks or flashes"
+      "evidence": "src/styles/app.css and src/ui/theme.scss set no animation, and the theme turns off every transition of Carbon's; the video made fades in once and out once, over about 2 s each (brands/neutral/styles.ts); nothing blinks or flashes"
     },
     "moving-content": {
-      "state": "absent",
-      "evidence": "nothing moves, scrolls or updates on its own: the page renders again only on a press of the language switcher (src/ui/language-switcher.tsx), the reader's own action"
+      "state": "present",
+      "evidence": "src/ui/make-graphic.tsx's progress bar and its percentage update on their own while a graphic is made, with Cancel beside them; nothing else moves, scrolls or updates on its own"
     },
     "authentication": {
       "state": "absent",
       "evidence": "no sign-in, account or server: project/brief.md's Direction, a static browser-only app where nothing typed leaves the device"
     },
     "multi-step": {
-      "state": "absent",
-      "evidence": "src/ui/App.tsx is one page with no process: the form and its step pattern are VNG-5's"
+      "state": "present",
+      "evidence": "the form is three numbered steps on one page, every one in view (src/ui/graphic-form.tsx, src/ui/step.tsx)"
     },
     "timers": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx has no time limit or session, and nothing in src/ sets a timer"
+      "evidence": "src/ui/App.tsx has no time limit or session, and nothing in src/ sets a timer; a finished file stays until the form is changed, another is made or the page is left"
     },
     "interruptions": {
-      "state": "absent",
-      "evidence": "no alert or pushed update: the one status line (src/ui/language-switcher.tsx) speaks only after the reader's own press that changed the language, never on its own"
+      "state": "present",
+      "evidence": "src/ui/make-graphic.tsx's status line says the start, a quarter, a half and three quarters while a graphic is made, then its outcome, and its box turns the milestones off; the switcher's status speaks only after a press that changed the language, and the form's only when a field with a problem is left; Carbon's count slot beside each field, an alert, stays empty"
     },
     "pointer-gestures": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx's controls, the skip link and the three language buttons, each act on a single click or tap"
+      "evidence": "every control, the links, the buttons, the fields and the box, acts on a single click or tap"
     },
     "device-motion": {
       "state": "absent",
@@ -60,15 +60,15 @@
     },
     "hover-focus-content": {
       "state": "absent",
-      "evidence": "src/ui/App.tsx shows nothing on hover: no title attribute, tooltip or toggletip; the skip link shows itself on focus, and the language buttons show only their focus outline, no added content"
+      "evidence": "src/ui/App.tsx shows nothing on hover: no title attribute, tooltip or toggletip; the skip link shows itself on focus, and the other controls show only their focus outline, no added content"
     },
     "keyboard-shortcuts": {
       "state": "absent",
-      "evidence": "no key handler in src/ or the shared core it loads: the language buttons are native buttons, pressed by Enter or Space as any button; the page's only listeners besides React's are diagnostics' error and unhandledrejection (shared/core/diagnostics.ts)"
+      "evidence": "no key handler in src/ or the shared core it loads: the buttons, fields and box are native, used by their own keys; the page's only listeners besides React's are diagnostics' error and unhandledrejection (shared/core/diagnostics.ts)"
     },
     "user-input": {
-      "state": "absent",
-      "evidence": "src/ui/App.tsx has no form, input or editable region: the language buttons are actions, a choice among three, as on the lobbies (the plan's decision of 2026-12-08); the form is VNG-5's"
+      "state": "present",
+      "evidence": "the form (src/ui/graphic-form.tsx, VNG-5): a name and three lines, typed; the kind of file and its size, chosen by buttons; and whether progress is read aloud, by a box"
     },
     "page-set": {
       "state": "absent",
@@ -79,12 +79,12 @@
       "evidence": "three languages, en-GB, zh-Hans and ms-MY, chosen on the switcher (src/ui/language-switcher.tsx, src/config/languages.ts): <html lang> follows the language shown (src/ui/document-text.ts), and each button names its language in itself with its own lang"
     },
     "canvas": {
-      "state": "absent",
-      "evidence": "src/ui/App.tsx has no canvas, map or editor surface: the graphic's drawing is VNG-6's"
+      "state": "present",
+      "evidence": "src/ui/graphic-preview.tsx draws the graphic on a canvas, hidden from assistive technology, its style and words read in its place; nothing on it is operated. src/ui/graphic-form.tsx makes one more in memory to measure words, never on the page"
     },
     "exports": {
-      "state": "absent",
-      "evidence": "src/ui/App.tsx offers no file to save: the video and PNG are VNG-6's"
+      "state": "present",
+      "evidence": "the finished video or PNG is saved for people to use: src/ui/make-graphic.tsx's Save link downloads it"
     }
   },
   "rows": {
@@ -283,10 +283,7 @@
     "1.3.5": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -570,10 +567,7 @@
     "2.2.2": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "moving-content"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -592,10 +586,7 @@
     "2.2.4": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "interruptions"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -1110,10 +1101,7 @@
     "3.3.1": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -1121,10 +1109,7 @@
     "3.3.2": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -1132,10 +1117,7 @@
     "3.3.3": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -1143,10 +1125,7 @@
     "3.3.4": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -1170,10 +1149,7 @@
     "3.3.6": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -1181,10 +1157,7 @@
     "3.3.7": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "multi-step"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []

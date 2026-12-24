@@ -7,10 +7,11 @@
  * test that matters is the one proving it cannot.
  */
 
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   buildDiagnosticsBundle,
+  copyDiagnostics,
   resetDiagnosticsContext,
   setDiagnosticsContext,
 } from './diagnostics'
@@ -119,5 +120,36 @@ describe('diagnostics context', () => {
     expect(context.stage).toBe('inspecting')
     expect(context.source).toBeUndefined()
     expect(context.capability).toBeUndefined()
+  })
+})
+
+describe('copyDiagnostics', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('writes the redacted bundle to the clipboard and says so', async () => {
+    const written: string[] = []
+    const clipboard = {
+      writeText(this: unknown, text: string) {
+        expect(this).toBe(clipboard)
+        written.push(text)
+        return Promise.resolve()
+      },
+    }
+    vi.stubGlobal('navigator', { userAgent: 'test', clipboard })
+    setDiagnosticsContext({ stage: 'inspected', source: sourceReport })
+    expect(await copyDiagnostics()).toBe(true)
+    const copied = JSON.parse(written[0] ?? '') as Record<string, unknown>
+    expect(Object.keys(copied)).toEqual(Object.keys(buildDiagnosticsBundle()))
+    expect(written[0]).not.toContain(sourceReport.video.name)
+  })
+
+  it('says it could not where there is no clipboard, as in a worker, or the browser refuses', async () => {
+    vi.stubGlobal('navigator', { userAgent: 'test' })
+    expect(await copyDiagnostics()).toBe(false)
+    vi.stubGlobal('navigator', {
+      userAgent: 'test',
+      clipboard: { writeText: () => Promise.reject(new Error('refused')) },
+    })
+    expect(await copyDiagnostics()).toBe(false)
   })
 })

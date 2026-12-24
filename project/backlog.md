@@ -26,7 +26,6 @@
 
 - [!] UVT-5 — The colleagues' first round: who checks zh-Hans and ms-MY, the first request, the answers merged — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: the owner's choice of colleagues
 - [~] UVT-19 — The translators' page: a self-contained HTML request, emailed, that keeps their work through long sessions and returns their answers to `merge`; returned files kept privately as the history — since 2026-12-11
-- [ ] UVT-30 — Name Graphics' form in Chinese and Malay: the machine drafts of its 25 new messages taken into the shared register, unreviewed, before the form lands — since 2026-12-24 — (from: PLAN-23, 2026-12-24)
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
 
@@ -44,11 +43,11 @@
 - [~] UVT-13 — RE in Schools' accessibility: the pack's extended run and declarations; the exception for the preview signed by the owner on 2026-12-08 — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
 - [~] UVT-18 — RE in Schools on Xerte, its primary home: the flat build and `npm run package:xerte`'s zip with the organisations' media, uploaded by the owner by hand — since 2026-12-09 — blocked: UVT-23
 - [!] UVT-23 — RE in Schools' new music: an opening and a closing sting cleared for the Xerte package and for the videos its makers publish, in place of "Kindred Discovery", whose licence does not cover making new videos — since 2026-12-23 — (from: UVT-12, 2026-12-08) — blocked: the owner contacts Tim
-- [ ] UVT-14 — RE in Schools' own ledger and prefix, its files moved out of this one — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
+- [~] UVT-14 — RE in Schools' own ledger and prefix, its files moved out of this one — since 2026-12-08 — (from: PLAN-17, 2026-12-08) — blocked: PLAN-20.4, the owner's landing of PLAN-20's wording
 
 ### The gate's speed — the owner's word of 2026-12-23
 
-- [!] UVT-24 — The gate made faster: RE in Schools' 305 accessibility tests, 12 of the gate's 19 minutes on CI, run side by side, no test deleted or skipped — since 2026-12-23 — (from: PLAN-19, 2026-12-23) — blocked: the owner's word on the first run's one unexplained hang
+- [~] UVT-24 — The gate made faster: RE in Schools' 305 accessibility tests, 12 of the gate's 19 minutes on CI, run side by side, no test deleted or skipped — since 2026-12-23 — (from: PLAN-19, 2026-12-23)
 
 ### The repository's history — the owner's word of 2026-12-12 — CLOSED 2026-12-17
 
@@ -57,7 +56,11 @@
 - [ ] UVT-25 — The page kit in `shared/`: the frame, theme, base styles, notices, question, language switcher and numbered step, each proved at AAA on a page only the gate opens — since 2026-12-24 — (from: PLAN-20, 2026-12-24)
 - [ ] UVT-26 — RE in Schools and the lobbies on the page kit, their own versions deleted — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: UVT-24, UVT-25
 - [ ] UVT-28 — The brand packs in `shared/brand/`: the neutral pack added, the University's made one pack every tool reads — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: VNG-7
-- [ ] UVT-29 — The engine's map: file by file, what of the Finisher goes to `shared/` and what stays, before VH-250's step 3 — since 2026-12-24 — (from: PLAN-20, 2026-12-24)
+- [~] UVT-32 — The sound: the Finisher's 12 general sound files and its output check in shared/core/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250's step 4, the Finisher's switch; the owner lands the rules' line on `owner-UVT-32-1`
+- [~] UVT-33 — Reading and timing: the Finisher's file reading, frame timing and picture checks in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250, whose step 5 switches the Finisher to these files
+- [ ] UVT-34 — Encoding, storing and saving: the Finisher's encoders, browser store and save in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: UVT-32, UVT-33; to land, the owner lands the signed wording (PLAN-20.4)
+- [ ] UVT-35 — Offline: the Finisher's offline cache and service worker in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: to land, the owner lands the signed wording (PLAN-20.4)
+- [~] UVT-37 — The root's part of the Finisher's switch to the shared language code, VH-261: the test that compares the two copies retired, the shared readme brought up to date — since 2026-12-24 — (from: UVT-15, 2026-12-08)
 
 ## Next
 
