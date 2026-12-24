@@ -1064,7 +1064,9 @@ export default {
         await page.locator('#graphic-name').fill('');
         const later = await summary();
         // Two problems at one field, and a pasted word of 2,000 letters: each in the list, whole, and the page no wider.
-        for (const [row, words] of ['ǺȚ', 'ǺȚ', 'ǺȚ', 'ǺȚ'.repeat(1_000)].entries()) await page.locator(INPUTS).nth(row).fill(words);
+        // With a second comma below, four rows are too tall by 118 px in a Mac's Arial and by 72 in Linux's Liberation Sans,
+        // and three still fit; without it they were over by 22 in the one and fitted by 28 in the other (VNG-20).
+        for (const [row, words] of ['ǺȚ\u0326', 'ǺȚ\u0326', 'ǺȚ\u0326', 'ǺȚ\u0326'.repeat(1_000)].entries()) await page.locator(INPUTS).nth(row).fill(words);
         await make(page).click();
         const both = (await summary())?.items ?? [];
         const width = await page.evaluate(() => { const e = document.querySelector('.notification--problem'); return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, panel: e.scrollWidth - e.clientWidth }; });
