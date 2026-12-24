@@ -6,7 +6,7 @@
  * measured against; VNG-6 adds what is drawn, and when.
  */
 
-/** A rectangle in the native frame. */
+/** A rectangle: in the native frame, or in a picture where one is cut from it. */
 export interface FrameRect {
   readonly leftPx: number
   readonly topPx: number
@@ -35,6 +35,16 @@ interface GraphicColours {
   readonly text: string
 }
 
+/** A square cut from the pack's logo file, beside the bar. */
+export interface LogoSquare {
+  /** Where it stands in the frame. */
+  readonly box: FrameRect
+  /** The part of the logo's file drawn in it, in the file's own pixels. */
+  readonly part: FrameRect
+  /** The colour behind the part, `#rrggbb`, opaque: it shows where the logo is cut through. */
+  readonly behind: string
+}
+
 /** How long the graphic takes to appear, stays whole, and takes to go. */
 export interface GraphicTiming {
   readonly fadeInSeconds: number
@@ -48,6 +58,8 @@ export interface GraphicStyle {
   readonly id: string
   /** The bar, one height whatever the number of lines (PLAN-18). */
   readonly bar: FrameRect
+  /** The pack's logo beside the bar, where the style has one. */
+  readonly logo?: LogoSquare
   /** The font stack every row is set in, one for the page's measuring, the preview and the export. */
   readonly fontFamily: string
   readonly name: TextFace

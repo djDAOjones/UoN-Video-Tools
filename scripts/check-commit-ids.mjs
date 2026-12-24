@@ -120,38 +120,47 @@ function parentsOfHead(git) {
 
 /** The commits to check, oldest first: [{ sha, subject, files }]. */
 function commits(git, ...revs) {
+  // -z, so that Git gives each path as it is: it quotes one with an accent, which then starts with no folder's name.
   const out = git(
     'log',
+    '-z',
     '--reverse',
     '--no-merges',
     '--no-renames',
-    '--format=%x00%H%x01%s',
+    '--format=%H%x01%s',
     '--name-only',
     ...revs,
   )
-  return out
-    .split('\0')
-    .filter(Boolean)
-    .map((chunk) => {
-      const [head, ...rest] = chunk.split('\n')
-      const [sha, subject] = head.split('\x01')
-      return { sha, subject, files: rest.filter(Boolean) }
-    })
+  const list = []
+  for (const part of out.split('\0')) {
+    const text = part.replace(/^\n/, '')
+    const [sha, subject] = text.split('\x01')
+    if (subject !== undefined && /^[0-9a-f]{40,64}$/.test(sha)) list.push({ sha, subject, files: [] })
+    else if (text) list.at(-1).files.push(text)
+  }
+  return list
 }
 
 /**
  * For each ledger with a founding commit, which of the commits to check were made on top of it.
- * A ledger left out of the answer judges them all: a shallow clone may lack the founding commit,
- * and the newest commit there carries this file, so it is later. Anywhere else a founding commit
- * that is missing, or on no line of HEAD's, was amended or mistyped, and is refused.
+ * A ledger left out of the answer judges them all: the newest commit of a shallow clone, checked
+ * alone (`newest`), carries this file and so is later. A shallow clone asked for more may lack
+ * the line between a commit and the founding, so it is refused rather than guessed at. So is a
+ * founding commit that is missing, or on no line of HEAD's: it was amended or mistyped.
  */
-function laterThan(git, ledgers, list) {
+function laterThan(git, ledgers, list, newest) {
   const later = new Map()
-  for (const { name, since } of ledgers.filter((l) => l.since)) {
-    if (!has(git, since)) {
-      if (git('rev-parse', '--is-shallow-repository').trim() === 'true') continue
+  const founded = ledgers.filter((l) => l.since)
+  if (!founded.length) return later
+  if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
+    if (newest) return later
+    throw new Error(
+      'a shallow clone cannot say which commits came after a ledger was founded: run git fetch --unshallow',
+    )
+  }
+  for (const { name, since } of founded) {
+    if (!has(git, since))
       throw new Error(`${name}'s founding commit ${since} is not in this repository`)
-    }
     if (!git('rev-list', 'HEAD').split('\n').includes(git('rev-parse', since).trim()))
       throw new Error(`${name}'s founding commit ${since} is not in HEAD's history`)
     // From the commits themselves, not HEAD: a range may lie outside HEAD's history.
@@ -207,7 +216,7 @@ export function main(argv, root = ROOT, ledgers = LEDGERS) {
     note = " (a shallow clone without the newest commit's parent: nothing to compare, none)"
     list = []
   }
-  const later = laterThan(git, ledgers, list)
+  const later = laterThan(git, ledgers, list, !range && !has(git, BASE))
   const failures = []
   for (const c of list) {
     if (EXCEPTIONS.has(c.sha)) continue

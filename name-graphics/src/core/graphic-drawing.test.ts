@@ -46,6 +46,13 @@ describe('the drawing', () => {
     expect(new Set(texts.map(({ colour }) => colour))).toEqual(new Set(['#ffffff']))
   })
 
+  it('has the logo\'s square where the style has one, as the style has it, and none otherwise', () => {
+    const square = { leftPx: 0, topPx: 0, widthPx: 4, heightPx: 4 }
+    const logo = { box: square, part: square, behind: '#222222' }
+    expect(drawingOf([], { ...STYLE, logo }).logo).toEqual(logo)
+    expect('logo' in draw()).toBe(false)
+  })
+
   it('keeps each row\'s own direction, set from the same start', () => {
     const { texts } = draw('محاضر في الأفلام', '电影系讲师')
     expect(texts.map(({ direction, xPx }) => [direction, xPx])).toEqual([['ltr', 320], ['rtl', 320], ['ltr', 320]])

@@ -147,6 +147,90 @@
     "form.problems.said": {
       "text": "{field}：{problem}",
       "status": "machine"
+    },
+    "graphic.preview.empty": {
+      "text": "输入姓名后，即可在此处看到您的姓名字幕。",
+      "status": "machine"
+    },
+    "graphic.preview.blocked": {
+      "text": "更正第 1 步中的所有问题后，您的姓名字幕将显示在此处。",
+      "status": "machine"
+    },
+    "graphic.preview.alt": {
+      "text": "您的姓名字幕，样式为{style}。内容为：{words}。",
+      "status": "machine"
+    },
+    "graphic.preview.ground": {
+      "text": "方格表示透明的部分。",
+      "status": "machine"
+    },
+    "graphic.preview.motion": {
+      "text": "视频时长为 {length} 秒。您的姓名字幕会淡入，停留 {held} 秒，然后淡出。",
+      "status": "machine"
+    },
+    "graphic.make.start": {
+      "text": "制作我的姓名字幕",
+      "status": "machine"
+    },
+    "graphic.make.cancel": {
+      "text": "取消",
+      "status": "machine"
+    },
+    "graphic.make.working": {
+      "text": "正在制作您的姓名字幕",
+      "status": "machine"
+    },
+    "graphic.make.share": {
+      "text": "已完成 {percent}%",
+      "status": "machine"
+    },
+    "graphic.make.tellMe": {
+      "text": "让屏幕阅读器朗读进度更新",
+      "status": "machine"
+    },
+    "graphic.make.ready": {
+      "text": "您的姓名字幕已就绪：{file}，{megabytes} MB。",
+      "status": "machine"
+    },
+    "graphic.make.saveVideo": {
+      "text": "保存视频",
+      "status": "machine"
+    },
+    "graphic.make.saveStill": {
+      "text": "保存图片",
+      "status": "machine"
+    },
+    "graphic.make.again": {
+      "text": "您更改了表单，因此无法再从此处保存之前制作的姓名字幕。准备好后请重新制作。",
+      "status": "machine"
+    },
+    "graphic.make.stopped": {
+      "text": "您更改了表单，因此已停止制作姓名字幕。准备好后请重新制作。",
+      "status": "machine"
+    },
+    "graphic.make.cancelled": {
+      "text": "已取消。未制作任何文件，您输入的内容仍在此处。",
+      "status": "machine"
+    },
+    "graphic.make.failed": {
+      "text": "无法制作姓名字幕。请关闭其他标签页后重试，或使用其他浏览器或电脑。",
+      "status": "machine"
+    },
+    "graphic.make.failedLarge": {
+      "text": "无法制作姓名字幕。请选择 HD 或关闭其他标签页后重试，或使用其他浏览器或电脑。",
+      "status": "machine"
+    },
+    "graphic.make.noEncoder": {
+      "text": "此浏览器无法制作视频。请选择静态图片，或在 Chrome 中打开本页面。",
+      "status": "machine"
+    },
+    "graphic.make.noEncoderLarge": {
+      "text": "此浏览器无法制作 4K 视频。请选择 HD 或静态图片，或在 Chrome 中打开本页面。",
+      "status": "machine"
+    },
+    "graphic.make.problems": {
+      "text": "制作姓名字幕前请先更正以下内容",
+      "status": "machine"
     }
   }
 }

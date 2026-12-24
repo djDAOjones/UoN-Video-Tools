@@ -12,7 +12,7 @@
 // a Carbon component drawn in or over a band takes the band's roles.
 //
 // Only the component styles the page renders are compiled: Carbon's UI shell header (whose module holds the skip
-// link's) and the form's text fields (VNG-5); a later item adds a component's module with the component. Carbon's layout tokens are
+// link's), the form's text fields (VNG-5), and the button, checkbox and progress bar that make a graphic (VNG-6); a later item adds a component's module with the component. Carbon's layout tokens are
 // imported (the app-opinion digest).
 @use 'sass:map';
 @use '@carbon/react/scss/config' with ($css--font-face: false);
@@ -78,12 +78,23 @@ $pack-roles: (
 @use '@carbon/react/scss/reset';
 @use '@carbon/react/scss/layout';
 @use '@carbon/react/scss/components/ui-shell/header';
+@use '@carbon/react/scss/components/button';
 @use '@carbon/react/scss/components/form';
 @use '@carbon/react/scss/components/text-input';
+@use '@carbon/react/scss/components/checkbox';
+@use '@carbon/react/scss/components/progress-bar';
 
 :root,
 .on-brand {
   @include theme.theme();
+  // Carbon's buttons in the pack's interactive roles, in either scheme (VNG-6). No secondary button is drawn: Carbon's
+  // own fixed colours for it hold no 7:1 in the dark scheme.
+  --cds-button-primary: var(--interactive);
+  --cds-button-primary-hover: var(--interactive-hover);
+  --cds-button-primary-active: var(--interactive-active);
+  --cds-button-tertiary: var(--interactive);
+  --cds-button-tertiary-hover: var(--interactive-hover);
+  --cds-button-tertiary-active: var(--interactive-active);
 }
 
 :root {

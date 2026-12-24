@@ -271,8 +271,43 @@ test('a founded ledger judges what was made on top of its founding commit, and n
   assert.equal(cut.code, 1, cut.out)
   git('checkout', '-q', 'main')
 
+  // Its history cut, a shallow clone cannot place any older commit, so it judges none, whether it
+  // holds the founding commit or not; its newest commit alone is judged as before.
+  const partial = shallow(root, origin, own, 1, 'partial')
+  const older = () => run(partial, ['--range', 'HEAD'], ledgers)
+  assert.throws(older, /a shallow clone cannot say .* git fetch --unshallow/)
+  gitAt(partial, 0, 'fetch', '-q', '--depth=1', pathToFileURL(origin).href, since)
+  assert.throws(older, /a shallow clone cannot say/)
+
+  // The founding commit there, the line to it cut: the newest commit is still judged.
+  git('checkout', '-q', '-b', 'later', own)
+  commit('NEW-5: later', 'h.ts')
+  git('checkout', '-q', 'main')
+  const two = shallow(root, origin, 'later', 2, 'two')
+  gitAt(two, 0, 'fetch', '-q', '--depth=1', pathToFileURL(origin).href, since)
+  const kept = run(two, [], ledgers)
+  assert.equal(kept.code, 0, kept.out)
+  assert.match(kept.out, /1 commit\(s\) checked \(.*the newest only\), 0 failure/)
+
   // Amended, its old name is refused, whether the object is still here or not.
   const with_ = (rev) => [{ ...ledgers[0], since: rev }, ledgers[1]]
   assert.throws(() => run(origin, [], with_(wrong)), /founding commit .* is not in HEAD's history/)
   assert.throws(() => run(origin, [], with_('0'.repeat(40))), /founding commit .* is not in this repository/)
+})
+
+test('a path Git would quote is still judged by its folder', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'uvt-14-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const { origin } = history(root)
+  const git = (...args) => gitAt(origin, 55, ...args)
+  git('checkout', '-q', 'main')
+  for (const name of ['café.ts', 'a "b".ts']) writeFileSync(join(origin, 'finisher', name), 'x\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'VH-6: names Git quotes')
+  const good = run(origin, ['--range', 'HEAD^..HEAD'])
+  assert.equal(good.code, 0, good.out)
+  git('commit', '-q', '--amend', '-m', 'UVT-6: the wrong ID')
+  const bad = run(origin, ['--range', 'HEAD^..HEAD'])
+  assert.equal(bad.code, 1, bad.out)
+  assert.match(bad.out, /touches finisher\/a "b"\.ts, finisher\/café\.ts/)
 })

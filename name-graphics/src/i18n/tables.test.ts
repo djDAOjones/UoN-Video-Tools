@@ -42,7 +42,6 @@ describe('the English table', () => {
       'language.machine.link',
       'lede.promise',
       'lede.privacy',
-      'lede.empty',
       'form.steps.words',
       'form.steps.style',
       'form.steps.output',

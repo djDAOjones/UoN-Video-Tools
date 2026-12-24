@@ -2,6 +2,8 @@
 // page renders, then the kit's rules, which must fall last, and the page's own.
 @use '../styles/carbon-theme' as carbon;
 @use '@carbon/react/scss/components/button';
+@use '@carbon/react/scss/components/form';
+@use '@carbon/react/scss/components/text-input';
 @use '../styles/page';
 
 @include carbon.theme('.gallery-band');
@@ -12,6 +14,9 @@
 @include page.language-switcher;
 @include page.notice;
 @include page.question;
+@include page.step;
+@include page.fields;
+@include page.visually-hidden;
 
 .gallery-heading {
   margin: var(--spacing-07) 0 var(--spacing-05);
