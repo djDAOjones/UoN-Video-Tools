@@ -23,7 +23,7 @@ The kit gains the pair once, for both.
 
 Updated: 2026-12-24
 
-Next step: the browser run read and its faults mended, Codex's recheck, then the lines for the common files and the hand-over to the lander.
+Next step: None. The Finisher takes the range up in its own ledger, and RE in Schools by wish UVT-12.19.
 
 Open question: None.
 
