@@ -69,7 +69,7 @@ No release awaits its Xerte upload (PLAN-6): VH-258's cut, 0.4.3, is on both pag
 
 ### The shared base — the owner's word of 2026-12-24
 
-- [ ] VH-260 — The Finisher takes the University's brand and the language key from `../shared/`, its copies deleted — since 2026-12-24 — (from: VH-254, 2026-12-04) — blocked: UVT-27
+- [~] VH-260 — The Finisher takes the University's brand and the language key from `../shared/`, its copies deleted — since 2026-12-24 — (from: VH-254, 2026-12-04) — blocked: UVT-27
 
 ## Next
 

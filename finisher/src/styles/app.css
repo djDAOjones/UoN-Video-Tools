@@ -4,7 +4,7 @@
  */
 
 @import '../../../shared/styles/tokens.carbon.css';
-@import './tokens.brand.css';
+@import '../../../shared/brand/uon/tokens.css';
 
 *,
 *::before,
@@ -124,7 +124,7 @@ a {
 
 /*
  * The Nottingham Blue bands, top and bottom (VH-92). `.on-brand-blue`, in
- * tokens.brand.css, re-assigns the colour roles inside them, so these rules
+ * the brand's tokens.css, re-assigns the colour roles inside them, so these rules
  * name roles like any other and come out light on blue — including the focus
  * ring, which is white in here.
  */

@@ -14,7 +14,7 @@
  * is what the app draws.
  */
 
-import '../styles/tokens.brand.css'
+import '../../../shared/brand/uon/tokens.css'
 import loraUrl from '../assets/lora-bold.woff2?url'
 
 import {

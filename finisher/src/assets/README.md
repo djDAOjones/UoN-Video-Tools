@@ -20,7 +20,7 @@ protected trademark: do not redraw, recolour or crop it.
 
 It is drawn as the website draws it: 62 px high, top-left against the window
 edge, 12 px of clear blue above and below and 20 px in from the left — the
-`--uon-logo-*` tokens in `src/styles/tokens.brand.css`. A different size is the
+`--uon-logo-*` tokens in `../shared/brand/uon/tokens.css`. A different size is the
 brand team's call.
 
 ## Lora
