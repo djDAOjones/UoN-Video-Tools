@@ -60,7 +60,6 @@
 - [~] UVT-33 — Reading and timing: the Finisher's file reading, frame timing and picture checks in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250, whose step 5 switches the Finisher to these files
 - [ ] UVT-34 — Encoding, storing and saving: the Finisher's encoders, browser store and save in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: UVT-32, UVT-33; to land, the owner lands the signed wording (PLAN-20.4)
 - [ ] UVT-35 — Offline: the Finisher's offline cache and service worker in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: to land, the owner lands the signed wording (PLAN-20.4)
-- [~] UVT-37 — The root's part of the Finisher's switch to the shared language code, VH-261: the test that compares the two copies retired, the shared readme brought up to date — since 2026-12-24 — (from: UVT-15, 2026-12-08)
 
 ## Next
 
