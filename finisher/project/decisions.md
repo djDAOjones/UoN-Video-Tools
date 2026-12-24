@@ -24,6 +24,14 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-250 — He keeps the four choices about where its code and tests stand
+
+**Decision:** At 21:53 in the chat "Questions needing answers": asked whether to keep ten small behind-the-scenes choices the builders made, six of them about where code and tests are kept, "Keep them all". This ledger's four stand: VH-250.A7, A8, A10 and A12. Because, as he was told, none changes how the tools look and each is recorded with a way to undo it.
+**Rationale:** Recorded under PLAN-38; the parent's 2026-12-24 — PLAN-37 gives the question and the choices whole. He was told what the group is about, not each choice's wording. A12 names `src/media/save.ts`, which step 7 has since moved to `src/adapters/save.ts`; its undo still applies.
+**Reviewed:** VH-250.A7, VH-250.A8, VH-250.A10, VH-250.A12
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VH-262 — Every log call gives a caught error by `errorKind`, and a test reads them all
 
 **Decision:** A log call in `src/` gives a caught error only as `errorKind(cause)`, or by a code from the tool's own closed lists; `src/adapters/caught-errors.test.ts` reads every call and fails on any other. Because the page's calls cannot be run in Node, and one new line that kept the words would put them back in a report.
