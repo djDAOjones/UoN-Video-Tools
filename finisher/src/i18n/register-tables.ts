@@ -16,7 +16,7 @@
  * word from a student table before bundling.
  */
 
-import type { LanguageTag } from '../config/languages'
+import type { LanguageTag } from '../../../shared/core/language/languages'
 import { STAFF_ONLY_KEYS, STAFF_WORDS } from '../config/staff-words'
 import { placeholdersOf } from '../../../shared/core/language/compile'
 import type { Messages } from './index'

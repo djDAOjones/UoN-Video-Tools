@@ -10,8 +10,12 @@
  * is checked in the browser.
  */
 
-import { VIDEO_LANGUAGE_PREFERENCE_KEY, type LanguageTag } from '../config/languages'
-import { readLanguagePreference, writeLanguagePreference } from '../i18n/preference'
+import type { LanguageTag } from '../../../shared/core/language/languages'
+import { VIDEO_LANGUAGE_PREFERENCE_KEY } from '../config/languages'
+import {
+  readLanguagePreference,
+  writeLanguagePreference,
+} from '../../../shared/core/language/preference'
 
 /** The remembered pick, or `null` when none is remembered, it is no longer offered, or the store cannot be read. */
 export function readVideoLanguagePreference(
