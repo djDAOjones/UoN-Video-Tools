@@ -6,11 +6,12 @@ by the parent's ledger (`../project/`, IDs `UVT-n`).
 - Code any UoN video tool could use unchanged, by passing in its own
   settings, words and actions, starts here (PLAN-20). Code a tool already
   holds moves here whole, in three green steps, and leaves no copy: a
-  parent commit adds it in the bytes of the tool that had it; a commit in
-  that tool switches its imports and deletes its copy; a commit in the
-  other tool takes it up. Where the tool's file also holds what only it
-  knows, the routines move without the file, each body unchanged but for
-  its types (UVT-4, decisions 2026-12-03).
+  parent commit adds it, its behaviour unchanged and the tool's own
+  settings now required arguments, never defaults (UVT-29); a commit in
+  that tool switches its imports, passes its settings and deletes its
+  copy; a commit in the other tool takes it up. Where the tool's file also
+  holds what only it knows, the routines move without the file (UVT-4,
+  decisions 2026-12-03).
 - `i18n/` is dev tooling for the translation register (UVT-4), run in
   Node: no page imports it. `i18n/register.json`, the register, and
   `i18n/tables/`, a table per product and language for the tools to read
