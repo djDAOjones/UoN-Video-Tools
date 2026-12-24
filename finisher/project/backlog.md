@@ -71,6 +71,7 @@ No release awaits its Xerte upload (PLAN-6): VH-258's cut, 0.4.3, is on both pag
 ### The shared base — the owner's word of 2026-12-24
 
 - [~] VH-261 — The Finisher takes its language machinery from `../shared/core/language/`, its own copies deleted, so VH-250's steps 10 and 11 can start — since 2026-12-24 — (from: VH-254, 2026-12-08) — blocked: UVT-37's stage 1
+- [~] VH-263 — A save neither writes to nor removes a file it could not read — since 2026-12-24 — (from: VH-250, 2026-12-24)
 
 ## Next
 
