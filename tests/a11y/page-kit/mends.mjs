@@ -1,7 +1,7 @@
 // The mends' declarations (UVT-25, stage 5), which page-kit.mjs joins to its own: shared/gallery/parts/mends.tsx, in each
 // scheme. The gate measures its live words, targets and focus like any state's. What the gate lets pass, a locked
 // control's faint words among it, and what each mend changed, the state's setup proves first.
-/* global document, window, getComputedStyle, matchMedia -- in the callbacks page.evaluate runs in the browser */
+/* global document, window, getComputedStyle, innerWidth, matchMedia -- in the callbacks page.evaluate runs in the browser */
 const KINDS = ['primary', 'secondary', 'tertiary', 'danger'];
 const LABELS = { primary: 'Make the example', secondary: 'Save a copy', tertiary: 'Look at it first', danger: 'Delete the example' };
 
@@ -70,7 +70,7 @@ const prove = (toTop) => async (page) => {
 
 const buttons = (state) => KINDS.map((kind) => `  - button "${LABELS[kind]}"${state}`).join('\n');
 // Written from shared/gallery/parts/mends.tsx and matched by the gate's own build, 2026-12-24: the four buttons, the same locked, the locked field with its help, the step with its
-// notice, a region named by its title, and its question, a group named by its own, and the Chinese passage.
+// notice, a region named by its title, its question, a group named by its own, its group with a button, and its status line; and the Chinese passage.
 const SNAPSHOT = `- main:
   - heading "Mends" [level=1]
   - heading "Buttons" [level=2]
@@ -96,16 +96,61 @@ ${buttons(' [disabled]')}
       - paragraph: Starting again lets go of it.
       - button "Keep it"
       - button "Discard it"
+    - group "Ending":
+      - text: Ending
+      - button "Choose a page"
+    - status: The example is ready, and it has not been saved.
   - heading "A passage in Chinese" [level=2]
   - paragraph: 本页面的其余部分为英文。`;
+
+// What UVT-48 mended, as things a person can still do, so that the gate tries each at 320 px (1.4.10) and under every other
+// adaptation. The text is doubled as the gate's own check at 200 % doubles it.
+const double = (page) => page.evaluate(() => { const root = document.documentElement; root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * 2}px`; });
+const answers = {
+  name: 'read both answers inside the question, each whole in its button, with the text at twice its size',
+  run: async ({ page }) => {
+    await double(page);
+    return page.evaluate(() => {
+      const box = document.querySelector('.question').getBoundingClientRect();
+      const buttons = [...document.querySelectorAll('.question-actions button')];
+      return buttons.length === 2 && buttons.every((button) => {
+        const [edge, words] = [button.getBoundingClientRect(), document.createRange()];
+        words.selectNodeContents(button);
+        const lines = [...words.getClientRects()];
+        return edge.left >= box.left && edge.right <= box.right && lines.length > 0 && lines.every((line) => line.left >= edge.left && line.right <= edge.right && line.top >= edge.top && line.bottom <= edge.bottom);
+      });
+    });
+  },
+};
+const sideways = {
+  name: 'read down the page without scrolling sideways, its hidden status line speaking, with the text at twice its size',
+  run: async ({ page }) => {
+    await double(page);
+    return page.evaluate(() => document.querySelector('.visually-hidden[role="status"]').textContent !== '' && document.documentElement.scrollWidth <= innerWidth);
+  },
+};
+const underName = {
+  name: "see the focus outline of what follows a group's name clear of the name",
+  run: async ({ page }) => {
+    await page.locator('#under-a-name').focus();
+    return page.evaluate(() => {
+      const control = document.activeElement;
+      const style = getComputedStyle(control);
+      const room = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      const name = control.closest('fieldset').querySelector('legend').getBoundingClientRect();
+      return control.id === 'under-a-name' && style.outlineStyle === 'solid' && room >= 2 && control.getBoundingClientRect().top - room >= name.bottom;
+    });
+  },
+};
 
 const KEEPS = {
   content: [
     'h1', ...KINDS.flatMap((kind) => [`#live-${kind}`, `#locked-${kind}`]),
     'label[for="locked-field"]', '#locked-field', '#locked-field-helper-text',
     '#mends-step', '.notification-title', '.notification p:nth-child(2)', '.notification h4', '.notification li:nth-child(1)', '.notification li:nth-child(2)',
-    '.question-title', '.question > p:nth-child(2)', '.question-actions button:nth-child(1)', '.question-actions button:nth-child(2)', '#chinese',
+    '.question-title', '.question > p:nth-child(2)', '.question-actions button:nth-child(1)', '.question-actions button:nth-child(2)', '.field-group legend', '#under-a-name', '#chinese',
   ],
+  functions: [answers, sideways, underName],
 };
 
 export const mends = ({ path, setup, toTop }) => ({

@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-48 — The page kit's question gives up its insets where its column is narrow
+
+**Decision:** In a column too narrow for them, the page kit's question draws in its sides and its buttons' own insets, and a word longer than its line breaks; the hidden status line is never wider than the page; and a group's name keeps 8 px under it, so RE in Schools' own rule for that is deleted. Because at 320 px with the text at twice its size the answers ran out of their box and the page scrolled sideways, and a focus outline ran into the name above it.
+**Rationale:** The question is a CSS container and its buttons change where it is under 9rem inside, a measure that follows the text size, so nothing changes at the usual size at 320 px or wider. Three checks on the proof page's mends section, run by the gate at 320 px and under its other adaptations, failed before the mends. The owner's yes of 15:06 (PLAN-32) was asked about the buttons alone. Digest rules applied: wcag-2.2-aaa 1.4.8 and 2.4.13; carbon, tokens and not literals for each inset.
+**Assumption:** UVT-48.A1 — the status line's and the group name's faults are mended with the buttons', on the lead's word under the go-wide allowance — undo: revert those two mends and restore their part of wish UVT-26.3.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-26 — RE in Schools' last three controls are the kit's, and the snapshots change at them
 
 **Decision:** RE in Schools' checkboxes, subtitle and progress bar are the page kit's, which closes the item; its reviewed snapshots change at the help under Announce progress and the bar's name and share, the same words now paragraphs, and at the subtitle, whose empty alert is gone, though the item's criterion allowed a change only at a notice; and the status line says what is wrong with a subtitle, as Carbon's field did. Because the kit's parts have other elements and make no sound.
