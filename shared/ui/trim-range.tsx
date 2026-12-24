@@ -73,6 +73,10 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
     press.current = null
     if (isDragged.current) finish()
   }
+  // Some browsers fire `change` too as the focus is taken away in the middle of a drag, which ends nothing.
+  const letGoUnlessHeld = () => {
+    if (press.current === null) letGo()
+  }
   // Committed once the page has answered the move, so with the time it holds: never one it rounded, refused or has
   // replaced since, as with a new video. Locked part-way through a drag, an input may never say it was let go. In the
   // same turn as the key or the release, so what the page says of the change is never behind the next key.
@@ -89,10 +93,11 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
         {label}
       </label>
       <input
-        // The browser's own `change` comes when a drag is let go; React's `onChange` is its `input`, at every move.
+        // The browser's own `change` comes when a drag is let go, after the pointer is up; React's `onChange` is its
+        // `input`, at every move.
         ref={(input) => {
-          input?.addEventListener('change', letGo)
-          return () => input?.removeEventListener('change', letGo)
+          input?.addEventListener('change', letGoUnlessHeld)
+          return () => input?.removeEventListener('change', letGoUnlessHeld)
         }}
         id={id}
         className={`trim-range-handle trim-range-handle--${which}`}
@@ -120,20 +125,21 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
           finish()
         }}
         // A finger's drag that the browser takes over, to scroll the page, may end with no `change`: what it moved is
-        // committed all the same. A page may take the focus away while a drag goes on, which ends nothing.
+        // committed all the same. A pointer may come up anywhere on the page, or, over a menu, unseen: then the next move
+        // over the handle has no button down.
         onPointerDown={(event) => {
           press.current = { x: event.clientX, hasMoved: false }
+          const up = () => {
+            press.current = null
+          }
+          window.addEventListener('pointerup', up, { capture: true, once: true })
         }}
         onPointerMove={(event) => {
-          if (press.current !== null && event.clientX !== press.current.x) press.current.hasMoved = true
-        }}
-        onPointerUp={() => {
-          press.current = null
+          if (event.buttons === 0) press.current = null
+          else if (press.current !== null && event.clientX !== press.current.x) press.current.hasMoved = true
         }}
         onPointerCancel={letGo}
-        onBlur={() => {
-          if (press.current === null) letGo()
-        }}
+        onBlur={letGoUnlessHeld}
       />
     </>
   )
