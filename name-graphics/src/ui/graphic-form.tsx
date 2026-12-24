@@ -220,15 +220,17 @@ export function GraphicForm() {
           alternative={graphicWords.preview.alt({ style: styleName, words: drawnRows(form).map(({ text }) => isolated(text)).join(', ') })}
           instead={problems.every(({ kind }) => kind === 'no-name') ? graphicWords.preview.empty : graphicWords.preview.blocked}
         />
-        {form.output === 'video' && (
-          <p className="help">
-            {graphicWords.preview.motion({
-              length: Math.round(frameCount(style.timing, FRAME_RATE) / FRAME_RATE),
-              held: style.timing.heldSeconds,
-            })}
-          </p>
-        )}
-        <p className={drawing === null ? 'help waiting' : 'help'}>{graphicWords.preview.ground}</p>
+        <div className="notes">
+          {form.output === 'video' && (
+            <p className="help">
+              {graphicWords.preview.motion({
+                length: Math.round(frameCount(style.timing, FRAME_RATE) / FRAME_RATE),
+                held: style.timing.heldSeconds,
+              })}
+            </p>
+          )}
+          <p className={drawing === null ? 'help waiting' : 'help'}>{graphicWords.preview.ground}</p>
+        </div>
       </Step>
       <Step number={3} id="step-output" title={words.steps.output}>
         <Choice

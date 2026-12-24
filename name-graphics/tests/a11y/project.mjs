@@ -1,8 +1,9 @@
 // Name Graphics' declarations for the accessibility gate (VNG-15), its own file since the pack wrote its starter
 // (VNG-14), after the root's for the lobby (UVT-8): the seed's one page, served as GitHub Pages serves the preview — a
 // fresh build of src/root.tsx held in memory, its temporary folder removed, at the Pages base path
-// (scripts/serve-build.mjs) — in fourteen states: each of its three languages (VNG-4) in the light scheme and the dark,
-// the form (VNG-5) empty and with a line too long, and in English the form filled in; each scanned whole; the TSX source its lint
+// (scripts/serve-build.mjs) — in twenty states: each of its three languages (VNG-4) in the light scheme and the dark,
+// the form (VNG-5) empty and with a line too long, and in English the form filled in, a press to make the graphic refused,
+// the graphic being made and its file ready to save (VNG-6); each scanned whole; the TSX source its lint
 // step reads; the reviewed ARIA snapshot; what the adaptations must keep; a journey for each applicable row a journey
 // method checks; and, for the attended extended run alone, the VoiceOver journeys. Features live in
 // project/a11y/coverage.json, with their evidence: languages present, every other absent for this page.
@@ -28,7 +29,7 @@ const ORIGIN = `http://127.0.0.1:${PORT}`;
 
 // The page's words in each language it offers (VNG-4): its title and description, the skip link, the switcher's legend
 // and what its status says on a change to it, the machine-translation note's title and text (on a translated page
-// alone, while its table is unreviewed; the neutral pack has no address, so no link), and the content's three
+// alone, while its table is unreviewed; the neutral pack has no address, so no link), and the content's two
 // paragraphs. English's are reviewed against src/i18n/en-GB.ts; Chinese and Malay are read from the register's tables,
 // shared/i18n/tables/name-graphics.<tag>.json (VNG-12), as src/i18n/register-tables.ts reads them: the table's text
 // where it has some, not blank, with English's placeholder names, English's otherwise. Each language's name is its own,
@@ -44,7 +45,6 @@ const ENGLISH = {
   lede: [
     'Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
     'The graphic is made on your device, and nothing you type is uploaded.',
-    'This preview cannot make a graphic yet.',
   ],
   // The form's (VNG-5), by their keys under `form` in src/i18n/en-GB.ts.
   form: {
@@ -72,6 +72,27 @@ const ENGLISH = {
     'problems.noLetters': 'This device cannot draw “{letters}”. Try another spelling.',
     'problems.said': '{field}: {problem}',
   },
+  // The graphic's (VNG-6), by their keys under `graphic`.
+  graphic: {
+    'preview.empty': 'Type a name to see your graphic here.',
+    'preview.blocked': 'Your graphic shows here once every problem in step 1 is put right.',
+    'preview.alt': 'Your graphic in the style {style}. It reads: {words}.',
+    'preview.ground': 'The squares show what will be see-through.',
+    'preview.motion': 'The video lasts {length} seconds. Your graphic fades in, stays for {held} seconds and fades out.',
+    'make.start': 'Make my graphic',
+    'make.cancel': 'Cancel',
+    'make.working': 'Making your graphic',
+    'make.share': '{percent}% done',
+    'make.tellMe': 'Read progress updates aloud in a screen reader',
+    'make.ready': 'Your graphic is ready: {file}, {megabytes} MB.',
+    'make.saveVideo': 'Save the video',
+    'make.saveStill': 'Save the picture',
+    'make.again': 'You changed the form, so the graphic made before can no longer be saved from here. Make it again when you are ready.',
+    'make.stopped': 'You changed the form, so the graphic being made was stopped. Make it again when you are ready.',
+    'make.cancelled': 'Cancelled. Nothing was made, and what you typed is still here.',
+    'make.failedLarge': 'The graphic could not be made. Choose HD or close other tabs and try again, or use another browser or computer.',
+    'make.problems': 'Put this right before making your graphic',
+  },
 };
 // The form's words with their placeholders filled as src/ui/graphic-form.tsx fills them: `text` gives each key's message.
 const fill = (message, values) => Object.entries(values).reduce((m, [name, value]) => m.replaceAll(`{${name}}`, value), message);
@@ -83,6 +104,10 @@ const formIn = (text) => {
     'style.only': fill(w['style.only'], { style: w['styles.darkBar'] }),
     'size.help': fill(w['size.help'], { uhd: '3840 × 2160', hd: '1920 × 1080' }),
   };
+};
+const graphicIn = (text) => {
+  const w = Object.fromEntries(Object.entries(ENGLISH.graphic).map(([key, english]) => [key, text(`graphic.${key}`, english)]));
+  return { ...w, 'preview.motion': fill(w['preview.motion'], { length: 10, held: 6 }) };
 };
 // A placeholder by the shared compiler's grammar (shared/core/language/compile.ts): `{name}`, a letter then letters or digits.
 const placeholderNames = (text) => [...new Set([...text.matchAll(/\{([A-Za-z][A-Za-z0-9]*)\}/g)].map((m) => m[1]))].sort().join(' ');
@@ -104,7 +129,8 @@ function wordsIn(tag, name) {
     switched: text('language.switched', ENGLISH.switched).replaceAll('{name}', name),
     note: table.reviewed ? null : [text('language.machine.title', ENGLISH.machine[0]), text('language.machine.text', ENGLISH.machine[1])],
     form: formIn(text),
-    lede: [text('lede.promise', ENGLISH.lede[0]), text('lede.privacy', ENGLISH.lede[1]), text('lede.empty', ENGLISH.lede[2])],
+    graphic: graphicIn(text),
+    lede: [text('lede.promise', ENGLISH.lede[0]), text('lede.privacy', ENGLISH.lede[1])],
   };
 }
 const WORDS = {
@@ -118,6 +144,7 @@ const WORDS = {
     note: null,
     lede: ENGLISH.lede,
     form: formIn((_, english) => english),
+    graphic: graphicIn((_, english) => english),
   },
   'zh-Hans': wordsIn('zh-Hans', '中文'),
   'ms-MY': wordsIn('ms-MY', 'Bahasa Malaysia'),
@@ -130,18 +157,43 @@ const stateName = (tag, colorScheme) => (tag === 'en-GB' ? colorScheme : `${tag.
 // The text of the content and the footer in reading order, the note first on a translated page: what 1.3.2's journey
 // compares. The version line is the build's id, `v<version>+<date>.<commit>` (src/core/version-line.ts, vite.config.ts),
 // so it is matched by form.
-const formWords = (tag) => {
-  const w = WORDS[tag].form;
+// What each of the form's states has typed (VNG-5), a name and lines a person might; the long line's end does not fit
+// the neutral style, cut at a word well clear of the bound either side, in Arial or a face of its widths.
+const NAME = 'Jo Bell';
+const ROLE = 'Lecturer in Film';
+const LONG = 'Senior Lecturer in Mechanical, Materials and Manufacturing Engineering and Deputy Head of School';
+const OVER = 'and Deputy Head of School';
+const FILLED = { empty: ['', ''], filled: [NAME, ROLE], long: [NAME, LONG], refused: ['', ''], working: [NAME, ROLE], ready: [NAME, ROLE] };
+const isolated = (words) => `\u2068${words}\u2069`;
+const TOO_LONG = (tag) => fill(WORDS[tag].form['problems.tooLongMove'], { over: isolated(OVER) });
+// The preview in a state: the graphic's words for who cannot see it, or, where there is none to show, the words in its place.
+const isDrawn = (kind) => ['filled', 'working', 'ready'].includes(kind);
+const preview = (tag, kind) => {
+  const w = WORDS[tag];
+  if (!isDrawn(kind)) return w.graphic[kind === 'long' ? 'preview.blocked' : 'preview.empty'];
+  return fill(w.graphic['preview.alt'], { style: w.form['styles.darkBar'], words: FILLED[kind].map(isolated).join(', ') });
+};
+// A refused press's one problem, as its summary says it, and the ready file's line: the stand-in's two million bytes.
+const NO_NAME = (tag) => { const w = WORDS[tag].form; return fill(w['problems.said'], { field: w['name.label'], problem: w['problems.noName'] }); };
+const READY = (tag) => fill(WORDS[tag].graphic['make.ready'], { file: 'name-graphic-4k.webm', megabytes: 2 });
+// The main button's words in a state, one button at a time.
+const mainButton = (tag, kind) => WORDS[tag].graphic[{ working: 'make.cancel', ready: 'make.saveVideo' }[kind] ?? 'make.start'];
+const formWords = (tag, kind = 'empty') => {
+  const { form: w, graphic: g } = WORDS[tag];
   return [
-    `1. ${w['steps.words']}`, w['name.label'], w['name.help'], w['lines.legend'], w['lines.help'], ...w.lines,
-    `2. ${w['steps.style']}`, w['style.only'],
+    `1. ${w['steps.words']}`, w['name.label'], ...(kind === 'refused' ? [] : [w['name.help']]), w['lines.legend'], w['lines.help'], ...w.lines,
+    `2. ${w['steps.style']}`, w['style.only'], preview(tag, kind), g['preview.motion'], g['preview.ground'],
     `3. ${w['steps.output']}`, w['output.label'], w['output.video'], w['output.still'], w['output.help'], w['size.label'], w['size.uhd'], w['size.hd'], w['size.help'],
+    ...(kind === 'refused' ? [g['make.problems'], NO_NAME(tag)] : []), ...(kind === 'ready' ? [READY(tag)] : []), mainButton(tag, kind), g['make.tellMe'],
   ];
 };
-// The form's words on the page, in its order: headings, labels, legends, help, the style said and the options.
-const FORM_WORDS = 'main h2, main label, main legend, main .help, main .cds--form__helper-text, main .step > p:not([role]), main .segment';
-// The controls in the Tab order: the skip link, the languages, the four fields, then the two choices' options.
-const CONTROLS = (tag) => { const w = WORDS[tag].form; return [WORDS[tag].skip, ...NAMES, w['name.label'], ...w.lines, w['output.video'], w['output.still'], w['size.uhd'], w['size.hd']]; };
+// The form's words on the page, in its order: headings, labels, legends, help, the style said, the options, the preview
+// or the words in its place, a refused press's summary, what came of making the graphic, and its button. The squares'
+// words keep their place unseen until there are squares, so they are read here in every state and shown in some.
+const FORM_WORDS = 'main h2, main label, main legend, main .help, main .cds--form__helper-text, main .step > p:not([role]), main .segment, main .preview-frame > p, main .preview-frame[role="img"], main .notification--problem h3, main .notification--problem li, main .make-status:not(:empty), main .make-controls > *';
+// The controls in the Tab order: the skip link, the languages, the four fields, the two choices' options, the button
+// that makes the graphic and the box that quiets its progress.
+const CONTROLS = (tag) => { const { form: w, graphic: g } = WORDS[tag]; return [WORDS[tag].skip, ...NAMES, w['name.label'], ...w.lines, w['output.video'], w['output.still'], w['size.uhd'], w['size.hd'], g['make.start'], g['make.tellMe']]; };
 const reading = (tag) => [...(WORDS[tag].note ?? []), WORDS[tag].title, ...WORDS[tag].lede, ...formWords(tag)];
 const READING = [WORDS['en-GB'].title, ...WORDS['en-GB'].lede];
 const VERSION = /^v\d+\.\d+\.\d+\+\d{8}\.(?:[0-9a-f]+|nogit)$/;
@@ -153,8 +205,9 @@ const HEADING = `heading level 1 ${READING[0]}`;
 const PRODUCT = `v${JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version}`;
 // The skip link, which Tab reaches first (2.4.3): Carbon's, to the content.
 const SKIP = WORDS['en-GB'].skip;
-// Anything that takes typed or chosen input: the form's four fields, its choices being buttons (VNG-5).
-const INPUTS = 'input, select, textarea, form, [contenteditable]:not([contenteditable="false"]), [role~="textbox"], [role~="searchbox"], [role~="combobox"], [role~="spinbutton"], [role~="slider"], [role~="switch"], [role~="checkbox"], [role~="radio"], [role~="listbox"], [role~="menu"], [role~="tablist"]';
+// Anything that takes typed or chosen input: the form's four fields, its choices being buttons (VNG-5); the box that
+// quiets the progress (VNG-6) is apart, its label its own words.
+const INPUTS = 'input:not(#tell-progress), select, textarea, form, [contenteditable]:not([contenteditable="false"]), [role~="textbox"], [role~="searchbox"], [role~="combobox"], [role~="spinbutton"], [role~="slider"], [role~="switch"], [role~="checkbox"], [role~="radio"], [role~="listbox"], [role~="menu"], [role~="tablist"]';
 const LIVE = '[role~="status"], [role~="alert"], [role~="log"], [role~="progressbar"], [role~="marquee"], [role~="timer"], [aria-live], output';
 
 // The name of the focused element, a field's its label, or null when focus is on the page itself.
@@ -181,20 +234,21 @@ const shows = (page) => page.evaluate((words) => ({
   current: [...document.querySelectorAll('header button[aria-current="true"]')].map((b) => b.getAttribute('lang')),
   heading: document.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
   note: [...document.querySelectorAll('main .notification p')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
-  noteLinks: document.querySelectorAll('main .notification a').length,
+  noteLinks: document.querySelectorAll('main .notification:not(.notification--problem) a').length,
   lede: [...document.querySelectorAll('.lede p')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
   // Each language button's element, name and own language, and every explicit role in the page: native buttons and
-  // fields; the two status lines, the one role the page's source writes; and Carbon's own slot for a character count
+  // fields and box; the three status lines and the preview, the two roles the page's source writes; Carbon's progress bar
+  // while the graphic is made; and Carbon's own slot for a character count
   // beside each field, an alert left empty, since no field counts (as in RE in Schools, UVT-13).
   buttons: [...document.querySelectorAll('header fieldset > div > *')].map((b) => [b.tagName.toLowerCase(), b.textContent.replace(/\s+/g, ' ').trim(), b.getAttribute('lang')]),
   roles: [...document.querySelectorAll('#root [role]')].map((e) => e.getAttribute('role')),
-  form: [...document.querySelectorAll(words)].map((e) => e.textContent.replace(/\s+/g, ' ').trim()),
+  form: [...document.querySelectorAll(words)].map((e) => (e.getAttribute('aria-label') ?? e.textContent).replace(/\s+/g, ' ').trim()),
 }), FORM_WORDS);
-const ROLES = ['status', 'alert', 'alert', 'alert', 'alert', 'status'];
-const follows = (seen, tag) => {
+const ROLES = (kind = 'empty') => ['status', 'alert', 'alert', 'alert', 'alert', 'status', ...(isDrawn(kind) ? ['img'] : []), ...(kind === 'working' ? ['progressbar'] : []), 'status'];
+const follows = (seen, tag, kind = 'empty') => {
   const w = WORDS[tag];
-  const natives = JSON.stringify(seen.buttons) === JSON.stringify(TAGS.map((t) => ['button', WORDS[t].name, t])) && JSON.stringify(seen.roles) === JSON.stringify(ROLES);
-  return natives && seen.lang === tag && seen.title === w.title && seen.description === w.description && seen.skip === w.skip && seen.label === w.label && JSON.stringify(seen.current) === JSON.stringify([tag]) && seen.heading === w.title && JSON.stringify(seen.note) === JSON.stringify(w.note ?? []) && seen.noteLinks === 0 && JSON.stringify(seen.lede) === JSON.stringify(w.lede) && JSON.stringify(seen.form) === JSON.stringify(formWords(tag));
+  const natives = JSON.stringify(seen.buttons) === JSON.stringify(TAGS.map((t) => ['button', WORDS[t].name, t])) && JSON.stringify(seen.roles) === JSON.stringify(ROLES(kind));
+  return natives && seen.lang === tag && seen.title === w.title && seen.description === w.description && seen.skip === w.skip && seen.label === w.label && JSON.stringify(seen.current) === JSON.stringify([tag]) && seen.heading === w.title && JSON.stringify(seen.note) === JSON.stringify(w.note ?? []) && seen.noteLinks === 0 && JSON.stringify(seen.lede) === JSON.stringify(w.lede) && JSON.stringify(seen.form) === JSON.stringify(formWords(tag, kind));
 };
 // The language switcher's button for a language, by its name.
 const button = (page, tag) => page.getByRole('button', { name: WORDS[tag].name, exact: true });
@@ -264,14 +318,43 @@ const skip = (tag) => ({
     return skipped(page);
   },
 });
-const switching = (from) => ({
+const switching = (from, kind) => ({
   name: 'switch the page language',
   run: async ({ page }) => {
     const to = from === 'en-GB' ? 'zh-Hans' : 'en-GB';
     await button(page, to).click();
-    return follows(await shows(page), to);
+    return follows(await shows(page), to, kind);
   },
 });
+
+// Stand-ins for the worker that makes the file, each named in the states and journeys that use it, so a state holds
+// still however fast the machine: one that stops at 42%, one that hands back two million bytes at once, one that goes up
+// 5% every 200 ms, and one that breaks. The files themselves are checked by `npm run check:build` (scripts/check-files.mjs),
+// and `make-and-save` below makes one for real. A page a route was left on has it removed by the next state's setup.
+const HELD = "self.onmessage = () => self.postMessage({ type: 'progress', share: 0.42 });";
+const FINISHING = "self.onmessage = () => { const file = new ArrayBuffer(2_000_000); self.postMessage({ type: 'done', file }, [file]); };";
+const STEPPING = "self.onmessage = () => { let percent = 0; setInterval(() => { percent = Math.min(95, percent + 5); self.postMessage({ type: 'progress', share: percent / 100 }); }, 200); };";
+const BREAKING = "self.onmessage = () => { throw new Error('stand-in'); };";
+const ROUTED = new Set();
+const standIn = async (page, body) => {
+  ROUTED.add(page);
+  await page.route('**/assets/encode.worker-*.js', (route) => route.fulfill({ contentType: 'text/javascript', body }));
+};
+// The name each page's last saved file was given, if any.
+const SAVED = new Map();
+// The three parts of making a graphic: its button, whichever it is; its status line; and what the line said, in turn.
+const main = (page) => page.locator('.make-controls > *');
+const make = (page) => page.getByRole('button', { name: ENGLISH.graphic['make.start'], exact: true });
+const told = (page) => page.locator('.make [role="status"]');
+// The progress shown at least so far, whatever it passed between two looks on a slow machine.
+const reaches = (page, percent) => page.waitForFunction((least) => parseInt(document.querySelector('.make .cds--progress-bar__helper-text')?.textContent ?? '', 10) >= least, percent, { timeout: 20_000 });
+const listen = (page) => page.evaluate(() => {
+  const line = document.querySelector('.make [role="status"]');
+  window.__vngTold = [];
+  new MutationObserver(() => { if (line.textContent && line.textContent !== window.__vngTold.at(-1)) window.__vngTold.push(line.textContent); }).observe(line, { subtree: true, childList: true, characterData: true });
+});
+// The start of the Tab order put back at the top of the page, after a state's own press moved focus (as RE in Schools').
+const fromTheTop = (page) => page.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute('tabindex'); });
 
 // Each state opens the page with nothing remembered, the origin's store emptied, and, for a translated state, chooses
 // its language on the switcher and opens the page again, so the state is the page as a reader who chose it finds it
@@ -279,6 +362,11 @@ const switching = (from) => ({
 // An English state opens the page again only where the store held something, a choice made earlier in the same test,
 // so the page it measures is the one a first visit finds; a page with no store, or none of its own, is left as it is.
 const setup = (tag, colorScheme) => async ({ page }) => {
+  if (ROUTED.delete(page)) {
+    page.removeAllListeners('download');
+    SAVED.delete(page);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  }
   const forgot = await page.evaluate(() => { try { const held = localStorage.length > 0; localStorage.clear(); return held; } catch { return false; } });
   if (forgot === true) await page.reload();
   if (tag !== 'en-GB') {
@@ -289,15 +377,6 @@ const setup = (tag, colorScheme) => async ({ page }) => {
   await scheme(colorScheme)({ page });
 };
 
-// What each of the form's states has typed (VNG-5), a name and lines a person might; the long line's end does not fit
-// the neutral style, cut at a word well clear of the bound either side, in Arial or a face of its widths.
-const NAME = 'Jo Bell';
-const ROLE = 'Lecturer in Film';
-const LONG = 'Senior Lecturer in Mechanical, Materials and Manufacturing Engineering and Deputy Head of School';
-const OVER = 'and Deputy Head of School';
-const isolated = (words) => `\u2068${words}\u2069`;
-const TOO_LONG = (tag) => fill(WORDS[tag].form['problems.tooLongMove'], { over: isolated(OVER) });
-const FILLED = { empty: ['', ''], filled: [NAME, ROLE], long: [NAME, LONG] };
 // Typed without focus ever entering a field, so the state's first Tab still starts from the top of the page: the value
 // set as the browser sets it, then the events typing and leaving send.
 const typeInto = (page, values) => page.evaluate((all) => {
@@ -309,13 +388,16 @@ const typeInto = (page, values) => page.evaluate((all) => {
   }
 }, values);
 
-// Reviewed against src/ui/App.tsx, src/ui/graphic-form.tsx, src/ui/language-switcher.tsx and src/ui/machine-note.tsx, as `ariaSnapshot()` of the
+// Reviewed against src/ui/App.tsx, src/ui/graphic-form.tsx, src/ui/graphic-preview.tsx, src/ui/make-graphic.tsx,
+// src/ui/problem-summary.tsx, src/ui/language-switcher.tsx and src/ui/machine-note.tsx, as `ariaSnapshot()` of the
 // built page reads it, 2026-12-08: the skip link; the header band, the neutral pack's without a logo, holding the
 // switcher, a group named by its legend, its three buttons, each named in its own language, and its status, empty on
 // opening; the main region, on a translated page the note first, a region named by its title, its link absent on the
-// neutral page; the heading and three paragraphs; the form's three steps (VNG-5, reviewed 2026-12-24), each a region
+// neutral page; the heading and two paragraphs; the form's three steps (VNG-5, reviewed 2026-12-24), each a region
 // named by its numbered heading, a field's words, value and Carbon's empty count slot, the long line's error in place of
-// no help, and the status saying it; and the footer's version line, matched by form.
+// no help, and the status saying it; the preview, an image named by the graphic's words or the words in its place; a refused
+// press's summary, a region of links; the progress; the graphic's status, its one button and its box (VNG-6, reviewed
+// 2026-12-24); and the footer's version line, matched by form.
 // A role and its name, the whole quoted for YAML, so a name the register gives with a colon in it stays one key.
 const named = (role, name, rest = '') => `'${`${role} ${JSON.stringify(name)}${rest}`.replaceAll("'", "''")}'`;
 const formSnapshot = (tag, kind) => {
@@ -325,20 +407,27 @@ const formSnapshot = (tag, kind) => {
   const paragraph = (words) => `paragraph: ${JSON.stringify(words)}`;
   const field = (label, value) => `${named('textbox', label)}${value === '' ? '' : `: ${JSON.stringify(value)}`}`;
   const error = kind === 'long' ? TOO_LONG(tag) : '';
+  const g = WORDS[tag].graphic;
   const step = (number, title) => [`  - ${named('region', `${number}. ${title}`)}:`, `    - ${named('heading', `${number}. ${title}`, ' [level=2]')}`];
   const choice = (label, options, help) => [`    - ${named('group', label)}:`, `      - ${text(label)}`, ...options.map((o) => `      - ${named('button', o)}`), `      - ${paragraph(help)}`];
   return [
     ...step(1, w['steps.words']),
-    `    - ${text(w['name.label'])}`, `    - ${field(w['name.label'], name)}`, '    - alert', `    - ${text(w['name.help'])}`,
+    `    - ${text(w['name.label'])}`, `    - ${field(w['name.label'], name)}`, '    - alert', `    - ${text(w[kind === 'refused' ? 'problems.noName' : 'name.help'])}`,
     `    - ${named('group', w['lines.legend'])}:`, `      - ${text(w['lines.legend'])}`, `      - ${paragraph(w['lines.help'])}`,
     `      - ${text(w.lines[0])}`, `      - ${field(w.lines[0], line)}`, '      - alert',
     `      - ${text(`${error} ${w.lines[1]}`.trim())}`, `      - ${field(w.lines[1], '')}`, '      - alert',
     `      - ${text(w.lines[2])}`, `      - ${field(w.lines[2], '')}`, '      - alert',
     error === '' ? '    - status' : `    - status: ${JSON.stringify(fill(w['problems.said'], { field: w.lines[0], problem: error }))}`,
     ...step(2, w['steps.style']), `    - ${paragraph(w['style.only'])}`,
+    `    - ${isDrawn(kind) ? named('img', preview(tag, kind)) : paragraph(preview(tag, kind))}`, `    - ${paragraph(g['preview.motion'])}`,
+    ...(isDrawn(kind) ? [`    - ${paragraph(g['preview.ground'])}`] : []),
     ...step(3, w['steps.output']),
     ...choice(w['output.label'], [w['output.video'], w['output.still']], w['output.help']),
     ...choice(w['size.label'], [w['size.uhd'], w['size.hd']], w['size.help']),
+    ...(kind === 'refused' ? [`    - ${named('region', g['make.problems'])}:`, `      - ${named('heading', g['make.problems'], ' [level=3]')}`, '      - list:', '        - listitem:', `          - ${named('link', NO_NAME(tag))}:`, '            - /url: "#graphic-name"'] : []),
+    ...(kind === 'working' ? [`    - ${text(g['make.working'])}`, `    - ${named('progressbar', g['make.working'])}`, `    - ${text(fill(g['make.share'], { percent: 42 }))}`, `    - status: ${JSON.stringify(fill(g['make.share'], { percent: 25 }))}`] : []),
+    ...(kind === 'ready' ? [`    - status: ${JSON.stringify(READY(tag))}`, `    - ${named('link', g['make.saveVideo'])}:`, '      - /url: /^blob:/'] : [...(kind === 'working' ? [] : ['    - status']), `    - ${named('button', mainButton(tag, kind))}`]),
+    `    - ${named('checkbox', g['make.tellMe'], ' [checked]')}`, `    - ${text(g['make.tellMe'])}`,
   ];
 };
 const snapshot = (tag, kind) => {
@@ -361,28 +450,43 @@ const snapshot = (tag, kind) => {
   ].join('\n');
 };
 
-// The states, each language in each scheme with the form empty or a line too long, and English's filled in, whose words
-// are the reader's own and differ in no language, share everything else.
+// The states, each language in each scheme with the form empty or a line too long, and in English filled in, a press to
+// make the graphic refused, the graphic being made (the HELD stand-in) and its file ready (FINISHING), share everything
+// else.
 const state = (tag, colorScheme, kind = 'empty') => ({
   name: kind === 'empty' ? stateName(tag, colorScheme) : `${kind}-${stateName(tag, colorScheme)}`,
   path: base,
   setup: async ({ page }) => {
     await setup(tag, colorScheme)({ page });
-    if (kind !== 'empty') await typeInto(page, [['graphic-name', FILLED[kind][0]], ['graphic-line-1', FILLED[kind][1]]]);
+    if (kind === 'working') await standIn(page, HELD);
+    if (kind === 'ready') {
+      await standIn(page, FINISHING);
+      page.on('download', (download) => SAVED.set(page, download.suggestedFilename()));
+    }
+    if (!['empty', 'refused'].includes(kind)) await typeInto(page, [['graphic-name', FILLED[kind][0]], ['graphic-line-1', FILLED[kind][1]]]);
     if (kind === 'long') await page.locator('#graphic-line-1-error-msg').waitFor({ timeout: READY_MILLISECONDS });
+    if (['refused', 'working', 'ready'].includes(kind)) {
+      await make(page).click();
+      await page.locator({ refused: '.notification--problem', working: '.make .cds--progress-bar__helper-text:has-text("42%")', ready: '.make a[download]' }[kind]).waitFor({ timeout: READY_MILLISECONDS });
+      await fromTheTop(page);
+    }
   },
   snapshot: snapshot(tag, kind),
   // The one interaction: Tab reveals the skip link over the header band, which the reduced-motion check samples.
   // Nothing on the page moves on its own (the coverage file's moving-content, absent).
   interactions: [{ name: 'reveal the skip link', run: async ({ page }) => page.keyboard.press(tabKey(page)) }],
   // Each block on its own: the pack keeps the first element a selector finds. The shown language's button is the
-  // switcher's cue, filled and underlined, as is each choice's chosen option; a refused field's, its error and mark.
+  // switcher's cue, filled and underlined, as is each choice's chosen option; a refused field's, its error and mark; the
+  // preview's, its picture; the progress's, its bar.
   keeps: {
-    content: ['h1', '.lede p:nth-child(1)', '.lede p:nth-child(2)', '.lede p:nth-child(3)', 'footer p', 'header legend', '#step-words', '#step-style', '#step-output', 'label[for="graphic-name"]', '#graphic-name', '#graphic-name-helper-text', '.field-group > legend', '#graphic-lines-help', '#graphic-line-1', '#graphic-line-3', '.segmented.choice-output > legend', '.segmented.choice-output > .help', '.segmented.choice-size > legend', '.segmented.choice-size > .help', ...(kind === 'long' ? ['#graphic-line-1-error-msg'] : []), ...(WORDS[tag].note ? ['.notification p:nth-child(1)', '.notification p:nth-child(2)'] : [])],
-    cues: ['header button[aria-current="true"]', '.choice-output [aria-current="true"]', '.choice-size [aria-current="true"]', ...(kind === 'long' ? ['.cds--text-input__invalid-icon'] : [])],
-    functions: [skip(tag), switching(tag)],
+    content: ['h1', '.lede p:nth-child(1)', '.lede p:nth-child(2)', 'footer p', 'header legend', '#step-words', '#step-style', '#step-output', 'label[for="graphic-name"]', '#graphic-name', kind === 'refused' ? '#graphic-name-error-msg' : '#graphic-name-helper-text', '.field-group > legend', '#graphic-lines-help', '#graphic-line-1', '#graphic-line-3', '.segmented.choice-output > legend', '.segmented.choice-output > .help', '.segmented.choice-size > legend', '.segmented.choice-size > .help', '.make-controls > *', '.make .cds--checkbox-label-text', ...(isDrawn(kind) ? ['.notes > .help:last-child'] : ['.preview-frame > p']), ...(kind === 'long' ? ['#graphic-line-1-error-msg'] : []), ...(kind === 'refused' ? ['.notification--problem h3', '.notification--problem li a'] : []), ...(kind === 'working' ? ['.make .cds--progress-bar__label', '.make .cds--progress-bar__helper-text'] : []), ...(kind === 'ready' ? ['.make-status'] : []), ...(WORDS[tag].note ? ['.notification p:nth-child(1)', '.notification p:nth-child(2)'] : [])],
+    cues: ['header button[aria-current="true"]', '.choice-output [aria-current="true"]', '.choice-size [aria-current="true"]', '#tell-progress', ...(isDrawn(kind) ? ['.preview-frame > canvas'] : []), ...(kind === 'working' ? ['.make .cds--progress-bar__track'] : []), ...(['long', 'refused'].includes(kind) ? ['.cds--text-input__invalid-icon'] : [])],
+    functions: [skip(tag), switching(tag, kind)],
   },
 });
+
+// Tab from the top of the page to the button that makes the graphic.
+const TO_MAKE = Array.from({ length: 13 }, () => ({ press: 'Tab' }));
 
 export default {
   baseURL: ORIGIN,
@@ -393,7 +497,7 @@ export default {
   houseTarget: 44,
   states: [
     ...TAGS.flatMap((tag) => ['light', 'dark'].flatMap((s) => [state(tag, s), state(tag, s, 'long')])),
-    ...['light', 'dark'].map((s) => state('en-GB', s, 'filled')),
+    ...['filled', 'refused', 'working', 'ready'].flatMap((kind) => ['light', 'dark'].map((s) => state('en-GB', s, kind))),
   ],
   // The page's functions by real keys from the top of the page, in each scheme, at no delay and with the runner's long
   // gap after every key (2.1.1, 2.1.3): Tab to the skip link, then Enter; Tab past the skip link and English to
@@ -418,13 +522,41 @@ export default {
       steps: [...Array.from({ length: 5 }, () => ({ press: 'Tab' })), { press: 'J' }, { press: 'o' }, ...Array.from({ length: 5 }, () => ({ press: 'Tab' })), { press: 'Space' }, { press: 'Tab' }, { press: 'Tab' }, { press: 'Enter' }],
       check: async ({ page }) => (await page.locator('#graphic-name').inputValue()) === 'Jo' && JSON.stringify(await chosen(page)) === JSON.stringify([ENGLISH.form['output.still'], ENGLISH.form['size.hd']]) && (await focused(page)) === ENGLISH.form['size.hd'],
     },
+  ]).concat([
+    // Making the graphic by keys alone (VNG-6), in the light scheme, since the scheme changes no key: the button is the
+    // thirteenth control. Refused, focus goes to the summary, whose link puts it in the field; while the graphic is made
+    // Cancel is in the button's place, and once it is ready, Save; the box after it quiets the progress.
+    {
+      name: 'refused-to-the-field',
+      state: 'light',
+      steps: [...TO_MAKE, { press: 'Enter' }, { press: 'Tab' }, { press: 'Enter' }],
+      check: async ({ page }) => (await page.locator('.notification--problem').isVisible()) && (await focused(page)) === ENGLISH.form['name.label'],
+    },
+    {
+      name: 'cancel-making',
+      state: 'working-light',
+      steps: [...TO_MAKE, { press: 'Enter' }],
+      check: async ({ page }) => (await told(page).textContent()) === ENGLISH.graphic['make.cancelled'] && (await focused(page)) === ENGLISH.graphic['make.start'],
+    },
+    {
+      name: 'save-the-video',
+      state: 'ready-light',
+      steps: [...TO_MAKE, { press: 'Enter' }],
+      check: async ({ page }) => { for (let i = 0; i < 20 && !SAVED.has(page); i += 1) await page.waitForTimeout(100); return SAVED.get(page) === 'name-graphic-4k.webm'; },
+    },
+    {
+      name: 'quiet-the-progress',
+      state: 'working-light',
+      steps: [...TO_MAKE, { press: 'Tab' }, { press: 'Space' }],
+      check: async ({ page }) => !(await page.locator('#tell-progress').isChecked()) && (await told(page).textContent()) === '',
+    },
   ]),
   journeys: [
     {
       // In each language: the content read in order, the note first on a translated page, each block below the one
-      // before, a choice's options side by side, then the footer's version line; the switcher's legend before its three
-      // buttons in the band (1.3.2). From the top, Tab reaches the skip link, the three languages, the form's four fields
-      // and its choices' four options in their order, and no other control, the neutral note having no link; Shift+Tab
+      // before, a choice's options side by side, then the button and box that make the graphic and the footer's version line; the switcher's legend before its three
+      // buttons in the band (1.3.2). From the top, Tab reaches the skip link, the three languages, the form's four fields,
+      // its choices' four options, the button and its box in their order, and no other control, the neutral note having no link; Shift+Tab
       // goes back through them, and Tab from the last leaves the page (2.4.3).
       name: 'reading-and-focus-order',
       method: 'j-order',
@@ -445,12 +577,12 @@ export default {
           const back = [];
           for (let i = 1; i < CONTROLS(tag).length; i += 1) { await tab(true); back.push(await focused(page)); }
           const controls = await page.locator(TABBABLE).evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }).length);
-          // Tab from the last button leaves the page, so the page never takes focus round to its start, the evidence the
+          // Tab from the last control leaves the page, so the page never takes focus round to its start, the evidence the
           // VoiceOver Tab journeys' unbound fourth press rests on until the attended run binds it (Codex's step-4 checks):
           // no script prevented the key, and the document itself lost focus, not only the button, which a blur would
           // also leave on the body. Playwright's Firefox has no browser controls to move on to, so there, as the pack's
           // `endOfPage` judges it, focus stays on the last button and never left it during the press.
-          await page.locator('.choice-size .segment').last().focus();
+          await page.locator('#tell-progress').focus();
           await page.evaluate(() => {
             window.__vngTab = null;
             window.__vngLeft = false;
@@ -461,7 +593,7 @@ export default {
           const exit = await page.evaluate(async () => {
             await new Promise((r) => setTimeout(r));
             const a = document.activeElement;
-            return { prevented: window.__vngTab, left: window.__vngLeft, held: a && a !== document.body ? a.textContent.replace(/\s+/g, ' ').trim() : null, focus: document.hasFocus() };
+            return { prevented: window.__vngTab, left: window.__vngLeft, held: a && a !== document.body ? (a.labels?.[0] ?? a).textContent.replace(/\s+/g, ' ').trim() : null, focus: document.hasFocus() };
           });
           const firefox = page.context().browser()?.browserType().name() === 'firefox';
           const out = exit.prevented === false && (firefox ? !exit.left && exit.held === CONTROLS(tag).at(-1) : exit.held === null && !exit.focus);
@@ -626,7 +758,8 @@ export default {
       // on opening; a press that changes the language makes it say "Page language: {name}." in the new language, once,
       // with focus left on the button pressed; a press on the language already shown, and the language restored when the
       // page opens again, say nothing. SUP05 is bound to the same press: its result reported, seen and heard. The page's
-      // live regions are this line, the form's status, `form-problems`' below, and Carbon's four empty slots.
+      // live regions are this line, the form's status, `form-problems`' below, the graphic's, `make-and-save`'s, and Carbon's
+      // four empty slots.
       name: 'language-status',
       method: 'j-forms',
       rows: ['4.1.3', 'SUP05'],
@@ -679,7 +812,7 @@ export default {
         const once = press.said.length === 1 && press.said[0]?.replace(/\s+/g, ' ').trim() === WORDS['zh-Hans'].switched && press.drawn && press.focus === WORDS['zh-Hans'].name && press.lang === 'zh-Hans';
         const silent = repeat.said.length === 1 && repeat.now === '' && restored.lang === 'zh-Hans' && restored.said.length === 0 && restored.now === '';
         const evidence = JSON.stringify({ live, opening, press, repeat, restored });
-        record('4.1.3', live === ROLES.length && opening === '' && once && silent, `one visible status line, said once on the press that changed the language, focus kept, and nothing on a repeat or a restore: ${evidence}`);
+        record('4.1.3', live === ROLES().length && opening === '' && once && silent, `one visible status line, said once on the press that changed the language, focus kept, and nothing on a repeat or a restore: ${evidence}`);
         record('SUP05', once, `the press that changed the language reported its result in the status line: ${JSON.stringify(press)}`);
       },
     },
@@ -776,7 +909,7 @@ export default {
         await typeInto(page, [['graphic-line-2', 'Film'], ['graphic-line-3', 'Nottingham']]);
         await page.locator('.choice-output .segment').last().click();
         await page.locator('.choice-size .segment').last().click();
-        const labels = await page.locator('main label').allTextContents();
+        const labels = await page.locator('main label:not([for="tell-progress"])').allTextContents();
         await button(page, 'zh-Hans').click();
         const now = { typed: await page.locator(INPUTS).evaluateAll((els) => els.map((e) => e.value)), chosen: await chosen(page) };
         const w = WORDS['zh-Hans'].form;
@@ -809,7 +942,155 @@ export default {
           if (at) await pointer.tap(at[0], at[1]);
           await look(again, [video, hd], video);
         }
-        record('3.2.2', steps.every((x) => x.ok), `focus changed nothing; each press chose its option alone: ${JSON.stringify(steps)}`);
+        // The box that quiets the progress (VNG-6): a press changes itself alone.
+        await page.locator('#tell-progress').focus();
+        const box = [];
+        for (const want of [false, true]) {
+          await page.keyboard.press('Space');
+          await look(`Space on the box, ${want ? 'on' : 'off'}`, [video, hd], ENGLISH.graphic['make.tellMe']);
+          box.push((await page.locator('#tell-progress').isChecked()) === want);
+        }
+        record('3.2.2', steps.every((x) => x.ok) && box.every(Boolean), `focus changed nothing; each press chose its option alone, and the box itself alone: ${JSON.stringify(steps)}`);
+      },
+    },
+    {
+      // A press to make the graphic while something stops it (VNG-6): nothing is made; every problem is listed in one
+      // named summary, in the fields' order and by their names, with what to do, and each is shown at its field too, the
+      // name's though it was never typed in (3.3.1, 3.3.3). What was typed stays (SUP05). As each is put right it leaves
+      // the list, and the summary goes with the last, and is not brought back by a later problem until the next press.
+      name: 'make-refused',
+      method: 'j-forms',
+      rows: ['3.3.1', '3.3.3', 'SUP05'],
+      run: async ({ page, open, record }) => {
+        await open('light');
+        const { form: w, graphic: g } = WORDS['en-GB'];
+        const summary = () => page.evaluate(() => { const e = document.querySelector('.notification--problem'); return e && { named: document.getElementById(e.getAttribute('aria-labelledby'))?.textContent, items: [...e.querySelectorAll('li')].map((i) => i.textContent) }; });
+        await page.locator('#graphic-line-1').fill(LONG);
+        await make(page).click();
+        const two = await summary();
+        const at = [await says(page, 'graphic-name'), await says(page, 'graphic-line-1')];
+        const made = await page.locator('.make a[download], .make [role="progressbar"]').count();
+        await page.locator('#graphic-name').fill(NAME);
+        const one = await summary();
+        const kept = await page.locator('#graphic-line-1').inputValue();
+        await page.locator('#graphic-line-1').fill(ROLE);
+        const none = await summary();
+        await page.locator('#graphic-name').fill('');
+        const later = await summary();
+        const long = fill(w['problems.said'], { field: w.lines[0], problem: TOO_LONG('en-GB') });
+        const ok = two?.named === g['make.problems'] && JSON.stringify(two.items) === JSON.stringify([NO_NAME('en-GB'), long]) && at[0].refused && at[0].words === w['problems.noName'] && at[1].refused && at[1].words === TOO_LONG('en-GB') && made === 0 && JSON.stringify(one?.items) === JSON.stringify([long]) && none === null && later === null;
+        const evidence = JSON.stringify({ two, at, made, one, none, later });
+        record('3.3.1', ok, `a refused press lists every problem by its field, and each field says its own: ${evidence}`);
+        record('3.3.3', ok, `each says what to do: ${evidence}`);
+        record('SUP05', ok && kept === LONG, `what was typed stayed through the refusal (${kept === LONG}), and each problem put right left the list: ${evidence}`);
+      },
+    },
+    {
+      // Where focus goes as the graphic is made (VNG-6; 2.4.3): a refused press takes it to the summary, whose link
+      // takes it to the field, the page's address unchanged; pressed again it goes to Cancel, in the button's place;
+      // Cancel's press gives it back to the button; and when the file is ready it is on Save. Focus that has gone
+      // elsewhere meanwhile, here to the box, stays there. By the HELD and FINISHING stand-ins.
+      name: 'focus-while-making',
+      method: 'j-order',
+      rows: ['2.4.3'],
+      run: async ({ page, open, record }) => {
+        await open('light');
+        const start = page.url();
+        const seen = [];
+        const look = async (step, want) => { const on = await page.evaluate(() => { const a = document.activeElement; return a?.matches('.notification--problem') ? 'the summary' : a?.id || a?.textContent.trim(); }); seen.push({ step, on, ok: on === want && page.url() === start }); };
+        const { graphic: g } = WORDS['en-GB'];
+        await make(page).focus();
+        await page.keyboard.press('Enter');
+        await look('refused', 'the summary');
+        await page.locator('.notification--problem a').focus();
+        await page.keyboard.press('Enter');
+        await look('its link', 'graphic-name');
+        await page.keyboard.type(NAME);
+        await standIn(page, HELD);
+        await make(page).focus();
+        await page.keyboard.press('Enter');
+        await look('making', g['make.cancel']);
+        await page.keyboard.press('Enter');
+        await look('cancelled', g['make.start']);
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+        await standIn(page, FINISHING);
+        await page.keyboard.press('Enter');
+        await page.locator('.make a[download]').waitFor({ timeout: READY_MILLISECONDS });
+        await look('ready', g['make.saveVideo']);
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+        await standIn(page, STEPPING);
+        await page.locator('.choice-size .segment').last().click();
+        await make(page).click();
+        await page.locator('#tell-progress').focus();
+        await reaches(page, 50);
+        await look('elsewhere while it is made', 'tell-progress');
+        record('2.4.3', seen.every((x) => x.ok), `focus follows the button in its place, goes to what a refused press opened and on to the field, and is never taken from elsewhere: ${JSON.stringify(seen)}`);
+      },
+    },
+    {
+      // Made and saved for real (VNG-6), an HD still by the page's own worker: the start and the outcome are each said
+      // once in the status line, focus not moved to it (4.1.3), and what was typed is kept (SUP05); the file saves under
+      // a name without the person's; the form changed, the file is put away and the line says so; and a worker that
+      // breaks, the BREAKING stand-in, is said with what to do next.
+      name: 'make-and-save',
+      method: 'j-forms',
+      rows: ['4.1.3', 'SUP05'],
+      run: async ({ page, open, record }) => {
+        await open('filled-light');
+        const { graphic: g } = WORDS['en-GB'];
+        await page.locator('.choice-output .segment').last().click();
+        await page.locator('.choice-size .segment').last().click();
+        await listen(page);
+        await make(page).click();
+        await page.locator('.make a[download]').waitFor({ timeout: 60_000 });
+        const said = await page.evaluate(() => window.__vngTold);
+        const role = await told(page).evaluate((e) => document.activeElement !== e && e.getAttribute('role'));
+        const [download] = await Promise.all([page.waitForEvent('download'), main(page).click()]);
+        const file = download.suggestedFilename();
+        await page.locator('#graphic-line-1').fill('Lecturer');
+        const changed = { said: await told(page).textContent(), saves: await page.locator('.make a[download]').count() };
+        await standIn(page, BREAKING);
+        await page.locator('.choice-output .segment').first().click();
+        await page.locator('.choice-size .segment').first().click();
+        await make(page).click();
+        const failed = await told(page).filter({ hasText: g['make.failedLarge'] }).waitFor({ timeout: READY_MILLISECONDS }).then(() => true, () => false);
+        const kept = await page.locator(INPUTS).evaluateAll((els) => els.map((e) => e.value));
+        const ready = new RegExp(`^${fill(g['make.ready'], { file: 'name-graphic-hd\\.png', megabytes: '0\\.\\d' }).replace(/\.$/, '\\.')}$`);
+        const ok = said.length === 2 && said[0] === g['make.working'] && ready.test(said[1]) && role === 'status' && changed.said === g['make.again'] && changed.saves === 0 && failed;
+        const evidence = JSON.stringify({ said, file, changed, failed, kept });
+        record('4.1.3', ok, `the start, the outcome, a change and a failure each said in the status line, focus not on it: ${evidence}`);
+        record('SUP05', ok && file === 'name-graphic-hd.png' && JSON.stringify(kept) === JSON.stringify([NAME, 'Lecturer', '', '']), `the progress and the result reported, the file saved, and what was typed kept through a failure: ${evidence}`);
+      },
+    },
+    {
+      // The progress (VNG-6), by the STEPPING stand-in: the bar moves on its own while the line speaks at a quarter, a
+      // half and three quarters alone; the box turned off by Space, it says nothing more while the bar goes on (2.2.4);
+      // and Cancel, always there, stops it all (2.2.2).
+      name: 'progress-quiet-and-stop',
+      method: 'j-timing',
+      rows: ['2.2.2', '2.2.4'],
+      run: async ({ page, open, record }) => {
+        await open('filled-light');
+        const { graphic: g } = WORDS['en-GB'];
+        const share = (percent) => fill(g['make.share'], { percent });
+        await standIn(page, STEPPING);
+        await listen(page);
+        await make(page).click();
+        await reaches(page, 60);
+        const spoken = await page.evaluate(() => window.__vngTold);
+        await page.locator('#tell-progress').focus();
+        await page.keyboard.press('Space');
+        await page.evaluate(() => { window.__vngTold = []; });
+        await reaches(page, 90);
+        const quiet = await page.evaluate(() => window.__vngTold);
+        const cancel = page.getByRole('button', { name: g['make.cancel'], exact: true });
+        const offered = await cancel.isVisible();
+        await cancel.click();
+        await page.waitForTimeout(1_000);
+        const after = await page.evaluate(() => ({ bars: document.querySelectorAll('[role="progressbar"]').length, moving: document.getAnimations().filter((a) => a.playState === 'running').length }));
+        const said = await told(page).textContent();
+        record('2.2.4', JSON.stringify(spoken) === JSON.stringify([g['make.working'], share(25), share(50)]) && quiet.length === 0, `to 60% the line said ${JSON.stringify(spoken)}; with the box off, to 90%, ${JSON.stringify(quiet)}`);
+        record('2.2.2', offered && after.bars === 0 && after.moving === 0 && said === g['make.cancelled'], `Cancel, offered throughout, stopped it: ${JSON.stringify({ ...after, said })}`);
       },
     },
   ],
@@ -824,18 +1105,18 @@ export default {
   extended: {
     voJourneys: [
       {
-        // The page read item by item from where VoiceOver enters it, as spoken: the heading, the three paragraphs and
+        // The page read item by item from where VoiceOver enters it, as spoken: the heading, the two paragraphs and
         // then the footer's version line, by its product version, in the reviewed order (1.3.2), the page usable as a
         // VoiceOver reader moves through it (CONF04). The heading is heard as a heading, never as the page's title,
         // which entering the web content may speak. Ten moves passed the version line on the seed's page; the header
         // band now holds the switcher, its group, legend, three buttons and empty status (VNG-4), and the content the form,
-        // some thirty items (VNG-5), so sixty moves pass it however VoiceOver splits the band, the steps and the landmarks.
+        // some forty items (VNG-5, VNG-6), so eighty moves pass it however VoiceOver splits the band, the steps and the landmarks.
         name: 'read-page-vo',
         state: 'light',
         engines: ['webkit', 'chromium'],
         rows: ['1.3.2', 'CONF04'],
-        steps: Array.from({ length: 60 }, () => ({ next: true })),
-        expected: [HEADING, 'Make a name graphic for your video', 'nothing you type is uploaded', READING[3], PRODUCT],
+        steps: Array.from({ length: 80 }, () => ({ next: true })),
+        expected: [HEADING, 'Make a name graphic for your video', 'nothing you type is uploaded', PRODUCT],
       },
       {
         // The page's structure through VoiceOver's own navigation: its title found by the heading command, spoken as a
@@ -952,14 +1233,15 @@ export default {
       {
         // The form's controls by name and role (4.1.2, 1.3.1), the first text fields on the page (VNG-5): from the skip
         // link, VoiceOver's find-next-control command passes the three languages, then reaches each field, heard by its
-        // label and as a field to type in, and each option, heard by its name, each at its own move. "edit text" is
+        // label and as a field to type in, each option and the button that makes the graphic, heard by its name, and the box
+        // that quiets its progress (VNG-6), each at its own move. "edit text" is
         // VoiceOver's own word for a text field, unheard here until the attended run, whose log then confirms or corrects it.
         name: 'form-controls-vo',
         state: 'light',
         engines: ['webkit', 'chromium'],
         rows: ['4.1.2', '1.3.1'],
-        steps: Array.from({ length: 11 }, () => ({ perform: 'findNextControl' })),
-        expected: [...[ENGLISH.form['name.label'], 'Line 1', 'Line 2', 'Line 3'].map((label, i) => ({ phrase: `${label} edit text`, step: i + 4 })), ...['output.video', 'output.still', 'size.uhd', 'size.hd'].map((key, i) => ({ phrase: ENGLISH.form[key], step: i + 8 }))],
+        steps: Array.from({ length: 13 }, () => ({ perform: 'findNextControl' })),
+        expected: [...[ENGLISH.form['name.label'], 'Line 1', 'Line 2', 'Line 3'].map((label, i) => ({ phrase: `${label} edit text`, step: i + 4 })), ...['output.video', 'output.still', 'size.uhd', 'size.hd'].map((key, i) => ({ phrase: ENGLISH.form[key], step: i + 8 })), { phrase: ENGLISH.graphic['make.start'], step: 12 }, { phrase: ENGLISH.graphic['make.tellMe'], step: 13 }],
       },
       {
         // A refused field (4.1.2's state, 3.3.1, 3.3.3): the state's line too long, reached the same way as Line 1 above,
@@ -973,16 +1255,37 @@ export default {
         steps: [...Array.from({ length: 5 }, () => ({ perform: 'findNextControl' })), ...Array.from({ length: 4 }, () => ({ next: true }))],
         expected: [{ phrase: 'Line 1 invalid', step: 5 }, 'does not fit. Shorten it'],
       },
+      {
+        // The preview (1.1.1), the page's one graphic (VNG-6): VoiceOver's find-next-graphic command, from the skip link,
+        // reaches it and speaks its words, the style and what the graphic says, in order. The words typed sit between
+        // Unicode's isolates, which the matcher holds apart, so the phrase ends where they begin.
+        name: 'preview-vo',
+        state: 'filled-light',
+        engines: ['webkit', 'chromium'],
+        rows: ['1.1.1'],
+        steps: [{ perform: 'findNextGraphic' }],
+        expected: [{ phrase: 'Your graphic in the style Dark bar. It reads', step: 1 }],
+      },
+      {
+        // A refused press under VoiceOver (VNG-6; 3.3.1, 2.4.3): from the skip link to the button by its command, pressed
+        // by VoiceOver's own action; what the press made it say is the summary focus went to, by its name.
+        name: 'make-refused-vo',
+        state: 'light',
+        engines: ['webkit', 'chromium'],
+        rows: ['3.3.1', '2.4.3'],
+        steps: [...Array.from({ length: 12 }, () => ({ perform: 'findNextControl' })), { act: true }],
+        expected: [{ phrase: ENGLISH.graphic['make.start'], step: 12 }, { phrase: ENGLISH.graphic['make.problems'], step: 13 }],
+      },
     ],
   },
   // The records the report cannot compute; each grounded in a note.
   records: {
     date: '2026-12-24',
     rows: {
-      P09: { state: 'pass', note: 'the page gained the form (VNG-5), so every state and journey ran: each of the three languages in the light and the dark scheme, the form empty and with a line too long, and filled in in English' },
-      P10: { state: 'pass', note: 'no open finding from the standard run; the form\'s and the switcher\'s VoiceOver journeys are first heard at the owner\'s attended extended run before Phase 1 closes (wish VNG-15.6)' },
+      P09: { state: 'pass', note: 'the page gained the preview, the making and the saving of a graphic (VNG-6), so every state and journey ran: each of the three languages in the light and the dark scheme, the form empty and with a line too long; and in English the form filled in, a press refused, the graphic being made and its file ready' },
+      P10: { state: 'pass', note: 'no open finding from the standard run; the switcher\'s, the form\'s and the graphic\'s VoiceOver journeys are first heard at the owner\'s attended extended run before Phase 1 closes (wish VNG-15.6)' },
     },
   },
   // The sampling, by hand through `npm run a11y:sample`: the one route, listed, so nothing is walked.
-  sample: { routes: [base], maxStates: 14, engines: ['chromium'] },
+  sample: { routes: [base], maxStates: 20, engines: ['chromium'] },
 };

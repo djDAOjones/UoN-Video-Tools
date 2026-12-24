@@ -108,7 +108,7 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
  * @param {{ fadeInSeconds: number, heldSeconds: number, fadeOutSeconds: number }} timing the style's timing
  * @returns {Record<string, number>} each frame's number, from 0
  */
-export function framesOf(timing) {
+function framesOf(timing) {
   const { fadeInSeconds, heldSeconds, fadeOutSeconds } = timing
   /** @param {number} seconds */
   const at = (seconds) => Math.round(seconds * FRAME_RATE)

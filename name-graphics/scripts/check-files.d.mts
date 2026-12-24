@@ -20,6 +20,5 @@ export interface FileReading {
   readonly frames: Readonly<Record<string, FrameReading>>
 }
 export function leastContrast(bar: Rgba): number
-export function framesOf(timing: GraphicStyle['timing']): Record<string, number>
 export function fileFaults(file: FileReading, want: { readonly width: number; readonly height: number; readonly isVideo: boolean }, style: Pick<GraphicStyle, 'colours' | 'timing'>): string[]
 export function graphicProblems(fresh: () => Promise<{ page: Page; done: () => Promise<void> }>): Promise<string[]>

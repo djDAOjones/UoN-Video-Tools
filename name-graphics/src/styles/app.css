@@ -22,8 +22,10 @@
   box-sizing: border-box;
 }
 
+/* What Tab or a link scrolls to stops short of the window's edge, so its focus outline is drawn whole (WCAG 2.4.13). */
 html {
   color-scheme: light dark;
+  scroll-padding-block: var(--spacing-05);
 }
 
 body {
@@ -401,9 +403,12 @@ h1 {
   margin-block-start: var(--spacing-03);
 }
 
+/* Help's lines are drawn of a length, not the first one full: at the measure a Chinese line with sizes in digits ran to
+   41 characters, over WCAG 1.4.8's 40 (the gate, VNG-5). */
 .help {
   margin: 0;
   color: var(--text-secondary);
+  text-wrap: balance;
 }
 
 /* The fields stop at the measure, as the words beside them do; the typed text at the body's size, and every one at
@@ -464,6 +469,11 @@ h1 {
   background: repeating-conic-gradient(var(--clear-square) 0% 25%, var(--clear-ground) 0% 50%) 0 0 / var(--spacing-06) var(--spacing-06);
 }
 
+/* What to know about the graphic shown, a paragraph each, spaced as running text is (WCAG 1.4.8). */
+.notes > .help:not(:last-child) {
+  margin-block-end: var(--paragraph-spacing);
+}
+
 /* Words about the squares keep their place, unseen and unread, until there are squares. */
 .waiting {
   visibility: hidden;
@@ -504,8 +514,9 @@ h1 {
   margin: 0;
 }
 
+/* Empty, it takes no room, but stays in the page: a status line that comes with its words may not be read out. */
 .make-status:empty {
-  display: none;
+  position: absolute;
 }
 
 /* Carbon's checkbox with its own input shown at the target's size, as RE in Schools draws it (UVT-13): Carbon hides
