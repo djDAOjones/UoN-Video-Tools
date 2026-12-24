@@ -1,0 +1,53 @@
+# UVT-26 — RE in Schools and the lobbies on the page kit
+
+## Intent
+
+The page kit in `shared/` (UVT-25) holds the page's frame, theme, base
+styles, notices and controls. RE in Schools and the lobbies still run
+their own copies of them. This item moves both onto the kit and deletes
+their copies, so a mend to the page is made once.
+
+Six stages, each landing alone, each deleting what it replaces:
+
+1. the lobbies: the kit's base, frame, choice, language, notice and
+   Chinese-passage styles, compiled into each page ahead of the lobbies'
+   own. Styles only: the page is static, run by its own script, which no
+   part of the kit gives the hooks it needs;
+2. RE in Schools' theme, buttons, base and frame styles;
+3. its frame, status line and question;
+4. its notices, alone, since the kit's makes no sound: what Carbon's
+   announced is said by the page's one status line;
+5. its steps, text fields and groups of fields;
+6. its checkbox, progress bar, text area and select, each once its part
+   (UVT-38, UVT-39, UVT-40) is in the green stack.
+
+## Acceptance criteria
+
+- The styles and parts the kit has are the kit's in both; the copies are deleted in the stage that switches them.
+- Each page is drawn as before, or the difference is the kit's look and is named here, with pictures before and after.
+- No accessibility test is deleted, skipped or weakened: RE in Schools keeps its 305 and the root's gate its own, at AAA.
+- RE in Schools' reviewed snapshots are reviewed again, and changed only where a notice is.
+- What RE in Schools' page announces today it still announces.
+- No new dependency; nothing in `shared/`, a package file or a workflow changes.
+
+## Now
+
+Updated: 2026-12-24
+
+Next step: stage 2, RE in Schools' theme, buttons, base and frame styles.
+
+Open question: None.
+
+## Context and sources
+
+- [PLAN-20, PLAN-25 and the owner's yes to this move](../decisions.md)
+- [The page kit and its notes for this item](UVT-25.md)
+- [The kit's page styles](../../shared/styles/page.scss)
+- [The lobbies' own styles](../../lobby/lobby.css)
+- [RE in Schools' page](../../re-schools/src/ui/App.tsx)
+
+## Notes
+
+- 2026-12-24 — Opened on the owner's word that RE in Schools may take the shared look before his accessibility run. Until UVT-28 the University's tokens name the logo's height, clear space and inset `--uon-logo-`, and the kit `--brand-logo-`: three lines in the lobbies' styles join them (PLAN-25.4).
+- 2026-12-24 — Stage 1. `lobby/kit.scss` names the mixins the lobbies take; the build compiles it ahead of `lobby.css`, which keeps the skip link, the focus outline, the tiles, the sharing panel, the button and the footer. Three boxes of the lobbies' own keep `content-box`, since the kit makes every box `border-box` and they would have shrunk. The three pages were pictured before and after in three languages, at 1280, 700, 375 and 320 px, light and dark: all 72 pairs in ordinary colours are the same to the pixel, and the 72 with colours forced differ only at the current language button. The kit's look shows in five places: a language button held down takes the other's look; with colours forced the current one takes the system's chosen colours; the focused one's ring of blue ends level with its outline, 2 px sooner, so the outline touches its neighbours; a button is never under 46 px wide; and after the skip link the content's outline is drawn inside it, so its sides are never cut off by the window's. A title too long for its line may also now break inside a word, which only a very large text size on a phone brings about. The list of pairs and the pictures of the places that differ are in the sprint's lane folder, under UVT-26/pictures, outside the repository.
+- 2026-12-24 — The kit's `choice` paints itself where colours are forced, and leaves the focus outline there to the kit's Carbon theme. A page without that theme shows no focus on it, white on white, unless it sets the outline itself: seen in the pictures and found by Codex, mended in `lobby.css` and held by the build's test.

@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-26 — The lobbies take the page kit's styles, not its parts
+
+**Decision:** The lobbies' build compiles the kit's base, frame, choice, language, notice and Chinese-passage styles from `lobby/kit.scss` and inlines them ahead of `lobby.css`, whose copies are deleted; `Lobby.tsx` and its script are unchanged. Because a lobby is one static page whose script finds what it changes by ids and data attributes the kit's React parts do not give, and a kit button's press does nothing without React.
+**Rationale:** The item's plan is six stages, the lobbies first (`project/items/UVT-26.md`), which also names each place the kit's look shows; everything else is drawn as before, to the pixel. Where the two differed the kit's is taken, so its one copy is the one that is mended. The kit leaves the focus outline under forced colours to its Carbon theme, which the lobbies do not load, so `lobby.css` sets it and the build's test holds it; whether the kit should is a wish handed over with this stage. Digest rules applied: wcag-2.2-aaa 2.4.7 and 2.4.13; house-conventions, no behaviour change hidden in a move.
+**Assumption:** UVT-26.A1 — the focused language button's ring ends level with its outline, as the kit draws it, where the lobbies' own reached 2 px past it — undo: one `box-shadow` rule for `.segment:focus-visible` in `lobby.css`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — PLAN-24 — The 11 items opened on the go-wide message stand
 
 **Decision:** At 10:16 in the chat "Questions needing answers": the lead treated the go-wide message it drafted as his own instruction and opened 11 items under it that he had not approved one by one; are you happy for them to stand? "Yes, they stand". The record takes the 11 to be UVT-38 to UVT-44, UVT-45, the Finisher's VH-263 and Name Graphics' VNG-18 and VNG-19. Because, as he was told, the mends and speed-ups are finished and the page parts planned, not built.

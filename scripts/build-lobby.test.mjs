@@ -21,6 +21,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { compile } from 'sass'
 import ts from 'typescript'
 import { ASSETS, LOGO_SHA256, loadTsx, lobbyLogo, lobbyStyles, parseArgs, renderLobby } from './build-lobby.mjs'
 import { CONFIG, FONT, LOBBY, STAFF_ADDRESSES, STAFF_ONLY, WORDS, escaped, load, staffNamed } from './lobby-test-helpers.mjs'
@@ -216,11 +217,17 @@ test("better wording for a translated lobby goes where the Finisher's goes, on t
   assert.equal(CONFIG.TRANSLATION_FEEDBACK_ADDRESS, finisher)
 })
 
-test('the page is one file: Carbon\'s tokens, the brand\'s, Lora under its licence, the lobby\'s styles and the logo, inlined in that order', () => {
+test('the page is one file: Carbon\'s tokens, the brand\'s, Lora under its licence, the page kit\'s styles, the lobby\'s and the logo, inlined in that order', () => {
   const page = renderLobby(STAFF_PREVIEW)
   const style = page.match(/<style>([\s\S]*)<\/style>/)?.[1] ?? ''
   const read = (/** @type {string} */ path) => readFileSync(path, 'utf8').trim()
-  const at = [read(ASSETS.carbon), read(ASSETS.brand), read(ASSETS.licence), "@font-face {\n  font-family: 'Lora';", read(ASSETS.lobby)].map((part) => style.indexOf(part))
+  // The kit's styles (shared/styles/page.scss), compiled here: a rule of each part the lobbies take, each in the page once.
+  const kit = compile(join(LOBBY, 'kit.scss')).css.trim()
+  for (const rule of ['body {\n  display: flex;', '[lang]:lang(zh) {', '.band--header .band-inner {\n  display: flex;', '.segmented {', '.language-status {', '.notification {']) {
+    assert.ok(kit.includes(`\n${rule}`), `the kit's styles lack ${rule}`)
+    assert.equal(style.split(`\n${rule}`).length, 2, `${rule} is in the page other than once`)
+  }
+  const at = [read(ASSETS.carbon), read(ASSETS.brand), read(ASSETS.licence), "@font-face {\n  font-family: 'Lora';", kit, read(ASSETS.lobby)].map((part) => style.indexOf(part))
   assert.ok(at.every((i) => i !== -1), `a part is missing: ${at}`)
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'the parts are out of order')
   // The licence sits in a comment that closes before the font it covers.
@@ -241,6 +248,12 @@ test('the page is one file: Carbon\'s tokens, the brand\'s, Lora under its licen
   // Nothing is fetched: no style sheet, script, import or image from elsewhere.
   assert.equal(page.match(/<style>/g)?.length, 1)
   assert.doesNotMatch(page, /<link\b|@import|url\((?!'data:)|src="(?!data:)/)
+})
+
+test("where colours are forced, focus keeps the system's own colour: the kit's language buttons paint themselves, and the band's white would be lost on white", () => {
+  const style = renderLobby(STAFF_PREVIEW).match(/<style>([\s\S]*)<\/style>/)?.[1] ?? ''
+  assert.match(style, /\n {2}\.segment \{\n {4}forced-color-adjust: none;/)
+  assert.ok(style.lastIndexOf('@media (forced-colors: active) {\n  :focus-visible {\n    outline-color: Highlight;') > style.lastIndexOf('outline: var(--focus-width) solid var(--focus);'))
 })
 
 /** @param {string} text a file's text @returns {string} its SHA-256 */
@@ -299,6 +312,9 @@ test("an inlined file that would end the style element, or the licence's comment
   const lobby = join(dir, 'lobby.css')
   writeFileSync(lobby, ".x::after { content: '</style><p>'; }\n")
   assert.throws(() => lobbyStyles({ ...ASSETS, lobby }), /the lobby styles holds "<\/"/)
+  const kit = join(dir, 'kit.scss')
+  writeFileSync(kit, ".x::after { content: '</style><p>'; }\n")
+  assert.throws(() => lobbyStyles({ ...ASSETS, kit }), /the page kit styles holds "<\/"/)
   const licence = join(dir, 'OFL.txt')
   writeFileSync(licence, 'Copyright */ .x { color: red; }\n')
   assert.throws(() => lobbyStyles({ ...ASSETS, licence }), /the font licence holds "\*\/"/)
