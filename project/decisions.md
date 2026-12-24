@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-26 — RE in Schools' last three controls are the kit's, and the snapshots change at them
+
+**Decision:** RE in Schools' checkboxes, subtitle and progress bar are the page kit's, which closes the item; its reviewed snapshots change at the help under Announce progress and the bar's name and share, the same words now paragraphs, and at the subtitle, whose empty alert is gone, though the item's criterion allowed a change only at a notice; and the status line says what is wrong with a subtitle, as Carbon's field did. Because the kit's parts have other elements and make no sound.
+**Rationale:** Named with the measurements in `project/items/UVT-26.md`, stage 6. No test is deleted or weakened; the one that looks for a cancelled video's bar now finds the browser's own too, and the one that listens to the status line now hears the subtitle's problem. Digest rules applied: wcag-2.2-aaa 2.5.5, 3.3.1 and 3.3.5, and the source's 4.1.3; carbon, a custom control says why, in UVT-39's and UVT-40's decisions.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-26 — RE in Schools' steps are the kit's panels, its text fields the kit's width
 
 **Decision:** RE in Schools' five steps, one-line text fields and groups of fields are the page kit's, its title and subtitle now as narrow as the kit's fields. Because the owner said yes to the panels before his accessibility run (2026-12-24, UVT-26), and a field wider than the words beside it is the one look the tools did not share.
