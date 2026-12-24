@@ -29,6 +29,7 @@ import {
 } from 'mediabunny'
 
 import { detectProductionWarnings, type AudioWarning } from '../audio/warnings'
+import { errorKind } from '../../../shared/core/error-kind'
 import { log } from '../../../shared/core/logger'
 import { fitRectangle } from '../../../shared/core/media/conform'
 import { keptAudioAnchorSeconds, type KeptRange } from '../../../shared/core/media/kept-range'
@@ -477,7 +478,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     // `AGENTS.md` forbids (review R-09).
     metadataCarried = false
     log.warn('pipeline', 'could not carry metadata tags', {
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
   }
 

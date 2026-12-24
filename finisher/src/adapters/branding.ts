@@ -25,6 +25,7 @@
 import { BlobSource, Input, Mp4InputFormat, WebMInputFormat } from 'mediabunny'
 
 import type { LanguageTag } from '../../../shared/core/language/languages'
+import { errorKind } from '../../../shared/core/error-kind'
 import { log } from '../../../shared/core/logger'
 import type { Clip } from '../../../shared/media/clips'
 import {
@@ -82,7 +83,7 @@ async function fetchClip(url: string, segment: BrandingSegment): Promise<Brandin
     log.warn('branding', 'clip unavailable; continuing without it', {
       segment,
       url,
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
     return null
   }

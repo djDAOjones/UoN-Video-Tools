@@ -14,13 +14,15 @@
  * rules of what is kept (`retained.ts`) are the real ones.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { LogRecord } from '../../../shared/core/logger'
+import { recordUncaught } from '../../../shared/core/diagnostics'
+import { adoptLogRecords, clearLogRecords, type LogRecord } from '../../../shared/core/logger'
 import type * as Abort from '../../../shared/media/abort'
 import type * as Retained from '../../../shared/media/retained'
 import type { BrandingChoice } from '../config/branding'
 import type { WorkerOutbound, WorkerRequest, WorkerResponse } from './protocol'
+import { THROWN, reportWithoutWords } from './test-helpers/typed-words'
 import type { TitleCardRequest } from '../core/title-card-request'
 
 /** The edition the worker is built as (VH-129): the staff edition's unless a test says otherwise. */
@@ -146,6 +148,8 @@ async function bootWorker(madeSeconds: number | null) {
   return {
     posted,
     postMessage,
+    /** Throws `reason` where nothing in the worker catches it, as a rejected promise. */
+    reject: (reason: unknown): void => listeners.get('unhandledrejection')?.({ reason } as never),
     send: (request: WorkerRequest): void => deliver({ data: request }),
     /** The first reply to `id`, whenever it is posted. */
     replyTo: (id: number): Promise<WorkerResponse> =>
@@ -310,6 +314,45 @@ describe('a cancelled job, through the worker (VH-250)', () => {
     heavy.runPipeline.mockRejectedValueOnce(new Error('The job was cancelled'))
     worker.send(job(2))
     expect(await worker.replyTo(2)).toMatchObject({ kind: 'failed', id: 2 })
+  })
+})
+
+describe('a caught error, through the worker and into a report (VH-262)', () => {
+  beforeEach(clearLogRecords)
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  })
+
+  // This file's own log is the page's: the worker's module, loaded afresh, keeps another.
+  it.each(THROWN)('gives a file, a check and a job that failed by the kind alone of %s', async (_what, thrown, kind) => {
+    const worker = await bootWorker(10)
+    const file = new Blob([])
+    heavy.inspectFile.mockRejectedValueOnce(thrown)
+    worker.send({ kind: 'inspect', id: 1, file })
+    expect(await worker.replyTo(1)).toMatchObject({ kind: 'failed', code: 'unreadable-source' })
+    heavy.inspectFile.mockRejectedValueOnce(thrown)
+    worker.send({ kind: 'preflight', id: 2, file, presetId: 'best', deviceClass: 'desktop' })
+    expect(await worker.replyTo(2)).toMatchObject({ kind: 'failed', code: 'check-failed' })
+    heavy.runPipeline.mockRejectedValueOnce(thrown)
+    worker.send(job(3))
+    expect(await worker.replyTo(3)).toMatchObject({ kind: 'failed', code: 'unknown' })
+
+    adoptLogRecords(await logsOf(worker, 4))
+    const report = reportWithoutWords()
+    for (const line of ['inspection failed', 'preflight failed', 'processing failed']) {
+      expect(report).toMatch(new RegExp(`${line} .*"reason":"${kind}"`))
+    }
+  })
+
+  it.each(THROWN)('gives one that nothing caught by the kind alone of %s', async (_what, thrown, kind) => {
+    const worker = await bootWorker(10)
+    worker.reject(thrown)
+    const said = worker.posted.find((message) => message.kind === 'uncaught')
+    if (!said) throw new Error('the worker said nothing of it')
+    // As the page does with it (`main.ts`).
+    recordUncaught(structuredClone(said.error))
+    expect(reportWithoutWords()).toContain(`Error (worker): ${kind}`)
   })
 })
 

@@ -8,6 +8,7 @@
 
 import { installGlobalErrorCapture, type CapturedError } from '../../../shared/core/diagnostics'
 import { EgressWatch, type EgressReport } from '../../../shared/core/egress'
+import { errorKind } from '../../../shared/core/error-kind'
 import { getLogRecords, log, setMinimumLogLevel } from '../../../shared/core/logger'
 import type { DeviceClass } from '../../../shared/core/media/capability-report'
 import type { ContentClass } from '../../../shared/core/media/content-class'
@@ -470,7 +471,7 @@ async function handleProcess(
     // Named here, where the cause is known; the page turns the name into a
     // sentence and a next step (VH-110, `core/interface/failure-text.ts`).
     const code = classifyFailure(cause)
-    log.warn('worker', 'processing failed', { code, reason })
+    log.warn('worker', 'processing failed', { code, reason: errorKind(cause) })
     const why = failureReasonFor(cause)
     post({
       kind: 'failed',
@@ -525,7 +526,7 @@ async function handleInspect(id: number, file: Blob, signal: AbortSignal): Promi
         ? cause.message
         : 'Something went wrong reading this file. It may be damaged, or in a format this tool cannot read.'
     log.warn('worker', 'inspection failed', {
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
     post({
       kind: 'failed',
@@ -800,7 +801,7 @@ async function handlePreflight(
           : ''
     log.warn('worker', 'preflight failed', {
       code,
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
     const why = failureReasonFor(cause)
     post({ kind: 'failed', id, code, ...(why ? { reason: why } : {}), message })
