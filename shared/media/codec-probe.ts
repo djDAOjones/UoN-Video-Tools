@@ -32,6 +32,7 @@ import {
 } from 'mediabunny'
 
 import { AudioAnalyser } from '../core/audio/analyse'
+import { errorKind } from '../core/error-kind'
 import { log } from '../core/logger'
 import { toPlanar, toSample } from './audio-frames'
 
@@ -262,7 +263,7 @@ export class CodecProbe {
       )
     } catch (cause) {
       log.warn('codec-probe', 'could not start; the gain will not allow for the codec', {
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
       return null
     }
@@ -314,7 +315,7 @@ export class CodecProbe {
       // still wanted, and the job can run without this figure.
       this.failed = true
       log.warn('codec-probe', 'encode failed; the gain will not allow for the codec', {
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
     } finally {
       sample.close()
@@ -392,7 +393,7 @@ export class CodecProbe {
       }
     } catch (cause) {
       log.warn('codec-probe', 'could not measure; the gain will not allow for the codec', {
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
       return null
     }

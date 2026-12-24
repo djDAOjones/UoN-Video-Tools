@@ -13,6 +13,7 @@
 
 import { BlobSource, Input, type InputFormat } from 'mediabunny'
 
+import { errorKind } from '../core/error-kind'
 import { log } from '../core/logger'
 import { conformCost, type StandardFrameRates } from '../core/media/framerate'
 import type { AudioStreamReport, SourceReport, VideoStreamReport } from '../core/media/source-report'
@@ -60,7 +61,7 @@ async function safeCanDecode(track: { canDecode(): Promise<boolean> }): Promise<
     return await track.canDecode()
   } catch (cause) {
     log.warn('inspect', 'decode support check failed', {
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
     return false
   }

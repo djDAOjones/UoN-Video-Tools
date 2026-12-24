@@ -27,7 +27,7 @@ the report in the dialog.
 
 Updated: 2026-12-24
 
-Next step: a is built. b, once built, lands in one push with the Finisher's VH-262 commit 1, never alone; then c, once UVT-41 has landed.
+Next step: a and b are built; b waits on `land-UVT-42-2` for the Finisher's VH-262 commit 1 and lands in one push with it, never alone; then c, once UVT-41 has landed.
 
 Open question: None.
 

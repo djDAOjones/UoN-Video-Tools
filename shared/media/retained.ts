@@ -11,6 +11,7 @@
  * The section numbers are its specification's, the VH IDs its record's.
  */
 
+import { errorKind } from '../core/error-kind'
 import { log } from '../core/logger'
 
 /** Only what this needs of an `OpfsWorkspace`, so a test can pass two lines. */
@@ -114,7 +115,7 @@ export class RetainedResults {
     } catch (cause) {
       log.warn('worker', 'could not release a finished job; keeping it to retry', {
         jobId,
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
       return false
     }

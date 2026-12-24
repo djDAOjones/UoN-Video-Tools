@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-42 — An error is kept by its kind and place alone, and the report's text and link are shared
+
+**Decision:** `errorKind` in `shared/core/error-kind.ts` gives an error's name where it is on a closed list and "Unknown kind" otherwise, and that, with a place in a script the tool names by `nameOwnScripts`, is all the error capture, the log, the redactor and `shared/media/`'s log lines keep of one; the page still has the error as it came; and `shared/core/problem-report.ts` makes a report's text and email link. Because an error can quote what somebody typed, in its message, its stack or its name.
+**Rationale:** The owner's ruling is "Yes, kind only" (VH-262, 2026-12-24). The record keeps the field `message`, holding the kind, since the Finisher's report prints it. `logger.ts` keeps and prints a plain copy of its data, an error in it by its kind, as it does what it adopts from a worker: handing on what held none left ways round, which Codex found. `track-metadata.ts` still gives its caller the words, for the page. A test reads every log line in `shared/` for an error's words. It lands in one push with VH-262's first commit: the Finisher's own log lines, and its two own calls of `recordUncaught`, give words or no kind until then. Digest rules applied: house-conventions, code in shared/ imports from no tool and its tests lie beside it; jsdoc 1, exports documented.
+**Assumption:** UVT-42.A2 — a place comes from the browser's own report of an error alone, never from a stack, so a rejected promise and a tool that names no script have none — undo: read a frame from the stack in `placeOf`, `shared/core/diagnostics.ts`, once its message is taken off.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-46 — It stands, though opened without his word, and wish UVT-26.3 becomes an item
 
 **Decision:** At 15:06 in the chat "Questions needing answers": the lead opened UVT-46 without asking him, and wants another item because on a very narrow screen with doubled text some shared buttons run outside their box (wish UVT-26.3); is that all right? "Yes to both". Because, as he was told, UVT-46 is finished and checked, and the fault affects people who enlarge text.
