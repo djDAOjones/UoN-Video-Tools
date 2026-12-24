@@ -34,6 +34,18 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-14 — The plan: RE in Schools' ledger founded by one commit of the owner's after UVT-27, prefix `RES` recommended, on the owner's signature
+
+**Decision:** RE in Schools gets its own ledger once the owner signs its prefix and wording and UVT-27 has landed, around one commit that only he lands, on `owner-UVT-14-1`; its open work then moves there, and decisions stay where they were written. Because a chat opened on the tool today reads the parent's record, and the tool's own rules stand in no file it reads first.
+
+**Rationale:** The item file, `project/items/UVT-14.md`, holds the steps, what moves and the rehearsal's figures. The commit-ID check judges all history since `BASE` by one table, so naming the new folder there fails every earlier commit to it, 11 at cbd76802; `since`, the founding commit, is chosen over 11 `EXCEPTIONS`, since it also covers branches cut before the founding and not yet landed. Open items take new numbers, UVT-12, UVT-13, UVT-18 and UVT-23 becoming RES-1 to RES-4, because an ID says which folder a commit may write; until then they stand here, open; keeping the old IDs there would leave one ID retired in one ledger and open in the other. Wishes are never commit IDs, so 19 move word for word with the IDs that the README, the code and older decisions cite. The owner's commit can hold the tool's files and the root's together only while `re-schools/` is still this ledger's, so the table changes after it. The open work moves in one push, so that no item stands in two ledgers, or none, on main. `RES` is the folder's own name; `VRS` is the alternative, in the line of VH and VNG; neither is used anywhere in the repository or its history. Rehearsed in a throwaway clone with canon v5.1.7, nothing run here. The words he would sign are outside the repository, in the lane folder's `UVT-14/`, until he does.
+
+**Items:** UVT-14
+
+**Supersedes:** none
+
+**Deferred:** UVT-14
+
 ## 2026-12-24 — PLAN-23 — The owner says yes to the sprint's five questions, each to be reviewed later in the project
 
 **Decision:** Yes to all five: UVT-24 closes with its first run's hang unexplained, and this profile's limit goes from 400 to 410 words so `- Landing checks: none` fits, a change that waits on the branch `owner-PLAN-23-1` for him to land; PLAN-20's three, general code starting in `shared/`, the protected sound files and brand packs free to move there, and the Finisher joining now; UVT-19's save promise, a zip where mail blocks the page, and its mock-up once he has tried it, step 3 prepared meanwhile and not landed before it; Name Graphics' VoiceOver exception ends for 4.1.2, its brief's two format lines change and UVT-30 opens; UVT-14's block is lifted — on the owner's word, each answer kept with a wish line for its review.

@@ -92,3 +92,5 @@
 - PLAN-23.4 — The owner reviews Name Graphics' three answers, the VoiceOver exception, the brief's two lines and UVT-30's machine drafts, at its attended run — (from: PLAN-23, 2026-12-24)
 - PLAN-23.5 — The owner reviews UVT-14's start, and its new ID prefix, on its plan before the ledger is founded — (from: PLAN-23, 2026-12-24)
 - PLAN-23.6 — The owner reviews the sprint's assumptions, each with its undo: PLAN-19.A1, PLAN-23.A1 and A2 here, and VNG-5.A1 to A3, VNG-6.A1 and A2 and VNG-7.A1 to A4 in Name Graphics' ledger — (from: PLAN-23, 2026-12-24)
+- UVT-14.1 — RE in Schools: the checks Name Graphics' gate has and its own lacks, the JSDoc ratchet, the import graph, dead code and the docs' lint and links, and whether it takes the app opinion; for its own ledger once founded — (from: UVT-14, 2026-12-24)
+- UVT-14.2 — The Finisher's and Name Graphics' rules say "the rest to UVT", untrue of `re-schools/` once its ledger is founded: "each tool's folder to its own, the rest to UVT", the same length, in the next commit the owner lands to each file — (from: UVT-14, 2026-12-24)
