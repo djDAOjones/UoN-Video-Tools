@@ -5,6 +5,7 @@
 // what is judged here is the parts and not an organisation's tokens, which each tool's own gate judges.
 import { readdirSync, readFileSync } from 'node:fs';
 import { checkbox } from './page-kit/checkbox.mjs';
+import { choice } from './page-kit/choice.mjs';
 import { dialog } from './page-kit/dialog.mjs';
 import { disclosure } from './page-kit/disclosure.mjs';
 import { filePicker } from './page-kit/file-picker.mjs';
@@ -86,6 +87,7 @@ const SECTIONS = {
   'report-dialog': reportDialog,
   'file-picker': filePicker,
   'trim-range': trimRange,
+  choice,
   mends,
 };
 // The parts left out of one of the places that join them, by the files there are: here, and the page's styles, of which

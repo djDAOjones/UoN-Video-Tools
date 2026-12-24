@@ -7,7 +7,7 @@ const LABELS = { primary: 'Make the example', secondary: 'Save a copy', tertiary
 
 // The contrast of an element's words on the ground behind them, its edge's on the ground around it, both colours whole and
 // nothing of it faded; in the page, as it is drawn at that moment.
-const measure = (page, selectors) => page.evaluate((all) => {
+export const measure = (page, selectors) => page.evaluate((all) => {
   const channels = (colour) => { const [r, g, b, a = 1] = colour.match(/[\d.]+/g).map(Number); return { rgb: [r, g, b], a }; };
   const light = ({ rgb }) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const ground = (e) => { for (let p = e; p; p = p.parentElement) { const c = channels(getComputedStyle(p).backgroundColor); if (c.a === 1) return c; } return channels('rgb(255, 255, 255)'); };

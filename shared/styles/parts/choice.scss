@@ -1,0 +1,67 @@
+// Choice's additions: a line under an option's name, a colour swatch beside it, and a locked choice, for
+// `ui/choice.tsx` (UVT-38). Over `choice` in `styles/page.scss`, which every choice needs and which this leaves as it
+// is: a tool includes this after it, and only where it asks for one of the three. The look is the Finisher's, at
+// `af2e6f9e`.
+@mixin styles {
+  // Options with a line under each stand one beneath another, their words at the start of the line.
+  .segments--described {
+    flex-direction: column;
+    max-inline-size: var(--measure);
+  }
+
+  .segments--described .segment {
+    justify-content: flex-start;
+    text-align: start;
+  }
+
+  .segments--described .segment + .segment {
+    margin-block-start: calc(-1 * var(--border-width));
+    margin-inline-start: 0;
+  }
+
+  .segment-name {
+    display: block;
+  }
+
+  // A box of its own, so the line that marks the chosen name stops at the name.
+  .segment-detail {
+    display: inline-block;
+    font-weight: var(--type-weight-body);
+    line-height: var(--line-height-body);
+  }
+
+  // A sample of the colour in a frame of the words' own, so it has an edge on every ground, the colour's own among them.
+  .segment-swatch {
+    flex: none;
+    inline-size: var(--spacing-07);
+    block-size: var(--spacing-05);
+    margin-inline-end: var(--spacing-03);
+    border: var(--border-width-emphasis) solid currentcolor;
+  }
+
+  // Locked, an option has no fill and a dashed edge, as a locked button has, its words still 7:1; the chosen one keeps
+  // its underline and a whole edge.
+  .segmented:disabled .segment {
+    border-color: var(--border-subtle);
+    border-style: dashed;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: not-allowed;
+  }
+
+  .segmented:disabled .segment[aria-current='true'] {
+    border-style: solid;
+    background: var(--layer-02);
+  }
+
+  // The segments paint themselves here (`choice`), so a locked one takes the system's own colour for it. A swatch keeps
+  // its colour, which is what it shows.
+  @media (forced-colors: active) {
+    .segmented:disabled .segment,
+    .segmented:disabled .segment[aria-current='true'] {
+      border-color: GrayText;
+      background: Canvas;
+      color: GrayText;
+    }
+  }
+}
