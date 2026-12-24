@@ -8,7 +8,7 @@
 
 /** What the line says, and how it is drawn. */
 export interface StatusLineProps {
-  /** Where the line is drawn, or `visually-hidden` where its words are also seen elsewhere. */
+  /** The class it is drawn by, the tool's or the part's it belongs to. */
   readonly className: string
   /** The words, empty for nothing. */
   readonly says: string

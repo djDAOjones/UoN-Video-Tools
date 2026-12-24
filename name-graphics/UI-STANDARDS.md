@@ -196,9 +196,9 @@ Target **WCAG 2.2 AAA** for all applicable UI. Document exceptions
 explicitly. Where a criterion cannot reasonably apply, record it in
 implementation notes.
 
-A temporary exception (narrowed by the owner, 2026-12-08): **no
-VoiceOver check for 1.1.1 and 4.1.2** while the page has no graphic
-or custom control, until VNG-6's preview. Re-rule it with the owner
+A temporary exception (narrowed by the owner, 2026-12-24): **no
+VoiceOver check for 1.1.1** while the page has no graphic, until
+VNG-6's preview. Re-rule it with the owner
 first; the gate catches most such changes.
 
 ### Perceivable

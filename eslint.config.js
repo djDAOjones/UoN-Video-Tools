@@ -21,11 +21,11 @@ export default tseslint.config(
     files: ['shared/**/*.{ts,tsx}'],
     extends: [typeChecked(import.meta.dirname)],
   },
-  // The page kit (UVT-25) under the rules its parts were written to in the tools
+  // The page kit and its proof page (UVT-25) under the rules its parts were written to in the tools
   // they came from: the escape rules and React's hook rules, beside jsx-a11y's
   // strict set, which the layer below gives every TSX file.
-  layers.escapes(['shared/ui/**/*.{ts,tsx}']),
-  layers.reactHooks(['shared/ui/**/*.tsx']),
+  layers.escapes(['shared/{ui,gallery}/**/*.{ts,tsx}']),
+  layers.reactHooks(['shared/{ui,gallery}/**/*.tsx']),
   {
     // The lobby's TSX and its config and words (UVT-8, UVT-11), type-checked
     // against the root's tsconfig.json like shared/, its markup under

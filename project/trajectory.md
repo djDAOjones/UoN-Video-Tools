@@ -17,6 +17,7 @@
 
 - UVT-27 — the University's brand kept once, in `shared/brand/uon/`, its bytes unchanged and each file held to a fixed SHA-256; the lobbies, RE in Schools (its logo and colours) and, by VH-260, the Finisher read it, their built pages drawn as before (2026-12-24) — see decisions
 - UVT-29 — the engine's map: 38 of the Finisher's 51 engine files go to `shared/` whole, six in part, seven stay; each file's settings, tests and RE in Schools counterpart listed, the moves filed as UVT-31 to UVT-35, VH-250's steps restated (2026-12-24) — see decisions
+- UVT-31 — the engine's ground: every TypeScript file in `shared/core/` but its tests checked on ES libraries alone, six older files excepted by name, a probe for each fault; its diagnostics and egress files fit for a worker (2026-12-24) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26
 

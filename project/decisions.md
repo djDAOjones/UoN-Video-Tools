@@ -34,6 +34,40 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-37 — The plan: the test that compares the Finisher's language code with the shared copy goes just before the Finisher's copy does
+
+**Decision:** `scripts/shared-language.test.mjs` is retired in the commit under the Finisher's VH-261, and all of it lands in one push; one check it made, that the remembered language's key is never defaulted, moves to `shared/core/language/preference.test.ts`, and a new test reads the Finisher's real translation sheet.
+**Rationale:** UVT-15 set this order on 2026-12-08: the test reads five of the Finisher's files by path, so the root's gate would fail the moment VH-261 deletes them, and one commit may not write both ledgers. Rule 7 allows no test to be deleted to pass a gate; this one goes because its second copy does, as UVT-15's criteria planned; `project/items/UVT-37.md` says, check by check, what holds each thing now. Opened on the owner's word of 2026-12-24 that a wish may become an item "when it finishes or protects work I have already approved", relayed by the sprint's lead.
+**Supersedes:** none
+**Deferred:** UVT-37
+
+## 2026-12-24 — UVT-14 — Signed: RE in Schools' ledger takes the prefix `RES` and the drafted wording
+
+**Decision:** RE in Schools' own ledger is founded with the prefix `RES` and the brief, profile and rules as drafted, on the owner's word. The commit-ID check can now hold a ledger to its founding commit; no ledger uses that yet.
+**Rationale:** Asked "May RE in Schools have its own record, with this prefix and the drafted wording?", the owner answered on 2026-12-24: "Yes, with RES". The signed files' digests are in the item file, so step 2 lands the words he read. Step 1 is cut in two: the commit-ID check is the root's alone and lands now; the media check is in `re-schools/` and waits for UVT-27 on main. The founding commit waits for him to land PLAN-20's wording, which the signed lines build on, and is his to land. His answer is the review that wish PLAN-23.5 kept, so that wish is retired.
+**Items:** UVT-14
+**Supersedes:** none
+**Deferred:** UVT-14
+
+## 2026-12-24 — UVT-31 — The engine's ground: `shared/core/` is held to ES libraries, and its diagnostics and egress files compile for a worker
+
+**Decision:** Every TypeScript file in `shared/core/` but its tests, a new one included, is checked on ES libraries alone by `shared/tsconfig.core.json`; the six older files that name the browser, the console or a build constant are left out by name, and nothing checked may import them. `diagnostics.ts` and `egress.ts` now compile for a worker, `shared/tsconfig.worker.json` holding them to it. Because the engine's files are about to move there, and a browser name must fail before they arrive.
+**Rationale:** Naming the six exceptions, where the map would have listed the folders to check, means a new folder is checked without anyone remembering. The compiler alone is not enough: a line asking for the browser's library brings its names in and passes, so `scripts/shared-core.test.mjs` also refuses any file from outside the folder and TypeScript's ES libraries, mediabunny's types among them. A name built as text at run time, or declared by the file itself, can still pass; no type check sees it. Both mends state the one thing each file asks of `navigator`; what they do is unchanged, but for the logged reason when there is no clipboard, and their new tests pass on the old code too. **Assumption:** UVT-31.A1 — the two projects run in the root gate's script tests and not in `npm run typecheck`, since the root's package file is not this item's to change — undo: add both to the root's `typecheck`.
+**Supersedes:** none
+**Deferred:** UVT-32, UVT-33
+
+## 2026-12-24 — UVT-25 — The page kit's shape: styles as mixins, words and marks as arguments, one proof page only the gate opens
+
+**Decision:** The kit is `shared/styles/`'s Carbon theme and page styles, as Sass mixins a tool includes last, and `shared/ui/`'s parts, which take their words, marks and band class as arguments; each is proved on `shared/gallery/`, one page the root's gate builds and nothing publishes. Because the order of the built CSS decides who wins over Carbon, and the two tools' words and marks differ.
+**Rationale:** The criteria are PLAN-20's, in `project/items/UVT-25.md`. Loading the theme writes Carbon's own styles; the kit's rules fall where the mixin is included, after each component a tool adds, and `scripts/build-gallery.test.mjs` holds the skip link's to coming last. The deploy is held by the same file: neither the workflow, the package's scripts nor the two lobby builders name the page.
+**Assumption:** UVT-25.A1 — where the two tools' copies differ, the kit takes Name Graphics' with what RE in Schools' accessibility run had added: two colour tokens and Carbon's parts changing at once, not fading — undo: drop the rule and the two lines.
+**Assumption:** UVT-25.A2 — the proof page's greys are a copy of Name Graphics' neutral ones until UVT-28 brings that pack to `shared/brand/` — undo: import the pack there.
+**Assumption:** UVT-25.A3 — the header is one slot, the logo first, so a tool passes an image or a drawing — undo: a logo argument of its own.
+**Assumption:** UVT-25.A4 — the segmented choice comes in stage 3, not 4, since the language switcher is made of it — undo: none needed.
+**Assumption:** UVT-25.A5 — a notice is Name Graphics' and the Finisher's plain region with a rail, in four kinds, not Carbon's notification as RE in Schools draws it: that brings an icon and a live region of its own, where the kit's status line alone speaks — undo: draw `InlineNotification` in `notice.tsx`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — PLAN-24 — The owner widens the sprint
 
 **Decision:** Claude and Codex go as wide as possible: `gate/**` pushes for full checks; cloud lanes; Fable, under 70%, for the hardest designs and for faults that have beaten Opus; wishes finishing or protecting approved work as items; and work waiting only on him, built on a branch and held. Signed files stay his to push; VH-246 and the Finisher's icebox stay parked. Limits include: one heavy run at a time on the Mac; above load 30, start nothing that runs tests; nothing new at 90% on all models; going wide ends at his usage reset. Of PLAN-19, only lanes' and Codex's workplaces change. Because he has until 01:50 on 25 December to use two weeks' compute.

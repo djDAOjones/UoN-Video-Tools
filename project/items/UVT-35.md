@@ -10,6 +10,7 @@ that does it gets one home.
 - The three files of `finisher/src/offline/` are in shared/offline/, with their tests.
 - The cache's name, the build id and the rule for files beside the bundle are required arguments; each tool keeps a small entry of its own that starts the worker.
 - The Finisher's cache keeps its name, so nobody's stored copy is orphaned.
+- A test in each tool that takes it up imports that tool's own entry: it installs with the tool's build id, refuses another's, and holds the cache's name. The shared tests cannot see a wrong build id in an entry.
 - It lands after the owner lands the signed wording (wish PLAN-20.4), back to back with the Finisher's switch.
 
 ## Now

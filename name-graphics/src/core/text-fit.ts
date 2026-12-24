@@ -5,13 +5,14 @@
  * the page measures on a canvas (`src/adapters/ink.ts`), and VNG-6's worker
  * can do the same and get the same rows.
  *
- * Nothing is ever shrunk or cut. A row too long for the style, or rows whose
- * letters are too tall to sit clear of each other, is a problem named at a
- * row of the form.
+ * Nothing is ever shrunk, cut or drawn as an empty box. A row too long for
+ * the style, rows whose letters are too tall to sit clear of each other, or a
+ * letter the device has no typeface for, is a problem named at a row of the
+ * form.
  */
 
 import type { GraphicStyle, TextFace } from './graphic-style'
-import { drawnRows, type GraphicForm, type GraphicRow, type RowId } from './name-graphic'
+import { drawnRows, isSeen, type GraphicForm, type GraphicRow, type RowId } from './name-graphic'
 
 /** The way a row's script runs. */
 export type Direction = 'ltr' | 'rtl'
@@ -25,8 +26,13 @@ export interface Ink {
   readonly belowPx: number
 }
 
-/** Measures a row's ink in a face, set from its left end in a direction. */
-export type MeasureInk = (text: string, face: TextFace, fontFamily: string, direction: Direction) => Ink
+/** Measures text in a face, as the export will draw it. */
+export interface TextRuler {
+  /** A row's ink, set from its left end in a direction. */
+  readonly inkOf: (text: string, face: TextFace, fontFamily: string, direction: Direction) => Ink
+  /** Whether the device has a typeface that draws a character. */
+  readonly canDraw: (character: string, face: TextFace, fontFamily: string) => boolean
+}
 
 /** A row in its place, in pixels of the native frame: `xPx` its text's left end, `baselinePx` its baseline. */
 interface PlacedRow extends GraphicRow {
@@ -37,7 +43,7 @@ interface PlacedRow extends GraphicRow {
 }
 
 /** Why a graphic cannot be made as typed, and the row of the form to say it at. */
-type FitProblem =
+export type FitProblem =
   /** No name is typed: a graphic is a name and up to three lines (PLAN-18). */
   | { readonly kind: 'no-name'; readonly row: 'name' }
   | {
@@ -46,7 +52,10 @@ type FitProblem =
       /** The end of the row that does not fit, from a word's start where the row has one. */
       readonly over: string
     }
-  | { readonly kind: 'too-tall'; readonly row: RowId }
+  /** `canGo` where the row is a line and leaving it empty lets the rest clear. */
+  | { readonly kind: 'too-tall'; readonly row: RowId; readonly canGo: boolean }
+  /** What no typeface on the device draws, each once, in the row's order: whole characters as a reader sees them, a joined emoji or an accented letter never in parts. */
+  | { readonly kind: 'no-letters'; readonly row: RowId; readonly letters: string }
 
 /** The rows in their places, or every problem in the way. */
 export type Fit =
@@ -97,6 +106,10 @@ function mostThatFits(count: number, fits: (many: number) => boolean): number {
   return kept
 }
 
+/** A text's characters as a reader sees them: a joined letter, an accented one or an emoji is one. */
+const charactersOf = (text: string): string[] =>
+  [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(({ segment }) => segment)
+
 /**
  * The end of a row that does not fit: the words after the last that does, or,
  * where not even the first fits, the characters. Words are measured whole,
@@ -105,9 +118,7 @@ function mostThatFits(count: number, fits: (many: number) => boolean): number {
  * letter, an accented one or an emoji.
  */
 function overOf(text: string, fits: (start: string) => boolean): string {
-  const characters = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(
-    ({ segment }) => segment,
-  )
+  const characters = charactersOf(text)
   const startOf = (length: number): string => characters.slice(0, length).join('')
   const spaces = characters.flatMap((character, index) => (character === ' ' ? [index] : []))
   const words = mostThatFits(spaces.length, (many) => fits(startOf(spaces[many - 1] ?? 0)))
@@ -149,15 +160,15 @@ const heightOf = (ink: Ink): number => ink.abovePx + ink.belowPx
  * The row to name where the bar cannot hold them all: the last whose text,
  * taken out alone, lets the rest clear; where no one row's does, the tallest.
  */
-function tooTallRow<Row extends { readonly row: RowId; readonly ink: Ink }>(rows: readonly Row[], style: GraphicStyle): Row | undefined {
-  const clearWithout = (row: Row): boolean => {
-    const rest = rows.filter((other) => other !== row).map(({ ink }) => ink)
+function tooTall(rows: readonly { readonly row: RowId; readonly ink: Ink }[], style: GraphicStyle): FitProblem[] {
+  const clearWithout = (row: RowId): boolean => {
+    const rest = rows.filter((other) => other.row !== row).map(({ ink }) => ink)
     return rest.length > 0 && baselinesFor(rest, [], style) !== null
   }
-  return (
-    rows.filter(clearWithout).at(-1) ??
-    rows.reduce<Row | undefined>((tallest, row) => (tallest === undefined || heightOf(row.ink) >= heightOf(tallest.ink) ? row : tallest), undefined)
-  )
+  const last = rows.filter(({ row }) => clearWithout(row)).at(-1)
+  if (last !== undefined) return [{ kind: 'too-tall', row: last.row, canGo: last.row !== 'name' }]
+  const [tallest] = rows.toSorted((one, other) => heightOf(other.ink) - heightOf(one.ink))
+  return tallest === undefined ? [] : [{ kind: 'too-tall', row: tallest.row, canGo: false }]
 }
 
 /**
@@ -165,26 +176,28 @@ function tooTallRow<Row extends { readonly row: RowId; readonly ink: Ink }>(rows
  *
  * @param form - The form's name and lines, as typed.
  * @param style - The style they are drawn in.
- * @param measure - Measures a row's ink in the face the export draws.
+ * @param ruler - Measures text in the face the export draws.
  * @returns Each row in its place; or the problems, each at its row of the form, from the top.
  */
-export function fitForm(form: Pick<GraphicForm, 'name' | 'lines'>, style: GraphicStyle, measure: MeasureInk): Fit {
+export function fitForm(form: Pick<GraphicForm, 'name' | 'lines'>, style: GraphicStyle, ruler: TextRuler): Fit {
   const rows = drawnRows(form).map((row) => {
     const face = row.row === 'name' ? style.name : style.line
     const direction = directionOf(row.text)
-    const inkOf = (text: string): Ink => measure(text, face, style.fontFamily, direction)
-    return { ...row, face, direction, inkOf, ink: inkOf(row.text) }
+    const inkOf = (text: string): Ink => ruler.inkOf(text, face, style.fontFamily, direction)
+    const draws = (one: string): boolean => !isSeen(one) || ruler.canDraw(one, face, style.fontFamily)
+    const letters = [...new Set(charactersOf(row.text))].filter((whole) => ![...whole].every(draws)).join('')
+    return { ...row, face, direction, inkOf, letters, ink: inkOf(row.text) }
   })
 
   const problems: FitProblem[] = rows[0]?.row === 'name' ? [] : [{ kind: 'no-name', row: 'name' }]
-  for (const { row, text, inkOf, ink } of rows)
-    if (!isInside(ink, style))
+  for (const { row, text, inkOf, letters, ink } of rows)
+    if (letters !== '') problems.push({ kind: 'no-letters', row, letters })
+    else if (!isInside(ink, style))
       problems.push({ kind: 'too-long', row, over: overOf(text, (start) => isInside(inkOf(start), style)) })
 
   const inks = rows.map(({ ink }) => ink)
   const baselines = baselinesFor(inks, style.baselinesPx[rows.length - 1] ?? [], style)
-  const tooTall = baselines === null ? tooTallRow(rows, style) : undefined
-  if (tooTall !== undefined) problems.push({ kind: 'too-tall', row: tooTall.row })
+  if (baselines === null) problems.push(...tooTall(rows, style))
 
   if (problems.length > 0 || baselines === null) return { fits: false, problems }
   return {

@@ -19,7 +19,7 @@ same sound after the move as before it.
 
 Updated: 2026-12-24
 
-Next step: the files added, once UVT-31's check is merged.
+Next step: the files added.
 
 Open question: None.
 
