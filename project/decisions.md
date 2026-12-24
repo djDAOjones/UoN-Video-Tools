@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-40 — The page kit's text area and select are the browser's own in Carbon's styles; a field may keep its help beside its problem
+
+**Decision:** `shared/ui/text-area.tsx` and `select.tsx` draw the browser's own controls with Carbon's classes, not Carbon's components, and `TextField` gains `keepsHelp` and `locked`, both off unless asked for. Because Carbon's two drop the ids that describe them, and its fields show a problem in the help's place, never beside it.
+**Rationale:** Read in `@carbon/react` 1.118.0. `TextArea` writes `aria-describedby` after the caller's own, to nothing when refused, and holds an assertive live region for a counter that speaks English. `Select` drops the caller's, and sets a `title` that stays in the old language after a switch. A layout effect could write the first back, but would hang on when Carbon draws; the browser's own needs none. Carbon's digest asks a reason for a custom control: that is it, and the look stays Carbon's. Each is described by its own words, then every id it is given. `TextField` drops the caller's id where it has words of its own, as its test holds; only `keepsHelp` or `locked` keeps every one, so no present use changes. A lock is given as its reason, so a tool that locks says why; it stands before a problem no one can put right then. It is `disabled`, so Tab passes it; its words stay at 7:1 and its edge breaks into dashes, as the kit's locked buttons'. Digest rules applied: wcag-2.2-aaa 1.4.6, 2.5.5, 3.3.1 and 3.3.5; carbon, its components first, a custom one with its reason.
+**Assumption:** UVT-40.A1 — Tab passes over a locked field, as it does the kit's other locked controls, its reason read by whoever reads down the page — undo: `aria-disabled` or `readOnly` in place of `disabled`, in the three parts.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — PLAN-24 — The 11 items opened on the go-wide message stand
 
 **Decision:** At 10:16 in the chat "Questions needing answers": the lead treated the go-wide message it drafted as his own instruction and opened 11 items under it that he had not approved one by one; are you happy for them to stand? "Yes, they stand". The record takes the 11 to be UVT-38 to UVT-44, UVT-45, the Finisher's VH-263 and Name Graphics' VNG-18 and VNG-19. Because, as he was told, the mends and speed-ups are finished and the page parts planned, not built.
