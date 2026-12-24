@@ -5,11 +5,12 @@
  */
 
 import type { GraphicTiming } from './graphic-style'
+import type { GraphicForm } from './name-graphic'
 
 /** An order for one file: the whole graphic, shown in full on a clear frame of the file's own size, and what to make of it. */
 export interface EncodeOrder<Picture> {
   readonly picture: Picture
-  readonly output: 'video' | 'still'
+  readonly output: GraphicForm['output']
   readonly timing: GraphicTiming
   readonly frameRate: number
 }
@@ -22,3 +23,14 @@ export type EncodeAnswer =
   | { readonly type: 'progress'; readonly share: number }
   | { readonly type: 'done'; readonly file: ArrayBuffer }
   | { readonly type: 'failure'; readonly why: EncodeFailure; readonly cause: string }
+
+/**
+ * The name a file is saved under: what it is and its size, never the
+ * person's name, which a downloads list would show.
+ *
+ * @param form - The form's output and size.
+ * @returns The file's name.
+ */
+export function fileNameOf({ output, size }: Pick<GraphicForm, 'output' | 'size'>): string {
+  return `name-graphic-${size === 'uhd' ? '4k' : 'hd'}.${output === 'video' ? 'webm' : 'png'}`
+}
