@@ -125,6 +125,9 @@ export interface TrimReach {
   readonly max: number
 }
 
+/** At least the last digit that the larger of two numbers holds, whichever their signs. */
+const lastDigit = (a: number, b: number) => Math.max(Math.abs(a), Math.abs(b)) * Number.EPSILON
+
 /**
  * How far one handle may go: its own side of the other, at least the shortest
  * keep apart. A constraint on the handles, never a correction of a typed time.
@@ -143,11 +146,11 @@ export function trimReach(
   const { startSeconds, endSeconds } = kept
   if (which === 'start') {
     let max = endSeconds - shortestKeepSeconds
-    while (max > 0 && endSeconds - max < shortestKeepSeconds) max -= endSeconds * Number.EPSILON
+    while (max > 0 && endSeconds - max < shortestKeepSeconds) max -= lastDigit(max, endSeconds)
     return { min: 0, max: Math.max(0, max) }
   }
   let min = startSeconds + shortestKeepSeconds
-  while (min < durationSeconds && min - startSeconds < shortestKeepSeconds) min += min * Number.EPSILON
+  while (min < durationSeconds && min - startSeconds < shortestKeepSeconds) min += lastDigit(min, startSeconds)
   return { min: Math.min(durationSeconds, min), max: durationSeconds }
 }
 

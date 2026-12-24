@@ -322,6 +322,21 @@ describe('how far a handle may go', () => {
     }
   })
 
+  it('gives way at the start too, where the shortest keep is a fraction', () => {
+    expect(1 - (1 - 0.1)).toBeLessThan(0.1)
+    const { max } = trimReach('start', { startSeconds: 0, endSeconds: 1 }, 130, 0.1)
+    expect(1 - max).toBeGreaterThanOrEqual(0.1)
+    expect(max).toBeCloseTo(0.9, 12)
+  })
+
+  it('is found for a start before the video begins, however near nought the reach falls', () => {
+    for (const [startSeconds, keep] of [[-5, 0.1], [-5, 5.0000001], [-0.1, 0.3]] as const) {
+      const { min } = trimReach('end', { startSeconds, endSeconds: 40 }, 130, keep)
+      expect(min - startSeconds).toBeGreaterThanOrEqual(keep)
+      expect(min).toBeCloseTo(startSeconds + keep, 12)
+    }
+  })
+
   it('is one place where the video is no longer than the shortest keep', () => {
     const whole = { startSeconds: 0, endSeconds: 2 }
     expect(trimReach('start', whole, 2, 3)).toEqual({ min: 0, max: 0 })

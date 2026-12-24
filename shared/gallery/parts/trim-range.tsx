@@ -46,7 +46,11 @@ const problemWords = (problem: TrimFieldProblem) =>
 /** Words for each end's field, null where it has none. */
 const NOTHING: Readonly<Record<TrimEnd, string | null>> = { start: null, end: null }
 
-/** The kept part as a tool holds it, with what the range last told it; locked by the event `gallery-lock`, as a job begun part-way through a drag locks it. */
+/**
+ * The kept part as a tool holds it, with what the range last told it, its time exact. The event `gallery-lock` locks it,
+ * as a job begun part-way through a drag does; after `gallery-round` it holds whole seconds alone, and takes the focus
+ * away as it is told of a move, as a tool that answers one its own way may.
+ */
 function Live() {
   const [kept, setKept] = useState({ start: 12.3, end: 40 })
   const [typed, setTyped] = useState(NOTHING)
@@ -54,10 +58,16 @@ function Live() {
   const [previewed, setPreviewed] = useState<number | null>(null)
   const [changes, setChanges] = useState({ count: 0, last: 'none' })
   const [isLocked, setIsLocked] = useState(false)
+  const [isRounding, setIsRounding] = useState(false)
   useEffect(() => {
     const lock = () => setIsLocked(true)
+    const round = () => setIsRounding(true)
     window.addEventListener('gallery-lock', lock)
-    return () => window.removeEventListener('gallery-lock', lock)
+    window.addEventListener('gallery-round', round)
+    return () => {
+      window.removeEventListener('gallery-lock', lock)
+      window.removeEventListener('gallery-round', round)
+    }
   }, [])
   const drop = (which: TrimEnd) => {
     setTyped((all) => ({ ...all, [which]: null }))
@@ -101,11 +111,12 @@ function Live() {
         steps={STEPS}
         says={saysIn(VIDEO_SECONDS)}
         onMove={(which, seconds) => {
-          setKept((now) => ({ ...now, [which]: seconds }))
+          setKept((now) => ({ ...now, [which]: isRounding ? Math.round(seconds) : seconds }))
           setPreviewed(seconds)
           drop(which)
+          if (isRounding) document.getElementById('trim-end-time')?.focus({ preventScroll: true })
         }}
-        onCommit={(which, seconds) => setChanges(({ count }) => ({ count: count + 1, last: `${which} at ${written(seconds)}` }))}
+        onCommit={(which, seconds) => setChanges(({ count }) => ({ count: count + 1, last: `${which} at ${seconds}` }))}
         help="Move a handle, or type a time below."
         describedBy={RESULT}
         {...(isLocked && { locked: LOCKED })}

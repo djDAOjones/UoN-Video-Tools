@@ -13,7 +13,7 @@
  * and a button beside each end.
  */
 
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 import { trimKeyTarget, trimReach, trimRest, type TrimEnd, type TrimKeySteps, type TrimReach } from './trim-range-times'
 
@@ -34,7 +34,10 @@ export interface TrimRangeProps {
   readonly says: (seconds: number) => string
   /** A handle moved, by a key or part-way through a drag, and came to rest here: for the page to give back at once as that end's time, and to show in a preview. */
   readonly onMove: (which: TrimEnd, seconds: number) => void
-  /** The move is done: at each key, and once when a drag is let go, taken away or locked part-way, with the time that end then has. */
+  /**
+   * The move is done: at each key, and once when a drag is let go, taken away or locked part-way. It comes once the page
+   * has answered `onMove`, with the time that end then has, which is the page's where it rounds or refuses a move.
+   */
   readonly onCommit: (which: TrimEnd, seconds: number) => void
   readonly help?: string
   /** Why neither end can be moved now, shown in the help's place; both are locked while it is given. */
@@ -56,17 +59,24 @@ interface HandleProps extends Pick<TrimRangeProps, 'durationSeconds' | 'steps' |
 
 /** The handle and its label. */
 function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says, isLocked, description, onMove, onCommit }: HandleProps) {
-  // Whether a drag has moved the handle and not been committed yet. What is committed is the time the page holds then,
-  // never one it has replaced since, as with a new video.
+  // Whether a drag has moved the handle and is not done yet; how many moves are done; and how many of those were committed.
   const isDragged = useRef(false)
+  const [done, setDone] = useState(0)
+  const committed = useRef(0)
+  const finish = () => {
+    isDragged.current = false
+    setDone((count) => count + 1)
+  }
   const letGo = () => {
-    if (!isDragged.current) return
+    if (isDragged.current) finish()
+  }
+  // Committed once the page has answered the move, so with the time it holds: never one it rounded, refused or has
+  // replaced since, as with a new video. Locked part-way through a drag, an input may never say it was let go.
+  useEffect(() => {
+    if (committed.current === done && !(isLocked && isDragged.current)) return
+    committed.current = done
     isDragged.current = false
     onCommit(which, seconds)
-  }
-  // Locked part-way through a drag, an input may never say it was let go.
-  useEffect(() => {
-    if (isLocked) letGo()
   })
   return (
     <>
@@ -100,7 +110,7 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
           event.preventDefault()
           isDragged.current = false
           onMove(which, target)
-          onCommit(which, target)
+          finish()
         }}
         // A finger's drag that the browser takes over, to scroll the page, may end with no `change`: what it moved is
         // committed all the same.

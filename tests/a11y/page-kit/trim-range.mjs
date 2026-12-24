@@ -10,7 +10,7 @@ const RANGES = [LIVE, WHOLE, MET, LOCKED];
 const [START, END] = [`${LIVE}-start`, `${LIVE}-end`];
 const [START_TIME, END_TIME] = ['#trim-start-time', '#trim-end-time'];
 const [RESULT, TOLD] = ['#trim-result', '#trim-told'];
-const USE_WHOLE = '#trim-step button';
+const USE_WHOLE = '.step[aria-labelledby="trim-step"] button';
 
 const VIDEO = 130.46;
 const KEEP = 3;
@@ -29,7 +29,7 @@ const handle = (page, selector) => page.locator(selector).evaluate((e) => {
   return { seconds: e.valueAsNumber, says: e.getAttribute('aria-valuetext'), length: Number(e.max), locked: e.disabled, box: { x, y, width, height } };
 });
 const place = ({ box, length }, seconds) => ({ x: box.x + EDGE + HALF + (seconds / length) * (box.width - 2 * (EDGE + HALF)), y: box.y + box.height / 2 });
-// What the tool was told: where the preview was last sent, how many changes were made, and the last, its end and time.
+// What the tool was told: where the preview was last sent, how many changes were made, and the last, its end and exact time.
 const told = (page) => page.locator(TOLD).evaluate((e) => { const [, preview, commits, last] = /^Preview: (.*)\. Changes made: (\d+)\. The last: (.*)\.$/.exec(e.textContent); return { preview, commits: Number(commits), last }; });
 const near = (a, b, within = 1e-6) => Math.abs(a - b) <= within;
 
@@ -42,10 +42,11 @@ const drawing = async (page, id) => {
   const clip = { x: Math.floor(start.box.x), y: Math.floor(start.box.y) - 4, width: Math.ceil(start.box.width) + 1, height: Math.ceil(end.box.y + end.box.height - start.box.y) + 8 };
   const png = await page.screenshot({ clip, animations: 'disabled', caret: 'hide', scale: 'css' });
   const at = { start: place(start, start.seconds), end: place(end, end.seconds) };
-  // The disc's middle, its rim, the stem where it meets its lane's edge, and the tick between the lane and the bar.
+  // The disc's middle, its rim, looked for from 8 to 12 pixels out, since a locked handle is a ring no wider, the stem
+  // where it meets its lane's edge, and the tick between the lane and the bar.
   const points = {
-    startMiddle: [at.start.x, at.start.y], startRim: [at.start.x - 9, at.start.y], startStem: [at.start.x, start.box.y + start.box.height - 4], startTick: [at.start.x, bar.y - 3],
-    endMiddle: [at.end.x, at.end.y], endRim: [at.end.x + 9, at.end.y], endStem: [at.end.x, end.box.y + 4], endTick: [at.end.x, bar.y + bar.height + 3],
+    startMiddle: [at.start.x, at.start.y], startRim: [at.start.x - 12, at.start.y, 4], startStem: [at.start.x, start.box.y + start.box.height - 4], startTick: [at.start.x, bar.y - 3],
+    endMiddle: [at.end.x, at.end.y], endRim: [at.end.x + 8, at.end.y, 4], endStem: [at.end.x, end.box.y + 4], endTick: [at.end.x, bar.y + bar.height + 3],
   };
   const row = { y: bar.y + bar.height / 2, from: bar.x, start: at.start.x, end: at.end.x, to: bar.x + bar.width };
   const seen = await page.evaluate(async ({ base64, clip: c, points: p, row: r }) => {
@@ -58,7 +59,7 @@ const drawing = async (page, id) => {
     const shows = (x, y) => { const [hi, lo] = [light(Math.floor(x - c.x), Math.floor(y - c.y)), ground].sort((a, b) => b - a); return (hi + 0.05) / (lo + 0.05) >= 3; };
     // The share of the bar's middle row that shows between two places, a few pixels in from each; null where there is no room.
     const filled = (from, to) => { const all = []; for (let x = from + 4; x < to - 4; x += 1) all.push(shows(x, r.y)); return all.length < 4 ? null : all.filter(Boolean).length / all.length; };
-    return { ...Object.fromEntries(Object.entries(p).map(([name, [x, y]]) => [name, shows(x, y)])), before: filled(r.from, r.start), kept: filled(r.start, r.end), after: filled(r.end, r.to) };
+    return { ...Object.fromEntries(Object.entries(p).map(([name, [x, y, across = 1]]) => [name, Array.from({ length: across }, (_, i) => shows(x + i, y)).some(Boolean)])), before: filled(r.from, r.start), kept: filled(r.start, r.end), after: filled(r.end, r.to) };
   }, { base64: png.toString('base64'), clip, points, row });
   return { start, end, bar, seen };
 };
@@ -155,7 +156,7 @@ const KEEPS = {
 // Written from shared/gallery/parts/trim-range.tsx: each step a region named by its heading; in the first the live
 // range, its two handles named by their labels, and the tool's own fields, button and lines; in the second a group for
 // each state at rest.
-const range = (indent, start, end, state = '') => `${indent}- text: Start
+const range = (indent, start, end, state = '', legend = '') => `${indent}- text: ${legend}Start
 ${indent}- slider "Start"${state}: "${start}"
 ${indent}- text: End
 ${indent}- slider "End"${state}: "${end}"`;
@@ -179,14 +180,11 @@ ${range('    ', start, end)}
   - region "2. Each state at rest":
     - heading "2. Each state at rest" [level=3]
     - group "The whole length":
-      - text: The whole length
-${range('      ', 0, VIDEO)}
+${range('      ', 0, VIDEO, '', 'The whole length ')}
     - group "Both handles at one end":
-      - text: Both handles at one end
-${range('      ', 3597, 3600)}
+${range('      ', 3597, 3600, '', 'Both handles at one end ')}
     - group "Locked":
-      - text: Locked
-${range('      ', 30, 90, ' [disabled]')}
+${range('      ', 30, 90, ' [disabled]', 'Locked ')}
       - paragraph: ${REASON}`;
 const AT_REST = { start: 12.3, end: 40, times: ['0:12.3', '0:40.0'] };
 
@@ -197,7 +195,7 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
     setup: setup(scheme, prove(toTop)),
     snapshot: snapshot(AT_REST),
     keeps: KEEPS,
-    interactions: [{ name: 'take the start as far as it goes', run: ({ page }) => page.locator(START).press('End'), snapshot: snapshot({ start: 37, end: 40, times: ['0:37.0', '0:40.0'], preview: '0:37.0', commits: 1, last: 'start at 0:37.0' }) }],
+    interactions: [{ name: 'take the start as far as it goes', run: ({ page }) => page.locator(START).press('End'), snapshot: snapshot({ start: 37, end: 40, times: ['0:37.0', '0:40.0'], preview: '0:37.0', commits: 1, last: 'start at 37' }) }],
   })),
   keyboardFunctions: [
     // Each key moves a known distance and is a change made: an arrow a second, a page ten on a video this short.
@@ -205,20 +203,23 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
       name: 'page-kit-trim-range-steps',
       state: 'page-kit-trim-range',
       steps: [{ focus: START }, ...['ArrowRight', 'ArrowUp', 'ArrowLeft', 'PageUp', 'ArrowDown', 'PageDown', 'PageUp'].map((press) => ({ press }))],
-      check: async ({ page }) => near((await handle(page, START)).seconds, 22.3) && same(await told(page), { preview: '0:22.3', commits: 7, last: 'start at 0:22.3' }),
+      check: async ({ page }) => {
+        const { seconds } = await handle(page, START);
+        return near(seconds, 22.3) && same(await told(page), { preview: '0:22.3', commits: 7, last: `start at ${seconds}` });
+      },
     },
     // Home and End go to each end of a handle's own reach, the video's exact end among them.
     {
       name: 'page-kit-trim-range-start-reach',
       state: 'page-kit-trim-range',
       steps: [{ focus: START }, { press: 'Home' }, { press: 'End' }],
-      check: async ({ page }) => (await handle(page, START)).seconds === 40 - KEEP && same(await told(page), { preview: '0:37.0', commits: 2, last: 'start at 0:37.0' }),
+      check: async ({ page }) => (await handle(page, START)).seconds === 40 - KEEP && same(await told(page), { preview: '0:37.0', commits: 2, last: 'start at 37' }),
     },
     {
       name: 'page-kit-trim-range-end-reach',
       state: 'page-kit-trim-range',
       steps: [{ focus: END }, { press: 'Home' }, { press: 'End' }],
-      check: async ({ page }) => (await handle(page, END)).seconds === VIDEO && (await handle(page, END)).says === 'the end' && same(await told(page), { preview: '2:10.5', commits: 2, last: 'end at 2:10.5' }),
+      check: async ({ page }) => (await handle(page, END)).seconds === VIDEO && (await handle(page, END)).says === 'the end' && same(await told(page), { preview: '2:10.5', commits: 2, last: `end at ${VIDEO}` }),
     },
     // On an hour's video a page is a hundredth of it; and from where they meet each handle is reached and moved.
     {
@@ -264,26 +265,26 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
           await by.up();
           got = await now();
           note('told as it goes', near(held.start, 25, within) && held.preview !== 'not moved' && held.commits === 0, held);
-          note('one change when let go', got.start === held.start && got.preview === held.preview && got.commits === 1 && got.last === `start at ${held.preview}`, got);
+          note('one change when let go', got.start === held.start && got.preview === held.preview && got.commits === 1 && got.last === `start at ${held.start}`, got);
 
           await pull(page, by, START, 100);
           const past = await now();
           await by.up();
           got = await now();
-          note('the start stops the shortest keep short', past.start === 37 && past.preview === '0:37.0' && past.commits === 1 && got.start === 37 && got.commits === 2 && got.last === 'start at 0:37.0', { past, got });
+          note('the start stops the shortest keep short', past.start === 37 && past.preview === '0:37.0' && past.commits === 1 && got.start === 37 && got.commits === 2 && got.last === 'start at 37', { past, got });
 
           await drag(page, by, END, 90);
           got = await now();
           note('the end goes the other way', near(got.end, 90, within) && got.start === 37 && got.commits === 3, got);
           await drag(page, by, END, 5);
           got = await now();
-          note('the end stops short too', got.end === 40 && got.preview === '0:40.0' && got.commits === 4 && got.last === 'end at 0:40.0', got);
+          note('the end stops short too', got.end === 40 && got.preview === '0:40.0' && got.commits === 4 && got.last === 'end at 40', got);
 
           if (by.cancel) {
             await pull(page, by, END, 70);
             await by.cancel();
             got = await now();
-            note('a drag taken away is one change too', near(got.end, 70, within) && got.commits === 5 && got.last === `end at ${got.preview}`, got);
+            note('a drag taken away is one change too', near(got.end, 70, within) && got.commits === 5 && got.last === `end at ${got.end}`, got);
           }
 
           // The page puts other times in place of the one being dragged, as a new video does; what it is told then is the
@@ -292,16 +293,33 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
           await page.evaluate((at) => document.querySelector(at).click(), USE_WHOLE);
           await (by.cancel ?? by.up)();
           got = await now();
-          note('a drag whose time was replaced is not put back', got.start === 0 && got.last === 'start at 0:00.0', got);
+          note('a drag whose time was replaced is not put back', got.start === 0 && got.last === 'start at 0', got);
           const { commits } = got;
           await pull(page, by, START, 20);
           await page.evaluate(() => window.dispatchEvent(new Event('gallery-lock')));
           await page.waitForFunction((at) => document.querySelector(at).disabled, START);
           got = await now();
-          note('a drag locked part-way is one change', near(got.start, 20, within) && got.commits === commits + 1 && got.last === `start at ${got.preview}`, got);
+          note('a drag locked part-way is one change', near(got.start, 20, within) && got.commits === commits + 1 && got.last === `start at ${got.start}`, got);
           await by.up();
           const after = await now();
           note('and moves no more', same(after, got), after);
+
+          // A page that holds whole seconds, and takes the focus as it is told of a move: it is told of one change, and by
+          // the time it holds, whether a drag of a single move or a key made it.
+          await open('page-kit-trim-range');
+          await page.evaluate(() => window.dispatchEvent(new Event('gallery-round')));
+          await page.locator(START).scrollIntoViewIfNeeded();
+          const [taken, to] = [rest, place(await handle(page, START), 20.4)];
+          const { y } = place(await handle(page, START), 0);
+          await by.down(taken.x, y);
+          await by.move(to.x, y);
+          await by.up();
+          got = await now();
+          note('a drag the page rounds is told as the page holds it', Number.isInteger(got.start) && near(got.start, 20, 1 + within) && got.commits === 1 && got.last === `start at ${got.start}`, got);
+          const rounded = got.start;
+          await page.locator(START).press('PageDown');
+          got = await now();
+          note('and a key', got.start === rounded - 10 && got.commits === 2 && got.last === `start at ${got.start}`, got);
           await open('page-kit-trim-range');
 
           const before = await now();
