@@ -18,6 +18,8 @@
 @include carbon.buttons('.on-brand-blue');
 @include page.base;
 @include page.frame;
+@include page.question;
+@include page.visually-hidden;
 
 :root,
 .on-brand-blue {

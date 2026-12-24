@@ -3,8 +3,8 @@
  * targets, every colour a role from the University's brand tokens and every
  * length a shared token. Loaded after Carbon's styles and the page kit's
  * (src/ui/theme.scss), so these rules win where both set a property. The
- * document, the bands, the logo and the content's column are the kit's
- * (UVT-26).
+ * document, the bands, the logo, the content's column and the question before
+ * a video is let go are the kit's (UVT-26).
  */
 
 @import '../../../shared/styles/tokens.carbon.css';
@@ -357,40 +357,6 @@ h2 {
 
 .save-link {
   text-decoration: none;
-}
-
-/* The question before an unsaved video is let go (UVT-13): on the layer, marked by the interactive stripe. */
-.question {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-05);
-  width: 100%;
-  max-width: var(--media-max-width);
-  padding: var(--spacing-05);
-  background: var(--layer-01);
-  border-inline-start: 3px solid var(--interactive);
-}
-
-.question-title {
-  font-weight: var(--type-weight-emphasis);
-}
-
-.question-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-05);
-}
-
-/* Said to a screen reader, not shown: laid out whole in a narrow column, so none of its text is cut off, and clipped to
-   nothing where it sits (UVT-13), out of the flow, so it moves nothing. */
-.visually-hidden {
-  position: absolute;
-  inset-inline-start: 0;
-  inline-size: 20ch;
-  margin: 0;
-  padding: 0;
-  clip-path: inset(50%);
-  pointer-events: none;
 }
 
 /* Carbon draws a warning's "!" in black over the warning colour, 1.8:1 on the light scheme's dark yellow (WCAG 1.4.11):
