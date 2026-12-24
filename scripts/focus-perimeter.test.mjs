@@ -189,6 +189,22 @@ for (const tool of TOOLS) {
       })
     }
 
+    it('fails a ring missing from the last line of a link whose own style keeps it wrapped, asked for its box', async () => {
+      // Its style outranks the sheet that lays it out on one line, so two of its three lines are left when the break goes.
+      const link =
+        '<a href="#x" style="white-space: normal !important"><span class="one">Under</span><br><span class="one">stand</span> encryption</a>'
+      const [step] = await steps(
+        helper.focusStep,
+        'p { inline-size: 10.5ch; font-family: monospace, monospace; line-height: 60px; } a:focus .one { box-shadow: 0 8px #000; }',
+        `<p>${link}</p>`,
+      )
+      assert.ok(step.lines.length > 2)
+      assert.ok(step.strong > 0)
+      assert.equal(step.perimeter, band(step.width, step.height))
+      assert.ok(step.strong < step.perimeter, `${step.strong} of ${step.perimeter} px`)
+      assert.equal(await page.evaluate('document.adoptedStyleSheets.length'), 0)
+    })
+
     it('asks for the lines together where that is shorter, an edge two of them share not counted', () => {
       /** @param {number[][]} lines each its left, top, width and height */
       const asked = (lines) =>

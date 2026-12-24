@@ -565,16 +565,22 @@ export async function focusStep(page: Page) {
     const e = (window as any).__a11yRefocus as HTMLElement, style = getComputedStyle(e);
     if (!e.isConnected || style.display !== 'inline' || style.writingMode !== 'horizontal-tb') return null;
     const size = () => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height }; };
-    const own = size();
-    const lines = [...e.getClientRects()].filter((l) => l.width > 0 && l.height > 0).map((l) => ({ x: l.x, y: l.y, w: l.width, h: l.height }));
+    const boxes = () => [...e.getClientRects()].filter((l) => l.width > 0 && l.height > 0).map((l) => ({ x: l.x, y: l.y, w: l.width, h: l.height }));
+    const own = size(), lines = boxes();
     let path = '';
     for (let at: Element | null = e; at; at = at.parentElement) path = `${at.parentElement ? `:nth-child(${[...at.parentElement.children].indexOf(at) + 1})` : ':root'}${path && ` > ${path}`}`;
     const sheet = new CSSStyleSheet(), sheets = [...document.adoptedStyleSheets];
     sheet.replaceSync(`${path} { text-wrap: nowrap !important; } ${path} br { display: none !important; }`);
-    document.adoptedStyleSheets = [...sheets, sheet];
-    const single = size();
-    document.adoptedStyleSheets = sheets;
-    return lines.length > 1 && single.h < own.h ? { lines, single } : null;
+    try {
+      document.adoptedStyleSheets = [...sheets, sheet];
+      // On one line only if its boxes now share one top and height: where a style of its own outranks the sheet it may
+      // still wrap, and is asked for its box, as one that never wrapped is.
+      const [single, now] = [size(), boxes()];
+      const level = now.length > 0 && now.every((l) => l.y === now[0].y && l.h === now[0].h);
+      return lines.length > 1 && level && single.h < own.h ? { lines, single } : null;
+    } finally {
+      document.adoptedStyleSheets = sheets;
+    }
   });
   await page.evaluate(() => { (window as any).__a11yRefocus.focus({ preventScroll: true }); });
   const { changed, strong } = await changedPixels(page, clip, plain, focused);
