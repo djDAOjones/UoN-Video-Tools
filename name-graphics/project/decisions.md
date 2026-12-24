@@ -19,6 +19,14 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-7 — Stage 4: the University's page offers its own style first; its logo comes from the text the page already carries
+
+**Decision:** The University build's step 2 is a choice, "Blue bar with logo" then "Dark bar", opening on the first; the neutral build says its one style as before. The graphic's logo is made from the pack's logo file as the page already carries it, asks the network for nothing, and is waited for by the preview and by each file. Where it does not load, nothing is made in that style, the page says so, and the neutral style still works. Because VNG-8 draws the page's logo from that same text, and a second copy to fetch would be one more thing to fail.
+**Rationale:** A style chosen fits the words again; a problem it brings out is shown at its field and said, and a finished file is put away. Two styles of one id stop the page. `scripts/check-styles.mjs` proves these in Chromium on each pack's built page, and `npm run a11y` declares the other style chosen and the logo not loading, in both schemes, which pays off wish VNG-7.1. At about 15:00 in the chat "Questions needing answers" the owner answered "Keep one fixed time": the time a name stays up is the same for one line or three, with no choice in the form. Digest rules applied: wcag-2.2-aaa 3.3.1, 4.1.3 and 2.5.5; nielsen, errors say what next; carbon, one pattern for one concept, the form's own `Choice`.
+**Reviewed:** VNG-7.A6
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-8 — The logo takes the person's colours in high-contrast mode only
 
 **Decision:** At 10:16 in the chat "Questions needing answers": for people who use high-contrast mode, the logo on the page takes their chosen colours so it stays visible, though the brand rule says it is never recoloured; is this allowed? "Yes, high contrast only": everyone else sees the normal logo. Because, as he was told, this fits his ruling that the tools must be fully accessible.

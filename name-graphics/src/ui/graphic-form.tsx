@@ -10,6 +10,11 @@
  * then follows the typing. It is said when a row is left (`problemNews`),
  * since by then focus has moved on and the words beside the field are behind
  * the reader; the line falls silent at the next typing or change of language.
+ *
+ * The words are fitted to the style chosen (VNG-7), so another style can bring
+ * a problem or put one right; the press that chose it says what is new. A
+ * style that draws its pack's logo makes nothing until that has loaded, and
+ * nothing at all where it does not.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -21,9 +26,11 @@ import { STYLES } from '../config/styles'
 import { fileNameOf } from '../core/encode-job'
 import { drawingOf, frameCount } from '../core/graphic-drawing'
 import { drawnRows, formFacts, isSameGraphic, tidy, type GraphicForm, type RowId, type TypedLines } from '../core/name-graphic'
+import type { GraphicStyle } from '../core/graphic-style'
 import { problemNews } from '../core/problem-news'
 import { fitForm, type FitProblem, type TextRuler } from '../core/text-fit'
 import { t } from '../i18n'
+import { brandLogoAddress } from './brand'
 import { Choice } from './choice'
 import { GraphicPreview } from './graphic-preview'
 import { MakeGraphic } from './make-graphic'
@@ -33,6 +40,7 @@ import { Step } from './step'
 import { TextField } from './text-field'
 import { useGraphicJob } from './use-graphic-job'
 import { useLanguage } from './use-language'
+import { useLogoPicture } from './use-logo-picture'
 
 /** The form as the page opens: nothing typed, the first style, native 4K, the video (the brief's Output line). */
 const OPENING: GraphicForm = {
@@ -43,9 +51,16 @@ const OPENING: GraphicForm = {
   output: 'video',
 }
 
+/** A style by its id, the first where none has it. */
+const styleOf = (styleId: string): GraphicStyle => STYLES.find(({ id }) => id === styleId) ?? STYLES[0]
+
+/** The logo's file, where a style offered draws a part of it. */
+const LOGO_ADDRESS = STYLES.some(({ logo }) => logo !== undefined) ? brandLogoAddress : null
+
 /** The rows typed into, the lines' and all, in order. */
 const LINE_ROWS = [0, 1, 2] as const
 const ROWS = ['name', ...LINE_ROWS] as const
+const NO_ROWS: ReadonlySet<RowId> = new Set()
 
 /** A row's id on the page. */
 const fieldId = (row: RowId): string => (row === 'name' ? 'graphic-name' : `graphic-line-${row + 1}`)
@@ -86,8 +101,11 @@ export function GraphicForm() {
   /** How many presses to make the graphic were refused; and whether what stopped the last is still being put right. */
   const [refusals, setRefusals] = useState(0)
   const [isRefused, setIsRefused] = useState(false)
+  /** Whether the logo's failure to load has been taken note of, so it is said once. */
+  const [isLogoLossKnown, setIsLogoLossKnown] = useState(false)
   const summary = useRef<HTMLElement>(null)
   const job = useGraphicJob()
+  const logo = useLogoPicture(LOGO_ADDRESS)
   if (saidIn !== shown) {
     setSaidIn(shown)
     setSaid('')
@@ -95,20 +113,27 @@ export function GraphicForm() {
 
   useEffect(() => setDiagnosticsContext({ job: formFacts(form) }), [form])
 
-  const style = STYLES.find(({ id }) => id === form.styleId) ?? STYLES[0]
+  const style = styleOf(form.styleId)
   const { name, lines } = form
   const fit = useMemo(() => fitForm({ name, lines }, style, ruler), [name, lines, style, ruler])
   const drawing = useMemo(() => (fit.fits ? drawingOf(fit.rows, style) : null), [fit, style])
   const problems = fit.fits ? [] : fit.problems
+  /** Whether a style can never be made here: it draws a logo, and none came. */
+  const isWithoutLogo = (one: GraphicStyle): boolean => one.logo !== undefined && logo?.hasFailed !== false
+  if (logo?.hasFailed === true && !isLogoLossKnown) {
+    setIsLogoLossKnown(true)
+    if (isWithoutLogo(style)) setSaid(graphicWords.preview.noLogo)
+  }
+  const shownDrawing = isWithoutLogo(style) ? null : drawing
   if (isRefused && fit.fits) setIsRefused(false)
   useEffect(() => {
     if (refusals > 0) summary.current?.focus()
   }, [refusals])
 
   /** The problems to show once `rows` have been left: the first at each, a missing name only once `named` says one was typed. */
-  const shownAfter = (rows: ReadonlySet<RowId>, named = nameTyped): FitProblem[] =>
+  const shownAfter = (rows: ReadonlySet<RowId>, named = nameTyped, found: readonly FitProblem[] = problems): FitProblem[] =>
     ROWS.flatMap((row) => {
-      const first = problems.find((problem) => problem.row === row && (problem.kind !== 'no-name' || named))
+      const first = found.find((problem) => problem.row === row && (problem.kind !== 'no-name' || named))
       return first !== undefined && rows.has(row) ? [first] : []
     })
 
@@ -128,7 +153,9 @@ export function GraphicForm() {
     }
   }
 
-  const styleName = words.styles.darkBar
+  /** The styles' names, by their ids; every style a pack holds has one (`src/config/styles.test.ts`). */
+  const styleNames: Readonly<Record<string, string>> = words.styles
+  const nameOf = ({ id }: GraphicStyle): string => styleNames[id] ?? id
   const labelOf = (row: RowId): string => (row === 'name' ? words.name.label : words.lines.label({ number: row + 1 }))
 
   /** A problem as said away from its field: the field's name, then the problem. */
@@ -141,13 +168,28 @@ export function GraphicForm() {
     setForm(next)
   }
 
+  /** Chooses a style, and says what it brings out: a row that no longer fits, or a logo that did not load. */
+  const chooseStyle = (styleId: string): void => {
+    const next = styleOf(styleId)
+    const refitted = fitForm({ name, lines }, next, ruler)
+    // Every row is left by a press here, the one typed in last among them: where the press itself takes the focus from
+    // it, its own leaving is told in the same moment and not yet seen in `left`, nor in what was `told`.
+    const rows = new Set([...left, ...retyped])
+    setLeft(rows)
+    const news = problemNews(shownAfter(rows, nameTyped, refitted.fits ? [] : refitted.problems), told, retyped)
+    setTold(news.told)
+    setRetyped(NO_ROWS)
+    setSaid([...news.fresh.map(inFull), ...(isWithoutLogo(next) ? [graphicWords.preview.noLogo] : [])].join(' '))
+    change({ styleId })
+  }
+
   /** Makes the file; or, while anything stops it, shows every problem at its field and in a summary, which takes focus. */
   const make = (): void => {
     if (drawing === null) {
       const every = new Set<RowId>(ROWS)
       setLeft(every)
       setNameTyped(true)
-      setTold(problemNews(shownAfter(every, true), told, 'name', false).told)
+      setTold(problemNews(shownAfter(every, true), told, NO_ROWS).told)
       setSaid('')
       setIsRefused(true)
       setRefusals((count) => count + 1)
@@ -155,7 +197,7 @@ export function GraphicForm() {
     }
     const { output, size } = form
     job.start(
-      { drawing, output, ...OUTPUT_SIZES[size], nativeWidth: OUTPUT_SIZES.uhd.width, timing: style.timing, frameRate: FRAME_RATE },
+      { drawing, ...(style.logo !== undefined && logo !== null && { logoPicture: logo.arriving }), output, ...OUTPUT_SIZES[size], nativeWidth: OUTPUT_SIZES.uhd.width, timing: style.timing, frameRate: FRAME_RATE },
       fileNameOf(form),
     )
   }
@@ -176,7 +218,7 @@ export function GraphicForm() {
   const leave = (row: RowId): void => {
     const rows = new Set(left).add(row)
     setLeft(rows)
-    const news = problemNews(shownAfter(rows), told, row, retyped.has(row))
+    const news = problemNews(shownAfter(rows), told, retyped.has(row) ? new Set([row]) : NO_ROWS)
     setTold(news.told)
     setRetyped((others) => new Set([...others].filter((other) => other !== row)))
     setSaid(news.fresh.map(inFull).join(' '))
@@ -214,14 +256,31 @@ export function GraphicForm() {
         <StatusLine className="visually-hidden" says={saidIn === shown ? said : ''} />
       </Step>
       <Step number={2} id="step-style" title={words.steps.style}>
-        {/* One style is said, not offered: a choice of one is no choice. VNG-7's second brings `Choice` here. */}
-        <p>{words.style.only({ style: styleName })}</p>
+        {/* One style is said, not offered: a choice of one is no choice. */}
+        {STYLES.length === 1 ? (
+          <p>{words.style.only({ style: nameOf(style) })}</p>
+        ) : (
+          <Choice
+            className="choice-style"
+            label={words.style.label}
+            options={STYLES.map((one) => ({ id: one.id, name: nameOf(one) }))}
+            chosen={style.id}
+            onChoose={chooseStyle}
+          />
+        )}
         <GraphicPreview
           {...OUTPUT_SIZES.hd}
           nativeWidth={OUTPUT_SIZES.uhd.width}
-          drawing={drawing}
-          alternative={graphicWords.preview.alt({ style: styleName, words: drawnRows(form).map(({ text }) => isolated(text)).join(', ') })}
-          instead={problems.every(({ kind }) => kind === 'no-name') ? graphicWords.preview.empty : graphicWords.preview.blocked}
+          drawing={shownDrawing}
+          {...(logo !== null && { logoPicture: logo.arriving })}
+          alternative={graphicWords.preview.alt({ style: nameOf(style), words: drawnRows(form).map(({ text }) => isolated(text)).join(', ') })}
+          instead={
+            isWithoutLogo(style)
+              ? graphicWords.preview.noLogo
+              : problems.every(({ kind }) => kind === 'no-name')
+                ? graphicWords.preview.empty
+                : graphicWords.preview.blocked
+          }
         />
         <div className="notes">
           {form.output === 'video' && (
@@ -232,7 +291,7 @@ export function GraphicForm() {
               })}
             </p>
           )}
-          <p className={drawing === null ? 'help waiting' : 'help'}>{graphicWords.preview.ground}</p>
+          <p className={shownDrawing === null ? 'help waiting' : 'help'}>{graphicWords.preview.ground}</p>
         </div>
       </Step>
       <Step number={3} id="step-output" title={words.steps.output}>

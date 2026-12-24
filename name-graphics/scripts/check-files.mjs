@@ -3,7 +3,8 @@
 // mediabunny with the software decoder asked for, as VNG-3's check reads it. Its frame, codec, length and frames, how
 // much of it is clear, the bar and the words held, halfway through each fade, and the contrast of what was decoded
 // are held to the style's own numbers and VNG-3's tolerances (`src/config/output.ts`). Then what the page does with a
-// graphic changed after it was made, one stopped, and a failure.
+// graphic changed after it was made, one stopped, and a failure. The files are made in the first neutral style, chosen
+// where the page offers others; a pack's own style's files are VNG-7's stage 5.
 
 import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -274,6 +275,8 @@ export async function graphicProblems(fresh) {
     page.on('request', (request) => asked.push(`${request.url()} ${request.postData() ?? ''}`))
     const { make, cancel, save, said, choose } = parts(page)
     await type(page)
+    // A page with one style says it and offers no choice.
+    if ((await page.locator('.choice-style').count()) > 0) await choose(enGB.form.styles.darkBar)
     for (const [size, label] of /** @type {const} */ ([['uhd', '4k'], ['hd', 'hd']]))
       for (const output of /** @type {const} */ (['video', 'still'])) {
         const isVideo = output === 'video'

@@ -31,7 +31,7 @@ export interface MakeGraphicProps {
 /** The button, the progress, the finished file and the words about them. */
 export function MakeGraphic({ state, size, output, onMake, onCancel }: MakeGraphicProps) {
   const shown = useLanguage()
-  const words = t().graphic.make
+  const { make: words, preview: previewWords } = t().graphic
   const [tellMe, setTellMe] = useState(true)
   const controls = useRef<HTMLDivElement>(null)
 
@@ -80,6 +80,7 @@ export function MakeGraphic({ state, size, output, onMake, onCancel }: MakeGraph
       case 'outdated':
         return words.again
       case 'failed':
+        if (state.why === 'no-logo') return previewWords.noLogo
         if (state.why === 'no-encoder') return isLarge ? words.noEncoderLarge : words.noEncoder
         return isLarge ? words.failedLarge : words.failed
     }

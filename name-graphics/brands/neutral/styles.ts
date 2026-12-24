@@ -24,6 +24,9 @@ const NAME_SIZE_PX = 128
 /** The least clear ink, VNG-7's: enough that no two strokes touch at 1920 × 1080, where it is 6 px. */
 const CLEAR_INK_PX = 12
 
+/** The styles of the pack whose build this is, before the neutral ones (VNG-7): none, this pack being no organisation's. */
+export const OWN_STYLES: readonly GraphicStyle[] = []
+
 export const NEUTRAL_STYLES: readonly GraphicStyle[] = [
   {
     id: 'darkBar',
