@@ -16770,22 +16770,22 @@
           "drawn": false
         }
       ],
-      "english": "The Chinese and Malay pages were translated by a computer. We are asking colleagues who speak each language to check them, so some words may be wrong until they do.",
-      "fingerprint": "cb09f5d0995b9fe3a106186cff536b9222e7413f34713ecdd4ce5ffb4d1d85e3",
-      "changed": "2026-12-03",
+      "english": "The Chinese and Malay pages were translated by a computer. No one who speaks them has checked them yet, so some words may be wrong.",
+      "fingerprint": "bddb79a79737af975fb5505d47fbe6703f5a6ae3ddd77f4924f19fd6e53eb7d8",
+      "changed": "2026-12-24",
       "translations": {
         "zh-Hans": {
-          "text": "中文和马来文页面由机器翻译而成。我们正在请通晓相应语言的同事核对译文，在核对完成之前，部分用语可能有误。",
+          "text": "中文和马来文页面由机器翻译而成。两种译文都还没有经过会说相应语言的人核对，因此部分措辞可能有误。",
           "reviewed": null,
-          "fingerprint": "cb09f5d0995b9fe3a106186cff536b9222e7413f34713ecdd4ce5ffb4d1d85e3",
-          "english": "The Chinese and Malay pages were translated by a computer. We are asking colleagues who speak each language to check them, so some words may be wrong until they do.",
+          "fingerprint": "bddb79a79737af975fb5505d47fbe6703f5a6ae3ddd77f4924f19fd6e53eb7d8",
+          "english": "The Chinese and Malay pages were translated by a computer. No one who speaks them has checked them yet, so some words may be wrong.",
           "status": "machine"
         },
         "ms-MY": {
-          "text": "Halaman bahasa Cina dan Bahasa Malaysia diterjemahkan oleh komputer. Kami sedang meminta rakan sekerja yang fasih dalam setiap bahasa untuk menyemaknya, jadi sesetengah perkataan mungkin salah sehingga semakan itu selesai.",
+          "text": "Halaman bahasa Cina dan Bahasa Malaysia diterjemahkan oleh komputer. Kedua-dua halaman ini belum disemak oleh penutur bahasa masing-masing, jadi beberapa perkataan mungkin tidak tepat.",
           "reviewed": null,
-          "fingerprint": "cb09f5d0995b9fe3a106186cff536b9222e7413f34713ecdd4ce5ffb4d1d85e3",
-          "english": "The Chinese and Malay pages were translated by a computer. We are asking colleagues who speak each language to check them, so some words may be wrong until they do.",
+          "fingerprint": "bddb79a79737af975fb5505d47fbe6703f5a6ae3ddd77f4924f19fd6e53eb7d8",
+          "english": "The Chinese and Malay pages were translated by a computer. No one who speaks them has checked them yet, so some words may be wrong.",
           "status": "machine"
         }
       }
@@ -18949,40 +18949,6 @@
           "reviewed": null,
           "fingerprint": "cc5e7b16d1ac5e552afdd0b7e203607fc33e3801209885babab12df709eba9c6",
           "english": "The graphic is made on your device, and nothing you type is uploaded.",
-          "status": "machine"
-        }
-      }
-    },
-    {
-      "id": "name-graphics:lede.empty",
-      "uses": [
-        {
-          "tool": "name-graphics",
-          "key": "lede.empty",
-          "products": [
-            "name-graphics"
-          ],
-          "where": "The third paragraph of the page, until the page can make a graphic",
-          "note": "Said until the page can save a graphic.",
-          "drawn": false
-        }
-      ],
-      "english": "This preview cannot make a graphic yet.",
-      "fingerprint": "b457dd74228d3f5501f9c9a59609e287739b00919f0347eced7898b632371a92",
-      "changed": "2026-12-09",
-      "translations": {
-        "zh-Hans": {
-          "text": "此预览版暂时还不能制作字幕。",
-          "reviewed": null,
-          "fingerprint": "b457dd74228d3f5501f9c9a59609e287739b00919f0347eced7898b632371a92",
-          "english": "This preview cannot make a graphic yet.",
-          "status": "machine"
-        },
-        "ms-MY": {
-          "text": "Pratonton ini belum boleh membuat grafik.",
-          "reviewed": null,
-          "fingerprint": "b457dd74228d3f5501f9c9a59609e287739b00919f0347eced7898b632371a92",
-          "english": "This preview cannot make a graphic yet.",
           "status": "machine"
         }
       }

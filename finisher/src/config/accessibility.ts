@@ -14,11 +14,11 @@ import { FEEDBACK_ADDRESS } from './feedback'
 export const STATEMENT_PREPARED_DATE = '2026-10-18'
 
 /**
- * When it was last updated: 2026-12-02, the day VH-129 closed on the owner's
- * checks, its WAVE check run again (before that, 2026-10-24, the 0.2.0 cut,
- * VH-162).
+ * When it was last updated: 2026-12-24, when it stopped saying colleagues
+ * were being asked to check the Chinese and Malay (VH-264); before that
+ * 2026-12-02, the day VH-129 closed on the owner's checks.
  */
-export const STATEMENT_UPDATED_DATE = '2026-12-02'
+export const STATEMENT_UPDATED_DATE = '2026-12-24'
 
 /** When it is reviewed again: three months on from 2026-12-02 (VH-129's close). */
 export const STATEMENT_NEXT_REVIEW_DATE = '2027-03-02'
@@ -35,11 +35,11 @@ export const WAVE_CHECK_DATE = '2026-12-02'
 export const STUDENT_STATEMENT_WRITTEN_DATE = '2026-12-01'
 
 /**
- * When the student edition's statement was last updated: 2026-12-04, when its
- * address moved to play_57300 (VH-254); before that 2026-12-02, VH-129's
- * close, on its first WAVE check.
+ * When the student edition's statement was last updated: 2026-12-24, with the
+ * staff one's (VH-264); before that 2026-12-04, when its address moved to
+ * play_57300 (VH-254).
  */
-export const STUDENT_STATEMENT_UPDATED_DATE = '2026-12-04'
+export const STUDENT_STATEMENT_UPDATED_DATE = '2026-12-24'
 
 /** When the student edition's statement is reviewed again: three months on, as the staff one's. */
 export const STUDENT_STATEMENT_NEXT_REVIEW_DATE = '2027-03-02'

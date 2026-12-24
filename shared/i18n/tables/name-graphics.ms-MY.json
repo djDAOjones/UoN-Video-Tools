@@ -44,10 +44,6 @@
       "text": "Grafik ini dibuat pada peranti anda, dan apa-apa yang anda taip tidak dimuat naik.",
       "status": "machine"
     },
-    "lede.empty": {
-      "text": "Pratonton ini belum boleh membuat grafik.",
-      "status": "machine"
-    },
     "form.steps.words": {
       "text": "Nama dan baris",
       "status": "machine"
