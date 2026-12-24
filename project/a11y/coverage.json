@@ -32,7 +32,7 @@
     },
     "moving-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css, and the page kit's through lobby/kit.scss) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and nothing changes but on a press"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css, and the page kit's through lobby/kit.scss) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and nothing changes but on a press, or as a file is dragged over the file picker"
     },
     "authentication": {
       "state": "absent",
@@ -48,11 +48,11 @@
     },
     "interruptions": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) speaks only in two polite statuses, each answering what the person just did: no alert or update interrupts; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) interrupts with nothing either: its polite statuses, three on the first page and one on the progress bar's, each answer a press or a field left, Carbon's count slot beside each field, an alert, stays empty, its question appears only when its button is pressed, or, on the mends' own page, is there from the start, and so does its dialog (dialog.tsx), there from the start at an address of its own"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) speaks only in two polite statuses, each answering what the person just did: no alert or update interrupts; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) interrupts with nothing either: its polite statuses, three on the first page, one on the progress bar's and one on the file picker's, each answer a press, a field left or a file dropped, and the one on the mends' own page is there from the start and never changes, Carbon's count slot beside each field, an alert, stays empty, the file picker's alert says why a file just dropped was refused, or says it again in the language just chosen, its question appears only when its button is pressed, or, on the mends' own page, is there from the start, and so does its dialog (dialog.tsx), there from the start at an address of its own"
     },
     "pointer-gestures": {
-      "state": "absent",
-      "evidence": "lobby/Lobby.tsx's only controls are its links, the language switch's buttons, the copy button and the accessibility statement's disclosure, each activated by a single click or tap; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has no gesture either: its controls answer one click or tap"
+      "state": "present",
+      "evidence": "lobby/Lobby.tsx's only controls are its links, the language switch's buttons, the copy button and the accessibility statement's disclosure, each activated by a single click or tap; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has one on its file picker's own page (shared/ui/file-picker.tsx, UVT-43): a file may be dragged onto the box and dropped, which one press on the browser's own file input inside it does too (the page-kit-file-picker-drop journey); every other control there answers one click or tap"
     },
     "device-motion": {
       "state": "absent",
@@ -68,7 +68,7 @@
     },
     "user-input": {
       "state": "present",
-      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey); the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has four text fields and a choice of two buttons (shared/ui/text-field.tsx, choice.tsx), and on its parts' own pages more fields, one of them in a dialog, text areas and lists (text-area.tsx, select.tsx, dialog.tsx), examples whose words go nowhere"
+      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey); the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has four text fields and a choice of two buttons (shared/ui/text-field.tsx, choice.tsx), and on its parts' own pages more fields, one of them in a dialog, text areas and lists (text-area.tsx, select.tsx, dialog.tsx) and a file input (file-picker.tsx), examples whose words and files go nowhere"
     },
     "page-set": {
       "state": "absent",
@@ -604,10 +604,7 @@
     "2.5.1": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "pointer-gestures"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -658,10 +655,7 @@
     "2.5.7": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "pointer-gestures"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []

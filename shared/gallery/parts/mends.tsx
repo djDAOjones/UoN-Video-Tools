@@ -1,13 +1,17 @@
 /**
  * The rules stage 5 of UVT-25 added to the page's styles for what the kit did not draw yet, each in its own place: a
  * locked control; the secondary and the danger button; a notice and a question on a step; a heading and a list in a
- * notice; and a Chinese passage on an English page. Its buttons do nothing: how each is drawn is what is proved.
+ * notice; and a Chinese passage on an English page. Then what UVT-48 mended: the question's answers and the hidden
+ * status line in a narrow window at a large text size, and a control right under a group's name. Its buttons do
+ * nothing: how each is drawn is what is proved.
  */
 
 import { Button, Heading, Section, TextInput } from '@carbon/react'
 
+import { FieldGroup } from '../../ui/field-group'
 import { Notice } from '../../ui/notice'
 import { Question } from '../../ui/question'
+import { StatusLine } from '../../ui/status-line'
 import { Step } from '../../ui/step'
 
 const KINDS = ['primary', 'secondary', 'tertiary', 'danger'] as const
@@ -61,6 +65,12 @@ export function MendsProof() {
         <Question title="Keep the example you made?" keepLabel="Keep it" discardLabel="Discard it" onKeep={nothing} onDiscard={nothing}>
           Starting again lets go of it.
         </Question>
+        <FieldGroup legend="Ending">
+          <Button id="under-a-name" kind="tertiary" onClick={nothing}>
+            Choose a page
+          </Button>
+        </FieldGroup>
+        <StatusLine className="visually-hidden" says="The example is ready, and it has not been saved." />
       </Step>
       <Heading className="gallery-heading">A passage in Chinese</Heading>
       <p id="chinese" lang="zh-Hans">
