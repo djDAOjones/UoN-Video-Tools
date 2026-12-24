@@ -5,12 +5,55 @@
 // what is judged here is the parts and not an organisation's tokens, which each tool's own gate judges.
 /* global document, window, matchMedia, getComputedStyle -- in the callbacks page.evaluate runs in the browser */
 const READY_MILLISECONDS = 5_000;
-// The proof page's folder under the base path, and the query that shows the frame with nothing in its header band.
+// The proof page's folder under the base path.
 const FOLDER = 'page-kit/';
-const PLAIN = '?plain';
 
 const TITLE = 'Page kit';
-const SKIP = 'Skip to main content';
+const START = 'Start again';
+const KEEP = 'Keep it';
+const DISCARD = 'Discard it and start again';
+const KEPT = 'Kept. Nothing has changed.';
+const DISCARDED = 'Discarded. You can start again.';
+const QUESTION = 'Keep the example you made?';
+
+// The switcher's languages in its order, each by its own name; and the parts' words in each, as shared/gallery/words.ts
+// has them, reviewed: the skip link, the switcher's legend, what its status says once the page is in that language, and
+// the machine-translation note, which English has none of.
+const LANGUAGES = ['en-GB', 'zh-Hans', 'ms-MY'];
+const NAMES = { 'en-GB': 'English', 'zh-Hans': '中文', 'ms-MY': 'Bahasa Malaysia' };
+const WORDS = {
+  'en-GB': { skip: 'Skip to main content', label: 'Page language', switched: 'Page language: English.' },
+  'zh-Hans': {
+    skip: '跳至内容', label: '页面语言', switched: '页面语言：中文。',
+    note: ['机器翻译', '本页面由机器从英文翻译而来，部分措辞可能有误。', '发送电子邮件至 wording@example.org，提出更好的措辞'],
+  },
+  'ms-MY': {
+    skip: 'Langkau ke kandungan utama', label: 'Bahasa halaman', switched: 'Bahasa halaman: Bahasa Malaysia.',
+    note: ['Terjemahan mesin', 'Halaman ini diterjemahkan daripada bahasa Inggeris oleh komputer, jadi beberapa perkataan mungkin tidak tepat.', 'Cadangkan perkataan yang lebih baik melalui e-mel ke wording@example.org'],
+  },
+};
+// The note's email link: the stand-in address, and a subject naming the page in English and the language by its own name.
+const feedback = (tag) => `mailto:wording@example.org?subject=${encodeURIComponent(`Page kit translation: ${NAMES[tag]}`)}`;
+
+// The proof page's forms. Between them: the page in each scheme and each language, the question asked in each scheme,
+// and the page as a tool with the least draws it (`plain`), with no logo, one language, so no switcher, and no address
+// for better wording, so a note without its link.
+const FORMS = {
+  'page-kit': { query: '', scheme: 'light', language: 'en-GB', plain: false, asked: false },
+  'page-kit-dark': { query: '', scheme: 'dark', language: 'en-GB', plain: false, asked: true },
+  'page-kit-plain': { query: '?plain&lang=zh-Hans', scheme: 'light', language: 'zh-Hans', plain: true, asked: true },
+  'page-kit-zh-hans': { query: '?lang=zh-Hans', scheme: 'light', language: 'zh-Hans', plain: false, asked: false },
+  'page-kit-ms-my': { query: '?lang=ms-MY', scheme: 'dark', language: 'ms-MY', plain: false, asked: false },
+};
+
+const SWITCHER = '.language-switcher';
+const LANGUAGE_STATUS = '.language-status';
+const ANSWER_STATUS = '.gallery-status';
+const SKIP_LINK = 'a[href="#main"]';
+const START_BUTTON = 'main section > button';
+const KEEP_BUTTON = '.question-actions button:nth-child(1)';
+const DISCARD_BUTTON = '.question-actions button:nth-child(2)';
+const languageButton = (tag) => `${SWITCHER} button[lang="${tag}"]`;
 
 // Tab as the pack's helpers send it (tests/a11y/helpers.ts, tabKey): Option+Tab in WebKit on macOS, which reaches every
 // control there; Tab elsewhere. Declarations cannot import the helpers, which import this file.
@@ -18,51 +61,178 @@ const tabKey = (page) => `${page.context().browser()?.browserType().name() === '
 const focused = (page) => page.evaluate(() => (document.activeElement && document.activeElement !== document.body ? document.activeElement.textContent.trim() : null));
 // Whether the skip link has done its work: the address holds its fragment and the content holds focus.
 const skipped = (page) => page.evaluate(() => window.location.hash === '#main' && document.activeElement === document.querySelector('main#main'));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// What the page shows of its language: its own `lang`, the skip link, the legend, the buttons marked current and those
+// underlined, the mark that is not a fill, and the note's title; and what a page wholly in one language shows.
+const shows = (page) => page.evaluate(() => ({
+  lang: document.documentElement.lang,
+  skip: document.querySelector('a[href="#main"]').textContent,
+  label: document.querySelector('.language-switcher legend')?.textContent,
+  current: [...document.querySelectorAll('.language-switcher [aria-current="true"]')].map((e) => e.lang),
+  underlined: [...document.querySelectorAll('.language-switcher button')].filter((e) => getComputedStyle(e).textDecorationLine.includes('underline')).map((e) => e.lang),
+  note: document.querySelector('main > .notification .notification-title')?.textContent ?? null,
+}));
+const whole = (tag) => ({ lang: tag, skip: WORDS[tag].skip, label: WORDS[tag].label, current: [tag], underlined: [tag], note: WORDS[tag].note?.[0] ?? null });
+// A status line's words, its role, and whether it is drawn: an empty one has no height.
+const says = (page, selector) => page.locator(selector).evaluate((e) => ({ text: e.textContent, role: e.getAttribute('role'), drawn: e.getBoundingClientRect().height > 0 }));
+const said = (status, text) => status.text === text && status.role === 'status' && status.drawn === (text !== '');
+
+// The question raised by its button's own key, as a person raises it; then the start of sequential focus put back at the
+// top of the page, where the pack's Tab walk of the whole state begins. Where focus goes is the journey's to find.
+const ask = async (page) => {
+  await page.locator(START_BUTTON).focus();
+  await page.keyboard.press('Enter');
+  await page.locator(KEEP_BUTTON).waitFor({ timeout: READY_MILLISECONDS });
+  await page.evaluate(() => {
+    document.body.tabIndex = -1;
+    document.body.focus();
+    document.body.removeAttribute('tabindex');
+  });
+};
 
 // Each state's setup: the guard, then the page in one colour scheme, proved drawn in it before anything is measured,
 // its ground lighter than its text in light and darker in dark. With colours forced the system's own colours stand.
-const setup = (guard, colorScheme) => async ({ page }) => {
+const setup = (guard, { scheme, asked }) => async ({ page }) => {
   await guard(page);
-  await page.emulateMedia({ colorScheme });
-  await page.waitForFunction((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches && document.querySelector('h1') !== null, colorScheme, { timeout: READY_MILLISECONDS });
+  await page.emulateMedia({ colorScheme: scheme });
+  await page.waitForFunction((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches && document.querySelector('h1') !== null, scheme, { timeout: READY_MILLISECONDS });
   const drawn = await page.evaluate((s) => {
     if (matchMedia('(forced-colors: active)').matches) return true;
     const light = (c) => (/^rgb\(([^)]+)\)$/.exec(c)?.[1].split(',').map(Number) ?? [NaN]).reduce((a, v) => a + v, 0);
     const body = getComputedStyle(document.body);
     return s === 'light' ? light(body.backgroundColor) > light(body.color) : light(body.backgroundColor) < light(body.color);
-  }, colorScheme);
-  if (!drawn) throw new Error(`the proof page is not drawn in the ${colorScheme} scheme`);
+  }, scheme);
+  if (!drawn) throw new Error(`the proof page is not drawn in the ${scheme} scheme`);
+  if (asked) await ask(page);
 };
 
-const skip = {
+// What a person can do in each form, as the adaptations must keep it.
+const skip = ({ language }) => ({
   name: 'skip to the content',
   run: async ({ page }) => {
     await page.keyboard.press(tabKey(page));
-    if ((await focused(page)) !== SKIP) return false;
+    if ((await focused(page)) !== WORDS[language].skip) return false;
     await page.keyboard.press('Enter');
     return skipped(page);
   },
-};
+});
+const choose = (tag) => ({
+  name: `choose ${NAMES[tag]} on the switcher, the whole page then in it, said in its status`,
+  run: async ({ page }) => {
+    await page.locator(languageButton(tag)).click();
+    return same(await shows(page), whole(tag)) && said(await says(page, LANGUAGE_STATUS), WORDS[tag].switched);
+  },
+});
+// Where the question is not asked yet, its button is pressed first.
+const answer = (asked, button, words) => ({
+  name: `${button === KEEP_BUTTON ? 'keep' : 'discard'} the example when asked, said in its status`,
+  run: async ({ page }) => {
+    if (!asked) await page.locator(START_BUTTON).click();
+    await page.locator(button).click();
+    return (await page.locator('.question').count()) === 0 && (await focused(page)) === START && said(await says(page, ANSWER_STATUS), words);
+  },
+});
 
 // Captured with Playwright's ariaSnapshot from the gate's own build at 1280 × 800, 2026-12-24, and reviewed against
-// shared/gallery/gallery.tsx and shared/ui/: the skip link first, the banner with the stand-in logo, or empty, the
-// content under its one heading, and the footer's line.
-const snapshot = ({ logo }) => `- link "${SKIP}":
+// shared/gallery/ and shared/ui/: the skip link first; the banner with the stand-in logo and the switcher, a group named
+// by its legend, its three buttons, each in its own language, and its status, or empty; on a translated page the note, a
+// region named by its title, with its email link where there is an address; the content under its one h1, the notices,
+// each a region named by its title, then the button that asks the question, or the question, a group named by its title,
+// the safe answer first, and its status; and the footer's line. The tree does not show which language is current, which
+// `shows` reads.
+const status = (indent, words) => `${indent}- status${words ? `: ${words}` : ''}`;
+const snapshot = ({ language, plain, asked, switched = '', answered = '' }) => {
+  const words = WORDS[language];
+  const banner = plain ? '- banner' : `- banner:
+  - img "Example logo"
+  - group "${words.label}":
+    - text: ${words.label}
+${LANGUAGES.map((tag) => `    - button "${NAMES[tag]}"`).join('\n')}
+${status('    ', switched && `"${switched}"`)}`;
+  const note = !words.note ? '' : `
+  - region "${words.note[0]}":
+    - paragraph: ${words.note[0]}
+    - paragraph: ${words.note[1]}${plain ? '' : `
+    - paragraph:
+      - link "${words.note[2]}":
+        - /url: ${feedback(language)}`}`;
+  const question = asked ? `
+  - group "${QUESTION}":
+    - paragraph: ${QUESTION}
+    - paragraph: Starting again lets go of the example you made. It has not been saved.
+    - button "${KEEP}"
+    - button "${DISCARD}"` : `
+  - button "${START}"`;
+  return `- link "${words.skip}":
   - /url: "#main"
-- banner${logo ? ':\n  - img "Example logo"' : ''}
-- main:
+${banner}
+- main:${note}
   - heading "${TITLE}" [level=1]
   - paragraph: The parts the video tools share, each in every state it has. This page is opened by the accessibility checks alone.
   - paragraph: "The frame is around it: the skip link, the two bands and this column."
+  - heading "Notices" [level=2]
+  - region "This is worth knowing.":
+    - paragraph: This is worth knowing.
+    - paragraph: A fact about the page, with nothing to do.
+  - region "The example is ready.":
+    - paragraph: The example is ready.
+  - region "Check the example before you use it.":
+    - paragraph: Check the example before you use it.
+    - paragraph: It was made before your latest changes.
+    - paragraph: Make it again to bring them in.
+  - region "The example could not be made.":
+    - paragraph: The example could not be made.
+    - paragraph: Try again. Nothing you typed was lost.
+  - heading "A question before something is let go" [level=2]${question}
+${status('  ', answered)}
 - contentinfo:
   - paragraph: Page kit, for testing only`;
-
-// The proof page's forms: the whole page in each scheme, and the frame without a logo.
-const FORMS = {
-  'page-kit': { query: '', scheme: 'light', logo: true },
-  'page-kit-dark': { query: '', scheme: 'dark', logo: true },
-  'page-kit-plain': { query: PLAIN, scheme: 'light', logo: false },
 };
+
+// Everything that changes the page in a form, and the page after it (4.1.2); nothing among it moves (2.3.3).
+const interactions = (form) => [
+  ...(form.asked
+    ? [
+        { name: 'keep the example', run: ({ page }) => page.locator(KEEP_BUTTON).click(), snapshot: snapshot({ ...form, asked: false, answered: KEPT }) },
+        { name: 'discard the example', run: ({ page }) => page.locator(DISCARD_BUTTON).click(), snapshot: snapshot({ ...form, asked: false, answered: DISCARDED }) },
+      ]
+    : [{ name: 'start again', run: ({ page }) => page.locator(START_BUTTON).click(), snapshot: snapshot({ ...form, asked: true }) }]),
+  ...(form.plain
+    ? []
+    : LANGUAGES.filter((tag) => tag !== form.language).map((tag) => ({
+        name: `choose ${NAMES[tag]}`,
+        run: ({ page }) => page.locator(languageButton(tag)).click(),
+        snapshot: snapshot({ ...form, language: tag, switched: WORDS[tag].switched }),
+      }))),
+];
+
+const keeps = (form) => ({
+  content: [
+    ...(form.plain ? [] : ['.brand-logo', `${SWITCHER} legend`, ...LANGUAGES.map(languageButton)]),
+    ...(WORDS[form.language].note ? ['main > .notification .notification-title', 'main > .notification p:nth-child(2)', ...(form.plain ? [] : ['main > .notification a'])] : []),
+    'h1', '.lede p:nth-child(1)', '.lede p:nth-child(2)',
+    ...['info', 'success', 'warning', 'error'].map((kind) => `section > [data-kind="${kind}"] .notification-title`),
+    '[data-kind="warning"] p:nth-child(2)', '[data-kind="warning"] p:nth-child(3)',
+    ...(form.asked ? ['.question-title', '.question > p:nth-child(2)', KEEP_BUTTON, DISCARD_BUTTON] : [START_BUTTON]),
+    'footer .version',
+  ],
+  cues: form.plain ? [] : [`${SWITCHER} [aria-current="true"]`],
+  functions: [
+    skip(form),
+    ...(form.plain ? [] : [choose(form.language === 'en-GB' ? 'ms-MY' : 'en-GB')]),
+    answer(form.asked, KEEP_BUTTON, KEPT),
+    answer(form.asked, DISCARD_BUTTON, DISCARDED),
+  ],
+});
+
+// Everything Tab reaches in a form, in the order it must (2.4.3).
+const focusOrder = ({ language, plain, asked }) => [
+  WORDS[language].skip,
+  ...(plain ? [] : LANGUAGES.map((tag) => NAMES[tag])),
+  ...(WORDS[language].note && !plain ? [WORDS[language].note[2]] : []),
+  ...(asked ? [KEEP, DISCARD] : [START]),
+];
 
 /**
  * The page kit's states, keyboard functions and journeys, for project.mjs to join to the lobbies'.
@@ -75,41 +245,72 @@ export function pageKit({ base, guard }) {
     states: Object.entries(FORMS).map(([name, form]) => ({
       name,
       path: `${base}${FOLDER}${form.query}`,
-      setup: setup(guard, form.scheme),
+      setup: setup(guard, form),
       snapshot: snapshot(form),
-      keeps: {
-        content: [...(form.logo ? ['.brand-logo'] : []), 'h1', '.lede p:nth-child(1)', '.lede p:nth-child(2)', 'footer .version'],
-        functions: [skip],
-      },
-      // Nothing on the page changes state yet but the skip link's focus, which moves nothing by itself.
-      interactions: [],
+      keeps: keeps(form),
+      interactions: interactions(form),
     })),
     keyboardFunctions: [
-      { name: 'page-kit-skip-to-main', state: 'page-kit', steps: [{ focus: 'a[href="#main"]' }, { press: 'Enter' }], check: async ({ page }) => skipped(page) },
+      { name: 'page-kit-skip-to-main', state: 'page-kit', steps: [{ focus: SKIP_LINK }, { press: 'Enter' }], check: async ({ page }) => skipped(page) },
+      {
+        name: 'page-kit-switch-language',
+        state: 'page-kit',
+        steps: [{ focus: languageButton('zh-Hans') }, { press: 'Enter' }],
+        check: async ({ page }) => same(await shows(page), whole('zh-Hans')) && (await focused(page)) === NAMES['zh-Hans'],
+      },
+      // Asked and answered by keys alone: the question takes focus to its safe answer, one Tab before the other.
+      {
+        name: 'page-kit-keep',
+        state: 'page-kit',
+        steps: [{ focus: START_BUTTON }, { press: 'Enter' }, { press: 'Enter' }],
+        check: async ({ page }) => (await says(page, ANSWER_STATUS)).text === KEPT && (await focused(page)) === START,
+      },
+      {
+        name: 'page-kit-discard',
+        state: 'page-kit',
+        steps: [{ focus: START_BUTTON }, { press: 'Enter' }, { press: 'Tab' }, { press: 'Space' }],
+        check: async ({ page }) => (await says(page, ANSWER_STATUS)).text === DISCARDED && (await focused(page)) === START,
+      },
     ],
     journeys: [
       {
-        // The frame's order, read and focused: the band, the content under its heading, the footer, each below the one
-        // before; Tab reaches the skip link first, drawn whole inside the window, and it leads past the band.
+        // The page's order, read and focused, in every form: the band, the content, the note first where there is one,
+        // and the footer, each block below the one before or beside it in its row; Tab reaches every control in that
+        // order, the skip link first, drawn whole inside the window, and it leads past the band.
         name: 'page-kit-order',
         method: 'j-order',
         rows: ['1.3.2', '2.4.3'],
         run: async ({ page, open, record, tab }) => {
-          await open('page-kit');
-          const blocks = await page.locator('header .brand-logo, main h1, main .lede p, footer .version').evaluateAll((els) => els.map((e) => ({ what: e.getAttribute('aria-label') ?? e.textContent.trim(), top: e.getBoundingClientRect().top })));
-          const inOrder = blocks.length === 5 && blocks.every((b, i) => i === 0 || b.top > blocks[i - 1].top);
-          record('1.3.2', inOrder, `the frame reads top to bottom: ${JSON.stringify(blocks)}`);
-          await tab();
-          const first = await focused(page);
-          const whole = await page.evaluate(() => {
-            const r = document.activeElement.getBoundingClientRect();
-            const s = getComputedStyle(document.activeElement);
-            const room = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
-            return r.left - room >= 0 && r.top - room >= 0 && r.right + room <= window.innerWidth && r.bottom + room <= window.innerHeight && r.height >= 44;
-          });
-          await page.keyboard.press('Enter');
-          const led = await skipped(page);
-          record('2.4.3', first === SKIP && whole && led, `Tab reached "${first}" first, whole with its outline (${whole}); Enter put focus on the content (${led})`);
+          const read = [];
+          const walked = [];
+          for (const [state, form] of Object.entries(FORMS)) {
+            await open(state);
+            const blocks = await page.locator('header .brand-logo, header .language-switcher, main .notification, main h1, main .lede p, main h2, .question p, .question button, main section > button, footer .version').evaluateAll((els) => els.map((e) => {
+              const box = e.getBoundingClientRect();
+              return { what: (e.getAttribute('aria-label') ?? e.textContent.trim()).slice(0, 24), top: box.top, bottom: box.bottom, left: box.left };
+            }));
+            const expected = (form.plain ? 0 : 2) + (WORDS[form.language].note ? 1 : 0) + 3 + 1 + 4 + 1 + (form.asked ? 4 : 1) + 1;
+            const inOrder = blocks.length === expected && blocks.every((b, i) => i === 0 || b.top >= blocks[i - 1].bottom || (b.top < blocks[i - 1].bottom && b.left > blocks[i - 1].left));
+            read.push({ state, inOrder, blocks: blocks.map((b) => b.what) });
+            const order = focusOrder(form);
+            const reached = [];
+            let shown = false;
+            for (let i = 0; i < order.length; i += 1) {
+              await tab();
+              reached.push(await focused(page));
+              if (i === 0) shown = await page.evaluate(() => {
+                const r = document.activeElement.getBoundingClientRect();
+                const s = getComputedStyle(document.activeElement);
+                const room = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
+                return r.left - room >= 0 && r.top - room >= 0 && r.right + room <= window.innerWidth && r.bottom + room <= window.innerHeight && r.height >= 44;
+              });
+            }
+            await page.locator(SKIP_LINK).focus();
+            await page.keyboard.press('Enter');
+            walked.push({ state, ok: same(reached, order) && shown && (await skipped(page)), reached, shown });
+          }
+          record('1.3.2', read.every((r) => r.inOrder), `each form reads top to bottom: ${JSON.stringify(read)}`);
+          record('2.4.3', walked.every((w) => w.ok), `Tab from the top reached each form's controls in order, the skip link first, whole with its outline, and leading to the content: ${JSON.stringify(walked)}`);
         },
       },
       {
@@ -120,6 +321,77 @@ export function pageKit({ base, guard }) {
           await open('page-kit');
           const [title, heading] = [await page.title(), (await page.locator('h1').textContent())?.trim()];
           record('2.4.2', title === TITLE && heading === TITLE, `the proof page's title "${title}" is its heading "${heading}"`);
+        },
+      },
+      {
+        // The switcher and the question by keyboard alone. Focus passing over them changes nothing (3.2.5); a language is
+        // changed by a press alone, in the same document, focus staying on the button pressed (3.2.2); the question, once
+        // asked, has focus on its safe answer, and either answer puts it back on the button that asked (2.4.3).
+        name: 'page-kit-by-keyboard',
+        method: 'keyboard',
+        rows: ['2.4.3', '3.2.2', '3.2.5'],
+        run: async ({ page, open, record, tab }) => {
+          await open('page-kit');
+          await page.evaluate(() => { window.__sameDocument = true; });
+          const [url, pages] = [page.url(), page.context().pages().length];
+          const stayed = async () => page.url() === url && page.context().pages().length === pages && (await page.evaluate(() => window.__sameDocument === true));
+          for (let i = 0; i < focusOrder(FORMS['page-kit']).length; i += 1) await tab();
+          const untouched = same(await shows(page), whole('en-GB')) && (await page.locator('.question').count()) === 0 && (await stayed());
+          const languages = [];
+          for (const [tag, key] of [['zh-Hans', 'Enter'], ['ms-MY', 'Space'], ['en-GB', 'Enter']]) {
+            await page.locator(languageButton(tag)).focus();
+            const before = await shows(page);
+            await page.keyboard.press(key);
+            languages.push({ tag, onFocus: before.lang === tag, whole: same(await shows(page), whole(tag)), on: await focused(page), stayed: await stayed() });
+          }
+          const answers = [];
+          for (const [moves, words] of [[0, KEPT], [1, DISCARDED]]) {
+            await page.locator(START_BUTTON).focus();
+            await page.keyboard.press('Enter');
+            const first = await focused(page);
+            for (let i = 0; i < moves; i += 1) await tab();
+            const pressed = await focused(page);
+            await page.keyboard.press('Enter');
+            answers.push({ first, pressed, back: await focused(page), said: (await says(page, ANSWER_STATUS)).text === words, gone: (await page.locator('.question').count()) === 0 });
+          }
+          record('2.4.3', answers.every((a, i) => a.first === KEEP && a.pressed === [KEEP, DISCARD][i] && a.back === START && a.said && a.gone), `the question takes focus to its safe answer, and each answer gives it back to the button that asked: ${JSON.stringify(answers)}`);
+          record('3.2.2', languages.every((l) => !l.onFocus && l.whole && l.on === NAMES[l.tag] && l.stayed), `a press, never focus, changed the page's language, whole and in the same document, focus staying on the button: ${JSON.stringify(languages)}`);
+          record('3.2.5', untouched, `focus passing over every control changed nothing (${untouched})`);
+        },
+      },
+      {
+        // The two status lines: in the page and empty from the start, on a page opened in another language too, since no
+        // one pressed anything; said, shown and in the new language on a change, focus left where it was; nothing on a
+        // press that changes nothing; and the question's answer said, then taken away when it is asked again.
+        name: 'page-kit-status',
+        method: 'j-forms',
+        rows: ['4.1.3', 'SUP05'],
+        run: async ({ page, open, record }) => {
+          const opening = [];
+          for (const state of ['page-kit-zh-hans', 'page-kit-ms-my', 'page-kit']) {
+            await open(state);
+            opening.push({ state, empty: said(await says(page, LANGUAGE_STATUS), '') && said(await says(page, ANSWER_STATUS), '') });
+          }
+          const press = async (tag, words) => {
+            await page.locator(languageButton(tag)).click();
+            const line = await says(page, LANGUAGE_STATUS);
+            return { tag, line, ok: said(line, words) && (await focused(page)) === NAMES[tag] };
+          };
+          const changed = [await press('zh-Hans', WORDS['zh-Hans'].switched), await press('ms-MY', WORDS['ms-MY'].switched)];
+          const repeated = await press('ms-MY', '');
+          changed.push(await press('en-GB', WORDS['en-GB'].switched));
+          const answered = [];
+          for (const [button, words] of [[KEEP_BUTTON, KEPT], [DISCARD_BUTTON, DISCARDED]]) {
+            await page.locator(START_BUTTON).click();
+            const asked = await says(page, ANSWER_STATUS);
+            await page.locator(button).click();
+            const line = await says(page, ANSWER_STATUS);
+            answered.push({ line, ok: said(asked, '') && said(line, words) });
+          }
+          const ok = opening.every((o) => o.empty) && changed.every((c) => c.ok) && repeated.ok && answered.every((a) => a.ok);
+          const evidence = JSON.stringify({ opening, changed, repeated, answered });
+          record('4.1.3', ok, `each change is said once in a status that was there and empty, and a press that changes nothing says nothing: ${evidence}`);
+          record('SUP05', ok, `each press reports its result, the language chosen and the question's answer: ${evidence}`);
         },
       },
     ],
