@@ -9,7 +9,9 @@
 import { readFileSync } from 'node:fs';
 
 /* global document, window, matchMedia, getComputedStyle, MutationObserver, localStorage -- in the callbacks page.evaluate runs in the browser */
-const PORT = 4181;
+// The gate's own port, or the run's A11Y_PORT, which the runner hands to every child: two checkouts on one machine can
+// then run their gates at once (as RE in Schools', UVT-24).
+const PORT = Number(process.env.A11Y_PORT || 4181);
 // How long a journey waits for the page, and for the status line to settle after a press or a restore before it is
 // read (VNG-4): the test harness's own waits, chosen to cover a slow machine, not the page's timing.
 const READY_MILLISECONDS = 5_000;

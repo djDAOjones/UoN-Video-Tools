@@ -71,6 +71,27 @@ export const WHERE: Readonly<Record<string, string>> = {
   'form.problems.tooTallLine': 'Step 1, under a line’s field, in the rare case that its letters and the other lines’, with their accents, are too tall together',
   'form.problems.noLetters': 'Step 1, under a field, when the device has no typeface for a character typed in it',
   'form.problems.said': 'Not seen: read out by screen readers when a field with a problem is left',
+  'graphic.preview.empty': 'Step 2, in place of the picture of the graphic, before a name is typed',
+  'graphic.preview.blocked': 'Step 2, in place of the picture of the graphic, while what is typed does not fit',
+  'graphic.preview.alt': 'Not seen: the text read out by screen readers for the picture of the graphic',
+  'graphic.preview.ground': 'Step 2, under the picture of the graphic, which stands on a pattern of light and dark squares',
+  'graphic.preview.motion': 'Step 2, under the picture of the graphic, when a video is chosen',
+  'graphic.make.start': 'Step 3, the main button of the page',
+  'graphic.make.cancel': 'Step 3, a button beside the progress bar while the graphic is being made',
+  'graphic.make.working': 'Step 3, over the progress bar, and read out by screen readers when the work starts',
+  'graphic.make.share': 'Step 3, beside the progress bar, and read out by screen readers now and then',
+  'graphic.make.tellMe': 'Step 3, a box to tick, under the button, on when the page opens',
+  'graphic.make.ready': 'Step 3, when the graphic has been made, shown and read out by screen readers',
+  'graphic.make.saveVideo': 'Step 3, the main button once a video has been made',
+  'graphic.make.saveStill': 'Step 3, the main button once a still picture has been made',
+  'graphic.make.again': 'Step 3, after the form is changed once a graphic has been made',
+  'graphic.make.stopped': 'Step 3, after the form is changed while a graphic is being made, shown and read out by screen readers',
+  'graphic.make.cancelled': 'Step 3, after the person stops the work, shown and read out by screen readers',
+  'graphic.make.failed': 'Step 3, when the work fails, shown and read out by screen readers',
+  'graphic.make.failedLarge': 'Step 3, when the work fails at the larger size, shown and read out by screen readers',
+  'graphic.make.noEncoder': 'Step 3, when the browser cannot make a transparent video, shown and read out by screen readers',
+  'graphic.make.noEncoderLarge': 'Step 3, when the browser cannot make a transparent video at the larger size, shown and read out by screen readers',
+  'graphic.make.problems': 'Step 3, the heading over a list of links to the fields with a problem, after the main button is pressed',
 }
 
 /** What a translator needs to know of a message, by its key; a key not here needs nothing beyond its placeholders. */
@@ -91,6 +112,19 @@ export const NOTES: Readonly<Record<string, string>> = {
   'form.output.help': 'Clipchamp is the name of a video editor and PNG of a kind of picture file: keep both as they are.',
   'form.size.uhd': 'The usual name of a size of video, 3840 by 2160 pixels.',
   'form.size.hd': 'The usual name of a size of video, 1920 by 1080 pixels.',
+  'graphic.preview.ground': 'The usual way picture editors show that a part of a picture is transparent.',
+  'graphic.make.start': 'A button, so short.',
+  'graphic.make.cancel': 'A button, so short.',
+  'graphic.make.working': 'No full stop: it is also the bar’s label.',
+  'graphic.make.tellMe': 'Turning it off stops only the news of how far the work has got; the end is always read out.',
+  'graphic.make.ready': 'MB is megabytes, the size of the file.',
+  'graphic.make.saveVideo': 'A button, so short.',
+  'graphic.make.saveStill': 'A button, so short.',
+  'graphic.make.again': 'A file already saved is not touched.',
+  'graphic.make.failedLarge': 'HD is the name of the button for the smaller size: keep it as it is.',
+  'graphic.make.noEncoder': 'Chrome is the name of a web browser: keep it as it is.',
+  'graphic.make.noEncoderLarge': '4K and HD are the names of the two buttons for the size, and Chrome of a web browser: keep them as they are.',
+  'graphic.make.problems': 'A heading, so no full stop. The list may hold one problem or several.',
 }
 
 /** What each placeholder holds, for the note that says to keep it as written. */
@@ -105,6 +139,12 @@ const PLACEHOLDERS: Readonly<Record<string, string>> = {
   field: 'the field’s label, such as Name or Line 1',
   problem: 'the whole message about the problem',
   letters: 'the characters that cannot be drawn, usually one',
+  words: 'what the person typed, the name first',
+  length: 'a number of seconds',
+  held: 'a number of seconds',
+  percent: 'a whole number, 0 to 100',
+  file: 'the file’s name, such as name-graphic-4k.webm',
+  megabytes: 'a number, such as 1.8',
 }
 
 /**

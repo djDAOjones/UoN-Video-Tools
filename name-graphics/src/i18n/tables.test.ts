@@ -68,6 +68,27 @@ describe('the English table', () => {
       'form.problems.tooTallLine',
       'form.problems.noLetters',
       'form.problems.said',
+      'graphic.preview.empty',
+      'graphic.preview.blocked',
+      'graphic.preview.alt',
+      'graphic.preview.ground',
+      'graphic.preview.motion',
+      'graphic.make.start',
+      'graphic.make.cancel',
+      'graphic.make.working',
+      'graphic.make.share',
+      'graphic.make.tellMe',
+      'graphic.make.ready',
+      'graphic.make.saveVideo',
+      'graphic.make.saveStill',
+      'graphic.make.again',
+      'graphic.make.stopped',
+      'graphic.make.cancelled',
+      'graphic.make.failed',
+      'graphic.make.failedLarge',
+      'graphic.make.noEncoder',
+      'graphic.make.noEncoderLarge',
+      'graphic.make.problems',
     ])
     for (const { key, english: text } of english) expect(text.trim(), key).not.toBe('')
   })
@@ -84,6 +105,10 @@ describe('the English table', () => {
       ['form.problems.tooLongMove', ['over']],
       ['form.problems.noLetters', ['letters']],
       ['form.problems.said', ['field', 'problem']],
+      ['graphic.preview.alt', ['style', 'words']],
+      ['graphic.preview.motion', ['length', 'held']],
+      ['graphic.make.share', ['percent']],
+      ['graphic.make.ready', ['file', 'megabytes']],
     ])
   })
 })

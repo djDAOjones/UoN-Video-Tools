@@ -26,7 +26,6 @@
 
 - [!] UVT-5 — The colleagues' first round: who checks zh-Hans and ms-MY, the first request, the answers merged — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: the owner's choice of colleagues
 - [~] UVT-19 — The translators' page: a self-contained HTML request, emailed, that keeps their work through long sessions and returns their answers to `merge`; returned files kept privately as the history — since 2026-12-11
-- [ ] UVT-30 — Name Graphics' form in Chinese and Malay: the machine drafts of its 25 new messages taken into the shared register, unreviewed, before the form lands — since 2026-12-24 — (from: PLAN-23, 2026-12-24)
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
 
@@ -48,9 +47,17 @@
 
 ### The gate's speed — the owner's word of 2026-12-23
 
-- [!] UVT-24 — The gate made faster: RE in Schools' 305 accessibility tests, 12 of the gate's 19 minutes on CI, run side by side, no test deleted or skipped — since 2026-12-23 — (from: PLAN-19, 2026-12-23) — blocked: the owner's word on the first run's one unexplained hang
+- [~] UVT-24 — The gate made faster: RE in Schools' 305 accessibility tests, 12 of the gate's 19 minutes on CI, run side by side, no test deleted or skipped — since 2026-12-23 — (from: PLAN-19, 2026-12-23)
 
 ### The repository's history — the owner's word of 2026-12-12 — CLOSED 2026-12-17
+
+### The shared base — the owner's word of 2026-12-24
+
+- [ ] UVT-25 — The page kit in `shared/`: the frame, theme, base styles, notices, question, language switcher and numbered step, each proved at AAA on a page only the gate opens — since 2026-12-24 — (from: PLAN-20, 2026-12-24)
+- [ ] UVT-26 — RE in Schools and the lobbies on the page kit, their own versions deleted — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: UVT-24, UVT-25
+- [ ] UVT-27 — The University's brand once, in `shared/brand/uon/`: the comparison with the Finisher's copies replaced by fixed digests, so VH-260 can delete them — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: UVT-24
+- [ ] UVT-28 — The brand packs in `shared/brand/`: the neutral pack added, the University's made one pack every tool reads — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: VH-260, VNG-7
+- [ ] UVT-29 — The engine's map: file by file, what of the Finisher goes to `shared/` and what stays, before VH-250's step 3 — since 2026-12-24 — (from: PLAN-20, 2026-12-24)
 
 ## Next
 

@@ -10,7 +10,9 @@
 // request for a host but the page's server, so whatever a check presses or clicks reaches nothing outside the machine.
 // Features live in project/a11y/coverage.json, with their evidence.
 /* global document, window, getComputedStyle, localStorage, navigator, setTimeout -- in the callbacks page.evaluate runs in the browser */
-const PORT = 4180;
+// The gate's own port, or the run's A11Y_PORT, which the runner hands to every child: two checkouts on one machine
+// can then run their gates at the same time (UVT-24). Not 4190: browsers refuse it.
+const PORT = Number(process.env.A11Y_PORT || 4180);
 // The Pages base path, as the deploy workflow derives it from the repository's name; serve-lobby.mjs reads the same.
 const base = process.env.BASE_PATH || '/UoN-Video-Tools/';
 
