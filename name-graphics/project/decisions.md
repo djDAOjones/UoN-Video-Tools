@@ -19,6 +19,36 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-8 — The logo takes the person's colours in high-contrast mode only
+
+**Decision:** At 10:16 in the chat "Questions needing answers": for people who use high-contrast mode, the logo on the page takes their chosen colours so it stays visible, though the brand rule says it is never recoloured; is this allowed? "Yes, high contrast only": everyone else sees the normal logo. Because, as he was told, this fits his ruling that the tools must be fully accessible.
+**Rationale:** Recorded under PLAN-31. The other choices were never to recolour it, going back to a fixed picture, or to hold it for the brand team. Read at 85b6b6cb, not in a browser: the logo is filled with the band's text colour, white in both schemes, so only forced colours change it.
+**Reviewed:** VNG-8.A3
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — VNG-7 — The University style's font, name and place as the opening style are kept
+
+**Decision:** At 10:17 in the chat "Questions needing answers": asked to tick any of the builders' choices for the University style that he wants changed, "Keep them all": names drawn in the device's own Arial; the style called "Blue bar with logo"; and the University version opening on this style, the neutral ones after it. Because, as he was told, he can still change them when he sees the preview after the push.
+**Rationale:** Recorded under PLAN-31. He was told that Arial is the brand's stated substitute, Circular not being allowed in a public repository, and that the name was chosen so as not to name the University in other builds. VNG-7.A2 also speaks of an open face of Arial's widths and of Chinese text, which the question did not name. VNG-7.A1, A5 and A6 were not asked and stay open.
+**Reviewed:** VNG-7.A2, VNG-7.A3, VNG-7.A4
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — VNG-8 — The report's message may go into the email; the contact, the help links and the statement's status
+
+**Decision:** At 02:16 in the chat "Questions needing answers": the message a person types may be put into the email that opens ("Yes, allow it"), only for this message and only by that button, the words beside it saying so; problem reports, accessibility barriers and opinions go to the "Learning content team"; the help links are "Both, labelled"; the statement's draft says "Partially compliant". Because the Finisher already does the first, and its address serves all three.
+**Rationale:** Recorded under PLAN-28; the parent's PLAN-26 says where the choices were read. He was told: an email app that is a website receives the message when "Open email app" is pressed, before Send, and the signed rule says nothing typed leaves the device; the address is the Finisher's, opinions coming by email, a form possible later; "Staff:" goes to the Creators team and "Students:" to Self Service; the status is with WCAG 2.2 AA, the reasons listed, he is named as its reviewer once he has read it, he reads the whole statement before it goes live, and it is settled only after the attended run. These answer the item's six questions. The item's recommendation also narrowed the page's opening promise that nothing typed is uploaded; the question he answered did not say so. The signed wording is wish VNG-8.2.
+**Supersedes:** none
+**Deferred:** VNG-8
+
+## 2026-12-24 — VNG-12 — The register's milestone stays open for an attended accessibility run
+
+**Decision:** At 09:23 in the chat "Questions needing answers": asked about the two finished milestones still open for want of an attended accessibility run, "Keep open for the runs": Name Graphics' translation register closes at its next attended run. Because it asks no extra work now.
+**Rationale:** Recorded under PLAN-28; the parent's PLAN-26 says where the choices were read. Closing both by exception would have had the record say they closed without the run. The Finisher's half is VH-247, in its ledger. This answers the question in the item and in wish VNG-12.2.
+**Supersedes:** none
+**Deferred:** VNG-12
+
 ## 2026-12-24 — VNG-19 — VNG-19 ships: the switch is on for a Mac, and the results are the same
 
 **Decision:** VNG-19 ships, its criteria met: `CHROMIUM` in `tests/a11y/playwright.config.ts` carries `--disable-best-effort-tasks` on a Mac and nothing elsewhere. Because one whole run with it gave the same 529 results and 115 rows as the lander's run without it.

@@ -30,7 +30,7 @@ changes.
 | UVT-12, UVT-13, UVT-18, UVT-23, open | carried on as RES-1, RES-2, RES-3, RES-4, with their dates, marks and blockers; retired here by the founding decision's `Retired` field, which says which became which |
 | UVT-26, RE in Schools and the lobbies on the page kit | the lobbies' part stays UVT-26; the tool's part becomes RES-5, with the blockers UVT-26 has that day (UVT-24 and UVT-25 on `land-PLAN-20-1`) |
 | UVT-24, UVT-27 | stay the parent's, their changes in `re-schools/` landed before step 2; if UVT-24's watch on the stopped tests is still open then, the mending of them goes over as the next free RES item and UVT-24 keeps the gate's time |
-| 19 wishes that change only the tool: UVT-12.1 to .4, .7, .8, .10, .13, .14; UVT-13.2 to .7, .10; UVT-14.1; UVT-18.1, .2 | moved word for word with the IDs they have |
+| 17 wishes that change only the tool: UVT-12.1 to .4, .7, .8, .10, .13, .14; UVT-13.2 to .7, .10; UVT-14.1 | moved word for word with the IDs they have |
 | 14 wishes that change `shared/`, the lobby, the root or its Git hooks, another tool or pm-skills: UVT-12.5, .6, .11, .16, .17, .18, .19; UVT-13.1, .8, .9; UVT-14.2; UVT-16.2; UVT-24.1, .2 (and UVT-24.3 once it lands) | stay |
 | Decisions: PLAN-17 and those of UVT-12, 13, 18, 23 and 24 | stay, unedited; the new rules carry the owner's standing rulings in a line each, citing them |
 | Item files UVT-13.md and UVT-18.md | stay as history; RES-2.md and RES-3.md are written fresh with the criteria and steps still open, and name the old file for the rest |

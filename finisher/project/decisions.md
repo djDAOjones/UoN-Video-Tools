@@ -24,6 +24,56 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-264 — Opened: the statement says only what is true today of the Chinese and Malay
+
+**Decision:** At 10:16 in the chat "Questions needing answers": the public statement says "We are asking colleagues who speak each language to check them"; may it be changed to say only what is true today? "Yes, correct it". VH-264 carries it. Because he has not chosen anyone yet.
+**Rationale:** Recorded under PLAN-30. He was told it would say something like "No one who speaks them has checked them yet, so some words may be wrong.", and change back once colleagues are asked. Both editions, all three languages: `src/i18n/en-GB.ts`, `index.html` and the parent's register. Wish VH-250.3 is promoted to VH-264; the parent's wish PLAN-29.1 holds the drafts. The wait for VH-250's step 6b is the sprint lead's ordering, not his.
+**Supersedes:** none
+**Deferred:** VH-264
+
+## 2026-12-24 — VH-263 — If a try confirms Chrome empties the file, the Save box stays and the promise is reworded
+
+**Decision:** At 10:16 in the chat "Questions needing answers": should a test on a copy confirm that Chrome's Save box empties an original picked there before the Finisher can stop it, "Keep the box, reword": people still choose where to save, and the page's promise that the original is never changed is reworded to warn against saving over it. Because people can then still choose where to save.
+**Rationale:** Recorded under PLAN-30. He was told that this comes from reading Chrome's code and that nobody has tried it. The test on a copy remains outstanding (the chat's 09:26 reply asked him to try it); the rewording depends on its confirming. The other choices were the Downloads folder only, or choosing a folder with the name checked first, safer but more to build. A signed line the rewording touches is his to land. Wish VH-263.1 carries it, and the parent's UVT-45.1 cites this.
+**Supersedes:** none
+**Deferred:** VH-263
+
+## 2026-12-24 — VH-250 — The picture's frame-by-frame allowance is accepted, and he watches one recording
+
+**Decision:** At 10:17 in the chat "Questions needing answers": the moved video code's picture was compared frame by frame with a 3 dB allowance, three test videos passing only because of it, sound and timing still matching exactly: "Accept, and I'll watch one": he puts one real recording through the Finisher after the push and watches it. Because the Mac's encoder gives slightly different picture data every time, even with unchanged code.
+**Rationale:** Recorded under PLAN-30. The other choice was to prove it exactly first, with an encoder that repeats itself: stricter, but more test time on his Mac. His watch is wish VH-250.7.
+**Reviewed:** VH-250.A9
+**Supersedes:** none
+**Deferred:** VH-250
+
+## 2026-12-24 — VH-251 — While it is rebuilt, fixes only; with no script, the name and a sentence; Carbon's look
+
+**Decision:** At 02:15 in the chat "Questions needing answers": while the new Finisher is built, today's takes fixes only, with no new features ("Yes, fixes only"); a page that cannot run its script may show only the tool's name and one sentence ("Yes, name and sentence"); the buttons, fields and menus may take Carbon's look, keeping the same words, order and University colours ("Yes, Carbon's look"). Because nothing then has to be built twice, and the tool cannot work without its script.
+**Rationale:** Recorded under PLAN-27; the parent's PLAN-26 says where the choices were read. He was told that new features wait for the rebuilt version, about 20 commits of work; and that Carbon's look matches Name Graphics and uses ready-made parts, its shapes and spacing a little different from today's.
+**Supersedes:** none
+**Deferred:** VH-251
+
+## 2026-12-24 — VH-241 — The "Report a problem" box stays near the top of a wide window
+
+**Decision:** At 09:23 in the chat "Questions needing answers": the box now sits near the top of a wide window; keep it there? "Keep it at the top". Because nothing then jumps when its details open.
+**Rationale:** Recorded under PLAN-27; the parent's PLAN-26 says where the choices were read. The other choice was to centre it again, which looks more balanced but jumps upwards when the details open. This answers VH-241's open question; there is nothing to build.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — VH-247 — The editions' and register's milestone stays open for an attended accessibility run
+
+**Decision:** At 09:23 in the chat "Questions needing answers": asked about the two finished milestones still open for want of an attended accessibility run, "Keep open for the runs": the Finisher's closes at its next attended run. Because it asks no extra work now.
+**Rationale:** Recorded under PLAN-27; the parent's PLAN-26 says where the choices were read. He was told that each closes at its tool's next attended run, that the Finisher's cannot run properly until it is rebuilt, and that closing by exception would have the record say they closed without the run. Name Graphics' half is in its ledger.
+**Supersedes:** none
+**Deferred:** VH-252
+
+## 2026-12-24 — VH-262 — The log keeps a caught error's kind alone
+
+**Decision:** At 09:25 in the chat "Questions needing answers": when something goes wrong, may the log keep only the kind of error, not the error's own words? "Yes, kind only". Because those words can contain something a person typed, which would then end up in a problem report.
+**Rationale:** Recorded under PLAN-27; the parent's PLAN-26 says where the choices were read. The cost he was told of: less detail when working out a fault. This answers VH-262's open question, so its first commit may start beside the parent's UVT-42.
+**Supersedes:** none
+**Deferred:** VH-262
+
 ## 2026-12-24 — VH-250 — Step 6b stores and saves through the shared code, under the names a browser already files the Finisher's jobs by
 
 **Decision:** The Finisher uses UVT-34's working store, retained results, cancellation, wake lock, watchdog and save, and its own copies are deleted. The store's folder and lock names, fixed until now in `opfs.ts`, are in `src/config/job-store.ts`, unchanged. `src/media/save.ts` keeps the finished file's name and what the file picker is told.

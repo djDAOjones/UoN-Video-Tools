@@ -34,6 +34,70 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — PLAN-24 — The 11 items opened on the go-wide message stand
+
+**Decision:** At 10:16 in the chat "Questions needing answers": the lead treated the go-wide message it drafted as his own instruction and opened 11 items under it that he had not approved one by one; are you happy for them to stand? "Yes, they stand". The record takes the 11 to be UVT-38 to UVT-44, UVT-45, the Finisher's VH-263 and Name Graphics' VNG-18 and VNG-19. Because, as he was told, the mends and speed-ups are finished and the page parts planned, not built.
+**Rationale:** He was told of them as seven shared page parts, two mends to saving and two speed-ups to Name Graphics' tests, the finished ones in the batch waiting for his push; the question named no ID. The other choices were to keep the finished ones only, or to hear all 11 first. This answers PLAN-24.A1 as far as the question went, for these items: it is no new yes to every allowance in that message. UVT-36, also begun under it, was not among the 11 he was told of, so this does not cover it. Recorded under PLAN-29.
+**Reviewed:** PLAN-24.A1
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — UVT-37 — Signed: the test that compared the two copies of the language code is retired
+
+**Decision:** At 10:17 in the chat "Questions needing answers": told that his rule is that no test is deleted, and that one test file of 33 checks is being removed because its only job was comparing two copies of the language code, of which there is now one: "Yes, retire it". Because there is nothing left for it to compare.
+**Rationale:** He was told that the record lists what covers each check now, which UVT-37's notes hold, and that the removal is in the batch waiting for his push; the other choice, keeping it, would have rebuilt the batch and kept the Finisher's second copy of the code. This is the exception the contract's rule 7 needs, for `scripts/shared-language.test.mjs` alone.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — PLAN-26 — The sprint goes on for 100 more wakes; the push and the trial are his to run
+
+**Decision:** At 09:25 in the chat "Questions needing answers": "Go, 100 more wakes". He runs the push of the green stack ("Yes, I'll run it"), pushes one trial branch so GitHub runs the full check, UVT-24 ("Yes, I'll run it"), and opens a new sprint lead ("Yes, I'll open one"). At 02:19, "Yes, I'll do both" to pausing OneDrive syncing and closing Spotify for that day; at 09:23, "Yes, when it's ready" to running the one push command for the signed wording when the lead sends it. The lead asked because it had passed 100 wakes and stopped giving out work.
+**Rationale:** He was told that work restarts on the Finisher's saving code, the University name style and the shared page kit, and that the lead asks again after 100 more; that the push was 154 commits, all four parts green, a clean fast-forward, with his signed wording and two rule lines keeping the sound files protected in their new place, and that it republishes the preview; that the trial can only read the repository and publish nothing, the code being visible. He gave 28 answers in that chat, read for this record from the questions and choices of Claude Code session `d219d19c`; each choice bore "(Recommended)" but UVT-5's. The rest are in the entries below and their items, and in the Finisher's and Name Graphics' ledgers (PLAN-27, PLAN-28). At 10:17, asked why main had not moved, he chose "I'm away from the Mac": the push waits until he is back, and nothing here is decided by it.
+**Supersedes:** none
+**Deferred:** UVT-24
+
+## 2026-12-24 — UVT-13 — Signed: an exception for playing the maker's recording back; the run's evidence stays in the repository
+
+**Decision:** At 02:18 in the chat "Questions needing answers": "Yes, sign the exception", to WCAG 1.2.2, 1.2.3, 1.2.5 and 1.2.8 for playback on the page only; the full run's evidence is kept "In the repository", one evidence folder allowed past the media check and nothing else. Because the recording is the maker's own and the tool cannot write these for it.
+**Rationale:** The question: the page plays the maker's own recording back without captions, a transcript or audio description; does his ruling that captions on a finished video are the maker's job cover that too? On the evidence he was told that the safety check which keeps partner media out of the public repository refuses picture files there, that the run uses placeholder media, and that its results can then be applied to the record. This answers what the entry of 2026-12-23 left to him. The check's change and the coverage file's media rows are UVT-13's step 3, not made here.
+**Supersedes:** none
+**Deferred:** UVT-13
+
+## 2026-12-24 — UVT-18 — On Xerte the media is encrypted behind a password, and the upload waits for the full accessibility run
+
+**Decision:** At 02:18 in the chat "Questions needing answers": for the organisations' media on Xerte, "Encrypt with a password"; on whether the preview's accessibility exception also covers Xerte, "No, wait for the run". Because Xerte has no sign-in, and a password that only hides the page leaves every file open by its address.
+**Rationale:** He was told that the media files are scrambled in the zip and unlocked in the browser by a password he gives the team, that this needs building, and that anyone given the password can still copy the files; and that Xerte is the tool's main public home, its upload waiting for new music anyway. He did not choose a public link, put to him as changing the rule "never a public host"; wish UVT-12.10 stands. No password goes in the source (the profile's Secrets line). Wishes UVT-18.1 and UVT-18.2 are retired; the item carries the building.
+**Supersedes:** none
+**Deferred:** UVT-18
+
+## 2026-12-24 — UVT-28 — The University's brand pack in `shared/` may go onto main
+
+**Decision:** At 02:15 in the chat "Questions needing answers": may the University's brand pack in `shared/` go onto main? "Yes, go ahead": it lands once its checks pass and the work it depends on is on main. Because, as he was told, every colour is identical and the logo, the Lora font and its licence are untouched.
+**Rationale:** The question said he had asked to review this first, and that the chat had checked it: the pack only adds second names for the band and logo sizes, so all the tools can read one copy. This answers the question of the University's brand pack and no other: the review of the other protected files' move stays with wishes PLAN-20.3 and PLAN-23.2. UVT-28 still waits for VNG-7.
+**Supersedes:** none
+**Deferred:** UVT-28
+
+## 2026-12-24 — UVT-26 — RE in Schools may take the shared look before his accessibility run, and the move may start once the likely mend is on main
+
+**Decision:** At 09:25 in the chat "Questions needing answers": may RE in Schools take the shared look before his attended accessibility run? "Yes, before the run". May the move to the shared page parts start once the likely fix for the stopping tests is on main? "Yes, start then", UVT-24's ten-run watch carrying on alongside. Because his run then tests the page people will use.
+**Rationale:** The look he was told of: each step a bordered panel, notices with a coloured bar and no icon, a fine line under the header and above the footer. The other choice on the start was to wait for all ten clean check runs, three then done; the likely fix was in the batch he was about to push. Wish PLAN-25.3 is retired. UVT-26 still waits for UVT-25.
+**Supersedes:** none
+**Deferred:** UVT-26, UVT-24
+
+## 2026-12-24 — UVT-38 — The kit's choices with an explanation, a swatch or a locked state are buttons
+
+**Decision:** At 09:25 in the chat "Questions needing answers": some choices have a line of explanation, a colour swatch or a locked state; built as buttons, or as the browser's own radio buttons? "Buttons". Because they can be built now and pass the accessibility check.
+**Rationale:** PLAN-25 left this to him (wish PLAN-25.2, retired). The radios would have matched today's Finisher, but the check wrongly fails them until pm-skills is mended (wish UVT-11.1), so the work would have waited. UVT-38 builds them as its notes set out.
+**Supersedes:** none
+**Deferred:** UVT-38
+
+## 2026-12-24 — UVT-11 — A tool's link back to a lobby goes to the lobby that lists it
+
+**Decision:** At 09:23 in the chat "Questions needing answers": where should a tool's link back to a lobby go? "The lobby that lists it": a staff edition links to the staff lobby and a student edition to the student one. Because students are then never shown the staff side.
+**Rationale:** He had suggested that each tool link back to a lobby. The other choices were the student lobby only, or leaving it. Building it is wish UVT-11.5, a line not yet committed when this was written; this entry adds none for it, on the sprint lead's word.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-24 — The tests' browser on a Mac leaves its lowest-priority work undone, the likely cause of the stops
 
 **Decision:** RE in Schools' accessibility tests start Chromium with `--disable-best-effort-tasks` on a Mac, in `re-schools/tests/a11y/playwright.config.ts`; no test, limit or check changes. The item and its watcher stay until ten of the lander's gates have passed with it and no stop caught. Because both stops caught show the page's drawing waiting while a low-priority thread draws a letter.
