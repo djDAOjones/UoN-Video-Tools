@@ -32,7 +32,7 @@
     },
     "moving-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css, and the page kit's through lobby/kit.scss) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and nothing changes but on a press, or as a file is dragged over the file picker"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css, and the page kit's through lobby/kit.scss) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and nothing changes but on a press, as focus leaves an open help tip or a title typed too long, as the page's address comes to name an opening panel, or as a file is dragged over the file picker"
     },
     "authentication": {
       "state": "absent",
@@ -44,11 +44,11 @@
     },
     "timers": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx has no time limit or session: its one script (lobby/page-script.ts) sets no timer; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) sets no timer either"
+      "evidence": "lobby/Lobby.tsx has no time limit or session: its one script (lobby/page-script.ts) sets no timer; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has no time limit either: its one timer, of no length, closes a help tip once the press that left it is over (shared/ui/help-tip.tsx)"
     },
     "interruptions": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) speaks only in two polite statuses, each answering what the person just did: no alert or update interrupts; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) interrupts with nothing either: its polite statuses, three on the first page, one on the progress bar's and one on the file picker's, each answer a press, a field left or a file dropped, and the one on the mends' own page is there from the start and never changes, Carbon's count slot beside each field, an alert, stays empty, the file picker's alert says why a file just dropped was refused, or says it again in the language just chosen, and its question appears only when its button is pressed, or, on the mends' own page, is there from the start"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) speaks only in two polite statuses, each answering what the person just did: no alert or update interrupts; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) interrupts with nothing either: its polite statuses, three on the first page and one each on the progress bar's, the file picker's, the opening panel's and the help tip's, each answer a press, a field left or a file dropped, and the one on the mends' own page is there from the start and never changes, the words of a help tip are read out politely as its button opens them, Carbon's count slot beside each field, an alert, stays empty, the file picker's alert says why a file just dropped was refused, or says it again in the language just chosen, and its question appears only when its button is pressed, or, on the mends' own page, is there from the start"
     },
     "pointer-gestures": {
       "state": "present",
@@ -60,11 +60,11 @@
     },
     "hover-focus-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx shows no content on hover or focus: no title attribute or tooltip; the :hover rules of lobby/lobby.css change only a tile's border, background and underline; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) shows nothing on hover or focus either: no title attribute or tooltip, its buttons change only their colours, and its skip link, drawn when focused, is the control itself"
+      "evidence": "lobby/Lobby.tsx shows no content on hover or focus: no title attribute or tooltip; the :hover rules of lobby/lobby.css change only a tile's border, background and underline; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) shows nothing on hover or focus either: no title attribute or tooltip, its help tips open by a press alone, its buttons change only their colours, and its skip link, drawn when focused, is the control itself"
     },
     "keyboard-shortcuts": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) listens for no key: its buttons and links answer the browser's own Enter and Space; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) listens for no key either: its buttons answer the browser's own Enter and Space, its checkboxes Space, its links Enter, its lists the browser's own choosing keys, and its fields and text areas its own typing and editing keys, Enter starting a line in a text area"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) listens for no key: its buttons and links answer the browser's own Enter and Space; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) listens for one key alone, no character: Escape, which closes an open help tip (shared/ui/help-tip.tsx); its buttons and its opening panels' summaries answer the browser's own Enter and Space, its checkboxes Space, its links Enter, its lists the browser's own choosing keys, and its fields and text areas its own typing and editing keys, Enter starting a line in a text area"
     },
     "user-input": {
       "state": "present",
