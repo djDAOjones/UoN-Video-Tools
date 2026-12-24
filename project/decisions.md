@@ -34,6 +34,18 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-45 — A save neither writes to nor removes a file it could not read
+
+**Decision:** In `shared/media/save.ts`, only `NotFoundError` means nothing is at the chosen destination. Any other failure to read it ends the save there before anything is written, so the file is neither written to nor removed; the result goes by the download route, or the save is cancelled if the person stopped it or the browser reported the read as aborted. Because a file that cannot be read cannot be told from one the person has, nor from the source file.
+
+**Rationale:** The save took every failed read as "nothing there", so stopping it removed the file, and the check that refuses the source file let it through. Writing to the file and only leaving out the removal was set aside: the source is never modified (the Finisher's rules), and the check that refuses the source needs the read. The download route is the one a failed picker already takes, so no word on the page is new. The cost: an empty file the picker made and could not then read is left behind, beside the download. It does not cover a file the save picker has already emptied, which is wish UVT-45.1, the owner's to choose. The Finisher's copy is mended the same way by its VH-263, in the same push.
+
+**Assumption:** UVT-45.A1 — opened from wish UVT-34.1 on the owner's go-wide word of 2026-12-24, without his own word for it — undo: revert the item's commits and restore the wish
+
+**Supersedes:** none
+
+**Deferred:** none
+
 ## 2026-12-24 — UVT-34 — The Finisher's encoding, storing and saving code added to `shared/`, every setting an argument
 
 **Decision:** Ten of the Finisher's files, and the general parts of `probe.ts`, `preflight.ts`, `save.ts` and `branding.ts`, are added to `shared/media/` and `shared/core/media/` under neutral names, each setting a required argument; the Finisher keeps its own copies until VH-250's step 6. Because general code starts in `shared/` (PLAN-20).

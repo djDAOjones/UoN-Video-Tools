@@ -24,6 +24,18 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-263 — A save neither writes to nor removes a file it could not read
+
+**Decision:** In `src/media/save.ts`, only `NotFoundError` means nothing is at the chosen destination. Any other failure to read it ends the save there before anything is written, so the file is neither written to nor removed; the result goes by the download route, or the save is cancelled if the person stopped it or the browser reported the read as aborted. Because a file that cannot be read cannot be told from one the person has, nor from the source file.
+
+**Rationale:** The save took every failed read as "nothing there", so stopping it removed the file, and the check that refuses the source file let it through. Writing to the file and only leaving out the removal was set aside: the source is never modified (the Finisher's rules), and the check that refuses the source needs the read. The download route is the one a failed picker already takes, so no word on the page is new. The cost: an empty file the picker made and could not then read is left behind, beside the download. It does not cover a file the save picker has already emptied, which is wish VH-263.1, the owner's to choose. The parent's UVT-45 mends the shared copy the same way, in the same push, so VH-250's step 6 switches like for like.
+
+**Assumption:** VH-263.A1 — opened from wish UVT-34.1 on the owner's go-wide word of 2026-12-24, without his own word for it — undo: revert the item's commits and restore the wish
+
+**Supersedes:** none
+
+**Deferred:** none
+
 ## 2026-12-24 — VH-250 — Step 4 takes the sound engine and output check from the shared core
 
 **Decision:** The Finisher uses the parent's UVT-32 code with its own settings from `src/config/audio.ts`. The two meter wrappers supply the clipping level so the EBU harness keeps its calls. The shared tests cover the algorithms and the Finisher's tests still exercise its numbers.
