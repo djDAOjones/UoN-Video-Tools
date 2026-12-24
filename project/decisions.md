@@ -42,8 +42,9 @@
 - Migration edit: tests/a11y/helpers.ts — re-applied — 2.4.13's measure of a link that wraps, corrected on the owner's word of 2026-12-24 (UVT-50); the pack's own measures the box round all its lines
 
 **Assumption:** UVT-50.A1 — the tests are the root's alone, in `scripts/focus-perimeter.test.mjs`, which drives each folder's copy and fails if one differs — undo: move them.
+**Assumption:** UVT-50.A2 — the lead's: stage 1 lands with Codex's last recheck a BLOCK on two cases, taken as wishes UVT-50.3 and UVT-50.4 on the lead's word, not the owner's: the first is main's behaviour unchanged, and the second asks under 4% too little, only of a link whose own `!important` style defeats the check inside balanced columns, which no page of the project has — undo: revert the helper's four copies, or pay the two wishes in stage 2.
 **Supersedes:** none
-**Deferred:** none
+**Deferred:** UVT-50
 
 ## 2026-12-24 — UVT-44 — The kit's trim range has the start's handle above its bar and the end's below
 
