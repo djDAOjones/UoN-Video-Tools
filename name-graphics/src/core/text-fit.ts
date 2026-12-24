@@ -67,16 +67,25 @@ const STRONG = /[\p{L}\u200e\u200f\u061c]/u
 /** The blocks Unicode keeps for scripts written right to left, whose every letter is, one shared by several scripts among them; and the two marks. */
 const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefe\u{10800}-\u{10fff}\u{1e800}-\u{1efff}\u200f]/u
 
+/** The marks that open a stretch of text isolated from the direction of what is around it, and the one that closes it. */
+const ISOLATE = /[\u2066-\u2068]/u
+const END_OF_ISOLATE = '\u2069'
+
 /**
  * The way a row runs: its first letter's, as Unicode's bidirectional rule
- * gives a paragraph its direction; left to right where it has no letter.
+ * gives a paragraph its direction (P2 and P3), so a letter inside an isolate
+ * does not count; left to right where no letter does.
  *
  * @param text - The row's text.
  * @returns The row's base direction.
  */
 export function directionOf(text: string): Direction {
-  const letter = STRONG.exec(text)?.[0]
-  return letter !== undefined && RTL.test(letter) ? 'rtl' : 'ltr'
+  let isolates = 0
+  for (const character of text)
+    if (ISOLATE.test(character)) isolates += 1
+    else if (character === END_OF_ISOLATE) isolates = Math.max(0, isolates - 1)
+    else if (isolates === 0 && STRONG.test(character)) return RTL.test(character) ? 'rtl' : 'ltr'
+  return 'ltr'
 }
 
 /** The next even whole number at or above a length, so half of it is whole at 1920 × 1080. */
@@ -111,6 +120,21 @@ const charactersOf = (text: string): string[] =>
   [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(({ segment }) => segment)
 
 /**
+ * A text's characters as the places it can be cut: a character drawn as
+ * nothing goes with the one before it, though never with a space, which is a
+ * place to cut by itself. A pasted run of thousands is then one place.
+ */
+const cutsOf = (text: string): string[] => {
+  const cuts: string[] = []
+  for (const character of charactersOf(text)) {
+    const before = cuts.at(-1)
+    if (character === ' ' || isSeen(character) || before === undefined || before === ' ') cuts.push(character)
+    else cuts[cuts.length - 1] = before + character
+  }
+  return cuts
+}
+
+/**
  * The end of a row that does not fit: the words after the last that does, or,
  * where not even the first fits, the characters. Words are measured whole,
  * since a joined letter can be wider while its word is unfinished. Cut only
@@ -118,7 +142,7 @@ const charactersOf = (text: string): string[] =>
  * letter, an accented one or an emoji.
  */
 function overOf(text: string, fits: (start: string) => boolean): string {
-  const characters = charactersOf(text)
+  const characters = cutsOf(text)
   const startOf = (length: number): string => characters.slice(0, length).join('')
   const spaces = characters.flatMap((character, index) => (character === ' ' ? [index] : []))
   const words = mostThatFits(spaces.length, (many) => fits(startOf(spaces[many - 1] ?? 0)))

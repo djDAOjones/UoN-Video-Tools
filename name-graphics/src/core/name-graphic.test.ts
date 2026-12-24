@@ -49,7 +49,7 @@ describe('tidied text', () => {
   })
 
   it('is empty where there is nothing to see', () => {
-    for (const text of ['', '   ', '\n', '\u00a0', '\u200b', '\u200f\u2060', '\u3000', '\ufe0f', '\u034f', '\u3164', '\ufeff', '\ufff9'])
+    for (const text of ['', '   ', '\n', '\u00a0', '\u200b', '\u200f\u2060', '\u3000', '\ufe0f', '\u034f', '\u3164', '\ufeff', '\ufff9', '\u2800'])
       expect(tidy(text)).toBe('')
   })
 })

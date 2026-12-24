@@ -38,7 +38,7 @@ flowchart LR
   clipchamp["External system: Clipchamp<br>where a person lays the graphic over video"]
   maker -->|"opens the page"| system
   pages -->|"serves the page"| system
-  system -->|"makes the graphic as transparent video or a still PNG, in a worker sent pixels alone"| encoders
+  system -->|"makes the graphic as transparent video or a still PNG, in a worker sent pixels, never words"| encoders
   maker -->|"takes the saved file to"| clipchamp
   subgraph planned["Planned, not yet built"]
     xerte["External system: Xerte<br>the public home, VNG-9"]

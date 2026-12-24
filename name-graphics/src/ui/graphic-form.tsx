@@ -53,8 +53,11 @@ const fieldId = (row: RowId): string => (row === 'name' ? 'graphic-name' : `grap
 /** The id of the help the three lines share. */
 const LINES_HELP = 'graphic-lines-help'
 
-/** Words kept in their own direction inside a sentence of another: Unicode's first-strong isolate about them. */
-const isolated = (words: string): string => `\u2068${words}\u2069`
+/** The marks that set or end a direction by hand, any of which, pasted in a row, would turn the words quoted around it. */
+const DIRECTION_MARKS = /[\u202a-\u202e\u2066-\u2069]/gu
+
+/** Words kept in their own direction inside a sentence of another: Unicode's first-strong isolate about them, and none of their own marks. */
+const isolated = (words: string): string => `\u2068${words.replace(DIRECTION_MARKS, '')}\u2069`
 
 /** A frame size in words, 3840 × 2160, never split across two lines. */
 const pixels = ({ width, height }: { readonly width: number; readonly height: number }): string => `${width}\u00a0×\u00a0${height}`
@@ -259,7 +262,7 @@ export function GraphicForm() {
           <ProblemSummary
             ref={summary}
             title={graphicWords.make.problems}
-            problems={shownAfter(new Set(ROWS), true).map((problem) => ({ fieldId: fieldId(problem.row), words: inFull(problem) }))}
+            problems={ROWS.flatMap((row) => problems.filter((problem) => problem.row === row)).map((problem) => ({ fieldId: fieldId(problem.row), words: inFull(problem) }))}
           />
         )}
         <MakeGraphic state={job.state} size={form.size} output={form.output} onMake={make} onCancel={job.cancel} />

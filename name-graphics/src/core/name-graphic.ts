@@ -38,10 +38,10 @@ export interface GraphicRow {
 /**
  * A character with something to see: not white space, a control, a character
  * Unicode has fonts draw as nothing (joiners, variation selectors, fillers),
- * or a mark that only frames other text (U+FFF9 to U+FFFB, U+13430 to
- * U+1343F). An Arabic number sign, a format character by category, is seen.
+ * the blank Braille pattern (U+2800), or a mark that only frames other text
+ * (U+FFF9 to U+FFFB, U+13430 to U+1343F). An Arabic number sign, a format character by category, is seen.
  */
-const SEEN = /[^\p{White_Space}\p{Cc}\p{Default_Ignorable_Code_Point}\ufff9-\ufffb\u{13430}-\u{1343f}]/u
+const SEEN = /[^\p{White_Space}\p{Cc}\p{Default_Ignorable_Code_Point}\u2800\ufff9-\ufffb\u{13430}-\u{1343f}]/u
 
 /**
  * Whether a character has something to see, so a typeface must have it.

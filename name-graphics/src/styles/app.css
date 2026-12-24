@@ -294,6 +294,8 @@ h1 {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
+  /* A link may quote what was typed, a pasted word of any length among it. */
+  overflow-wrap: anywhere;
 }
 
 /* What to put right (VNG-6): the same panel, its rail in the error's colour, a link to each field. */

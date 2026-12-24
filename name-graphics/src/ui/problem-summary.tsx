@@ -31,7 +31,7 @@ export function ProblemSummary({ title, problems, ref }: ProblemSummaryProps) {
       </Heading>
       <ul>
         {problems.map(({ fieldId, words }) => (
-          <li key={fieldId}>
+          <li key={words}>
             <a
               href={`#${fieldId}`}
               onClick={(event) => {

@@ -328,11 +328,12 @@ const switching = (from, kind) => ({
 });
 
 // Stand-ins for the worker that makes the file, each named in the states and journeys that use it, so a state holds
-// still however fast the machine: one that stops at 42%, one that hands back two million bytes at once, one that goes up
+// still however fast the machine: one that stops at 42%, one that hands back two million bytes at once, one that does so after a second and a half, one that goes up
 // 5% every 200 ms, and one that breaks. The files themselves are checked by `npm run check:build` (scripts/check-files.mjs),
 // and `make-and-save` below makes one for real. A page a route was left on has it removed by the next state's setup.
 const HELD = "self.onmessage = () => self.postMessage({ type: 'progress', share: 0.42 });";
 const FINISHING = "self.onmessage = () => { const file = new ArrayBuffer(2_000_000); self.postMessage({ type: 'done', file }, [file]); };";
+const LATE = "self.onmessage = () => setTimeout(() => { const file = new ArrayBuffer(2_000_000); self.postMessage({ type: 'done', file }, [file]); }, 1_500);";
 const STEPPING = "self.onmessage = () => { let percent = 0; setInterval(() => { percent = Math.min(95, percent + 5); self.postMessage({ type: 'progress', share: percent / 100 }); }, 200); };";
 const BREAKING = "self.onmessage = () => { throw new Error('stand-in'); };";
 const ROUTED = new Set();
@@ -859,9 +860,18 @@ export default {
         await open('light');
         const w = WORDS['en-GB'].form;
         const quiet = (x) => !x.refused && x.status === '';
-        const told = (x, label, words) => x.refused && x.seen && x.words === words && x.status === fill(w['problems.said'], { field: label, problem: words });
+        // Nothing said while typing, and each problem once when its field is left.
+        const heard = () => page.evaluate(() => window.__vngForm.length);
+        const once = (x) => x.typing === 0 && x.leaving === (x.status === '' ? 0 : 1);
+        const told = (x, label, words) => x.refused && x.seen && once(x) && x.words === words && x.status === fill(w['problems.said'], { field: label, problem: words });
         const [name, line] = ['graphic-name', 'graphic-line-1'];
-        const put = async (id, text) => { await page.locator(`#${id}`).fill(text); await tab(); return says(page, id); };
+        const put = async (id, text) => { const before = await heard(); await page.locator(`#${id}`).fill(''); await page.locator(`#${id}`).pressSequentially(text.slice(0, 3)); await page.locator(`#${id}`).fill(text); const typed = await heard(); await tab(); const now = await says(page, id); return { ...now, typing: typed - before, leaving: (await heard()) - typed }; };
+        const values = () => page.locator('#graphic-name, #graphic-line-1').evaluateAll((els) => els.map((e) => e.value));
+        await page.evaluate(() => {
+          const line = document.querySelector('main [role="status"]');
+          window.__vngForm = [];
+          new MutationObserver(() => { if (line.textContent) window.__vngForm.push(line.textContent); }).observe(line, { subtree: true, childList: true, characterData: true });
+        });
         await page.locator(`#${name}`).focus();
         await tab();
         const pass = await says(page, name);
@@ -880,17 +890,17 @@ export default {
         await put(line, LONG);
         await button(page, 'ms-MY').click();
         const malay = await says(page, line);
+        const inMalay = await values();
         await button(page, 'en-GB').click();
         const back = await says(page, line);
+        const kept = await values();
         await put(line, 'W'.repeat(2_000));
-        const room = await page.evaluate(() => { const box = (id) => document.getElementById(id).getBoundingClientRect(); return { error: box('graphic-line-1-error-msg').height, clear: document.querySelector('label[for="graphic-line-2"]').getBoundingClientRect().top - box('graphic-line-1-error-msg').bottom }; });
-        await put(line, LONG);
-        const kept = [await page.locator(`#${name}`).inputValue(), await page.locator(`#${line}`).inputValue()];
+        const room = await page.evaluate(() => { const box = (id) => document.getElementById(id).getBoundingClientRect(); const error = document.getElementById('graphic-line-1-error-msg'); return { error: box('graphic-line-1-error-msg').height, cut: error.scrollHeight - error.clientHeight, clear: document.querySelector('label[for="graphic-line-2"]').getBoundingClientRect().top - box('graphic-line-1-error-msg').bottom }; });
         const sends = await page.locator('form, [type=submit]').count();
         const words = { missing: w['problems.noName'], long: TOO_LONG('en-GB'), lacking: fill(w['problems.noLetters'], { letters: isolated('\uffff') }) };
-        const identified = quiet(pass) && told(missing, w['name.label'], words.missing) && onwards === w.lines[0] && !named.refused && told(long, w.lines[0], words.long) && after === w.lines[1] && !shortened.refused && quiet(left) && told(lacking, w.lines[0], words.lacking) && malay.refused && malay.words === TOO_LONG('ms-MY') && malay.status === '' && back.refused && back.status === '' && room.error > 200 && room.clear >= 0;
+        const identified = quiet(pass) && told(missing, w['name.label'], words.missing) && onwards === w.lines[0] && !named.refused && told(long, w.lines[0], words.long) && after === w.lines[1] && !shortened.refused && quiet(left) && once(left) && told(lacking, w.lines[0], words.lacking) && malay.refused && malay.words === TOO_LONG('ms-MY') && malay.status === '' && back.refused && back.status === '' && room.error > 200 && room.cut <= 0 && room.clear >= 0;
         const evidence = JSON.stringify({ pass, missing, onwards, named, long, after, shortened, left, lacking, malay, back, room });
-        const keeps = JSON.stringify(kept) === JSON.stringify([NAME, LONG]) && sends === 0;
+        const keeps = [inMalay, kept].every((both) => JSON.stringify(both) === JSON.stringify([NAME, LONG])) && sends === 0;
         record('3.3.1', identified, `no error on a first pass; each error beside its refused field, described by it, and gone when put right: ${evidence}`);
         record('3.3.3', identified, `each error says what to do: ${JSON.stringify(words)}`);
         record('4.1.3', identified, `each error said once in the form's status when its field was left, focus on the next field: ${evidence}`);
@@ -935,6 +945,7 @@ export default {
         await page.keyboard.press('Enter');
         await look('Enter', [still, uhd], still);
         await tab(); await tab();
+        await look('Tab to HD', [still, uhd], hd);
         await page.keyboard.press('Space');
         await look('Tab to HD and Space', [still, hd], hd);
         for (const again of ['pointer on Transparent video', 'pointer on it again']) {
@@ -977,9 +988,15 @@ export default {
         const none = await summary();
         await page.locator('#graphic-name').fill('');
         const later = await summary();
+        // Two problems at one field, and a pasted word of 2,000 letters: each in the list, whole, and the page no wider.
+        for (const [row, words] of ['ǺȚ', 'ǺȚ', 'ǺȚ', 'ǺȚ'.repeat(1_000)].entries()) await page.locator(INPUTS).nth(row).fill(words);
+        await make(page).click();
+        const both = (await summary())?.items ?? [];
+        const width = await page.evaluate(() => { const e = document.querySelector('.notification--problem'); return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, panel: e.scrollWidth - e.clientWidth }; });
+        const every = both.length === 2 && both.every((item) => item.startsWith(w.lines[2])) && both[1] === fill(w['problems.said'], { field: w.lines[2], problem: w['problems.tooTallLine'] }) && width.page <= 0 && width.panel <= 0;
         const long = fill(w['problems.said'], { field: w.lines[0], problem: TOO_LONG('en-GB') });
-        const ok = two?.named === g['make.problems'] && JSON.stringify(two.items) === JSON.stringify([NO_NAME('en-GB'), long]) && at[0].refused && at[0].words === w['problems.noName'] && at[1].refused && at[1].words === TOO_LONG('en-GB') && made === 0 && JSON.stringify(one?.items) === JSON.stringify([long]) && none === null && later === null;
-        const evidence = JSON.stringify({ two, at, made, one, none, later });
+        const ok = two?.named === g['make.problems'] && JSON.stringify(two.items) === JSON.stringify([NO_NAME('en-GB'), long]) && at[0].refused && at[0].words === w['problems.noName'] && at[1].refused && at[1].words === TOO_LONG('en-GB') && made === 0 && JSON.stringify(one?.items) === JSON.stringify([long]) && none === null && later === null && every;
+        const evidence = JSON.stringify({ two, at, made, one, none, later, both: both.map((item) => item.slice(0, 80)), width });
         record('3.3.1', ok, `a refused press lists every problem by its field, and each field says its own: ${evidence}`);
         record('3.3.3', ok, `each says what to do: ${evidence}`);
         record('SUP05', ok && kept === LONG, `what was typed stayed through the refusal (${kept === LONG}), and each problem put right left the list: ${evidence}`);
@@ -989,7 +1006,7 @@ export default {
       // Where focus goes as the graphic is made (VNG-6; 2.4.3): a refused press takes it to the summary, whose link
       // takes it to the field, the page's address unchanged; pressed again it goes to Cancel, in the button's place;
       // Cancel's press gives it back to the button; and when the file is ready it is on Save. Focus that has gone
-      // elsewhere meanwhile, here to the box, stays there. By the HELD and FINISHING stand-ins.
+      // elsewhere meanwhile, to the box or by a press on the page to nothing, stays there when the file is ready. By stand-ins.
       name: 'focus-while-making',
       method: 'j-order',
       rows: ['2.4.3'],
@@ -997,7 +1014,7 @@ export default {
         await open('light');
         const start = page.url();
         const seen = [];
-        const look = async (step, want) => { const on = await page.evaluate(() => { const a = document.activeElement; return a?.matches('.notification--problem') ? 'the summary' : a?.id || a?.textContent.trim(); }); seen.push({ step, on, ok: on === want && page.url() === start }); };
+        const look = async (step, want) => { const on = await page.evaluate(() => { const a = document.activeElement; return a === document.body ? 'nothing' : a?.matches('.notification--problem') ? 'the summary' : a?.id || a?.textContent.trim(); }); seen.push({ step, on, ok: on === want && page.url() === start }); };
         const { graphic: g } = WORDS['en-GB'];
         await make(page).focus();
         await page.keyboard.press('Enter');
@@ -1018,12 +1035,18 @@ export default {
         await page.locator('.make a[download]').waitFor({ timeout: READY_MILLISECONDS });
         await look('ready', g['make.saveVideo']);
         await page.unrouteAll({ behavior: 'ignoreErrors' });
-        await standIn(page, STEPPING);
-        await page.locator('.choice-size .segment').last().click();
-        await make(page).click();
-        await page.locator('#tell-progress').focus();
-        await reaches(page, 50);
-        await look('elsewhere while it is made', 'tell-progress');
+        await standIn(page, LATE);
+        for (const [step, leave, want] of [
+          ['ready, focus on the box', () => page.locator('#tell-progress').focus(), 'tell-progress'],
+          ['ready, the page pressed', () => page.locator('header').click({ position: { x: 2, y: 2 } }), 'nothing'],
+        ]) {
+          await page.locator('.choice-size .segment:not([aria-current="true"])').click();
+          await make(page).click();
+          await look('making again', g['make.cancel']);
+          await leave();
+          await page.locator('.make a[download]').waitFor({ timeout: READY_MILLISECONDS });
+          await look(step, want);
+        }
         record('2.4.3', seen.every((x) => x.ok), `focus follows the button in its place, goes to what a refused press opened and on to the field, and is never taken from elsewhere: ${JSON.stringify(seen)}`);
       },
     },
@@ -1257,24 +1280,25 @@ export default {
       },
       {
         // The preview (1.1.1), the page's one graphic (VNG-6): VoiceOver's find-next-graphic command, from the skip link,
-        // reaches it and speaks its words, the style and what the graphic says, in order. The words typed sit between
-        // Unicode's isolates, which the matcher holds apart, so the phrase ends where they begin.
+        // reaches it and speaks its words, the style and then the name and the line typed, in order. The matcher reads
+        // Unicode's isolates about them as it does punctuation.
         name: 'preview-vo',
         state: 'filled-light',
         engines: ['webkit', 'chromium'],
         rows: ['1.1.1'],
         steps: [{ perform: 'findNextGraphic' }],
-        expected: [{ phrase: 'Your graphic in the style Dark bar. It reads', step: 1 }],
+        expected: [{ phrase: preview('en-GB', 'filled'), step: 1 }],
       },
       {
         // A refused press under VoiceOver (VNG-6; 3.3.1, 2.4.3): from the skip link to the button by its command, pressed
-        // by VoiceOver's own action; what the press made it say is the summary focus went to, by its name.
+        // by VoiceOver's own action; what the press made it say is the summary focus went to, by its name; then, moving on
+        // by item, the field to put right and what to do there.
         name: 'make-refused-vo',
         state: 'light',
         engines: ['webkit', 'chromium'],
         rows: ['3.3.1', '2.4.3'],
-        steps: [...Array.from({ length: 12 }, () => ({ perform: 'findNextControl' })), { act: true }],
-        expected: [{ phrase: ENGLISH.graphic['make.start'], step: 12 }, { phrase: ENGLISH.graphic['make.problems'], step: 13 }],
+        steps: [...Array.from({ length: 12 }, () => ({ perform: 'findNextControl' })), { act: true }, ...Array.from({ length: 4 }, () => ({ next: true }))],
+        expected: [{ phrase: ENGLISH.graphic['make.start'], step: 12 }, { phrase: ENGLISH.graphic['make.problems'], step: 13 }, NO_NAME('en-GB')],
       },
     ],
   },

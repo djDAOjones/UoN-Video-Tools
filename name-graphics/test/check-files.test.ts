@@ -13,15 +13,18 @@ const [first] = NEUTRAL_STYLES
 if (first === undefined) throw new Error('the neutral pack has no style')
 const STYLE = first
 const UHD = { width: 3840, height: 2160 }
-const frame = (alpha: number): FrameReading => ({ ground: [0, 0, 0, 1], aboveBar: 1, bar: [22, 22, 22, alpha], words: alpha > 200 ? 20 : 0 })
+const WHITE = [255, 255, 255, 255] as const
+/** A frame as decoded, the bar this opaque and the words as far shown as it is. */
+const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, bar: [22, 22, 22, alpha], word: [255, 255, 255, Math.round((alpha / 242) * 255)], words: 20 })
 const VIDEO: FileReading = {
   ...UHD,
+  container: 'WebM',
   codec: 'vp9',
   packets: 249,
   seconds: 9.96,
   frames: { first: frame(0), rising: frame(121), held: frame(242), falling: frame(122), last: frame(0) },
 }
-const STILL: FileReading = { ...UHD, frames: { held: { ...frame(242), ground: [0, 0, 0, 0], aboveBar: 0 } } }
+const STILL: FileReading = { ...UHD, frames: { held: { ...frame(242), about: 0 } } }
 const video = (changed: Partial<FileReading>) => fileFaults({ ...VIDEO, ...changed }, { ...UHD, isVideo: true }, STYLE)
 const videoFrame = (name: string, changed: Partial<FrameReading>) => video({ frames: { ...VIDEO.frames, [name]: { ...frame(242), ...changed } } })
 
@@ -32,16 +35,19 @@ it('passes the files as they are made', () => {
 
 it.each([
   ['the smaller frame', video({ width: 1920, height: 1080 })],
+  ['another container', video({ container: 'Matroska' })],
   ['another codec', video({ codec: 'av1' })],
   ['a frame short', video({ packets: 248 })],
   ['a second long', video({ seconds: 10.96 })],
   ['a frame not read', video({ frames: { held: frame(242) } })],
-  ['an opaque ground', videoFrame('held', { ground: [0, 0, 0, 255] })],
-  ['something above the bar', videoFrame('held', { aboveBar: 40 })],
+  ['something about the bar', videoFrame('held', { about: 40 })],
   ['a bar that starts shown', videoFrame('first', {})],
   ['a bar that never goes', videoFrame('last', {})],
-  ['a rise not begun', videoFrame('rising', { bar: [22, 22, 22, 30] })],
-  ['a fall not begun', videoFrame('falling', {})],
+  ['words that start shown', video({ frames: { ...VIDEO.frames, first: { ...frame(0), most: 255 } } })],
+  ['words that do not rise with the bar', videoFrame('rising', { bar: [22, 22, 22, 121] })],
+  ['words that do not fall with the bar', videoFrame('falling', { bar: [22, 22, 22, 122] })],
+  ['a rise the bar has not begun', videoFrame('rising', { bar: [22, 22, 22, 30], word: [255, 255, 255, 128] })],
+  ['a fall the bar has not begun', videoFrame('falling', { word: [255, 255, 255, 128] })],
   ['an opaque bar', videoFrame('held', { bar: [22, 22, 22, 255] })],
   ['no words', videoFrame('held', { words: 0 })],
 ])('fails a video with %s', (_, faults) => {
@@ -49,13 +55,21 @@ it.each([
 })
 
 it('fails a still whose bar is two steps out, and one with a ground', () => {
-  const still = (changed: Partial<FrameReading>) => fileFaults({ ...STILL, frames: { held: { ...frame(242), ground: [0, 0, 0, 0], aboveBar: 0, ...changed } } }, { ...UHD, isVideo: false }, STYLE)
+  const still = (changed: Partial<FrameReading>) => fileFaults({ ...STILL, frames: { held: { ...frame(242), about: 0, ...changed } } }, { ...UHD, isVideo: false }, STYLE)
   expect(still({ bar: [22, 22, 22, 239] })).toHaveLength(1)
-  expect(still({ ground: [0, 0, 0, 1] })).toHaveLength(1)
+  expect(still({ about: 1 })).toHaveLength(1)
 })
 
 it('fails words under 7:1 by the colours decoded, though the bar is within its tolerance', () => {
-  expect(leastContrast([22, 22, 22, 242])).toBeGreaterThan(9)
+  expect(leastContrast([22, 22, 22, 242], WHITE)).toBeGreaterThan(9)
+  // Codex's case: words a shade off white, over a bar at its tolerance's edge.
+  expect(videoFrame('held', { bar: [22, 22, 22, 232], word: [249, 249, 249, 255] })).toEqual([expect.stringContaining('at 6.76:1')])
   const pale = videoFrame('held', { bar: [60, 60, 60, 232] })
   expect(pale).toEqual([expect.stringContaining('under 7:1')])
+})
+
+it('takes a fading bar at the last whole number of its range', () => {
+  const falling = (alpha: number) => videoFrame('falling', { bar: [22, 22, 22, alpha], word: [255, 255, 255, 128] })
+  expect(falling(141)).toEqual([])
+  expect(falling(142)).toEqual([expect.stringContaining('not 102 to 141')])
 })

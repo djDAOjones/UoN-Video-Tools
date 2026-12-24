@@ -20,6 +20,7 @@ import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 import { LANGUAGE_TABLES } from '../src/i18n'
+import { enGB } from '../src/i18n/en-GB'
 
 /**
  * Every role a source file writes, read by the TypeScript parser, so no spelling escapes it (Codex's step-4 rechecks): a
@@ -532,15 +533,24 @@ describe('the VoiceOver journeys', () => {
     }
     const link = ['link Skip to main content']
     expect(judge('preview-vo', [link, ['Your graphic in the style Dark bar. It reads: \u2068Jo Bell\u2069, \u2068Lecturer in Film\u2069., image']])).toBe(-1)
+    // Its words left out, another person's, or a line missing (Codex's cases of 2026-12-24).
+    for (const words of ['Your graphic in the style Dark bar. It reads', 'Your graphic in the style Dark bar. It reads: Jo Bull, Lecturer in Film., image', 'Your graphic in the style Dark bar. It reads: Jo Bell., image'])
+      expect(judge('preview-vo', [link, [words]])).toBe(0)
     // A graphic with no words, or none reached.
     expect(judge('preview-vo', [link, ['image']])).toBe(0)
     expect(judge('preview-vo', [link, []])).toBe(0)
     const passed = Array.from({ length: 11 }, (_, n) => [`control ${n + 1}`])
     const press = ['Make my graphic, button']
-    expect(judge('make-refused-vo', [link, ...passed, press, ['Put this right before making your graphic, region']])).toBe(-1)
+    const summary = ['Put this right before making your graphic, region']
+    const problem = `Name: ${enGB.form.problems.noName}`
+    const items = (words: string) => [['heading level 3, Put this right before making your graphic'], ['list, 1 item'], [`link, ${words}`], ['end of list']]
+    expect(judge('make-refused-vo', [link, ...passed, press, summary, ...items(problem)])).toBe(-1)
+    // The summary's name alone, or another field's problem.
+    expect(judge('make-refused-vo', [link, ...passed, press, summary, ...items('')])).toBe(2)
+    expect(judge('make-refused-vo', [link, ...passed, press, summary, ...items(problem.replace('Name', 'Line 1'))])).toBe(2)
     // A press that said nothing, or left the reader on the button.
-    expect(judge('make-refused-vo', [link, ...passed, press, []])).toBe(1)
-    expect(judge('make-refused-vo', [link, ...passed, press, press])).toBe(1)
+    expect(judge('make-refused-vo', [link, ...passed, press, [], [], [], [], []])).toBe(1)
+    expect(judge('make-refused-vo', [link, ...passed, press, press, [], [], [], []])).toBe(1)
   })
 
   it('leave the main role to the gate snapshot, which the landmark phrase cannot tell from a region', async () => {

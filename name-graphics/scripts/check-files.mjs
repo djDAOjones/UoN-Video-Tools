@@ -1,7 +1,7 @@
 // The built page's files (VNG-6), run by check-pages.mjs on every pack's build in turn: a graphic is typed, made and
 // saved at both sizes as a video and as a still, and each file is read back in the same browser, the video through
 // mediabunny with the software decoder asked for, as VNG-3's check reads it. Its frame, codec, length and frames, how
-// much of it is clear, the bar and the words held and halfway through each fade, and the contrast of what was decoded
+// much of it is clear, the bar and the words held, halfway through each fade, and the contrast of what was decoded
 // are held to the style's own numbers and VNG-3's tolerances (`src/config/output.ts`). Then what the page does with a
 // graphic changed after it was made, one stopped, and a failure.
 
@@ -21,6 +21,8 @@ const FULL = 255
 /** WCAG 1.4.6's contrast, and the ratio's own allowance for flare. */
 const CONTRAST_AAA = 7
 const FLARE = 0.05
+/** How far from the bar the frame must be clear, at 3840 × 2160: a lossy encoder may soften the bar's own edge. */
+const ABOUT_PX = 16
 /** What is typed: a mark in each row, looked for afterwards in what the page asked the network for. */
 const ROWS = ['Zqname Bell', 'Zqone in Film', 'محاضر Zqtwo', '电影 Zqthree']
 /** The bundle that reads the files back, run in the page beside the build, which does not ship it. */
@@ -32,15 +34,16 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  * @typedef {readonly [number, number, number, number]} Rgba
  */
 /**
- * One frame read back: a corner no graphic covers, the most opaque pixel above the bar, the bar where no words are,
- * and how many pixels in a thousand of the bar are the words' colour, wholly opaque.
+ * One frame read back: the most opaque pixel about the bar, on every side, and the most opaque in it; the bar where no
+ * words are; the words, the middle value of each channel where the held frame has them; and how many pixels in a
+ * thousand of the bar those are.
  *
- * @typedef {{ ground: Rgba, aboveBar: number, bar: Rgba, words: number }} FrameReading
+ * @typedef {{ about: number, most: number, bar: Rgba, word: Rgba, words: number }} FrameReading
  */
 /**
- * A file read back: its frame's size, and its frames by name; a video's codec, packets and seconds besides.
+ * A file read back: its frame's size, and its frames by name; a video's container, codec, packets and seconds besides.
  *
- * @typedef {{ width: number, height: number, codec?: string | null, packets?: number, seconds?: number, frames: Record<string, FrameReading> }} FileReading
+ * @typedef {{ width: number, height: number, container?: string, codec?: string | null, packets?: number, seconds?: number, frames: Record<string, FrameReading> }} FileReading
  */
 
 /** A share of light, 0 to 1, of one sRGB value, by WCAG's formula. @param {number} v */
@@ -51,19 +54,20 @@ const luminance = ([r = 0, g = 0, b = 0]) => 0.2126 * r + 0.7152 * g + 0.0722 * 
 const contrast = (one, other) => (Math.max(one, other) + FLARE) / (Math.min(one, other) + FLARE)
 
 /**
- * The least contrast of white words on the bar as decoded, over a white picture and a black one, blended in sRGB
+ * The least contrast of the words on the bar, both as decoded, over a white picture and a black one, blended in sRGB
  * values, as most editors do, and in linear light.
  *
  * @param {Rgba} bar the bar as read back
+ * @param {Rgba} word the words as read back
  * @returns {number} the ratio
  */
-export function leastContrast([r, g, b, a]) {
-  const share = a / FULL
-  const grounds = [0, FULL].flatMap((under) => [
-    luminance([r, g, b].map((v) => linear(v * share + under * (1 - share)))),
-    luminance([r, g, b].map((v) => linear(v) * share + linear(under) * (1 - share))),
-  ])
-  return Math.min(...grounds.map((ground) => contrast(1, ground)))
+export function leastContrast(bar, word) {
+  /** @type {((colour: Rgba, under: number) => number)[]} */
+  const blends = [
+    ([r, g, b, a], under) => luminance([r, g, b].map((v) => linear((v * a + under * (FULL - a)) / FULL))),
+    ([r, g, b, a], under) => luminance([r, g, b].map((v) => (linear(v) * a + linear(under) * (FULL - a)) / FULL)),
+  ]
+  return Math.min(...blends.flatMap((blend) => [0, FULL].map((under) => contrast(blend(word, under), blend(bar, under)))))
 }
 
 /**
@@ -79,25 +83,31 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
   const found = []
   if (file.width !== width || file.height !== height) found.push(`is ${file.width} × ${file.height}`)
   const count = frameCount(timing, FRAME_RATE)
-  if (isVideo && (file.codec !== 'vp9' || file.packets !== count || Math.abs((file.seconds ?? 0) - count / FRAME_RATE) > 1 / FRAME_RATE / 2))
-    found.push(`is ${file.codec}, ${file.packets} frames, ${file.seconds} s, not vp9, ${count} and ${count / FRAME_RATE}`)
-  const full = colours.barOpacity * FULL
+  if (isVideo && (file.container !== 'WebM' || file.codec !== 'vp9' || file.packets !== count || Math.abs((file.seconds ?? 0) - count / FRAME_RATE) > 1 / FRAME_RATE / 2))
+    found.push(`is ${file.container}, ${file.codec}, ${file.packets} frames, ${file.seconds} s, not WebM, vp9, ${count} and ${count / FRAME_RATE}`)
   const { endTolerance, middleTolerance } = isVideo ? ALPHA_TOLERANCE : { endTolerance: 0, middleTolerance: 1 }
   const names = Object.keys(file.frames)
   const wanted = isVideo ? Object.keys(framesOf(timing)) : ['held']
   if (names.join() !== wanted.join()) found.push(`was read at ${names.join()}, not ${wanted.join()}`)
-  for (const [name, { ground, aboveBar, bar, words }] of Object.entries(file.frames)) {
+  for (const [name, { about, most, bar, word, words }] of Object.entries(file.frames)) {
     const at = isVideo ? (framesOf(timing)[name] ?? 0) : null
     // A lossy encoder may hold a flat area a frame early or late, so a fading place may read as the frames either side.
     const near = at === null ? [1] : [at - 1, at, at + 1].map((n) => opacityAt(Math.min(count - 1, Math.max(0, n)), timing, FRAME_RATE))
-    const [low, high] = [Math.min(...near) * full - middleTolerance, Math.max(...near) * full + middleTolerance]
-    const isClear = name === 'first' || name === 'last'
-    if (ground[3] > endTolerance || aboveBar > endTolerance) found.push(`is not clear about the bar in its ${name} frame: ${ground[3]} and ${aboveBar}`)
-    if (isClear ? bar[3] > endTolerance : bar[3] < low || bar[3] > high) found.push(`has the bar at ${bar[3]} of 255 in its ${name} frame, not ${isClear ? 0 : Math.round(low)} to ${isClear ? endTolerance : Math.round(high)}`)
+    if (about > endTolerance) found.push(`is not clear about the bar in its ${name} frame: ${about} of 255`)
+    if (name === 'first' || name === 'last') {
+      if (most > endTolerance) found.push(`is not clear in its ${name} frame: ${most} of 255`)
+      continue
+    }
+    for (const [what, alpha, opacity] of /** @type {const} */ ([['bar', bar[3], colours.barOpacity], ['words', word[3], 1]])) {
+      // Whole numbers, as VNG-3's check has them, so a reading is never refused by a fraction it cannot show.
+      const [low, high] = [Math.round(Math.min(...near) * opacity * FULL - middleTolerance), Math.round(Math.max(...near) * opacity * FULL + middleTolerance)]
+      if (alpha < low || alpha > high) found.push(`has the ${what} at ${alpha} of 255 in its ${name} frame, not ${low} to ${Math.min(FULL, high)}`)
+    }
     if (name !== 'held') continue
     if (words < 5) found.push(`shows its words, opaque white, on ${words} in a thousand of the bar`)
     // Its own check: a bar at the tolerance's edge would pass above and not here.
-    if (leastContrast(bar) < CONTRAST_AAA) found.push(`has words at ${leastContrast(bar).toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1`)
+    const least = leastContrast(bar, word)
+    if (least < CONTRAST_AAA) found.push(`has words at ${least.toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1`)
   }
   return found
 }
@@ -132,10 +142,12 @@ function framesOf(timing) {
  */
 async function readBack(page, bytes, isVideo, { bar, timing }) {
   return page.evaluate(
-    async ({ base64, reader, frames, bar, nativeWidth, frameRate }) => {
+    async ({ base64, reader, frames, bar, nativeWidth, frameRate, about }) => {
       const data = Uint8Array.from(globalThis.atob(base64), (c) => c.charCodeAt(0))
-      /** One frame, drawn by `draw`, read at the places asked for. @param {number} width @param {number} height @param {(surface: any) => void} draw */
-      const read = (width, height, draw) => {
+      /** Where the held frame has the words' own colour, wholly opaque: the bar's pixels by number. @type {number[]} */
+      let lettered = []
+      /** One frame, drawn by `draw`, read whole; the held one first, whose words the others are read at. @param {number} width @param {number} height @param {(surface: any) => void} draw @param {boolean} isHeld */
+      const read = (width, height, draw, isHeld) => {
         const surface = /** @type {any} */ (new globalThis.OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true }))
         draw(surface)
         const scale = width / nativeWidth
@@ -143,46 +155,65 @@ async function readBack(page, bytes, isVideo, { bar, timing }) {
         const area = (x, y, w, h) => surface.getImageData(Math.round(x * scale), Math.round(y * scale), Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale))).data
         /** @type {(at: any) => any} */
         const pixel = (at) => [...at.slice(0, 4)]
-        const above = area(0, 0, nativeWidth, bar.topPx - 8)
-        let aboveBar = 0
-        for (let i = 3; i < above.length; i += 4) aboveBar = Math.max(aboveBar, above[i])
+        /** The most opaque pixel of an area. @param {any} pixels */
+        const mostOf = (pixels) => {
+          let most = 0
+          for (let i = 3; i < pixels.length; i += 4) most = Math.max(most, pixels[i])
+          return most
+        }
         const inside = area(bar.leftPx, bar.topPx, bar.widthPx, bar.heightPx)
-        let opaque = 0
-        for (let i = 0; i < inside.length; i += 4) if (inside[i] >= 249 && inside[i + 3] >= 249) opaque += 1
+        if (isHeld) for (let i = 0; i < inside.length; i += 4) if (Math.min(inside[i], inside[i + 1], inside[i + 2]) >= 240 && inside[i + 3] >= 249) lettered.push(i)
+        /** The words' middle value of one channel. @param {number} channel */
+        const middle = (channel) => lettered.map((i) => inside[i + channel]).sort((one, other) => one - other)[Math.floor(lettered.length / 2)] ?? 0
+        const [right, bottom] = [bar.leftPx + bar.widthPx + about, bar.topPx + bar.heightPx + about]
         return {
-          ground: pixel(area(0, 0, 1, 1)),
-          aboveBar,
+          about: Math.max(
+            mostOf(area(0, 0, nativeWidth, bar.topPx - about)),
+            mostOf(area(0, bottom, nativeWidth, height / scale - bottom)),
+            mostOf(area(0, 0, bar.leftPx - about, height / scale)),
+            mostOf(area(right, 0, nativeWidth - right, height / scale)),
+          ),
+          most: mostOf(inside),
           // Near its right end, clear of the words, which are all short.
           bar: pixel(area(bar.leftPx + bar.widthPx * 0.95, bar.topPx + bar.heightPx / 2, 1, 1)),
-          words: (opaque / (inside.length / 4)) * 1000,
+          word: /** @type {Rgba} */ ([middle(0), middle(1), middle(2), middle(3)]),
+          words: (lettered.length / (inside.length / 4)) * 1000,
         }
       }
       if (frames === null) {
         const picture = await globalThis.createImageBitmap(new globalThis.Blob([data], { type: 'image/png' }))
-        return { width: picture.width, height: picture.height, frames: { held: read(picture.width, picture.height, (surface) => surface.drawImage(picture, 0, 0)) } }
+        return { width: picture.width, height: picture.height, frames: { held: read(picture.width, picture.height, (surface) => surface.drawImage(picture, 0, 0), true) } }
       }
       const address = URL.createObjectURL(new globalThis.Blob([reader], { type: 'text/javascript' }))
       const { ALL_FORMATS, BufferSource, Input, VideoSampleSink } = await import(address)
       const input = new Input({ formats: ALL_FORMATS, source: new BufferSource(data.buffer) })
       const track = await input.getPrimaryVideoTrack()
-      const sink = new VideoSampleSink(track, { hardwareAcceleration: 'prefer-software' })
-      /** @type {Record<string, any>} */
-      const seen = {}
-      for (const [name, frame] of Object.entries(frames)) {
-        const sample = await sink.getSample((frame + 0.5) / frameRate)
-        seen[name] = read(track.displayWidth, track.displayHeight, (surface) => sample.draw(surface, 0, 0))
-        sample.close()
+      /** The frames asked for, by one kind of decoder, in the order asked for. @param {string} hardwareAcceleration */
+      const decoded = async (hardwareAcceleration) => {
+        const sink = new VideoSampleSink(track, { hardwareAcceleration })
+        lettered = []
+        /** @type {Record<string, any>} */
+        const seen = {}
+        for (const name of ['held', ...Object.keys(frames).filter((one) => one !== 'held')]) {
+          const sample = await sink.getSample(((frames[name] ?? 0) + 0.5) / frameRate)
+          seen[name] = read(track.displayWidth, track.displayHeight, (surface) => sample.draw(surface, 0, 0), name === 'held')
+          sample.close()
+        }
+        return Object.fromEntries(Object.keys(frames).map((name) => [name, seen[name]]))
       }
+      // VNG-3's rule: the software decoder, or, where the browser refuses it, the one it chooses.
+      const seen = await decoded('prefer-software').catch(() => decoded('no-preference'))
       return {
         width: track.displayWidth,
         height: track.displayHeight,
+        container: (await input.getFormat()).name,
         codec: track.codec,
         packets: (await track.computePacketStats()).packetCount,
         seconds: await track.computeDuration(),
         frames: seen,
       }
     },
-    { base64: bytes.toString('base64'), reader: isVideo ? READER : '', frames: isVideo ? framesOf(timing) : null, bar, nativeWidth: OUTPUT_SIZES.uhd.width, frameRate: FRAME_RATE },
+    { base64: bytes.toString('base64'), reader: isVideo ? READER : '', frames: isVideo ? framesOf(timing) : null, bar, nativeWidth: OUTPUT_SIZES.uhd.width, frameRate: FRAME_RATE, about: ABOUT_PX },
   )
 }
 

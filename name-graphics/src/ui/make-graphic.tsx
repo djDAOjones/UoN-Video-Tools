@@ -7,7 +7,7 @@
  */
 
 import { Button, Checkbox, ProgressBar } from '@carbon/react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type FocusEvent } from 'react'
 
 import { ANNOUNCED_PERCENTS, BYTES_PER_MEGABYTE, SMALLEST_MEGABYTES_SHOWN } from '../config/output'
 import type { GraphicForm } from '../core/name-graphic'
@@ -35,14 +35,26 @@ export function MakeGraphic({ state, size, output, onMake, onCancel }: MakeGraph
   const [tellMe, setTellMe] = useState(true)
   const controls = useRef<HTMLDivElement>(null)
 
-  // The button pressed goes when the state changes, and focus with it: the one in its place takes it. Focus that is
-  // anywhere else on the page stays there.
+  // The button goes when the state changes, and focus with it where it had it: the one in its place takes it. A reader
+  // who has left the button, for another control or for nothing by a press on the page, is not brought back to it.
   const before = useRef(state.status)
+  const isHeld = useRef(false)
   useLayoutEffect(() => {
-    if (before.current !== state.status && document.activeElement === document.body)
+    if (before.current !== state.status && isHeld.current && document.activeElement === document.body)
       controls.current?.querySelector<HTMLElement>('a, button')?.focus()
     before.current = state.status
   }, [state.status])
+
+  const holding = {
+    onFocus: () => {
+      isHeld.current = true
+    },
+    // Left for another window, the button still has the page's focus. Its own removal is not told here: React hears no
+    // event while it changes the page.
+    onBlur: (event: FocusEvent<HTMLElement>) => {
+      isHeld.current = document.activeElement === event.target
+    },
+  }
 
   const percent = state.status === 'working' ? Math.floor(state.share * PERCENT) : 0
   const said = (): string => {
@@ -83,15 +95,15 @@ export function MakeGraphic({ state, size, output, onMake, onCancel }: MakeGraph
       <StatusLine className={state.status === 'working' ? 'visually-hidden' : 'make-status'} says={said()} />
       <div ref={controls} className="make-controls">
         {state.status === 'working' ? (
-          <Button key="cancel" kind="tertiary" onClick={onCancel}>
+          <Button key="cancel" {...holding} kind="tertiary" onClick={onCancel}>
             {words.cancel}
           </Button>
         ) : state.status === 'done' ? (
-          <Button key="save" as="a" href={state.url} download={state.fileName}>
+          <Button key="save" {...holding} as="a" href={state.url} download={state.fileName}>
             {state.output === 'video' ? words.saveVideo : words.saveStill}
           </Button>
         ) : (
-          <Button key="make" onClick={onMake}>
+          <Button key="make" {...holding} onClick={onMake}>
             {words.start}
           </Button>
         )}

@@ -31,7 +31,7 @@ export interface GraphicJob {
   readonly start: (request: FileRequest, fileName: string) => void
   /** Stops the file being made, at once. */
   readonly cancel: () => void
-  /** Told that the graphic is no longer the one being made or made: its file goes. */
+  /** Told that the graphic is no longer the one being made or made: its file goes, or the failure, whose advice was for it. */
   readonly changed: () => void
 }
 
@@ -75,7 +75,11 @@ export function useGraphicJob(): GraphicJob {
 
   const changed = useCallback(() => {
     drop()
-    setState((now) => (now.status === 'working' ? { status: 'stopped' } : now.status === 'done' ? { status: 'outdated' } : now))
+    setState((now) => {
+      if (now.status === 'working') return { status: 'stopped' }
+      if (now.status === 'done') return { status: 'outdated' }
+      return now.status === 'failed' ? { status: 'idle' } : now
+    })
   }, [drop])
 
   return { state, start, cancel, changed }
