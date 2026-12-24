@@ -361,10 +361,10 @@ describe('the VoiceOver journeys', () => {
     expect(judge('skip-link-vo', [entry([heading]), step(1, 'act', [heading])])).toBe(0)
   })
 
-  // The owner's temporary exception, narrowed by the owner's ruling of 2026-12-08 (project/decisions.md, VNG-4). Ending
-  // it for 4.1.2 with the form's text fields is VNG-5's proposal, not yet the owner's ruling: this guard reaches main
-  // only on the owner's answer to the item file's open question. As proposed, no journey claims VoiceOver for 1.1.1 while the page has nothing to prove it by, no graphic; 2.1.2,
-  // 2.4.3, 4.1.2 and 4.1.3 have their journeys, in both engines. Every control is native.
+  // The owner's temporary exception, narrowed by the owner's rulings of 2026-12-08 (VNG-4) and 2026-12-24 (VNG-5, which
+  // ended it for 4.1.2 with the form's text fields; project/decisions.md): no journey claims VoiceOver for 1.1.1 while
+  // the page has nothing to prove it by, no graphic; 2.1.2, 2.4.3, 4.1.2 and 4.1.3 have their journeys, in both engines.
+  // Every control is native.
   // The gate proves the built page matches each state's reviewed snapshot, so a snapshot that gains an image or any role
   // beyond these ends the exception here: re-rule it with the owner (wish VNG-15.6) before changing this test. A
   // `role` written in the page's source on anything but the status line would make a native control a custom one. A
@@ -380,7 +380,7 @@ describe('the VoiceOver journeys', () => {
       // A role's line may be quoted whole for YAML (`named` in tests/a11y/project.mjs, VNG-12).
       const roles = (state.snapshot ?? '').split('\n').map((l) => /^\s*- '?(\/url|[a-z]+)/.exec(l)?.[1] ?? l.trim())
       const others = roles.filter((r) => !present.includes(r))
-      expect(others, `${state.name}: re-rule the exception (the owner's ruling of 2026-12-08, wish VNG-15.6)`).toEqual([])
+      expect(others, `${state.name}: re-rule the exception (the owner's ruling of 2026-12-24, wish VNG-15.6)`).toEqual([])
     }
     // Every role the page's own source writes, in any file under src/: the status line's alone. The gate's journeys
     // hold the rendered page to the same, its buttons native (`follows` in tests/a11y/project.mjs).
@@ -389,7 +389,7 @@ describe('the VoiceOver journeys', () => {
     expect(roles, 'a role in the page source makes a custom control: re-rule the exception first').toEqual(['status'])
     const journeys = project.extended?.voJourneys ?? []
     for (const j of journeys)
-      for (const id of excepted) expect(j.rows, `${j.name} claims ${id}: re-rule the exception first (the owner's ruling of 2026-12-08, wish VNG-15.6)`).not.toContain(id)
+      for (const id of excepted) expect(j.rows, `${j.name} claims ${id}: re-rule the exception first (the owner's ruling of 2026-12-24, wish VNG-15.6)`).not.toContain(id)
     // Every other applicable row the catalogue has VoiceOver check is claimed by a journey, or the extended report reads
     // it "not run" (Codex's check of VNG-5's form).
     const claimed = new Set(journeys.flatMap((j) => j.rows))
