@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 import { STUDENT_IDS_MAX, STUDENT_ID_DIGITS, STUDENT_ID_PATTERN } from '../config/cards'
 import { LANGUAGES_OFFERED } from '../config/languages'
 import { LANGUAGE_TABLES, setLanguage, t, textIn } from '../i18n'
-import { STAFF_CARD, columnsOf, type StaffCardText } from '../media/title-card'
+import { STAFF_CARD, columnsOf, type StaffCardText } from '../core/title-card'
 import {
   cardDate,
   cardStop,

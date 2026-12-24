@@ -32,8 +32,8 @@ import {
   type SubmissionCardBlockName,
   type SubmissionCardField,
   type SubmissionCardText,
-} from '../media/title-card'
-import type { TitleCardRequest } from '../workers/protocol'
+} from '../core/title-card'
+import type { TitleCardRequest } from '../core/title-card-request'
 import { formatClockTime } from './format'
 
 /** One character as a reader sees it: a letter with its accents, an emoji with its joiners. */

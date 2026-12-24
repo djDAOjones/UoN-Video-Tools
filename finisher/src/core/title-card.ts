@@ -1,11 +1,12 @@
 /**
- * The title card (VH-127): typed text fitted to a frame, and drawn.
+ * The title card (VH-127): typed text fitted to a frame. The draw is
+ * `src/adapters/title-card-draw.ts`'s, since it needs a canvas.
  *
- * Pure but for the draw. A text's width comes from an injected measure, so
- * the page can fit with a document canvas and refuse a field before the job
- * starts, and the worker can fit again on an `OffscreenCanvas` with the fonts
- * it has loaded, by the same rules. `spike-cards.html` fits and draws through
- * this module, so what it measures is what ships.
+ * Pure. A text's width comes from an injected measure, so the page can fit
+ * with a document canvas and refuse a field before the job starts, and the
+ * worker can fit again on an `OffscreenCanvas` with the fonts it has loaded,
+ * by the same rules. `spike-cards.html` fits and draws through these two
+ * modules, so what it measures is what ships.
  *
  * Sizes are px per {@link CARD_SCALE_LINES} lines of the frame's shorter side
  * (`config/cards.ts`), so a 4K frame breaks exactly as a 1080 one does. Each
@@ -477,55 +478,8 @@ export function cardFamilies(cjkFontStack: string): CardFonts['families'] {
   }
 }
 
-/* ---- Drawing ---------------------------------------------------------- */
-
-/** The 2D drawing a card needs, which a document canvas and an `OffscreenCanvas` both give. */
-export type CardContext = Pick<
-  CanvasRenderingContext2D,
-  'fillStyle' | 'font' | 'textAlign' | 'textBaseline' | 'fillRect' | 'fillText' | 'measureText'
->
-
 /** The card's colours, passed in from the brand tokens: Nottingham Blue and white. */
 export interface CardColours {
   readonly ground: string
   readonly ink: string
-}
-
-/**
- * Draws a fitted card over the whole frame: the ground, then the text in the
- * ink, left-aligned and centred in the safe area's height, with no logo (the
- * owner, 2026-10-19). Each line sits centred in its pitch on the font's own
- * box, so a CJK fallback and Lora share one rhythm.
- *
- * @throws when the fit was refused: a refused card is never drawn, so nothing
- *   is ever clipped or drawn under the floor.
- */
-export function drawTitleCard(
-  context: CardContext,
-  card: CardFit,
-  families: CardFonts['families'],
-  colours: CardColours,
-): void {
-  if (card.refused !== null) throw new Error(`a refused title card cannot be drawn (${card.refused.at})`)
-  context.fillStyle = colours.ground
-  context.fillRect(0, 0, card.frame.widthPx, card.frame.heightPx)
-  context.fillStyle = colours.ink
-  context.textAlign = 'left'
-  context.textBaseline = 'alphabetic'
-  let yPx = card.safe.yPx + (card.safe.heightPx - card.heightPx) / 2
-  for (const [i, item] of card.laid.entries()) {
-    if (i > 0) yPx += item.block.gapEm * CARD_TYPE_FLOOR_PX * card.scale
-    const sizePx = item.sizePx * card.scale
-    const pitchPx = sizePx * item.block.role.lineHeight
-    for (const line of item.lines) {
-      for (const piece of line.pieces) {
-        context.font = cardFont(item.block.role, sizePx, piece.weight, families)
-        const metrics = context.measureText(piece.text)
-        const boxPx = metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent
-        const baselinePx = yPx + (pitchPx - boxPx) / 2 + metrics.fontBoundingBoxAscent
-        context.fillText(piece.text, card.safe.xPx + piece.xPx, baselinePx)
-      }
-      yPx += pitchPx
-    }
-  }
 }

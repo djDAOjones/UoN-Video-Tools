@@ -71,18 +71,17 @@ import {
 } from '../config/presets'
 import { CLEAN_FRAME_SETTINGS, ENDS_EARLY_MARGIN_SECONDS } from '../config/thresholds'
 import { KEPT_EDGE_TOLERANCE_SECONDS } from '../config/trim'
+import { closingTimeline } from '../core/closing-timeline'
 import type { KeptSilence } from '../core/kept-silence'
-import { JobFailureError } from '../workers/failure'
+import { JobFailureError } from '../core/failure'
+import type { PipelineStage } from '../core/pipeline-stage'
+import { cardSilence, titleCardSpan } from '../core/title-card-job'
 import {
   createContentAudioProcessor,
   planAudio,
   type AudioPlan,
 } from './audio-plan'
-import { closingTimeline, loadBrandingClip, loadClosingOnset, type BrandingClip } from './branding'
-import { cardSilence, titleCardSpan } from './title-card-frame'
-
-/** Named stages, per spec section 9.2 — not one opaque bar. */
-export type PipelineStage = 'preparing' | 'analysing' | 'encoding' | 'finishing' | 'checking'
+import { loadBrandingClip, loadClosingOnset, type BrandingClip } from './branding'
 
 export interface PipelineProgress {
   readonly stage: PipelineStage

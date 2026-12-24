@@ -21,8 +21,8 @@ import { inspectFile, openInput } from '../adapters/source-file'
 import { JOB_STORE } from '../config/job-store'
 import { OpfsWorkspace } from '../../../shared/media/opfs'
 import { runPipeline } from '../media/pipeline'
-import { jobTimeEstimate, type JobTimeEstimate } from '../media/probe'
-import { brandingAllowanceSeconds } from '../media/title-card-frame'
+import { jobTimeEstimate, type JobTimeEstimate } from '../core/job-time'
+import { brandingAllowanceSeconds } from '../core/title-card-job'
 
 export interface EstimateRunRequest {
   readonly kind: 'run'

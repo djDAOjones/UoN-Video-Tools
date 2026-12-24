@@ -21,7 +21,7 @@ import {
 } from '../../../shared/core/language/intl'
 
 // Its own module, free of the language tables, so the worker can print by it (VH-215).
-export { formatClockTime } from './clock-time'
+export { formatClockTime } from '../core/clock-time'
 
 /** One duration formatter per language, built on first use. */
 const durationFormatters = new Map<string, (parts: DurationParts) => string>()

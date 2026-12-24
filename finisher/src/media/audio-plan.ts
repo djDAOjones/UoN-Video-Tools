@@ -39,7 +39,6 @@ import type { AudioAnalysis } from '../../../shared/core/audio/analyse'
 import { AudioChain } from '../../../shared/core/audio/chain'
 import { DecodeDamageGate, type TimedBlock } from '../../../shared/core/audio/decode-damage'
 import { solveChainGainDb } from '../../../shared/core/audio/gain-solve'
-import { BLOCK_SECONDS } from '../../../shared/core/audio/loudness'
 import { buildGainEnvelope, type GainEnvelope } from '../../../shared/core/audio/macrolevel'
 import { log } from '../../../shared/core/logger'
 import {
@@ -65,7 +64,7 @@ import {
   WARNING_THRESHOLDS,
   audioChainSettings,
 } from '../config/audio'
-import type { KeptSilence } from '../core/kept-silence'
+import { keptSilence, keptTooLittleSound, type KeptSilence } from '../core/kept-silence'
 
 export interface AudioPlan {
   readonly analysis: AudioAnalysis
@@ -109,27 +108,6 @@ interface Traversal {
   readonly frames: number
   /** Frames decoded from the source and kept: sound, never gap-fill (VH-185). */
   readonly decodedFrames: number
-}
-
-/**
- * Whether the part kept holds too little sound to level: less than one of the
- * meter's gating blocks, so no block can be measured and the part's loudness
- * is no number at all. A sliver of a late sound — 22 ms of priming kept
- * before a cut (VH-139.6) — is a silent part, not one the output check
- * refuses after the whole encode (VH-185). The same for an untrimmed video,
- * whose part kept is the whole (VH-213). Decoded sound decides: the silence
- * that fills a gap is never counted as sound.
- */
-function keptTooLittleSound(traversal: Traversal, sampleRate: number): boolean {
-  return traversal.decodedFrames / sampleRate < BLOCK_SECONDS
-}
-
-/** A silent keep, from a traversal of the source; `range` is `null` for the whole video. */
-function keptSilence(traversal: Traversal, range: KeptRange | null): KeptSilence {
-  const decodedEndSeconds = traversal.analysis.decodedEndSeconds ?? null
-  return range
-    ? { silent: true, decodedEndSeconds }
-    : { silent: true, decodedEndSeconds, whole: true }
 }
 
 /**

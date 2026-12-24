@@ -1,5 +1,5 @@
 /**
- * The title card's fit and draw (VH-127), over a fake measure: a wide
+ * The title card's fit (VH-127), over a fake measure: a wide
  * character draws one size wide, a space a quarter, anything else a half, so
  * every break below is worked out by hand. The real fonts are measured in
  * `spike-cards.html`, which fits through the same module.
@@ -14,7 +14,6 @@ import type { enGB } from '../i18n/en-GB'
 import { CARD_BLOCK_GAP_EM, CARD_FIELD_GAP_EM, CARD_ROLES, CARD_SIZE_STEP_PX, CARD_TYPE_FLOOR_PX } from '../config/cards'
 import {
   columnsOf,
-  drawTitleCard,
   fit,
   safeArea,
   STAFF_CARD_FIELDS,
@@ -22,7 +21,6 @@ import {
   submissionCardBlocks,
   wrap,
   type CardBlock,
-  type CardContext,
   type CardFit,
   type CardFonts,
   type FrameSize,
@@ -170,13 +168,6 @@ describe('fit, refusing', () => {
     expect(result.refused).toMatchObject({ at: 'card', field: 'title' })
     for (const item of result.laid) expect(item.sizePx).toBe(item.block.role.minPx)
   })
-
-  it('never draws a refused card', () => {
-    const { context, calls } = recorder()
-    const refused = fit(card({ date: words(14) }), HD, FONTS)
-    expect(() => drawTitleCard(context, refused, FONTS.families, { ground: '#10263b', ink: '#ffffff' })).toThrow()
-    expect(calls).toEqual([])
-  })
 })
 
 describe('Chinese line breaking', () => {
@@ -308,75 +299,6 @@ describe('regression', () => {
     expect(result.laid[0]!.sizePx).toBe(CARD_TYPE_FLOOR_PX)
   })
 })
-
-/* ---- Drawing ---------------------------------------------------------- */
-
-interface Call {
-  readonly op: 'rect' | 'text'
-  readonly style: string
-  readonly text?: string
-  readonly font?: string
-  readonly xPx: number
-  readonly yPx: number
-  readonly widthPx: number
-  readonly heightPx?: number
-}
-
-/** A 2D context that records what is drawn, measuring with the fake. */
-function recorder(): { context: CardContext; calls: Call[] } {
-  const calls: Call[] = []
-  const context = {
-    fillStyle: '' as CardContext['fillStyle'],
-    font: '',
-    textAlign: 'start' as CanvasTextAlign,
-    textBaseline: 'alphabetic' as CanvasTextBaseline,
-    fillRect(xPx: number, yPx: number, widthPx: number, heightPx: number) {
-      calls.push({ op: 'rect', style: this.fillStyle as string, xPx, yPx, widthPx, heightPx })
-    },
-    fillText(text: string, xPx: number, yPx: number) {
-      const widthPx = fakeMeasure(this.font, text)
-      calls.push({ op: 'text', style: this.fillStyle as string, text, font: this.font, xPx, yPx, widthPx })
-    },
-    measureText(text: string) {
-      const px = sizeOf(this.font)
-      return {
-        width: fakeMeasure(this.font, text),
-        fontBoundingBoxAscent: px * 0.8,
-        fontBoundingBoxDescent: px * 0.2,
-      } as TextMetrics
-    },
-  }
-  return { context, calls }
-}
-
-describe('drawTitleCard', () => {
-  it('fills the whole frame with the ground, then draws every line in the ink inside the safe area', () => {
-    const { context, calls } = recorder()
-    const result = fit(card(TALL), HD, FONTS)
-    drawTitleCard(context, result, FONTS.families, { ground: 'GROUND', ink: 'INK' })
-    expect(calls[0]).toEqual({ op: 'rect', style: 'GROUND', xPx: 0, yPx: 0, widthPx: 1920, heightPx: 1080 })
-    const texts = calls.slice(1)
-    expect(texts.every((call) => call.op === 'text' && call.style === 'INK')).toBe(true)
-    const { safe } = result
-    for (const call of texts) {
-      expect(call.xPx).toBeGreaterThanOrEqual(safe.xPx)
-      expect(call.xPx + call.widthPx).toBeLessThanOrEqual(safe.xPx + safe.widthPx + 1e-6)
-      expect(call.yPx).toBeGreaterThan(safe.yPx)
-      expect(call.yPx).toBeLessThan(safe.yPx + safe.heightPx)
-    }
-    // Every word of every field is drawn once, in order.
-    expect(texts.map((call) => call.text).join(' ')).toBe(
-      [TALL.title, TALL.department, TALL.authors, TALL.date].join(' '),
-    )
-  })
-
-  it('draws at the fitted size in frame pixels, so a 4K card is drawn twice as large', () => {
-    const { context, calls } = recorder()
-    drawTitleCard(context, fit(card({ title: 'Welcome' }), UHD, FONTS), FONTS.families, { ground: 'G', ink: 'I' })
-    expect(calls[1]!.font).toBe(`bold ${2 * CARD_ROLES.staffTitle.maxPx}px Heading`)
-  })
-})
-
 
 describe('Submission’s generated date and caveat (VH-146)', () => {
   it.each(Object.entries(LANGUAGE_TABLES))('%s keeps each complete at a line break', (tag, table) => {

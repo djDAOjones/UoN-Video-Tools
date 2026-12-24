@@ -346,7 +346,7 @@ These were unavailable, unsafe for a read-only review, required unsupported brow
 - **Confidence:** High
 - **Classification:** Confirmed defect
 - **Category:** Capability validation / configuration drift
-- **Location:** [src/media/capability.ts](../../../shared/media/capability.ts), [src/media/inspect.ts](../../../shared/media/inspect.ts), [src/media/preflight.ts](../../src/media/preflight.ts), [src/config/presets.ts](../../src/config/presets.ts), [src/media/encoding.ts](../../../shared/media/encoding.ts)
+- **Location:** [src/media/capability.ts](../../../shared/media/capability.ts), [src/media/inspect.ts](../../../shared/media/inspect.ts), [src/media/preflight.ts](../../src/core/preflight-summary.ts), [src/config/presets.ts](../../src/config/presets.ts), [src/media/encoding.ts](../../../shared/media/encoding.ts)
 - **Affected component or flow:** Inspection/capability probe → verdict → Mediabunny runtime encoder
 - **Evidence:** Secure-context and OPFS capability are measured but omitted from the blocking input. Per-track decode support is reported but not made a hard prerequisite. Probe failures can become “estimate unavailable.” Manual support probing uses fixed AVC/AAC configurations that differ from Mediabunny’s runtime configuration.
 - **Current behaviour:** Start can be enabled for an undecodable source or an environment that cannot create OPFS. Conversely, a fixed probe can reject a runtime-supported candidate.

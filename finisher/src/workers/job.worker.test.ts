@@ -20,7 +20,8 @@ import type { LogRecord } from '../../../shared/core/logger'
 import type * as Abort from '../../../shared/media/abort'
 import type * as Retained from '../../../shared/media/retained'
 import type { BrandingChoice } from '../config/branding'
-import type { TitleCardRequest, WorkerOutbound, WorkerRequest, WorkerResponse } from './protocol'
+import type { WorkerOutbound, WorkerRequest, WorkerResponse } from './protocol'
+import type { TitleCardRequest } from '../core/title-card-request'
 
 /** The edition the worker is built as (VH-129): the staff edition's unless a test says otherwise. */
 const edition = vi.hoisted((): { value: 'staff' | 'student' } => ({ value: 'staff' }))
@@ -65,7 +66,6 @@ vi.mock('../../../shared/media/retained', async (importOriginal) => {
 })
 vi.mock('../media/title-card-frame', () => ({
   drawTitleCardFrame: heavy.drawTitleCardFrame,
-  brandingAllowanceSeconds: vi.fn(),
 }))
 vi.mock('../../../shared/media/output-integrity', () => ({
   requireReadableOutputVideo: heavy.requireReadableOutputVideo,

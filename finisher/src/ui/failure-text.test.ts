@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import type { FailureCode } from '../workers/failure'
+import type { FailureCode } from '../core/failure'
 import { t } from '../i18n'
 import { failureSentence, failureText, startupFailureText } from './failure-text'
 

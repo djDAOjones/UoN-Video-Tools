@@ -13,7 +13,7 @@
 
 import { detectDeviceClass } from '../../../shared/media/device-class'
 import type { SourceReport } from '../../../shared/core/media/source-report'
-import type { PreflightSummary } from '../media/preflight'
+import type { PreflightSummary } from '../core/preflight-summary'
 import { verdictText } from '../ui/preflight-panel'
 import { buildLosses, buildRows } from '../ui/source-panel'
 import type { WorkerOutbound, WorkerRequest } from '../workers/protocol'

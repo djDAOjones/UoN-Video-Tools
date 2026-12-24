@@ -2,7 +2,7 @@
  * What a failure says: what happened, that the original is safe, and what to
  * do next — spec 9.2, once each (VH-110, U-06).
  *
- * The worker names the failure (`workers/failure.ts`) and, for an unreadable
+ * The worker names the failure (`core/failure.ts`) and, for an unreadable
  * file or a refused trim, why; this turns the name into words in the page's
  * language (VH-105). The reassurance is one sentence, said here and nowhere
  * else in the message, and the next step fits the cause: a recording that
@@ -13,7 +13,7 @@
  */
 
 import { sentenceGap, t } from '../i18n'
-import type { FailureCode, FailureReason } from '../workers/failure'
+import type { FailureCode, FailureReason } from '../core/failure'
 import { keptRangeProblemText } from './trim'
 
 export interface FailureText {

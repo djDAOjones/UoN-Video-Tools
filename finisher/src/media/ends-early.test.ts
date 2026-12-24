@@ -16,9 +16,9 @@ import { cutShort, pcmMp4, soundTrackOf } from '../../../shared/media/test-helpe
 import { picturePcmMp4, tracksOf } from '../../../shared/media/test-helpers/picture-pcm-mp4'
 import { ENDS_EARLY_MARGIN_SECONDS } from '../config/thresholds'
 import { KEPT_EDGE_TOLERANCE_SECONDS } from '../config/trim'
-import { formatClockTime } from '../ui/clock-time'
+import { formatClockTime } from '../core/clock-time'
 import { analyseSourceAudio } from './audio-plan'
-import { cardTellsMade } from './ends-early'
+import { cardTellsMade } from '../core/ends-early'
 
 const { madeSpanSeconds } = shared
 const declaredExtent = (track: Parameters<typeof shared.declaredExtent>[0], range: KeptRange | null) =>

@@ -73,13 +73,15 @@ import {
 } from '../config/thresholds'
 import { KEPT_EDGE_TOLERANCE_SECONDS, KEPT_RANGE_LIMITS } from '../config/trim'
 import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
-import { cardTellsMade } from '../media/ends-early'
-import { JobFailureError, classifyFailure, failureReasonFor, type FailureCode } from './failure'
+import { cardTellsMade } from '../core/ends-early'
+import { JobFailureError, classifyFailure, failureReasonFor, type FailureCode } from '../core/failure'
 import { runPipeline } from '../media/pipeline'
-import type { PreflightSummary } from '../media/preflight'
+import type { PreflightSummary } from '../core/preflight-summary'
 import { calibrationProbe } from '../media/probe'
-import { brandingAllowanceSeconds, drawTitleCardFrame } from '../media/title-card-frame'
-import type { TitleCardRequest, WorkerOutbound, WorkerRequest } from './protocol'
+import { drawTitleCardFrame } from '../media/title-card-frame'
+import { brandingAllowanceSeconds } from '../core/title-card-job'
+import type { TitleCardRequest } from '../core/title-card-request'
+import type { WorkerOutbound, WorkerRequest } from './protocol'
 
 const bootAt = performance.now()
 

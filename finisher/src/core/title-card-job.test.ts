@@ -12,10 +12,15 @@ import { GAP_SILENCE_BLOCK_SECONDS } from '../config/audio'
 import { CLOSING_ONSET_SECONDS, LONGEST_CLOSING_SECONDS, type BrandingMode } from '../config/branding'
 import { TITLE_CARD_SECONDS } from '../config/cards'
 import { clearLogRecords, getLogRecords } from '../../../shared/core/logger'
-import { JobFailureError, classifyFailure } from '../workers/failure'
-import { closingTimeline } from './branding'
+import { JobFailureError, classifyFailure } from './failure'
+import { closingTimeline } from './closing-timeline'
+import {
+  brandingAllowanceSeconds,
+  cardSilence,
+  fitTitleCardForJob,
+  titleCardSpan,
+} from './title-card-job'
 import type { CardFonts, FrameSize, StaffCardText, SubmissionCardText } from './title-card'
-import { brandingAllowanceSeconds, cardSilence, fitTitleCardForJob, titleCardSpan } from './title-card-frame'
 
 const NTSC = 30000 / 1001
 const RATES = [23.976, 24, 25, 29.97, NTSC, 30, 50, 59.94, 60]

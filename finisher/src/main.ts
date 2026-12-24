@@ -90,7 +90,7 @@ import {
   type StaffCardText,
   type SubmissionCardField,
   type SubmissionTextField,
-} from './media/title-card'
+} from './core/title-card'
 import {
   closingResultLines,
   colourDisabledReason,
@@ -225,10 +225,10 @@ import {
 } from './ui/trim'
 import { escapeFocusesButton, focusClosesTip } from './ui/toggletip'
 import { createPreviewSeeker } from './ui/preview-seek'
-import type { PipelineStage } from './media/pipeline'
+import type { PipelineStage } from './core/pipeline-stage'
 import { registerOfflineCache } from './offline/register'
 import type { WorkerOutbound, WorkerRequest } from './workers/protocol'
-import type { FailureCode, FailureReason } from './workers/failure'
+import type { FailureCode, FailureReason } from './core/failure'
 
 const isDev = import.meta.env.DEV
 

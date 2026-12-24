@@ -15,7 +15,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { closingTimeline } from './branding'
+import { closingTimeline } from './closing-timeline'
 
 /** The real closing masters: 1.00 s alpha build, then a 4.00 s opaque card. */
 const ONSET = 1

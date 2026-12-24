@@ -3,7 +3,7 @@
  * (VH-139, VH-215). The measuring is shared: `shared/media/ends-early.ts`.
  */
 
-import { formatClockTime } from '../ui/clock-time'
+import { formatClockTime } from './clock-time'
 
 /**
  * The release guard's test (VH-215): whether the running time a Submission

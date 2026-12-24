@@ -5,7 +5,7 @@ import type { ContentClass } from '../../../shared/core/media/content-class'
 import type { PreflightVerdict } from '../../../shared/core/media/preflight'
 import type { AudioWarning } from '../audio/warnings'
 import type { OutputShape, PresetId } from '../config/presets'
-import type { ProbeResult } from './probe'
+import type { ProbeResult } from './job-time'
 
 /** Everything pre-flight found, as one value the UI can render. */
 export interface PreflightSummary {
