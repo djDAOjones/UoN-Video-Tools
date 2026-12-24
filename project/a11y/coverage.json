@@ -4,7 +4,7 @@
   "features": {
     "media": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx renders no audio, video or other media: headings, short paragraphs, a list of tool tiles, each named by a link, an address to send on, an accessibility statement and a help link; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) renders none either: text, one drawn stand-in logo, and controls that are buttons and links"
+      "evidence": "lobby/Lobby.tsx renders no audio, video or other media: headings, short paragraphs, a list of tool tiles, each named by a link, an address to send on, an accessibility statement and a help link; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) renders none either: text, one drawn stand-in logo, buttons, links and text fields"
     },
     "live-media": {
       "state": "absent",
@@ -39,8 +39,8 @@
       "evidence": "lobby/Lobby.tsx has no sign-in or verification: a public page of tool links; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either"
     },
     "multi-step": {
-      "state": "absent",
-      "evidence": "lobby/Lobby.tsx is one page with no process: each link opens a tool, whose own ledger covers it; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has no process either: its one question (shared/ui/question.tsx) is asked and answered in one place, by one press each"
+      "state": "present",
+      "evidence": "lobby/Lobby.tsx is one page with no process: each link opens a tool, whose own ledger covers it; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has two numbered steps, both in view (shared/ui/step.tsx), and one question, asked and answered in one place"
     },
     "timers": {
       "state": "absent",
@@ -48,7 +48,7 @@
     },
     "interruptions": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) speaks only in two polite statuses, each answering what the person just did: no alert or update interrupts; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) interrupts with nothing either: its two polite statuses each answer a press, and its question appears only when its button is pressed"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) speaks only in two polite statuses, each answering what the person just did: no alert or update interrupts; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) interrupts with nothing either: its three polite statuses each answer a press or a field left, Carbon's count slot beside each field, an alert, stays empty, and its question appears only when its button is pressed"
     },
     "pointer-gestures": {
       "state": "absent",
@@ -64,11 +64,11 @@
     },
     "keyboard-shortcuts": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) listens for no key: its buttons and links answer the browser's own Enter and Space; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) listens for no key either: its buttons and links answer the browser's own Enter and Space"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) listens for no key: its buttons and links answer the browser's own Enter and Space; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) listens for no key either: its buttons, links and fields answer the browser's own keys"
     },
     "user-input": {
-      "state": "absent",
-      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey); the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has no form, input or editable region either: its language switcher and its question are buttons, and neither takes anything the person enters"
+      "state": "present",
+      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey); the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has three text fields and a choice of two buttons (shared/ui/text-field.tsx, choice.tsx), examples whose words go nowhere"
     },
     "page-set": {
       "state": "absent",
@@ -230,10 +230,7 @@
     "1.3.5": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -785,10 +782,7 @@
     "3.3.1": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -796,10 +790,7 @@
     "3.3.2": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -807,10 +798,7 @@
     "3.3.3": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -818,10 +806,7 @@
     "3.3.4": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -837,10 +822,7 @@
     "3.3.6": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "user-input"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
@@ -848,10 +830,7 @@
     "3.3.7": {
       "adoption": "required",
       "applicability": {
-        "state": "not_applicable",
-        "absent": [
-          "multi-step"
-        ]
+        "state": "applicable"
       },
       "evidence": [],
       "results": []
