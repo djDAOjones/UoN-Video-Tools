@@ -24,6 +24,18 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-263 — A save neither writes to nor removes a file it could not read
+
+**Decision:** In `src/media/save.ts`, only `NotFoundError` means nothing is at the chosen destination. Any other failure to read it ends the save there before anything is written, so the file is neither written to nor removed; the result goes by the download route, or the save is cancelled if the person stopped it or the browser reported the read as aborted. Because a file that cannot be read cannot be told from one the person has, nor from the source file.
+
+**Rationale:** The save took every failed read as "nothing there", so stopping it removed the file, and the check that refuses the source file let it through. Writing to the file and only leaving out the removal was set aside: the source is never modified (the Finisher's rules), and the check that refuses the source needs the read. The download route is the one a failed picker already takes, so no word on the page is new. The cost: an empty file the picker made and could not then read is left behind, beside the download. It does not cover a file the save picker has already emptied, which is wish VH-263.1, the owner's to choose. The parent's UVT-45 mends the shared copy the same way, in the same push, so VH-250's step 6 switches like for like.
+
+**Assumption:** VH-263.A1 — opened from wish UVT-34.1 on the owner's go-wide word of 2026-12-24, without his own word for it — undo: revert the item's commits and restore the wish
+
+**Supersedes:** none
+
+**Deferred:** none
+
 ## 2026-12-24 — VH-250 — Step 5 reads and times video through the shared code, on the Finisher's own settings
 
 **Decision:** The Finisher reads a file, its kept part, its early end, its picture type and its held frame through the parent's UVT-33 code, and its copies are deleted. Every number and word it passes stays in `src/config/`. The formats are named once, in `src/adapters/source-file.ts`. The core check now reads `src/audio/warnings.ts` and refuses anything from a package.

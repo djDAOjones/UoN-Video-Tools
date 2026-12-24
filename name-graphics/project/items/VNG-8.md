@@ -43,7 +43,7 @@ All
 
 Updated: 2026-12-24
 
-Next step: Wait for VNG-6 to close; meanwhile the parts are drafted outside the repository. A parent item is then opened for the general parts, and stage 2 starts.
+Next step: Stage 3, the pack's contacts and the words, once VNG-6 closes; stage 4 waits on the parent's UVT-41 and UVT-42.
 
 Open question: Owner: six, none blocking stages 2 and 3; each is in the Notes with its recommendation. The first blocks the report's stage.
 
@@ -66,3 +66,4 @@ Open question: Owner: six, none blocking stages 2 and 3; each is in the Notes wi
 - 2026-12-24 — Codex's review of this plan blocked it on four points, all taken: the words land before their translations; the message in the email link is the owner's to rule on; the empty message has its error summary; an error's place is told only where the browser gives one, and the shared capture's log line is a wish.
 - 2026-12-24 — A second reader's Codex review of the plan at `fb3fb0d1`: four points and three wishes. Taken: wish VNG-8.1 before stage 4, the contacts among the build check's marks, a statement written from the latest record, and the three wishes. Answered: a message begun is kept when the dialogue is closed, as the Finisher keeps it, or one press of Escape would lose it (`UI-STANDARDS.md`, on accidental loss); it is in memory alone, on the person's own page.
 - 2026-12-24 — The accessibility journeys on VNG-5's lane count the page's fields and Tab stops; stages 4 to 7 add to those counts, never loosen them.
+- 2026-12-24 — Stage 2: `scripts/serve-build.mjs` serves each branded page at `/<id>` before the base path; `tests/a11y/project.mjs` declares it in English in every kind and in both translations with the form empty, in both schemes; the reading order, skip link and title journeys run on every page. The logo is drawn inline (VNG-8.A3).

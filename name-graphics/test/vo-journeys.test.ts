@@ -19,6 +19,8 @@ import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
+import { NEUTRAL, packIds, readPack } from '../scripts/brand-packs.mjs'
+import { DEFAULT_BASE } from '../scripts/check-build.mjs'
 import { LANGUAGE_TABLES } from '../src/i18n'
 import { enGB } from '../src/i18n/en-GB'
 
@@ -90,7 +92,7 @@ interface VoJourney {
 
 /** The project's declarations, as far as this test reads them. */
 interface Project {
-  states: { name: string; snapshot?: string }[]
+  states: { name: string; path: string; snapshot?: string }[]
   extended?: { voJourneys?: VoJourney[] }
 }
 
@@ -174,6 +176,8 @@ describe('the VoiceOver journeys', () => {
       'form-controls-vo',
       'form-problem-vo',
       'preview-vo',
+      // One for each pack with a logo (VNG-8).
+      ...packIds().filter((id) => readPack(id).logo !== null).map((id) => `${id}-logo-vo`),
       'make-refused-vo',
     ])
     // Every journey declared in both engines, but for the one pair whose key differs by engine, one journey in each:
@@ -377,16 +381,42 @@ describe('the VoiceOver journeys', () => {
     const present = ['link', '/url', 'banner', 'group', 'text', 'button', 'status', 'main', 'region', 'heading', 'paragraph', 'contentinfo', 'textbox', 'alert', 'checkbox', 'progressbar', 'list', 'listitem']
     const heard = ['1.1.1', '2.1.2', '2.4.3', '4.1.2', '4.1.3']
     expect(project.states.length).toBeGreaterThan(0)
+    // Each pack's page by its whole address, as the gate serves them (tests/a11y/project.mjs): a base path may itself
+    // begin with a pack's id.
+    const base = process.env['BASE_PATH'] || DEFAULT_BASE
+    const pathOf = (id: string) => (id === NEUTRAL ? base : `/${id}${base}`)
     for (const state of project.states) {
       // A role's line may be quoted whole for YAML (`named` in tests/a11y/project.mjs, VNG-12).
       const roles = (state.snapshot ?? '').split('\n').map((l) => /^\s*- '?(\/url|[a-z]+)/.exec(l)?.[1] ?? l.trim())
-      const others = roles.filter((r) => !present.includes(r))
+      // The one image a state may hold is its own pack's logo, by its whole name, once (VNG-8): any other image, one
+      // unnamed or one matched by a pattern fails, and the neutral page holds none.
+      const id = packIds().find((pack) => state.path === pathOf(pack))
+      expect(id, `${state.name}: on no pack's page`).toBeDefined()
+      const alt = id === undefined ? undefined : readPack(id).logo?.alt
+      const images = (state.snapshot ?? '').split('\n').map((l) => l.trim()).filter((l) => /^- '?img\b/.test(l))
+      expect(images, `${state.name}: an image other than its pack's logo, once`).toEqual(alt === undefined ? [] : [`- 'img ${JSON.stringify(alt)}'`])
+      const others = roles.filter((r) => !present.includes(r) && !(r === 'img' && alt !== undefined))
       expect(others, `${state.name}: a role no VoiceOver journey was written for`).toEqual([])
     }
-    // Every role the page's own source writes, in any file under src/: the status line's alone. The gate's journeys
+    // And each pack's logo has its own journey: its whole name, spoken as an image, on its own page, in both engines.
+    for (const id of packIds()) {
+      const alt = readPack(id).logo?.alt
+      if (alt === undefined) continue
+      const journey = project.extended?.voJourneys?.find((j) => j.name === `${id}-logo-vo`)
+      const state = project.states.find((s) => s.name === journey?.state)
+      expect(journey, `${id}: its logo's journey`).toMatchObject({ rows: ['1.1.1'], engines: ENGINES, expected: [`${alt} image`] })
+      expect(state?.path === pathOf(id) && state.snapshot?.includes(`img ${JSON.stringify(alt)}`), `${id}: heard on its own page`).toBe(true)
+    }
+    // Every role the page's own source writes, in any file under src/: the status line's alone, a pack's
+    // logo aside (VNG-8). The gate's journeys
     // hold the rendered page to the same, its buttons native (`follows` in tests/a11y/project.mjs).
     const sources = readdirSync(join(root, 'src'), { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
-    const roles = sources.flatMap((f) => writtenRoles(f, readFileSync(join(root, 'src', f), 'utf8')))
+    // The logo's `img` is read from the element that draws it, in the one file that does, and set aside there alone; a
+    // role on anything else, an image's included, fails.
+    const logo = /<svg\s+className="brand-logo"\s+viewBox=\{brandLogo\.viewBox\}\s+role="img"\s+aria-label=\{brandLogo\.alt\}/g
+    const source = (f: string) => readFileSync(join(root, 'src', f), 'utf8')
+    expect(sources.flatMap((f) => [...source(f).matchAll(logo)].map(() => f.replaceAll('\\', '/'))), "a pack's logo is drawn once").toEqual(['ui/App.tsx'])
+    const roles = sources.flatMap((f) => writtenRoles(f, source(f).replace(logo, '<svg')))
     expect(roles.sort(), 'a role in the page source makes a custom control, which needs a VoiceOver journey of its own').toEqual(['status'])
     const journeys = project.extended?.voJourneys ?? []
     // Every applicable row the catalogue has VoiceOver check is claimed by a journey, or the extended report reads

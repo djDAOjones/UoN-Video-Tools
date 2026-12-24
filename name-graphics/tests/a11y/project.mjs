@@ -3,13 +3,17 @@
 // fresh build of src/root.tsx held in memory, its temporary folder removed, at the Pages base path
 // (scripts/serve-build.mjs) — in twenty states: each of its three languages (VNG-4) in the light scheme and the dark,
 // the form (VNG-5) empty and with a line too long, and in English the form filled in, a press to make the graphic refused,
-// the graphic being made and its file ready to save (VNG-6); each scanned whole; the TSX source its lint
+// the graphic being made and its file ready to save (VNG-6); and every other brand pack's page, built and served beside it
+// (VNG-8, wish VNG-2.1), in English in each of those kinds and translated with the form empty, sixteen states a pack,
+// named by its id; each scanned whole; the TSX source its lint
 // step reads; the reviewed ARIA snapshot; what the adaptations must keep; a journey for each applicable row a journey
 // method checks; and, for the attended extended run alone, the VoiceOver journeys. Features live in
 // project/a11y/coverage.json, with their evidence: languages present, every other absent for this page.
 import { readFileSync } from 'node:fs';
 
-/* global document, window, matchMedia, getComputedStyle, MutationObserver, localStorage, HTMLInputElement, InputEvent, FocusEvent, BroadcastChannel -- in the callbacks page.evaluate runs in the browser */
+import { NEUTRAL, packIds, readPack } from '../../scripts/brand-packs.mjs';
+
+/* global document, window, matchMedia, getComputedStyle, MutationObserver, localStorage, HTMLImageElement, HTMLInputElement, InputEvent, FocusEvent, Node, BroadcastChannel -- in the callbacks page.evaluate runs in the browser */
 // The gate's own port, or the run's A11Y_PORT, which the runner hands to every child: two checkouts on one machine can
 // then run their gates at once (as RE in Schools', UVT-24).
 const PORT = Number(process.env.A11Y_PORT || 4181);
@@ -26,10 +30,17 @@ const base = process.env.BASE_PATH || '/UoN-Video-Tools/name-graphics/';
 // state's path (tools/a11y-extended.mjs), and the server redirects it to the base path, an answer Playwright's
 // readiness check takes.
 const ORIGIN = `http://127.0.0.1:${PORT}`;
+// The pages the server holds (scripts/serve-build.mjs): the neutral pack's at the base path, and each other pack's at its
+// id before it. A pack changes what its pack.json names: the logo at the head of the band, by its text alternative, and
+// the address the machine-translation note's link writes to. Its colours, faces and measures are its tokens'.
+const pageOf = (id) => { const { logo, translationFeedback } = readPack(id); return { id, path: id === NEUTRAL ? base : `/${id}${base}`, logo: logo?.alt ?? null, address: translationFeedback }; };
+const PLAIN = pageOf(NEUTRAL);
+const BRANDED = packIds().filter((id) => id !== NEUTRAL).map(pageOf);
+const PAGES = [PLAIN, ...BRANDED];
 
 // The page's words in each language it offers (VNG-4): its title and description, the skip link, the switcher's legend
 // and what its status says on a change to it, the machine-translation note's title and text (on a translated page
-// alone, while its table is unreviewed; the neutral pack has no address, so no link), and the content's two
+// alone, while its table is unreviewed; its link only where the pack has an address), and the content's two
 // paragraphs. English's are reviewed against src/i18n/en-GB.ts; Chinese and Malay are read from the register's tables,
 // shared/i18n/tables/name-graphics.<tag>.json (VNG-12), as src/i18n/register-tables.ts reads them: the table's text
 // where it has some, not blank, with English's placeholder names, English's otherwise. Each language's name is its own,
@@ -42,6 +53,8 @@ const ENGLISH = {
   label: 'Page language',
   switched: 'Page language: {name}.',
   machine: ['Machine translation', 'A computer translated this page from English, so some words may be wrong.'],
+  // The note's link, where the pack has an address for better wording.
+  better: 'Email better wording to {address}',
   lede: [
     'Make a name graphic for your video: your name, and up to three lines beneath it if you want them, such as your role. Save it as a transparent video to lay over your footage in Clipchamp, or as a still picture.',
     'The graphic is made on your device, and nothing you type is uploaded.',
@@ -129,6 +142,7 @@ function wordsIn(tag, name) {
     label: text('language.label', ENGLISH.label),
     switched: text('language.switched', ENGLISH.switched).replaceAll('{name}', name),
     note: table.reviewed ? null : [text('language.machine.title', ENGLISH.machine[0]), text('language.machine.text', ENGLISH.machine[1])],
+    better: text('language.machine.link', ENGLISH.better),
     form: formIn(text),
     graphic: graphicIn(text),
     lede: [text('lede.promise', ENGLISH.lede[0]), text('lede.privacy', ENGLISH.lede[1])],
@@ -143,6 +157,7 @@ const WORDS = {
     label: ENGLISH.label,
     switched: ENGLISH.switched.replaceAll('{name}', ENGLISH.name),
     note: null,
+    better: ENGLISH.better,
     lede: ENGLISH.lede,
     form: formIn((_, english) => english),
     graphic: graphicIn((_, english) => english),
@@ -154,7 +169,11 @@ const WORDS = {
 // names, light and dark, which the keyboard functions and the VoiceOver journeys name.
 const TAGS = ['en-GB', 'zh-Hans', 'ms-MY'];
 const NAMES = TAGS.map((tag) => WORDS[tag].name);
-const stateName = (tag, colorScheme) => (tag === 'en-GB' ? colorScheme : `${tag.toLowerCase()}-${colorScheme}`);
+const stateName = (tag, colorScheme, at = PLAIN) => `${at === PLAIN ? '' : `${at.id}-`}${tag === 'en-GB' ? '' : `${tag.toLowerCase()}-`}${colorScheme}`;
+// The machine-translation note's link on a pack's page, or null where the page shows none: its words, and the email it
+// opens, whose subject is English whatever language is shown (src/core/translation-feedback.ts).
+const noteLink = (tag, at) => (WORDS[tag].note === null || at.address === null ? null : { words: fill(WORDS[tag].better, { address: at.address }), href: `mailto:${at.address}?subject=${encodeURIComponent(`${ENGLISH.title} translation: ${WORDS[tag].name}`)}` });
+const noteWords = (tag, at) => { const link = noteLink(tag, at); return [...(WORDS[tag].note ?? []), ...(link ? [link.words] : [])]; };
 // The text of the content and the footer in reading order, the note first on a translated page: what 1.3.2's journey
 // compares. The version line is the build's id, `v<version>+<date>.<commit>` (src/core/version-line.ts, vite.config.ts),
 // so it is matched by form.
@@ -192,10 +211,10 @@ const formWords = (tag, kind = 'empty') => {
 // or the words in its place, a refused press's summary, what came of making the graphic, and its button. The squares'
 // words keep their place unseen until there are squares, so they are read here in every state and shown in some.
 const FORM_WORDS = 'main h2, main label, main legend, main .help, main .cds--form__helper-text, main .step > p:not([role]), main .segment, main .preview-frame > p, main .notification--problem h3, main .notification--problem li, main .make-status:not(:empty), main .make-controls > *';
-// The controls in the Tab order: the skip link, the languages, the four fields, the two choices' options, the button
+// The controls in the Tab order: the skip link, the languages, the note's link where it has one, the four fields, the two choices' options, the button
 // that makes the graphic and the box that quiets its progress.
-const CONTROLS = (tag) => { const { form: w, graphic: g } = WORDS[tag]; return [WORDS[tag].skip, ...NAMES, w['name.label'], ...w.lines, w['output.video'], w['output.still'], w['size.uhd'], w['size.hd'], g['make.start'], g['make.tellMe']]; };
-const reading = (tag) => [...(WORDS[tag].note ?? []), WORDS[tag].title, ...WORDS[tag].lede, ...formWords(tag)];
+const CONTROLS = (tag, at) => { const { form: w, graphic: g } = WORDS[tag]; return [WORDS[tag].skip, ...NAMES, ...(noteLink(tag, at) ? [noteLink(tag, at).words] : []), w['name.label'], ...w.lines, w['output.video'], w['output.still'], w['size.uhd'], w['size.hd'], g['make.start'], g['make.tellMe']]; };
+const reading = (tag, at) => [...noteWords(tag, at), WORDS[tag].title, ...WORDS[tag].lede, ...formWords(tag)];
 const READING = [WORDS['en-GB'].title, ...WORDS['en-GB'].lede];
 const VERSION = /^v\d+\.\d+\.\d+\+\d{8}\.(?:[0-9a-f]+|nogit)$/;
 // What VoiceOver must say, as the report matches whole words in order: the heading as a heading, its role first as
@@ -220,13 +239,15 @@ const skipped = (page) => page.evaluate(() => window.location.hash === '#main' &
 // every control there; Tab elsewhere. Declarations cannot import the helpers, which import this file.
 const tabKey = (page, back = false) => `${page.context().browser()?.browserType().name() === 'webkit' && process.platform === 'darwin' ? 'Alt+' : ''}${back ? 'Shift+' : ''}Tab`;
 // The controls in the Tab order, by the pack's walk's own selector and, below, its filter (a box, not hidden): the skip
-// link and the three language buttons on the neutral page, whose note has no link.
+// link, the three language buttons, the note's link where it has one, and the form's.
 const TABBABLE = 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 // Everything the page shows in a language, read in the page as it stands: the document's language, title and
 // description, the skip link, the switcher's legend and the button marked current, the heading, the note's words and
 // its links, and the content's paragraphs. `follows` holds it to a language's words, so no part is left in the language
 // before.
 const shows = (page) => page.evaluate((words) => ({
+  path: window.location.pathname,
+  logo: [...document.querySelectorAll('.brand-logo')].map((e) => e.getAttribute('alt') ?? e.getAttribute('aria-label')),
   lang: document.documentElement.lang,
   title: document.title.replace(/\s+/g, ' ').trim(),
   description: document.querySelector('meta[name="description"]')?.getAttribute('content')?.replace(/\s+/g, ' ').trim() ?? null,
@@ -235,7 +256,7 @@ const shows = (page) => page.evaluate((words) => ({
   current: [...document.querySelectorAll('header button[aria-current="true"]')].map((b) => b.getAttribute('lang')),
   heading: document.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
   note: [...document.querySelectorAll('main .notification p')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
-  noteLinks: document.querySelectorAll('main .notification:not(.notification--problem) a').length,
+  noteLinks: [...document.querySelectorAll('main .notification:not(.notification--problem) a')].map((a) => a.getAttribute('href')),
   lede: [...document.querySelectorAll('.lede p')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
   // Each language button's element, name and own language, and every explicit role in the page: native buttons and
   // fields and box; the three status lines, the one role the page's source writes; Carbon's progress bar
@@ -245,11 +266,12 @@ const shows = (page) => page.evaluate((words) => ({
   roles: [...document.querySelectorAll('#root [role]')].map((e) => e.getAttribute('role')),
   form: [...document.querySelectorAll(words)].map((e) => e.textContent.replace(/\s+/g, ' ').trim()),
 }), FORM_WORDS);
-const ROLES = (kind = 'empty') => ['status', 'alert', 'alert', 'alert', 'alert', 'status', ...(kind === 'working' ? ['progressbar'] : []), 'status'];
-const follows = (seen, tag, kind = 'empty') => {
+const ROLES = (kind = 'empty', at = PLAIN) => [...(at.logo === null ? [] : ['img']), 'status', 'alert', 'alert', 'alert', 'alert', 'status', ...(kind === 'working' ? ['progressbar'] : []), 'status'];
+const follows = (seen, tag, kind = 'empty', at = PLAIN) => {
   const w = WORDS[tag];
-  const natives = JSON.stringify(seen.buttons) === JSON.stringify(TAGS.map((t) => ['button', WORDS[t].name, t])) && JSON.stringify(seen.roles) === JSON.stringify(ROLES(kind));
-  return natives && seen.lang === tag && seen.title === w.title && seen.description === w.description && seen.skip === w.skip && seen.label === w.label && JSON.stringify(seen.current) === JSON.stringify([tag]) && seen.heading === w.title && JSON.stringify(seen.note) === JSON.stringify(w.note ?? []) && seen.noteLinks === 0 && JSON.stringify(seen.lede) === JSON.stringify(w.lede) && JSON.stringify(seen.form) === JSON.stringify(formWords(tag, kind));
+  const [link, logo] = [noteLink(tag, at), at.logo];
+  const natives = JSON.stringify(seen.buttons) === JSON.stringify(TAGS.map((t) => ['button', WORDS[t].name, t])) && JSON.stringify(seen.roles) === JSON.stringify(ROLES(kind, at));
+  return natives && seen.path === at.path && seen.lang === tag && seen.title === w.title && seen.description === w.description && seen.skip === w.skip && seen.label === w.label && JSON.stringify(seen.current) === JSON.stringify([tag]) && seen.heading === w.title && JSON.stringify(seen.note) === JSON.stringify(noteWords(tag, at)) && JSON.stringify(seen.noteLinks) === JSON.stringify(link ? [link.href] : []) && JSON.stringify(seen.logo) === JSON.stringify(logo === null ? [] : [logo]) && JSON.stringify(seen.lede) === JSON.stringify(w.lede) && JSON.stringify(seen.form) === JSON.stringify(formWords(tag, kind));
 };
 // The language switcher's button for a language, by its name.
 const button = (page, tag) => page.getByRole('button', { name: WORDS[tag].name, exact: true });
@@ -319,12 +341,12 @@ const skip = (tag) => ({
     return skipped(page);
   },
 });
-const switching = (from, kind) => ({
+const switching = (from, kind, at) => ({
   name: 'switch the page language',
   run: async ({ page }) => {
     const to = from === 'en-GB' ? 'zh-Hans' : 'en-GB';
     await button(page, to).click();
-    return follows(await shows(page), to, kind);
+    return follows(await shows(page), to, kind, at);
   },
 });
 
@@ -393,10 +415,10 @@ const typeInto = (page, values) => page.evaluate((all) => {
 
 // Reviewed against src/ui/App.tsx, src/ui/graphic-form.tsx, src/ui/graphic-preview.tsx, src/ui/make-graphic.tsx,
 // src/ui/problem-summary.tsx, src/ui/language-switcher.tsx and src/ui/machine-note.tsx, as `ariaSnapshot()` of the
-// built page reads it, 2026-12-08: the skip link; the header band, the neutral pack's without a logo, holding the
+// built page reads it, 2026-12-08: the skip link; the header band, holding a pack's logo by its text alternative, the neutral pack's none, then the
 // switcher, a group named by its legend, its three buttons, each named in its own language, and its status, empty on
-// opening; the main region, on a translated page the note first, a region named by its title, its link absent on the
-// neutral page; the heading and two paragraphs; the form's three steps (VNG-5, reviewed 2026-12-24), each a region
+// opening; the main region, on a translated page the note first, a region named by its title, its link where the
+// pack has an address (VNG-8, reviewed 2026-12-24); the heading and two paragraphs; the form's three steps (VNG-5, reviewed 2026-12-24), each a region
 // named by its numbered heading, a field's words, value and Carbon's empty count slot, the long line's error in place of
 // no help, and the status saying it; the preview's words, read in the picture's place or shown there before one is drawn; a refused
 // press's summary, a region of links; the progress; the graphic's status, its one button and its box (VNG-6, reviewed
@@ -433,18 +455,20 @@ const formSnapshot = (tag, kind, tells) => {
     `    - ${named('checkbox', g['make.tellMe'], tells ? ' [checked]' : '')}`, `    - ${text(g['make.tellMe'])}`,
   ];
 };
-const snapshot = (tag, kind, tells = true) => {
+const snapshot = (tag, kind, at, tells = true) => {
   const w = WORDS[tag];
+  const link = noteLink(tag, at);
   return [
     `- ${named('link', w.skip)}:`,
     '  - /url: "#main"',
     '- banner:',
+    ...(at.logo === null ? [] : [`  - ${named('img', at.logo)}`]),
     `  - ${named('group', w.label)}:`,
     `    - text: ${JSON.stringify(w.label)}`,
     ...NAMES.map((n) => `    - ${named('button', n)}`),
     '    - status',
     '- main:',
-    ...(w.note ? [`  - ${named('region', w.note[0])}:`, ...w.note.map((p) => `    - paragraph: ${JSON.stringify(p)}`)] : []),
+    ...(w.note ? [`  - ${named('region', w.note[0])}:`, ...w.note.map((p) => `    - paragraph: ${JSON.stringify(p)}`), ...(link ? ['    - paragraph:', `      - ${named('link', link.words)}:`, `        - /url: ${JSON.stringify(link.href)}`] : [])] : []),
     `  - ${named('heading', w.title, ' [level=1]')}`,
     ...w.lede.map((p) => `  - paragraph: ${JSON.stringify(p)}`),
     ...formSnapshot(tag, kind, tells),
@@ -456,9 +480,9 @@ const snapshot = (tag, kind, tells = true) => {
 // The states, each language in each scheme with the form empty or a line too long, and in English filled in, a press to
 // make the graphic refused, the graphic being made (the HELD stand-in) and its file ready (FINISHING), share everything
 // else.
-const state = (tag, colorScheme, kind = 'empty') => ({
-  name: kind === 'empty' ? stateName(tag, colorScheme) : `${kind}-${stateName(tag, colorScheme)}`,
-  path: base,
+const state = (tag, colorScheme, kind = 'empty', at = PLAIN) => ({
+  name: kind === 'empty' ? stateName(tag, colorScheme, at) : `${kind}-${stateName(tag, colorScheme, at)}`,
+  path: at.path,
   setup: async ({ page }) => {
     await setup(tag, colorScheme)({ page });
     if (kind === 'working') await standIn(page, HELD);
@@ -474,18 +498,17 @@ const state = (tag, colorScheme, kind = 'empty') => ({
       await fromTheTop(page);
     }
   },
-  snapshot: snapshot(tag, kind),
+  snapshot: snapshot(tag, kind, at),
   // Tab reveals the skip link over the header band, which the reduced-motion check samples; and the box that quiets the
   // progress is unticked, the page's one control with a state of its own (4.1.2), its page after it reviewed 2026-12-24.
   // Nothing on the page moves on its own (the coverage file's moving-content, absent).
-  interactions: [{ name: 'reveal the skip link', run: async ({ page }) => page.keyboard.press(tabKey(page)) }, { name: 'quiet the progress', run: async ({ page }) => page.locator('#tell-progress').uncheck(), snapshot: snapshot(tag, kind, false) }],
+  interactions: [{ name: 'reveal the skip link', run: async ({ page }) => page.keyboard.press(tabKey(page)) }, { name: 'quiet the progress', run: async ({ page }) => page.locator('#tell-progress').uncheck(), snapshot: snapshot(tag, kind, at, false) }],
   // Each block on its own: the pack keeps the first element a selector finds. The shown language's button is the
-  // switcher's cue, filled and underlined, as is each choice's chosen option; a refused field's, its error and mark; the
-  // preview's, its picture; the progress's, its bar.
+  // switcher's cue, filled and underlined, as is each choice's chosen option; a refused field's, its error and mark;   // preview's, its picture; the progress's, its bar; and a pack's logo, which must show wherever the page does.
   keeps: {
-    content: ['h1', '.lede p:nth-child(1)', '.lede p:nth-child(2)', 'footer p', 'header legend', '#step-words', '#step-style', '#step-output', 'label[for="graphic-name"]', '#graphic-name', kind === 'refused' ? '#graphic-name-error-msg' : '#graphic-name-helper-text', '.field-group > legend', '#graphic-lines-help', '#graphic-line-1', '#graphic-line-3', '.segmented.choice-output > legend', '.segmented.choice-output > .help', '.segmented.choice-size > legend', '.segmented.choice-size > .help', '.make-controls > *', '.make .cds--checkbox-label-text', ...(isDrawn(kind) ? ['.notes > .help:last-child'] : ['.preview-frame > p']), ...(kind === 'long' ? ['#graphic-line-1-error-msg'] : []), ...(kind === 'refused' ? ['.notification--problem h3', '.notification--problem li a'] : []), ...(kind === 'working' ? ['.make .cds--progress-bar__label', '.make .cds--progress-bar__helper-text'] : []), ...(kind === 'ready' ? ['.make-status'] : []), ...(WORDS[tag].note ? ['.notification p:nth-child(1)', '.notification p:nth-child(2)'] : [])],
-    cues: ['header button[aria-current="true"]', '.choice-output [aria-current="true"]', '.choice-size [aria-current="true"]', '#tell-progress', ...(isDrawn(kind) ? ['.preview-frame > canvas'] : []), ...(kind === 'working' ? ['.make .cds--progress-bar__track'] : []), ...(['long', 'refused'].includes(kind) ? ['.cds--text-input__invalid-icon'] : [])],
-    functions: [skip(tag), switching(tag, kind)],
+    content: ['h1', '.lede p:nth-child(1)', '.lede p:nth-child(2)', 'footer p', 'header legend', '#step-words', '#step-style', '#step-output', 'label[for="graphic-name"]', '#graphic-name', kind === 'refused' ? '#graphic-name-error-msg' : '#graphic-name-helper-text', '.field-group > legend', '#graphic-lines-help', '#graphic-line-1', '#graphic-line-3', '.segmented.choice-output > legend', '.segmented.choice-output > .help', '.segmented.choice-size > legend', '.segmented.choice-size > .help', '.make-controls > *', '.make .cds--checkbox-label-text', ...(isDrawn(kind) ? ['.notes > .help:last-child'] : ['.preview-frame > p']), ...(kind === 'long' ? ['#graphic-line-1-error-msg'] : []), ...(kind === 'refused' ? ['.notification--problem h3', '.notification--problem li a'] : []), ...(kind === 'working' ? ['.make .cds--progress-bar__label', '.make .cds--progress-bar__helper-text'] : []), ...(kind === 'ready' ? ['.make-status'] : []), ...(WORDS[tag].note ? ['.notification p:nth-child(1)', '.notification p:nth-child(2)'] : []), ...(noteLink(tag, at) ? ['.notification a'] : [])],
+    cues: [...(at.logo === null ? [] : ['.brand-logo']), 'header button[aria-current="true"]', '.choice-output [aria-current="true"]', '.choice-size [aria-current="true"]', '#tell-progress', ...(isDrawn(kind) ? ['.preview-frame > canvas'] : []), ...(kind === 'working' ? ['.make .cds--progress-bar__track'] : []), ...(['long', 'refused'].includes(kind) ? ['.cds--text-input__invalid-icon'] : [])],
+    functions: [skip(tag), switching(tag, kind, at)],
   },
 });
 
@@ -494,14 +517,15 @@ const TO_MAKE = Array.from({ length: 13 }, () => ({ press: 'Tab' }));
 
 export default {
   baseURL: ORIGIN,
-  // The build takes longer than Playwright's default minute on a slow machine; the server answers once it listens.
-  server: { command: `node scripts/serve-build.mjs --port ${PORT}`, url: ORIGIN, timeout: 180_000 },
+  // The builds, one a pack, take longer than Playwright's default minute on a slow machine; the server answers once it listens.
+  server: { command: `node scripts/serve-build.mjs --port ${PORT}`, url: ORIGIN, timeout: 360_000 },
   // The page's source: the credited jsx-a11y rules judge the markup it is rendered from.
   lint: ['src'],
   houseTarget: 44,
   states: [
     ...TAGS.flatMap((tag) => ['light', 'dark'].flatMap((s) => [state(tag, s), state(tag, s, 'long')])),
     ...['filled', 'refused', 'working', 'ready'].flatMap((kind) => ['light', 'dark'].map((s) => state('en-GB', s, kind))),
+    ...BRANDED.flatMap((at) => ['light', 'dark'].flatMap((s) => [...['empty', 'long', 'filled', 'refused', 'working', 'ready'].map((kind) => state('en-GB', s, kind, at)), ...TAGS.slice(1).map((tag) => state(tag, s, 'empty', at))])),
   ],
   // The page's functions by real keys from the top of the page, in each scheme, at no delay and with the runner's long
   // gap after every key (2.1.1, 2.1.3): Tab to the skip link, then Enter; Tab past the skip link and English to
@@ -557,10 +581,10 @@ export default {
   ]),
   journeys: [
     {
-      // In each language: the content read in order, the note first on a translated page, each block below the one
-      // before, a choice's options side by side, then the button and box that make the graphic and the footer's version line; the switcher's legend before its three
-      // buttons in the band (1.3.2). From the top, Tab reaches the skip link, the three languages, the form's four fields,
-      // its choices' four options, the button and its box in their order, and no other control, the neutral note having no link; Shift+Tab
+      // On each pack's page, in each language: the content read in order, the note first on a translated page, each block below the one
+      // before, a choice's options side by side, then the button and box that make the graphic and the footer's version line; a pack's logo, then the switcher's legend before its three
+      // buttons, in the band (1.3.2). From the top, Tab reaches the skip link, the three languages, the form's four fields,
+      // its choices' four options, the button and its box in their order, the note's link after the languages where it has one, and no other control; Shift+Tab
       // goes back through them, and Tab from the last leaves the page (2.4.3).
       name: 'reading-and-focus-order',
       method: 'j-order',
@@ -568,18 +592,18 @@ export default {
       run: async ({ page, open, record, tab }) => {
         const orders = [];
         const tabs = [];
-        for (const tag of TAGS) {
-          await open(stateName(tag, 'light'));
+        for (const [at, tag] of PAGES.flatMap((p) => TAGS.map((t) => [p, t]))) {
+          await open(stateName(tag, 'light', at));
           const blocks = await page.locator(`main .notification p, main h1, main .lede p, ${FORM_WORDS}, footer p`).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { text: e.textContent.replace(/\s+/g, ' ').trim(), top: r.top, left: r.left, option: e.matches('.segment') }; }));
           const texts = blocks.map((b) => b.text);
           const descending = blocks.every((b, i) => i === 0 || b.top > blocks[i - 1].top || (b.option && blocks[i - 1].option && b.top === blocks[i - 1].top && b.left > blocks[i - 1].left));
-          const band = await page.locator('header legend, header button').evaluateAll((els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
-          const ordered = JSON.stringify(texts.slice(0, -1)) === JSON.stringify(reading(tag)) && texts.length === reading(tag).length + 1 && VERSION.test(texts.at(-1) ?? '') && JSON.stringify(band) === JSON.stringify([WORDS[tag].label, ...NAMES]);
-          orders.push({ tag, ordered, descending, texts: texts.length });
+          const band = await page.locator('header .brand-logo, header legend, header button').evaluateAll((els) => els.map((e) => (e.getAttribute('alt') ?? e.getAttribute('aria-label') ?? e.textContent).replace(/\s+/g, ' ').trim()));
+          const ordered = JSON.stringify(texts.slice(0, -1)) === JSON.stringify(reading(tag, at)) && texts.length === reading(tag, at).length + 1 && VERSION.test(texts.at(-1) ?? '') && JSON.stringify(band) === JSON.stringify([...(at.logo === null ? [] : [at.logo]), WORDS[tag].label, ...NAMES]);
+          orders.push({ pack: at.id, tag, ordered, descending, texts: texts.length });
           const forward = [];
-          for (let i = 0; i < CONTROLS(tag).length; i += 1) { await tab(); forward.push(await focused(page)); }
+          for (let i = 0; i < CONTROLS(tag, at).length; i += 1) { await tab(); forward.push(await focused(page)); }
           const back = [];
-          for (let i = 1; i < CONTROLS(tag).length; i += 1) { await tab(true); back.push(await focused(page)); }
+          for (let i = 1; i < CONTROLS(tag, at).length; i += 1) { await tab(true); back.push(await focused(page)); }
           const controls = await page.locator(TABBABLE).evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }).length);
           // Tab from the last control leaves the page, so the page never takes focus round to its start, the evidence the
           // VoiceOver Tab journeys' unbound fourth press rests on until the attended run binds it (Codex's step-4 checks):
@@ -600,16 +624,52 @@ export default {
             return { prevented: window.__vngTab, left: window.__vngLeft, held: a && a !== document.body ? (a.labels?.[0] ?? a).textContent.replace(/\s+/g, ' ').trim() : null, focus: document.hasFocus() };
           });
           const firefox = page.context().browser()?.browserType().name() === 'firefox';
-          const out = exit.prevented === false && (firefox ? !exit.left && exit.held === CONTROLS(tag).at(-1) : exit.held === null && !exit.focus);
-          const ok = JSON.stringify(forward) === JSON.stringify(CONTROLS(tag)) && JSON.stringify(back) === JSON.stringify(CONTROLS(tag).slice(0, -1).reverse()) && controls === CONTROLS(tag).length && out;
-          tabs.push({ tag, forward, back, controls, exit, ok });
+          const out = exit.prevented === false && (firefox ? !exit.left && exit.held === CONTROLS(tag, at).at(-1) : exit.held === null && !exit.focus);
+          const ok = JSON.stringify(forward) === JSON.stringify(CONTROLS(tag, at)) && JSON.stringify(back) === JSON.stringify(CONTROLS(tag, at).slice(0, -1).reverse()) && controls === CONTROLS(tag, at).length && out;
+          tabs.push({ pack: at.id, tag, forward, back, controls, exit, ok });
         }
         record('1.3.2', orders.every((o) => o.ordered && o.descending), `reading order in each language, note first where translated, each block below the one before, the legend before the buttons: ${JSON.stringify(orders)}`);
-        record('2.4.3', tabs.every((t) => t.ok), `Tab from the top, then Shift+Tab back, in each language, and Tab from the last option off the page: ${JSON.stringify(tabs.map(({ tag, forward, back, controls, exit }) => ({ tag, forward, back, controls, exit })))}; the page opens and closes no content`);
+        record('2.4.3', tabs.every((t) => t.ok), `Tab from the top, then Shift+Tab back, in each language, and Tab from the last option off the page: ${JSON.stringify(tabs.map(({ pack, tag, forward, back, controls, exit }) => ({ pack, tag, forward, back, controls, exit })))}; the page opens and closes no content`);
       },
     },
+    ...(BRANDED.some((at) => at.logo !== null) ? [{
+      // A pack's logo (VNG-2, wish VNG-2.1), at a desktop's width and at a phone's, in each scheme: read by its text
+      // alternative before the switcher and never after it (1.3.2). Its drawing is held too, a failure of the gate
+      // whatever row it would credit: the image loaded, its shape its file's own, at the pack's height and clear space, in
+      // from the window's edge by the pack's inset, and below the layout width in line with the page's title.
+      name: 'brand-logo',
+      method: 'j-order',
+      rows: ['1.3.2'],
+      run: async ({ page, open, record, expect }) => {
+        const seen = [];
+        for (const at of BRANDED.filter((p) => p.logo !== null)) {
+          for (const [s, width] of [['light', 1280], ['dark', 1280], ['light', 320], ['dark', 320]]) {
+            await page.setViewportSize({ width, height: 800 });
+            await open(stateName('en-GB', s, at));
+            const logo = page.getByRole('banner').getByRole('img', { name: at.logo, exact: true });
+            await expect(logo).toHaveCount(1);
+            const drawn = await logo.evaluate(async (e) => {
+              if (e instanceof HTMLImageElement) await e.decode().catch(() => {});
+              const box = (x) => { const r = x.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+              const band = e.closest('header'), px = (name) => parseFloat(getComputedStyle(band).getPropertyValue(name));
+              const [w, h] = e instanceof HTMLImageElement ? [e.naturalWidth, e.naturalHeight] : [e.viewBox.baseVal.width, e.viewBox.baseVal.height];
+              return { logo: box(e), band: box(band), title: box(document.querySelector('h1')), switcher: box(band.querySelector('fieldset')), shape: w / h, height: px('--brand-logo-height'), clear: px('--brand-logo-clear'), inset: px('--brand-logo-inset'), first: Boolean(e.compareDocumentPosition(band.querySelector('fieldset')) & Node.DOCUMENT_POSITION_FOLLOWING) };
+            });
+            const where = `the ${at.id} logo at ${width} px in ${s}`;
+            expect(drawn.logo.height, `${where}: its height`).toBeCloseTo(drawn.height, 0);
+            expect(drawn.logo.width / drawn.logo.height, `${where}: loaded, its shape its own`).toBeCloseTo(drawn.shape, 1);
+            expect(drawn.logo.top - drawn.band.top, `${where}: the space above it`).toBeGreaterThanOrEqual(drawn.clear - 0.5);
+            expect(drawn.logo.left, `${where}: in from the edge`).toBeCloseTo(width === 320 ? drawn.title.left : drawn.inset, 0);
+            expect(drawn.logo.right, `${where}: inside the window`).toBeLessThanOrEqual(width);
+            const before = drawn.first && (drawn.switcher.left >= drawn.logo.right || drawn.switcher.top >= drawn.logo.bottom);
+            seen.push({ pack: at.id, scheme: s, width, before, box: drawn.logo });
+          }
+        }
+        record('1.3.2', seen.length > 0 && seen.every((x) => x.before), `the logo, by its text alternative, before the switcher and clear of it at both widths: ${JSON.stringify(seen)}`);
+      },
+    }] : []),
     {
-      // The skip link by keyboard alone in each scheme (P06, CONF03): focus reaches it and changes nothing on its own
+      // The skip link by keyboard alone on each pack's page in each scheme (P06, CONF03): focus reaches it and changes nothing on its own
       // (3.2.5); only Enter moves the reader, focus and all, to the content on the same page, no change of context. The
       // skip link, once Tab draws it, is measured as drawn: inside the window, its text at 7:1 or more on its own opaque
       // ground in each scheme (1.4.6's level), a failure of the gate whatever row it would credit, as the contrast
@@ -619,9 +679,10 @@ export default {
       rows: ['2.4.3', '3.2.5', 'P06', 'CONF03'],
       run: async ({ page, open, record, tab, expect }) => {
         const runs = [];
-        for (const s of ['light', 'dark']) {
-          await open(s);
+        for (const [at, s] of PAGES.flatMap((p) => ['light', 'dark'].map((c) => [p, c]))) {
+          await open(stateName('en-GB', s, at));
           const start = page.url();
+          expect(new URL(start).pathname, `the ${at.id} page's own address`).toBe(at.path);
           const pages = page.context().pages().length;
           await tab();
           const on = await focused(page);
@@ -633,15 +694,15 @@ export default {
             return { color: c.color, ground: c.backgroundColor, opacity, inside: r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth };
           });
           const contrast = ratio(drawn.color, drawn.ground);
-          expect(drawn.inside, `the focused skip link lies inside the window in ${s}`).toBe(true);
-          expect(drawn.opacity, `the focused skip link is drawn at full opacity in ${s}`).toBe(1);
-          expect(contrast, `the focused skip link's text ${drawn.color} on ${drawn.ground} in ${s}`).toBeGreaterThanOrEqual(7);
+          expect(drawn.inside, `the focused skip link lies inside the window in ${s}, ${at.id}`).toBe(true);
+          expect(drawn.opacity, `the focused skip link is drawn at full opacity in ${s}, ${at.id}`).toBe(1);
+          expect(contrast, `the focused skip link's text ${drawn.color} on ${drawn.ground} in ${s}, ${at.id}`).toBeGreaterThanOrEqual(7);
           await page.waitForTimeout(1_000);
           const unchanged = page.url() === start && page.context().pages().length === pages && !(await skipped(page));
           await page.keyboard.press('Enter');
           const moved = await skipped(page);
           const same = new URL(page.url()).pathname === new URL(start).pathname && page.context().pages().length === pages;
-          runs.push({ scheme: s, on, contrast: Math.round(contrast * 10) / 10, unchanged, moved, same });
+          runs.push({ pack: at.id, scheme: s, on, contrast: Math.round(contrast * 10) / 10, unchanged, moved, same });
         }
         const reached = runs.every((r) => r.on === SKIP);
         const done = runs.every((r) => r.unchanged && r.moved && r.same);
@@ -696,11 +757,11 @@ export default {
       rows: ['2.4.2'],
       run: async ({ page, open, record }) => {
         const seen = [];
-        for (const tag of TAGS) {
-          await open(stateName(tag, 'light'));
-          seen.push({ tag, title: (await page.title()).replace(/\s+/g, ' ').trim(), heading: (await page.locator('h1').textContent())?.replace(/\s+/g, ' ').trim() });
+        for (const [at, tag] of PAGES.flatMap((p) => TAGS.map((t) => [p, t]))) {
+          await open(stateName(tag, 'light', at));
+          seen.push({ pack: at.id, own: new URL(page.url()).pathname === at.path, tag, title: (await page.title()).replace(/\s+/g, ' ').trim(), heading: (await page.locator('h1').textContent())?.replace(/\s+/g, ' ').trim() });
         }
-        record('2.4.2', seen.every((x) => x.title === WORDS[x.tag].title && x.title === x.heading), `the one route's title and heading in each language: ${JSON.stringify(seen)}`);
+        record('2.4.2', seen.every((x) => x.own && x.title === WORDS[x.tag].title && x.title === x.heading), `the one route's title and heading in each language: ${JSON.stringify(seen)}`);
       },
     },
     {
@@ -1307,6 +1368,17 @@ export default {
         steps: [...Array.from({ length: 3 }, () => ({ perform: 'findNextHeading' })), ...Array.from({ length: 3 }, () => ({ next: true }))],
         expected: [preview('en-GB', 'filled')],
       },
+      // A pack's logo (1.1.1, wish VNG-2.1), the banner's first item: from the skip link, moving on by item speaks its
+      // text alternative and that it is an image. No other English words on the page hold the name. Unheard until the
+      // attended run, whose log then confirms or corrects "image".
+      ...BRANDED.filter((at) => at.logo !== null).map((at) => ({
+        name: `${at.id}-logo-vo`,
+        state: stateName('en-GB', 'light', at),
+        engines: ['webkit', 'chromium'],
+        rows: ['1.1.1'],
+        steps: Array.from({ length: 3 }, () => ({ next: true })),
+        expected: [`${at.logo} image`],
+      })),
       {
         // A refused press under VoiceOver (VNG-6; 3.3.1, 2.4.3): from the skip link to the button by its command, pressed
         // by VoiceOver's own action; what the press made it say is the summary focus went to, by its name; then, moving on
@@ -1324,7 +1396,7 @@ export default {
   records: {
     date: '2026-12-24',
     rows: {
-      P09: { state: 'pass', note: 'the page gained the preview, the making and the saving of a graphic (VNG-6), so every state and journey ran: each of the three languages in the light and the dark scheme, the form empty and with a line too long; and in English the form filled in, a press refused, the graphic being made and its file ready' },
+      P09: { state: 'pass', note: 'the page gained the preview, the making and the saving of a graphic (VNG-6), so every state and journey ran: each of the three languages in the light and the dark scheme, the form empty and with a line too long; and in English the form filled in, a press refused, the graphic being made and its file ready; and every other brand pack\'s page (VNG-8) in the same kinds, in both schemes, and its two translations with the form empty' },
       P10: { state: 'pass', note: 'no open finding from the standard run; the switcher\'s, the form\'s and the graphic\'s VoiceOver journeys are first heard at the owner\'s attended extended run before Phase 1 closes (wish VNG-15.6)' },
     },
   },

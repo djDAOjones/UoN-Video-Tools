@@ -49,7 +49,18 @@ export function App({ version, development }: AppProps) {
       </SkipToContent>
       <header className="band band--header on-brand">
         <div className="band-inner" id="brand-header">
-          {brandLogo && <img className="brand-logo" src={brandLogo.src} alt={brandLogo.alt} />}
+          {brandLogo && (
+            <svg
+              className="brand-logo"
+              viewBox={brandLogo.viewBox}
+              role="img"
+              aria-label={brandLogo.alt}
+              lang="en-GB"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path fill="currentColor" fillRule="evenodd" d={brandLogo.path} />
+            </svg>
+          )}
           <LanguageSwitcher />
         </div>
       </header>

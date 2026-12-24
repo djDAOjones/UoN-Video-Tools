@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { isSourceDestination, saveFile, suggestedFileName } from './save'
 
@@ -80,6 +80,8 @@ describe('a streaming save can be stopped (VH-110)', () => {
   async function stopMidSave(
     existingBytes: number,
     existingModified = Date.now(),
+    /** Reads what is at the destination, in place of a file of that size and age. */
+    readDestination?: () => Promise<File>,
   ): Promise<{
     outcome: string
     aborted: number
@@ -100,10 +102,12 @@ describe('a streaming save can be stopped (VH-110)', () => {
     })
     let removed = 0
     const handle = {
-      getFile: () =>
-        Promise.resolve(
-          new File([new Uint8Array(existingBytes)], 'out.mp4', { lastModified: existingModified }),
-        ),
+      getFile:
+        readDestination ??
+        (() =>
+          Promise.resolve(
+            new File([new Uint8Array(existingBytes)], 'out.mp4', { lastModified: existingModified }),
+          )),
       createWritable: () => Promise.resolve(writable),
       isSameEntry: () => Promise.resolve(false),
       remove: () => {
@@ -159,5 +163,72 @@ describe('a streaming save can be stopped (VH-110)', () => {
     const stopped = await stopMidSave(0, Date.now() - 24 * 60 * 60 * 1000)
     expect(stopped.outcome).toBe('cancelled')
     expect(stopped.removed).toBe(0)
+  })
+
+  describe('a destination that cannot be read (VH-263)', () => {
+    const unreadable = (): DOMException => new DOMException('unreadable', 'NotReadableError')
+
+    afterEach(() => {
+      vi.unstubAllGlobals()
+      vi.restoreAllMocks()
+    })
+
+    it('is neither removed nor written to: the result is downloaded instead', async () => {
+      let clicked = 0
+      vi.stubGlobal('document', { createElement: () => ({ click: () => clicked++ }) })
+      vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:result')
+      const saved = await stopMidSave(0, undefined, () => Promise.reject(unreadable()))
+      expect(saved.removed).toBe(0)
+      expect(saved.wrote).toBe(0)
+      expect(saved.outcome).toBe('downloaded')
+      expect(clicked).toBe(1)
+    })
+
+    it.each([
+      ['unreadable', unreadable(), 'downloaded'],
+      ['aborted by the browser', new DOMException('aborted', 'AbortError'), 'cancelled'],
+      [
+        'refused with an error that only shares the name',
+        Object.assign(new Error('not the DOM’s'), { name: 'NotFoundError' }),
+        'downloaded',
+      ],
+    ])('is not written to when it is the source file itself, %s', async (_, failure, outcome) => {
+      vi.stubGlobal('document', { createElement: () => ({ click: () => undefined }) })
+      vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:result')
+      let opened = 0
+      vi.stubGlobal('showSaveFilePicker', () =>
+        Promise.resolve({
+          getFile: () => Promise.reject(failure),
+          createWritable: () => {
+            opened++
+            return Promise.resolve(new WritableStream())
+          },
+        }),
+      )
+      const source = new File(['the original'], 'talk.mp4', { lastModified: 5 })
+      const saved = await saveFile(source, 'talk (branded).mp4', { identity: source })
+      expect(opened).toBe(0)
+      expect(saved.outcome).toBe(outcome)
+    })
+
+    it('is not removed when the save is stopped during the read', async () => {
+      // The stop comes at 30 ms, the failure after it.
+      const stopped = await stopMidSave(
+        0,
+        undefined,
+        () => new Promise((_, reject) => setTimeout(() => reject(unreadable()), 60)),
+      )
+      expect(stopped.removed).toBe(0)
+      expect(stopped.wrote).toBe(0)
+      expect(stopped.outcome).toBe('cancelled')
+    })
+
+    it('is a new file when nothing is there, and a stopped save still removes it', async () => {
+      const stopped = await stopMidSave(0, undefined, () =>
+        Promise.reject(new DOMException('nothing there', 'NotFoundError')),
+      )
+      expect(stopped.removed).toBe(1)
+      expect(stopped.outcome).toBe('cancelled')
+    })
   })
 })
