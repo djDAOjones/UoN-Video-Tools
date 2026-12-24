@@ -517,28 +517,25 @@ async function changedPixels(page: Page, clip: { x: number; y: number; width: nu
 
 // The area of the 2 px perimeter 2.4.13 asks for, as a band just inside the component. WCAG 2.2's perimeter is the
 // boundary of the component's shape, shared edges left out, or its minimum bounding box, whichever is shorter; and the
-// box of a component that wraps in a sentence is the one it would have on a single line. `lines` are the boxes of a link
-// or other inline element that wraps, none for any other, which is asked for its one box (UVT-50; not the pack's).
-export function focusPerimeter(box: { w: number; h: number }, lines: { x: number; y: number; w: number; h: number }[]) {
-  if (lines.length < 2) return Math.max(0, 4 * box.w + 4 * box.h - 16);
-  const single = 4 * lines.reduce((sum, l) => sum + l.w, 0) + 4 * Math.max(...lines.map((l) => l.h)) - 16;
-  // The lines' shape on the grid of their own edges: 2 px along each outer edge, less 4 px² where two edges overlap at
-  // an outward corner and more by as much at an inward one.
-  const edges = (at: number[]) => [...new Set(at)].sort((a, b) => a - b);
-  const xs = edges(lines.flatMap((l) => [l.x, l.x + l.w])), ys = edges(lines.flatMap((l) => [l.y, l.y + l.h]));
-  const inside = (i: number, j: number) => i >= 0 && j >= 0 && i < xs.length - 1 && j < ys.length - 1
-    && lines.some((l) => l.x <= xs[i] && l.x + l.w >= xs[i + 1] && l.y <= ys[j] && l.y + l.h >= ys[j + 1]);
+// box of a component that wraps in a sentence is the one it would have on a single line. `wrapped` is an inline element
+// that wraps, before focus: its lines, and its box laid out on one. Any other is asked for its box (UVT-50; not the pack's).
+type Wrapped = { lines: { x: number; y: number; w: number; h: number }[]; single: { w: number; h: number } };
+export function focusPerimeter(box: { w: number; h: number }, wrapped: Wrapped | null) {
+  const band = (b: { w: number; h: number }) => Math.max(0, 4 * b.w + 4 * b.h - 16);
+  if (!wrapped) return band(box);
+  const { lines } = wrapped;
+  // The lines' shape: what of it lies within 2 px of its outside, on a grid cut at every edge and 2 px to each side of it.
+  const cuts = (at: number[]) => [...new Set(at.flatMap((v) => [v - 2, v, v + 2]))].sort((a, b) => a - b);
+  const xs = cuts(lines.flatMap((l) => [l.x, l.x + l.w])), ys = cuts(lines.flatMap((l) => [l.y, l.y + l.h]));
+  const filled = xs.map((x, i) => ys.map((y, j) => i + 1 < xs.length && j + 1 < ys.length && lines.some((l) => l.x <= x && l.x + l.w >= xs[i + 1] && l.y <= y && l.y + l.h >= ys[j + 1])));
   let shape = 0;
-  for (let i = 0; i < xs.length; i++) for (let j = 0; j < ys.length; j++) {
-    const [here, left, above, across] = [inside(i, j), inside(i - 1, j), inside(i, j - 1), inside(i - 1, j - 1)];
-    if (here !== left) shape += 2 * (ys[j + 1] - ys[j]);
-    if (here !== above) shape += 2 * (xs[i + 1] - xs[i]);
-    const filled = [here, left, above, across].filter(Boolean).length;
-    if (filled === 1) shape -= 4;
-    else if (filled === 3) shape += 4;
-    else if (filled === 2 && here === across) shape -= 8;
+  for (let i = 0; i + 1 < xs.length; i++) for (let j = 0; j + 1 < ys.length; j++) {
+    if (!filled[i][j]) continue;
+    const [x, y] = [(xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2];
+    const near = (at: number[], v: number) => at.flatMap((a, k) => (k + 1 < at.length && a < v + 2 && at[k + 1] > v - 2 ? [k] : []));
+    if (near(xs, x).some((m) => near(ys, y).some((n) => !filled[m][n]))) shape += (xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j]);
   }
-  return Math.max(0, Math.min(shape, single));
+  return Math.min(shape, band(wrapped.single));
 }
 
 // One keyboard step's focus evidence: an indicator visible, the element not hidden under author content, and at AAA
@@ -554,11 +551,7 @@ export async function focusStep(page: Page) {
     for (let x = r.x + 0.5; x < r.x + r.width; x += step) for (let y = r.y + 0.5; y < r.y + r.height; y += step) points.push([x, y]);
     for (const [x, y] of [[r.x + r.width - 0.5, r.y + 0.5], [r.x + 0.5, r.y + r.height - 0.5], [r.x + r.width - 0.5, r.y + r.height - 0.5]]) points.push([x, y]);
     const hits = points.map(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h) || h.contains(e)); });
-    // Its lines, where it is inline and wraps along a level line; a box of no size, as a line break has, is none of them.
-    const style = getComputedStyle(e);
-    const wraps = style.display === 'inline' && style.writingMode === 'horizontal-tb';
-    const lines = wraps ? [...e.getClientRects()].filter((l) => l.width > 0 && l.height > 0).map((l) => ({ x: l.x, y: l.y, w: l.width, h: l.height })) : [];
-    return { el: e.id ? `#${e.id}` : e.tagName.toLowerCase(), x: r.x, y: r.y, w: r.width, h: r.height, lines, hits };
+    return { el: e.id ? `#${e.id}` : e.tagName.toLowerCase(), x: r.x, y: r.y, w: r.width, h: r.height, hits };
   });
   if (!box) return null;
   const pad = 6, vp = page.viewportSize()!;
@@ -566,9 +559,26 @@ export async function focusStep(page: Page) {
   const focused = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
   await page.evaluate(() => { const e = document.activeElement as HTMLElement; (window as any).__a11yRefocus = e; e.blur(); });
   const plain = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
+  // Where it is inline along a level line and wraps, its lines and its box on a single line, both without focus. The page
+  // is laid out so and put back in one step, by a sheet that touches no element, so nothing is drawn or told of it.
+  const wrapped = await page.evaluate(() => {
+    const e = (window as any).__a11yRefocus as HTMLElement, style = getComputedStyle(e);
+    if (!e.isConnected || style.display !== 'inline' || style.writingMode !== 'horizontal-tb') return null;
+    const size = () => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height }; };
+    const own = size();
+    const lines = [...e.getClientRects()].filter((l) => l.width > 0 && l.height > 0).map((l) => ({ x: l.x, y: l.y, w: l.width, h: l.height }));
+    let path = '';
+    for (let at: Element | null = e; at; at = at.parentElement) path = `${at.parentElement ? `:nth-child(${[...at.parentElement.children].indexOf(at) + 1})` : ':root'}${path && ` > ${path}`}`;
+    const sheet = new CSSStyleSheet(), sheets = [...document.adoptedStyleSheets];
+    sheet.replaceSync(`${path} { text-wrap: nowrap !important; } ${path} br { display: none !important; }`);
+    document.adoptedStyleSheets = [...sheets, sheet];
+    const single = size();
+    document.adoptedStyleSheets = sheets;
+    return lines.length > 1 && single.h < own.h ? { lines, single } : null;
+  });
   await page.evaluate(() => { (window as any).__a11yRefocus.focus({ preventScroll: true }); });
   const { changed, strong } = await changedPixels(page, clip, plain, focused);
-  return { el: box.el, visible: changed > 0, hidden: box.hits.every((h) => !h), partly: box.hits.some((h) => !h), strong, perimeter: focusPerimeter(box, box.lines) };
+  return { el: box.el, visible: changed > 0, hidden: box.hits.every((h) => !h), partly: box.hits.some((h) => !h), strong, perimeter: focusPerimeter(box, wrapped) };
 }
 
 // The engine-aware Tab (stage 4's second session). WebKit on macOS moves Tab among text fields alone, as Safari does by

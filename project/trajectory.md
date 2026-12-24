@@ -15,6 +15,7 @@
 
 ## The shared base — the owner's word of 2026-12-24
 
+- UVT-50 — the accessibility check of a focus ring asks a link that wraps for the perimeter WCAG 2.2 defines, in all four copies (VH-265, VNG-21), held by a test; nothing anyone sees changes (2026-12-24) — see decisions
 - UVT-48 — the page kit at 320 px with the text at twice its size: the question's answers stay in its box, the hidden status line no longer widens the page, and the name of a group of fields has room under it for the focus outline below; RE in Schools' own rule for that is gone (2026-12-24) — see decisions
 - UVT-26 — the lobbies on the page kit's styles and RE in Schools on its theme, frame, status line, question, notices, steps, fields, checkboxes and progress bar, their own copies deleted; RE in Schools' status line now says its notices and a subtitle's problem, and its fields fit narrow windows at large text sizes (2026-12-24) — see decisions
 - UVT-34 — encoding, storing and saving in `shared/media/` and `shared/core/media/`, each setting and stored name an argument; the Finisher uses them there (VH-250's step 6), its copies deleted, 95 of its tests held in the shared suite and its own settings guarded by its own tests (2026-12-24) — see decisions

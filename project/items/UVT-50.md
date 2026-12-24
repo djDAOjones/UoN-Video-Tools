@@ -12,7 +12,7 @@ hold the other two copies.
 
 ## Acceptance criteria
 
-- A link drawn as more than one line is asked for the shorter of its lines' own outline, shared edges not counted, and the box it would have on one line.
+- A link drawn as more than one line is asked for the shorter of its lines' own outline, shared edges not counted, and the box it would have on one line, as it is without focus.
 - Every other control is asked exactly what it was.
 - The four copies of `tests/a11y/helpers.ts` are one file, and a test says so.
 - Tests in the root's gate: a whole ring on a wrapped link passes; one missing, broken or faint on a line fails; controls of one box are asked today's number.
@@ -22,7 +22,7 @@ hold the other two copies.
 
 Updated: 2026-12-24
 
-Next step: the tests, Codex's reading, and the run on GitHub.
+Next step: None.
 
 Open question: None.
 

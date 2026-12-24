@@ -1,0 +1,260 @@
+/**
+ * What the accessibility pack asks of a focus ring (WCAG 2.2's 2.4.13), in each copy of its helper (UVT-50).
+ *
+ * The standard asks for the area of a 2 px perimeter of the component: its own outline, or its box where that is
+ * shorter, and the box of a link that runs over several lines is the one it would have on a single line. The helper
+ * took the box round all the lines, the empty space beside them with it, and failed a link whose ring was whole.
+ */
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { after, before, describe, it } from 'node:test'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+import { chromium } from 'playwright-core'
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+const TOOLS = ['', 'finisher', 'name-graphics', 're-schools']
+const HELPER = 'tests/a11y/helpers.ts'
+
+/** @type {import('playwright-core').Browser} */
+let browser
+/** @type {import('playwright-core').Page} */
+let page
+
+before(async () => {
+  browser = await chromium.launch()
+  page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+})
+after(() => browser?.close())
+
+const WHOLE = 'a:focus { outline: 3px solid #000; }'
+// Lines closer together than two outlines, whatever the typeface: the browser draws one round both.
+const CLOSE = `p { line-height: 22px; } ${WHOLE}`
+// A link on two lines of one length, each its own span, so a ring can be left off one of them.
+const TWO =
+  '<a href="#x"><span class="one">the page about the example</span><br><span class="two">the page about the example</span></a>'
+// As the opening panel's was on GitHub's Linux: a long line at the column's end, then a short one at its start.
+const STAGGERED =
+  '<span style="display: inline-block; inline-size: 240px">Before you start, read</span><a href="#x">what the example does<br>keeps</a>.'
+
+// Run in the page: the focused control's box and its lines, a box of no size, as a line break has, left out.
+const BOXES = `(() => {
+  const size = ({ width, height }) => ({ width, height })
+  const lines = [...document.activeElement.getClientRects()].map(size).filter((l) => l.width && l.height)
+  return { ...size(document.activeElement.getBoundingClientRect()), lines }
+})()`
+
+/**
+ * Each control of a page, focused in turn: its boxes and what the helper asks and counts.
+ * @param {(page: import('playwright-core').Page) => Promise<{ strong: number, perimeter: number } | null>} focusStep
+ * @param {string} style
+ * @param {string} body
+ */
+async function steps(focusStep, style, body) {
+  await page.setContent(`<!doctype html><html lang="en"><title>Focus</title><style>
+    body { margin: 40px; background: #fff; color: #111; font: 16px/1.5 sans-serif; }
+    p { inline-size: 560px; }
+    a, a:focus { color: #003a65; outline: none; }
+    ${style}
+  </style><body>${body}</body></html>`)
+  const found = []
+  const count = await page.locator('a, button, input, summary').count()
+  for (let i = 0; i < count; i += 1) {
+    await page.locator('a, button, input, summary').nth(i).focus()
+    const boxes = await page.evaluate(BOXES)
+    const step = await focusStep(page)
+    assert.ok(step, 'nothing took focus')
+    found.push({ ...boxes, ...step })
+  }
+  return found
+}
+
+/** What the helper has always asked of one box, a 2 px band just inside it. @param {number} w @param {number} h */
+const band = (w, h) => 4 * w + 4 * h - 16
+
+it('the helper is one file in every tool', () => {
+  const [root, ...tools] = TOOLS.map((tool) => readFileSync(join(ROOT, tool, HELPER), 'utf8'))
+  for (const [i, copy] of tools.entries())
+    assert.ok(copy === root, `${TOOLS[i + 1]}/${HELPER} differs from the root's`)
+})
+
+for (const tool of TOOLS) {
+  describe(`the focus check, ${tool || 'the root'}`, () => {
+    /** @type {any} */
+    let helper
+    before(async () => {
+      // The helper reads its own project's records as it loads.
+      const was = process.env.A11Y_ROOT
+      process.env.A11Y_ROOT = join(ROOT, tool)
+      helper = await import(pathToFileURL(join(ROOT, tool, HELPER)).href)
+      if (was === undefined) delete process.env.A11Y_ROOT
+      else process.env.A11Y_ROOT = was
+    })
+
+    for (const [name, link, ring] of [
+      ['two lines of one length', TWO, 'a:focus span { outline: 3px solid #000; }'],
+      ['a long line and a short one under its other end', STAGGERED, WHOLE],
+    ]) {
+      it(`passes a whole ring on a link over ${name}, asked for the link on a single line`, async () => {
+        const [step] = await steps(helper.focusStep, ring, `<p>${link}</p>`)
+        assert.equal(step.lines.length, 2)
+        // The same link on a single line, as the standard has it, to the browser's fraction of a pixel.
+        const [single] = await steps(
+          helper.focusStep,
+          `p { white-space: nowrap; } ${ring}`,
+          `<p>${link.replace('<br>', '')}</p>`,
+        )
+        assert.ok(
+          Math.abs(step.perimeter - band(single.width, single.height)) < 1,
+          `${step.perimeter} for ${band(single.width, single.height)}`,
+        )
+        assert.ok(step.strong >= step.perimeter, `${step.strong} of ${step.perimeter} px`)
+      })
+    }
+
+    it('passes a whole ring on a link the column wraps', async () => {
+      const [link] = await steps(
+        helper.focusStep,
+        WHOLE,
+        '<p style="inline-size: 180px">Before you start, read <a href="#x">what the example keeps on this computer</a>.</p>',
+      )
+      assert.ok(link.lines.length > 1)
+      assert.ok(link.strong >= link.perimeter, `${link.strong} of ${link.perimeter} px`)
+    })
+
+    for (const [name, style] of [
+      ['missing from one line', 'a:focus .one { outline: 3px solid #000; }'],
+      [
+        'drawn on one line and under the other alone',
+        'a:focus .one { outline: 3px solid #000; } a:focus .two { box-shadow: 0 1px #000; }',
+      ],
+      [
+        'one outline round two long lines, with none between them, which the box round both let by',
+        CLOSE,
+      ],
+      ['1 px wide', 'a:focus { outline: 1px solid #000; }'],
+      [
+        'too faint on one line',
+        'a:focus .one { outline: 3px solid #000; } a:focus .two { outline: 3px solid #ddd; }',
+      ],
+    ]) {
+      it(`fails a wrapped link whose ring is ${name}`, async () => {
+        const [link] = await steps(helper.focusStep, style, `<p>${TWO}</p>`)
+        assert.equal(link.lines.length, 2)
+        assert.ok(link.strong < link.perimeter, `${link.strong} of ${link.perimeter} px`)
+      })
+    }
+
+    it('measures the link without focus, whatever focus does to its width', async () => {
+      const pad =
+        'a { padding-inline-end: 60px; } a:focus { padding-inline-end: 0; outline: 3px solid #000; }'
+      const [still, moved] = [
+        await steps(helper.focusStep, `a { padding-inline-end: 60px; } ${WHOLE}`, `<p>${TWO}</p>`),
+        await steps(helper.focusStep, pad, `<p>${TWO}</p>`),
+      ]
+      assert.equal(moved[0].perimeter, still[0].perimeter)
+      assert.ok(moved[0].lines[1].width < still[0].lines[1].width)
+    })
+
+    for (const [name, still, focused, link] of [
+      [
+        'its padding, which focus takes away',
+        'a { padding-block: 20px; }',
+        'a:focus { padding-block: 0; }',
+        STAGGERED,
+      ],
+      [
+        'a space wider than its own in a word inside it',
+        'p { inline-size: 150px; } a span { word-spacing: 4px; }',
+        '',
+        '<a href="#x"><span>one of-many-longer words together in a link</span></a>',
+      ],
+    ]) {
+      it(`asks for the link on one line as the browser lays it out: ${name}`, async () => {
+        const [step] = await steps(
+          helper.focusStep,
+          `${still} ${focused} ${WHOLE}`,
+          `<p>${link}</p>`,
+        )
+        const [single] = await steps(
+          helper.focusStep,
+          `p { white-space: nowrap; } ${still} ${WHOLE}`,
+          `<p>${link.replace('<br>', '')}</p>`,
+        )
+        assert.ok(step.lines.length > 1)
+        assert.equal(step.perimeter, band(single.width, single.height))
+        assert.equal(await page.evaluate('document.adoptedStyleSheets.length'), 0)
+      })
+    }
+
+    it('asks for the lines together where that is shorter, an edge two of them share not counted', () => {
+      /** @param {number[][]} lines each its left, top, width and height */
+      const asked = (lines) =>
+        helper.focusPerimeter(
+          { w: 1, h: 1 },
+          { lines: lines.map(([x, y, w, h]) => ({ x, y, w, h })), single: { w: 400, h: 20 } },
+        )
+      // Two lines that touch are one box, 200 by 40; that overlap, 200 by 30; apart, they are asked for the single line.
+      assert.equal(
+        asked([
+          [0, 0, 200, 20],
+          [0, 20, 200, 20],
+        ]),
+        band(200, 40),
+      )
+      assert.equal(
+        asked([
+          [0, 0, 200, 20],
+          [0, 10, 200, 20],
+        ]),
+        band(200, 30),
+      )
+      assert.equal(
+        asked([
+          [0, 0, 200, 20],
+          [0, 24, 200, 20],
+        ]),
+        band(400, 20),
+      )
+      // Two that touch along half of each: a step, whose outline is as long as its box's and has a corner more each way.
+      assert.equal(
+        asked([
+          [100, 0, 200, 20],
+          [0, 20, 200, 20],
+        ]),
+        band(300, 40),
+      )
+      // Three, the first meeting the others across 2 px: no pixel counted twice.
+      assert.equal(
+        asked([
+          [98, 0, 100, 20],
+          [0, 20, 100, 20],
+          [0, 40, 100, 20],
+        ]),
+        1008,
+      )
+    })
+
+    it('asks what it always has of a control that is one box', async () => {
+      const found = await steps(
+        helper.focusStep,
+        WHOLE,
+        `<p><a href="#x">A link on one line</a></p>
+        <p><a href="#x">Hebrew \u05d0\u05d1\u05d2\u05d3</a>\u05d4\u05d5\u05d6\u05d7\u05d8\u05d9, in two parts of one line</p>
+        <p><a href="#x">A <span style="margin-inline: 60px">link</span> with <code>others</code> in it</a></p>
+        <p><a href="#x" style="display: inline-block; inline-size: 120px">A link that is a block of its own, over several lines</a></p>
+        <button style="box-sizing: border-box; inline-size: 100px; block-size: 44px">Go</button>
+        <button style="inline-size: 90px">A button over several lines</button>
+        <input aria-label="A name"><details><summary>More</summary></details>`,
+      )
+      assert.equal(found.length, 8)
+      assert.equal(found[1].lines.length, 2)
+      for (const e of found) {
+        assert.equal(e.perimeter, band(e.width, e.height))
+      }
+      assert.equal(found[4].perimeter, 560)
+    })
+  })
+}

@@ -57,7 +57,6 @@
 - [~] UVT-32 — The sound: the Finisher's 12 general sound files and its output check in shared/core/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250's step 4, the Finisher's switch; the owner lands the rules' line on `owner-UVT-32-1`
 - [ ] UVT-35 — Offline: the Finisher's offline cache and service worker in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24)
 - [ ] UVT-41 — The page kit's opening panel and help tip — since 2026-12-24 — (from: PLAN-25, 2026-12-24)
-- [~] UVT-50 — The accessibility check of a focus ring measures a wrapped link as WCAG 2.2 does, in all four copies — since 2026-12-24 — (from: UVT-41, 2026-12-24)
 - [ ] UVT-42 — The page kit's dialog and problem report, and no typed word in a report — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: its third commit, UVT-41
 
 ## Next
