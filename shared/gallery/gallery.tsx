@@ -82,21 +82,25 @@ function StartAgain() {
 /** The most the example's title may hold. */
 const TITLE_MAX_CHARACTERS = 20
 
+/** How many characters a person sees in `words`: an emoji is one, whatever it is made of. */
+const charactersIn = (words: string) => [...new Intl.Segmenter().segment(words)].length
+
 /** The help the two lines share. */
 const LINES_HELP = 'gallery-lines-help'
 
 /**
  * Two steps of a form, as a tool draws them: a field with help of its own, whose problem shows once it is left, is
- * said once in a status line no one sees, and goes as it is put right; fields described by their group's help; and a
- * choice with help. Nothing typed is kept.
+ * said once in a status line no one sees, and goes as it is put right; fields described by their group's help; a
+ * group with none; and a choice with help. Nothing typed is kept.
  */
 function ExampleForm() {
   const [title, setTitle] = useState('')
   const [lines, setLines] = useState<readonly [string, string]>(['', ''])
+  const [ending, setEnding] = useState('')
   const [isLeft, setIsLeft] = useState(false)
   const [said, setSaid] = useState('')
   const [size, setSize] = useState<'large' | 'small'>('large')
-  const problem = title.length > TITLE_MAX_CHARACTERS ? `This title is too long. Shorten it to ${TITLE_MAX_CHARACTERS} characters.` : undefined
+  const problem = charactersIn(title) > TITLE_MAX_CHARACTERS ? `This title is too long. Shorten it to ${TITLE_MAX_CHARACTERS} characters.` : undefined
   return (
     <>
       <Step number={1} id="step-words" title="Type the words">
@@ -118,6 +122,9 @@ function ExampleForm() {
         <FieldGroup legend="Lines beneath it" help="Leave a line empty to leave it out." helpId={LINES_HELP}>
           <TextField id="example-line-1" label="Line 1" describedBy={LINES_HELP} value={lines[0]} onType={(typed) => setLines([typed, lines[1]])} />
           <TextField id="example-line-2" label="Line 2" describedBy={LINES_HELP} value={lines[1]} onType={(typed) => setLines([lines[0], typed])} />
+        </FieldGroup>
+        <FieldGroup legend="Ending">
+          <TextField id="example-ending" label="Last line" value={ending} onType={setEnding} />
         </FieldGroup>
         <StatusLine className="visually-hidden" says={said} />
       </Step>

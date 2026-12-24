@@ -27,11 +27,12 @@ export interface TextFieldProps {
 
 /** The field, its label over it and its help or its problem beneath. */
 export function TextField({ id, label, value, onType, onLeave, help, problem, describedBy, autoComplete = 'off' }: TextFieldProps) {
-  // Carbon's own ids for the words it draws beneath the field.
-  const description = problem !== undefined ? `${id}-error-msg` : help !== undefined ? `${id}-helper-text` : describedBy
+  // Carbon's own ids for the words it draws beneath the field; it draws none for empty help.
+  const description = problem !== undefined ? `${id}-error-msg` : help !== undefined && help !== '' ? `${id}-helper-text` : describedBy
   return (
     <TextInput
       id={id}
+      className="text-field"
       labelText={label}
       helperText={help}
       // Typed in any script: the field runs the way its own first letter does.

@@ -117,9 +117,10 @@ $roles: (
     transition: none !important;
   }
 
-  // A control that focus scrolls into view stops with its outline inside the window, not cut off by its edge (2.4.13).
-  :is(a, button, input, select, textarea, summary, [tabindex]) {
-    scroll-margin: calc(var(--focus-outline-width) + var(--focus-offset));
+  // A control that focus scrolls into view stops short of the window's edge, its outline whole (2.4.12, 2.4.13), by the
+  // room RE in Schools gives it above and below. At no weight, so any rule of a tool's own wins.
+  :where(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin: var(--spacing-06) calc(var(--focus-outline-width) + var(--focus-offset));
   }
 
   // Focus at 2.4.12 and 2.4.13: the outline outside the control. Carbon's own inset ring changed less than a 2 px

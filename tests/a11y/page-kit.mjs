@@ -18,6 +18,8 @@ const DISCARDED = 'Discarded. You can start again.';
 const QUESTION = 'Keep the example you made?';
 // The form: a title too long for its field, what is wrong with it beside the field, and the same said with its label.
 const TOO_LONG = 'A title well past its twenty characters';
+// The same, in a script that runs from right to left.
+const TOO_LONG_RIGHT_TO_LEFT = 'כותרת ארוכה מאוד לבדיקה';
 const PROBLEM = 'This title is too long. Shorten it to 20 characters.';
 const TITLE_HELP = 'Up to 20 characters.';
 const LINES_HELP = 'Leave a line empty to leave it out.';
@@ -64,6 +66,7 @@ const DISCARD_BUTTON = '.question-actions button:nth-child(2)';
 const TITLE_FIELD = '#example-title';
 const LINE_1 = '#example-line-1';
 const LINE_2 = '#example-line-2';
+const ENDING = '#example-ending';
 const FORM_STATUS = '#step-words ~ [role="status"]';
 const sizeButton = (n) => `.step .segments button:nth-child(${n})`;
 const languageButton = (tag) => `${SWITCHER} button[lang="${tag}"]`;
@@ -100,14 +103,24 @@ const field = (page, selector) => page.locator(selector).evaluate((e) => {
   const words = document.getElementById(e.getAttribute('aria-describedby') ?? '');
   return { label: e.labels[0].textContent, value: e.value, refused: e.getAttribute('aria-invalid') === 'true', words: words?.textContent ?? null, drawn: (words?.getBoundingClientRect().height ?? 0) > 0, purpose: e.autocomplete };
 });
+// Whether the mark on a refused field stands clear of the room its words are drawn in, and which way they run.
+const markIsClear = (page, selector) => page.locator(selector).evaluate((e) => {
+  const mark = e.closest('.text-field').querySelector('.cds--text-input__invalid-icon').getBoundingClientRect();
+  const box = e.getBoundingClientRect();
+  const s = getComputedStyle(e);
+  const from = box.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft);
+  const to = box.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight);
+  return { runs: s.direction, clear: mark.width > 0 && to > from && (mark.right <= from || mark.left >= to) };
+});
 // A title typed over the one there, and the field left, by keys.
 const typeTitle = async (page, words) => {
   await page.locator(TITLE_FIELD).fill(words);
   await page.keyboard.press(tabKey(page));
 };
 
-// A title too long, typed and left; the question raised by its button's own key, as a person raises it; then the start of sequential focus put back at the
-// top of the page, where the pack's Tab walk of the whole state begins. Where focus goes is the journey's to find.
+// A title too long, typed and left; the question raised by its button's own key, as a person raises it; then the start
+// of sequential focus put back at the top of the page, where the pack's Tab walk of the whole state begins. Where focus
+// goes is the journey's to find.
 const ask = async (page) => {
   await typeTitle(page, TOO_LONG);
   await page.locator(START_BUTTON).focus();
@@ -175,22 +188,28 @@ const correct = {
   },
 };
 const chooseSize = {
-  name: 'choose the other size, marked by more than its fill',
+  name: 'choose the other size and then the first again, the one chosen marked by more than its fill',
   run: async ({ page }) => {
-    await page.locator(sizeButton(2)).click();
-    return same(await page.locator('.step .segments button').evaluateAll((els) => els.map((e) => [e.getAttribute('aria-current'), getComputedStyle(e).textDecorationLine.includes('underline')])), [[null, false], ['true', true]]);
+    const marked = () => page.locator('.step .segments button').evaluateAll((els) => els.map((e) => [e.getAttribute('aria-current'), getComputedStyle(e).textDecorationLine.includes('underline')]));
+    const seen = [await marked()];
+    for (const n of [2, 1]) {
+      await page.locator(sizeButton(n)).click();
+      seen.push(await marked());
+    }
+    const large = [['true', true], [null, false]];
+    return same(seen, [large, [...large].reverse(), large]);
   },
 };
 
 // Captured with Playwright's ariaSnapshot from the gate's own build at 1280 × 800, 2026-12-24, and reviewed against
-// shared/gallery/ and shared/ui/: the skip link first; the banner with the stand-in logo and the switcher, a group named
-// by its legend, its three buttons, each in its own language, and its status, or empty; on a translated page the note, a
-// region named by its title, with its email link where there is an address; the content under its one h1, the notices,
-// each a region named by its title, then the button that asks the question, or the question, a group named by its title,
-// the safe answer first, and its status; two steps, each a region named by its
-// numbered heading, with their fields, each named by its label, Carbon's empty slot for a count beside it, the title's
-// help or its problem, the lines' group and the choice's; and the footer's line. The tree does not show which language is current, which
-// `shows` reads.
+// shared/gallery/ and shared/ui/: the skip link first; the banner with the stand-in logo and the switcher, a group
+// named by its legend, its three buttons, each in its own language, and its status, or empty; on a translated page the
+// note, a region named by its title, with its email link where there is an address; the content under its one h1, the
+// notices, each a region named by its title, then the button that asks the question, or the question, a group named by
+// its title, the safe answer first, and its status; two steps, each a region named by its numbered heading, with their
+// fields, each named by its label, Carbon's empty slot for a count beside it, the title's help or its problem, the
+// lines' group, the ending's, which has no help, and the choice's; and the footer's line. The tree does not show which
+// language is current, which `shows` reads.
 const status = (indent, words) => `${indent}- status${words ? `: ${words}` : ''}`;
 const snapshot = ({ language, plain, asked, refused = asked, switched = '', answered = '' }) => {
   const words = WORDS[language];
@@ -252,6 +271,10 @@ ${status('  ', answered)}
       - text: Line 2
       - textbox "Line 2"
       - alert
+    - group "Ending":
+      - text: Ending Last line
+      - textbox "Last line"
+      - alert
 ${status('    ', refused && `"Title: ${PROBLEM}"`)}
   - region "2. Choose the size":
     - heading "2. Choose the size" [level=3]
@@ -291,7 +314,8 @@ const keeps = (form) => ({
     ...['info', 'warning', 'error'].map((kind) => `section > [data-kind="${kind}"] p:nth-child(2)`), '[data-kind="warning"] p:nth-child(3)',
     ...(form.asked ? ['.question-title', '.question > p:nth-child(2)', KEEP_BUTTON, DISCARD_BUTTON] : [START_BUTTON]),
     '#step-words', `label[for="${TITLE_FIELD.slice(1)}"]`, TITLE_FIELD, form.asked ? '#example-title-error-msg' : '#example-title-helper-text',
-    '.field-group legend', '#gallery-lines-help', `label[for="${LINE_1.slice(1)}"]`, LINE_1, `label[for="${LINE_2.slice(1)}"]`, LINE_2,
+    '.field-group:nth-of-type(1) legend', '#gallery-lines-help', `label[for="${LINE_1.slice(1)}"]`, LINE_1, `label[for="${LINE_2.slice(1)}"]`, LINE_2,
+    '.field-group:nth-of-type(2) legend', `label[for="${ENDING.slice(1)}"]`, ENDING,
     '#step-size', '.step .segmented legend', sizeButton(1), sizeButton(2), '.step .segmented .help',
     'footer .version',
   ],
@@ -312,7 +336,7 @@ const focusOrder = ({ language, plain, asked }) => [
   ...(plain ? [] : LANGUAGES.map((tag) => NAMES[tag])),
   ...(WORDS[language].note && !plain ? [WORDS[language].note[2]] : []),
   ...(asked ? [KEEP, DISCARD] : [START]),
-  'Title', 'Line 1', 'Line 2', 'Large', 'Small',
+  'Title', 'Line 1', 'Line 2', 'Last line', 'Large', 'Small',
 ];
 
 /**
@@ -384,7 +408,7 @@ export function pageKit({ base, guard }) {
               const box = e.getBoundingClientRect();
               return { what: (e.getAttribute('aria-label') ?? e.textContent.trim()).slice(0, 24), top: box.top, bottom: box.bottom, left: box.left };
             }));
-            const expected = (form.plain ? 0 : 2) + (WORDS[form.language].note ? 1 : 0) + 3 + 1 + 4 + 1 + (form.asked ? 4 : 1) + 1 + 9 + 5 + 1;
+            const expected = (form.plain ? 0 : 2) + (WORDS[form.language].note ? 1 : 0) + 3 + 1 + 4 + 1 + (form.asked ? 4 : 1) + 1 + 12 + 5 + 1;
             const inOrder = blocks.length === expected && blocks.every((b, i) => i === 0 || b.top >= blocks[i - 1].bottom || (b.bottom > blocks[i - 1].top && b.left > blocks[i - 1].left));
             read.push({ state, inOrder, blocks: blocks.map((b) => b.what) });
             const order = focusOrder(form);
@@ -524,44 +548,54 @@ export function pageKit({ base, guard }) {
         },
       },
       {
-        // The form's fields (3.3.2, 3.3.5): each with its label and described by help in view, its own or its group's; none
-        // asks about the person, so none names a purpose (1.3.5). A title too long is no error until its field is left;
-        // then the field is refused, the words beside it say what is wrong and what to do (3.3.1, 3.3.3), and the form's
-        // status says them once with the field's name, focus gone on (4.1.3); put right, they go. Nothing is sent: what is
-        // typed stays to be read and changed, and what would let go of it asks first, its safe answer changing nothing
-        // (3.3.4, 3.3.6).
+        // The form's fields (3.3.2, 3.3.5): each with its label, and described by help in view, its own or its group's, but
+        // for the ending, whose label is enough; none asks about the person, so none names a purpose (1.3.5). A title too
+        // long is no error until its field is left; then the field is refused, the words beside it say what is wrong and
+        // what to do (3.3.1, 3.3.3), its mark clear of what was typed whichever way that runs, and the form's status says
+        // them once with the field's name, focus gone on (4.1.3); put right, they go. Nothing is sent: what is typed stays
+        // to be read and changed, and what would let go of it asks first, its safe answer changing nothing (3.3.4, 3.3.6).
         name: 'page-kit-form',
         method: 'j-forms',
         rows: ['1.3.5', '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '4.1.3'],
         run: async ({ page, open, record }) => {
           await open('page-kit');
           const fields = [];
-          for (const selector of [TITLE_FIELD, LINE_1, LINE_2]) fields.push(await field(page, selector));
-          const labelled = same(fields.map((f) => f.label), ['Title', 'Line 1', 'Line 2']) && (await page.locator('main input:visible').count()) === 3;
-          const helped = same(fields.map((f) => f.words), [TITLE_HELP, LINES_HELP, LINES_HELP]) && fields.every((f) => f.drawn && !f.refused);
+          for (const selector of [TITLE_FIELD, LINE_1, LINE_2, ENDING]) fields.push(await field(page, selector));
+          const labelled = same(fields.map((f) => f.label), ['Title', 'Line 1', 'Line 2', 'Last line']) && (await page.locator('main input:visible').count()) === 4;
+          const helped = same(fields.map((f) => f.words), [TITLE_HELP, LINES_HELP, LINES_HELP, null]) && fields.every((f) => f.drawn === (f.words !== null) && !f.refused);
           const line = () => page.locator(FORM_STATUS).evaluate((e) => ({ text: e.textContent, role: e.getAttribute('role') }));
+          await page.evaluate((selector) => {
+            const status = document.querySelector(selector);
+            window.__status = status;
+            window.__said = [];
+            new MutationObserver(() => window.__said.push(status.textContent)).observe(status, { childList: true, characterData: true, subtree: true });
+          }, FORM_STATUS);
           await page.locator(TITLE_FIELD).focus();
           await page.keyboard.type(TOO_LONG);
           const typing = { ...(await field(page, TITLE_FIELD)), status: await line() };
           await page.keyboard.press(tabKey(page));
-          const left = { ...(await field(page, TITLE_FIELD)), status: await line(), on: await focused(page) };
+          const left = { ...(await field(page, TITLE_FIELD)), status: await line(), on: await focused(page), mark: await markIsClear(page, TITLE_FIELD) };
           await page.locator(START_BUTTON).click();
           await page.locator(KEEP_BUTTON).click();
           const kept = await field(page, TITLE_FIELD);
           await page.locator(TITLE_FIELD).fill('A title');
           const right = { ...(await field(page, TITLE_FIELD)), status: await line() };
+          const heard = await page.evaluate((selector) => ({ lines: window.__said, stayed: document.querySelector(selector) === window.__status }), FORM_STATUS);
+          await typeTitle(page, TOO_LONG_RIGHT_TO_LEFT);
+          const opposite = { ...(await field(page, TITLE_FIELD)), mark: await markIsClear(page, TITLE_FIELD) };
+          const legible = same([left.mark, opposite.mark], [{ runs: 'ltr', clear: true }, { runs: 'rtl', clear: true }]) && opposite.refused;
           const quiet = !typing.refused && typing.status.text === '';
           const told = left.refused && left.words === PROBLEM && left.drawn;
-          const saidOnce = left.status.text === `Title: ${PROBLEM}` && left.status.role === 'status' && left.on === 'Line 1';
+          const saidOnce = left.status.text === `Title: ${PROBLEM}` && left.status.role === 'status' && left.on === 'Line 1' && heard.stayed && same(heard.lines, [`Title: ${PROBLEM}`, '']);
           const gone = !right.refused && right.words === TITLE_HELP && right.status.text === '';
           const reversible = kept.value === TOO_LONG && right.value === 'A title' && (await page.locator('form').count()) === 0;
-          const evidence = JSON.stringify({ fields, typing, left, kept, right });
+          const evidence = JSON.stringify({ fields, typing, left, kept, right, heard, opposite });
           record('1.3.5', fields.every((f) => f.purpose === 'off'), `no field asks about the person using the page: ${evidence}`);
-          record('3.3.1', quiet && told && gone, `the error is beside its refused field once left, described by it, and gone when put right: ${evidence}`);
+          record('3.3.1', quiet && told && gone && legible, `the error is beside its refused field once left, described by it, its mark clear of the words whichever way they run, and gone when put right: ${evidence}`);
           record('3.3.2', labelled, `each field has its visible label: ${evidence}`);
           record('3.3.3', told, `the error says what to do: ${evidence}`);
           record('3.3.4', reversible, `nothing is sent, and what is typed stays to be read and changed: ${evidence}`);
-          record('3.3.5', helped, `each field is described by help in view: ${evidence}`);
+          record('3.3.5', helped, `each field that needs help is described by it, in view: ${evidence}`);
           record('3.3.6', reversible, `what would let go of the work asks first, and keeping it changes nothing: ${evidence}`);
           record('4.1.3', quiet && saidOnce && gone, `the error is said once in the form's status when the field is left, focus on the next field: ${evidence}`);
         },
@@ -574,11 +608,13 @@ export function pageKit({ base, guard }) {
         run: async ({ page, open, record }) => {
           await open('page-kit');
           const labels = await page.locator('.step label').evaluateAll((els) => els.map((e) => e.textContent));
-          await typeTitle(page, 'Week 1');
+          const typed = { [TITLE_FIELD]: 'Week 1', [LINE_1]: 'The first line', [LINE_2]: 'The second line', [ENDING]: 'The end' };
+          for (const [selector, words] of Object.entries(typed)) await page.locator(selector).fill(words);
           await page.locator(sizeButton(2)).click();
-          const value = (await field(page, TITLE_FIELD)).value;
+          const kept = {};
+          for (const selector of Object.keys(typed)) kept[selector] = (await field(page, selector)).value;
           const both = await page.locator('.step').evaluateAll((els) => els.length === 2 && els.every((e) => e.getBoundingClientRect().height > 0));
-          record('3.3.7', new Set(labels).size === 3 && labels.length === 3 && value === 'Week 1' && both, `each thing is asked once, ${JSON.stringify(labels)}, and the first step keeps "${value}" through the second, both in view (${both})`);
+          record('3.3.7', new Set(labels).size === 4 && labels.length === 4 && same(kept, typed) && both, `each thing is asked once, ${JSON.stringify(labels)}, and the first step keeps ${JSON.stringify(kept)} through the second, both in view (${both})`);
         },
       },
     ],

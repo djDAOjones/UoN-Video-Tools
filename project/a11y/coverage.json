@@ -68,7 +68,7 @@
     },
     "user-input": {
       "state": "present",
-      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey); the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has three text fields and a choice of two buttons (shared/ui/text-field.tsx, choice.tsx), examples whose words go nowhere"
+      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey); the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has four text fields and a choice of two buttons (shared/ui/text-field.tsx, choice.tsx), examples whose words go nowhere"
     },
     "page-set": {
       "state": "absent",

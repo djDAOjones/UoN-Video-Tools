@@ -31,6 +31,10 @@ describe('TextField', () => {
     expect(refused).toMatch(/id="row-error-msg"[^>]*>Type a name\./)
   })
 
+  it('is described by words elsewhere where its help is empty, which draws nothing', () => {
+    expect(input(draw({ help: '', describedBy: 'group-help' }))).toContain('aria-describedby="group-help"')
+  })
+
   it('is refused only while there is a problem', () => {
     expect(input(draw())).not.toContain('aria-invalid="true"')
     expect(input(draw({ problem: 'Type a name.' }))).toContain('aria-invalid="true"')
