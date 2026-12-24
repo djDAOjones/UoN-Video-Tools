@@ -22,7 +22,7 @@
 ## 2026-12-24 — VNG-5 — The VoiceOver exception ends for 4.1.2 with the form's text fields; 1.1.1's stays until VNG-6's preview
 
 **Decision:** By the owner's word of 2026-12-24, "yes to all, but note to review each later in the project", VoiceOver's check of 4.1.2 is no longer excepted: the form's journeys claim it, first heard at the attended extended run before Phase 1 closes. 1.1.1 alone stays excepted, until VNG-6's preview gives the page a graphic. Because the page gains its first text fields.
-**Rationale:** The question is the item file's, put to the owner by the sprint's lead chat, which passed the answer on in the words quoted. `form-controls-vo` hears each field and option by name and role, `form-problem-vo` a refused field as invalid with what is wrong; `test/vo-journeys.test.ts` fails if a journey claims 1.1.1, or if any other applicable row VoiceOver checks has none. The owner reviews the ruling at that run (wish VNG-5.4). Digest rule applied: wcag-2.2-aaa (exceptions recorded).
+**Rationale:** The question is the item file's, put to the owner by the sprint's lead chat, which passed the answer on in the words quoted. `form-controls-vo` hears each field by name and role and each option by name, `form-problem-vo` a refused field as invalid with what is wrong; `test/vo-journeys.test.ts` fails if a journey claims 1.1.1, or if any other applicable row VoiceOver checks has none. The owner reviews the ruling at that run (wish VNG-5.4). Digest rule applied: wcag-2.2-aaa (exceptions recorded).
 **Supersedes:** 2026-12-08 — VNG-4 — The owner's VoiceOver exception narrowed to 1.1.1 and 4.1.2: journeys for 2.1.2, 2.4.3 and 4.1.3 declared, first heard before Phase 1 closes
 **Deferred:** none
 
