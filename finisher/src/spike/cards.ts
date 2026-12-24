@@ -42,7 +42,7 @@ import {
   type StaffCardText,
 } from '../media/title-card'
 import { closingTailName, CLOSING_TAIL_SECONDS, type BrandingColour } from '../config/branding'
-import type { LanguageTag } from '../config/languages'
+import type { LanguageTag } from '../../../shared/core/language/languages'
 import { closingWords } from '../i18n'
 import { submissionCardText } from '../ui/title-card-step'
 import { verdictLine } from '../../scripts/verdict.mjs'

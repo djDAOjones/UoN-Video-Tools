@@ -6,7 +6,7 @@
  * written `STAFF_WORDS ? value : ''`, and in the student's bundles, where
  * Vite defines `__EDITION__` as `student`, the bundler folds the value away.
  * A template falls back to its placeholders alone, in every table, so it
- * keeps the parameters `compile.ts` reads from the English one's type.
+ * keeps the parameters the shared `compile.ts` reads from the English one's type.
  *
  * Node-safe: `vite.config.ts`, the scripts and the sheet read the tables
  * before any `define` exists, and there, with no `__EDITION__`, every

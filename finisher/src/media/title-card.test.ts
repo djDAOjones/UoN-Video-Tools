@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { LANGUAGE_TABLES } from '../i18n'
-import { compile } from '../i18n/compile'
+import { compile } from '../../../shared/core/language/compile'
 import type { enGB } from '../i18n/en-GB'
 
 import { CARD_BLOCK_GAP_EM, CARD_FIELD_GAP_EM, CARD_ROLES, CARD_SIZE_STEP_PX, CARD_TYPE_FLOOR_PX } from '../config/cards'

@@ -25,7 +25,7 @@
 import { EDITION, type Edition } from '../config/edition'
 import { PROGRESS_MILESTONE_FRACTIONS, TIME_LEFT_AFTER_ENCODING_SECONDS } from '../config/thresholds'
 import { locale, t } from '../i18n'
-import { percentFormatter } from '../i18n/intl'
+import { percentFormatter } from '../../../shared/core/language/intl'
 import type { PipelineStage } from '../media/pipeline'
 import { approximateDuration, formatDuration } from './format'
 

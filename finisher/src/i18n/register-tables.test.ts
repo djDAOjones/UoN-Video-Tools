@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 
 import { STAFF_ONLY_KEYS } from '../config/staff-words'
 import { messageAt as messageOf } from './bind'
-import { placeholdersOf } from './compile'
+import { placeholdersOf } from '../../../shared/core/language/compile'
 import { enGB } from './en-GB'
 import { LANGUAGE_TABLES, MACHINE_TRANSLATED } from './index'
 import {

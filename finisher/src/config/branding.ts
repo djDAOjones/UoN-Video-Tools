@@ -18,7 +18,8 @@
  */
 
 import { EDITION, type Edition } from './edition'
-import { LANGUAGES_OFFERED, type LanguageTag } from './languages'
+import type { LanguageTag } from '../../../shared/core/language/languages'
+import { LANGUAGES_OFFERED } from './languages'
 
 export type BrandingSegment = 'opening' | 'closing'
 

@@ -15,7 +15,7 @@ import {
   type VideoKind,
 } from '../config/video-kind'
 import { EDITION, type Edition } from '../config/edition'
-import type { LanguageTag } from '../config/languages'
+import type { LanguageTag } from '../../../shared/core/language/languages'
 import { closingWords, language, t } from '../i18n'
 
 /**

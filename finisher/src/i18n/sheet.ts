@@ -12,7 +12,7 @@
  * are tested in Node.
  */
 
-import { isCountGroup, placeholdersOf } from './compile'
+import { isCountGroup, placeholdersOf } from '../../../shared/core/language/compile'
 import { enGB } from './en-GB'
 
 /** One message: its key and its English. */

@@ -19,7 +19,7 @@ import {
   type ClosingControls,
   type ClosingType,
 } from '../config/branding'
-import type { LanguageTag } from '../config/languages'
+import type { LanguageTag } from '../../../shared/core/language/languages'
 import type { VideoKind } from '../config/video-kind'
 import { closingWords, language, t } from '../i18n'
 

@@ -7,8 +7,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { LANGUAGE_PREFERENCE_KEY } from '../../../shared/core/language-preference'
-import type { LanguageTag } from '../config/languages'
-import { readLanguagePreference, writeLanguagePreference } from './preference'
+import type { LanguageTag } from '../../../shared/core/language/languages'
+import { readPageLanguagePreference, writePageLanguagePreference } from './preference'
 
 const ALL: readonly LanguageTag[] = ['en-GB', 'zh-Hans', 'ms-MY']
 
@@ -37,45 +37,45 @@ const refusing: Pick<Storage, 'getItem' | 'setItem'> = {
 describe('reading the remembered language', () => {
   it('gives back a remembered language that is still offered', () => {
     const store = memoryStore({ [LANGUAGE_PREFERENCE_KEY]: 'zh-Hans' })
-    expect(readLanguagePreference(store, ALL)).toBe('zh-Hans')
+    expect(readPageLanguagePreference(store, ALL)).toBe('zh-Hans')
   })
 
   it('falls back when the language remembered is no longer offered', () => {
     // Turned off since it was chosen: English, not a page nobody offers.
     const store = memoryStore({ [LANGUAGE_PREFERENCE_KEY]: 'ms-MY' })
-    expect(readLanguagePreference(store, ['en-GB', 'zh-Hans'])).toBeNull()
+    expect(readPageLanguagePreference(store, ['en-GB', 'zh-Hans'])).toBeNull()
   })
 
   it('ignores anything that is not an offered tag', () => {
     for (const junk of ['', 'zh', 'ZH-HANS', 'fr-FR', ' en-GB', '{"tag":"en-GB"}']) {
       expect(
-        readLanguagePreference(memoryStore({ [LANGUAGE_PREFERENCE_KEY]: junk }), ALL),
+        readPageLanguagePreference(memoryStore({ [LANGUAGE_PREFERENCE_KEY]: junk }), ALL),
         junk,
       ).toBeNull()
     }
   })
 
   it('reads nothing from a store that is empty, missing or refuses', () => {
-    expect(readLanguagePreference(memoryStore(), ALL)).toBeNull()
-    expect(readLanguagePreference(null, ALL)).toBeNull()
-    expect(readLanguagePreference(refusing, ALL)).toBeNull()
+    expect(readPageLanguagePreference(memoryStore(), ALL)).toBeNull()
+    expect(readPageLanguagePreference(null, ALL)).toBeNull()
+    expect(readPageLanguagePreference(refusing, ALL)).toBeNull()
   })
 })
 
 describe('remembering the language', () => {
   it('reads back what it wrote, under the shared key, and the latest choice wins', () => {
     const store = memoryStore()
-    writeLanguagePreference(store, 'ms-MY')
+    writePageLanguagePreference(store, 'ms-MY')
     expect(store.entries.get(LANGUAGE_PREFERENCE_KEY)).toBe('ms-MY')
-    expect(readLanguagePreference(store, ALL)).toBe('ms-MY')
-    writeLanguagePreference(store, 'en-GB')
-    expect(readLanguagePreference(store, ALL)).toBe('en-GB')
+    expect(readPageLanguagePreference(store, ALL)).toBe('ms-MY')
+    writePageLanguagePreference(store, 'en-GB')
+    expect(readPageLanguagePreference(store, ALL)).toBe('en-GB')
     // One key, the tag alone: nothing else about the page is kept.
     expect([...store.entries.keys()]).toEqual([LANGUAGE_PREFERENCE_KEY])
   })
 
   it('carries on when the store refuses, or there is none', () => {
-    expect(() => writeLanguagePreference(refusing, 'zh-Hans')).not.toThrow()
-    expect(() => writeLanguagePreference(null, 'zh-Hans')).not.toThrow()
+    expect(() => writePageLanguagePreference(refusing, 'zh-Hans')).not.toThrow()
+    expect(() => writePageLanguagePreference(null, 'zh-Hans')).not.toThrow()
   })
 })

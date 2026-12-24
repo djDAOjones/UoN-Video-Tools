@@ -7,7 +7,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { DEFAULT_LANGUAGE, type LanguageTag } from '../config/languages'
+import { DEFAULT_LANGUAGE, type LanguageTag } from '../../../shared/core/language/languages'
 import { enGB } from './en-GB'
 import {
   language,

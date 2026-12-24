@@ -93,3 +93,12 @@ describe('remembering the language', () => {
     expect(() => writeLanguagePreference(null, 'zh-Hans', KEY)).not.toThrow()
   })
 })
+
+describe('the key', () => {
+  it('is always the caller’s: neither routine has a default for it', () => {
+    // A default would carry the University's key into every build that imports
+    // these, a neutral one among them. `length` stops at the first default.
+    expect(readLanguagePreference.length).toBe(3)
+    expect(writeLanguagePreference.length).toBe(3)
+  })
+})

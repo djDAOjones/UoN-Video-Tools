@@ -9,8 +9,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { TRANSLATION_FEEDBACK_ADDRESS } from '../config/feedback'
-import { LANGUAGE_NAMES, LANGUAGES_OFFERED, type LanguageTag } from '../config/languages'
-import { languageOptions, languageSegments, translationFeedbackMailto } from './language-switcher'
+import { LANGUAGE_NAMES, type LanguageTag } from '../../../shared/core/language/languages'
+import { LANGUAGES_OFFERED } from '../config/languages'
+import { languageOptions } from '../../../shared/core/language/options'
+import { languageSegments, translationFeedbackMailto } from './language-switcher'
 
 describe('languageOptions', () => {
   it('offers one segment per language, in the order offered, each named in its own language', () => {
