@@ -7,7 +7,8 @@
  * same way, under its own key.
  */
 
-import { LANGUAGE_PREFERENCE_KEY, type LanguageTag } from '../config/languages'
+import { LANGUAGE_PREFERENCE_KEY } from '../../../shared/core/language-preference'
+import type { LanguageTag } from '../config/languages'
 
 /**
  * The remembered language, or `null` when nothing valid is remembered or

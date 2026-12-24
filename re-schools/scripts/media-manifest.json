@@ -5,7 +5,7 @@
     "media/fonts/source-sans-3-regular.woff2": "53492fb3a0def77354f166a55d09b63a10855e91c206c7620a81cf56e97f8ec3"
   },
   "imports": {
-    "shared/brand/uon-logo-white.svg": "956f2d19136400bcd8b391a921c4256a117dd7c16179cb97c7f0025afb763549"
+    "shared/brand/uon/assets/logo.svg": "956f2d19136400bcd8b391a921c4256a117dd7c16179cb97c7f0025afb763549"
   },
   "placeholders": {
     "media/illustrations/ill-01.png": "836a2e529cb1dcb430a61b8121970de3547f01577fed2160fa5ab88973e51dde",

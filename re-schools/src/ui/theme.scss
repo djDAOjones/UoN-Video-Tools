@@ -1,5 +1,5 @@
 // Carbon React's styles on the University's brand tokens (UVT-12), after Name Graphics' theme (VNG-15): each Carbon
-// colour token names one of the roles `shared/brand/tokens.brand.css` assigns in light, in dark and on a blue band,
+// colour token names one of the roles `shared/brand/uon/tokens.css` assigns in light, in dark and on a blue band,
 // so Carbon takes colour and typeface from the brand and never the reverse, and no IBM Plex is loaded or named. Only
 // the styles of the components the page renders are compiled. Carbon's tokens are declared again on `.on-brand-blue`,
 // since a custom property's var() is resolved where it is declared and a band re-assigns the roles.

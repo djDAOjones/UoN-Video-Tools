@@ -464,7 +464,7 @@ export const CARD_HEADING_FAMILY = 'Lora'
 
 /**
  * Each face's family list on a card: the brand face, its fallback, then the
- * device's CJK fonts, as `tokens.brand.css` stacks them under `:lang(zh)`.
+ * device's CJK fonts, as the brand's `tokens.css` stacks them under `:lang(zh)`.
  * The CJK fonts are there in every language, because a title typed in Chinese
  * must draw in an English video too. The stack is `--font-cjk`, read on the
  * page and passed to the worker, which has no document; so the page and the
