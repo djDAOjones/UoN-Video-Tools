@@ -21,7 +21,7 @@ in view while they say what is wrong.
 
 Updated: 2026-12-24
 
-Next step: None once landed; the tools take the parts up in items of their own.
+Next step: None; closed. The tools take the parts up in items of their own.
 
 Open question: None.
 

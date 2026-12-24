@@ -64,11 +64,11 @@
     },
     "keyboard-shortcuts": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) listens for no key: its buttons and links answer the browser's own Enter and Space; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) listens for no key either: its buttons answer the browser's own Enter and Space, its checkboxes Space, its links Enter, and its fields the browser's own typing and editing keys"
+      "evidence": "lobby/Lobby.tsx's one script (lobby/page-script.ts) listens for no key: its buttons and links answer the browser's own Enter and Space; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) listens for no key either: its buttons answer the browser's own Enter and Space, its checkboxes Space, its links Enter, its lists the browser's own choosing keys, and its fields and text areas its own typing and editing keys, Enter starting a line in a text area"
     },
     "user-input": {
       "state": "present",
-      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey); the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has four text fields and a choice of two buttons (shared/ui/text-field.tsx, choice.tsx), examples whose words go nowhere"
+      "evidence": "lobby/Lobby.tsx has no form, input or editable region: the language switch is three buttons and the staff lobby's copy button copies, and neither takes anything the person enters (tests/a11y/project.mjs, the language-and-copy journey); the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has four text fields and a choice of two buttons (shared/ui/text-field.tsx, choice.tsx), and on its parts' own pages more fields, text areas and lists (text-area.tsx, select.tsx), examples whose words go nowhere"
     },
     "page-set": {
       "state": "absent",
