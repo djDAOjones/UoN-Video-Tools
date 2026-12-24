@@ -3,11 +3,11 @@
  * (`brands/<id>/styles.ts`), and the form, the preview and the export read
  * them alike. Lengths are in pixels of the native 3840 × 2160 frame; the
  * smaller size is the same layout drawn at half. VNG-5 needs what the text is
- * measured against; VNG-6 adds what is drawn.
+ * measured against; VNG-6 adds what is drawn, and when.
  */
 
 /** A rectangle in the native frame. */
-interface FrameRect {
+export interface FrameRect {
   readonly leftPx: number
   readonly topPx: number
   readonly widthPx: number
@@ -28,6 +28,20 @@ type Baselines = readonly [
   readonly [number, number, number, number],
 ]
 
+/** The bar's and the text's colours, `#rrggbb`; the bar's opacity is its share of full, 0 to 1. The text is opaque. */
+interface GraphicColours {
+  readonly bar: string
+  readonly barOpacity: number
+  readonly text: string
+}
+
+/** How long the graphic takes to appear, stays whole, and takes to go. */
+export interface GraphicTiming {
+  readonly fadeInSeconds: number
+  readonly heldSeconds: number
+  readonly fadeOutSeconds: number
+}
+
 /** A style. */
 export interface GraphicStyle {
   /** Its id, which is also the key of its name in the page's words. */
@@ -46,4 +60,6 @@ export interface GraphicStyle {
   /** The least clear ink between rows, and between a row and the bar's top or bottom. */
   readonly clearInkPx: number
   readonly baselinesPx: Baselines
+  readonly colours: GraphicColours
+  readonly timing: GraphicTiming
 }
