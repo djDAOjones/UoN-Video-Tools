@@ -191,7 +191,7 @@ const formWords = (tag, kind = 'empty') => {
 // The form's words on the page, in its order: headings, labels, legends, help, the style said, the options, the preview
 // or the words in its place, a refused press's summary, what came of making the graphic, and its button. The squares'
 // words keep their place unseen until there are squares, so they are read here in every state and shown in some.
-const FORM_WORDS = 'main h2, main label, main legend, main .help, main .cds--form__helper-text, main .step > p:not([role]), main .segment, main .preview-frame > p, main .preview-frame[role="img"], main .notification--problem h3, main .notification--problem li, main .make-status:not(:empty), main .make-controls > *';
+const FORM_WORDS = 'main h2, main label, main legend, main .help, main .cds--form__helper-text, main .step > p:not([role]), main .segment, main .preview-frame > p, main .notification--problem h3, main .notification--problem li, main .make-status:not(:empty), main .make-controls > *';
 // The controls in the Tab order: the skip link, the languages, the four fields, the two choices' options, the button
 // that makes the graphic and the box that quiets its progress.
 const CONTROLS = (tag) => { const { form: w, graphic: g } = WORDS[tag]; return [WORDS[tag].skip, ...NAMES, w['name.label'], ...w.lines, w['output.video'], w['output.still'], w['size.uhd'], w['size.hd'], g['make.start'], g['make.tellMe']]; };
@@ -238,14 +238,14 @@ const shows = (page) => page.evaluate((words) => ({
   noteLinks: document.querySelectorAll('main .notification:not(.notification--problem) a').length,
   lede: [...document.querySelectorAll('.lede p')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
   // Each language button's element, name and own language, and every explicit role in the page: native buttons and
-  // fields and box; the three status lines and the preview, the two roles the page's source writes; Carbon's progress bar
+  // fields and box; the three status lines, the one role the page's source writes; Carbon's progress bar
   // while the graphic is made; and Carbon's own slot for a character count
   // beside each field, an alert left empty, since no field counts (as in RE in Schools, UVT-13).
   buttons: [...document.querySelectorAll('header fieldset > div > *')].map((b) => [b.tagName.toLowerCase(), b.textContent.replace(/\s+/g, ' ').trim(), b.getAttribute('lang')]),
   roles: [...document.querySelectorAll('#root [role]')].map((e) => e.getAttribute('role')),
-  form: [...document.querySelectorAll(words)].map((e) => (e.getAttribute('aria-label') ?? e.textContent).replace(/\s+/g, ' ').trim()),
+  form: [...document.querySelectorAll(words)].map((e) => e.textContent.replace(/\s+/g, ' ').trim()),
 }), FORM_WORDS);
-const ROLES = (kind = 'empty') => ['status', 'alert', 'alert', 'alert', 'alert', 'status', ...(isDrawn(kind) ? ['img'] : []), ...(kind === 'working' ? ['progressbar'] : []), 'status'];
+const ROLES = (kind = 'empty') => ['status', 'alert', 'alert', 'alert', 'alert', 'status', ...(kind === 'working' ? ['progressbar'] : []), 'status'];
 const follows = (seen, tag, kind = 'empty') => {
   const w = WORDS[tag];
   const natives = JSON.stringify(seen.buttons) === JSON.stringify(TAGS.map((t) => ['button', WORDS[t].name, t])) && JSON.stringify(seen.roles) === JSON.stringify(ROLES(kind));
@@ -397,12 +397,12 @@ const typeInto = (page, values) => page.evaluate((all) => {
 // opening; the main region, on a translated page the note first, a region named by its title, its link absent on the
 // neutral page; the heading and two paragraphs; the form's three steps (VNG-5, reviewed 2026-12-24), each a region
 // named by its numbered heading, a field's words, value and Carbon's empty count slot, the long line's error in place of
-// no help, and the status saying it; the preview, an image named by the graphic's words or the words in its place; a refused
+// no help, and the status saying it; the preview's words, read in the picture's place or shown there before one is drawn; a refused
 // press's summary, a region of links; the progress; the graphic's status, its one button and its box (VNG-6, reviewed
 // 2026-12-24); and the footer's version line, matched by form.
 // A role and its name, the whole quoted for YAML, so a name the register gives with a colon in it stays one key.
 const named = (role, name, rest = '') => `'${`${role} ${JSON.stringify(name)}${rest}`.replaceAll("'", "''")}'`;
-const formSnapshot = (tag, kind) => {
+const formSnapshot = (tag, kind, tells) => {
   const w = WORDS[tag].form;
   const [name, line] = FILLED[kind];
   const text = (words) => `text: ${JSON.stringify(words)}`;
@@ -421,18 +421,18 @@ const formSnapshot = (tag, kind) => {
     `      - ${text(w.lines[2])}`, `      - ${field(w.lines[2], '')}`, '      - alert',
     error === '' ? '    - status' : `    - status: ${JSON.stringify(fill(w['problems.said'], { field: w.lines[0], problem: error }))}`,
     ...step(2, w['steps.style']), `    - ${paragraph(w['style.only'])}`,
-    `    - ${isDrawn(kind) ? named('img', preview(tag, kind)) : paragraph(preview(tag, kind))}`, `    - ${paragraph(g['preview.motion'])}`,
+    `    - ${paragraph(preview(tag, kind))}`, `    - ${paragraph(g['preview.motion'])}`,
     ...(isDrawn(kind) ? [`    - ${paragraph(g['preview.ground'])}`] : []),
     ...step(3, w['steps.output']),
     ...choice(w['output.label'], [w['output.video'], w['output.still']], w['output.help']),
     ...choice(w['size.label'], [w['size.uhd'], w['size.hd']], w['size.help']),
     ...(kind === 'refused' ? [`    - ${named('region', g['make.problems'])}:`, `      - ${named('heading', g['make.problems'], ' [level=3]')}`, '      - list:', '        - listitem:', `          - ${named('link', NO_NAME(tag))}:`, '            - /url: "#graphic-name"'] : []),
-    ...(kind === 'working' ? [`    - ${text(g['make.working'])}`, `    - ${named('progressbar', g['make.working'])}`, `    - ${text(fill(g['make.share'], { percent: 42 }))}`, `    - status: ${JSON.stringify(fill(g['make.share'], { percent: 25 }))}`] : []),
+    ...(kind === 'working' ? [`    - ${text(g['make.working'])}`, `    - ${named('progressbar', g['make.working'])}`, `    - ${text(fill(g['make.share'], { percent: 42 }))}`, tells ? `    - status: ${JSON.stringify(fill(g['make.share'], { percent: 25 }))}` : '    - status'] : []),
     ...(kind === 'ready' ? [`    - status: ${JSON.stringify(READY(tag))}`, `    - ${named('link', g['make.saveVideo'])}:`, '      - /url: /^blob:/'] : [...(kind === 'working' ? [] : ['    - status']), `    - ${named('button', mainButton(tag, kind))}`]),
-    `    - ${named('checkbox', g['make.tellMe'], ' [checked]')}`, `    - ${text(g['make.tellMe'])}`,
+    `    - ${named('checkbox', g['make.tellMe'], tells ? ' [checked]' : '')}`, `    - ${text(g['make.tellMe'])}`,
   ];
 };
-const snapshot = (tag, kind) => {
+const snapshot = (tag, kind, tells = true) => {
   const w = WORDS[tag];
   return [
     `- ${named('link', w.skip)}:`,
@@ -446,7 +446,7 @@ const snapshot = (tag, kind) => {
     ...(w.note ? [`  - ${named('region', w.note[0])}:`, ...w.note.map((p) => `    - paragraph: ${JSON.stringify(p)}`)] : []),
     `  - ${named('heading', w.title, ' [level=1]')}`,
     ...w.lede.map((p) => `  - paragraph: ${JSON.stringify(p)}`),
-    ...formSnapshot(tag, kind),
+    ...formSnapshot(tag, kind, tells),
     '- contentinfo:',
     `  - paragraph: ${VERSION}`,
   ].join('\n');
@@ -474,9 +474,10 @@ const state = (tag, colorScheme, kind = 'empty') => ({
     }
   },
   snapshot: snapshot(tag, kind),
-  // The one interaction: Tab reveals the skip link over the header band, which the reduced-motion check samples.
+  // Tab reveals the skip link over the header band, which the reduced-motion check samples; and the box that quiets the
+  // progress is unticked, the page's one control with a state of its own (4.1.2), its page after it reviewed 2026-12-24.
   // Nothing on the page moves on its own (the coverage file's moving-content, absent).
-  interactions: [{ name: 'reveal the skip link', run: async ({ page }) => page.keyboard.press(tabKey(page)) }],
+  interactions: [{ name: 'reveal the skip link', run: async ({ page }) => page.keyboard.press(tabKey(page)) }, { name: 'quiet the progress', run: async ({ page }) => page.locator('#tell-progress').uncheck(), snapshot: snapshot(tag, kind, false) }],
   // Each block on its own: the pack keeps the first element a selector finds. The shown language's button is the
   // switcher's cue, filled and underlined, as is each choice's chosen option; a refused field's, its error and mark; the
   // preview's, its picture; the progress's, its bar.
@@ -1293,15 +1294,15 @@ export default {
         expected: [{ phrase: 'Line 1 invalid', step: 5 }, `${OVER} does not fit. Shorten it`],
       },
       {
-        // The preview (1.1.1), the page's one graphic (VNG-6): VoiceOver's find-next-graphic command, from the skip link,
-        // reaches it and speaks its words, the style and then the name and the line typed, in order. The matcher reads
-        // Unicode's isolates about them as it does punctuation.
+        // The preview (1.1.1), the page's one picture (VNG-6), a canvas with its words beside it, read in its place: from
+        // the skip link, the heading command reaches the second step, and moving on by item speaks the style and then the
+        // name and the line typed, in order. The matcher reads Unicode's isolates about them as it does punctuation.
         name: 'preview-vo',
         state: 'filled-light',
         engines: ['webkit', 'chromium'],
         rows: ['1.1.1'],
-        steps: [{ perform: 'findNextGraphic' }],
-        expected: [{ phrase: preview('en-GB', 'filled'), step: 1 }],
+        steps: [...Array.from({ length: 3 }, () => ({ perform: 'findNextHeading' })), ...Array.from({ length: 3 }, () => ({ next: true }))],
+        expected: [preview('en-GB', 'filled')],
       },
       {
         // A refused press under VoiceOver (VNG-6; 3.3.1, 2.4.3): from the skip link to the button by its command, pressed

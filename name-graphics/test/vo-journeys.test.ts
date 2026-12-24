@@ -364,17 +364,17 @@ describe('the VoiceOver journeys', () => {
   })
 
   // The owner's temporary exception, narrowed by the owner's rulings of 2026-12-08 (VNG-4) and 2026-12-24 (VNG-5, which
-  // ended it for 4.1.2 with the form's text fields; project/decisions.md): no journey claims VoiceOver for 1.1.1 while
-  // the page has nothing to prove it by, no graphic; 2.1.2, 2.4.3, 4.1.2 and 4.1.3 have their journeys, in both engines.
+  // ended it for 4.1.2 with the form's text fields; project/decisions.md) has ended with the preview, a canvas with its
+  // words in its place: 1.1.1, 2.1.2, 2.4.3, 4.1.2 and 4.1.3 have their journeys, in both engines.
   // Every control is native.
   // The gate proves the built page matches each state's reviewed snapshot, so a snapshot that gains an image or any role
-  // beyond these ends the exception here: re-rule it with the owner (wish VNG-15.6) before changing this test. A
+  // beyond these fails here until a journey is written for it (wish VNG-15.6). A
   // `role` written in the page's source on anything but the status line would make a native control a custom one. A
   // decorative image, which the snapshot omits, or a control shown only after an interaction is caught by neither
   // (Codex's round 31).
   it('claim every row VoiceOver checks, on a page with no role the journeys do not know', async () => {
     const { project, catalogue, coverage } = await read()
-    const present = ['link', '/url', 'banner', 'group', 'text', 'button', 'status', 'main', 'region', 'heading', 'paragraph', 'contentinfo', 'textbox', 'alert', 'img', 'checkbox', 'progressbar', 'list', 'listitem']
+    const present = ['link', '/url', 'banner', 'group', 'text', 'button', 'status', 'main', 'region', 'heading', 'paragraph', 'contentinfo', 'textbox', 'alert', 'checkbox', 'progressbar', 'list', 'listitem']
     const heard = ['1.1.1', '2.1.2', '2.4.3', '4.1.2', '4.1.3']
     expect(project.states.length).toBeGreaterThan(0)
     for (const state of project.states) {
@@ -383,11 +383,11 @@ describe('the VoiceOver journeys', () => {
       const others = roles.filter((r) => !present.includes(r))
       expect(others, `${state.name}: a role no VoiceOver journey was written for`).toEqual([])
     }
-    // Every role the page's own source writes, in any file under src/: the preview's and the status line's alone. The gate's journeys
+    // Every role the page's own source writes, in any file under src/: the status line's alone. The gate's journeys
     // hold the rendered page to the same, its buttons native (`follows` in tests/a11y/project.mjs).
     const sources = readdirSync(join(root, 'src'), { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
     const roles = sources.flatMap((f) => writtenRoles(f, readFileSync(join(root, 'src', f), 'utf8')))
-    expect(roles.sort(), 'a role in the page source makes a custom control, which needs a VoiceOver journey of its own').toEqual(['img', 'status'])
+    expect(roles.sort(), 'a role in the page source makes a custom control, which needs a VoiceOver journey of its own').toEqual(['status'])
     const journeys = project.extended?.voJourneys ?? []
     // Every applicable row the catalogue has VoiceOver check is claimed by a journey, or the extended report reads
     // it "not run" (Codex's check of VNG-5's form).
@@ -534,13 +534,12 @@ describe('the VoiceOver journeys', () => {
       return t.unheard(j.expected, heard.flat(), log)
     }
     const link = ['link Skip to main content']
-    expect(judge('preview-vo', [link, ['Your graphic in the style Dark bar. It reads: \u2068Jo Bell\u2069, \u2068Lecturer in Film\u2069., image']])).toBe(-1)
-    // Its words left out, another person's, or a line missing (Codex's cases of 2026-12-24).
-    for (const words of ['Your graphic in the style Dark bar. It reads', 'Your graphic in the style Dark bar. It reads: Jo Bull, Lecturer in Film., image', 'Your graphic in the style Dark bar. It reads: Jo Bell., image'])
-      expect(judge('preview-vo', [link, [words]])).toBe(0)
-    // A graphic with no words, or none reached.
-    expect(judge('preview-vo', [link, ['image']])).toBe(0)
-    expect(judge('preview-vo', [link, []])).toBe(0)
+    const headings = [['heading level 1 Video Name Graphics'], ['heading level 2 1. Words'], ['heading level 2 2. Style']]
+    const reads = (words: string) => judge('preview-vo', [link, ...headings, ['Your graphic is drawn in the style Dark bar.'], [words], ['The video lasts 10 seconds.']])
+    expect(reads('Your graphic in the style Dark bar. It reads: \u2068Jo Bell\u2069, \u2068Lecturer in Film\u2069.')).toBe(-1)
+    // Its words left out, another person's, or a line missing (Codex's cases of 2026-12-24); or none reached.
+    for (const words of ['Your graphic in the style Dark bar. It reads', 'Your graphic in the style Dark bar. It reads: Jo Bull, Lecturer in Film.', 'Your graphic in the style Dark bar. It reads: Jo Bell.', 'image', ''])
+      expect(reads(words)).toBe(0)
     const passed = Array.from({ length: 11 }, (_, n) => [`control ${n + 1}`])
     const press = ['Make my graphic, button']
     const summary = ['Put this right before making your graphic, region']

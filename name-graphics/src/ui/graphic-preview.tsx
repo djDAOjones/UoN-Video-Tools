@@ -37,8 +37,12 @@ export function GraphicPreview({ width, height, nativeWidth, drawing, alternativ
       </div>
     )
   return (
-    <div className="preview-frame preview-frame--clear" role="img" aria-label={alternative}>
-      <canvas ref={canvas} width={width} height={height} aria-hidden="true" />
-    </div>
+    <>
+      <div className="preview-frame preview-frame--clear">
+        <canvas ref={canvas} width={width} height={height} aria-hidden="true" />
+      </div>
+      {/* The picture in words, read in its place: a canvas has none of its own (as RE in Schools, UVT-13). */}
+      <p className="visually-hidden">{alternative}</p>
+    </>
   )
 }

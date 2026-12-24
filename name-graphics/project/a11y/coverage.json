@@ -80,7 +80,7 @@
     },
     "canvas": {
       "state": "present",
-      "evidence": "src/ui/graphic-preview.tsx draws the graphic on a canvas, hidden from assistive technology, inside an image named by its style and words; nothing on it is operated. src/ui/graphic-form.tsx makes one more in memory to measure words, never on the page"
+      "evidence": "src/ui/graphic-preview.tsx draws the graphic on a canvas, hidden from assistive technology, its style and words read in its place; nothing on it is operated. src/ui/graphic-form.tsx makes one more in memory to measure words, never on the page"
     },
     "exports": {
       "state": "present",
