@@ -55,7 +55,7 @@
 
 - [ ] UVT-25 — The page kit in `shared/`: the frame, theme, base styles, notices, question, language switcher and numbered step, each proved at AAA on a page only the gate opens — since 2026-12-24 — (from: PLAN-20, 2026-12-24)
 - [ ] UVT-26 — RE in Schools and the lobbies on the page kit, their own versions deleted — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: UVT-24, UVT-25
-- [ ] UVT-28 — The brand packs in `shared/brand/`: the neutral pack added, the University's made one pack every tool reads — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: VNG-7
+- [~] UVT-28 — The brand packs in `shared/brand/`: the neutral pack added, the University's made one pack every tool reads — since 2026-12-24 — (from: PLAN-20, 2026-12-24) — blocked: VNG-7; the owner's review of the protected files' move (PLAN-23.2)
 - [ ] UVT-29 — The engine's map: file by file, what of the Finisher goes to `shared/` and what stays, before VH-250's step 3 — since 2026-12-24 — (from: PLAN-20, 2026-12-24)
 
 ## Next

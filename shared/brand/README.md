@@ -1,45 +1,59 @@
 # shared/brand/
 
-The University of Nottingham's brand, kept once, in `uon/` (UVT-27). The
-files are the Finisher's bytes at `bba90167`, brought here by UVT-11 and
-unchanged since `5b58ac1b`.
+The brand packs. A pack is everything that makes a page look like one
+organisation, in one folder, `<id>/`; a tool that offers packs picks one
+at build time, and nothing outside a pack names a brand.
 
-| File in `uon/` | What | SHA-256 |
+| Pack | What it is |
+| --- | --- |
+| `neutral` | No organisation's name, mark, typeface or colour; system font stacks; a palette chosen for contrast alone. [Its README](neutral/README.md) |
+| `uon` | The University of Nottingham: its palette, logo, heading face and words, kept once for every tool (UVT-27, UVT-28). [Its README](uon/README.md) |
+
+Name Graphics' packs came here from its `brands/` (VNG-2) by UVT-28; until
+its VNG-17 it still builds from its own copies. The lobbies, RE in Schools
+and the Finisher read `uon/` alone, file by file.
+
+## What a pack holds
+
+Every folder here is a pack, and a build that picks one stops if any
+lacks its first three files (`packs.mjs`):
+
+- `pack.json` — the organisation's `name` (`null` in the neutral pack),
+  its `logo`'s text alternative (`{ "alt": … }`, or `null` where the pack
+  has none), its `words`, what no other pack's build may carry, its
+  `languageKey`, where the page remembers its language (a branded pack's
+  may be the key its other pages share; the neutral pack's names no one),
+  and its `translationFeedback`, the address better wording for a
+  machine-translated page goes to (`null` in the neutral pack)
+- `tokens.css` — the palette, each value named `--<id>-*`, and the colour
+  roles a page uses, in light, in dark and on the header band, `.on-brand`;
+  the font stacks; and the logo's geometry, `--brand-logo-height`,
+  `-clear` and `-inset`. A pack may give its band a second class,
+  `.on-brand-<name>`, in the same rule
+- `typeface.css` — the `@font-face` rules of the faces it bundles, and
+  nothing else, so a page can take the colours without them; empty but
+  for a comment where the pack bundles none
+- `assets/` — the logo, `logo.svg`, and fonts, if the pack has any, and
+  as `.txt` the licence an asset needs beside it
+- `README.md` — its brand rules and where its files came from
+- `brand-rules.test.ts` — those rules, where a test can hold them
+
+## Reading a pack
+
+| File | What | Read by |
 | --- | --- | --- |
-| `tokens.css` | the brand's palette and colour roles, light and dark, its faces and the logo's geometry; one of the two token systems, never collapsed into `../styles/tokens.carbon.css` | `3734582655ccc9c9420fe537e2b36a0b3ea0459b9bc43417f49a6f2238bf66f3` |
-| `assets/logo.svg` | the white University logo for the blue band | `956f2d19136400bcd8b391a921c4256a117dd7c16179cb97c7f0025afb763549` |
-| `assets/lora-bold.woff2` | Lora Bold, latin subset, the brand's headings face | `c05fd5289492ed310ed882259b944ca5287e76e572a65d92d3941f9f44f0342a` |
-| `assets/OFL.txt` | Lora's licence, the SIL Open Font License 1.1 | `948aed765160f7b974105606c21994715a171f89fca48e57bf1e0a23aca0bef1` |
+| `packs.mjs`, typed by `packs.d.mts` | `packIds`, `packForMode` and `readPack`, a build's choice of a pack and its data; `packMarks`, what marks a pack as its organisation's, for a build check to look for | a tool's Vite configuration and scripts |
+| `pack-tokens.ts` | a pack's tokens as a page draws them, each role resolved to its colour, and the contrast of two colours | tests |
+| `packs.test.ts`, `contrast.test.ts` | the packs' shape and marks; every pack's contrast, at WCAG 2.2 AAA, and the names it offers a page | the root's gate |
 
-The root's `scripts/shared-brand.test.mjs` holds each file to that digest: a
-changed byte fails the gate. A brand file changes only by a decision, and the
-digest changes with it.
+## Rules
 
-## The logo
-
-`UoN-Logo-Dark.svg`, the white logo from the header of
-<https://www.nottingham.ac.uk/> (`/etc.clientlibs/uon/clientlibs/clientlib-v2/resources/images/`),
-taken on 2026-09-30 at the maintainer's request and kept byte for byte. It is a
-protected trademark: do not redraw, recolour or crop it. The website's own size
-and clear space are the `--uon-logo-*` tokens in `uon/tokens.css`, which the
-Finisher and the lobbies draw it by; a different size is the brand team's call.
-RE in Schools' header draws it smaller, by its own `--brand-logo-height`.
-
-## Lora
-
-Lora is the headings typeface on nottingham.ac.uk. This is
-`lora-latin-700-normal.woff2` from the `@fontsource/lora` 5.3.0 package on the
-npm registry, taken on 2026-09-30 with the maintainer's approval. The package is
-not a dependency: only this one file and its licence were copied. The licence
-allows it to be bundled and self-hosted, and `OFL.txt` must stay beside it.
-Nothing is fetched from a font service at runtime.
-
-Circular, the brand's body typeface, is licensed and cannot be committed to a
-public repository. The body text uses Arial, the brand's stated substitute.
-
-## Who reads it
-
-The lobbies, RE in Schools and, since VH-260, the Finisher. Name Graphics' UoN
-pack is a changed copy of its own (VNG-2), until its VNG-17.
-
-These files are not covered by the repository's MIT licence.
+- A tool's neutral build carries nothing of any other pack; the tool's
+  own build check holds it to that, by `packMarks`.
+- To make a pack for another organisation, copy `neutral/`, rename it and
+  change its values; no code changes.
+- `uon/assets/` holds the University's trademark and typeface; they
+  change only on the owner's word.
+- `uon/`'s stylesheets and assets change only by a decision that names
+  the new digest: the root's `scripts/shared-brand.test.mjs` holds each
+  to its SHA-256.

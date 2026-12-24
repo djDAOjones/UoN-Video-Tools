@@ -1,0 +1,42 @@
+# UVT-28 — The brand packs in `shared/brand/`
+
+## Intent
+
+Name Graphics keeps its brand packs, one for no organisation and one for
+the University, in its own `brands/`, its University pack a changed copy
+of the brand UVT-27 put in `shared/brand/uon/`. The owner said yes on
+2026-12-24 to the packs moving to `shared/` (PLAN-20, PLAN-23). This item
+puts them there, the University's two versions made one, so that VNG-17
+can switch Name Graphics to them and delete its own.
+
+## Acceptance criteria
+
+- `shared/brand/` holds the neutral pack and the University's, each with its `pack.json`, `tokens.css`, `typeface.css` and `README.md`, and what reads a pack for a build and for a test; nothing there imports from a tool.
+- `shared/brand/uon/tokens.css` answers to both names of the band's class and of the logo's sizes, every colour, face and size as before; its new digest is named by a decision. The logo, Lora Bold and its licence are untouched.
+- Every test Name Graphics has of its packs runs here too, and each check of its two readers is kept.
+- The pages that read `uon/` today are drawn as before, their built files compared one by one, each difference explained.
+- Name Graphics, tried on these packs in a throwaway copy, passes its own build check, its neutral build carrying nothing of the University's, both builds' colours, logo and font as before.
+- The packs' own graphic styles and the type `GraphicStyle` come last, once VNG-7 has settled them.
+- It lands after VH-260 and VNG-7 are on `main` and the owner has reviewed the protected files' move (PLAN-23.2).
+
+## Now
+
+Updated: 2026-12-24
+
+Next step: Stage 2: the type `GraphicStyle` copied after VNG-7's stage 3 (`land-VNG-7-3`), the two `styles.ts` files after its stage 4; nothing lands before the owner's review.
+
+Open question: The owner's review of the protected files' move (PLAN-23.2), which that wish puts before the start and UVT-28.A1 before anything lands.
+
+## Context and sources
+
+- [PLAN-20, PLAN-23 and UVT-28's decision](../decisions.md)
+- [The packs' guide](../../shared/brand/README.md)
+- [The University's pack](../../shared/brand/uon/README.md)
+- [The digests](../../scripts/shared-brand.test.mjs)
+- [Name Graphics' packs, until VNG-17](../../name-graphics/brands/README.md)
+
+## Notes
+
+- 2026-12-24 — Stage 1. Codex blocked it twice, each time with a sheet the tests would have passed wrongly, never one of today's: Name Graphics' check that no pack sets a Carbon token had been left behind (`test/carbon-theme.test.ts`), a rule nested in `:lang(zh)` hid what it set, and a space CSS does not count hid a declaration. Each is refused now, with a test, and Codex's second recheck found the last case closed. It blocked once more, on a sound file with a byte-order mark being refused: a loud failure and no harm to a user, put right in one line and not sent back.
+- 2026-12-24 — The trial. Name Graphics was built from these packs in a throwaway copy: `scripts/brand-packs.mjs` re-exports `packs.mjs`, `check-build.mjs` takes `packMarks`, `faceFamilies` and `colour` from it, `app.css` imports `@brand/typeface.css` before `@brand/tokens.css`, `brands/` deleted, the two `styles.ts` beside the shared packs. That is what VNG-17 has to do, with `test/check-build.test.ts`'s sample packs given a `typeface.css`. Its own build check passes there: the neutral build carries nothing of the University's, and the University's build all of its own. The neutral script and stylesheet are as before but for the build id; the University's differ by the logo's path in the script and, in the stylesheet, the second names. A first run named "UoN" in the neutral build: the copy borrowed this checkout's `node_modules`, so its source map held the folder's name, `UoN-Video-Tools-work`; with its own it does not.
+- 2026-12-24 — For stage 2: the University style's tests that use Name Graphics' drawing code (`drawingOf`, `opacityAt`, the output sizes) cannot come here, since `shared/` imports no tool. The numbers' tests come; those stay in Name Graphics, reading the shared pack, VNG-17's to place.
