@@ -22,11 +22,13 @@
 ## 2026-12-24 — VNG-7 — The plan: the University's style as a second set of numbers on VNG-6's one drawing, its square cut by the canvas from the pack's own logo file
 
 **Decision:** The UoN style is data in `brands/uon/styles.ts`, drawn, faded and saved by VNG-6's path; that path gains one thing, a square cut from the pack's logo file, drawn on the page before the bar, so the encoder's worker is unchanged. The numbers are the owner's 2023 template under PLAN-18's rulings; a name alone sits at 334 px by the owner's centring rule. Because one path cannot give two styles different faults, and the logo file is the only tower the pack holds.
-**Rationale:** The criteria, the measurements in three browsers and the stages are in `project/items/VNG-7.md`, with Codex's blind draft and how its differences were settled. Settled by VNG-5 and VNG-6 since the drafts were written: how a right-to-left row is placed, re-spacing, the row named when nothing fits, and one drawing in place of a worker that sets type. PLAN-18.4 is answered: one stack to measure and to draw, no open face bundled. PLAN-18.9 is answered for this style by the timing the owner chose, the same whatever the number of lines, with no control in the form.
+**Rationale:** The criteria, the measurements in three browsers and the stages are in `project/items/VNG-7.md`, with Codex's blind draft and how its differences were settled. Settled by VNG-5 and VNG-6 since the drafts were written: how a right-to-left row is placed, re-spacing, the row named when nothing fits, and one drawing in place of a worker that sets type. PLAN-18.4 is answered: one stack to measure and to draw, no open face bundled. PLAN-18.9 is met by A6.
 **Assumption:** VNG-7.A1 — no line is drawn round the white square, so over a white picture its edge is lost and the tower and bar are not — undo: a line's colour and width beside the square in `brands/uon/styles.ts`, and its drawing.
 **Assumption:** VNG-7.A2 — the words are set in the device's Arial, or an open face of its widths, and Chinese in the device's own; the build carries no face for them — undo: an open face in the pack, on the owner's word, `assets/` being protected.
-**Assumption:** VNG-7.A3 — the form calls the style "Logo and blue bar", which names no organisation, so its words sit in the shared register and in every build — undo: change the message.
+**Assumption:** VNG-7.A3 — the form calls the style "Blue bar with logo", which names no organisation, so its words sit in the shared register and in every build — undo: change the message.
 **Assumption:** VNG-7.A4 — the UoN build opens on its own style, the neutral ones after it — undo: the order in `src/config/styles.ts`.
+**Assumption:** VNG-7.A5 — a name alone has its baseline 334 px down the bar, centred as the owner chose for one line and two — undo: change the first of `baselinesPx` in the pack's style.
+**Assumption:** VNG-7.A6 — the timing the owner chose holds whatever the number of lines, with no control in the form — undo: change `timing` in the pack's style, or add a field.
 **Supersedes:** none
 **Deferred:** none
 
