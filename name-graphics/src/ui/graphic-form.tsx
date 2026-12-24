@@ -56,8 +56,8 @@ const LINES_HELP = 'graphic-lines-help'
 /** Words kept in their own direction inside a sentence of another: Unicode's first-strong isolate about them. */
 const isolated = (words: string): string => `\u2068${words}\u2069`
 
-/** A frame size in words: 3840 × 2160. */
-const pixels = ({ width, height }: { readonly width: number; readonly height: number }): string => `${width} × ${height}`
+/** A frame size in words, 3840 × 2160, never split across two lines. */
+const pixels = ({ width, height }: { readonly width: number; readonly height: number }): string => `${width}\u00a0×\u00a0${height}`
 
 /** The page's ruler: one canvas, never drawn on nor put on the page. */
 function pageRuler(): TextRuler {

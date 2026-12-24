@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { buildDiagnosticsBundle, setDiagnosticsContext } from '../../../shared/core/diagnostics'
-import { drawnRows, formFacts, tidy, type GraphicForm } from './name-graphic'
+import { drawnRows, formFacts, isSameGraphic, tidy, type GraphicForm } from './name-graphic'
 
 const FORM: GraphicForm = {
   name: 'Zebedee Quux',
@@ -16,6 +16,22 @@ const FORM: GraphicForm = {
   size: 'uhd',
   output: 'video',
 }
+
+describe('the same graphic', () => {
+  it('is one drawn alike: white space not drawn, and an empty line moved, change nothing', () => {
+    expect(isSameGraphic(FORM, { ...FORM, name: ' Zebedee  Quux ' })).toBe(true)
+    expect(isSameGraphic(FORM, { ...FORM, lines: ['Xylophonist', '', ' '] })).toBe(true)
+  })
+
+  it('is another at any change that would show in the file', () => {
+    const others: Partial<GraphicForm>[] = [{ name: 'Zebedee quux' }, { lines: ['', 'Xylophonist', 'Leeds'] }, { styleId: 'other' }, { size: 'hd' }, { output: 'still' }]
+    for (const change of others) expect(isSameGraphic(FORM, { ...FORM, ...change }), JSON.stringify(change)).toBe(false)
+  })
+
+  it('never takes words moved between rows for the same', () => {
+    expect(isSameGraphic({ ...FORM, name: 'Jo', lines: ['Bell', '', ''] }, { ...FORM, name: 'Jo Bell', lines: ['', '', ''] })).toBe(false)
+  })
+})
 
 describe('tidied text', () => {
   it('counts every run of white space as one space and trims the ends', () => {

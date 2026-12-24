@@ -27,7 +27,7 @@ style (VNG-7) is then a second set of numbers on the same path.
 
 Updated: 2026-12-24
 
-Next step: The words and their register rows; then the page, which uses `makeFile` (`src/adapters/make-file.ts`), with the gate's checks of the files the built page makes.
+Next step: Codex's review of the page, then its landing once the drafts of its 21 words are in the register (wish VNG-6.1); then the close.
 
 Open question: For the owner, not blocking, answered best on the preview: is Dark bar right as it stands, near-black at 95% with the 2023 template's timing whatever the number of lines? Recommended: yes, with no control for the time (wish PLAN-18.9).
 
@@ -47,3 +47,4 @@ Open question: For the owner, not blocking, answered best on the preview: is Dar
 - 2026-12-24 — Codex's review of stage 1 (`7754d62b`): BLOCK on those two points of the plan, the drawing and timing found right. Both met. Taken from its other points: the contrast check of the decoded colours, and tests of the fade's curve away from its middle and of a right-to-left row. Changed by this session as well: the drawing keeps the native frame's lengths and the canvas scales the whole for the smaller size, since a device may space type set smaller differently; on this machine the two measured alike in Chromium, WebKit and Firefox.
 - 2026-12-24 — Stages 2 and 3 tried together in Chromium, by a script not kept: a name, an English line, an Arabic one and a Chinese one, drawn on the page and made into all four files by the worker, each decoded back in software. The videos: VP9, 249 packets, 9.96 s, the ground clear to 1 of 255, the held bar's alpha 242 at 3840 × 2160 and 241 at 1920 × 1080, and 121 or 122 halfway through each fade, where 121 is meant; the last frame clear. The stills: the bar 242, the ground 0. On the machine used, the 3840 × 2160 video took 5.1 s and is 1.75 MB, the 1920 × 1080 one 1.3 s and 0.57 MB. The gate's own checks of the built page's files are still to write.
 - 2026-12-24 — Stages 2 and 3 land as one, the canvas drawing, the worker and `makeFile`, which joins them, as the dead-code check takes no worker that nothing starts. The four files made again through `makeFile` in Chromium read as in the trial above. A failure's cause reaches the page as an error's name alone, for the log.
+- 2026-12-24 — Stage 5, the page, on the lane: the preview, the button that makes, cancels and saves in turn, the progress with a box to quiet it, the summary a refused press moves focus to, and the four files read back in `check:build` on both packs' builds. "This preview cannot make a graphic yet." is gone, its row with it. By eye in both schemes, at 1100 and 390 px wide. Still a person's: the four files over footage in Clipchamp, and the owner's answer on Dark bar.
