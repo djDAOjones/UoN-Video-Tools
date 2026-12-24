@@ -34,9 +34,9 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
-## 2026-12-24 — PLAN-24 — The owner widens the sprint, with limits on load and usage
+## 2026-12-24 — PLAN-24 — The owner widens the sprint
 
-**Decision:** The sprint goes as wide as it can, on Claude and Codex: `gate/**` pushes, cloud lanes, Fable for the hardest work while its bar is under 70%, some wishes as items, and work that waits on him built and held. His limits, in full below, include one heavy run at a time on the Mac, no test run started above a load of 30, nothing new at 90% on all models, and going wide ends when he resets the usage bars. Of PLAN-19, only where lanes and Codex stages work changes. Because he has until 01:50 on 25 December to use two weeks' worth of compute.
+**Decision:** Claude and Codex go as wide as possible: `gate/**` pushes for full checks; cloud lanes; Fable, under 70%, for the hardest designs and for faults that have beaten Opus; wishes finishing or protecting approved work as items; and work waiting only on him, built on a branch and held. Signed files stay his to push; VH-246 and the Finisher's icebox stay parked. Limits include: one heavy run at a time on the Mac; above load 30, start nothing that runs tests; nothing new at 90% on all models; going wide ends at his usage reset. Of PLAN-19, only lanes' and Codex's workplaces change. Because he has until 01:50 on 25 December to use two weeks' compute.
 
 **Rationale:** The owner's words, 2026-12-24, UK time. At 01:50: "fan out as much as possible, as I have 24 hours to use 2 weeks worth of compute. create a prompt to rally turbo charge progress through large use of compute, both claude and codex. this should be a message to the current opus orchestrator." The lead wrote that go-wide message at 01:51 for him to send. At 01:54 came his "Three additions to my sprint and go-wide messages. Where they differ from them, these win." At about 01:55 he set the lead's own model to Fable 5.2, at extra effort, in the app.
 
