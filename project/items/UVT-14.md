@@ -122,7 +122,7 @@ Updated: 2026-12-24
 
 Signed: the owner's "Yes, with RES", 2026-12-24.
 
-Next step: step 2's branch, `owner-UVT-14-1`, once step 1 is on main and the owner has landed PLAN-20's wording (`owner-PLAN-20-1`).
+Next step: the owner pushes `owner-UVT-14-1`, step 2, cut from main at 62a6f601; then step 3.
 
 ## Context and sources
 
