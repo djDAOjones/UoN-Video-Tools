@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-14 — Signed: RE in Schools' ledger takes the prefix `RES` and the drafted wording
+
+**Decision:** RE in Schools' own ledger is founded with the prefix `RES` and the brief, profile and rules as drafted, on the owner's word. The commit-ID check can now hold a ledger to its founding commit; no ledger uses that yet.
+**Rationale:** Asked "May RE in Schools have its own record, with this prefix and the drafted wording?", the owner answered on 2026-12-24: "Yes, with RES". The signed files' digests are in the item file, so step 2 lands the words he read. Step 1 is cut in two: the commit-ID check is the root's alone and lands now; the media check is in `re-schools/` and waits for UVT-27 on main. The founding commit waits for him to land PLAN-20's wording, which the signed lines build on, and is his to land. His answer is the review that wish PLAN-23.5 kept, so that wish is retired.
+**Items:** UVT-14
+**Supersedes:** none
+**Deferred:** UVT-14
+
 ## 2026-12-24 — UVT-27 — The University's brand is kept once, in `shared/brand/uon/`, each file held to a fixed digest
 
 **Decision:** `tokens.css`, `assets/logo.svg`, `assets/lora-bold.woff2` and `assets/OFL.txt` in `shared/brand/uon/` are the brand's one source, their bytes unchanged; `scripts/shared-brand.test.mjs` holds each to its SHA-256 and the language key to its value, in place of comparing them with the Finisher's copies, so VH-260 can delete those. A brand file changes only by a decision that names its new digest.

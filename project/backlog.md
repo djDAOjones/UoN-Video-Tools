@@ -43,7 +43,7 @@
 - [~] UVT-13 — RE in Schools' accessibility: the pack's extended run and declarations; the exception for the preview signed by the owner on 2026-12-08 — since 2026-12-08 — (from: PLAN-17, 2026-12-08)
 - [~] UVT-18 — RE in Schools on Xerte, its primary home: the flat build and `npm run package:xerte`'s zip with the organisations' media, uploaded by the owner by hand — since 2026-12-09 — blocked: UVT-23
 - [!] UVT-23 — RE in Schools' new music: an opening and a closing sting cleared for the Xerte package and for the videos its makers publish, in place of "Kindred Discovery", whose licence does not cover making new videos — since 2026-12-23 — (from: UVT-12, 2026-12-08) — blocked: the owner contacts Tim
-- [!] UVT-14 — RE in Schools' own ledger and prefix, its files moved out of this one — since 2026-12-08 — (from: PLAN-17, 2026-12-08) — blocked: the owner's signature on the prefix and the wording; UVT-27
+- [~] UVT-14 — RE in Schools' own ledger and prefix, its files moved out of this one — since 2026-12-08 — (from: PLAN-17, 2026-12-08) — blocked: PLAN-20.4, the owner's landing of PLAN-20's wording
 
 ### The gate's speed — the owner's word of 2026-12-23
 
