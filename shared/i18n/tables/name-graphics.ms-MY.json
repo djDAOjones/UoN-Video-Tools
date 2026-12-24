@@ -76,8 +76,16 @@
       "text": "Baris {number}",
       "status": "machine"
     },
+    "form.styles.blueBar": {
+      "text": "Bar biru dengan logo",
+      "status": "machine"
+    },
     "form.styles.darkBar": {
       "text": "Bar gelap",
+      "status": "machine"
+    },
+    "form.style.label": {
+      "text": "Gaya grafik",
       "status": "machine"
     },
     "form.style.only": {
@@ -150,6 +158,10 @@
     },
     "graphic.preview.blocked": {
       "text": "Grafik anda dipaparkan di sini setelah semua masalah di langkah 1 dibetulkan.",
+      "status": "machine"
+    },
+    "graphic.preview.noLogo": {
+      "text": "Logo dalam gaya ini tidak dapat dimuatkan, jadi grafik dalam gaya ini tidak dapat dibuat. Pilih gaya lain, atau muat semula halaman ini dan taip semula perkataan anda.",
       "status": "machine"
     },
     "graphic.preview.alt": {
