@@ -59,7 +59,7 @@ export function Player({ src, noun, videoRef, onLoadedMetadata, onError }: Playe
   const toSeconds = (at: number): number => (at >= ticks ? length : at * TICK_SECONDS)
   return (
     <div className="player-block">
-      {/* Captions are not read from a recording or carried into the video yet (wish UVT-12.12, exception UVT-13). */}
+      {/* No captions: a finished video's are its maker's to add afterwards, no part of this tool (UVT-13, 2026-12-23). */}
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <video
         ref={attach}

@@ -262,7 +262,7 @@ export async function main(argv, env = process.env) {
   const runInfo = { schema: 1, date: opt('--date') ?? new Date().toISOString().slice(0, 10), tree: git.status === 0 ? `${git.stdout.trim()}${dirty ? ' with changes' : ''}` : null, seed, config: c, discovery: c.routes && !c.walk ? `the app's own list of ${c.routes.length} route(s)` : `a walk from ${(c.routes ?? c.entries ?? ['the declared states\' paths']).join(', ')} to depth ${c.depth}, at most ${c.maxStates} states and ${c.maxActions} actions a state` };
   writeFileSync(join(run, 'run.json'), `${JSON.stringify(runInfo, null, 2)}\n`);
   console.log(`a11y-sample: run folder ${run}`);
-  const base = Object.fromEntries(Object.entries(env).filter(([k]) => !k.startsWith('GIT_') && !k.startsWith('A11Y_')));
+  const base = Object.fromEntries(Object.entries(env).filter(([k]) => !k.startsWith('GIT_') && (!k.startsWith('A11Y_') || k === 'A11Y_PORT'))); // the preview's port stays, as in a11y-run.mjs's childEnv
   const server = project.server ? JSON.stringify(project.server) : '';
   const pw = (phase, engines) => spawnSync(process.execPath, [cli, 'test', '--config', `${SPECS}/playwright.config.ts`], { cwd: root, stdio: 'inherit', env: { ...base, A11Y_SAMPLE: phase, A11Y_RUN_DIR: run, A11Y_ROOT: root, A11Y_BASE_URL: project.baseURL || '', A11Y_SERVER: server, A11Y_PROJECTS: JSON.stringify(engines.map((name) => ({ name, stands: 'standard' }))) } }).status;
   if (pw('discover', ['chromium']) !== 0 || !existsSync(join(run, 'discovered.json'))) { console.error('a11y-sample: discovery crashed; nothing sampled'); return 2; }

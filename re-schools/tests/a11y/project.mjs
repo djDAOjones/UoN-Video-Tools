@@ -31,12 +31,14 @@
 //   interaction snapshot.
 /* global document, window, requestAnimationFrame, localStorage, matchMedia, getComputedStyle, MutationObserver, OffscreenCanvas, OfflineAudioContext, Blob, btoa */
 import { Buffer } from 'node:buffer'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const PORT = 4182
+// The gate's own port, or the run's A11Y_PORT, which the runner hands to every child: two checkouts on one machine
+// can then run their gates at once (UVT-24).
+const PORT = Number(process.env.A11Y_PORT || 4182)
 // The Pages base path, as the deploy workflow derives it; serve-a11y.mjs reads the same.
 const base = process.env.BASE_PATH || '/UoN-Video-Tools/re-schools/'
 const ORIGIN = `http://127.0.0.1:${PORT}`
@@ -95,14 +97,22 @@ async function make({ src, seconds, width, height, fps }) {
 }
 
 // The recording's file, made on this page the first time and kept in the temporary folder; written beside its name
-// and renamed, so a run stopped part-way leaves no half file under it.
+// and linked to it, so a run stopped part-way leaves no half file under it, and of several workers that make it at
+// once the first to finish names it and the rest leave it be (UVT-24): Chromium refuses to read a chosen file that
+// has changed on disk since, so a recording another test has chosen is never replaced.
 async function recording(page) {
   if (existsSync(FIXTURE_FILE)) return FIXTURE_FILE
   const b64 = await page.evaluate(make, { src: mediabunny(), ...FIXTURE })
   mkdirSync(join(FIXTURE_FILE, '..'), { recursive: true })
   const part = `${FIXTURE_FILE}.${process.pid}.part`
   writeFileSync(part, Buffer.from(b64, 'base64'))
-  renameSync(part, FIXTURE_FILE)
+  try {
+    linkSync(part, FIXTURE_FILE)
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error
+  } finally {
+    rmSync(part, { force: true })
+  }
   return FIXTURE_FILE
 }
 
@@ -233,7 +243,13 @@ const scheme = async (page, colorScheme) => {
 
 // Each state opens as a first visit: the page keeps its choices in this browser (src/ui/settings.ts), so a check that
 // reopens a state in the same page after changing one would otherwise find it changed. A page with choices kept has
-// them cleared and is loaded again, and one with a route or a listener another state's steps left has it removed.
+// them cleared and is loaded again, and one with a route or a listener another state's steps left has it removed. A
+// first visit keeps the choices it starts from as soon as it opens, so a page keeping just those is one already and is
+// not loaded twice (UVT-24): what a first visit keeps is read once in each worker, from a page cleared and loaded again
+// in a browser context no state has been opened in, where no earlier choice can be saved late.
+let FIRST_KEPT = null
+const OPENED = new WeakSet()
+const kept = (page) => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()))
 const firstVisit = async (page) => {
   page.removeAllListeners('filechooser')
   page.removeAllListeners('download')
@@ -243,10 +259,15 @@ const firstVisit = async (page) => {
     await page.unrouteAll({ behavior: 'ignoreErrors' })
     await page.reload()
   }
-  if (await page.evaluate(() => localStorage.length)) {
-    await page.evaluate(() => localStorage.clear())
-    await page.reload()
-  }
+  const isNew = !OPENED.has(page.context())
+  OPENED.add(page.context())
+  const now = await kept(page)
+  if (now === '[]' || now === FIRST_KEPT) return
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  if (!isNew || FIRST_KEPT !== null) return
+  const first = await kept(page)
+  if (first !== '[]') FIRST_KEPT = first
 }
 
 // A state's steps leave focus in the field they typed in: the start of sequential focus is put back at the top of the
@@ -1895,7 +1916,9 @@ export default {
     // The test recording the page plays in step 2, for the media method's inventory: the pack's browser makes it at
     // run time (FIXTURE_FILE), and the owner's session copies it into the git-ignored a11y-media/ folder before the
     // run and removes it after, as the media check refuses a media file anywhere else in the tool's folder. It carries
-    // no captions, under the owner's signed exception (wish UVT-12.12).
+    // no captions, description or alternative, so the media method fails 1.2.2, 1.2.3, 1.2.5 and 1.2.8 on it, read as
+    // the report gives them: the owner ruled that captions on a finished video are its maker's to add afterwards
+    // (UVT-13, 2026-12-23), and what the page's own player owes is the owner's to settle at the sitting.
     media: [
       {
         name: 'recording-player',
