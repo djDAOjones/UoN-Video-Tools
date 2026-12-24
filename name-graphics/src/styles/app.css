@@ -324,6 +324,114 @@ h1 {
   margin-block-end: var(--paragraph-spacing);
 }
 
+/*
+ * The form (VNG-5), in the Finisher's step pattern: numbered panels down the
+ * page (`finisher/src/styles/app.css`, its VH-91), a column in each.
+ */
+.panel {
+  margin: 0 0 var(--spacing-06);
+  padding: var(--spacing-06);
+  border: var(--border-width) solid var(--border-subtle);
+  background: var(--layer-01);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-06);
+}
+
+.step > * {
+  margin: 0;
+}
+
+/* The number is part of the heading's text, quieter than its words. */
+.step-number {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The lines beneath the name: a plain group, its legend the label of all three. */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-group > legend {
+  padding: 0;
+  font-weight: var(--type-weight-emphasis);
+}
+
+.segmented > .help {
+  margin-block-start: var(--spacing-03);
+}
+
+.help {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* The fields stop at the measure, as the words beside them do; the typed text at the body's size, and every one at
+   least the target's height, over Carbon's 40 px. */
+.step .cds--text-input-wrapper {
+  max-width: var(--measure);
+}
+
+.step .cds--text-input {
+  min-block-size: var(--target-min);
+  background: var(--layer-02);
+  font-size: var(--type-body);
+}
+
+.step .cds--label,
+.step .cds--form__helper-text,
+.step .cds--form-requirement {
+  font-size: var(--type-body-compact);
+  line-height: var(--line-height-body);
+}
+
+/* A problem's words, all shown however long: Carbon caps their height. */
+.step .cds--form-requirement {
+  max-block-size: none;
+  overflow-wrap: anywhere;
+}
+
+/* Carbon's mark on a refused field sits inside the field's box: a press on it reaches the field (UVT-13). */
+.step .cds--text-input__invalid-icon {
+  pointer-events: none;
+}
+
+/* A choice's focus ring sits on the panel's ground, not the band's. */
+.step .segment:focus-visible {
+  box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-outline-width)) var(--layer-01);
+}
+
+/* Read out, not seen: the words are also beside the field they are about. Hidden by its shape, not cut to a pixel, so
+   its words are never squeezed into one (as RE in Schools, UVT-13). */
+.visually-hidden {
+  position: absolute;
+  inset-inline-start: 0;
+  inline-size: 20ch;
+  margin: 0;
+  padding: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+/* Panel heading: Carbon's heading-03. */
+.step h2 {
+  font-family: var(--font-heading);
+  font-size: var(--type-heading-03);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--line-height-heading-03);
+}
+
 /* Page title: Carbon's heading-04. */
 .page-title {
   font-size: var(--type-heading-04);

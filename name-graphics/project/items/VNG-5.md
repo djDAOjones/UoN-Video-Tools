@@ -27,9 +27,9 @@ measured layout live in the core, where VNG-6's worker can use them.
 
 ## Now
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 
-Next step: Stage 3 in three landings: `Choice` and `StatusLine` out of the language switcher, the page unchanged (built); the form's words and their register rows (built), a parent item then taking in their drafts, so no translated page shows the form in English; then the form, with its accessibility declarations.
+Next step: Stage 3 in three landings: `Choice` and `StatusLine` out of the language switcher, the page unchanged (built); the form's words and their register rows (built), a parent item then taking in their drafts, so no translated page shows the form in English; then the form, with its accessibility declarations (built on the lane as the recommended answer has them, and held there until the owner answers).
 
 Open question: For the owner, before Stage 3 lands: the page gains its first text fields. Does the VoiceOver exception end for 4.1.2 now? Recommended: yes, with 4.1.2's journeys declared and first heard at the attended run before Phase 1 closes, and 1.1.1's exception kept until VNG-6's preview. Otherwise it stays for native text fields too, and the guard in `test/vo-journeys.test.ts` is changed to say so.
 

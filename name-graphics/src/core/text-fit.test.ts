@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { NEUTRAL_STYLES } from '../../brands/neutral/styles'
-import { directionOf, fitForm, type Fit, type Ink, type MeasureInk } from './text-fit'
+import { directionOf, fitForm, type Fit, type Ink, type TextRuler } from './text-fit'
 
 const [STYLE] = NEUTRAL_STYLES
 if (STYLE === undefined) throw new Error('the neutral pack has no style')
@@ -25,7 +25,7 @@ const evenDown = (px: number): number => 2 * Math.floor(px / 2)
 const ADVANCE = 0.5
 
 /** Made-up ink: every whole character as wide as the last, as tall as its tallest. */
-const measure: MeasureInk = (text, { sizePx }): Ink => {
+const measure: TextRuler['inkOf'] = (text, { sizePx }): Ink => {
   const characters = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map((c) => c.segment)
   const reach = characters.map((c) => TALL[c] ?? [CAPITAL, 0])
   return {
@@ -36,8 +36,11 @@ const measure: MeasureInk = (text, { sizePx }): Ink => {
   }
 }
 
+/** A ruler that measures so, on a device with every letter. */
+const ruler = (inkOf: TextRuler['inkOf']): TextRuler => ({ inkOf, canDraw: () => true })
+
 const fit = (name: string, ...lines: string[]): Fit =>
-  fitForm({ name, lines: [lines[0] ?? '', lines[1] ?? '', lines[2] ?? ''] }, STYLE, measure)
+  fitForm({ name, lines: [lines[0] ?? '', lines[1] ?? '', lines[2] ?? ''] }, STYLE, ruler(measure))
 
 /** The rows' baselines down from the bar's top. */
 const baselines = (result: Fit): number[] => {
@@ -99,23 +102,23 @@ describe('letters that would meet', () => {
     for (const count of [1, 2, 3, 4]) {
       const room = STYLE.bar.heightPx - (count + 1) * STYLE.clearInkPx
       const each = evenDown(room / count)
-      const inkOf = (spare: number): MeasureInk => (text) => ({ leftPx: 0, rightPx: 1, abovePx: text === 'a' ? room - each * (count - 1) + spare : each, belowPx: 0 })
+      const inkOf = (spare: number): TextRuler['inkOf'] => (text) => ({ leftPx: 0, rightPx: 1, abovePx: text === 'a' ? room - each * (count - 1) + spare : each, belowPx: 0 })
       const lineAt = (row: number): string => (row < count ? 'b' : '')
       const form = { name: 'a', lines: [lineAt(1), lineAt(2), lineAt(3)] as const }
-      const full = fitForm(form, STYLE, inkOf(0))
+      const full = fitForm(form, STYLE, ruler(inkOf(0)))
       expect(full.fits && full.rows.at(-1)?.baselinePx).toBe(STYLE.bar.topPx + STYLE.bar.heightPx - STYLE.clearInkPx)
-      expect(fitForm(form, STYLE, inkOf(1)).fits).toBe(false)
+      expect(fitForm(form, STYLE, ruler(inkOf(1))).fits).toBe(false)
     }
   })
 
   it('are named at the row that is too tall by itself, not at one that would not help', () => {
-    const stacked: MeasureInk = (text, ...rest) => (text === 'A' ? { leftPx: 0, rightPx: 90, abovePx: 596, belowPx: 0 } : measure(text, ...rest))
-    expect(fitForm({ name: 'A', lines: ['Lecturer', '', ''] }, STYLE, stacked)).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 'name' }] })
-    expect(fitForm({ name: 'A', lines: ['', '', ''] }, STYLE, stacked)).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 'name' }] })
+    const stacked: TextRuler['inkOf'] = (text, ...rest) => (text === 'A' ? { leftPx: 0, rightPx: 90, abovePx: 596, belowPx: 0 } : measure(text, ...rest))
+    expect(fitForm({ name: 'A', lines: ['Lecturer', '', ''] }, STYLE, ruler(stacked))).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 'name', canGo: false }] })
+    expect(fitForm({ name: 'A', lines: ['', '', ''] }, STYLE, ruler(stacked))).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 'name', canGo: false }] })
   })
 
   it('are named at the last row that would help where the bar cannot hold them clear', () => {
-    expect(fit('ǺȚ', 'ǺȚ', 'ǺȚ', 'ǺȚ')).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 2 }] })
+    expect(fit('ǺȚ', 'ǺȚ', 'ǺȚ', 'ǺȚ')).toEqual({ fits: false, problems: [{ kind: 'too-tall', row: 2, canGo: true }] })
     expect(fit('ǺȚ', 'ǺȚ', 'ǺȚ').fits).toBe(true)
   })
 })
@@ -144,25 +147,25 @@ describe('text too long for the style', () => {
   })
 
   it('measures whole words, since an unfinished one can be wider', () => {
-    const joining: MeasureInk = (text, face, ...rest) => {
+    const joining: TextRuler['inkOf'] = (text, face, ...rest) => {
       const ink = measure(text, face, ...rest)
       return { ...ink, rightPx: ink.rightPx + (text.endsWith('cd') ? 4 * face.sizePx : 0) }
     }
     const form = { name: 'Jo', lines: [`${'b'.repeat(LINE_ROOM - 5)} cdef x`, '', ''] as const }
-    expect(fitForm(form, STYLE, joining)).toMatchObject({ problems: [{ kind: 'too-long', row: 0, over: 'x' }] })
+    expect(fitForm(form, STYLE, ruler(joining))).toMatchObject({ problems: [{ kind: 'too-long', row: 0, over: 'x' }] })
   })
 
   it('finds the longest start of a first word that is itself too long, though a shorter one is wider', () => {
     // Codex's case of 2026-12-23, in Arial at 96 px: the ink through the word's last letters, against 3,200 px.
     const start = 'م'.repeat(81)
     const widths: Readonly<Record<string, number>> = { بدلت: 3208.27, بدلتا: 3185.25, 'بدلتا!': 3211.92 }
-    const arabic: MeasureInk = (text) => {
+    const arabic: TextRuler['inkOf'] = (text) => {
       const rest = text.slice(start.length)
       const rightPx = widths[rest] ?? (rest.length > 6 ? 3300 : 3100 + rest.length)
       return { leftPx: 0, rightPx, abovePx: 70, belowPx: 20 }
     }
     const form = { name: 'Jo', lines: [`${start}بدلتا! أ`, '', ''] as const }
-    expect(fitForm(form, STYLE, arabic)).toMatchObject({ problems: [{ kind: 'too-long', row: 0, over: '! أ' }] })
+    expect(fitForm(form, STYLE, ruler(arabic))).toMatchObject({ problems: [{ kind: 'too-long', row: 0, over: '! أ' }] })
   })
 
   it('keeps an accent typed after a space with its space', () => {
@@ -174,12 +177,32 @@ describe('text too long for the style', () => {
     const back = STYLE.textStartPx - STYLE.inkLeftPx
     for (const name of ['Jo', 'نورة'])
       for (const [leftPx, rightPx, fits] of [[back, room, true], [back + 1, room, false], [back, room + 1, false]] as const)
-        expect(fitForm({ name, lines: ['', '', ''] }, STYLE, () => ({ leftPx, rightPx, abovePx: 90, belowPx: 0 })).fits).toBe(fits)
+        expect(fitForm({ name, lines: ['', '', ''] }, STYLE, ruler(() => ({ leftPx, rightPx, abovePx: 90, belowPx: 0 }))).fits).toBe(fits)
   })
 
   it('is refused where ink reaches back past the left bound', () => {
-    const back: MeasureInk = (text, ...rest) => ({ ...measure(text, ...rest), leftPx: STYLE.textStartPx - STYLE.inkLeftPx + 1 })
-    expect(fitForm({ name: 'j', lines: ['', '', ''] }, STYLE, back)).toMatchObject({ problems: [{ kind: 'too-long', row: 'name' }] })
+    const back: TextRuler['inkOf'] = (text, ...rest) => ({ ...measure(text, ...rest), leftPx: STYLE.textStartPx - STYLE.inkLeftPx + 1 })
+    expect(fitForm({ name: 'j', lines: ['', '', ''] }, STYLE, ruler(back))).toMatchObject({ problems: [{ kind: 'too-long', row: 'name' }] })
+  })
+})
+
+describe('a letter the device has no typeface for', () => {
+  const lacking = (...gone: string[]): TextRuler => ({ inkOf: measure, canDraw: (character) => !gone.includes(character) })
+
+  it('is named at its row, each once, before anything else about the row', () => {
+    const form = { name: '王𱍐𱍐', lines: [`${'b'.repeat(LINE_ROOM)}𱍐b`, 'Lecturer', ''] as const }
+    expect(fitForm(form, STYLE, lacking('𱍐'))).toEqual({
+      fits: false,
+      problems: [
+        { kind: 'no-letters', row: 'name', letters: '𱍐' },
+        { kind: 'no-letters', row: 0, letters: '𱍐' },
+      ],
+    })
+  })
+
+  it('is never a character drawn as nothing', () => {
+    const joined = 'Jo \u200d\ufe0f'
+    expect(fitForm({ name: joined, lines: ['', '', ''] }, STYLE, lacking(' ', '\u200d', '\ufe0f')).fits).toBe(true)
   })
 })
 
@@ -209,10 +232,10 @@ describe('the way a row runs', () => {
 
   it('is given to the measurer and the row, whose text still starts at the text’s start', () => {
     const seen: string[] = []
-    const result = fitForm({ name: 'نورة', lines: ['Lecturer', '', ''] }, STYLE, (text, face, family, direction) => {
+    const result = fitForm({ name: 'نورة', lines: ['Lecturer', '', ''] }, STYLE, ruler((text, face, family, direction) => {
       seen.push(direction)
       return measure(text, face, family, direction)
-    })
+    }))
     expect(new Set(seen)).toEqual(new Set(['rtl', 'ltr']))
     expect(result.fits && result.rows.map(({ direction, xPx }) => [direction, xPx])).toEqual([
       ['rtl', STYLE.textStartPx],

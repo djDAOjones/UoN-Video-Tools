@@ -166,6 +166,8 @@ describe('the VoiceOver journeys', () => {
       'tab-order-vo-webkit',
       'language-status-vo',
       'language-names-vo',
+      'form-controls-vo',
+      'form-problem-vo',
     ])
     // Every journey declared in both engines, but for the one pair whose key differs by engine, one journey in each:
     // the two the same journey in all but the key, so no row is claimed in one engine alone (Codex's step-4 third check).
@@ -354,9 +356,10 @@ describe('the VoiceOver journeys', () => {
     expect(judge('skip-link-vo', [entry([heading]), step(1, 'act', [heading])])).toBe(0)
   })
 
-  // The owner's temporary exception, narrowed by the owner's ruling of 2026-12-08 (project/decisions.md, VNG-4): no
-  // journey claims VoiceOver for 1.1.1 or 4.1.2 while the page has nothing to prove them by, no graphic and no custom
-  // control, the language switcher's buttons native; 2.1.2, 2.4.3 and 4.1.3 now have their journeys, in both engines.
+  // The owner's temporary exception, narrowed by the owner's ruling of 2026-12-08 (project/decisions.md, VNG-4). Ending
+  // it for 4.1.2 with the form's text fields is VNG-5's proposal, not yet the owner's ruling: this guard reaches main
+  // only on the owner's answer to the item file's open question. As proposed, no journey claims VoiceOver for 1.1.1 while the page has nothing to prove it by, no graphic; 2.1.2,
+  // 2.4.3, 4.1.2 and 4.1.3 have their journeys, in both engines. Every control is native.
   // The gate proves the built page matches each state's reviewed snapshot, so a snapshot that gains an image or any role
   // beyond these ends the exception here: re-rule it with the owner (wish VNG-15.6) before changing this test. A
   // `role` written in the page's source on anything but the status line would make a native control a custom one. A
@@ -364,9 +367,9 @@ describe('the VoiceOver journeys', () => {
   // (Codex's round 31).
   it("hold the page to the owner's narrowed VoiceOver exception, until it is re-ruled", async () => {
     const { project } = await read()
-    const present = ['link', '/url', 'banner', 'group', 'text', 'button', 'status', 'main', 'region', 'heading', 'paragraph', 'contentinfo']
-    const excepted = ['1.1.1', '4.1.2']
-    const heard = ['2.1.2', '2.4.3', '4.1.3']
+    const present = ['link', '/url', 'banner', 'group', 'text', 'button', 'status', 'main', 'region', 'heading', 'paragraph', 'contentinfo', 'textbox', 'alert']
+    const excepted = ['1.1.1']
+    const heard = ['2.1.2', '2.4.3', '4.1.2', '4.1.3']
     expect(project.states.length).toBeGreaterThan(0)
     for (const state of project.states) {
       // A role's line may be quoted whole for YAML (`named` in tests/a11y/project.mjs, VNG-12).

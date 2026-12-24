@@ -5,7 +5,7 @@
  * its colours and its timing are VNG-6's.
  *
  * Lengths are in pixels of the 3840 × 2160 frame. The bar's one height, the
- * two sizes and the baselines are the owner's choices for the UoN style
+ * two sizes and the baselines are the owner's choices for a pack's own style
  * (PLAN-18, `project/items/VNG-7.md`), shared here so a film's graphics sit
  * alike whichever style they take; the rest are this project's, each with
  * its reason.
