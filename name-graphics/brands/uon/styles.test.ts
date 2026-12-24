@@ -61,8 +61,9 @@ describe('the words', () => {
     expect(STYLE.baselinesPx.map((rows) => rows.slice(1).map((row, at) => row - (rows[at] ?? 0)))).toEqual([[], [144], [144, 144], [144, 120, 120]])
   })
 
-  it('are drawn white over the blue, 132 px from the square', () => {
-    const { bar: ground, texts } = draw('Lecturer in Film', 'School of Education')
+  it('are drawn white over the blue, 132 px from the square, which is drawn with them', () => {
+    const { logo: square, bar: ground, texts } = draw('Lecturer in Film', 'School of Education')
+    expect(square).toEqual(logo)
     expect(ground).toEqual({ ...bar, colour: '#10263b', opacity: 0.95 })
     expect(texts.map(({ xPx, baselinePx, face, colour }) => [xPx, baselinePx, face.sizePx, face.weight, colour])).toEqual([
       [900, 1666, 128, 700, '#ffffff'],

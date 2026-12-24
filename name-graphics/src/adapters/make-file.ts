@@ -11,6 +11,8 @@ import { drawGraphic } from './draw-graphic'
 /** What to make: the graphic, the file's frame and the native frame's width, which the graphic's lengths are in. */
 export interface FileRequest extends Omit<EncodeOrder<never>, 'picture'> {
   readonly drawing: GraphicDrawing
+  /** The pack's logo file, loaded, where the drawing has its square; it stays on the page, drawn. */
+  readonly logoPicture?: HTMLImageElement
   readonly width: number
   readonly height: number
   readonly nativeWidth: number
@@ -27,11 +29,11 @@ export interface FileEvents {
 const TYPES = { video: 'video/webm', still: 'image/png' } as const
 
 /** The graphic, shown in full, on a clear frame of the file's size. */
-function pictureOf({ drawing, width, height, nativeWidth }: FileRequest): ImageBitmap {
+function pictureOf({ drawing, logoPicture, width, height, nativeWidth }: FileRequest): ImageBitmap {
   const canvas = new OffscreenCanvas(width, height)
   const surface = canvas.getContext('2d')
   if (surface === null) throw new Error('no drawing surface')
-  drawGraphic(surface, drawing, width / nativeWidth)
+  drawGraphic(surface, drawing, width / nativeWidth, logoPicture)
   return canvas.transferToImageBitmap()
 }
 
