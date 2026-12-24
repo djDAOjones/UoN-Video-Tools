@@ -32,7 +32,7 @@
     },
     "moving-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css, and the page kit's through lobby/kit.scss) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and nothing changes but on a press, or as a file is dragged over the file picker or a handle along the trim range"
+      "evidence": "lobby/Lobby.tsx's styles (lobby/lobby.css, and the page kit's through lobby/kit.scss) have no animation, transition or marquee, and its one script (lobby/page-script.ts) updates the page only when the person chooses a language or copies the address; the accessibility statement opens only when asked; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) has none either: Carbon's transitions are switched off in the kit's theme (shared/styles/carbon-theme.scss), and nothing changes but on a press, as focus leaves a time typed for the trim range, or as a file is dragged over the file picker or a handle along the trim range"
     },
     "authentication": {
       "state": "absent",
