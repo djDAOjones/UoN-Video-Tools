@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-24 — Stays open: tests stopped without a known cause again that night
+
+**Decision:** UVT-24 is not closed: the hang the owner allowed it to close on, told it had not come back, was followed by three more unexplained stops on 2026-12-24, so the cause is found first, by his standing rule that a chance failure is mended at its cause. Of PLAN-23 only UVT-24's close changes. The root's accessibility run takes its port from `A11Y_PORT` too, 4180 by default.
+**Rationale:** The sightings, their times and what ran beside them are in the item's notes, with the Mac's sleep that night, a separate cause. They may not share one cause. No time limit is raised before it is known: a longer one might pass them or only wait longer. The sprint's lead agreed on 2026-12-24 and tells the owner; the item's criteria say it: "a test that fails by chance is mended at its cause". Other work in `re-schools/` waits on nothing here. The port: another checkout's server on it failed a landing's gate by chance; the root's runner handed the variable on already. House conventions applied: a number has one home.
+**Supersedes:** 2026-12-24 — PLAN-23 — The owner says yes to the sprint's five questions, each to be reviewed later in the project
+**Deferred:** UVT-24
+
 ## 2026-12-24 — PLAN-20 — The shared base: general code starts in `shared/`, and the Finisher's rebuild waits for the engine's map
 
 **Decision:** Code another UoN video tool could use unchanged, passing in its own settings, words and actions, starts in `shared/`; existing code moves there whole, leaving no copy. The page kit and the one brand come first; the Finisher's sound files and Name Graphics' brand packs may move, each proved unchanged; the Finisher's rebuild resumes after VNG-6 and the engine's map (UVT-29). Because the owner asked for a "reasonably maximal shared base" on 2026-12-23. The signed wording of the brief and rules waits on the branch `owner-PLAN-20-1` for the owner to land; until then today's signed rules hold.
