@@ -27,7 +27,7 @@ the report in the dialog.
 
 Updated: 2026-12-24
 
-Next step: b, once UVT-31 is on `main`; a, once UVT-25's stage 5 has landed, trying its proof page first.
+Next step: a is built. b, once built, lands in one push with the Finisher's VH-262 commit 1, never alone; then c, once UVT-41 has landed.
 
 Open question: None.
 

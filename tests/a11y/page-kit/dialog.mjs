@@ -29,6 +29,26 @@ const look = (page) => page.evaluate(([dialog, heading, opener]) => {
 }, [DIALOG, HEADING, OPENER]);
 const isOpen = ({ open, on }) => open && on === 'heading';
 const isBack = ({ open, on }) => !open && on === 'opener';
+// Closed with nothing done: the page's status says nothing.
+const isQuiet = async (page) => (await page.locator(STATUS).textContent()) === '';
+
+// Tab, and whether it came to the page's end and stayed there: Playwright's Firefox has no browser controls to go on to,
+// so it leaves focus on the last control (`endOfPage` in helpers.ts, which a declaration cannot import). True in Firefox
+// alone, on the dialog's last control alone, and only where no script stopped the key and focus never left the control;
+// a focus held in any other way is read as the trap it would be.
+const tabOn = async (page, key) => {
+  await page.evaluate(() => {
+    window.__tab = { prevented: null, left: false };
+    window.addEventListener('focusout', () => { window.__tab.left = true; }, { capture: true, once: true });
+    window.addEventListener('keydown', (e) => window.setTimeout(() => { window.__tab.prevented = e.defaultPrevented; }), { capture: true, once: true });
+  });
+  await page.keyboard.press(key);
+  if (page.context().browser()?.browserType().name() !== 'firefox') return false;
+  return page.evaluate(async (last) => {
+    await new Promise((resolve) => { window.setTimeout(resolve); });
+    return document.activeElement === document.querySelector(last) && window.__tab.prevented === false && !window.__tab.left;
+  }, CLOSE_BUTTON);
+};
 
 // What is not as the open dialog has it, in words; none where all is well.
 const faults = (page) => page.evaluate(([dialog, heading]) => {
@@ -80,14 +100,74 @@ const byPointer = {
     await page.locator(OPENER).click();
     const opened = await look(page);
     await page.locator(CLOSE_BUTTON).click();
-    return isOpen(opened) && isBack(await look(page)) && (await page.locator(STATUS).textContent()) === '';
+    return isOpen(opened) && isBack(await look(page)) && (await isQuiet(page));
   },
 };
 const byItsButton = {
   name: 'close it by its button',
   run: async ({ page }) => {
     await page.locator(CLOSE_BUTTON).click();
-    return !(await look(page)).open && !(await page.locator(DIALOG).isVisible());
+    return !(await look(page)).open && !(await page.locator(DIALOG).isVisible()) && (await isQuiet(page));
+  },
+};
+// A form of a tool's own can close it without asking (`method="dialog"`). By a real press focus is back at once, and the
+// form's answer kept. The browser says `close` only later: an opener pressed before then opens the dialog again, and the
+// late `close` does not shut it. The form is put in here, since the kit has none.
+const byAForm = {
+  name: 'close it by a form in it, open it again before the browser says it closed, and leave it',
+  run: async ({ page }) => {
+    await page.locator(OPENER).click();
+    await page.evaluate((dialog) => {
+      const form = Object.assign(document.createElement('form'), { method: 'dialog', id: 'a-form' });
+      form.append(Object.assign(document.createElement('button'), { textContent: 'Send', value: 'send' }));
+      document.querySelector(dialog).append(form);
+    }, DIALOG);
+    await page.locator('#a-form button').click();
+    const closed = { ...(await look(page)), answer: await page.locator(DIALOG).evaluate((element) => element.returnValue) };
+
+    await page.locator(OPENER).click();
+    const between = await page.evaluate(async ([dialog, opener, heading]) => {
+      const element = document.querySelector(dialog);
+      let heard = false;
+      window.__closed = new Promise((resolve) => { element.addEventListener('close', () => { heard = true; resolve(true); }, { once: true }); });
+      document.querySelector('#a-form button').click();
+      // What there always is between one press and the next: the page's own answer to the first, but no new frame.
+      for (let i = 0; i < 5; i += 1) await Promise.resolve();
+      const wasClosed = !element.open && document.querySelector(heading) === null;
+      const wasHeard = heard;
+      document.querySelector('#a-form').remove();
+      document.querySelector(opener).click();
+      return { wasClosed, wasHeard };
+    }, [DIALOG, OPENER, HEADING]);
+    const late = await page.evaluate(async () => {
+      const came = await Promise.race([window.__closed, new Promise((resolve) => { window.setTimeout(() => resolve(false), 5000); })]);
+      await new Promise((resolve) => { window.setTimeout(resolve, 50); });
+      return came;
+    });
+    const again = await look(page);
+    await page.locator(CLOSE_BUTTON).click({ timeout: 2000 }).catch(() => undefined);
+    const left = await look(page);
+    const isRight = isBack(closed) && closed.answer === 'send' && between.wasClosed && !between.wasHeard && late && isOpen(again) && isBack(left);
+    if (!isRight) throw new Error(`closed by a form and opened again at once: ${JSON.stringify({ closed, between, late, again, left })}`);
+    return true;
+  },
+};
+
+// Closed by a script as it opens, before focus has settled: the tool hears of it, and the next press opens it.
+const asItOpens = {
+  name: 'close it as it opens, then open it',
+  run: async ({ page }) => {
+    await page.evaluate((dialog) => {
+      const element = document.querySelector(dialog);
+      element.addEventListener('focusin', () => element.close(), { once: true });
+    }, DIALOG);
+    await page.locator(OPENER).click();
+    const closed = await look(page);
+    await page.locator(OPENER).click();
+    const opened = await look(page);
+    await page.locator(CLOSE_BUTTON).click({ timeout: 2000 }).catch(() => undefined);
+    if (closed.open || !isOpen(opened)) throw new Error(`closed as it opened, then opened again: ${JSON.stringify({ closed, opened })}`);
+    return true;
   },
 };
 
@@ -98,7 +178,7 @@ export const dialog = ({ path, setup, tabKey, focused, says, said, same }) => ({
       path: path('dialog'),
       setup: setup('light'),
       snapshot: closedPage(''),
-      keeps: { content: ['h1', '.gallery-heading', OPENER], functions: [byPointer] },
+      keeps: { content: ['h1', '.gallery-heading', OPENER], functions: [byPointer, byAForm, asItOpens] },
       interactions: [{ name: 'open it', run: ({ page }) => page.locator(OPENER).click(), snapshot: openDialog }],
       dialogs: [{ name: 'how the example is made', opener: OPENER, dialog: DIALOG }],
     },
@@ -112,8 +192,8 @@ export const dialog = ({ path, setup, tabKey, focused, says, said, same }) => ({
     })),
   ],
   keyboardFunctions: [
-    { name: 'page-kit-dialog-escape', state: 'page-kit-dialog', steps: [{ focus: OPENER }, { press: 'Enter' }, { press: 'Tab' }, { press: 'Escape' }], check: async ({ page }) => isBack(await look(page)) },
-    { name: 'page-kit-dialog-close', state: 'page-kit-dialog', steps: [{ focus: OPENER }, { press: 'Enter' }, { press: 'Tab' }, { press: 'Tab' }, { press: 'Tab' }, { press: 'Enter' }], check: async ({ page }) => isBack(await look(page)) },
+    { name: 'page-kit-dialog-escape', state: 'page-kit-dialog', steps: [{ focus: OPENER }, { press: 'Enter' }, { press: 'Tab' }, { press: 'Escape' }], check: async ({ page }) => isBack(await look(page)) && (await isQuiet(page)) },
+    { name: 'page-kit-dialog-close', state: 'page-kit-dialog', steps: [{ focus: OPENER }, { press: 'Enter' }, { press: 'Tab' }, { press: 'Tab' }, { press: 'Tab' }, { press: 'Enter' }], check: async ({ page }) => isBack(await look(page)) && (await isQuiet(page)) },
   ],
   journeys: [
     {
@@ -129,24 +209,31 @@ export const dialog = ({ path, setup, tabKey, focused, says, said, same }) => ({
         const opened = await look(page);
         const reached = [];
         const obscured = [];
+        let ends = 0;
         for (let i = 0; i < 3 * (INSIDE.length + 1); i += 1) {
-          await page.keyboard.press(tabKey(page));
+          if (await tabOn(page, tabKey(page)) && reached.at(-1) === CLOSE) {
+            // Round again from where it began, as Tab goes by the browser's own controls elsewhere.
+            ends += 1;
+            await page.locator(HEADING).evaluate((heading) => heading.focus());
+            continue;
+          }
           const on = await focused(page);
           reached.push(on);
-          const whole = await page.evaluate((selector) => {
+          const cut = await page.evaluate((selector) => {
             const e = document.activeElement;
-            if (e === document.body || e.matches(selector)) return true;
+            if (e === document.body || e.matches(selector)) return null;
             const [r, d] = [e, document.querySelector(selector)].map((x) => x.getBoundingClientRect());
-            return r.left >= Math.max(0, d.left) && r.right <= Math.min(window.innerWidth, d.right) && r.top >= Math.max(0, d.top) && r.bottom <= Math.min(window.innerHeight, d.bottom);
+            const isWhole = r.left >= Math.max(0, d.left) && r.right <= Math.min(window.innerWidth, d.right) && r.top >= Math.max(0, d.top) && r.bottom <= Math.min(window.innerHeight, d.bottom);
+            return isWhole ? null : { control: [r.left, r.top, r.right, r.bottom], dialog: [d.left, d.top, d.right, d.bottom] };
           }, DIALOG);
-          if (!whole) obscured.push(on);
+          if (cut) obscured.push({ on, ...cut });
         }
         // Between the last control and the first, an engine may stop at the browser's own controls, which the page reads as
         // no control, or at the dialog itself; never at the page behind.
         const behind = reached.filter((name) => name === TITLE || name === AFTER);
         const stops = reached.filter((name) => INSIDE.includes(name));
         const inOrder = stops.length >= 2 * INSIDE.length && stops.every((name, i) => name === INSIDE[i % INSIDE.length]);
-        const evidence = JSON.stringify({ opened, reached, obscured });
+        const evidence = JSON.stringify({ opened, reached, ends, obscured });
         await page.keyboard.press('Escape');
         const left = await look(page);
         record('2.1.2', isBack(left), `Escape leaves the dialog: ${JSON.stringify(left)}`);

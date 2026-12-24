@@ -11,7 +11,8 @@
  */
 
 import { Button, Heading, Section } from '@carbon/react'
-import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject, type SyntheticEvent } from 'react'
+import { useId, useLayoutEffect, useRef, type FocusEvent, type ReactNode, type RefObject, type SyntheticEvent } from 'react'
+import { flushSync } from 'react-dom'
 
 /** What the dialog shows, and who opened it. */
 export interface DialogProps {
@@ -38,10 +39,10 @@ export function Dialog({ isOpen, title, children, actions, closeLabel, opener, o
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
 
-  // The newest one, so a tool that passes a new object each time does not close the dialog and open it again.
-  const newestOpener = useRef(opener)
+  // The newest ones, so a tool that passes new objects each time does not close the dialog and open it again.
+  const newest = useRef({ opener, onClose })
   useLayoutEffect(() => {
-    newestOpener.current = opener
+    newest.current = { opener, onClose }
   })
 
   useLayoutEffect(() => {
@@ -49,11 +50,21 @@ export function Dialog({ isOpen, title, children, actions, closeLabel, opener, o
     if (!isOpen || element === null) return undefined
     // The browser gives focus back to what had it at this moment, and in Safari and Firefox on a Mac a button that is
     // pressed does not take it.
-    newestOpener.current.current?.focus({ preventScroll: true })
+    newest.current.opener.current?.focus({ preventScroll: true })
+    // Closed without asking, as by a `<form method="dialog">` in it or, in Chrome, a second Escape: heard by its `open`
+    // going, and drawn at once, so it is done before anybody can press again. The browser's own `close` comes later, when
+    // the opener may have been pressed already, for a dialog the tool still had open.
+    const closing = new MutationObserver(() => {
+      if (!element.open) flushSync(() => newest.current.onClose())
+    })
+    closing.observe(element, { attributeFilter: ['open'] })
     element.showModal()
     heading.current?.focus()
-    // Closed before it leaves the page, too, since focus is given back only by closing.
-    return () => element.close()
+    // Closed before it leaves the page, too, since focus is given back only by closing; by the tool's word, so no news to it.
+    return () => {
+      closing.disconnect()
+      element.close()
+    }
   }, [isOpen])
 
   /** Escape, heard before the browser closes it, so the tool's word and the dialog never differ. A file field's own cancel comes up here too. */
@@ -63,13 +74,13 @@ export function Dialog({ isOpen, title, children, actions, closeLabel, opener, o
     onClose()
   }
 
-  /** Closed by the browser without asking, as Chrome does on a second Escape: news only where the tool still has it open. */
-  const closed = (event: SyntheticEvent) => {
-    if (event.target === event.currentTarget && isOpen && dialog.current?.open !== true) onClose()
+  /** Brings all of a control into view as it takes focus by key: in a short window Safari shows a field's words and leaves its edges cut (2.4.12). */
+  const focused = ({ target }: FocusEvent) => {
+    if (target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest' })
   }
 
   return (
-    <Section as="dialog" ref={dialog} className="dialog" aria-labelledby={titleId} onCancel={cancelled} onClose={closed}>
+    <Section as="dialog" ref={dialog} className="dialog" aria-labelledby={titleId} onCancel={cancelled} onFocus={focused}>
       {isOpen && (
         <>
           <Heading ref={heading} id={titleId} className="dialog-title" tabIndex={-1}>

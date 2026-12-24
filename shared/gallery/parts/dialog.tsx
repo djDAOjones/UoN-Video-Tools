@@ -35,7 +35,7 @@ export function DialogProof({ query }: PartProps) {
           >
             How the example is made
           </Button>
-          <p>
+          <p style={{ marginBlockStart: 'var(--spacing-05)' }}>
             <Button kind="tertiary">After it</Button>
           </p>
         </>
