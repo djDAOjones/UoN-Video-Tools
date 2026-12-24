@@ -47,6 +47,106 @@
     "lede.empty": {
       "text": "Pratonton ini belum boleh membuat grafik.",
       "status": "machine"
+    },
+    "form.steps.words": {
+      "text": "Nama dan baris",
+      "status": "machine"
+    },
+    "form.steps.style": {
+      "text": "Gaya",
+      "status": "machine"
+    },
+    "form.steps.output": {
+      "text": "Apa yang hendak disimpan",
+      "status": "machine"
+    },
+    "form.name.label": {
+      "text": "Nama",
+      "status": "machine"
+    },
+    "form.name.help": {
+      "text": "Perkataan paling besar pada grafik.",
+      "status": "machine"
+    },
+    "form.lines.legend": {
+      "text": "Baris di bawah nama, jika anda mahu",
+      "status": "machine"
+    },
+    "form.lines.help": {
+      "text": "Seperti jawatan, jabatan dan organisasi. Biarkan mana-mana baris kosong dan baris yang lain akan dirapatkan.",
+      "status": "machine"
+    },
+    "form.lines.label": {
+      "text": "Baris {number}",
+      "status": "machine"
+    },
+    "form.styles.darkBar": {
+      "text": "Bar gelap",
+      "status": "machine"
+    },
+    "form.style.only": {
+      "text": "Gayanya ialah {style}, satu-satunya gaya setakat ini.",
+      "status": "machine"
+    },
+    "form.output.label": {
+      "text": "Simpan sebagai",
+      "status": "machine"
+    },
+    "form.output.video": {
+      "text": "Video lut sinar",
+      "status": "machine"
+    },
+    "form.output.still": {
+      "text": "Gambar pegun",
+      "status": "machine"
+    },
+    "form.output.help": {
+      "text": "Anda boleh meletakkan video ini di atas rakaman anda dalam Clipchamp. Gambar pegun ialah fail PNG.",
+      "status": "machine"
+    },
+    "form.size.label": {
+      "text": "Saiz",
+      "status": "machine"
+    },
+    "form.size.uhd": {
+      "text": "4K",
+      "status": "machine"
+    },
+    "form.size.hd": {
+      "text": "HD",
+      "status": "machine"
+    },
+    "form.size.help": {
+      "text": "4K ialah {uhd} piksel. HD ialah {hd}, fail yang lebih kecil dan lebih cepat dibuat.",
+      "status": "machine"
+    },
+    "form.problems.noName": {
+      "text": "Grafik memerlukan nama. Taip nama di sini.",
+      "status": "machine"
+    },
+    "form.problems.tooLong": {
+      "text": "Ini terlalu panjang untuk grafik: “{over}” tidak muat. Pendekkannya.",
+      "status": "machine"
+    },
+    "form.problems.tooLongMove": {
+      "text": "Ini terlalu panjang untuk grafik: “{over}” tidak muat. Pendekkannya, atau bahagikannya kepada dua baris.",
+      "status": "machine"
+    },
+    "form.problems.tooTall": {
+      "text": "Huruf ini terlalu tinggi untuk grafik. Semak sama ada terdapat tanda tambahan di atas atau di bawahnya.",
+      "status": "machine"
+    },
+    "form.problems.tooTallLine": {
+      "text": "Huruf ini terlalu tinggi untuk dimuatkan bersama baris lain. Semak sama ada terdapat tanda tambahan di atas atau di bawahnya, atau biarkan baris ini kosong.",
+      "status": "machine"
+    },
+    "form.problems.noLetters": {
+      "text": "Peranti ini tidak dapat memaparkan “{letters}”. Cuba ejaan lain.",
+      "status": "machine"
+    },
+    "form.problems.said": {
+      "text": "{field}: {problem}",
+      "status": "machine"
     }
   }
 }

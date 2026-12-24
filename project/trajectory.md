@@ -13,6 +13,14 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## The shared translation register — the owner's word of 2026-11-26
+
+- UVT-4 — the translation register in `shared/i18n/`: the Finisher's sheet routines copied in, a register of rows keyed by tool and joined by an explicit map, change-only request workbooks per language and their merge, then, on the owner's answer (b), `register.json` seeded with 533 machine drafts per language from the Finisher's shipped tables and a table per product and language written beside it, the root gate failing a table out of step and reporting lag; five Codex-reviewed steps; VH-247 and VNG-12 take the tables up (2026-12-03) — see decisions
+- UVT-17 — Name Graphics' words in the register: the root reads its rows, six joined with the Finisher's, VNG-4's drafts taken in from a frozen snapshot, 538 rows and Name Graphics' two tables written by the script; two Codex-reviewed steps (2026-12-09) — see decisions
+- UVT-16 — the root reads each Finisher row's own `drawn`, `FINISHER_DRAWN` retired, and seeds from the frozen filled sheet alone, a fresh seed byte-equal; two Codex-reviewed steps between VH-247's steps 2 and 3 (2026-12-09) — see decisions
+- UVT-20 — the register takes machine drafts for messages a tool adds after its seed: `draft <file>` gives the rows a frozen drafts file names their drafts, unreviewed, the tables' review unchanged; VH-257's four in Chinese and Malay from `shared/i18n/seeds/finisher-vh-257.json`, `titleCard.forOther` dropped, 541 rows (2026-12-11) — see decisions
+- UVT-30 — Name Graphics' form in Chinese and Malay: machine drafts of its 25 new messages in both languages taken into the register from `shared/i18n/seeds/name-graphics-vng-5.json`, unreviewed, its two tables written, 566 rows (2026-12-24) — see decisions
+
 ## pm-skills 5.1.7 — the owner's word of 2026-12-23
 
 - REFRESH-517 — the project runs pm-skills 5.1.7, canon's ca80af0, from 5.1.6: the intake verb and the stamp replaced; the JSDoc type check and digest kept, their upkeep now the project's; a landing here still runs `check <ID> --fresh`; no hook, setting or signed file touched (2026-12-23) — see decisions
@@ -32,13 +40,6 @@
 ## The deploy's commit check — the owner's word of 2026-12-12
 
 - UVT-21 — the deploy's shallow commit-ID check leaves a merge at the newest out instead of judging a commit cut from its history, which had failed two deploys; real shallow clones in its tests (2026-12-12) — see decisions
-
-## The shared translation register — the owner's word of 2026-11-26
-
-- UVT-4 — the translation register in `shared/i18n/`: the Finisher's sheet routines copied in, a register of rows keyed by tool and joined by an explicit map, change-only request workbooks per language and their merge, then, on the owner's answer (b), `register.json` seeded with 533 machine drafts per language from the Finisher's shipped tables and a table per product and language written beside it, the root gate failing a table out of step and reporting lag; five Codex-reviewed steps; VH-247 and VNG-12 take the tables up (2026-12-03) — see decisions
-- UVT-17 — Name Graphics' words in the register: the root reads its rows, six joined with the Finisher's, VNG-4's drafts taken in from a frozen snapshot, 538 rows and Name Graphics' two tables written by the script; two Codex-reviewed steps (2026-12-09) — see decisions
-- UVT-16 — the root reads each Finisher row's own `drawn`, `FINISHER_DRAWN` retired, and seeds from the frozen filled sheet alone, a fresh seed byte-equal; two Codex-reviewed steps between VH-247's steps 2 and 3 (2026-12-09) — see decisions
-- UVT-20 — the register takes machine drafts for messages a tool adds after its seed: `draft <file>` gives the rows a frozen drafts file names their drafts, unreviewed, the tables' review unchanged; VH-257's four in Chinese and Malay from `shared/i18n/seeds/finisher-vh-257.json`, `titleCard.forOther` dropped, 541 rows (2026-12-11) — see decisions
 
 ## The shared language machinery — the owner's word of 2026-12-08
 

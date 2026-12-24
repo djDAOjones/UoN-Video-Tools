@@ -34,6 +34,40 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-14 — The plan: RE in Schools' ledger founded by one commit of the owner's after UVT-27, prefix `RES` recommended, on the owner's signature
+
+**Decision:** RE in Schools gets its own ledger once the owner signs its prefix and wording and UVT-27 has landed, around one commit that only he lands, on `owner-UVT-14-1`; its open work then moves there, and decisions stay where they were written. Because a chat opened on the tool today reads the parent's record, and the tool's own rules stand in no file it reads first.
+
+**Rationale:** The item file, `project/items/UVT-14.md`, holds the steps, what moves and the rehearsal's figures. The commit-ID check judges all history since `BASE` by one table, so naming the new folder there fails every earlier commit to it, 11 at cbd76802; `since`, the founding commit, is chosen over 11 `EXCEPTIONS`, since it also covers branches cut before the founding and not yet landed. Open items take new numbers, UVT-12, UVT-13, UVT-18 and UVT-23 becoming RES-1 to RES-4, because an ID says which folder a commit may write; until then they stand here, open; keeping the old IDs there would leave one ID retired in one ledger and open in the other. Wishes are never commit IDs, so 19 move word for word with the IDs that the README, the code and older decisions cite. The owner's commit can hold the tool's files and the root's together only while `re-schools/` is still this ledger's, so the table changes after it. The open work moves in one push, so that no item stands in two ledgers, or none, on main. `RES` is the folder's own name; `VRS` is the alternative, in the line of VH and VNG; neither is used anywhere in the repository or its history. Rehearsed in a throwaway clone with canon v5.1.7, nothing run here. The words he would sign are outside the repository, in the lane folder's `UVT-14/`, until he does.
+
+**Items:** UVT-14
+
+**Supersedes:** none
+
+**Deferred:** UVT-14
+
+## 2026-12-24 — UVT-30 — Closed: the form's 25 messages drafted in Chinese and Malay, unreviewed, for Name Graphics
+
+**Decision:** Name Graphics' 25 form messages have machine drafts in zh-Hans and ms-MY, from the frozen `shared/i18n/seeds/name-graphics-vng-5.json`, unreviewed, so its form can land with no message missing in either language.
+**Rationale:** `node scripts/translations.mjs draft` took 25 of 25 in each language, none made from English changed since; the register goes from 541 to 566 rows and Name Graphics' two tables are the only ones written. The drafts were made in VNG-5's lane; read again here against the English and against VNG-4's drafts: each placeholder is the English's, and the graphic keeps the word the page already uses, 字幕 and "grafik". No person who reads either language has checked them: the colleagues' next request asks for them (UVT-5), and the pages keep their machine-translation note. VNG-6's 18 further messages are not in this item: their English is not yet on `main`, and the register takes a draft only for a message the tool has. The refresh also took in one changed note, `lede.empty`'s. Digest rule applied, house conventions: code in `shared/` closes with every tool that imports it green; Name Graphics' word tests are, and the whole gate is the landing's.
+**Supersedes:** none
+**Deferred:** UVT-5
+
+## 2026-12-24 — UVT-24 — Stays open: tests stopped without a known cause again that night
+
+**Decision:** UVT-24 is not closed: the hang the owner allowed it to close on, told it had not come back, was followed by three more unexplained stops on 2026-12-24, so the cause is found first, by his standing rule that a chance failure is mended at its cause. Of PLAN-23 only UVT-24's close changes. The root's accessibility run takes its port from `A11Y_PORT` too, 4180 by default.
+**Rationale:** The sightings, their times and what ran beside them are in the item's notes, with the Mac's sleep that night, a separate cause. They may not share one cause. No time limit is raised before it is known: a longer one might pass them or only wait longer. The sprint's lead agreed on 2026-12-24 and tells the owner; the item's criteria say it: "a test that fails by chance is mended at its cause". Other work in `re-schools/` waits on nothing here. The port: another checkout's server on it failed a landing's gate by chance; the root's runner handed the variable on already. House conventions applied: a number has one home.
+**Supersedes:** 2026-12-24 — PLAN-23 — The owner says yes to the sprint's five questions, each to be reviewed later in the project
+**Deferred:** UVT-24
+
+## 2026-12-24 — PLAN-20 — The shared base: general code starts in `shared/`, and the Finisher's rebuild waits for the engine's map
+
+**Decision:** Code another UoN video tool could use unchanged, passing in its own settings, words and actions, starts in `shared/`; existing code moves there whole, leaving no copy. The page kit and the one brand come first; the Finisher's sound files and Name Graphics' brand packs may move, each proved unchanged; the Finisher's rebuild resumes after VNG-6 and the engine's map (UVT-29). Because the owner asked for a "reasonably maximal shared base" on 2026-12-23. The signed wording of the brief and rules waits on the branch `owner-PLAN-20-1` for the owner to land; until then today's signed rules hold.
+**Rationale:** The owner's words in chat, 2026-12-23: "have another look at how shared codebase should work (I want reasonably maximal shared base)"; his answers of 2026-12-24: "yes to all, but note to review each later in the project" (PLAN-23). This replaces the second-tool trigger the founding took from D9 (INTAKE, 2026-11-26) and PLAN-11 repeats. Checked at `62c2d3df`: ten files of RE in Schools, 1,001 lines, do jobs the Finisher already does (read by name and opening comment, not line by line); 63 % of Name Graphics' style lines, 65 % of the lobbies' and 49 % of RE in Schools' are also in the Finisher's; the brand and the language machinery each have a second copy. VH-250, at step 2 of 19, is about to move every Finisher file, so the map comes first and each general file moves once. Of PLAN-14 only the order changes: the page kit, the brand and the map run beside Name Graphics' build and hold none of it; VH-250 to VH-252 and UVT-9 follow VNG-6 and the map. PLAN-17's "nothing lifted into `shared/`" ends for RE in Schools, whose copies go as each part arrives. Wish PLAN-11.3 is promoted to UVT-25; UVT-6.13's step pattern to UVT-25 and its brand pack to UVT-27 and UVT-28. `scripts/shared-brand.test.mjs` stops comparing the Finisher's copies and holds fixed digests instead, so no test is lost. Drafted by Claude (Opus 5.6) and, blind, by Codex (gpt-6.3-astra, max); their differences are settled in the sprint's lane folder, `PLAN-20/status.md`, outside the repository.
+**Items:** UVT-25, UVT-26, UVT-27, UVT-28, UVT-29
+**Supersedes:** 2026-11-30 — PLAN-14 — The order of the work left: the pilot, the Finisher's editions, Name Graphics' build, then the Finisher's rebuild and Phase 11's close
+**Deferred:** none
+
 ## 2026-12-24 — UVT-25 — The page kit's shape: styles as mixins, words and marks as arguments, one proof page only the gate opens
 
 **Decision:** The kit is `shared/styles/`'s Carbon theme and page styles, as Sass mixins a tool includes last, and `shared/ui/`'s parts, which take their words, marks and band class as arguments; each is proved on `shared/gallery/`, one page the root's gate builds and nothing publishes. Because the order of the built CSS decides who wins over Carbon, and the two tools' words and marks differ.
@@ -47,8 +81,10 @@
 
 ## 2026-12-24 — PLAN-23 — The owner says yes to the sprint's five questions, each to be reviewed later in the project
 
-**Decision:** Yes to all five: UVT-24 closes with its first run's hang unexplained, and this profile's limit goes from 400 to 410 words so `- Landing checks: none` fits; PLAN-20's shared base, whole; UVT-19's mock-up, its save promise and a zip where mail blocks the page; Name Graphics' VoiceOver exception ends for 4.1.2, its brief's two format lines change and UVT-30 opens; UVT-14's block is lifted — on the owner's word, each answer kept with a wish line for its review.
-**Rationale:** The owner's words in chat, 2026-12-24: "yes to all, but note to review each later in the project", in reply to five numbered questions, a recommendation with each. The landing line was his word of 2026-12-23 (PLAN-19) and made the profile 403 words of a hard 400; `land.mjs` now lands an item of this ledger alone, while a stack of several items' commits, or Name Graphics' IDs, which the root's tool does not know, still goes up as PLAN-19.A1 says. He did not say he had tried UVT-19's mock-up, so its try in his browsers, from an email and with a screen reader stays open as his; his yes lets step 3 start before it, which its criteria did not allow. UVT-14 waited for "the pm-skills upgrade the owner announced" (PLAN-17, 2026-12-08); 5.1.4 to 5.1.7 have come since. The answers for other items are recorded where they are filed: PLAN-20 to PLAN-22, UVT-24 and Name Graphics' own.
+**Decision:** Yes to all five: UVT-24 closes with its first run's hang unexplained, and this profile's limit goes from 400 to 410 words so `- Landing checks: none` fits, a change that waits on the branch `owner-PLAN-23-1` for him to land; PLAN-20's three, general code starting in `shared/`, the protected sound files and brand packs free to move there, and the Finisher joining now; UVT-19's save promise, a zip where mail blocks the page, and its mock-up once he has tried it, step 3 prepared meanwhile and not landed before it; Name Graphics' VoiceOver exception ends for 4.1.2, its brief's two format lines change and UVT-30 opens; UVT-14's block is lifted — on the owner's word, each answer kept with a wish line for its review.
+**Rationale:** The owner's words in chat, 2026-12-24: "yes to all, but note to review each later in the project", in reply to five numbered questions, a recommendation with each. The landing line was his word of 2026-12-23 (PLAN-19) and made the profile 403 words of a hard 400. Question 3 asked him to approve the mock-up "once you've tried it", and he has not said he has: so his approval waits on that trial, as UVT-19's plan and item have it. UVT-24's watch on the hang is its own wish line, filed with its close. UVT-14 waited for "the pm-skills upgrade the owner announced" (PLAN-17, 2026-12-08); 5.1.4 to 5.1.7 have come since. The answers for other items are recorded where they are filed: PLAN-20 to PLAN-22, UVT-24 and Name Graphics' own.
+**Assumption:** PLAN-23.A1 — UVT-19's step 3 is built on its own branch before he tries the mock-up, and nothing of it reaches `main` until he has — undo: drop the branch.
+**Assumption:** PLAN-23.A2 — PLAN-19.A1's route, a fast-forward push of the commit the whole gate passed, stands until he lands the profile's line, for this ledger's items, for a stack of several items and for the other two ledgers' IDs, which the root's tool does not know; never for a change to a contract, profile, rules file or brief, which `land.mjs` leaves to him — undo: land each item alone by its ledger's own tool.
 **Items:** UVT-14, UVT-19, UVT-24, UVT-30
 **Supersedes:** none
 **Deferred:** none
@@ -423,23 +459,3 @@
 **Supersedes:** none
 
 **Deferred:** none
-
-## 2026-11-26 — UVT-1 — The ID-folder check and the import-boundary rule in every gate: a root script and an ESLint rule of our own, no dependency
-
-**Decision:** the root gate checks every commit after the founding against its folders (`scripts/check-commit-ids.mjs`), and an ESLint rule of the repository's own, `uvt/boundaries` in `eslint.boundaries.js`, resolves each import and fails `shared/` reaching a tool or one tool reaching the other; the root's config and both tools' configs include it — because D9 and the parent's rules ask for both, and a rule resolving paths catches what a name pattern misses.
-
-**Rationale:** A commit's subject names one ID; `VH-` may write only `finisher/`, `VNG-` only `name-graphics/`, `UVT-` only the rest; another ID (INTAKE, PLAN-n, REFRESH-n) writes one ledger whose record names it, which lets REFRESH-503, in both tools, pass in each. Merges are left out, their commits checked. The check runs from the founding commit, 11af3017, so the restructure's earlier commits stay the rules' one exception: over c119477b..HEAD it flags the two that wrote two ledgers' folders, PLAN-10 (ae427d96) and VH-226's log commit (bdcd3790). The deploy workflow's checkout is shallow, so there the newest commit only is checked, and says so; every local gate checks them all. The gate runs before a commit exists, so a wrong commit fails the next gate; `EXCEPTIONS` would keep one, by SHA and decision, and is empty. The rule covers import, export from, `import()` and `import type`; CSS `@import` is not linted. Tests use Node's own runner (9), so no dependency was added. Each tool wired the rule in its own commit (VH-226 977d39c2, VNG-11 89c158ff), a probe import reported in each and deleted. Digest rule applied: house conventions, a shared rule's tests beside it and run in every gate.
-
-**Supersedes:** none
-
-**Deferred:** none
-
-## 2026-11-26 — PLAN-1 — Stage 6 after the founding: the commit-folder check and boundary lint, the identical set in `shared/`, the shared tool configs
-
-**Decision:** the phase "Stage 6 — the shared set, after the founding" is UVT-1 (the root check that a commit's ID matches its folders, and the import-boundary lint rule), UVT-2 (D10's identical set in `shared/`, in three green steps, each tool's gate running the shared tests) and UVT-3 (the identical tool configs shared at the root), in that order — because the restructure prompt's stage 6, steps 2 to 5, sets them so, on the owner's word of 2026-11-26.
-
-**Rationale:** UVT-1 comes first so that every later commit, the shared set's among them, is checked against its folders. UVT-2's three steps are a commit here adding the files in the Finisher's bytes, a VH-226 commit switching the Finisher's imports and deleting its copies (`keep-awake` and `watchdog` stay in the tool), and a VNG-11 commit doing the same in Name Graphics; no commit leaves a gate red. Step 5's signature of D9's rule in the two tools' rules files is each tool's change, on the owner's word, in its own ledger.
-
-**Supersedes:** none
-
-**Items:** UVT-1, UVT-2, UVT-3
