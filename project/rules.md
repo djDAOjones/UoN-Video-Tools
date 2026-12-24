@@ -12,7 +12,7 @@
 - A decision is written once, in the ledger that owns it; another cites it by date and ID. Deferred work crossing ledgers is a line in the other ledger.
 - One pm-skills version for all three ledgers, refreshed together; the three contracts are the same file.
 - Editions are build-time modes inside a tool. No preview folder inside another's; no service worker for the lobby; the student side never names the staff side.
-- Protected paths: `finisher/samples/` — never written, moved or deleted; `package-lock.json`, `node_modules/`, `_site/` — generated.
+- Protected paths: `finisher/samples/` — never written, moved or deleted; `shared/core/audio/(kweighting|loudness|truepeak).ts` — changes re-run the EBU harness; `package-lock.json`, `node_modules/`, `_site/` — generated.
 - Push and network follow the profile's Push and Network lines, never to an upstream the project does not own; a blocked push is reported as pending.
 
 ### Environment
