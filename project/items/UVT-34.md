@@ -18,7 +18,7 @@ job in every tool that makes a video. That code gets one home.
 
 Updated: 2026-12-24
 
-Next step: VH-250's step 6, the Finisher's switch to these files, straight after they land; then this item closes.
+Next step: None.
 
 Open question: None.
 
@@ -83,3 +83,4 @@ written just under and just over 10 seconds before it was picked.
 - 2026-12-24 — Filed by UVT-29, with its ID from the sprint's lead.
 - 2026-12-24 — `encoder-delay.ts`, `capability.ts` and `device-class.ts` had no test in the Finisher; they have some here. A stand-in for Mediabunny's encoder, `shared/media/test-helpers/fake-encoder.ts`, lets the two probes and the timing run in Node.
 - 2026-12-24 — The pre-flight verdict and the report types are in `shared/core/media/`, not `shared/media/` as the first criterion says, because VH-250's step 7 needs them where the Finisher's core can read them; the sprint's lead agreed, and the owner reviews it as assumption UVT-34.A1.
+- 2026-12-24 — Closed with VH-250's step 6, in two landings: 6a (e568c18e) for the encoding, 6b (6519d1f9) for the storing and saving. The Finisher's copies are gone, and each setting and name it passes was changed in turn and made a Finisher test fail. In the page's site and Xerte builds the videos match the old code's byte for byte but for messages that carry no picture, and the old and new releases clear and respect each other's stored jobs. VH-250's Notes hold the figures.
