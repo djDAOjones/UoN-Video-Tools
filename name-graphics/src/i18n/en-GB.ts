@@ -117,4 +117,29 @@ export const enGB = {
       said: '{field}: {problem}',
     },
   },
+  /** The graphic shown, made and saved (VNG-6). Not on the page yet. */
+  graphic: {
+    preview: {
+      empty: 'Type a name to see your graphic here.',
+      blocked: 'Your graphic shows here once the problem in step 1 is put right.',
+      alt: 'Your graphic in the style {style}. It reads: {words}.',
+      ground: 'The squares show what will be see-through.',
+      motion: 'The video lasts {length} seconds. Your graphic fades in, stays for {held} seconds and fades out.',
+    },
+    make: {
+      start: 'Make my graphic',
+      cancel: 'Cancel',
+      working: 'Making your graphic',
+      share: '{percent}% done',
+      tellMe: 'Read progress aloud in a screen reader',
+      ready: 'Your graphic is ready: {file}, {megabytes} MB.',
+      saveVideo: 'Save the video',
+      saveStill: 'Save the picture',
+      again: 'You changed the form, so the graphic made before is gone. Make it again when you are ready.',
+      cancelled: 'Cancelled. Nothing was made, and what you typed is still here.',
+      failed: 'The graphic could not be made. Close other tabs or choose HD, then try again.',
+      noEncoder: 'This browser cannot make the video at this size. Choose HD or a still picture, or open this page in Chrome.',
+      problems: 'Put this right before making your graphic',
+    },
+  },
 } as const
