@@ -19,10 +19,17 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-19 — VNG-19 ships: the switch is on for a Mac, and the results are the same
+
+**Decision:** VNG-19 ships, its criteria met: `CHROMIUM` in `tests/a11y/playwright.config.ts` carries `--disable-best-effort-tasks` on a Mac and nothing elsewhere. Because one whole run with it gave the same 529 results and 115 rows as the lander's run without it.
+**Rationale:** The comparison is in `project/items/VNG-19.md`. It shows that nothing changed, not that a stop is prevented: none is known here. RE in Schools' tests, which have stopped, are the ones that will tell: the parent's UVT-24 stays open and watches them, and if it finds the cause or the mend wrong, this setting goes with theirs. Digest rule applied: house-conventions (comments say why; no test weakened).
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-19 — Opened: the tests' browser on a Mac leaves its lowest-priority work undone, as RE in Schools' does
 
 **Decision:** `npm run a11y` starts Chromium with `--disable-best-effort-tasks` on a Mac, no test, limit or check changed. Because the parent's UVT-24 found it the likely mend for RE in Schools' tests stopping for seconds, and these tests run the same browser, four at once.
-**Rationale:** No test of this tool is known to have stopped so; the cause is the browser's, not the page's, and a chance failure here would cost a landing. The captures, what is inferred and what would overturn it are in the parent's `project/items/UVT-24.md`. What it hides: the tests can no longer meet such a stall, which a person on a very busy Mac still could.
+**Rationale:** No test of this tool is known to have stopped so; the likely cause is the browser's, not the page's, and a chance failure here would cost a landing. The captures, what is inferred and what would overturn it are in the parent's `project/items/UVT-24.md`. What it hides: the tests can no longer meet such a stall, which a person on a very busy Mac still could.
 **Supersedes:** none
 **Assumption:** VNG-19.A1 — opened from the parent's UVT-24 on the owner's go-wide word, without his own word for this tool — undo: take the switch out of `tests/a11y/playwright.config.ts` and strike the item
 **Deferred:** none

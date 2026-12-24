@@ -18,7 +18,7 @@ tests run the same browser the same way, so they take the same mend.
 
 Updated: 2026-12-24
 
-Next step: the setting, then the whole gate compared with a run without it.
+Next step: None; shipped 2026-12-24.
 
 Open question: None.
 
@@ -31,3 +31,6 @@ Open question: None.
 ## Notes
 
 - 2026-12-24 — Opened on the sprint lead's instruction, as VNG-18 was, on the owner's words for every tool; none is recorded for this item alone.
+- 2026-12-24 — The whole gate with the switch, on the base `271c36de`: 958 unit tests, 529 accessibility tests in 237 s, the load 24 at its start and 41 at most, other work running. Against the lander's run of that base without it, 236 s: the same 529 tests, each once, with the same rows, outcomes and reasons, and the same 115 rows of the report. One comparison, not three, to spare the Mac: RE in Schools' three runs had shown the switch change nothing.
+- 2026-12-24 — What it could hide, as in the parent's item: all of the browser's lowest-priority work waits until the browser closes, not drawing alone, so these tests can no longer meet a stall that a person on a very busy Mac still could. The page has no lazy image and leaves nothing to a low-priority task by its own code.
+- 2026-12-24 — Close. The owner's instructions still in force for this item: none is recorded.
