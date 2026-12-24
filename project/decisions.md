@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-42 — The kit's dialog is the browser's own, and focus begins on its heading
+
+**Decision:** `shared/ui/dialog.tsx` opens the browser's own `<dialog>` by `showModal()`, named by its heading, where focus begins; the tool says whether it is open and names the control that opened it, which has focus back; what it holds is in the page only while it is open; and a press beside it does nothing. Because Carbon's two dialogs put "Focus sentinel" in the page in English, and the browser's own keeps focus inside, closes on Escape and gives focus back by itself.
+**Rationale:** The opener is an argument because Safari and Firefox on a Mac leave focus off a button that is pressed, so the browser alone would give it back to nothing: the part focuses the opener, then opens. Escape asks the tool, which closes the dialog, so the two never differ. Words in a closed dialog would fail the gate's check of text blocks, which reads them as one line. Codex blocked the first draft on both and four more, all taken. The gate's walk counts the controls behind an open dialog (wish PLAN-25.1), so the proof page's open form holds the dialog alone, and the way in and out is proved from its closed form. Digest rules applied: wcag-2.2-aaa 2.1.3, 2.4.12, 2.4.13 and 2.5.5, and the source's 2.1.2 and 2.4.3; carbon, a custom control says why; nielsen 3, a way out.
+**Assumption:** UVT-42.A1 — a press beside the dialog does not close it, since a slip would then hide what was typed — undo: `closedby="any"` on the element in `shared/ui/dialog.tsx`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-26 — RE in Schools' last three controls are the kit's, and the snapshots change at them
 
 **Decision:** RE in Schools' checkboxes, subtitle and progress bar are the page kit's, which closes the item; its reviewed snapshots change at the help under Announce progress and the bar's name and share, the same words now paragraphs, and at the subtitle, whose empty alert is gone, though the item's criterion allowed a change only at a notice; and the status line says what is wrong with a subtitle, as Carbon's field did. Because the kit's parts have other elements and make no sound.
