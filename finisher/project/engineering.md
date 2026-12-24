@@ -58,7 +58,17 @@ two lanes that meet only at the muxer.
 ```text
 src/
   main.ts                  entry — the whole UI, worker client, job lifecycle
-  adapters/
+  adapters/                the browser, Mediabunny and the worker (VH-250 step 7)
+    job.worker.ts          the whole job
+    protocol.ts            typed messages across the boundary
+    pipeline.ts            pass 1 / pass 2 orchestration, both feed lanes
+    audio-plan.ts          the gain solve and the content audio processor
+    probe.ts               the 3-second calibration
+    branding.ts            variant selection and fetch
+    title-card-frame.ts    the card's picture for the job, in the worker's own fonts
+    title-card-draw.ts     draws a fitted card on a page's canvas or a worker's
+    save.ts                the finished file's name and what the file picker is told
+    page-language-preference.ts   the page's language, remembered under the University's shared key
     branding-base.ts       resolves the branding URL against the page for the worker
     branding-error.ts      keeps the Finisher's words for two drawing errors
     source-file.ts         the shared reader with the Finisher's formats, rates, limits and words
@@ -71,38 +81,45 @@ src/
     thresholds.ts          pre-flight bands (§7.3), probe length, worker limits, the reading and freeze settings
     unreadable-file.ts     the English a file that cannot be read is logged with
     video-kind.ts          Staff video or Student submission, and a submission's closing rule (VH-131)
-  core/                    logger, diagnostics, redact, egress and version are
+  core/                    decisions on plain values; no browser name (tsconfig.core.json). The
+                           logger, diagnostics, redact, egress and version are
                            in the repository's ../shared/core/ since UVT-2
-    kept-silence.ts        what a pass gives when the part kept holds too little sound
-  media/
-    probe.ts               3-second calibration and the job's time estimate
-    preflight.ts           the pre-flight summary type
-    pipeline.ts            pass 1 / pass 2 orchestration, both feed lanes
-    audio-plan.ts          the gain solve and the content audio processor
+    title-card.ts          both title cards' text and fit, staff and Submission, its text measure injected (VH-127, VH-128)
+    title-card-request.ts  the card as a job is asked for it
+    title-card-job.ts      the card in the job: the worker's own fit, its frames, its silence
+    closing-timeline.ts    where the closing sits on the output's timeline
+    job-time.ts            the job's time estimate, from what the probe measured
+    preflight-summary.ts   the pre-flight summary type
+    pipeline-stage.ts      the named stages of a job
+    kept-silence.ts        when the part kept holds too little sound, and what a pass then gives
     ends-early.ts          a Submission card's running time against the length made
-    branding.ts            variant selection, fetch and closing timeline
-    title-card.ts          both title cards' fit and draw, staff and Submission, its text measure injected (VH-127, VH-128)
-    title-card-frame.ts    the card in the job: the worker's own fit, its frames, its silence
-    save.ts                the finished file's name and what the file picker is told
+    failure.ts             why a job failed, by name
+    clock-time.ts          a length as a clock shows it
+    interface/             what the page says and decides, drawn by ui/ or main.ts
+      source-panel.ts      what the file is, and what cannot be carried over
+      preflight-panel.ts   the verdict, in plain language
+      warning-text.ts      one sentence per warning code
+      system-check.ts      the System check summary line
+      closing-choice.ts    the closing controls' result line and disabled reasons
+      video-kind.ts        the switch's remembered side and the line beneath it
+      video-language.ts    the video's text language and its words marked in it (VH-132)
+      title-card-step.ts   Step 3's cards: limits in columns, the date filled, the box per side, Submission's checks, the request (VH-127, VH-128)
+      trim.ts, progress.ts, result-summary.ts, save-text.ts, failure-text.ts, announce.ts, feedback.ts
+      accessibility-statement.ts   the fragment that opens the statement, its messages cut around their links
+      format.ts            durations, sizes, rates
+      store.ts             what a remembered choice asks of a browser's store
+  i18n/                    English, the register's tables for the other languages, and the current one
   audio/
     truepeak.ts            supplies the Finisher's clipping level to the shared detector
     analyse.ts             supplies the same level to the shared analyser
     warnings.ts            the §5.4 rows, plus what production cost the user
     *.test.ts              the Finisher's settings, warning rules and §13 recordings
-  workers/
-    job.worker.ts          the whole job
-    protocol.ts            typed messages across the boundary
-  ui/
-    source-panel.ts        what the file is, and what cannot be carried over
-    preflight-panel.ts     the verdict, in plain language
-    warning-text.ts        one sentence per warning code
-    system-check.ts        the System check summary line, pure
-    closing-choice.ts      the closing controls' result line and disabled reasons
-    video-kind.ts          the switch's remembered side and the line beneath it
-    video-language.ts      the video's text language: the page's until picked, remembered, its words marked with `lang` (VH-132)
-    title-card-step.ts     Step 3's cards: limits in columns, the date filled, the box per side, Submission's checks, the request (VH-127, VH-128)
+  ui/                      what drives the page; the words are core/interface/'s
+    source-panel.ts, preflight-panel.ts, warning-text.ts, accessibility-statement.ts, video-language.ts   draw their namesakes
+    notification.ts        the one inline notification
+    bind.ts                writes the current language's words into the static page
     brand-assets.ts        installs the logo and heading font where their files exist
-    format.ts             durations, sizes, rates
+    toggletip.ts, drop-zone.ts, height-hold.ts, reveal-status.ts, …   focus, scroll and pointer helpers
   acceptance/              the §13 harness. Dev-only; not built.
   spike/                   maintainer probes. Dev-only; not built.
   styles/
@@ -164,9 +181,9 @@ test/
 samples/                   YOUR real recordings. Gitignored. Never committed.
 ```
 
-Since VH-250 step 3, `tsconfig.core.json` checks `src/config/` and
-`src/audio/` with ES libraries alone; step 5 added `src/audio/warnings.ts`
-and `src/core/kept-silence.ts`. `test/core-project.test.ts` fails when the
+Since VH-250 step 7, `tsconfig.core.json` checks `src/config/`,
+`src/audio/`, `src/core/` and `src/i18n/` with ES libraries alone.
+`test/core-project.test.ts` fails when a browser's name enters one of them, or the
 core reads anything from a package. The folder project covers the tests.
 
 ## Key modules
