@@ -17,6 +17,7 @@
 @use '../styles/parts/report-dialog';
 @use '../styles/parts/file-picker';
 @use '../styles/parts/trim-range';
+@use '../styles/parts/choice';
 
 @include carbon.theme('.gallery-band');
 @include carbon.buttons('.gallery-band');
@@ -40,6 +41,7 @@
 @include report-dialog.styles;
 @include file-picker.styles;
 @include trim-range.styles;
+@include choice.styles;
 
 .gallery-heading {
   margin: var(--spacing-07) 0 var(--spacing-05);
