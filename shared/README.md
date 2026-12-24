@@ -18,6 +18,11 @@ parent's ledger (`../project/`, IDs `UVT-n`).
   table is not as the register gives it.
 - `shared/` imports from no tool; no tool imports from another. The ESLint
   rule `uvt/boundaries` (`../eslint.boundaries.js`) fails a crossing.
+- `core/` names no browser, no Node and no package (UVT-31). The check is
+  `tsconfig.core.json`, run by the root's `scripts/shared-core.test.mjs`; it
+  names the six older files it leaves out, and nothing it reads may import
+  them. `tsconfig.worker.json` holds `core/` to what a worker has, all but
+  `core/language/preference.ts`, which takes a page's storage.
 - A change here is a parent item, and it closes only with every tool's
   gate green. Each tool's gate runs the shared tests it depends on; the
   root gate runs them all, with `vitest.config.ts`, `tsconfig.json` and
