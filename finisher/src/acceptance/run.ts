@@ -9,7 +9,8 @@
 
 import { PRESETS, outputShapeFor } from '../config/presets'
 import { TARGET_INTEGRATED_LUFS } from '../config/audio'
-import { LONGEST_CLOSING_SECONDS, resolveBrandingBase } from '../config/branding'
+import { resolveBrandingBase } from '../adapters/branding-base'
+import { LONGEST_CLOSING_SECONDS } from '../config/branding'
 import { inspectFile, openInput } from '../media/inspect'
 import { normaliseKeptRange, type KeptRange } from '../media/kept-range'
 import { OpfsWorkspace, ROOT_DIRECTORY, sweepOrphanedJobs } from '../media/opfs'

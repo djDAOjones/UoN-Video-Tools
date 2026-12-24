@@ -385,7 +385,6 @@ export function avcLevelFor(width: number, height: number, frameRate: number): s
   return level.hex
 }
 
-/** The WebCodecs config this shape implies, for `isConfigSupported` and the encoder alike. */
 /**
  * The source the load-time support check stands in for (spec §7.2, §10).
  *
@@ -399,7 +398,25 @@ export function avcLevelFor(width: number, height: number, frameRate: number): s
  */
 export const BOOT_CHECK_SOURCE = { width: 1920, height: 1080, frameRate: 25 } as const
 
-export function videoEncoderConfigFor(shape: OutputShape): VideoEncoderConfig {
+/**
+ * Only the settings the Finisher supplies. The browser callers check that
+ * these fit WebCodecs' `VideoEncoderConfig` without bringing it into the core.
+ */
+export interface OutputEncoderConfig {
+  readonly codec: string
+  readonly width: number
+  readonly height: number
+  readonly bitrate: number
+  readonly framerate: number
+  readonly latencyMode: 'quality'
+  readonly avc: { readonly format: 'avc' }
+}
+
+/**
+ * @param shape - The output after applying the preset and source limits.
+ * @returns The H.264 settings used to check support and choose the encoder's codec string.
+ */
+export function videoEncoderConfigFor(shape: OutputShape): OutputEncoderConfig {
   return {
     // H.264 High profile (`6400`), level chosen from the shape. It read a
     // fixed `33` — level 5.1 — until 2026-08-27, and before that the COMMENT

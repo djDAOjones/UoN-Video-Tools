@@ -1,0 +1,9 @@
+// VH-250 step 3 checks the core with ES libraries alone. Even a type import
+// from Mediabunny would expose browser names throughout this project.
+// warnings.ts waits for step 5, when KeptSilence and Shortfall move out of
+// modules that import Mediabunny. The folder project checks it and the tests.
+{
+  "extends": ["../tsconfig.core.json", "../tsconfig.erasable.json"],
+  "include": ["src/config", "src/audio"],
+  "exclude": ["src/**/*.test.ts", "src/audio/warnings.ts"]
+}

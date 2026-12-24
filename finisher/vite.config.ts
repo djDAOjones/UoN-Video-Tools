@@ -284,7 +284,7 @@ export default defineConfig(({ mode }) => {
       __APP_VERSION__: JSON.stringify(`v${pkg.version}`),
       __BUILD_ID__: JSON.stringify(buildIdentity),
       // Where the branding masters sit under `base`: their own folder, except
-      // in the flat Xerte package. Read by `src/config/branding.ts`.
+      // in the flat Xerte package. Read by `src/adapters/branding-base.ts`.
       __BRANDING_DIR__: JSON.stringify(brandingDirectory),
       // The service worker's name, for the page to register it by (VH-161).
       // Defined rather than imported: see `src/offline/offline-cache.ts`.

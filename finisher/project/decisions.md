@@ -32,6 +32,17 @@
 **Supersedes:** none
 **Deferred:** VH-261
 
+## 2026-12-24 — VH-250 — Step 3 checks the core with ES libraries alone
+
+**Decision:** `npm run typecheck` first checks `src/config/` and `src/audio/` without browser or Node types, so a reference to either fails there. The page resolves the branding base in an adapter and the wider project still checks the tests and `src/audio/warnings.ts`.
+**Rationale:** Until step 5, importing `KeptSilence` and `Shortfall` in the core would bring in Mediabunny's browser declarations and hide errors across the project. The app still reads `__EDITION__` directly so Vite can remove staff words from the student edition.
+**Assumption:** VH-250.A1 — `src/config/` and `src/i18n/` keep their paths as core areas because the parent's checks and translation scripts read files there by name — undo: change those paths in a parent item first, then move the files.
+**Assumption:** VH-250.A2 — the core declares `__EDITION__` as a build constant shared with the app — undo: return the declaration to `src/vite-env.d.ts`.
+**Assumption:** VH-250.A3 — the core describes the encoder settings it supplies in `OutputEncoderConfig` — undo: return `VideoEncoderConfig` again and take `presets.ts` out of the core.
+**Assumption:** VH-250.A4 — the 2026-12-24 proposal in `project/items/VH-250.md` sets out steps 4 to 7, step 19 and the folders for steps 11 to 17 from UVT-29's map and the imports after VH-260 — undo: revise the table there.
+**Supersedes:** none
+**Deferred:** VH-250
+
 ## 2026-12-24 — VH-260 — The Finisher reads the University's brand and the language key from `../shared/`, in three stages, and keeps no copy
 
 **Decision:** The colours, then the logo with Lora and its licence, then the language key are read from `../shared/brand/uon/` and `../shared/core/language-preference.ts`, each of this tool's copies deleted as its readers switch, so the brand is changed in one place. The logo and the font are still found by name at build time, as VH-92 has it, and from stage 2 a test fails when either is missing.
@@ -468,23 +479,3 @@
 **Items:** VH-129, VH-247
 
 **Deferred:** VH-129, VH-247
-
-## 2026-11-26 — VH-226 — The package is named `uon-video-finisher` with no lockfile of its own; the kept identifiers' test pins that in place of the old name
-
-**Decision:** `package.json`'s name becomes `uon-video-finisher` (D12), and the Finisher keeps no lockfile, dependencies or `node_modules` of its own, since the install is the repository root's; `test/kept-identifiers.test.ts` pins the new name and the absence of dependencies in place of the old name in the package and both lockfile fields, and its four pins of the browser-side identifiers stand unchanged.
-
-**Rationale:** D12, answered "approves everything" on 2026-11-25: browser-side identifiers never change (VH-225 stands), and `package.json`'s name becomes `uon-video-finisher`, as `NEXT_STEPS.md` plans. VH-225's first commit pinned the package name among the hidden identifiers it kept; this entry supersedes it on that one point only. No code reads the package's name, only `pkg.version`, so no saved choice or stored job is filed under it; the pins that guard what a person's data is filed under (the four saved-choice keys, the stored jobs' folder, the job worker's name, nothing in `src/` under the new name) are untouched. The Finisher's lockfile moved to the root byte for byte but for its root entry's name and version (`uon-video-tools`, `0.0.0`), with no package's version or integrity changed; `scripts/check-build.mjs` now finds Vite as Node does, walking up. The spike of 2026-11-26 found both needs (RESTRUCTURE-LOG.md in the parent folder, stage 3). The parent folder has no contract and no hooks until its ledger is founded. Digest rules: house-conventions, "Fail loudly on data loss".
-
-**Supersedes:** 2026-11-04 — VH-225 — Commit 1: the visible name UoN Video Finisher in three languages, no address changed, the item open
-
-**Deferred:** none
-
-## 2026-11-26 — REFRESH-502 — The project runs pm-skills 5.0.2 (build b6a6707), taken by the refresh route
-
-**Decision:** the project runs pm-skills 5.0.2, build b6a6707 (the tag v5.0.2 of canon), from 5.0.1 (fd5fb94), by the release's refresh route, in the commit before this record: five files replaced, none of the project's own (tools/ledger.mjs and migrate.mjs, verbs/design-review.md and intake.md, and tools/VERSION reading 5.0.2); no pack, hook or setting installed; AGENTS.md, CLAUDE.md, the frozen canon record under pm_skills/ and every file under project/ unchanged by the refresh — because the owner's word of 2026-11-26 sends the installations on 5.0.1 to 5.0.2.
-
-**Rationale:** The route refused nothing and found the 166 files under project/ byte-equal, the signed files among them. Every installed tool, verb, AGENTS.md and CLAUDE.md now equals v5.0.2's bytes (26 files). At the base and after the refresh, `node tools/check.mjs` gave 0 failures and the same one warning (VH-122's sample path), and `npm run check` was green, 2,001 tests passed and 1 skipped (EBU cases 7 and 8, VH-27). The start read differs only by this item's heading and line and by the two empty CLOSED headings, Band 7's and pm-skills 5.0.1's, that 5.0.2's read leaves out. 5.0.2's checker also accepts a trajectory line quoting a `{word}` in double quotes, the fault wish REFRESH-501.1 records; that line is left for the owner's triage. This entry takes the live decisions to 46 of 45, a warning the base did not have; wish REFRESH-502.1 holds it. Rollback: revert the refresh commit, or the pull request's merge commit.
-
-**Supersedes:** 2026-11-18 — REFRESH-501 — The project runs pm-skills 5.0.1 (build fd5fb94), taken by the refresh route, after one trajectory line is mended
-
-**Deferred:** none
