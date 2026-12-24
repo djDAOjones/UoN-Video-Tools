@@ -20,7 +20,7 @@ stop keeping their own.
 
 Updated: 2026-12-24
 
-Next step: None; closed once its one commit has landed.
+Next step: None; closed.
 
 Open question: None.
 
