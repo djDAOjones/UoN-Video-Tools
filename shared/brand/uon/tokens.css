@@ -73,12 +73,12 @@
   /* ---- Typeface ------------------------------------------------------ */
 
   /*
-   * Headings in Lora, body in Circular — and neither file is in this
-   * repository yet. Circular is licensed and this repository is public, so it
-   * cannot be committed; the brand's own substitute is Arial. Lora is OFL and
-   * is loaded by `ui/brand-assets.ts` when its file is present; until then
-   * the stack falls to Georgia, which is the brand's substitute for it.
-   * Nothing is fetched from a third party.
+   * Headings in Lora, body in Circular. Circular is licensed and this
+   * repository is public, so it cannot be committed; the brand's own
+   * substitute is Arial. Lora is OFL and in `assets/`: a page declares it by
+   * `typeface.css` or loads the file itself, and until it has, the stack falls
+   * to Georgia, which is the brand's substitute for it. Nothing is fetched
+   * from a third party.
    */
   --font-heading: 'Lora', Georgia, 'Times New Roman', serif;
   --font-body: Arial, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -108,6 +108,11 @@
   --uon-logo-height: 62px;
   --uon-logo-clear: 12px;
   --uon-logo-inset: 20px;
+
+  /* The same three under the names every pack gives them (`../README.md`), for a page that takes any pack. */
+  --brand-logo-height: var(--uon-logo-height);
+  --brand-logo-clear: var(--uon-logo-clear);
+  --brand-logo-inset: var(--uon-logo-inset);
 
   /* ---- Roles, light -------------------------------------------------- */
 
@@ -150,7 +155,7 @@
 
 /*
  * Roles, dark: Nottingham Blue ground, white text. Also the roles inside a
- * blue band in the light theme (`.on-brand-blue`), which is the same context —
+ * blue band in the light theme, which is the same context —
  * light things on Nottingham Blue — and takes the same values. The two blocks
  * are held identical by `test/contrast.test.ts`.
  *
@@ -188,6 +193,8 @@
   }
 }
 
+/* One band, two names: `.on-brand` is every pack's, `.on-brand-blue` the one the University's own pages use. */
+.on-brand,
 .on-brand-blue {
   --layer-00: var(--uon-brand-blue);
   --layer-01: var(--uon-blue-95);
