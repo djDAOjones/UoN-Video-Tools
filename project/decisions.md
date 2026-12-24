@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-30 — Closed: the form's 25 messages drafted in Chinese and Malay, unreviewed, for Name Graphics
+
+**Decision:** Name Graphics' 25 form messages have machine drafts in zh-Hans and ms-MY, from the frozen `shared/i18n/seeds/name-graphics-vng-5.json`, unreviewed, so its form can land with no message missing in either language.
+**Rationale:** `node scripts/translations.mjs draft` took 25 of 25 in each language, none made from English changed since; the register goes from 541 to 566 rows and Name Graphics' two tables are the only ones written. The drafts were made in VNG-5's lane; read again here against the English and against VNG-4's drafts: each placeholder is the English's, and the graphic keeps the word the page already uses, 字幕 and "grafik". No person who reads either language has checked them: the colleagues' next request asks for them (UVT-5), and the pages keep their machine-translation note. VNG-6's 18 further messages are not in this item: their English is not yet on `main`, and the register takes a draft only for a message the tool has. The refresh also took in one changed note, `lede.empty`'s. Digest rule applied, house conventions: code in `shared/` closes with every tool that imports it green; Name Graphics' word tests are, and the whole gate is the landing's.
+**Supersedes:** none
+**Deferred:** UVT-5
+
 ## 2026-12-24 — PLAN-23 — The owner says yes to the sprint's five questions, each to be reviewed later in the project
 
 **Decision:** Yes to all five: UVT-24 closes with its first run's hang unexplained, and this profile's limit goes from 400 to 410 words so `- Landing checks: none` fits; PLAN-20's shared base, whole; UVT-19's mock-up, its save promise and a zip where mail blocks the page; Name Graphics' VoiceOver exception ends for 4.1.2, its brief's two format lines change and UVT-30 opens; UVT-14's block is lifted — on the owner's word, each answer kept with a wish line for its review.

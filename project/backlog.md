@@ -26,7 +26,6 @@
 
 - [!] UVT-5 — The colleagues' first round: who checks zh-Hans and ms-MY, the first request, the answers merged — since 2026-11-26 — (from: INTAKE, 2026-11-26) — blocked: the owner's choice of colleagues
 - [~] UVT-19 — The translators' page: a self-contained HTML request, emailed, that keeps their work through long sessions and returns their answers to `merge`; returned files kept privately as the history — since 2026-12-11
-- [ ] UVT-30 — Name Graphics' form in Chinese and Malay: the machine drafts of its 25 new messages taken into the shared register, unreviewed, before the form lands — since 2026-12-24 — (from: PLAN-23, 2026-12-24)
 
 ### pm-skills 5.0.4 — the owner's word of 2026-12-02 — CLOSED 2026-12-02
 

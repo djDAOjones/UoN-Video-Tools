@@ -47,6 +47,106 @@
     "lede.empty": {
       "text": "此预览版暂时还不能制作字幕。",
       "status": "machine"
+    },
+    "form.steps.words": {
+      "text": "姓名和文字行",
+      "status": "machine"
+    },
+    "form.steps.style": {
+      "text": "样式",
+      "status": "machine"
+    },
+    "form.steps.output": {
+      "text": "保存内容",
+      "status": "machine"
+    },
+    "form.name.label": {
+      "text": "姓名",
+      "status": "machine"
+    },
+    "form.name.help": {
+      "text": "字幕中最大的文字。",
+      "status": "machine"
+    },
+    "form.lines.legend": {
+      "text": "姓名下方的文字行（可选）",
+      "status": "machine"
+    },
+    "form.lines.help": {
+      "text": "例如职务、部门和机构。任何一行都可以留空，其余各行会自动靠拢。",
+      "status": "machine"
+    },
+    "form.lines.label": {
+      "text": "第 {number} 行",
+      "status": "machine"
+    },
+    "form.styles.darkBar": {
+      "text": "深色条",
+      "status": "machine"
+    },
+    "form.style.only": {
+      "text": "样式为{style}，目前仅此一种。",
+      "status": "machine"
+    },
+    "form.output.label": {
+      "text": "保存为",
+      "status": "machine"
+    },
+    "form.output.video": {
+      "text": "透明视频",
+      "status": "machine"
+    },
+    "form.output.still": {
+      "text": "静态图片",
+      "status": "machine"
+    },
+    "form.output.help": {
+      "text": "您可以在 Clipchamp 中将视频叠加在您的视频画面上。静态图片为 PNG 文件。",
+      "status": "machine"
+    },
+    "form.size.label": {
+      "text": "尺寸",
+      "status": "machine"
+    },
+    "form.size.uhd": {
+      "text": "4K",
+      "status": "machine"
+    },
+    "form.size.hd": {
+      "text": "HD",
+      "status": "machine"
+    },
+    "form.size.help": {
+      "text": "4K 为 {uhd} 像素。HD 为 {hd}，文件更小，制作更快。",
+      "status": "machine"
+    },
+    "form.problems.noName": {
+      "text": "字幕需要一个姓名。请在此输入。",
+      "status": "machine"
+    },
+    "form.problems.tooLong": {
+      "text": "文字过长，字幕放不下：“{over}”超出范围。请缩短。",
+      "status": "machine"
+    },
+    "form.problems.tooLongMove": {
+      "text": "文字过长，字幕放不下：“{over}”超出范围。请缩短，或分成两行。",
+      "status": "machine"
+    },
+    "form.problems.tooTall": {
+      "text": "这些字符太高，字幕放不下。请检查字符上方或下方是否有多余的符号。",
+      "status": "machine"
+    },
+    "form.problems.tooTallLine": {
+      "text": "这些字符太高，无法与其他行一起放下。请检查字符上方或下方是否有多余的符号，或将此行留空。",
+      "status": "machine"
+    },
+    "form.problems.noLetters": {
+      "text": "此设备无法显示“{letters}”。请尝试其他写法。",
+      "status": "machine"
+    },
+    "form.problems.said": {
+      "text": "{field}：{problem}",
+      "status": "machine"
     }
   }
 }
