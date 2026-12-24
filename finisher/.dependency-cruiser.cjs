@@ -33,7 +33,8 @@ const literal = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const own = (...folders) => `^src/(${folders.join('|')})/`;
 const shared = (...folders) => `^\\.\\./shared/(${folders.join('|')})/`;
 const packages = (names) => (names.length > 0 ? [`(^|/)node_modules/(${names.map(literal).join('|')})/`] : []);
-const TESTS = '\\.test\\.tsx?$';
+// A test, or what only tests use: a helper beside them may import the runner, as they do.
+const TESTS = '(\\.test\\.tsx?$|/test-helpers/)';
 
 // The one thing the core reads outside itself and `shared/core/`: the Finisher's four generated language tables.
 const TABLES = '^\\.\\./shared/i18n/tables/finisher-(staff|student)\\.(ms-MY|zh-Hans)\\.json$';
@@ -54,13 +55,14 @@ module.exports = {
     { name: 'player-reaches-only-core-and-adapters', severity: 'error', comment: 'line 3: the player reaches only the core and adapters', from: { path: own('player'), pathNot: TESTS }, to: { pathNot: [own('player'), ...ADAPTERS_REACH], reachable: true } },
     { name: 'exported-reaches-only-core-and-adapters', severity: 'error', comment: 'line 3: exported code reaches only the core and adapters', from: { path: own('exported'), pathNot: TESTS }, to: { pathNot: [own('exported'), ...ADAPTERS_REACH], reachable: true } },
     { name: 'page-imports-only-the-areas', severity: 'error', comment: "src/main.ts and src/root.tsx join the areas: neither imports Mediabunny itself, nor a spike or acceptance page's code", from: { path: '^src/[^/]+\\.tsx?$', pathNot: '\\.d\\.ts$' }, to: { pathNot: [own(...CORE, ...ADAPTERS, ...UI), '^src/styles/[^/]+\\.s?css$', shared('core', 'media'), ...packages(PACKAGES.ui)] } },
-    { name: 'no-test-behind-the-page', severity: 'error', comment: 'only a test imports a test: the area rules leave tests out, so one could carry a crossing into the page', from: { pathNot: TESTS }, to: { path: TESTS } },
+    { name: 'no-test-behind-the-page', severity: 'error', comment: 'only a test imports a test or its helper: the area rules leave tests out, so one could carry a crossing into the page', from: { pathNot: TESTS }, to: { path: TESTS } },
     { name: 'no-other-tool', severity: 'error', comment: "outside this folder, src/ and the shared code it reaches import only shared/ and packages: no other tool (D9, the parent's rules)", from: {}, to: { path: '^\\.\\./', pathNot: '^\\.\\./(shared|node_modules)/' } },
     { name: 'no-unresolvable', severity: 'error', comment: 'an import the cruiser cannot resolve could hide a crossing', from: {}, to: { couldNotResolve: true } },
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
     tsPreCompilationDeps: true,
+    exoticRequireStrings: ['vi.importActual', 'vi.importMock', 'vitest.importActual', 'vitest.importMock'],
     tsConfig: { fileName: 'tsconfig.json' },
     enhancedResolveOptions: { extensions: ['.ts', '.tsx', '.js', '.mjs'], exportsFields: ['exports'], conditionNames: ['import', 'browser', 'types', 'default'] },
   },

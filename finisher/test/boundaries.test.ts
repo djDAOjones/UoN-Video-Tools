@@ -5,7 +5,7 @@
  * tree made for the purpose, laid out as this repository is: legal imports
  * that must pass, and one fault by hand for each thing a rule refuses.
  *
- * The cruiser reads import statements. Four other ways a file can bring
+ * The cruiser reads import statements. The other ways a file can bring
  * another in are read from the source here, and held to where they are today.
  */
 
@@ -56,6 +56,8 @@ const LEGAL: Record<string, string> = {
       ['ms-MY', 'zh-Hans'].map((tag) => `../../../shared/i18n/tables/finisher-${edition}.${tag}.json`),
     ),
   ),
+  'src/adapters/test-helpers/words.ts': read('vitest'),
+  'src/adapters/job.test.ts': read('vitest', './test-helpers/words') + "export const real = () => vi.importActual('./job')\n",
   'src/adapters/job.ts': read('mediabunny', '../core/decide', '../offline/cache', '../../../shared/media/encode', '../../../shared/core/logger'),
   'src/offline/cache.ts': read('../config/settings'),
   'src/ui/page.tsx': read('@carbon/react', 'react', 'react-dom', '../core/interface/say', '../../../shared/core/logger'),
@@ -74,6 +76,7 @@ const LEGAL: Record<string, string> = {
  */
 const TARGETS: Record<string, string> = {
   'src/adapters/plain.ts': 'export const plain = 1\n',
+  'src/adapters/test-helpers/plain.ts': 'export const plain = 1\n',
   'src/offline/plain.ts': 'export const plain = 1\n',
   'src/spike/plain.ts': 'export const plain = 1\n',
   'src/ui/plain.ts': 'export const plain = 1\n',
@@ -128,6 +131,12 @@ const FAULTS: Fault[] = [
   { what: 'code kept with the stylesheets', at: 'src/entry-styles.ts', code: read('./styles/plain'), rules: [PAGE_RULE] },
   { what: 'a test', at: 'src/entry-test.ts', code: read('./ui/plain.test'), rules: [TEST_RULE] },
   { what: 'a test', at: 'src/ui/bridge.ts', code: read('./plain.test'), rules: [TEST_RULE] },
+  { what: 'a test’s helper', at: 'src/adapters/helped.ts', code: read('./test-helpers/plain'), rules: [TEST_RULE] },
+  { what: 'another tool, by Vitest’s own import,', at: 'src/core/actual.test.ts', code: "export const other = await vi.importActual('../../../name-graphics/src/core/graphic')\n", rules: [TOOL_RULE] },
+  { what: 'another tool, by Vitest’s mock import,', at: 'src/core/mocked.test.ts', code: "export const other = await vi.importMock('../../../name-graphics/src/core/graphic')\n", rules: [TOOL_RULE] },
+  { what: 'another tool, by Vitest’s own import under its other name,', at: 'src/core/actual-named.test.ts', code: "export const other = await vitest.importActual('../../../name-graphics/src/core/graphic')\n", rules: [TOOL_RULE] },
+  { what: 'another tool, by Vitest’s mock import under its other name,', at: 'src/core/mocked-named.test.ts', code: "export const other = await vitest.importMock('../../../name-graphics/src/core/graphic')\n", rules: [TOOL_RULE] },
+  { what: 'another tool, in a test’s helper,', at: 'src/adapters/test-helpers/tool.ts', code: read('../../../../name-graphics/src/core/graphic'), rules: [TOOL_RULE] },
   { what: 'another tool', at: 'src/spike/tool.ts', code: read('../../../name-graphics/src/core/graphic'), rules: [TOOL_RULE] },
   { what: 'another tool, in a test,', at: 'src/core/tool.test.ts', code: read('../../../name-graphics/src/core/graphic'), rules: [TOOL_RULE] },
   { what: 'a file that is not there', at: 'src/spike/lost.ts', code: read('./nowhere'), rules: ['no-unresolvable'] },
@@ -143,9 +152,9 @@ const NAMED: Record<string, string[]> = {
     '../../../shared/brand/uon/assets/lora-bold.woff2',
   ],
 }
-/** The pages of their own and the tests, which may name any file of `src/` or `shared/`. */
-const OWN = /^src\/(acceptance|spike)\/|\.test\.tsx?$/
-const TEST = /\.test\.tsx?$/
+/** The pages of their own, the tests and their helpers, which may name any file of `src/` or `shared/`. */
+const OWN = /^src\/(acceptance|spike)\/|\.test\.tsx?$|\/test-helpers\//
+const TEST = /\.test\.tsx?$|\/test-helpers\//
 
 /** What a file of `src/` brings in unseen by the cruiser, where it may not. */
 function unseen(path: string, text: string): string[] {
@@ -157,6 +166,8 @@ function unseen(path: string, text: string): string[] {
   const mayName = (node: ts.Expression | undefined): boolean => {
     if (node === undefined || !ts.isStringLiteralLike(node)) return false
     if (!OWN.test(path)) return NAMED[path]?.includes(node.text) ?? false
+    // Vite reads `/` as the project's root, not this file's folder.
+    if (!node.text.startsWith('.')) return false
     return /^(src|\.\.\/shared)\//.test(posix.normalize(posix.join(posix.dirname(path), node.text)))
   }
   /** A glob's options written out, with no `base`, which moves where its name starts from. */
@@ -170,6 +181,12 @@ function unseen(path: string, text: string): string[] {
     if (ts.isCallExpression(node)) {
       const [first, second] = node.arguments
       if (node.expression.kind === ts.SyntaxKind.ImportKeyword && !(first && ts.isStringLiteralLike(first))) found.push('import()')
+      // The cruiser follows these by Vitest's two names for one object, so under any other name they are refused.
+      if (
+        /\.import(Actual|Mock)$/.test(node.expression.getText()) &&
+        !(/^(vi|vitest)\.\w+$/.test(node.expression.getText()) && first && ts.isStringLiteralLike(first))
+      )
+        found.push('vi.import')
       if (isMeta(node.expression, 'glob') && !(mayName(first) && isPlain(second))) found.push('import.meta.glob')
     }
     // A test's address is a file it reads as text, `index.html` say, which brings no code in.
@@ -260,6 +277,9 @@ describe('the import boundaries', () => {
     ['a glob whose options are spread', 'src/spike/cards.ts', "const at = { base: '../../../name-graphics/src/core' }\nimport.meta.glob('./version-line.ts', { ...at })", 'import.meta.glob'],
     ['another tool, in a test, by a name that is cast', 'src/i18n/tables.test.ts', "await import('../../../name-graphics/src/i18n/en-GB' as const)", 'import()'],
     ['another tool, in a test, by a glob', 'src/i18n/tables.test.ts', "import.meta.glob('../../../name-graphics/src/i18n/*.ts')", 'import.meta.glob'],
+    ['another tool, in a test, by Vitest’s import of a cast name', 'src/config/staff-words.test.ts', "await vi.importActual('../../../name-graphics/src/i18n/en-GB' as const)", 'vi.import'],
+    ['another tool, in a test, by Vitest’s import under a name of the test’s own', 'src/config/staff-words.test.ts', "await runner.importActual('../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
+    ['another tool by a glob from the root', 'src/spike/cards.ts', "import.meta.glob('/../name-graphics/src/core/version-line.ts')", 'import.meta.glob'],
     ['a list of globs', 'src/ui/brand-assets.ts', "import.meta.glob(['../adapters/*.ts'])", 'import.meta.glob'],
     ['an adapter by its address', 'src/ui/worker.ts', "new Worker(new URL('../adapters/job.worker.ts', import.meta.url))", 'new URL()'],
     ['React, unsaid, in an adapter', 'src/adapters/label.tsx', 'export const Label = () => <span />', 'JSX'],
