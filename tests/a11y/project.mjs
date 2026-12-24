@@ -9,6 +9,8 @@
 // link before the check has found it is a tool's in the site, and each state's setup refuses, in the browser, every
 // request for a host but the page's server, so whatever a check presses or clicks reaches nothing outside the machine.
 // Features live in project/a11y/coverage.json, with their evidence.
+import { pageKit } from './page-kit.mjs';
+
 /* global document, window, getComputedStyle, localStorage, navigator, setTimeout -- in the callbacks page.evaluate runs in the browser */
 // The gate's own port, or the run's A11Y_PORT, which the runner hands to every child: two checkouts on one machine
 // can then run their gates at the same time (UVT-24). Not 4190: browsers refuse it.
@@ -648,13 +650,16 @@ const SNAPSHOTS = {
         - /url: https://selfservice.nottingham.ac.uk`,
 };
 
+// The page kit's proof page, served beside the lobbies for this gate alone (UVT-25): its declarations are its own file's.
+const kit = pageKit({ base, guard });
+
 export default {
   baseURL: ORIGIN,
   server: { command: `node scripts/serve-lobby.mjs --port ${PORT}`, url: ORIGIN },
-  // The page's one source: the credited jsx-a11y rules judge the markup the page is rendered from.
-  lint: ['lobby'],
+  // The pages' sources: the credited jsx-a11y rules judge the markup each page is rendered from.
+  lint: ['lobby', 'shared/ui', 'shared/gallery'],
   houseTarget: 44,
-  states: Object.entries(STATES).map(([name, s]) => ({
+  states: [...Object.entries(STATES).map(([name, s]) => ({
     name,
     path: s.path,
     setup: prepare(s.language),
@@ -680,7 +685,7 @@ export default {
         snapshot: COPY_SNAPSHOTS[s.language ?? 'en-GB'],
       }] : []),
     ],
-  })),
+  })), ...kit.states],
   // The pages' functions by real keys, at no delay and with the runner's long gap after every key (2.1.1, 2.1.3),
   // each on the control it names, focused by its selector, so a change in the order Tab takes never sends Enter to a
   // link that leaves the site; that order is the journeys' (2.4.3), which press Enter only on a tool's own link. The
@@ -689,6 +694,7 @@ export default {
   // Enter; Enter on a language's button puts the page in that language, on either lobby; and Enter on the copy button
   // copies the address and says so.
   keyboardFunctions: [
+    ...kit.keyboardFunctions,
     {
       name: 'skip-to-main',
       state: 'home',
@@ -731,6 +737,7 @@ export default {
     },
   ],
   journeys: [
+    ...kit.journeys,
     {
       name: 'reading-and-focus-order',
       method: 'j-order',
@@ -982,7 +989,7 @@ export default {
       P10: { state: 'pass', note: 'no open finding from the standard run: the first run failed 2.5.5 and SUP03, the links 18 px high, fixed in lobby/Lobby.tsx as 44 px targets; it left the keyboard rows only a journey checks not run, and the journeys here were written; all retested and passing (UVT-8); on the real lobby (UVT-11) the first runs failed 2.4.7, 2.4.13 and forced colours on the tools\' links, their ring drawn round the tile, 2.5.3 on the statement\'s summary, unnamed, and 1.4.8 on paragraphs 16 px apart, and could not measure the logo, an image, nor the tiles\' arrow glyphs: fixed in lobby/ as each link\'s own ring, a heading in the summary, paragraphs 1.5 lines apart and the logo and arrows drawn inline, all retested and passing; when its script came (UVT-11), the first run of the six states failed 2.1.1 on the language switch\'s radios, which Tab reaches as one stop, 2.4.11 and 2.4.12 on a focused radio covered by its own face, 1.4.10 and 1.4.12 on the switch\'s status, hidden from sight, and timed out measuring the radios\' state cues: fixed in lobby/ as three buttons, the current one marked and its focus ring its own, and the status shown as well as said, all retested and passing; the extended run\'s, the VoiceOver journeys and the touch probe on links, are UVT-9\'s (UVT-8.4, UVT-8.5)' },
     },
   },
-  // The sampling, by hand through `npm run a11y:sample`: the three pages, listed, so nothing is walked; the links lead
+  // The sampling, by hand through `npm run a11y:sample`: the four pages, listed, so nothing is walked; the links lead
   // out of the lobby to the tools' pages, which the lobby's server does not serve, or to other sites.
-  sample: { routes: [base, `${base}xerte-staff/`, `${base}xerte-student/`], maxStates: 5, engines: ['chromium'] },
+  sample: { routes: [base, `${base}xerte-staff/`, `${base}xerte-student/`, kit.route], engines: ['chromium'] },
 };

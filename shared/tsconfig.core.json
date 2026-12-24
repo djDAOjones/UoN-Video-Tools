@@ -1,0 +1,22 @@
+// shared/core/'s browser-free check (UVT-31): every file there but the tests,
+// a new one included, on the root's core layer, so a browser, Node or
+// build-time name fails. The six files listed came before it and use such
+// names; they keep their paths, since two tools import them. They fail here
+// too, so a checked file that imports one fails. Never add to the list: put
+// the code in another folder of shared/, or pass the value in. Run by
+// scripts/shared-core.test.mjs.
+{
+  "extends": "../tsconfig.core.json",
+  // The base skips declaration files, where a browser type would then pass unseen.
+  "compilerOptions": { "skipLibCheck": false },
+  "include": ["core"],
+  "exclude": [
+    "**/*.test.ts",
+    "core/diagnostics.ts",
+    "core/egress.ts",
+    "core/logger.ts",
+    "core/redact.ts",
+    "core/version.ts",
+    "core/language/preference.ts"
+  ]
+}
