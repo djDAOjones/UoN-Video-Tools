@@ -1,10 +1,12 @@
-// The brand files and the language-preference key that UVT-11's step 3 added
-// to shared/ in the Finisher's bytes stay the Finisher's bytes until the
-// Finisher switches to them (shared/brand/README.md). A change to one copy
-// alone fails here. The comparison lives outside shared/, which reads no tool.
-// A parent commit retires it just before the Finisher's switch commit lands,
-// so each commit stays green.
+// The University's brand files, a protected trademark among them, and the one
+// language-preference key every tool shares. No byte of a brand file changes
+// unnoticed: each is held to a fixed SHA-256, and the key to its exact value,
+// since a changed key forgets every choice people have made. The digests are
+// those the files had in the Finisher and in shared/ when the two were still
+// compared here (UVT-11), and are changed only with a decision that names the
+// new file (shared/brand/README.md).
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -13,13 +15,13 @@ import ts from 'typescript'
 /** A path from the repository's root. */
 const root = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url))
 
-/** Each shared brand file beside the Finisher's copy it was added from. */
-const PAIRS = [
-  ['shared/brand/tokens.brand.css', 'finisher/src/styles/tokens.brand.css'],
-  ['shared/brand/uon-logo-white.svg', 'finisher/src/assets/uon-logo-white.svg'],
-  ['shared/brand/lora-bold.woff2', 'finisher/src/assets/lora-bold.woff2'],
-  ['shared/brand/OFL.txt', 'finisher/src/assets/OFL.txt'],
-]
+/** Each file of the University's brand, with the SHA-256 of its bytes. */
+const DIGESTS = {
+  'shared/brand/uon/tokens.css': '3734582655ccc9c9420fe537e2b36a0b3ea0459b9bc43417f49a6f2238bf66f3',
+  'shared/brand/uon/assets/logo.svg': '956f2d19136400bcd8b391a921c4256a117dd7c16179cb97c7f0025afb763549',
+  'shared/brand/uon/assets/lora-bold.woff2': 'c05fd5289492ed310ed882259b944ca5287e76e572a65d92d3941f9f44f0342a',
+  'shared/brand/uon/assets/OFL.txt': '948aed765160f7b974105606c21994715a171f89fca48e57bf1e0a23aca0bef1',
+}
 
 /**
  * The string a module's text exports as `LANGUAGE_PREFERENCE_KEY`, read by
@@ -55,20 +57,18 @@ const keyOf = (text, path) => {
 /** The key a module in the checkout exports. */
 const keyIn = (path) => keyOf(readFileSync(root(path), 'utf8'), path)
 
-for (const [shared, finisher] of PAIRS) {
-  test(`${shared} is the Finisher's bytes`, () => {
-    assert.ok(
-      readFileSync(root(shared)).equals(readFileSync(root(finisher))),
-      `${shared} differs from ${finisher}`,
+for (const [path, digest] of Object.entries(DIGESTS)) {
+  test(`${path} is the file that was checked, byte for byte`, () => {
+    assert.equal(
+      createHash('sha256').update(readFileSync(root(path))).digest('hex'),
+      digest,
+      `${path} has changed: a brand file changes only by a decision (shared/brand/README.md)`,
     )
   })
 }
 
-test("the shared language-preference key is the Finisher's", () => {
-  assert.equal(
-    keyIn('shared/core/language-preference.ts'),
-    keyIn('finisher/src/config/languages.ts'),
-  )
+test('the shared language-preference key is the one browsers already hold', () => {
+  assert.equal(keyIn('shared/core/language-preference.ts'), 'uon-video-helper:language')
 })
 
 test('a key that is computed, continued, repeated, commented out, not exported or missing is refused', () => {

@@ -8,6 +8,10 @@
      items the canon record shipped before the migration, in v3's form;
      their why is in the frozen canon decision log (history.md). -->
 
+## Outside the phases — the shared base, the owner's word of 2026-12-24
+
+- VH-260 — the University's colours, logo and Lora, and the language key, read from `../shared/`, this tool's copies deleted; the four builds' logo, font, stylesheet and masters byte for byte as before; a test fails when the logo or font is not found (2026-12-24) — see decisions
+
 ## Outside the phases — pm-skills 5.1.7, the owner's word of 2026-12-23
 
 - REFRESH-517 — the project runs pm-skills 5.1.7, canon's ca80af0, from 5.1.6: the intake verb and the stamp replaced; the JSDoc type check and digest kept, their upkeep now the project's; no hook, setting or signed file touched (2026-12-23) — see decisions

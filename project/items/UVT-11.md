@@ -35,7 +35,7 @@ Open question: None.
 - [The plan's decision, 2026-12-04](../decisions.md)
 - [The brief](../brief.md) and [the rules](../rules.md)
 - [The placeholder lobby](../../lobby/Lobby.tsx)
-- [The Finisher's brand tokens](../../finisher/src/styles/tokens.brand.css), [its languages](../../finisher/src/config/languages.ts) and [its English table](../../finisher/src/i18n/en-GB.ts)
+- [The brand tokens, the Finisher's until UVT-27](../../shared/brand/uon/tokens.css), [its languages](../../finisher/src/config/languages.ts) and [its English table](../../finisher/src/i18n/en-GB.ts)
 - [The Carbon tokens](../../shared/styles/tokens.carbon.css)
 - [WCAG 2.2 AAA](../digests/wcag-2.2-aaa.md), [Carbon](../digests/carbon.md) and [Nielsen](../digests/nielsen.md)
 - [The Xerte framing, read 2026-12-03](../../finisher/project/items/VH-14.md)

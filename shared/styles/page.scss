@@ -145,6 +145,13 @@
     padding: var(--spacing-07) var(--spacing-06) var(--spacing-09);
   }
 
+  // The skip link puts focus here. Where the content is as wide as the window, an outline outside it falls off the
+  // window's sides and on the bands, whose ground can be the outline's own colour: drawn inside it, on the page's
+  // ground, all of it shows (2.4.7). !important, as the theme's rule for every control is.
+  .main:focus-visible {
+    outline-offset: calc(-1 * var(--focus-outline-width)) !important;
+  }
+
   .version {
     margin: 0;
     color: var(--text-secondary);

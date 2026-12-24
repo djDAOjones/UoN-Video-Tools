@@ -277,7 +277,9 @@ export function pageKit({ base, guard }) {
       {
         // The page's order, read and focused, in every form: the band, the content, the note first where there is one,
         // and the footer, each block below the one before or beside it in its row; Tab reaches every control in that
-        // order, the skip link first, drawn whole inside the window, and it leads past the band.
+        // order, the skip link first, drawn whole inside the window, and it leads past the band to the content, whose
+        // outline shows at any width: it is as wide as a narrow window, between two bands of the outline's own colour, so
+        // only an outline inside it is sure to show.
         name: 'page-kit-order',
         method: 'j-order',
         rows: ['1.3.2', '2.4.3'],
@@ -308,10 +310,16 @@ export function pageKit({ base, guard }) {
             }
             await page.locator(SKIP_LINK).focus();
             await page.keyboard.press('Enter');
-            walked.push({ state, ok: same(reached, order) && shown && (await skipped(page)), reached, shown });
+            const led = await skipped(page);
+            const ring = await page.evaluate(() => {
+              const s = getComputedStyle(document.activeElement);
+              return { style: s.outlineStyle, width: parseFloat(s.outlineWidth), offset: parseFloat(s.outlineOffset) };
+            });
+            const inside = ring.style === 'solid' && ring.width >= 2 && ring.offset + ring.width <= 0;
+            walked.push({ state, ok: same(reached, order) && shown && led && inside, reached, shown, led, ring });
           }
           record('1.3.2', read.every((r) => r.inOrder), `each form reads top to bottom: ${JSON.stringify(read)}`);
-          record('2.4.3', walked.every((w) => w.ok), `Tab from the top reached each form's controls in order, the skip link first, whole with its outline, and leading to the content: ${JSON.stringify(walked)}`);
+          record('2.4.3', walked.every((w) => w.ok), `Tab from the top reached each form's controls in order, the skip link first, whole with its outline, and leading to the content, its outline drawn inside it: ${JSON.stringify(walked)}`);
         },
       },
       {

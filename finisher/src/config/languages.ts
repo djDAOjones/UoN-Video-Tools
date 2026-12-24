@@ -39,11 +39,10 @@ export const LANGUAGE_NAMES: Readonly<Record<LanguageTag, string>> = {
  */
 export const LANGUAGES_OFFERED: readonly LanguageTag[] = ['en-GB', 'zh-Hans', 'ms-MY']
 
-/** Where the chosen language is remembered, in this browser only. Nothing about it leaves the device. */
-export const LANGUAGE_PREFERENCE_KEY = 'uon-video-helper:language'
-
 /**
  * Where the video's text language is remembered (VH-132), in this browser
- * only, and only once someone picks one: until then it follows the page's.
+ * only, and only once someone picks one: until then it follows the page's,
+ * which is remembered under the key the University's tools share,
+ * `../shared/core/language-preference.ts` (VH-260).
  */
 export const VIDEO_LANGUAGE_PREFERENCE_KEY = 'uon-video-helper:video-language'

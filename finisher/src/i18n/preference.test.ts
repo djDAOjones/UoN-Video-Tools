@@ -1,12 +1,13 @@
 /**
  * The remembered language (VH-105): read back only when it is still offered,
  * never thrown over by a store that refuses, and kept under the one key the
- * config names — this browser's, and nothing that leaves the device.
+ * University's tools share — this browser's, and nothing that leaves the device.
  */
 
 import { describe, expect, it } from 'vitest'
 
-import { LANGUAGE_PREFERENCE_KEY, type LanguageTag } from '../config/languages'
+import { LANGUAGE_PREFERENCE_KEY } from '../../../shared/core/language-preference'
+import type { LanguageTag } from '../config/languages'
 import { readLanguagePreference, writeLanguagePreference } from './preference'
 
 const ALL: readonly LanguageTag[] = ['en-GB', 'zh-Hans', 'ms-MY']
@@ -62,7 +63,7 @@ describe('reading the remembered language', () => {
 })
 
 describe('remembering the language', () => {
-  it('reads back what it wrote, under the config’s key, and the latest choice wins', () => {
+  it('reads back what it wrote, under the shared key, and the latest choice wins', () => {
     const store = memoryStore()
     writeLanguagePreference(store, 'ms-MY')
     expect(store.entries.get(LANGUAGE_PREFERENCE_KEY)).toBe('ms-MY')
