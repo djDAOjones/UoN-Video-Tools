@@ -7,6 +7,7 @@
 //   @use '<path>/shared/styles/carbon-theme' as carbon;   // first: it configures Carbon, which can be done once
 //   @use '@carbon/react/scss/components/<each it renders>';
 //   @include carbon.theme('.<its band's class>');
+//   @include carbon.buttons('.<its band's class>');       // where it loads Carbon's button
 //
 // Loading this file writes Carbon's own reset, layout tokens and the skip link's styles, and nothing of the kit's: the
 // rules here are a mixin, because they outrank some of Carbon's only by coming later, the skip link's at equal weight,
@@ -162,5 +163,25 @@ $roles: (
       animation: none !important;
       transition: none !important;
     }
+  }
+}
+
+/// Carbon's buttons in the tool's interactive roles and at the 44 px target, for a page that loads `components/button`.
+/// No secondary button is mapped: Carbon's fixed greys under it would carry the dark scheme's dark text at under 7:1.
+/// @param {String} $band - the band's selector, as `theme` takes it
+@mixin buttons($band) {
+  :root,
+  #{$band} {
+    --cds-button-primary: var(--interactive);
+    --cds-button-primary-hover: var(--interactive-hover);
+    --cds-button-primary-active: var(--interactive-active);
+    --cds-button-tertiary: var(--interactive);
+    --cds-button-tertiary-hover: var(--interactive-hover);
+    --cds-button-tertiary-active: var(--interactive-active);
+  }
+
+  // Carbon's medium button is 40 px high (WCAG 2.5.5).
+  .cds--btn {
+    min-block-size: var(--target-min);
   }
 }

@@ -76,6 +76,7 @@
 **Assumption:** UVT-25.A2 — the proof page's greys are a copy of Name Graphics' neutral ones until UVT-28 brings that pack to `shared/brand/` — undo: import the pack there.
 **Assumption:** UVT-25.A3 — the header is one slot, the logo first, so a tool passes an image or a drawing — undo: a logo argument of its own.
 **Assumption:** UVT-25.A4 — the segmented choice comes in stage 3, not 4, since the language switcher is made of it — undo: none needed.
+**Assumption:** UVT-25.A5 — a notice is Name Graphics' and the Finisher's plain region with a rail, in four kinds, not Carbon's notification as RE in Schools draws it: that brings an icon and a live region of its own, where the kit's status line alone speaks — undo: draw `InlineNotification` in `notice.tsx`.
 **Supersedes:** none
 **Deferred:** none
 

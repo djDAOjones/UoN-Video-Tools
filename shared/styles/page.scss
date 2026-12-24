@@ -1,5 +1,5 @@
-// The page's own styles for the page kit (UVT-25): its base, and the frame `ui/page-frame.tsx` draws. From Name
-// Graphics' `src/styles/app.css` at `bc59d30f`.
+// The page's own styles for the page kit (UVT-25): its base, and a mixin for each part in `ui/` that draws more than
+// Carbon's. From Name Graphics' `src/styles/app.css` at `bc59d30f`; the question's from RE in Schools' at `894ffb77`.
 //
 // Mixins, included after the Carbon theme's (`carbon-theme.scss`), since these rules win where both set a property only
 // by coming later. Every colour is a role and every length a token, the tool's and `tokens.carbon.css`'s; none is named
@@ -53,6 +53,12 @@
   h2 {
     font-family: var(--font-heading);
     font-weight: var(--type-weight-heading);
+  }
+
+  // A link in running text. The browser's own colours follow the scheme, but its dark one misses 7:1 on a panel (1.4.6).
+  a {
+    color: var(--interactive);
+    text-decoration: underline;
   }
 
   // The page's name, on the content's left edge: Carbon's heading-04.
@@ -146,5 +152,203 @@
     font-weight: var(--type-weight-body);
     line-height: var(--line-height-body);
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/// One choice among a few (`ui/choice.tsx`): buttons in a row, the chosen one filled.
+@mixin choice {
+  :root {
+    --underline-offset: 0.2em;
+  }
+
+  .segmented {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .segmented > legend {
+    padding: 0;
+    font-weight: var(--type-weight-emphasis);
+  }
+
+  .segments {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .segment {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--target-min);
+    margin: 0;
+    padding: var(--spacing-03) var(--spacing-05);
+    border: var(--border-width) solid var(--interactive);
+    background: transparent;
+    color: var(--interactive);
+    font: inherit;
+    font-size: var(--type-body-compact);
+    font-weight: var(--type-weight-emphasis);
+    cursor: pointer;
+  }
+
+  .segment + .segment {
+    margin-inline-start: calc(-1 * var(--border-width));
+  }
+
+  // The chosen one is filled and underlined: the fill is colour, which forced colours take away, so the line marks it
+  // too, wherever focus is.
+  .segment[aria-current='true'] {
+    background: var(--interactive);
+    color: var(--text-on-interactive);
+    text-decoration: underline;
+    text-decoration-thickness: var(--focus-width);
+    text-underline-offset: var(--underline-offset);
+  }
+
+  // The outline crosses its neighbours, and a chosen one is filled in the outline's own colour, so the focused button
+  // rises over them with a ring of the ground beyond the outline, which keeps it seen.
+  .segment:focus-visible {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-outline-width)) var(--layer-00);
+  }
+
+  // Held down, each takes the other's look, so the press shows whichever is pressed; both pairs are the resting ones.
+  .segment:active {
+    background: var(--interactive);
+    color: var(--text-on-interactive);
+  }
+
+  .segment[aria-current='true']:active {
+    background: transparent;
+    color: var(--interactive);
+  }
+
+  // Forced colours take a fill away, so the segments paint themselves in the theme's system colours, never a token: each
+  // a button, the chosen one the theme's chosen pair, the held one inverted, the ring beyond the outline its ground.
+  @media (forced-colors: active) {
+    .segment {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background: ButtonFace;
+      color: ButtonText;
+    }
+
+    .segment[aria-current='true'] {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .segment:active {
+      border-color: ButtonText;
+      background: ButtonText;
+      color: ButtonFace;
+    }
+
+    .segment[aria-current='true']:active {
+      border-color: Highlight;
+      background: HighlightText;
+      color: Highlight;
+    }
+
+    .segment:focus-visible {
+      box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-outline-width)) Canvas;
+    }
+  }
+}
+
+/// The language switcher (`ui/language-switcher.tsx`), over `choice`: its status, and its label beside the buttons where
+/// there is room.
+@mixin language-switcher {
+  .language-status {
+    margin: 0;
+    font-size: var(--type-body-compact);
+  }
+
+  .language-status:not(:empty) {
+    margin-block-start: var(--spacing-03);
+  }
+
+  @media (min-width: 34rem) {
+    .language-switcher > legend {
+      float: left;
+      display: flex;
+      align-items: center;
+      min-height: var(--target-min);
+      margin: 0 var(--spacing-04) 0 0;
+    }
+  }
+}
+
+/// A notice (`ui/notice.tsx`), the machine-translation note among them: a rail on its edge, its words carrying the kind.
+@mixin notice {
+  .notification {
+    margin: 0 0 var(--spacing-07);
+    padding: var(--spacing-05);
+    border: var(--border-width) solid var(--border-subtle);
+    border-left: var(--rail-width) solid var(--interactive);
+    background: var(--layer-01);
+  }
+
+  .notification[data-kind='success'] {
+    border-left-color: var(--support-success);
+  }
+
+  .notification[data-kind='warning'] {
+    border-left-color: var(--support-warning);
+  }
+
+  .notification[data-kind='error'] {
+    border-left-color: var(--support-error);
+  }
+
+  .notification p {
+    margin: 0 0 var(--paragraph-spacing);
+  }
+
+  .notification p:last-child {
+    margin-bottom: 0;
+  }
+
+  .notification-title {
+    font-weight: var(--type-weight-heading);
+  }
+
+  .notification a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+  }
+}
+
+/// The keep-or-discard question (`ui/question.tsx`): on the layer, marked by the interactive rail.
+@mixin question {
+  .question {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--dialog-width);
+    padding: var(--spacing-05);
+    border-inline-start: var(--rail-width) solid var(--interactive);
+    background: var(--layer-01);
+  }
+
+  .question > p {
+    margin: 0 0 var(--paragraph-spacing);
+  }
+
+  .question-title {
+    font-weight: var(--type-weight-emphasis);
+  }
+
+  .question-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-05);
   }
 }

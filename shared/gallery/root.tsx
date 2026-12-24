@@ -7,12 +7,20 @@ import './gallery.scss'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
+import { DEFAULT_LANGUAGE } from '../core/language/languages'
 import { Gallery } from './gallery'
+import { WORDS } from './words'
 
 const root = document.getElementById('root')
 if (root === null) throw new Error('index.html has no #root')
+
+// The address chooses the page's form: `?plain`, and `?lang=` with a language's tag.
+const query = new URLSearchParams(window.location.search)
+const asked = query.get('lang')
+const opensIn = Object.keys(WORDS).find((tag): tag is keyof typeof WORDS => tag === asked)
+
 createRoot(root).render(
   <StrictMode>
-    <Gallery plain={new URLSearchParams(window.location.search).has('plain')} />
+    <Gallery plain={query.has('plain')} opensIn={opensIn ?? DEFAULT_LANGUAGE} />
   </StrictMode>,
 )
