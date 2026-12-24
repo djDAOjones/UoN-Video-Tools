@@ -38,6 +38,8 @@ export function Dialog({ isOpen, title, children, actions, closeLabel, opener, o
   const titleId = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  // Whether a press is under way in it, which gives focus between its two halves.
+  const isPressing = useRef(false)
 
   // The newest ones, so a tool that passes new objects each time does not close the dialog and open it again.
   const newest = useRef({ opener, onClose })
@@ -58,12 +60,17 @@ export function Dialog({ isOpen, title, children, actions, closeLabel, opener, o
       if (!element.open) flushSync(() => newest.current.onClose())
     })
     closing.observe(element, { attributeFilter: ['open'] })
+    // Marked for `showModal()` to begin on it: with focus on the first field first, Firefox scrolls down to that field
+    // later, and in a short window leaves the heading out of view. Not by React's `autoFocus`, which draws no attribute.
+    heading.current?.setAttribute('autofocus', '')
     element.showModal()
     heading.current?.focus()
     // Closed before it leaves the page, too, since focus is given back only by closing; by the tool's word, so no news to it.
     return () => {
       closing.disconnect()
       element.close()
+      // A press cut short by the closing ends outside it, unheard.
+      isPressing.current = false
     }
   }, [isOpen])
 
@@ -74,13 +81,39 @@ export function Dialog({ isOpen, title, children, actions, closeLabel, opener, o
     onClose()
   }
 
-  /** Brings all of a control into view as it takes focus by key: in a short window Safari shows a field's words and leaves its edges cut (2.4.12). */
-  const focused = ({ target }: FocusEvent) => {
-    if (target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest' })
+  /**
+   * Brings all of a control into view as it takes focus by key: in a short window Safari shows a field's words and
+   * leaves its edges cut (2.4.12). Never under a press, which would then miss what it was aimed at. Moved by what is
+   * cut and by its own scroll margin, or as much of that as fits: the browser's `scrollIntoView` counts the whole
+   * margin, and so cuts a control nearly as tall as the dialog. A taller one is left to the browser.
+   */
+  const focused = ({ target, currentTarget }: FocusEvent<HTMLDialogElement>) => {
+    if (isPressing.current || !target.matches(':focus-visible')) return
+    const control = target.getBoundingClientRect()
+    const top = currentTarget.getBoundingClientRect().top + currentTarget.clientTop
+    const bottom = top + currentTarget.clientHeight
+    const spare = (currentTarget.clientHeight - control.height) / 2
+    if (spare < 0) return
+    const room = Math.min(spare, parseFloat(getComputedStyle(target).scrollMarginBlockStart) || 0)
+    if (control.top - room < top) currentTarget.scrollTop += control.top - room - top
+    else if (control.bottom + room > bottom) currentTarget.scrollTop += control.bottom + room - bottom
   }
 
   return (
-    <Section as="dialog" ref={dialog} className="dialog" aria-labelledby={titleId} onCancel={cancelled} onFocus={focused}>
+    <Section
+      as="dialog"
+      ref={dialog}
+      className="dialog"
+      aria-labelledby={titleId}
+      onCancel={cancelled}
+      onMouseDownCapture={() => {
+        isPressing.current = true
+      }}
+      onMouseUpCapture={() => {
+        isPressing.current = false
+      }}
+      onFocus={focused}
+    >
       {isOpen && (
         <>
           <Heading ref={heading} id={titleId} className="dialog-title" tabIndex={-1}>

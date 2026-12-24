@@ -50,6 +50,17 @@ const tabOn = async (page, key) => {
   }, CLOSE_BUTTON);
 };
 
+// Where a control stands once the page is still, against the part of the dialog that shows what it holds, inside its
+// border: how much of it is cut above and below, in px, none where it is whole.
+const cutOf = (page, selector) => page.evaluate(async ([dialog, control]) => {
+  for (let i = 0; i < 2; i += 1) await new Promise((resolve) => { window.requestAnimationFrame(resolve); });
+  const element = document.querySelector(dialog);
+  const top = element.getBoundingClientRect().top + element.clientTop;
+  const r = document.querySelector(control).getBoundingClientRect();
+  return { isOn: document.activeElement === document.querySelector(control), above: Math.max(0, top - r.top), below: Math.max(0, r.bottom - top - element.clientHeight), top: r.top, left: r.left };
+}, [DIALOG, selector]);
+const isWhole = ({ isOn, above, below }) => isOn && above < 0.5 && below < 0.5;
+
 // What is not as the open dialog has it, in words; none where all is well.
 const faults = (page) => page.evaluate(([dialog, heading]) => {
   const wrong = [];
@@ -239,6 +250,65 @@ export const dialog = ({ path, setup, tabKey, focused, says, said, same }) => ({
         record('2.1.2', isBack(left), `Escape leaves the dialog: ${JSON.stringify(left)}`);
         record('2.4.3', isOpen(opened) && inOrder && behind.length === 0 && isBack(left), `focus goes to the heading, to each control in turn and to nothing behind, and back to what opened it: ${evidence}`);
         expect(obscured, `each control is whole in view at 320 by 256 px: ${evidence}`).toEqual([]);
+      },
+    },
+    {
+      // In the same short window: the dialog opens at its top, its heading whole in view, by a press and by a key, though its
+      // field is out of view below; a field pressed while its foot is out of view stays under the pointer, so a double press
+      // takes the word it was aimed at; and a field nearly as tall as the dialog is whole in view when Tab comes to it,
+      // from above and from below, though a press before was cut short. The tall field is put in here, since the proof page has none.
+      name: 'page-kit-dialog-field-in-view',
+      method: 'keyboard',
+      rows: ['2.4.3'],
+      run: async ({ page, open, record, expect }) => {
+        await page.setViewportSize({ width: 320, height: 256 });
+        await open('page-kit-dialog');
+        await page.locator(OPENER).click();
+        const byPress = await cutOf(page, HEADING);
+        await page.locator(FIELD).fill(TYPED);
+        await page.keyboard.press('Escape');
+        await page.locator(OPENER).click();
+        const byPressAgain = await cutOf(page, HEADING);
+        await page.evaluate(([dialog, control]) => {
+          const element = document.querySelector(dialog);
+          const foot = element.getBoundingClientRect().top + element.clientTop + element.clientHeight;
+          element.scrollTop += document.querySelector(control).getBoundingClientRect().bottom - foot - 12;
+        }, [DIALOG, FIELD]);
+        const before = await cutOf(page, FIELD);
+        const [x, y] = [before.left + 28, before.top + 24];
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        const pressed = await cutOf(page, FIELD);
+        await page.mouse.up();
+        await page.mouse.down({ clickCount: 2 });
+        await page.mouse.up({ clickCount: 2 });
+        const taken = await page.locator(FIELD).evaluate((field) => field.value.slice(field.selectionStart, field.selectionEnd));
+        // A press on the dialog's own edge that Escape cuts short, let go over the page: the dialog never hears its end.
+        await page.mouse.move(20, 128);
+        await page.mouse.down();
+        await page.keyboard.press('Escape');
+        await page.mouse.up();
+        const cutShort = await look(page);
+
+        await page.locator(OPENER).press('Enter');
+        const byKey = await cutOf(page, HEADING);
+        await page.evaluate((heading) => {
+          const tall = Object.assign(document.createElement('textarea'), { id: 'a-tall-field' });
+          tall.style.cssText = 'display: block; box-sizing: border-box; block-size: 210px; inline-size: 100%; margin: 0';
+          document.querySelector(heading).after(tall);
+        }, HEADING);
+        await page.keyboard.press(tabKey(page));
+        const fromAbove = await cutOf(page, '#a-tall-field');
+        await page.keyboard.press(tabKey(page));
+        const next = await cutOf(page, FIELD);
+        await page.keyboard.press(`Shift+${tabKey(page)}`);
+        const fromBelow = await cutOf(page, '#a-tall-field');
+        const evidence = JSON.stringify({ byPress, byPressAgain, before, pressed, taken, cutShort, byKey, fromAbove, next, fromBelow });
+        record('2.4.3', fromAbove.isOn && next.isOn && fromBelow.isOn, `Tab goes to each field in turn, and back: ${evidence}`);
+        expect([before.isOn, before.below > 11, isBack(cutShort)], `the field is not on, its foot out of view, to begin with, and Escape closes the dialog during a press: ${evidence}`).toEqual([false, true, true]);
+        expect.soft([byPress, byPressAgain, byKey].map(isWhole), `it opens with its heading whole in view: ${evidence}`).toEqual([true, true, true]);
+        expect.soft([pressed.isOn, Math.abs(pressed.top - before.top) < 1, taken.trim()], `a pressed field stays under the pointer: ${evidence}`).toEqual([true, true, 'Week']);
+        expect.soft([fromAbove, next, fromBelow].map(isWhole), `a field Tab comes to is whole in view: ${evidence}`).toEqual([true, true, true]);
       },
     },
     {
