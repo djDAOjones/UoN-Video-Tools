@@ -245,7 +245,7 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
       rows: ['2.5.1', '2.5.7'],
       run: async ({ page, open, record, pointer }) => {
         const isTouch = await page.evaluate(() => navigator.maxTouchPoints > 0);
-        const isChromium = page.context().browser()?.browserType().name() === 'chromium';
+        const [isChromium, isFirefox] = ['chromium', 'firefox'].map((name) => page.context().browser()?.browserType().name() === name);
         const seen = [];
         const ways = [['the run\'s pointer', () => pointer], ...(isChromium ? [['a finger', () => finger(page)]] : [])];
         for (const [way, make] of ways) {
@@ -309,7 +309,7 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
 
           // A page that holds whole seconds, and takes the focus each time it is told of a move: a key is one change, a drag
           // of one move another and a drag of two moves a third, none before it is let go, each told by the time the page
-          // holds.
+          // holds. Firefox moves a handle no further once its focus is gone, so its drag of two rests where the first took it.
           await open('page-kit-trim-range');
           await page.evaluate(() => window.dispatchEvent(new Event('gallery-round')));
           await page.locator(START).press('ArrowRight');
@@ -324,7 +324,7 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
             const before = await now();
             await release(page, () => by.up());
             got = await now();
-            const ends = Math.floor(moves.at(-1));
+            const ends = Math.floor(isFirefox ? moves[0] : moves.at(-1));
             note(`and a drag of ${moves.length}, once`, before.commits === count - 1 && Number.isInteger(got.start) && near(got.start, ends, 1 + within) && got.commits === count && got.last === `start at ${got.start}`, { before, got });
           }
           await open('page-kit-trim-range');
