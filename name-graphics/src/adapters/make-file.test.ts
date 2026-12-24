@@ -6,7 +6,7 @@
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { fileNameOf, type EncodeAnswer } from '../core/encode-job'
+import { fileNameOf } from '../core/encode-job'
 import type { GraphicDrawing } from '../core/graphic-drawing'
 import { makeFile, type FileRequest } from './make-file'
 
@@ -39,13 +39,14 @@ class StandInWorker extends EventTarget {
   terminate(): void {
     this.ended = true
   }
-  answer(data: EncodeAnswer): void {
+  answer(data: unknown): void {
     this.dispatchEvent(new MessageEvent('message', { data }))
   }
 }
 
 const drawn: string[] = []
-const PICTURE = { picture: 'pixels' }
+let closed = 0
+const PICTURE = { picture: 'pixels', close: () => void (closed += 1) }
 const surface = {
   save: () => undefined, restore: () => undefined, fillRect: () => undefined,
   scale: (x: number) => void drawn.push(`scale ${x}`),
@@ -56,6 +57,7 @@ let gives: typeof surface | null = surface
 beforeEach(() => {
   StandInWorker.all.length = 0
   drawn.length = 0
+  closed = 0
   gives = surface
   vi.stubGlobal('Worker', StandInWorker)
   vi.stubGlobal('OffscreenCanvas', class {
@@ -122,6 +124,30 @@ it('tells a failure once: the worker\'s own, a worker that breaks, or a graphic 
   expect([broken.told, broken.worker?.ended]).toEqual([[['failed', 'worker error']], true])
   gives = null
   expect((await making()).told).toEqual([['failed', 'Error']])
+})
+
+it.each([
+  [null], ['done'], [{ type: 'other' }], [{ type: 'done' }], [{ type: 'done', file: new ArrayBuffer(0) }],
+  [{ type: 'progress', share: Number.NaN }], [{ type: 'progress', share: 2 }], [{ type: 'failure', why: 'other', cause: 'x' }],
+])('ends the job as a failure on an answer it cannot read, never as a file: %j', async (answer) => {
+  const { told, worker } = await making()
+  worker?.answer(answer)
+  worker?.answer({ type: 'done', file: new ArrayBuffer(3) })
+  expect(told).toEqual([['failed', 'unknown answer']])
+  expect(worker?.ended).toBe(true)
+})
+
+it('lets the picture go where the worker cannot be sent it, and sends no more than the order', async () => {
+  vi.spyOn(StandInWorker.prototype, 'postMessage').mockImplementationOnce(() => {
+    throw new DOMException('no', 'DataCloneError')
+  })
+  const { told, worker } = await making()
+  expect([told, closed, worker?.ended]).toEqual([[['failed', 'DataCloneError']], 1, true])
+  const carrying = { ...REQUEST, timing: { ...REQUEST.timing, name: 'Zqname' } }
+  makeFile(carrying, { onProgress: vi.fn(), onFile: vi.fn(), onFailure: vi.fn() })
+  await Promise.resolve()
+  expect(StandInWorker.all.at(-1)?.sent[0]?.[0]).toMatchObject({ timing: REQUEST.timing })
+  expect(JSON.stringify(StandInWorker.all.at(-1)?.sent)).not.toContain('Zq')
 })
 
 it('names a file by what it is and its size', () => {

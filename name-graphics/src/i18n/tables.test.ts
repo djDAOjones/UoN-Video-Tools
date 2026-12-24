@@ -84,7 +84,9 @@ describe('the English table', () => {
       'graphic.make.again',
       'graphic.make.cancelled',
       'graphic.make.failed',
+      'graphic.make.failedLarge',
       'graphic.make.noEncoder',
+      'graphic.make.noEncoderLarge',
       'graphic.make.problems',
     ])
     for (const { key, english: text } of english) expect(text.trim(), key).not.toBe('')

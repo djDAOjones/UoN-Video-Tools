@@ -25,6 +25,30 @@ export type EncodeAnswer =
   | { readonly type: 'failure'; readonly why: EncodeFailure; readonly cause: string }
 
 /**
+ * A worker's message as the answer it is, or null for anything else, so a
+ * broken answer ends the job as a failure and is never saved as a file.
+ *
+ * @param data - The message, of any shape.
+ * @returns The answer, or null.
+ */
+export function readAnswer(data: unknown): EncodeAnswer | null {
+  if (typeof data !== 'object' || data === null || !('type' in data)) return null
+  if (data.type === 'progress' && 'share' in data) {
+    const { share } = data
+    return typeof share === 'number' && share >= 0 && share <= 1 ? { type: 'progress', share } : null
+  }
+  if (data.type === 'done' && 'file' in data) {
+    const { file } = data
+    return file instanceof ArrayBuffer && file.byteLength > 0 ? { type: 'done', file } : null
+  }
+  if (data.type === 'failure' && 'why' in data && 'cause' in data) {
+    const { why, cause } = data
+    return (why === 'no-encoder' || why === 'failed') && typeof cause === 'string' ? { type: 'failure', why, cause } : null
+  }
+  return null
+}
+
+/**
  * The name a file is saved under: what it is and its size, never the
  * person's name, which a downloads list would show.
  *

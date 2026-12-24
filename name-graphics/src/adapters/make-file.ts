@@ -4,7 +4,7 @@
  * makes the video or the still. The words go no further than the drawing.
  */
 
-import type { EncodeAnswer, EncodeFailure, EncodeOrder } from '../core/encode-job'
+import { readAnswer, type EncodeFailure, type EncodeOrder } from '../core/encode-job'
 import type { GraphicDrawing } from '../core/graphic-drawing'
 import { drawGraphic } from './draw-graphic'
 
@@ -58,19 +58,29 @@ export function makeFile(request: FileRequest, events: FileEvents): () => void {
   const fail = (why: EncodeFailure, cause: string): void => settle(() => events.onFailure(why, cause))
 
   const start = (): void => {
-    const picture = pictureOf(request)
+    const { output, frameRate } = request
+    const { fadeInSeconds, heldSeconds, fadeOutSeconds } = request.timing
     const started = new Worker(new URL('../workers/encode.worker.ts', import.meta.url), { type: 'module' })
     worker = started
     started.addEventListener('error', () => fail('failed', 'worker error'))
     started.addEventListener('messageerror', () => fail('failed', 'unreadable message'))
-    started.addEventListener('message', ({ data }: MessageEvent<EncodeAnswer>) => {
+    started.addEventListener('message', ({ data }: MessageEvent<unknown>) => {
       if (over) return
-      if (data.type === 'progress') events.onProgress(data.share)
-      else if (data.type === 'failure') fail(data.why, data.cause)
-      else settle(() => events.onFile(new Blob([data.file], { type: TYPES[request.output] })))
+      const answer = readAnswer(data)
+      if (answer === null) fail('failed', 'unknown answer')
+      else if (answer.type === 'progress') events.onProgress(answer.share)
+      else if (answer.type === 'failure') fail(answer.why, answer.cause)
+      else settle(() => events.onFile(new Blob([answer.file], { type: TYPES[output] })))
     })
-    const { output, timing, frameRate } = request
-    started.postMessage({ picture, output, timing, frameRate } satisfies EncodeOrder<ImageBitmap>, [picture])
+    const picture = pictureOf(request)
+    try {
+      // Field by field, so nothing a caller's objects carry besides crosses to the worker.
+      const order: EncodeOrder<ImageBitmap> = { picture, output, timing: { fadeInSeconds, heldSeconds, fadeOutSeconds }, frameRate }
+      started.postMessage(order, [picture])
+    } finally {
+      // Moved, it is the worker's and this does nothing; not moved, it would hold a frame's memory.
+      picture.close()
+    }
   }
   // A graphic that cannot be drawn, or a worker that cannot be made or sent to, is a failure like any other, told
   // after this has returned.

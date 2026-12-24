@@ -12,6 +12,8 @@ function answer(message: EncodeAnswer): void {
   postMessage(message, message.type === 'done' ? [message.file] : [])
 }
 
+addEventListener('messageerror', () => answer({ type: 'failure', why: 'failed', cause: 'unreadable order' }))
+
 addEventListener(
   'message',
   ({ data }: MessageEvent<EncodeOrder<ImageBitmap>>) => {

@@ -87,7 +87,9 @@ export const WHERE: Readonly<Record<string, string>> = {
   'graphic.make.again': 'Step 3, after the form is changed once a graphic has been made',
   'graphic.make.cancelled': 'Step 3, after the person stops the work, shown and read out by screen readers',
   'graphic.make.failed': 'Step 3, when the work fails, shown and read out by screen readers',
+  'graphic.make.failedLarge': 'Step 3, when the work fails at the larger size, shown and read out by screen readers',
   'graphic.make.noEncoder': 'Step 3, when the browser cannot make a transparent video, shown and read out by screen readers',
+  'graphic.make.noEncoderLarge': 'Step 3, when the browser cannot make a transparent video at the larger size, shown and read out by screen readers',
   'graphic.make.problems': 'Step 3, the heading over a list of links to the fields with a problem, after the main button is pressed',
 }
 
@@ -117,8 +119,10 @@ export const NOTES: Readonly<Record<string, string>> = {
   'graphic.make.ready': 'MB is megabytes, the size of the file.',
   'graphic.make.saveVideo': 'A button, so short.',
   'graphic.make.saveStill': 'A button, so short.',
-  'graphic.make.failed': 'HD is the name of the button for the smaller size: keep it as it is.',
-  'graphic.make.noEncoder': 'HD is the name of the button for the smaller size, and Chrome of a web browser: keep both as they are.',
+  'graphic.make.again': 'A file already saved is not touched.',
+  'graphic.make.failedLarge': 'HD is the name of the button for the smaller size: keep it as it is.',
+  'graphic.make.noEncoder': 'Chrome is the name of a web browser: keep it as it is.',
+  'graphic.make.noEncoderLarge': '4K and HD are the names of the two buttons for the size, and Chrome of a web browser: keep them as they are.',
   'graphic.make.problems': 'A heading, so no full stop. The list may hold one problem or several.',
 }
 
