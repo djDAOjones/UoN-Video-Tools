@@ -23,7 +23,7 @@ The kit gains the pair once, for both.
 
 Updated: 2026-12-24
 
-Next step: once UVT-25's stage 5 has landed, the handles, from the Finisher's.
+Next step: the browser run read and its faults mended, Codex's recheck, then the lines for the common files and the hand-over to the lander.
 
 Open question: None.
 
@@ -42,3 +42,6 @@ Open question: None.
 - 2026-12-24 — The Finisher's whole Trim step also needs UVT-40's field, which shows help and problem together. The handles alone do not.
 - 2026-12-24 — Trap: Carbon's two-handle `Slider` speaks no time for its upper handle, has 24 by 16 px handles, cannot hold an exact time, has no Page, Home or End keys, reads a typed `1:05.5` as 1, and corrects values in English.
 - 2026-12-24 — Whichever of this item and UVT-43 lands first brings dragging into the kit: see UVT-43's Notes for the lines it hands over.
+- 2026-12-24 — Built: `shared/ui/trim-range.tsx`, the two handles in lanes above and below one bar; `shared/ui/trim-range-times.ts`, the Finisher's general routines with every case of their tests, its settings now arguments, and the handles' reach, which its page worked out twice.
+- 2026-12-24 — For whoever takes it up: `onMove` comes at every step of a drag and at each key, before `onCommit`, which comes once; the tool holds the two times and gives them back. The handles' ids are `<id>-start` and `<id>-end`, the words' `<id>-helper-text`. `locked` is the reason, and its presence locks both. While there is no video, lock it with a length of nought.
+- 2026-12-24 — For the Finisher: `trimHandleText`, `trimSummary`, `trimProblemText` and `trimRangeFor` stay there; its handle's words are `says`. Its own trim keeps working unchanged until it switches.

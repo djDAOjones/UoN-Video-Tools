@@ -34,6 +34,15 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-44 — The kit's trim range has the start's handle above its bar and the end's below
+
+**Decision:** `shared/ui/trim-range.tsx` draws two of the browser's own range inputs, each in a lane of its own, the start's above one bar and the end's below it. The Finisher's general trim routines, with their tests, are in `trim-range-times.ts` beside it, each setting an argument. Because laid over each other, as the Finisher's two are, one handle hides the other where they meet.
+**Rationale:** Read in the Finisher at `ca50fd31`: past half way it raises the start's handle, so one of the two is always partly covered, its target under 44 px. In lanes each is whole and reachable wherever it stands, and its focus ring goes round all of its input. A press on a lane away from its handle does nothing, as in the Finisher, so a finger scrolling the page moves nothing. A tool hears each move, with where the handle came to rest, and one change when a drag is let go or at each key; a drag the browser takes away is a change too, so a page never keeps an old verdict beside a new time. The routines are a file without React, so the Finisher can take them before its page is rebuilt; its sentences and the rule its worker shares stay there. Not Carbon's slider: it speaks no time for its upper handle and cannot hold an exact one. Digest rules applied: wcag-2.2-aaa 2.4.12, 2.4.13, 2.5.5 and 2.5.7; carbon, a custom control with its reason; house-conventions, a shared module's test beside it.
+**Assumption:** UVT-44.A1 — two lanes, which look unlike today's Finisher, the end's label under its own at the far side — undo: the rows in `styles/parts/trim-range.scss`, the handles then hiding each other again.
+**Assumption:** UVT-44.A2 — a locked range is disabled, so Tab passes over it, as the kit's other locked controls; its reason is words on the page — undo: `aria-disabled` in place of `disabled`, and each move refused.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-26 — RE in Schools' last three controls are the kit's, and the snapshots change at them
 
 **Decision:** RE in Schools' checkboxes, subtitle and progress bar are the page kit's, which closes the item; its reviewed snapshots change at the help under Announce progress and the bar's name and share, the same words now paragraphs, and at the subtitle, whose empty alert is gone, though the item's criterion allowed a change only at a notice; and the status line says what is wrong with a subtitle, as Carbon's field did. Because the kit's parts have other elements and make no sound.
