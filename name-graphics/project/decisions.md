@@ -19,6 +19,18 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-8 — The gate opens every brand pack's page, and a pack's logo is drawn inline so it can be measured
+
+**Decision:** `npm run a11y` builds and opens each branded page beside the neutral one, in sixteen states, and the page draws a pack's logo inline, as one path from the pack's own file in the band's text colour, not as an image. Because the statement will speak of the University's page, and the gate cannot measure an image's contrast.
+
+**Rationale:** The whole gate run with the logo still an image, 2026-12-24, had nine failures and one check not run, all of the logo: 1.4.11 did not run in any of the sixteen branded states ("img.brand-logo: a raster or canvas graphic, not measured"); in the eight light ones the white logo vanished with colours forced, white on the system's white; and in one dark one it was missing when the landscape check looked, perhaps not yet loaded. The drawing is the lobbies' (the parent's UVT-11, `lobbyLogo` in `scripts/build-lobby.mjs`), of the same file byte for byte, whose one path was checked there against the file's render; `test/brand-logo.test.ts` holds it to that file and refuses one it would change. Its name, height and inset stand, held in the browser by the journey `brand-logo` at 1280 and 320 px. With colours forced the logo takes the person's own text colour. This touches the brand's rule that the logo is "never redrawn, recoloured or cropped" (`brands/uon/README.md`): its file is unchanged and it is white on the blue as before, but the page joins the file's shapes into one path, and forced colours recolour it. The parent decided the same for the lobbies (UVT-11, step 4, 2026-12-04); the owner has not been asked for this page. A VoiceOver journey for each pack's logo is declared, first heard at the attended run (wishes VNG-2.1, VNG-15.6). The digest rule applied: wcag-2.2-aaa, contrast.
+
+**Assumption:** VNG-8.A3 — a pack's logo is drawn inline as one path, not as an image, and takes the person's colours where the browser forces them, for the owner to review against the brand's rule on the logo — undo: restore `src/ui/brand.ts` and its line in `src/ui/App.tsx`, and give the gate another measure of the logo's contrast.
+
+**Deferred:** none
+
+**Supersedes:** none
+
 ## 2026-12-24 — VNG-18 — VNG-18 ships: the accessibility run four at once, in about a quarter of its time
 
 **Decision:** VNG-18 ships, its criteria met: `WORKERS` in `tests/a11y/playwright.config.ts` is 4, the one place it is set, and `progress-quiet-and-stop` holds its stand-in at 60% until the box is off. Because three whole runs gave a one-worker run's 304 results and 115 rows in 142 to 144 s, not 551.
