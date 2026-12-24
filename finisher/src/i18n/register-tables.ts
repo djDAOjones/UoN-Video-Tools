@@ -18,7 +18,7 @@
 
 import type { LanguageTag } from '../config/languages'
 import { STAFF_ONLY_KEYS, STAFF_WORDS } from '../config/staff-words'
-import { placeholdersOf } from './compile'
+import { placeholdersOf } from '../../../shared/core/language/compile'
 import type { Messages } from './index'
 import staffMalay from '../../../shared/i18n/tables/finisher-staff.ms-MY.json'
 import staffChinese from '../../../shared/i18n/tables/finisher-staff.zh-Hans.json'

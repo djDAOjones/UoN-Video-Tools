@@ -10,7 +10,7 @@
  */
 
 import { DEFAULT_LANGUAGE, type LanguageTag } from '../config/languages'
-import { compile, type Compiled, type Shape } from './compile'
+import { compile, type Compiled, type Shape } from '../../../shared/core/language/compile'
 import { enGB } from './en-GB'
 import { fromRegister, LANGUAGE_META, MACHINE_TRANSLATED, REGISTER_TABLES } from './register-tables'
 

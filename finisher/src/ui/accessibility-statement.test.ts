@@ -23,10 +23,10 @@ import {
   WAVE_CHECK_DATE,
 } from '../config/accessibility'
 import { FEEDBACK_ADDRESS } from '../config/feedback'
-import { compile } from '../i18n/compile'
+import { compile } from '../../../shared/core/language/compile'
 import type { enGB } from '../i18n/en-GB'
 import { LANGUAGE_TABLES } from '../i18n/index'
-import { dateFormatter } from '../i18n/intl'
+import { dateFormatter } from '../../../shared/core/language/intl'
 import { fragmentOpensStatement, messageParts, STATEMENT_ID } from './accessibility-statement'
 
 const markup = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')

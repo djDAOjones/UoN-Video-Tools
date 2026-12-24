@@ -157,7 +157,7 @@ import {
   setLanguage,
   t,
 } from './i18n'
-import { unitFormatter } from './i18n/intl'
+import { unitFormatter } from '../../shared/core/language/intl'
 import { applyStaticText } from './i18n/bind'
 import { readLanguagePreference, writeLanguagePreference } from './i18n/preference'
 import {

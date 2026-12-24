@@ -29,7 +29,7 @@ import {
 import { EDITION, type Edition } from '../config/edition'
 import { EDITION_ADDRESSES } from '../config/edition-build'
 import { locale, t } from '../i18n'
-import { dateFormatter } from '../i18n/intl'
+import { dateFormatter } from '../../../shared/core/language/intl'
 
 /** The statement's id in the page, which is also the fragment that opens it. */
 export const STATEMENT_ID = 'accessibility-statement'

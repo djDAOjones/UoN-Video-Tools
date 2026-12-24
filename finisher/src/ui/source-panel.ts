@@ -11,7 +11,7 @@
  */
 
 import { locale, sentenceGap, t } from '../i18n'
-import { listFormatter } from '../i18n/intl'
+import { listFormatter } from '../../../shared/core/language/intl'
 import type { SourceReport } from '../media/inspect'
 import type { FailureText } from './failure-text'
 import { notification } from './notification'
