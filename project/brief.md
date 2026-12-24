@@ -13,16 +13,21 @@ Each tool is a folder with its own ledger: the Video Finisher
 (`finisher/`) and Video Name Graphics (`name-graphics/`). This ledger
 owns the root files, `shared/` and `lobby/`, the order of work across
 the tools, and the decisions that bind every tool: structure,
-dependencies, hosting, brand and standards. Code two tools need lives
-in `shared/`, imported by path; variants of a tool are build-time
-editions inside it. A lobby names the tools: a staff lobby on the
+dependencies, hosting, brand and standards. Code any tool could use
+starts in `shared/`, imported by path; a tool's folder holds only what
+makes it that tool; variants of a tool are build-time editions inside
+it. A lobby names the tools: a staff lobby on the
 preview and on Xerte, a student lobby on Xerte only.
 
 ## What we are building
 
 The common ground of the tools and the way between them. `shared/`
-holds the code a second tool needs, moved there in three green steps
-and never copied. The root holds the one install, the one lockfile,
+is the base every tool is built on: the engine, the interface's parts,
+the styles, the brands and the shared words. Code belongs there if
+another UoN video tool could use it unchanged by passing in its own
+settings, words and actions, and new code of that kind starts there.
+Code a tool already holds moves there whole, in three green steps, and
+leaves no copy. The root holds the one install, the one lockfile,
 the shared tool configs and the one deploy workflow, which builds every
 tool into its own folder of the preview after the root gate. `lobby/`
 is a small app of the parent's: today a placeholder staff lobby on the
@@ -75,3 +80,4 @@ AI sessions, and the colleagues at the campuses who check translations.
 ## Signed
 
 - Owner (delegated, not reviewed): Joe, 2026-11-26 — see PLAN-11 (2026-11-26), "everything approved"; UVT-7 rewrote the Constraints
+- Owner: Joe, 2026-12-24 — the shared base, by his answers in PLAN-20

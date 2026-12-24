@@ -49,13 +49,16 @@ editing `re-schools/`, and for the owner to land PLAN-20's wording, which
 the signed lines build on; they come before UVT-26 starts there. No other
 chat writes in `re-schools/` between steps 2 and 3.
 
-1. **Ready the checks** (the lander; UVT-14; `scripts/check-commit-ids.mjs`
-   and its test, `re-schools/scripts/check-media.mjs`). A ledger's entry
+1. **Ready the checks** (the lander; UVT-14; two commits, as only the
+   second waited for UVT-27: `scripts/check-commit-ids.mjs` and its test;
+   then `re-schools/scripts/check-media.mjs` and a test of its own, its
+   first; both built). A ledger's entry
    may carry `since`, its founding commit: only a commit descended from it
    is judged by that ledger, its descent read from the commits being
    checked and not from HEAD. The root is found by its empty prefix, not
    its place in the list. A `since` that is missing, or outside HEAD's
-   history, is refused; only a shallow clone may lack it.
+   history, is refused. A shallow clone judges its newest commit alone, as
+   the deploy does, and refuses to judge any other.
    The media check admits one more file, `tools/VERSION`, only by that path
    and only if it holds a bare release number. No ledger is added, so
    nothing changes yet.
@@ -94,8 +97,8 @@ chat writes in `re-schools/` between steps 2 and 3.
      lines out, the decision with
      `**Retired:** UVT-12, UVT-13, UVT-18, UVT-23`; UVT-26 narrowed to the
      lobbies; the CI parity test asking for the gate's last command;
-     `README.md`, `NEXT_STEPS.md`, the structure row; PLAN-23.5 retired;
-     this item's trajectory line.
+     `README.md`, `NEXT_STEPS.md`, the structure row; this item's
+     trajectory line.
 
    Then look once: the deploy green, the preview's page the same, a chat
    opened on `re-schools/` shown its own ledger. A branch cut before step 2
@@ -117,9 +120,9 @@ step 2. RES numbers stay used. After that, forward only.
 
 Updated: 2026-12-24
 
-Next step: the owner's yes or no on the prefix and the wording; then step 1, once UVT-27 has landed.
+Signed: the owner's "Yes, with RES", 2026-12-24.
 
-Open question: Owner: may the ledger be founded with the prefix `RES` and the words drafted for the brief, profile and rules? Recommended: yes. The alternative prefix is `VRS`.
+Next step: step 2's branch, `owner-UVT-14-1`, once step 1 is on main and the owner has landed PLAN-20's wording (`owner-PLAN-20-1`).
 
 ## Context and sources
 
@@ -138,3 +141,6 @@ Open question: Owner: may the ledger be founded with the prefix `RES` and the wo
 - 2026-12-24 — Codex's blind draft agreed on the split, the order, the history failure and the stays. Taken from it: the stamp held to its contents, UVT-12.16 staying here, the CI parity test, the pause on writes. Not taken: UVT-12, 13, 18 and 23 keeping their IDs in the new ledger through an exact-ID override, since one ID would then read retired here and open there; a frozen list of commit IDs in place of `since`, since it misses branches not yet landed; the prefix `RIS`.
 - 2026-12-24 — No precedent moves lines between ledgers: both earlier foundings started fresh.
 - 2026-12-24 — Codex's review of the plan failed it on five points, each confirmed and settled: descent read from HEAD alone let `--range` pass a forbidden commit outside its history (f2030031, tried as if founded at cbd76802); a missing founding commit was taken for a shallow clone; the signed words said the app is fully accessible where the ruling says it must be; "never scales" was given as the owner's word where UVT-18 reads his "can" as "can't"; and the profile promised the checker in CI one landing before it was there. Its recheck passed.
+- 2026-12-24 — The owner answered "Yes, with RES" to "May RE in Schools have its own record, with this prefix and the drafted wording?", the one page before him. The files he signed, in the folder `signed` of this item's lane folder, by SHA-256: brief `208db1f74a58f15ae4130f9f3620c5349b49856d12a1a28bf2e2bd1f1d931b92`, profile `0df50b581d0bf014e92474439e024a6c954f2d8615efddfa32255c12b2e2bd92`, rules `8308483afc046bf3e794cec1eccb9d52039c57c646a95505ec3f4b243be4c9e6`, changes-to-other-signed-files `33881900376390a6a5fd79d9196f1cf6ba84c318082cc5b5b276bf10e23ee29e`; step 2 uses these bytes and no others. The page asked him to correct two readings of his words (the music licence; the University's card never scaling) and two guesses (the users are no video specialists; the videos are for teachers and pupils): he corrected none.
+- 2026-12-24 — Step 1's media half built once UVT-27 was on main (91d7cf4e). Its test runs the real check on a copy in a repository of its own: the stamp let in on disk, staged and with `--files-only`; other contents, other contents staged or committed behind a clean file on disk, and the same number at another path refused. It fails on the check as it was, and on one that ignores the contents.
+- 2026-12-24 — The sprint's second reader, over b5cc947c, found what the founding would have met, none of it live while no ledger has a `since`: a shallow clone given a range, or holding the founding commit with the line to it cut, judged an older commit by the wrong ledger or refused a good one; and Git quotes a path with an accent, which then counted as the root's. Settled before the founding: a shallow clone refuses anything but its newest commit, and paths are read unquoted. The old and new readings of all 788 commits' files are identical. Not taken: the commits named on standard input, needed only past some 25,000 of them.

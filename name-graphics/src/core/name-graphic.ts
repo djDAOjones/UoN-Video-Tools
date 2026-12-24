@@ -17,7 +17,7 @@ type OutputId = 'video' | 'still'
 export type RowId = 'name' | 0 | 1 | 2
 
 /** The three lines beneath the name, as typed; an unused one is empty. */
-type TypedLines = readonly [string, string, string]
+export type TypedLines = readonly [string, string, string]
 
 /** Everything the form holds, as typed and chosen. */
 export interface GraphicForm {
@@ -44,6 +44,16 @@ export interface GraphicRow {
 const SEEN = /[^\p{White_Space}\p{Cc}\p{Default_Ignorable_Code_Point}\ufff9-\ufffb\u{13430}-\u{1343f}]/u
 
 /**
+ * Whether a character has something to see, so a typeface must have it.
+ *
+ * @param character - One character.
+ * @returns False for white space, a control or a character drawn as nothing.
+ */
+export function isSeen(character: string): boolean {
+  return SEEN.test(character)
+}
+
+/**
  * Typed text as the graphic draws it: each run of white space, a pasted line
  * break among them, one space; the ends trimmed; nothing else changed. Text
  * with nothing to see is empty.
@@ -52,7 +62,7 @@ const SEEN = /[^\p{White_Space}\p{Cc}\p{Default_Ignorable_Code_Point}\ufff9-\uff
  * @returns The text to draw, or an empty string.
  */
 export function tidy(typed: string): string {
-  return SEEN.test(typed) ? typed.replace(/\p{White_Space}+/gu, ' ').trim() : ''
+  return isSeen(typed) ? typed.replace(/\p{White_Space}+/gu, ' ').trim() : ''
 }
 
 /**
