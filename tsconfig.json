@@ -1,10 +1,10 @@
-// The root's own TypeScript project (UVT-8): the lobby's TSX on the app
-// layer, and any file the root writes in tests/a11y/ beside the pack's copied
+// The root's own TypeScript project (UVT-8): the lobby's TSX and the page
+// kit's, `shared/ui/` (UVT-25), on the app layer, and any file the root writes in tests/a11y/ beside the pack's copied
 // harness, whose eight TypeScript files are tests/a11y/tsconfig.json's, as each
 // tool's folder project leaves them (VH-249, VNG-14).
 {
   "extends": "./tsconfig.app.json",
-  "include": ["lobby", "tests/a11y"],
+  "include": ["lobby", "shared/ui", "tests/a11y"],
   "exclude": [
     "tests/a11y/adaptation.spec.ts",
     "tests/a11y/helpers.ts",

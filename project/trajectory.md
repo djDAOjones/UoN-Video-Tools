@@ -17,6 +17,14 @@
 
 - UVT-27 — the University's brand kept once, in `shared/brand/uon/`, its bytes unchanged and each file held to a fixed SHA-256; the lobbies, RE in Schools (its logo and colours) and, by VH-260, the Finisher read it, their built pages drawn as before (2026-12-24) — see decisions
 
+## The shared translation register — the owner's word of 2026-11-26
+
+- UVT-4 — the translation register in `shared/i18n/`: the Finisher's sheet routines copied in, a register of rows keyed by tool and joined by an explicit map, change-only request workbooks per language and their merge, then, on the owner's answer (b), `register.json` seeded with 533 machine drafts per language from the Finisher's shipped tables and a table per product and language written beside it, the root gate failing a table out of step and reporting lag; five Codex-reviewed steps; VH-247 and VNG-12 take the tables up (2026-12-03) — see decisions
+- UVT-17 — Name Graphics' words in the register: the root reads its rows, six joined with the Finisher's, VNG-4's drafts taken in from a frozen snapshot, 538 rows and Name Graphics' two tables written by the script; two Codex-reviewed steps (2026-12-09) — see decisions
+- UVT-16 — the root reads each Finisher row's own `drawn`, `FINISHER_DRAWN` retired, and seeds from the frozen filled sheet alone, a fresh seed byte-equal; two Codex-reviewed steps between VH-247's steps 2 and 3 (2026-12-09) — see decisions
+- UVT-20 — the register takes machine drafts for messages a tool adds after its seed: `draft <file>` gives the rows a frozen drafts file names their drafts, unreviewed, the tables' review unchanged; VH-257's four in Chinese and Malay from `shared/i18n/seeds/finisher-vh-257.json`, `titleCard.forOther` dropped, 541 rows (2026-12-11) — see decisions
+- UVT-30 — Name Graphics' form in Chinese and Malay: machine drafts of its 25 new messages in both languages taken into the register from `shared/i18n/seeds/name-graphics-vng-5.json`, unreviewed, its two tables written, 566 rows (2026-12-24) — see decisions
+
 ## pm-skills 5.1.7 — the owner's word of 2026-12-23
 
 - REFRESH-517 — the project runs pm-skills 5.1.7, canon's ca80af0, from 5.1.6: the intake verb and the stamp replaced; the JSDoc type check and digest kept, their upkeep now the project's; a landing here still runs `check <ID> --fresh`; no hook, setting or signed file touched (2026-12-23) — see decisions
@@ -36,13 +44,6 @@
 ## The deploy's commit check — the owner's word of 2026-12-12
 
 - UVT-21 — the deploy's shallow commit-ID check leaves a merge at the newest out instead of judging a commit cut from its history, which had failed two deploys; real shallow clones in its tests (2026-12-12) — see decisions
-
-## The shared translation register — the owner's word of 2026-11-26
-
-- UVT-4 — the translation register in `shared/i18n/`: the Finisher's sheet routines copied in, a register of rows keyed by tool and joined by an explicit map, change-only request workbooks per language and their merge, then, on the owner's answer (b), `register.json` seeded with 533 machine drafts per language from the Finisher's shipped tables and a table per product and language written beside it, the root gate failing a table out of step and reporting lag; five Codex-reviewed steps; VH-247 and VNG-12 take the tables up (2026-12-03) — see decisions
-- UVT-17 — Name Graphics' words in the register: the root reads its rows, six joined with the Finisher's, VNG-4's drafts taken in from a frozen snapshot, 538 rows and Name Graphics' two tables written by the script; two Codex-reviewed steps (2026-12-09) — see decisions
-- UVT-16 — the root reads each Finisher row's own `drawn`, `FINISHER_DRAWN` retired, and seeds from the frozen filled sheet alone, a fresh seed byte-equal; two Codex-reviewed steps between VH-247's steps 2 and 3 (2026-12-09) — see decisions
-- UVT-20 — the register takes machine drafts for messages a tool adds after its seed: `draft <file>` gives the rows a frozen drafts file names their drafts, unreviewed, the tables' review unchanged; VH-257's four in Chinese and Malay from `shared/i18n/seeds/finisher-vh-257.json`, `titleCard.forOther` dropped, 541 rows (2026-12-11) — see decisions
 
 ## The shared language machinery — the owner's word of 2026-12-08
 
@@ -66,6 +67,7 @@
 ## Phase 11 — The full pm-skills stack, both tools rebuilt on it — the owner's word of 2026-11-26
 - UVT-7 — the stack's foundation at the root, five Codex-reviewed steps: the model policy and Codex hooks written by hand; Set 1 exact at the one install, one playwright-core, Node ^22.19.0 || ^24.0.0 || >=26.0.0; the base configs offered, none switched on, an entry check; the pack tools' reach, a link script and a JSDoc runner, a way round each app-pack config; `node_modules` in OneDrive by exception and the signed lines rewritten, the Carbon rule stated once (2026-11-27) — see decisions
 - UVT-8 — the root's packs, five Codex-reviewed steps: the accessibility pack at extended depth, AAA, its lobby a TSX page rendered at build time, 42 rows checked; JSDoc over the scripts, a guarded ratchet at 12; CI running the whole gate with Chromium; the architecture record (2026-11-27) — see decisions
+
 ## Stage 7 — the record and the paths — the owner's word of 2026-11-26
 
 - UVT-6 — the parent's half of stage 7: the root's README current, a NEXT_STEPS.md naming each ledger's next item and the order across them, the structure table recounted by hand, and every leftover this ledger owns a wish line, UVT-6.1 to UVT-6.21, nine of them for pm-skills with their evidence (2026-11-26) — see decisions

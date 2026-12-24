@@ -16,10 +16,16 @@ export default tseslint.config(
   boundaries,
   {
     // shared/ is linted as strictly as each tool: type-checked against
-    // shared/tsconfig.json, the base's rules (eslint.base.js, UVT-3).
-    files: ['shared/**/*.ts'],
+    // shared/tsconfig.json, or for the page kit the root's tsconfig.json (UVT-25),
+    // the base's rules (eslint.base.js, UVT-3).
+    files: ['shared/**/*.{ts,tsx}'],
     extends: [typeChecked(import.meta.dirname)],
   },
+  // The page kit (UVT-25) under the rules its parts were written to in the tools
+  // they came from: the escape rules and React's hook rules, beside jsx-a11y's
+  // strict set, which the layer below gives every TSX file.
+  layers.escapes(['shared/ui/**/*.{ts,tsx}']),
+  layers.reactHooks(['shared/ui/**/*.tsx']),
   {
     // The lobby's TSX and its config and words (UVT-8, UVT-11), type-checked
     // against the root's tsconfig.json like shared/, its markup under
