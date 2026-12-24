@@ -8,19 +8,24 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { DEFAULT_LANGUAGE } from '../core/language/languages'
-import { Gallery } from './gallery'
+import { Gallery, PartAlone } from './gallery'
 import { WORDS } from './words'
 
 const root = document.getElementById('root')
 if (root === null) throw new Error('index.html has no #root')
 
-// The address chooses the page's form: `?plain`, `?held`, and `?lang=` with a language's tag.
+// The address chooses the page's form: `?plain`, `?held`, and `?lang=` with a language's tag; or `?part=`, one part alone.
 const query = new URLSearchParams(window.location.search)
 const asked = query.get('lang')
+const part = query.get('part')
 const opensIn = Object.keys(WORDS).find((tag): tag is keyof typeof WORDS => tag === asked)
 
 createRoot(root).render(
   <StrictMode>
-    <Gallery plain={query.has('plain')} opensIn={opensIn ?? DEFAULT_LANGUAGE} isHeld={query.has('held')} />
+    {part === null ? (
+      <Gallery plain={query.has('plain')} opensIn={opensIn ?? DEFAULT_LANGUAGE} isHeld={query.has('held')} />
+    ) : (
+      <PartAlone name={part} query={query} />
+    )}
   </StrictMode>,
 )

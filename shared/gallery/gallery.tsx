@@ -5,7 +5,7 @@
  */
 
 import { Button, Heading, Section } from '@carbon/react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ComponentType } from 'react'
 import { flushSync } from 'react-dom'
 
 import { DEFAULT_LANGUAGE, LANGUAGE_NAMES, type LanguageTag } from '../core/language/languages'
@@ -19,6 +19,19 @@ import { Question } from '../ui/question'
 import { StatusLine } from '../ui/status-line'
 import { Step } from '../ui/step'
 import { TextField } from '../ui/text-field'
+import type { PartProps } from './part'
+import { CheckboxProof } from './parts/checkbox'
+import { DialogProof } from './parts/dialog'
+import { DisclosureProof } from './parts/disclosure'
+import { FilePickerProof } from './parts/file-picker'
+import { HelpTipProof } from './parts/help-tip'
+import { MendsProof } from './parts/mends'
+import { ProgressBarProof } from './parts/progress-bar'
+import { ReportDialogProof } from './parts/report-dialog'
+import { SelectProof } from './parts/select'
+import { TextAreaProof } from './parts/text-area'
+import { TextFieldProof } from './parts/text-field'
+import { TrimRangeProof } from './parts/trim-range'
 import { FEEDBACK_ADDRESS, WORDS } from './words'
 
 /** The class `roles.css` re-assigns the colour roles on. */
@@ -239,5 +252,51 @@ export function Gallery({ plain, opensIn, isHeld }: GalleryProps) {
         </Section>
       </div>
     </PageFrame>
+  )
+}
+
+/**
+ * The parts shown one at a time, at `?part=` with the name each has here (UVT-25, stage 5). Each has a section in
+ * `parts/`, a style sheet in `../styles/parts/` and its declarations in `tests/a11y/page-kit/`, all under its name, so
+ * two builders never write the same file; `mends`, which draws rules of the page's own styles, has no sheet.
+ */
+export const PARTS: Readonly<Record<string, { readonly title: string; readonly Proof: ComponentType<PartProps> }>> = {
+  checkbox: { title: 'Checkbox', Proof: CheckboxProof },
+  'progress-bar': { title: 'Progress bar', Proof: ProgressBarProof },
+  'text-area': { title: 'Text area', Proof: TextAreaProof },
+  select: { title: 'Select', Proof: SelectProof },
+  'text-field': { title: 'Two-line field', Proof: TextFieldProof },
+  disclosure: { title: 'Opening panel', Proof: DisclosureProof },
+  'help-tip': { title: 'Help tip', Proof: HelpTipProof },
+  dialog: { title: 'Dialog', Proof: DialogProof },
+  'report-dialog': { title: 'Problem report', Proof: ReportDialogProof },
+  'file-picker': { title: 'File picker', Proof: FilePickerProof },
+  'trim-range': { title: 'Trim range', Proof: TrimRangeProof },
+  mends: { title: 'Mends', Proof: MendsProof },
+}
+
+/** Which part is shown alone. */
+export interface PartAloneProps extends PartProps {
+  readonly name: string
+}
+
+/**
+ * One part alone under its name: no band, switcher or skip link, so nothing but the part's own takes focus, as the
+ * gate's walk of an open dialog needs. A section's own headings begin a level below it.
+ */
+export function PartAlone({ name, query }: PartAloneProps) {
+  const part = PARTS[name]
+  if (part === undefined) throw new Error(`the proof page has no part named ${name}`)
+  const { title, Proof } = part
+  useLayoutEffect(() => {
+    document.title = `${title}: page kit`
+  }, [title])
+  return (
+    <main id="main" className="main">
+      <Heading className="page-title">{title}</Heading>
+      <Section>
+        <Proof query={query} />
+      </Section>
+    </main>
   )
 }

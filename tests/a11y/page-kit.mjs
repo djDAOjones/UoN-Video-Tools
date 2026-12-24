@@ -3,6 +3,20 @@
 // gate's server builds it fresh and serves it at `page-kit/` under the lobbies' base path (scripts/serve-lobby.mjs);
 // nothing publishes it (scripts/build-gallery.test.mjs). Its colours are plain greys and its bands' class its own, so
 // what is judged here is the parts and not an organisation's tokens, which each tool's own gate judges.
+import { readdirSync, readFileSync } from 'node:fs';
+import { checkbox } from './page-kit/checkbox.mjs';
+import { dialog } from './page-kit/dialog.mjs';
+import { disclosure } from './page-kit/disclosure.mjs';
+import { filePicker } from './page-kit/file-picker.mjs';
+import { helpTip } from './page-kit/help-tip.mjs';
+import { mends } from './page-kit/mends.mjs';
+import { progressBar } from './page-kit/progress-bar.mjs';
+import { reportDialog } from './page-kit/report-dialog.mjs';
+import { select } from './page-kit/select.mjs';
+import { textArea } from './page-kit/text-area.mjs';
+import { textField } from './page-kit/text-field.mjs';
+import { trimRange } from './page-kit/trim-range.mjs';
+
 /* global document, window, matchMedia, getComputedStyle, CustomEvent, MutationObserver -- in the callbacks page.evaluate runs in the browser */
 const READY_MILLISECONDS = 5_000;
 // The proof page's folder under the base path.
@@ -55,6 +69,36 @@ const FORMS = {
   'page-kit-zh-hans': { query: '?lang=zh-Hans', scheme: 'light', language: 'zh-Hans', plain: false, asked: false },
   'page-kit-ms-my': { query: '?lang=ms-MY', scheme: 'dark', language: 'ms-MY', plain: false, asked: false },
 };
+
+// The parts shown one at a time, at `?part=` with the name each has here, as shared/gallery/gallery.tsx lists them. Each
+// one's states, keys and journeys are its own file's, joined beside those of FORMS and never among them: the checks
+// here assume the first page's order, its words and its buttons. A section is given `kit`, below, and returns
+// { states, keyboardFunctions, journeys } as project.mjs has them, each name opening with `page-kit-` and its own.
+const SECTIONS = {
+  checkbox,
+  'progress-bar': progressBar,
+  'text-area': textArea,
+  select,
+  'text-field': textField,
+  disclosure,
+  'help-tip': helpTip,
+  dialog,
+  'report-dialog': reportDialog,
+  'file-picker': filePicker,
+  'trim-range': trimRange,
+  mends,
+};
+// The parts left out of one of the places that join them, by the files there are: here, and the page's styles, of which
+// `mends` has none. An empty part shows nothing, so only this tells one that is not joined.
+const unjoined = () => {
+  const names = readdirSync('tests/a11y/page-kit').map((file) => file.replace(/\.mjs$/, ''));
+  const styles = readFileSync('shared/gallery/gallery.scss', 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*$/gm, '');
+  return [
+    ...names.filter((name) => !Object.hasOwn(SECTIONS, name)).map((name) => `${name} in page-kit.mjs`),
+    ...names.filter((name) => name !== 'mends' && !(styles.includes(`@use '../styles/parts/${name}';`) && styles.includes(`@include ${name}.styles;`))).map((name) => `${name} in gallery.scss`),
+  ];
+};
+const partPath = (base, name, query = '') => `${base}${FOLDER}?part=${name}${query}`;
 
 const SWITCHER = '.language-switcher';
 const LANGUAGE_STATUS = '.language-status';
@@ -118,24 +162,27 @@ const typeTitle = async (page, words) => {
   await page.keyboard.press(tabKey(page));
 };
 
-// A title too long, typed and left; the question raised by its button's own key, as a person raises it; then the start
-// of sequential focus put back at the top of the page, where the pack's Tab walk of the whole state begins. Where focus
-// goes is the journey's to find.
+// The start of sequential focus put back at the top of the page, where the pack's Tab walk of the whole state begins.
+const toTop = (page) => page.evaluate(() => {
+  document.body.tabIndex = -1;
+  document.body.focus();
+  document.body.removeAttribute('tabindex');
+});
+
+// A title too long, typed and left; the question raised by its button's own key, as a person raises it; then focus back
+// to the top. Where it goes is the journey's to find.
 const ask = async (page) => {
   await typeTitle(page, TOO_LONG);
   await page.locator(START_BUTTON).focus();
   await page.keyboard.press('Enter');
   await page.locator(KEEP_BUTTON).waitFor({ timeout: READY_MILLISECONDS });
-  await page.evaluate(() => {
-    document.body.tabIndex = -1;
-    document.body.focus();
-    document.body.removeAttribute('tabindex');
-  });
+  await toTop(page);
 };
 
 // Each state's setup: the guard, then the page in one colour scheme, proved drawn in it before anything is measured,
-// its ground lighter than its text in light and darker in dark. With colours forced the system's own colours stand.
-const setup = (guard, { scheme, asked }) => async ({ page }) => {
+// its ground lighter than its text in light and darker in dark. With colours forced the system's own colours stand. Then
+// whatever brings the page to the state, where something must.
+const setup = (guard, scheme, then) => async ({ page }) => {
   await guard(page);
   await page.emulateMedia({ colorScheme: scheme });
   await page.waitForFunction((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches && document.querySelector('h1') !== null, scheme, { timeout: READY_MILLISECONDS });
@@ -146,7 +193,7 @@ const setup = (guard, { scheme, asked }) => async ({ page }) => {
     return s === 'light' ? light(body.backgroundColor) > light(body.color) : light(body.backgroundColor) < light(body.color);
   }, scheme);
   if (!drawn) throw new Error(`the proof page is not drawn in the ${scheme} scheme`);
-  if (asked) await ask(page);
+  await then?.(page);
 };
 
 // What a person can do in each form, as the adaptations must keep it.
@@ -345,16 +392,24 @@ const focusOrder = ({ language, plain, asked }) => [
  * @param {{ base: string, guard: (page: any) => Promise<void> }} site the base path the gate serves, and the guard that keeps every request on the page's server
  */
 export function pageKit({ base, guard }) {
+  // What a section is given: where a part's page is, with more of its address after it; a state's setup in one scheme,
+  // then what brings the page to that state; and the readings every section needs.
+  const kit = {
+    path: (name, query) => partPath(base, name, query),
+    setup: (scheme, then) => setup(guard, scheme, then),
+    toTop, tabKey, focused, says, said, same,
+  };
+  const sections = Object.values(SECTIONS).map((section) => section(kit));
   return {
-    route: `${base}${FOLDER}`,
-    states: Object.entries(FORMS).map(([name, form]) => ({
+    routes: [`${base}${FOLDER}`, ...Object.keys(SECTIONS).map((name) => partPath(base, name))],
+    states: [...Object.entries(FORMS).map(([name, form]) => ({
       name,
       path: `${base}${FOLDER}${form.query}`,
-      setup: setup(guard, form),
+      setup: setup(guard, form.scheme, form.asked ? ask : undefined),
       snapshot: snapshot(form),
       keeps: keeps(form),
       interactions: interactions(form),
-    })),
+    })), ...sections.flatMap((section) => section.states)],
     keyboardFunctions: [
       { name: 'page-kit-skip-to-main', state: 'page-kit', steps: [{ focus: SKIP_LINK }, { press: 'Enter' }], check: async ({ page }) => skipped(page) },
       {
@@ -388,6 +443,7 @@ export function pageKit({ base, guard }) {
         steps: [{ focus: sizeButton(2) }, { press: 'Space' }],
         check: async ({ page }) => (await page.locator(sizeButton(2)).getAttribute('aria-current')) === 'true' && (await focused(page)) === 'Small',
       },
+      ...sections.flatMap((section) => section.keyboardFunctions),
     ],
     journeys: [
       {
@@ -446,6 +502,29 @@ export function pageKit({ base, guard }) {
           await open('page-kit');
           const [title, heading] = [await page.title(), (await page.locator('h1').textContent())?.trim()];
           record('2.4.2', title === TITLE && heading === TITLE, `the proof page's title "${title}" is its heading "${heading}"`);
+        },
+      },
+      {
+        // Each part's page, the empty ones among them, is there under its own address, titled by its one heading, with
+        // none of the first page's frame round it, so nothing but the part's own can take focus.
+        name: 'page-kit-parts',
+        method: 'j-routes',
+        rows: ['2.4.2'],
+        run: async ({ page, open, record }) => {
+          const missing = unjoined();
+          if (missing.length) throw new Error(`not joined: ${missing.join(', ')}`);
+          await open('page-kit');
+          const parts = [];
+          for (const name of Object.keys(SECTIONS)) {
+            await page.goto(partPath(base, name));
+            await page.locator('main h1').waitFor({ timeout: READY_MILLISECONDS });
+            parts.push(await page.evaluate((n) => ({
+              name: n, title: document.title, headings: [...document.querySelectorAll('h1')].map((e) => e.textContent),
+              alone: document.querySelectorAll('.band, a[href="#main"]').length === 0,
+            }), name));
+          }
+          const ok = new Set(parts.map((p) => p.title)).size === parts.length && parts.every((p) => p.alone && p.headings.length === 1 && p.title === `${p.headings[0]}: page kit`);
+          record('2.4.2', ok, `each part's page is titled by its own heading, no two alike: ${JSON.stringify(parts)}`);
         },
       },
       {
@@ -617,6 +696,7 @@ export function pageKit({ base, guard }) {
           record('3.3.7', new Set(labels).size === 4 && labels.length === 4 && same(kept, typed) && both, `each thing is asked once, ${JSON.stringify(labels)}, and the first step keeps ${JSON.stringify(kept)} through the second, both in view (${both})`);
         },
       },
+      ...sections.flatMap((section) => section.journeys),
     ],
   };
 }
