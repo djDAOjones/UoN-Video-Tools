@@ -289,11 +289,12 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
 
           // The page puts other times in place of the one being dragged, as a new video does; what it is told then is the
           // time it holds. And locked part-way, it is told of the change there and then, and once.
+          const { commits: made } = await now();
           await pull(page, by, START, 20);
           await page.evaluate((at) => document.querySelector(at).click(), USE_WHOLE);
           await (by.cancel ?? by.up)();
           got = await now();
-          note('a drag whose time was replaced is not put back', got.start === 0 && got.last === 'start at 0', got);
+          note('a drag whose time was replaced is not put back', got.start === 0 && got.commits === made + 1 && got.last === 'start at 0', got);
           const { commits } = got;
           await pull(page, by, START, 20);
           await page.evaluate(() => window.dispatchEvent(new Event('gallery-lock')));
@@ -304,22 +305,20 @@ export const trimRange = ({ path, setup, toTop, same }) => ({
           const after = await now();
           note('and moves no more', same(after, got), after);
 
-          // A page that holds whole seconds, and takes the focus as it is told of a move: it is told of one change, and by
-          // the time it holds, whether a drag of a single move or a key made it.
+          // A page that holds whole seconds, and takes the focus each time it is told of a move: a key is one change and a
+          // drag of two moves another, each told by the time the page holds.
           await open('page-kit-trim-range');
           await page.evaluate(() => window.dispatchEvent(new Event('gallery-round')));
+          await page.locator(START).press('ArrowRight');
+          got = await now();
+          note('a key the page rounds is told as the page holds it', got.start === 13 && got.commits === 1 && got.last === 'start at 13', got);
           await page.locator(START).scrollIntoViewIfNeeded();
-          const [taken, to] = [rest, place(await handle(page, START), 20.4)];
-          const { y } = place(await handle(page, START), 0);
-          await by.down(taken.x, y);
-          await by.move(to.x, y);
+          const whole = await handle(page, START);
+          await by.down(place(whole, 13).x, place(whole, 13).y);
+          for (const seconds of [16.4, 20.4]) await by.move(place(whole, seconds).x, place(whole, seconds).y);
           await by.up();
           got = await now();
-          note('a drag the page rounds is told as the page holds it', Number.isInteger(got.start) && near(got.start, 20, 1 + within) && got.commits === 1 && got.last === `start at ${got.start}`, got);
-          const rounded = got.start;
-          await page.locator(START).press('PageDown');
-          got = await now();
-          note('and a key', got.start === rounded - 10 && got.commits === 2 && got.last === `start at ${got.start}`, got);
+          note('and a drag, once', Number.isInteger(got.start) && near(got.start, 20, 1 + within) && got.commits === 2 && got.last === `start at ${got.start}`, got);
           await open('page-kit-trim-range');
 
           const before = await now();

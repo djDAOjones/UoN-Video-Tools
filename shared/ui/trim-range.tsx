@@ -27,7 +27,7 @@ export interface TrimRangeProps {
   readonly durationSeconds: number
   readonly startSeconds: number
   readonly endSeconds: number
-  /** How near each other the handles may come. */
+  /** How near each other the handles may come: nought or more. */
   readonly shortestKeepSeconds: number
   readonly steps: TrimKeySteps
   /** A time in words, as a handle says it. */
@@ -59,7 +59,9 @@ interface HandleProps extends Pick<TrimRangeProps, 'durationSeconds' | 'steps' |
 
 /** The handle and its label. */
 function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says, isLocked, description, onMove, onCommit }: HandleProps) {
-  // Whether a drag has moved the handle and is not done yet; how many moves are done; and how many of those were committed.
+  // Whether a pointer holds the handle; whether a drag has moved it and is not done yet; how many moves are done; and how
+  // many of those were committed.
+  const isHeld = useRef(false)
   const isDragged = useRef(false)
   const [done, setDone] = useState(0)
   const committed = useRef(0)
@@ -68,11 +70,13 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
     setDone((count) => count + 1)
   }
   const letGo = () => {
+    isHeld.current = false
     if (isDragged.current) finish()
   }
   // Committed once the page has answered the move, so with the time it holds: never one it rounded, refused or has
   // replaced since, as with a new video. Locked part-way through a drag, an input may never say it was let go.
   useEffect(() => {
+    if (isLocked) isHeld.current = false
     if (committed.current === done && !(isLocked && isDragged.current)) return
     committed.current = done
     isDragged.current = false
@@ -113,9 +117,17 @@ function Handle({ id, which, label, seconds, reach, durationSeconds, steps, says
           finish()
         }}
         // A finger's drag that the browser takes over, to scroll the page, may end with no `change`: what it moved is
-        // committed all the same.
+        // committed all the same. A page may take the focus away while a drag goes on, which ends nothing.
+        onPointerDown={() => {
+          isHeld.current = true
+        }}
+        onPointerUp={() => {
+          isHeld.current = false
+        }}
         onPointerCancel={letGo}
-        onBlur={letGo}
+        onBlur={() => {
+          if (!isHeld.current) letGo()
+        }}
       />
     </>
   )
