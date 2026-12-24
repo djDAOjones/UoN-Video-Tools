@@ -53,7 +53,7 @@ Its items are shipped; its close waits on the attended extended run (wish VNG-15
 
 The public release.
 
-- [ ] VNG-8 — Help and feedback, the problem report and the accessibility statement, from the Finisher's — since 2026-11-05
+- [ ] VNG-8 — Help and feedback, the problem report and the accessibility statement, from the Finisher's — since 2026-11-05 — blocked: VNG-6, a parent item for its shared parts
 - [ ] VNG-9 — The Xerte package and the first release — since 2026-11-05
 
 ## Icebox
