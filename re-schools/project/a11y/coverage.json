@@ -28,7 +28,7 @@
     },
     "flashing": {
       "state": "absent",
-      "evidence": "the tool's authored motion is fades, slides and slight growth over 0.5 s to 0.9 s (src/config/timing.ts:2-66), in the previews and the video made; nothing blinks or flashes; the page's own transitions stop under reduced motion (src/ui/theme.scss:171)"
+      "evidence": "the tool's authored motion is fades, slides and slight growth over 0.5 s to 0.9 s (src/config/timing.ts:2-66), in the previews and the video made; nothing blinks or flashes; the page draws no CSS transition, and any would stop under reduced motion (the page kit's theme, shared/styles/carbon-theme.scss)"
     },
     "moving-content": {
       "state": "present",
