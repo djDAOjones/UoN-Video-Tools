@@ -34,10 +34,25 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — PLAN-24 — The 11 items opened on the go-wide message stand
+
+**Decision:** At 10:16 in the chat "Questions needing answers": the lead treated the go-wide message it drafted as his own instruction and opened 11 items under it that he had not approved one by one; are you happy for them to stand? "Yes, they stand". The record takes the 11 to be UVT-38 to UVT-44, UVT-45, the Finisher's VH-263 and Name Graphics' VNG-18 and VNG-19. Because, as he was told, the mends and speed-ups are finished and the page parts planned, not built.
+**Rationale:** He was told of them as seven shared page parts, two mends to saving and two speed-ups to Name Graphics' tests, the finished ones in the batch waiting for his push; the question named no ID. The other choices were to keep the finished ones only, or to hear all 11 first. This answers PLAN-24.A1 as far as the question went, for these items: it is no new yes to every allowance in that message. UVT-36, also begun under it, was not among the 11 he was told of, so this does not cover it. Recorded under PLAN-29.
+**Reviewed:** PLAN-24.A1
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — UVT-37 — Signed: the test that compared the two copies of the language code is retired
+
+**Decision:** At 10:17 in the chat "Questions needing answers": told that his rule is that no test is deleted, and that one test file of 33 checks is being removed because its only job was comparing two copies of the language code, of which there is now one: "Yes, retire it". Because there is nothing left for it to compare.
+**Rationale:** He was told that the record lists what covers each check now, which UVT-37's notes hold, and that the removal is in the batch waiting for his push; the other choice, keeping it, would have rebuilt the batch and kept the Finisher's second copy of the code. This is the exception the contract's rule 7 needs, for `scripts/shared-language.test.mjs` alone.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — PLAN-26 — The sprint goes on for 100 more wakes; the push and the trial are his to run
 
 **Decision:** At 09:25 in the chat "Questions needing answers": "Go, 100 more wakes". He runs the push of the green stack ("Yes, I'll run it"), pushes one trial branch so GitHub runs the full check, UVT-24 ("Yes, I'll run it"), and opens a new sprint lead ("Yes, I'll open one"). At 02:19, "Yes, I'll do both" to pausing OneDrive syncing and closing Spotify for that day; at 09:23, "Yes, when it's ready" to running the one push command for the signed wording when the lead sends it. The lead asked because it had passed 100 wakes and stopped giving out work.
-**Rationale:** He was told that work restarts on the Finisher's saving code, the University name style and the shared page kit, and that the lead asks again after 100 more; that the push was 154 commits, all four parts green, a clean fast-forward, with his signed wording and two rule lines keeping the sound files protected in their new place, and that it republishes the preview; that the trial can only read the repository and publish nothing, the code being visible. He gave 28 answers in that chat, read for this record from the questions and choices of Claude Code session `d219d19c`; each choice bore "(Recommended)" but UVT-5's. The rest are in the entries below and their items, and in the Finisher's and Name Graphics' ledgers (PLAN-27, PLAN-28).
+**Rationale:** He was told that work restarts on the Finisher's saving code, the University name style and the shared page kit, and that the lead asks again after 100 more; that the push was 154 commits, all four parts green, a clean fast-forward, with his signed wording and two rule lines keeping the sound files protected in their new place, and that it republishes the preview; that the trial can only read the repository and publish nothing, the code being visible. He gave 28 answers in that chat, read for this record from the questions and choices of Claude Code session `d219d19c`; each choice bore "(Recommended)" but UVT-5's. The rest are in the entries below and their items, and in the Finisher's and Name Graphics' ledgers (PLAN-27, PLAN-28). At 10:17, asked why main had not moved, he chose "I'm away from the Mac": the push waits until he is back, and nothing here is decided by it.
 **Supersedes:** none
 **Deferred:** UVT-24
 
