@@ -19226,6 +19226,40 @@
       }
     },
     {
+      "id": "name-graphics:form.styles.blueBar",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.styles.blueBar",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 2, a button, the name of a style: a white square with a logo, then a blue bar with white words on it",
+          "note": "A name for a design, so short. It names no organisation.",
+          "drawn": false
+        }
+      ],
+      "english": "Blue bar with logo",
+      "fingerprint": "9f1b502e4f81ee14d141e67db4a95517153b284dd1b43089b402013c4a5ccf08",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "带标志的蓝色条",
+          "reviewed": null,
+          "fingerprint": "9f1b502e4f81ee14d141e67db4a95517153b284dd1b43089b402013c4a5ccf08",
+          "english": "Blue bar with logo",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Bar biru dengan logo",
+          "reviewed": null,
+          "fingerprint": "9f1b502e4f81ee14d141e67db4a95517153b284dd1b43089b402013c4a5ccf08",
+          "english": "Blue bar with logo",
+          "status": "machine"
+        }
+      }
+    },
+    {
       "id": "name-graphics:form.styles.darkBar",
       "uses": [
         {
@@ -19255,6 +19289,40 @@
           "reviewed": null,
           "fingerprint": "742798b777880bad655018be7b092654cb2e1a7a59c2ca9c85eb36ea7b924bce",
           "english": "Dark bar",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.style.label",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.style.label",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 2, the label over the buttons for the styles, where there are two or more",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "Graphic style",
+      "fingerprint": "7a07804cbdb7471048179b79d4e9ea85b592911e8cdeaa5a101e455f2416b361",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "字幕样式",
+          "reviewed": null,
+          "fingerprint": "7a07804cbdb7471048179b79d4e9ea85b592911e8cdeaa5a101e455f2416b361",
+          "english": "Graphic style",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Gaya grafik",
+          "reviewed": null,
+          "fingerprint": "7a07804cbdb7471048179b79d4e9ea85b592911e8cdeaa5a101e455f2416b361",
+          "english": "Graphic style",
           "status": "machine"
         }
       }
@@ -19867,6 +19935,40 @@
           "reviewed": null,
           "fingerprint": "e6040b4d5b1185339d9d8dc601e9c7f3282b1d1c7f267d6dc970b5e4d8b0d73d",
           "english": "Your graphic shows here once every problem in step 1 is put right.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.preview.noLogo",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.preview.noLogo",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 2, in place of the picture of the graphic, and step 3 when the main button is pressed, in the rare case that the style’s logo does not load",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "The logo in this style did not load, so a graphic in this style cannot be made. Choose another style, or reload the page and type your words again.",
+      "fingerprint": "5c0698f9bea625d1dfcfaf182ea24659c8d065da042e04db669c50465b3385b4",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "此样式中的标志未能加载，因此无法用此样式制作姓名字幕。请选择其他样式，或重新加载页面并再次输入文字。",
+          "reviewed": null,
+          "fingerprint": "5c0698f9bea625d1dfcfaf182ea24659c8d065da042e04db669c50465b3385b4",
+          "english": "The logo in this style did not load, so a graphic in this style cannot be made. Choose another style, or reload the page and type your words again.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Logo dalam gaya ini tidak dapat dimuatkan, jadi grafik dalam gaya ini tidak dapat dibuat. Pilih gaya lain, atau muat semula halaman ini dan taip semula perkataan anda.",
+          "reviewed": null,
+          "fingerprint": "5c0698f9bea625d1dfcfaf182ea24659c8d065da042e04db669c50465b3385b4",
+          "english": "The logo in this style did not load, so a graphic in this style cannot be made. Choose another style, or reload the page and type your words again.",
           "status": "machine"
         }
       }

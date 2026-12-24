@@ -169,7 +169,7 @@ export type WorkerResponse =
       readonly id: number
       /** What kind of failure, for the page's sentence and next step (VH-110). */
       readonly code: FailureCode
-      /** The worker's own sentence where it has one; otherwise empty, or a dev-only reason. English, for the logs. */
+      /** The worker's own sentence where it has one; otherwise empty, or a dev-only reason. English, and never logged (VH-262). */
       readonly message: string
       /** Why, as a name the page translates (VH-105): an unreadable source's or a refused trim's. */
       readonly reason?: FailureReason

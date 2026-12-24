@@ -12,8 +12,10 @@
 @import '../../../shared/brand/uon/tokens.css';
 
 :root {
-  /* The header's logo, and the clear space the brand asks around it. */
+  /* The header's logo, smaller than the brand's own, and the room round it: the page kit's, not the pack's (UVT-28). */
   --brand-logo-height: 3rem;
+  --brand-logo-clear: var(--spacing-05);
+  --brand-logo-inset: var(--spacing-06);
   /* The preview and the players: wide enough to judge, never wider than the column. */
   --media-max-width: 48rem;
   /* Carbon's height for a drop zone, here its least: twice the 44 px target and more. */

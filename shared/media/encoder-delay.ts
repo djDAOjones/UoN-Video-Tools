@@ -36,6 +36,7 @@ import {
   type AudioEncodingConfig,
 } from 'mediabunny'
 
+import { errorKind } from '../core/error-kind'
 import { log } from '../core/logger'
 
 /** The sound a probe encodes, and what counts as finding it again. */
@@ -161,7 +162,7 @@ export async function measureEncoderDelay(
       // Unmeasurable means uncompensated, not broken. Better to ship the
       // known offset than to apply a number we did not actually measure.
       log.warn('encoder-delay', 'could not measure; continuing uncompensated', {
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
       return null
     }

@@ -10,6 +10,8 @@
  * field is an inconvenience; a bundle carrying a lecture title is a leak.
  */
 
+import { UNKNOWN_KIND, errorKind, listedKind } from './error-kind'
+
 /** Exact key names that always carry identifying content. */
 const DENIED_KEYS = new Set([
   'file',
@@ -51,19 +53,35 @@ const MAX_STRING = 500
 
 export const REDACTED = '[redacted]'
 
-function isBinary(value: unknown): boolean {
-  return (
-    value instanceof ArrayBuffer ||
-    ArrayBuffer.isView(value) ||
-    (typeof Blob !== 'undefined' && value instanceof Blob)
-  )
+/** Fields whose value is what was thrown, so an object in one is an error whatever its shape. */
+const ERROR_FIELDS = new Set(['cause', 'err', 'error', 'exception', 'reason', 'removal'])
+
+/**
+ * An error as it may be kept, or none where `value` is not one. An error can
+ * quote what was typed, in its message, its stack or a name of its own, so its
+ * kind alone is given (UVT-42). A plain object shaped like one, as something
+ * thrown can be, has no kind to trust, unless this has been here before it.
+ *
+ * @param isThrown - Whether it stands where what was thrown is given, so that
+ *   a message alone makes it one.
+ */
+export function safeError(value: object, isThrown: boolean): { readonly name: string; readonly message: string } | undefined {
+  try {
+    if (value instanceof Error) return { name: errorKind(value), message: REDACTED }
+    if (!('message' in value) || !('name' in value || 'stack' in value || isThrown)) return undefined
+    const isSafe = value.message === REDACTED && 'name' in value && !('stack' in value)
+    return { name: isSafe ? listedKind(value.name) : UNKNOWN_KIND, message: REDACTED }
+  } catch {
+    // It is read by code of its own, which threw.
+    return { name: UNKNOWN_KIND, message: REDACTED }
+  }
 }
 
-function binaryMarker(value: unknown): string {
-  if (value instanceof ArrayBuffer) return `[binary: ${value.byteLength} bytes]`
-  if (ArrayBuffer.isView(value)) return `[binary: ${value.byteLength} bytes]`
+/** What is said of media bytes in place of them, or none where `value` holds none. */
+export function binaryMarker(value: unknown): string | undefined {
+  if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) return `[binary: ${value.byteLength} bytes]`
   if (typeof Blob !== 'undefined' && value instanceof Blob) return `[binary: ${value.size} bytes]`
-  return '[binary]'
+  return undefined
 }
 
 function keyIsDenied(key: string): boolean {
@@ -78,12 +96,14 @@ function keyIsDenied(key: string): boolean {
  * @param value - Any JSON-ish value. Binary and unknown object types are
  *   replaced with a shape marker rather than serialised.
  * @param depth - Internal recursion counter; callers pass nothing.
+ * @param field - Internal too: the name of the field it was in.
  */
-export function redact(value: unknown, depth = 0): unknown {
+export function redact(value: unknown, depth = 0, field = ''): unknown {
   if (value === null || value === undefined) return value
   if (depth > MAX_DEPTH) return '[depth limit]'
 
-  if (isBinary(value)) return binaryMarker(value)
+  const binary = binaryMarker(value)
+  if (binary !== undefined) return binary
 
   if (typeof value === 'string') {
     if (PATH_LIKE.test(value)) return REDACTED
@@ -100,14 +120,12 @@ export function redact(value: unknown, depth = 0): unknown {
     return capped
   }
 
-  if (value instanceof Error) {
-    return { name: value.name, message: redact(value.message, depth + 1), stack: value.stack }
-  }
-
   if (typeof value === 'object') {
+    const error = safeError(value, ERROR_FIELDS.has(field))
+    if (error) return error
     const out: Record<string, unknown> = {}
     for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
-      out[key] = keyIsDenied(key) ? REDACTED : redact(item, depth + 1)
+      out[key] = keyIsDenied(key) ? REDACTED : redact(item, depth + 1, key)
     }
     return out
   }

@@ -1,6 +1,6 @@
 /**
- * The UoN pack's own graphic style (VNG-7), for its build to offer beside the
- * neutral ones once the page loads its logo: the owner's 2023 lower third, a white square with the tower, a
+ * The UoN pack's own graphic style (VNG-7), which its build offers before the
+ * neutral ones: the owner's 2023 lower third, a white square with the tower, a
  * Nottingham Blue bar and white words, under the owner's rulings and choices
  * (PLAN-18). Data the form, the preview and the export read alike.
  *

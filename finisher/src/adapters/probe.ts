@@ -15,6 +15,7 @@
 
 import type { Input } from 'mediabunny'
 
+import { errorKind } from '../../../shared/core/error-kind'
 import { log } from '../../../shared/core/logger'
 import { probeVideo, warmedUpTiming } from '../../../shared/media/probe'
 import { videoEncodingSettingsFor, type OutputShape } from '../config/presets'
@@ -120,7 +121,7 @@ export async function calibrationProbe(options: {
     // A probe that fails is not a job that fails: the estimate is unavailable,
     // pre-flight warns, and the user may still proceed.
     log.warn('probe', 'calibration probe failed', {
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
     return UNMEASURED
   }

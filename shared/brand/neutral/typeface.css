@@ -1,0 +1,5 @@
+/*
+ * The neutral pack declares no typeface: its stacks in `tokens.css` name the
+ * device's own faces. Every pack holds this file, so a page can take any pack
+ * by the same two imports (`../README.md`).
+ */

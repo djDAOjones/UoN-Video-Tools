@@ -46,7 +46,7 @@ export type FailureCode =
 /**
  * Why an unreadable source or a refused trim failed, as a name the page can
  * translate (VH-105). The worker's English sentence crosses the boundary too,
- * for the logs; the page says the reason in its own language.
+ * but the page says the reason in its own language.
  */
 export type FailureReason = UnreadableReason | KeptRangeReason | 'read-error' | 'took-too-long'
 

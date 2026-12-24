@@ -28,7 +28,7 @@
     },
     "flashing": {
       "state": "absent",
-      "evidence": "src/styles/app.css and src/ui/theme.scss set no animation, and the theme turns off every transition of Carbon's; the video made fades in once and out once, over about 2 s each (brands/neutral/styles.ts); nothing blinks or flashes"
+      "evidence": "src/styles/app.css and src/ui/theme.scss set no animation, and the theme turns off every transition of Carbon's; the video made fades in once and out once, over about 2 s each, in every style (each pack's styles.ts under brands/); nothing blinks or flashes"
     },
     "moving-content": {
       "state": "present",
@@ -48,7 +48,7 @@
     },
     "interruptions": {
       "state": "present",
-      "evidence": "src/ui/make-graphic.tsx's status line says the start, a quarter, a half and three quarters while a graphic is made, then its outcome, and its box turns the milestones off; the switcher's status speaks only after a press that changed the language, and the form's only when a field with a problem is left; Carbon's count slot beside each field, an alert, stays empty"
+      "evidence": "src/ui/make-graphic.tsx's status line says the start, a quarter, a half and three quarters while a graphic is made, then its outcome, and its box turns the milestones off; the switcher's status speaks only after a press that changed the language, and the form's only when a field with a problem is left, when a style chosen brings out a problem or draws a logo that did not load, and once when that logo is found not to load (VNG-7); Carbon's count slot beside each field, an alert, stays empty"
     },
     "pointer-gestures": {
       "state": "absent",
@@ -68,7 +68,7 @@
     },
     "user-input": {
       "state": "present",
-      "evidence": "the form (src/ui/graphic-form.tsx, VNG-5): a name and three lines, typed; the kind of file and its size, chosen by buttons; and whether progress is read aloud, by a box"
+      "evidence": "the form (src/ui/graphic-form.tsx, VNG-5): a name and three lines, typed; the graphic's style, where the build's pack has its own (VNG-7), the kind of file and its size, chosen by buttons; and whether progress is read aloud, by a box"
     },
     "page-set": {
       "state": "absent",

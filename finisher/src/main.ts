@@ -24,6 +24,7 @@ import {
   shouldWarnBeforeLeaving,
   warnBeforeLeaving,
 } from '../../shared/media/keep-awake'
+import { errorKind } from '../../shared/core/error-kind'
 import { adoptLogRecords, log, setMinimumLogLevel } from '../../shared/core/logger'
 import { REDACTED } from '../../shared/core/redact'
 import { APP_VERSION, BUILD_ID } from '../../shared/core/version'
@@ -1119,7 +1120,7 @@ interface Failure {
 /**
  * A worker's `failed` reply as a failure (VH-110). An unreadable file and a
  * trim that cannot be honoured carry a reason the page says in its own
- * language; the worker's English sentence for them is for the logs. Anything
+ * language, not in the worker's English sentence for them. Anything
  * else it sent is a development-only reason, which rides along after the
  * next step.
  */
@@ -1402,6 +1403,7 @@ worker.addEventListener('error', (event) => {
     message: event.message || 'The background worker failed to start',
     origin: 'error',
     thread: 'worker',
+    kind: errorKind(event.error),
   })
   renderCheck('worker', 'fail', checkValue('failedToStart'))
 })
@@ -1480,6 +1482,7 @@ void Promise.all([checkWorker(), bootEncodeSupport])
       ...(cause instanceof Error && cause.stack ? { stack: cause.stack } : {}),
       origin: 'error',
       thread: 'main',
+      kind: errorKind(cause),
     })
   })
 
@@ -1697,7 +1700,7 @@ fileInput.addEventListener('change', () => {
       setSourceStatus('', () => failureSentence(failureWords(failure)))
       clearTrim('unreadable')
       log.error('ui', 'inspection request failed', {
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
     }
   })()
@@ -1877,7 +1880,7 @@ async function runPreflight(file: File, current: () => boolean): Promise<void> {
     setStatus('', () => failureSentence(failureWords(failure)))
     fromStop(checkAgainButton)
     log.error('ui', 'preflight request failed', {
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
   } finally {
     // However this check ended, a verdict, a block, a failure or nothing at
@@ -3505,7 +3508,7 @@ function beginJob(file: File): void {
       setTitle('failed')
       setDiagnosticsContext({ stage: 'failed' })
       log.error('ui', 'process request failed', {
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
       // The watchdog posts `cancel` and rejects in the same breath, so this
       // path is reached while the worker is still winding the job down. Start
@@ -3857,7 +3860,7 @@ function renderResult(kept: RetainedResult): HTMLElement {
           await request({ kind: 'discard', jobId }, 10_000)
         } catch (cause) {
           log.warn('ui', 'scratch clean-up failed after a save', {
-            reason: cause instanceof Error ? cause.message : String(cause),
+            reason: errorKind(cause),
           })
         }
       } catch (cause) {
@@ -3873,7 +3876,7 @@ function renderResult(kept: RetainedResult): HTMLElement {
           )
         })
         log.error('ui', 'save failed', {
-          reason: cause instanceof Error ? cause.message : String(cause),
+          reason: errorKind(cause),
         })
       } finally {
         if (leaseHeld) {
@@ -4071,7 +4074,7 @@ required<HTMLButtonElement>('#feedback-copy').addEventListener('click', () => {
     couldNotCopy: () => setFeedbackStatus(() => t().feedback.couldNotCopy),
     warn: (cause) =>
       log.warn('feedback', 'could not copy', {
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       }),
   })
 })
@@ -4297,7 +4300,7 @@ window.addEventListener(
       scriptUrl: `${import.meta.env.BASE_URL}${__OFFLINE_WORKER_FILE__}`,
       onError: (error) => {
         log.warn('boot', 'offline cache not registered', {
-          error: error instanceof Error ? error.message : String(error),
+          error: errorKind(error),
         })
       },
     })

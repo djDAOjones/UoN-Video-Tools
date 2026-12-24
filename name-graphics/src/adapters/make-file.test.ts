@@ -96,13 +96,51 @@ it.each(['video', 'still'] as const)('draws a logo from the picture it is given,
   const drawing: GraphicDrawing = { ...DRAWING, logo: { box: square, part: square, behind: '#222222' } }
   // @ts-expect-error -- a stand-in: the drawing reads these two and hands the picture on
   const logoPicture: HTMLImageElement = { complete: true, naturalWidth: 50 }
-  const { worker } = await making({ ...REQUEST, output, drawing, logoPicture })
+  const { worker } = await making({ ...REQUEST, output, drawing, logoPicture: Promise.resolve(logoPicture) })
   expect(drawn).toEqual(['scale 0.5', logoPicture, 'Zqname', 'taken'])
   expect(drawn[1]).toBe(logoPicture)
   expect(worker?.sent).toEqual([[{ picture: PICTURE, output, timing: REQUEST.timing, frameRate: 25 }, [PICTURE]]])
   const without = await making({ ...REQUEST, output, drawing })
   expect(without.told).toEqual([['failed', 'Error']])
   expect(StandInWorker.all.at(-1)).toMatchObject({ sent: [], ended: true })
+})
+
+it('waits for a logo still loading, and makes nothing where it does not load or the job is stopped first', async () => {
+  const square = { leftPx: 0, topPx: 0, widthPx: 4, heightPx: 4 }
+  const drawing: GraphicDrawing = { ...DRAWING, logo: { box: square, part: square, behind: '#222222' } }
+  // @ts-expect-error -- a stand-in, as above
+  const picture: HTMLImageElement = { complete: true, naturalWidth: 50 }
+  const loading = () => {
+    let resolve: (loaded: HTMLImageElement) => void = () => undefined
+    let reject: (why: Error) => void = () => undefined
+    const promise = new Promise<HTMLImageElement>((come, refuse) => {
+      resolve = come
+      reject = refuse
+    })
+    return { promise, resolve, reject, job: making({ ...REQUEST, drawing, logoPicture: promise }) }
+  }
+  const comes = loading()
+  await comes.job
+  expect(StandInWorker.all).toEqual([])
+  comes.resolve(picture)
+  await comes.promise
+  expect([drawn, StandInWorker.all.length]).toEqual([['scale 0.5', picture, 'Zqname', 'taken'], 1])
+
+  const fails = loading()
+  const { told } = await fails.job
+  fails.reject(new Error('refused'))
+  await expect(fails.promise).rejects.toThrow()
+  expect([told, StandInWorker.all.length]).toEqual([[['no-logo', 'logo not loaded']], 1])
+
+  for (const end of ['resolve', 'reject'] as const) {
+    const stopped = loading()
+    const job = await stopped.job
+    job.stop()
+    if (end === 'resolve') stopped.resolve(picture)
+    else stopped.reject(new Error('refused'))
+    await stopped.promise.catch(() => undefined)
+    expect([job.told, StandInWorker.all.length]).toEqual([[], 1])
+  }
 })
 
 it('tells the progress, then the file, once, and ends the worker', async () => {

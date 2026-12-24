@@ -24,6 +24,14 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-262 — Every log call gives a caught error by `errorKind`, and a test reads them all
+
+**Decision:** A log call in `src/` gives a caught error only as `errorKind(cause)`, or by a code from the tool's own closed lists; `src/adapters/caught-errors.test.ts` reads every call and fails on any other. Because the page's calls cannot be run in Node, and one new line that kept the words would put them back in a report.
+**Rationale:** The test follows names within a file, not types: a caught error passed to a function under another name is not seen. The logger's own copy (UVT-42) is the second guard, for an error object handed to it whole. The page still shows an error's words where it did.
+**Assumption:** VH-262.A1 — no script is named to the error capture yet, so an uncaught error is kept with its kind and no place; commit 2 names them, with the shared report that prints the place — undo: call `nameOwnScripts` in `src/main.ts`.
+**Supersedes:** none
+**Deferred:** VH-262
+
 ## 2026-12-24 — VH-250 — Step 8 puts the import boundaries in the gate
 
 **Decision:** `npm run check` now runs `npm run boundaries`. The core is `src/config/`, `src/audio/`, `src/core/` and `src/i18n/` as one area, which may import `../shared/core/` and the Finisher's four language tables. An adapter may also import `../shared/media/` and Mediabunny; what draws the page may import the core, React and Carbon. Because an import that crosses the areas then fails before it lands.

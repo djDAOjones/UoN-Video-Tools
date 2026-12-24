@@ -65,6 +65,13 @@ export function logoDrawing(svg: string): LogoDrawing {
 
 const logoFile = Object.values(logoFiles)[0]
 
+/**
+ * The logo's file as an address a picture loads from, for a graphic that
+ * draws a part of it (VNG-7), or null where the pack has none. It is the text
+ * above, whole and unchanged, so the page asks the network for nothing more.
+ */
+export const brandLogoAddress: string | null = logoFile === undefined ? null : `data:image/svg+xml,${encodeURIComponent(logoFile)}`
+
 /** The active pack's logo, or null where it has none. */
 export const brandLogo: BrandLogo | null =
   __BRAND__.logo !== null && logoFile !== undefined ? { ...logoDrawing(logoFile), alt: __BRAND__.logo.alt } : null

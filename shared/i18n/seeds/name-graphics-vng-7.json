@@ -1,0 +1,30 @@
+[
+  {
+    "tool": "name-graphics",
+    "tag": "zh-Hans",
+    "texts": {
+      "form.styles.blueBar": "带标志的蓝色条",
+      "form.style.label": "字幕样式",
+      "graphic.preview.noLogo": "此样式中的标志未能加载，因此无法用此样式制作姓名字幕。请选择其他样式，或重新加载页面并再次输入文字。"
+    },
+    "madeFrom": {
+      "form.styles.blueBar": "Blue bar with logo",
+      "form.style.label": "Graphic style",
+      "graphic.preview.noLogo": "The logo in this style did not load, so a graphic in this style cannot be made. Choose another style, or reload the page and type your words again."
+    }
+  },
+  {
+    "tool": "name-graphics",
+    "tag": "ms-MY",
+    "texts": {
+      "form.styles.blueBar": "Bar biru dengan logo",
+      "form.style.label": "Gaya grafik",
+      "graphic.preview.noLogo": "Logo dalam gaya ini tidak dapat dimuatkan, jadi grafik dalam gaya ini tidak dapat dibuat. Pilih gaya lain, atau muat semula halaman ini dan taip semula perkataan anda."
+    },
+    "madeFrom": {
+      "form.styles.blueBar": "Blue bar with logo",
+      "form.style.label": "Graphic style",
+      "graphic.preview.noLogo": "The logo in this style did not load, so a graphic in this style cannot be made. Choose another style, or reload the page and type your words again."
+    }
+  }
+]

@@ -4,9 +4,10 @@
  * `src/core/title-card-job.ts`'s.
  *
  * The card's text is the user's own words: nothing here logs it or puts it in
- * an error's message, which `handleProcess` logs.
+ * an error's message.
  */
 
+import { errorKind } from '../../../shared/core/error-kind'
 import { log } from '../../../shared/core/logger'
 import { drawTitleCard } from './title-card-draw'
 import { CARD_HEADING_FAMILY, cardFamilies, type FrameSize } from '../core/title-card'
@@ -27,7 +28,7 @@ async function loadHeadingFont(url: string): Promise<void> {
     self.fonts.add(await face.load())
   } catch (cause) {
     log.warn('worker', 'heading font did not load; the title card falls back to Georgia', {
-      error: cause instanceof Error ? cause.name : 'unknown',
+      error: errorKind(cause),
     })
   }
 }
