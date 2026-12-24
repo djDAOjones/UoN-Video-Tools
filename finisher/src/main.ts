@@ -157,20 +157,17 @@ import {
   setLanguage,
   t,
 } from './i18n'
-import { unitFormatter } from './i18n/intl'
+import { unitFormatter } from '../../shared/core/language/intl'
 import { applyStaticText } from './i18n/bind'
-import { readLanguagePreference, writeLanguagePreference } from './i18n/preference'
+import { readPageLanguagePreference, writePageLanguagePreference } from './i18n/preference'
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_NAMES,
-  LANGUAGES_OFFERED,
   type LanguageTag,
-} from './config/languages'
-import {
-  buildLanguageSwitcher,
-  languageOptions,
-  languageSegments,
-} from './ui/language-switcher'
+} from '../../shared/core/language/languages'
+import { LANGUAGES_OFFERED } from './config/languages'
+import { languageOptions } from '../../shared/core/language/options'
+import { buildLanguageSwitcher, languageSegments } from './ui/language-switcher'
 import {
   fragmentOpensStatement,
   STATEMENT_ID,
@@ -265,7 +262,7 @@ const localStore = ((): Storage | null => {
 
 // The remembered language, before anything is painted, so the first paint is
 // already in it (VH-105). A language no longer offered falls back to English.
-setLanguage(readLanguagePreference(localStore, LANGUAGES_OFFERED) ?? DEFAULT_LANGUAGE)
+setLanguage(readPageLanguagePreference(localStore, LANGUAGES_OFFERED) ?? DEFAULT_LANGUAGE)
 document.documentElement.lang = language()
 
 // The static words, from the table (VH-105). English is what the markup
@@ -4181,7 +4178,7 @@ function quietLiveRegions(): void {
 languageSwitcher.fieldset.addEventListener('change', (event) => {
   const chosen = LANGUAGES_OFFERED.find((tag) => tag === (event.target as HTMLInputElement).value)
   if (!chosen) return
-  writeLanguagePreference(localStore, chosen)
+  writePageLanguagePreference(localStore, chosen)
   quietLiveRegions()
   setLanguage(chosen)
   // Said in the new language, naming the language the page now shows.

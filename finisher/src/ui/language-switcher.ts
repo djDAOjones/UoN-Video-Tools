@@ -14,37 +14,17 @@
  * to an email for better wording (decisions, 2026-10-18: go live, marked as
  * machine translation, checked on the live page).
  *
- * `languageOptions` and `translationFeedbackMailto` are pure and tested in
- * Node; the DOM is checked in the browser.
+ * The segments offered are the shared `languageOptions`
+ * (`../shared/core/language/options.ts`, VH-261). `translationFeedbackMailto` is
+ * pure and tested in Node; the DOM is checked in the browser.
  */
 
 import type { Edition } from '../config/edition'
 import { TRANSLATION_FEEDBACK_ADDRESS, translationFeedbackSubject } from '../config/feedback'
-import { LANGUAGE_NAMES, type LanguageTag } from '../config/languages'
+import { LANGUAGE_NAMES, type LanguageTag } from '../../../shared/core/language/languages'
+import type { LanguageOption } from '../../../shared/core/language/options'
 import { language, MACHINE_TRANSLATED, t } from '../i18n'
 import { notification } from './notification'
-
-/** One segment of the switcher. */
-export interface LanguageOption {
-  /** The language, and the `lang` its label carries. */
-  readonly tag: LanguageTag
-  /** Its name in its own language and script. */
-  readonly name: string
-  readonly checked: boolean
-}
-
-/**
- * The switcher's segments, in the order offered, with the language shown
- * checked. None when only one language is offered: a switcher with one
- * choice is a control that cannot change anything.
- */
-export function languageOptions(
-  offered: readonly LanguageTag[],
-  shown: LanguageTag,
-): LanguageOption[] {
-  if (offered.length < 2) return []
-  return offered.map((tag) => ({ tag, name: LANGUAGE_NAMES[tag], checked: tag === shown }))
-}
 
 /**
  * The email link for better wording in one language: the owner's address,

@@ -11,6 +11,7 @@
 ## Outside the phases — the shared base, the owner's word of 2026-12-24
 
 - VH-260 — the University's colours, logo and Lora, and the language key, read from `../shared/`, this tool's copies deleted; the four builds' logo, font, stylesheet and masters byte for byte as before; a test fails when the logo or font is not found (2026-12-24) — see decisions
+- VH-261 — the language compiler, the `Intl` writers, the language names, the switcher's segments and the saved-language routines read from `../shared/core/language/`, this tool's copies deleted; every word, the saved languages and the worker's code the same (2026-12-24) — see decisions
 
 ## Outside the phases — pm-skills 5.1.7, the owner's word of 2026-12-23
 
