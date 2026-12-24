@@ -82,11 +82,14 @@ export const enGB = {
       /** A line's own label: Line 1, Line 2, Line 3. */
       label: 'Line {number}',
     },
-    /** The styles' names, by their ids in the brand pack (`brands/neutral/styles.ts`). */
+    /** The styles' names, by their ids in the brand pack (`brands/<id>/styles.ts`), naming no organisation: every build carries them all. */
     styles: {
+      blueBar: 'Blue bar with logo',
       darkBar: 'Dark bar',
     },
     style: {
+      /** Over the styles to choose from, where the build offers more than one. */
+      label: 'Graphic style',
       only: 'The style is {style}, the only one so far.',
     },
     output: {
@@ -121,6 +124,8 @@ export const enGB = {
     preview: {
       empty: 'Type a name to see your graphic here.',
       blocked: 'Your graphic shows here once every problem in step 1 is put right.',
+      /** In place of the graphic, and again when making one is tried: its style draws a logo, which this device could not load. */
+      noLogo: 'The logo in this style did not load, so a graphic in this style cannot be made. Choose another style, or reload the page and type your words again.',
       alt: 'Your graphic in the style {style}. It reads: {words}.',
       ground: 'The squares show what will be see-through.',
       motion: 'The video lasts {length} seconds. Your graphic fades in, stays for {held} seconds and fades out.',

@@ -12,7 +12,7 @@ job in every tool that makes a video. That code gets one home.
 - The general test cases move with the files, on values of their own; the cases that prove the Finisher's numbers stay in the Finisher.
 - The names a browser already files things under are passed in, unchanged.
 - `finisher/src/media/opfs.ts` compiles for a page and for a worker once it has moved.
-- It lands after the owner lands the signed wording (wish PLAN-20.4), back to back with the Finisher's switch, VH-250's step 6.
+- It lands after the owner lands the signed wording (on `main` since 2026-12-24), back to back with the Finisher's switch, VH-250's step 6.
 
 ## Now
 

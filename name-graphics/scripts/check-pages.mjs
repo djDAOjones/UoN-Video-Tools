@@ -6,7 +6,7 @@
 // its register table is unreviewed (VNG-12), and its link is the pack's `mailto:` (its address, a subject naming the
 // page and the language, percent-encoded, no body), the Tab stop after the third button and back, or, where the pack
 // has no address, absent. Then the form's fit with real ink (VNG-5), which the core's tests cannot measure, and the
-// files the page makes (VNG-6, check-files.mjs).
+// files the page makes (VNG-6, check-files.mjs), and the styles it offers (VNG-7, check-styles.mjs).
 
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -15,6 +15,7 @@ import { chromium } from '@playwright/test'
 
 import { packIds, readPack } from './brand-packs.mjs'
 import { graphicProblems } from './check-files.mjs'
+import { styleProblems } from './check-styles.mjs'
 import { contentType, locate, readBuild } from './serve-files.mjs'
 
 /**
@@ -307,6 +308,7 @@ export async function pageProblems(directory, base, pack, browser, brands) {
     const { page, done } = await fresh()
     found.push(...(await formProblems(page)))
     await done()
+    found.push(...(await styleProblems(fresh, pack)))
     found.push(...(await graphicProblems(fresh)))
   } finally {
     await close()

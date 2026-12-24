@@ -23,7 +23,7 @@ The kit gains the pair once, for both.
 
 Updated: 2026-12-24
 
-Next step: once UVT-25's stage 5 has landed, the handles, from the Finisher's.
+Next step: None. The Finisher takes the range up in its own ledger, and RE in Schools by wish UVT-12.19.
 
 Open question: None.
 
@@ -42,3 +42,8 @@ Open question: None.
 - 2026-12-24 — The Finisher's whole Trim step also needs UVT-40's field, which shows help and problem together. The handles alone do not.
 - 2026-12-24 — Trap: Carbon's two-handle `Slider` speaks no time for its upper handle, has 24 by 16 px handles, cannot hold an exact time, has no Page, Home or End keys, reads a typed `1:05.5` as 1, and corrects values in English.
 - 2026-12-24 — Whichever of this item and UVT-43 lands first brings dragging into the kit: see UVT-43's Notes for the lines it hands over.
+- 2026-12-24 — Built: `shared/ui/trim-range.tsx`, the two handles in lanes above and below one bar; `shared/ui/trim-range-times.ts`, the Finisher's general routines with every case of their tests, its settings now arguments, and the handles' reach, which its page worked out twice.
+- 2026-12-24 — For whoever takes it up: `onMove` comes at every step of a drag and at each key, before `onCommit`, which comes once, after the tool has answered the move and with the time it then holds; the tool holds the two times and gives them back. The handles' ids are `<id>-start` and `<id>-end`, the words' `<id>-helper-text`. `locked` is the reason, and its presence locks both. While there is no video, lock it with a length of nought.
+- 2026-12-24 — For the Finisher: `trimHandleText`, `trimSummary`, `trimProblemText` and `trimRangeFor` stay there; its handle's words are `says`. Its own trim keeps working unchanged until it switches.
+- 2026-12-24 — The second model's read of the last mend: Codex (gpt-6.3-astra) read 24948335 and 66da064e, by the sprint lead's exception after the owner's three rechecks were spent, and answered PASS: a drag is told once, with the time the page holds, wherever its pointer comes up in the page's sight. It read the code alone; touch in Firefox and WebKit, and a pen anywhere, are unproved. Its smaller points are wish UVT-44.3.
+- 2026-12-24 — UVT-44.A1 is settled. At 18:47, in the chat "Questions needing answers", the owner was shown a picture and asked whether they are happy with the start's handle in its own row above the bar and the end's below; of "Yes, two rows", "No, one line as today" and "Decide on the preview", they chose "Yes, two rows". The decision is recorded under PLAN-35 (2026-12-24).
