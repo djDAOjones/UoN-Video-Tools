@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-26 — RE in Schools' steps are the kit's panels, its text fields the kit's width
+
+**Decision:** RE in Schools' five steps, one-line text fields and groups of fields are the page kit's, its title and subtitle now as narrow as the kit's fields. Because the owner said yes to the panels before his accessibility run (2026-12-24, UVT-26), and a field wider than the words beside it is the one look the tools did not share.
+**Rationale:** Named with the measurements in `project/items/UVT-26.md`, stage 5. Digest rules applied: wcag-2.2-aaa 1.4.6, 2.4.13 and 3.3.1; carbon, component first, through the kit's field.
+**Assumption:** UVT-26.A3 — the title and subtitle stop at 28rem, so a long title scrolls in its field sooner than at 48rem — undo: `max-width` on `.card-fields` and its `.text-field` in `re-schools/src/styles/app.css`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-26 — RE in Schools says its notices in its one status line
 
 **Decision:** The page kit's silent notice replaces Carbon's six in RE in Schools, and the page's one status line says the words of each that follows something the user did, when they are new. Because a second live region could speak over the first, and one that joins all its words would say old ones again.

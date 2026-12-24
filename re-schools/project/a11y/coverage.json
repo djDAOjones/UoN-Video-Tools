@@ -4,11 +4,11 @@
   "features": {
     "media": {
       "state": "present",
-      "evidence": "src/ui/App.tsx:573 the trim step's player (src/ui/Player.tsx: the page's own Play button, position slider and time, no browser controls) plays the chosen recording, with its sound; src/ui/App.tsx:880 the finished video plays in the same player; a video made carries the tool's own media as chosen: the title card and ending drawn over it and the stings under them (src/config/assets.ts:78, public/media/music/). The tool adds no captions, description or alternative to either player: by the owner's ruling of 2026-12-23 (UVT-13) a finished video's accessibility, but for the text the tool draws on it, is its maker's, captions added afterwards, and wish UVT-12.12 is retired. The media method, the extended run's and not the gate's, fails 1.2.2, 1.2.3, 1.2.5 and 1.2.8 on the test recording as the page plays it (run by itself, 2026-12-23); those rows hold no result until an extended run is kept, and whether the ruling covers those rows on the page is the owner's to say"
+      "evidence": "src/ui/App.tsx:567 the trim step's player (src/ui/Player.tsx: the page's own Play button, position slider and time, no browser controls) plays the chosen recording, with its sound; src/ui/App.tsx:863 the finished video plays in the same player; a video made carries the tool's own media as chosen: the title card and ending drawn over it and the stings under them (src/config/assets.ts:78, public/media/music/). The tool adds no captions, description or alternative to either player: by the owner's ruling of 2026-12-23 (UVT-13) a finished video's accessibility, but for the text the tool draws on it, is its maker's, captions added afterwards, and wish UVT-12.12 is retired. The media method, the extended run's and not the gate's, fails 1.2.2, 1.2.3, 1.2.5 and 1.2.8 on the test recording as the page plays it (run by itself, 2026-12-23); the owner signed an exception to those four rows for playback on the page on 2026-12-24 (project/decisions.md, UVT-13); the extended run is still to be made and kept"
     },
     "live-media": {
       "state": "absent",
-      "evidence": "no getUserMedia or live stream in src/ (grep, 2026-12-08); both players play local files, the chosen recording and the video made from it (src/ui/App.tsx:573, :880)"
+      "evidence": "no getUserMedia or live stream in src/ (grep, 2026-12-08); both players play local files, the chosen recording and the video made from it (src/ui/App.tsx:567, :863)"
     },
     "autoplay-audio": {
       "state": "absent",
@@ -16,7 +16,7 @@
     },
     "pdf": {
       "state": "absent",
-      "evidence": "no PDF offered: the one file the page gives is the MP4 the user makes (src/ui/App.tsx:882)"
+      "evidence": "no PDF offered: the one file the page gives is the MP4 the user makes (src/ui/App.tsx:865)"
     },
     "native-ios": {
       "state": "absent",
@@ -32,27 +32,27 @@
     },
     "moving-content": {
       "state": "present",
-      "evidence": "src/ui/App.tsx:851 the progress bar and its percentage update on their own while a video is made; src/ui/ScenePreview.tsx:49 a preview, once its button is pressed, plays for a few seconds and stops"
+      "evidence": "src/ui/App.tsx:834 the progress bar and its percentage update on their own while a video is made; src/ui/ScenePreview.tsx:49 a preview, once its button is pressed, plays for a few seconds and stops"
     },
     "authentication": {
       "state": "absent",
-      "evidence": "no sign-in, account or server: the video is made in the browser and the recording is not uploaded (src/ui/App.tsx:495)"
+      "evidence": "no sign-in, account or server: the video is made in the browser and the recording is not uploaded (src/ui/App.tsx:491)"
     },
     "multi-step": {
       "state": "present",
-      "evidence": "five numbered steps on one page, src/ui/App.tsx:513 (step 1, the recording) to :801 (step 5, create the video)"
+      "evidence": "five numbered steps on one page, src/ui/App.tsx:508 (step 1, the recording) to :784 (step 5, create the video)"
     },
     "timers": {
       "state": "absent",
-      "evidence": "no time limit or session in src/ (no setTimeout or setInterval, grep, 2026-12-08); a finished video stays until another is made or the tab closes"
+      "evidence": "no time limit or session in src/ (no setTimeout or setInterval, grep, 2026-12-08); a finished video stays until the user starts another, chooses another recording, each asked about first, or closes the tab"
     },
     "interruptions": {
       "state": "present",
-      "evidence": "src/ui/App.tsx:802 a status region says the job's progress in steps of ten percent, and its end, while a video is made; Announce progress (:803) turns the tens off, so of the job it says only that the video is being made, then its end"
+      "evidence": "src/ui/App.tsx:785 a status region says the job's progress in steps of ten percent, and its end, while a video is made; Announce progress (:786) turns the tens off, so of the job it says only that the video is being made, then its end"
     },
     "pointer-gestures": {
       "state": "present",
-      "evidence": "dragging: step 1's drop zone takes a recording dragged onto it (src/ui/App.tsx:515), with a click or a key opening the file chooser instead (the same control)"
+      "evidence": "dragging: step 1's drop zone takes a recording dragged onto it (src/ui/App.tsx:510), with a click or a key opening the file chooser instead (the same control)"
     },
     "device-motion": {
       "state": "absent",
@@ -60,7 +60,7 @@
     },
     "hover-focus-content": {
       "state": "absent",
-      "evidence": "nothing shows on hover: no tooltip or toggletip (Carbon's slider tooltip is not drawn, src/styles/app.css), and each title in src/ui/App.tsx is a prop, not an attribute: the page kit's Notice's and Question's (shared/ui/notice.tsx, shared/ui/question.tsx), each drawn as visible words; the skip link shows itself on focus, no added content"
+      "evidence": "nothing shows on hover: no tooltip or toggletip (Carbon's slider tooltip is not drawn, src/styles/app.css), and each title in src/ui/App.tsx is a prop, not an attribute: the page kit's Notice's, Question's and Step's (shared/ui/notice.tsx, shared/ui/question.tsx, shared/ui/step.tsx), each drawn as visible words; the skip link shows itself on focus, no added content"
     },
     "keyboard-shortcuts": {
       "state": "absent",
@@ -68,7 +68,7 @@
     },
     "user-input": {
       "state": "present",
-      "evidence": "the recording's file input (src/ui/App.tsx:515), the trim times (:601, :620), the card's title and subtitle (:660, :670), the illustration's buttons (:688), the steps' checkboxes (:651 on) and the players' position sliders (src/ui/Player.tsx)"
+      "evidence": "the recording's file input (src/ui/App.tsx:510), the trim times (:595, :612), the card's title and subtitle (:649, :657), the illustration's buttons (:675), the steps' checkboxes (:640 on) and the players' position sliders (src/ui/Player.tsx)"
     },
     "page-set": {
       "state": "absent",
@@ -84,7 +84,7 @@
     },
     "exports": {
       "state": "present",
-      "evidence": "the finished MP4 is saved for people to use: src/ui/App.tsx:882 \"Save the video\" downloads it"
+      "evidence": "the finished MP4 is saved for people to use: src/ui/App.tsx:865 \"Save the video\" downloads it"
     }
   },
   "rows": {

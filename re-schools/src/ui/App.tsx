@@ -11,16 +11,18 @@ import {
   Heading,
   ProgressBar,
   TextArea,
-  TextInput,
 } from '@carbon/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import uonLogoSvg from '../../../shared/brand/uon/assets/logo.svg?raw'
+import { FieldGroup } from '../../../shared/ui/field-group'
 import { Notice } from '../../../shared/ui/notice'
 import { PageFrame } from '../../../shared/ui/page-frame'
 import { Question } from '../../../shared/ui/question'
 import { StatusLine } from '../../../shared/ui/status-line'
+import { Step } from '../../../shared/ui/step'
+import { TextField } from '../../../shared/ui/text-field'
 import { ILLUSTRATIONS, PARTNERS, type PartnerId } from '../config/assets'
 import { PREVIEW } from '../config/card'
 import { PREVIEW_TIMING } from '../config/timing'
@@ -98,17 +100,9 @@ const PLACEHOLDER_MEDIA = __MEDIA_KIND__ === 'placeholder'
 /** Whether this browser has the video encoder the tool is built on. */
 const SUPPORTED = typeof VideoEncoder !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
 
-/**
- * What a Carbon text field is described by: its error while it is refused, else its helper text. Carbon points a
- * refused field at its error by `aria-errormessage` alone, which a screen reader is not bound to read, and drops the
- * helper text from its description; the error is named here as its description too (UVT-13, WCAG 3.3.1, 4.1.2).
- * @param id The field's id, from which Carbon names its error and helper text.
- * @param invalid Whether the field shows its error.
- * @returns The id of the element that describes the field.
- */
-function describedBy(id: string, invalid: boolean): string {
-  return invalid ? `${id}-error-msg` : `${id}-helper-text`
-}
+/** What a text field is told of its problem: nothing at all where it has none. */
+const refusedFor = (problem: string | null): { readonly problem?: string } =>
+  problem === null ? {} : { problem }
 
 /** The recording's current frame, or a plain ground, under a preview's card. */
 function drawStandIn(
@@ -251,8 +245,10 @@ export function App({ version }: AppProps) {
   )
   const cardProblem =
     settings.hasTitleCard && card !== null && card.problem !== null ? card.problem : null
-  const titleInvalid =
+  const titleProblem =
     cardProblem !== null && (cardProblem.kind === 'title-missing' || cardProblem.field === 'title')
+      ? describeProblem(cardProblem)
+      : null
 
   const art = useMemo<SceneArt | null>(() => {
     if (assets === null) return null
@@ -509,8 +505,7 @@ export function App({ version }: AppProps) {
         </Notice>
       )}
 
-      <section className="step" aria-labelledby="step-recording">
-        <h2 id="step-recording">1. Choose your recording</h2>
+      <Step number={1} id="step-recording" title="Choose your recording">
         <p>Use the graded export with its finished sound, as an MP4 or MOV file.</p>
         <FileUploaderDropContainer
           accept={['video/mp4', 'video/quicktime', '.mp4', '.mov', '.m4v']}
@@ -558,10 +553,9 @@ export function App({ version }: AppProps) {
             <p>{recordingError}</p>
           </Notice>
         )}
-      </section>
+      </Step>
 
-      <section className="step" aria-labelledby="step-trim">
-        <h2 id="step-trim">2. Keep the part you want</h2>
+      <Step number={2} id="step-trim" title="Keep the part you want">
         {recording === null ? (
           <p>Choose a recording first.</p>
         ) : (
@@ -598,15 +592,13 @@ export function App({ version }: AppProps) {
             />
             <div className="trim-fields">
               <div className="trim-field">
-                <TextInput
+                <TextField
                   id="trim-start"
-                  labelText="Start"
-                  helperText="Minutes and seconds, such as 0:05.5"
+                  label="Start"
+                  help="Minutes and seconds, such as 0:05.5"
                   value={startField.text}
-                  invalid={startProblem !== null}
-                  invalidText={startProblem ?? ''}
-                  aria-describedby={describedBy('trim-start', startProblem !== null)}
-                  onChange={(event) => setStartField(typedField(event.target.value))}
+                  {...refusedFor(startProblem)}
+                  onType={(typed) => setStartField(typedField(typed))}
                 />
                 <Button
                   kind="tertiary"
@@ -617,15 +609,13 @@ export function App({ version }: AppProps) {
                 </Button>
               </div>
               <div className="trim-field">
-                <TextInput
+                <TextField
                   id="trim-end"
-                  labelText="End"
-                  helperText="Minutes and seconds, such as 4:30"
+                  label="End"
+                  help="Minutes and seconds, such as 4:30"
                   value={endField.text}
-                  invalid={endProblem !== null}
-                  invalidText={endProblem ?? ''}
-                  aria-describedby={describedBy('trim-end', endProblem !== null)}
-                  onChange={(event) => setEndField(typedField(event.target.value))}
+                  {...refusedFor(endProblem)}
+                  onType={(typed) => setEndField(typedField(typed))}
                 />
                 <Button
                   kind="tertiary"
@@ -644,10 +634,9 @@ export function App({ version }: AppProps) {
             )}
           </>
         )}
-      </section>
+      </Step>
 
-      <section className="step" aria-labelledby="step-card">
-        <h2 id="step-card">3. Title card</h2>
+      <Step number={3} id="step-card" title="Title card">
         <Checkbox
           id="has-title-card"
           labelText="Open the video with the title card"
@@ -657,15 +646,13 @@ export function App({ version }: AppProps) {
         {settings.hasTitleCard && (
           <>
             <div className="card-fields">
-              <TextInput
+              <TextField
                 id="card-title"
-                labelText="Title"
-                helperText="The series, such as Studying Nonreligion"
+                label="Title"
+                help="The series, such as Studying Nonreligion"
                 value={settings.title}
-                invalid={titleInvalid}
-                invalidText={cardProblem === null ? '' : describeProblem(cardProblem)}
-                aria-describedby={describedBy('card-title', titleInvalid)}
-                onChange={(event) => change({ title: event.target.value })}
+                {...refusedFor(titleProblem)}
+                onType={(typed) => change({ title: typed })}
               />
               <TextArea
                 id="card-subtitle"
@@ -685,8 +672,7 @@ export function App({ version }: AppProps) {
             {/* Buttons, not radios (UVT-13): the owner's choice of 2026-12-08, as the lobby's language switch (UVT-11),
                 since the accessibility gate counts each radio as a Tab stop of its own. The chosen one is marked
                 aria-current, by its stripe and weight, and by the word Chosen under it. */}
-            <fieldset className="picker">
-              <legend>Illustration</legend>
+            <FieldGroup legend="Illustration">
               <div className="picker-grid">
                 {ILLUSTRATION_CHOICES.map((option) => {
                   const chosen = settings.illustrationId === option.id
@@ -715,7 +701,7 @@ export function App({ version }: AppProps) {
                   )
                 })}
               </div>
-            </fieldset>
+            </FieldGroup>
             <Checkbox
               id="opening-music"
               labelText="Play the music under the title card"
@@ -738,12 +724,10 @@ export function App({ version }: AppProps) {
             />
           </>
         )}
-      </section>
+      </Step>
 
-      <section className="step" aria-labelledby="step-ending">
-        <h2 id="step-ending">4. Ending</h2>
-        <fieldset className="choices">
-          <legend>Logos to close the video with</legend>
+      <Step number={4} id="step-ending" title="Ending">
+        <FieldGroup legend="Logos to close the video with">
           <Checkbox
             id="ending-project"
             labelText="Introducing Religion and Worldviews, the project’s logo"
@@ -765,7 +749,7 @@ export function App({ version }: AppProps) {
             checked={settings.hasUonCard}
             onChange={(_event, { checked }) => change({ hasUonCard: checked })}
           />
-        </fieldset>
+        </FieldGroup>
         {hasEnding && (
           <Checkbox
             id="closing-music"
@@ -795,10 +779,9 @@ export function App({ version }: AppProps) {
             playLabel="Play the ending"
           />
         )}
-      </section>
+      </Step>
 
-      <section className="step" aria-labelledby="step-create">
-        <h2 id="step-create">5. Create the video</h2>
+      <Step number={5} id="step-create" title="Create the video">
         <StatusLine className="visually-hidden" says={spoken.says} />
         <Checkbox
           id="announce-progress"
@@ -889,7 +872,7 @@ export function App({ version }: AppProps) {
             <p className="facts">Saved as {job.state.fileName}</p>
           </div>
         )}
-      </section>
+      </Step>
     </PageFrame>
   )
 }
