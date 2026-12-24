@@ -33,10 +33,10 @@ export const DOCTYPE = '<!doctype html>\n'
 /** The files the page inlines, each from where it lives in the repository. */
 export const ASSETS = {
   carbon: fileURLToPath(new URL('../shared/styles/tokens.carbon.css', import.meta.url)),
-  brand: fileURLToPath(new URL('../shared/brand/tokens.brand.css', import.meta.url)),
-  font: fileURLToPath(new URL('../shared/brand/lora-bold.woff2', import.meta.url)),
-  licence: fileURLToPath(new URL('../shared/brand/OFL.txt', import.meta.url)),
-  logo: fileURLToPath(new URL('../shared/brand/uon-logo-white.svg', import.meta.url)),
+  brand: fileURLToPath(new URL('../shared/brand/uon/tokens.css', import.meta.url)),
+  font: fileURLToPath(new URL('../shared/brand/uon/assets/lora-bold.woff2', import.meta.url)),
+  licence: fileURLToPath(new URL('../shared/brand/uon/assets/OFL.txt', import.meta.url)),
+  logo: fileURLToPath(new URL('../shared/brand/uon/assets/logo.svg', import.meta.url)),
   lobby: fileURLToPath(new URL('../lobby/lobby.css', import.meta.url)),
 }
 
