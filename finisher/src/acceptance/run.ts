@@ -17,7 +17,7 @@ import { normaliseKeptRange, type KeptRange } from '../../../shared/core/media/k
 import { KEPT_RANGE_LIMITS } from '../config/trim'
 import { JOB_STORE } from '../config/job-store'
 import { OpfsWorkspace, sweepOrphanedJobs } from '../../../shared/media/opfs'
-import { runPipeline } from '../media/pipeline'
+import { runPipeline } from '../adapters/pipeline'
 import { buildFixture, syncMarkerTimes } from './fixtures'
 import {
   EgressWatch,
@@ -30,7 +30,7 @@ import {
   relativeSync,
   type EgressReport,
 } from './measure'
-import type { WorkerOutbound } from '../workers/protocol'
+import type { WorkerOutbound } from '../adapters/protocol'
 
 /**
  * `external` is the one that needed adding. A criterion this harness does not
@@ -148,7 +148,7 @@ async function processInWorker(
   file: File,
   presetId: 'best' | 'smaller',
 ): Promise<{ file: File; jobId: string; worker: Worker; egress: EgressReport }> {
-  const worker = new Worker(new URL('../workers/job.worker.ts', import.meta.url), {
+  const worker = new Worker(new URL('../adapters/job.worker.ts', import.meta.url), {
     type: 'module',
     name: 'uon-acceptance-job',
   })
@@ -840,7 +840,7 @@ async function checkTrimmedTimeline(log: Report): Promise<Check> {
       frameRate: 25,
       audio: { startPeakDbfs: -20, startSeconds: 20 },
     })
-    const worker = new Worker(new URL('../workers/job.worker.ts', import.meta.url), {
+    const worker = new Worker(new URL('../adapters/job.worker.ts', import.meta.url), {
       type: 'module',
       name: 'uon-acceptance-trim-silent',
     })
@@ -1002,7 +1002,7 @@ async function checkCancellation(log: Report, keptRange?: KeptRange): Promise<Ch
   await sweepOrphanedJobs(JOB_STORE)
   const before = await jobDirectories()
 
-  const worker = new Worker(new URL('../workers/job.worker.ts', import.meta.url), {
+  const worker = new Worker(new URL('../adapters/job.worker.ts', import.meta.url), {
     type: 'module',
     name: 'uon-acceptance-cancel',
   })

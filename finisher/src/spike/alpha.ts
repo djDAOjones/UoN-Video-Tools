@@ -15,7 +15,7 @@ import {
   VideoSampleSink,
 } from 'mediabunny'
 
-import { loadBrandingClip, loadClosingOnset } from '../media/branding'
+import { loadBrandingClip, loadClosingOnset } from '../adapters/branding'
 import { OverlayCompositor } from '../../../shared/media/composite'
 import { fitRectangle } from '../../../shared/core/media/conform'
 import { outputShapeFor, PRESETS } from '../config/presets'
@@ -109,7 +109,7 @@ await probe('tail blue (opaque, H.264)', '/branding/closing-tail-blue-2160p.mp4'
 // The checks above go straight to Mediabunny. This one drives the app's own
 // loader, which is the path that actually has to work — it must accept WebM
 // for the onsets as well as MP4 for the tails.
-say('\n=== through the app loader (src/media/branding.ts)')
+say('\n=== through the app loader (src/adapters/branding.ts)')
 const shape = outputShapeFor(PRESETS.best, { width: 3840, height: 2160, frameRate: 25 })
 const onset = await loadClosingOnset(shape, {
   brandingBaseUrl: resolveBrandingBase(document.baseURI),

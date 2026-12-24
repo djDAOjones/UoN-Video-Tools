@@ -13,10 +13,10 @@
 
 import { detectDeviceClass } from '../../../shared/media/device-class'
 import type { SourceReport } from '../../../shared/core/media/source-report'
-import type { PreflightSummary } from '../media/preflight'
-import { verdictText } from '../ui/preflight-panel'
-import { buildLosses, buildRows } from '../ui/source-panel'
-import type { WorkerOutbound, WorkerRequest } from '../workers/protocol'
+import type { PreflightSummary } from '../core/preflight-summary'
+import { verdictText } from '../core/interface/preflight-panel'
+import { buildLosses, buildRows } from '../core/interface/source-panel'
+import type { WorkerOutbound, WorkerRequest } from '../adapters/protocol'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
 const log = document.getElementById('log') as HTMLPreElement
@@ -37,7 +37,7 @@ const path =
 
 type Payload = WorkerRequest extends infer R ? (R extends unknown ? Omit<R, 'id'> : never) : never
 
-const worker = new Worker(new URL('../workers/job.worker.ts', import.meta.url), { type: 'module' })
+const worker = new Worker(new URL('../adapters/job.worker.ts', import.meta.url), { type: 'module' })
 let nextId = 1
 /** Sends one request and resolves with the reply that carries its id. */
 function ask(payload: Payload, timeoutMs: number): Promise<WorkerOutbound> {

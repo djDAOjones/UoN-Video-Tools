@@ -54,7 +54,7 @@ Open question: None.
 - [VNG-6](VNG-6.md), the page this stands on, and [VNG-5](VNG-5.md), the form's facts for the diagnostics
 - [The claim's words](../../docs/accessibility.md), [the coverage](../a11y/coverage.json) and [the extended run of 2026-12-01](../../a11y-evidence/2026-12-01/a11y-report.md)
 - [The brand packs](../../brands/README.md)
-- The Finisher's [report](../../../finisher/src/ui/feedback.ts), [its openings](../../../finisher/src/ui/feedback-opening.ts), [its settings](../../../finisher/src/config/feedback.ts), [its statement](../../../finisher/src/ui/accessibility-statement.ts) and [its facts](../../../finisher/src/config/accessibility.ts)
+- The Finisher's [report](../../../finisher/src/core/interface/feedback.ts), [its openings](../../../finisher/src/ui/feedback-opening.ts), [its settings](../../../finisher/src/config/feedback.ts), [its statement](../../../finisher/src/ui/accessibility-statement.ts) and [its facts](../../../finisher/src/config/accessibility.ts)
 - GOV.UK's sample accessibility statement, and Microsoft's "How to use picture-in-picture" and "How to use autocaptions in Clipchamp", read 2026-12-24
 
 ## Notes

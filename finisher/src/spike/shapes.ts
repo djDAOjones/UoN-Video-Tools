@@ -24,7 +24,7 @@ import { canEncodeAudio } from '../../../shared/media/capability'
 import { inspectFile, openInput } from '../adapters/source-file'
 import { JOB_STORE } from '../config/job-store'
 import { OpfsWorkspace } from '../../../shared/media/opfs'
-import { runPipeline } from '../media/pipeline'
+import { runPipeline } from '../adapters/pipeline'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
 const log = document.getElementById('log') as HTMLPreElement

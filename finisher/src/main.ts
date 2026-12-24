@@ -25,6 +25,7 @@ import {
   warnBeforeLeaving,
 } from '../../shared/media/keep-awake'
 import { adoptLogRecords, log, setMinimumLogLevel } from '../../shared/core/logger'
+import { REDACTED } from '../../shared/core/redact'
 import { APP_VERSION, BUILD_ID } from '../../shared/core/version'
 import {
   brandingChoiceFor,
@@ -73,7 +74,7 @@ import type { ContentClass } from '../../shared/core/media/content-class'
 import type { KeptRange } from '../../shared/core/media/kept-range'
 import { saveFile } from '../../shared/media/save'
 import { createWatchdog } from '../../shared/media/watchdog'
-import { pickerSettings, suggestedFileName } from './media/save'
+import { pickerSettings, suggestedFileName } from './adapters/save'
 import {
   STAFF_CARD,
   STAFF_CARD_FIELDS,
@@ -90,26 +91,29 @@ import {
   type StaffCardText,
   type SubmissionCardField,
   type SubmissionTextField,
-} from './media/title-card'
+} from './core/title-card'
 import {
   closingResultLines,
   colourDisabledReason,
   internalCheckboxState,
   onsetDisabledReason,
   visibleClosingReasons,
-} from './ui/closing-choice'
+} from './core/interface/closing-choice'
 import {
   readVideoKindPreference,
   videoKindResultText,
   writeVideoKindPreference,
-} from './ui/video-kind'
+} from './core/interface/video-kind'
+import { videoLanguageFor, wordsLanguageParts } from './core/interface/video-language'
 import {
   paintParts,
   readVideoLanguagePreference,
-  videoLanguageFor,
-  wordsLanguageParts,
   writeVideoLanguagePreference,
 } from './ui/video-language'
+import { renderPreflight } from './ui/preflight-panel'
+import { renderWarnings } from './ui/warning-text'
+import { wireAccessibilityStatement } from './ui/accessibility-statement'
+import { renderSourceError, renderSourceReport } from './ui/source-panel'
 import { pickedAgain } from './ui/chosen-file'
 import { createHeightHold, createPlaceHold } from './ui/height-hold'
 import { installDropZone } from './ui/drop-zone'
@@ -119,14 +123,13 @@ import {
   feedbackDisclosureParts,
   feedbackMailto,
   feedbackText,
-} from './ui/feedback'
-import { formatClockTime, formatFileSize } from './ui/format'
+} from './core/interface/feedback'
+import { formatClockTime, formatFileSize } from './core/interface/format'
 import {
   blockContextFor,
   preflightAnnouncement,
-  renderPreflight,
   setupStepsResolve,
-} from './ui/preflight-panel'
+} from './core/interface/preflight-panel'
 import {
   NO_PROGRESS,
   outcomeEndsAtNewCheck,
@@ -135,7 +138,7 @@ import {
   readAnnounceProgress,
   writeAnnounceProgress,
   type ProgressMemo,
-} from './ui/progress'
+} from './core/interface/progress'
 import {
   closingOutcomeText,
   endedEarlyText,
@@ -144,12 +147,11 @@ import {
   runningJobText,
   type ClosingOutcome,
   type JobRecord,
-} from './ui/result-summary'
+} from './core/interface/result-summary'
 import { body, notification } from './ui/notification'
-import { downloadDestinationFor, downloadStatusText } from './ui/save-text'
+import { downloadDestinationFor, downloadStatusText } from './core/interface/save-text'
 import type { AudioWarning } from './audio/warnings'
-import { renderWarnings } from './ui/warning-text'
-import { failureSentence, failureText, startupFailureText, type FailureText } from './ui/failure-text'
+import { failureSentence, failureText, startupFailureText, type FailureText } from './core/interface/failure-text'
 import {
   closingWords,
   language,
@@ -160,8 +162,8 @@ import {
   t,
 } from './i18n'
 import { unitFormatter } from '../../shared/core/language/intl'
-import { applyStaticText } from './i18n/bind'
-import { readPageLanguagePreference, writePageLanguagePreference } from './i18n/preference'
+import { applyStaticText } from './ui/bind'
+import { readPageLanguagePreference, writePageLanguagePreference } from './adapters/page-language-preference'
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_NAMES,
@@ -170,20 +172,16 @@ import {
 import { LANGUAGES_OFFERED } from './config/languages'
 import { languageOptions } from '../../shared/core/language/options'
 import { buildLanguageSwitcher, languageSegments } from './ui/language-switcher'
-import {
-  fragmentOpensStatement,
-  STATEMENT_ID,
-  wireAccessibilityStatement,
-} from './ui/accessibility-statement'
-import { buildLosses, readLine, renderSourceError, renderSourceReport } from './ui/source-panel'
+import { fragmentOpensStatement, STATEMENT_ID } from './core/interface/accessibility-statement'
+import { buildLosses, readLine } from './core/interface/source-panel'
 import type { SourceReport } from '../../shared/core/media/source-report'
-import { lossesSpoken, spoken, warningsSpoken } from './ui/announce'
+import { lossesSpoken, spoken, warningsSpoken } from './core/interface/announce'
 import { focusHeldBy as handOnFocus, type HandOn } from './ui/focus-hand-on'
 import { progressRevealScroll } from './ui/progress-reveal'
 import { focusInside, outlineReach, revealStatus } from './ui/reveal-status'
 import { createPreviewRefusal } from './ui/preview-refusal'
 import { createFeedbackOpening, settleCopy } from './ui/feedback-opening'
-import { browserNote, summariseChecks, type CheckState } from './ui/system-check'
+import { browserNote, summariseChecks, type CheckState } from './core/interface/system-check'
 import { headingFontUrl, installBrandAssets } from './ui/brand-assets'
 import {
   cardDate,
@@ -209,7 +207,7 @@ import {
   type SubmissionProblem,
   type SubmissionTyped,
   type TitleCardAssets,
-} from './ui/title-card-step'
+} from './core/interface/title-card-step'
 import {
   formatTrimTime,
   trimFieldTextOnLeave,
@@ -222,13 +220,13 @@ import {
   trimSummary,
   type TrimCommit,
   type TrimProblem,
-} from './ui/trim'
+} from './core/interface/trim'
 import { escapeFocusesButton, focusClosesTip } from './ui/toggletip'
 import { createPreviewSeeker } from './ui/preview-seek'
-import type { PipelineStage } from './media/pipeline'
+import type { PipelineStage } from './core/pipeline-stage'
 import { registerOfflineCache } from './offline/register'
-import type { WorkerOutbound, WorkerRequest } from './workers/protocol'
-import type { FailureCode, FailureReason } from './workers/failure'
+import type { WorkerOutbound, WorkerRequest } from './adapters/protocol'
+import type { FailureCode, FailureReason } from './core/failure'
 
 const isDev = import.meta.env.DEV
 
@@ -1282,7 +1280,7 @@ log.info('boot', 'device class', { deviceClass })
 
 // --- Worker round-trip -----------------------------------------------------
 
-const worker = new Worker(new URL('./workers/job.worker.ts', import.meta.url), {
+const worker = new Worker(new URL('./adapters/job.worker.ts', import.meta.url), {
   type: 'module',
   name: 'uon-video-helper-job',
 })
@@ -3979,6 +3977,7 @@ function gatherFeedbackDetails(): void {
   feedbackLines = feedbackDetails(buildDiagnosticsBundle(), {
     browser: describeBrowser(navigator.userAgent),
     fileNames: [...chosenFileNames],
+    marker: REDACTED,
   })
   renderFeedbackDisclosure()
 }

@@ -29,7 +29,7 @@ import {
 import { PRESETS, type PresetId } from '../src/config/presets'
 import { defaultVideoKind, VIDEO_KINDS } from '../src/config/video-kind'
 import { enGB } from '../src/i18n/en-GB'
-import { closingTypeLabel, onsetDisabledReason } from '../src/ui/closing-choice'
+import { closingTypeLabel, onsetDisabledReason } from '../src/core/interface/closing-choice'
 
 /**
  * The page's English, with the table bindings (VH-105) taken out: a

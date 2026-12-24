@@ -915,7 +915,7 @@ export default {
       await page.locator('#announce-field').waitFor({ timeout: 15_000 });
       await page.locator('#announce-progress').uncheck();
       // With Announce progress on, the Finisher speaks only at a change of stage or a milestone, a quarter, half and three
-      // quarters of the encode, judged on the raw fraction (src/ui/progress.ts progressView, src/config/thresholds.ts:235),
+      // quarters of the encode, judged on the raw fraction (src/core/interface/progress.ts progressView, src/config/thresholds.ts:235),
       // so a report between them proves nothing, and neither does the rounded percentage: "25%" can show at 24.7%. Each
       // report is read as the stage line and the bar's raw value (main.ts:2316, :2330-2331); the completion's "Ready"
       // (en-GB.ts:585, main.ts:3431) and a new job's empty line are not reports. Suppression is shown at the first report

@@ -31,7 +31,7 @@ Open question: None.
 
 - [The decision that opened it](../decisions.md): PLAN-25, whose Rationale holds what binds all seven parts
 - [The page kit](UVT-25.md): its criteria, and stage 5, the empty places
-- [The Finisher's trim](../../finisher/src/ui/trim.ts) and its test beside it
+- [The Finisher's trim](../../finisher/src/core/interface/trim.ts) and its test beside it
 - [The Finisher's page](../../finisher/index.html): the two inputs, and `finisher/src/main.ts`, `onRangeInput` and what listens beside it
 - Wish UVT-12.19: RE in Schools' handles
 - [What the gate declares](../a11y/coverage.json): `pointer-gestures`, absent today

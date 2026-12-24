@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 
 import { editionHtml } from '../config/edition-html'
 import { PRESETS } from '../config/presets'
-import { attributeBindings, messageAt } from './bind'
+import { attributeBindings, messageAt } from '../ui/bind'
 import { compile, isCountGroup, placeholdersOf } from '../../../shared/core/language/compile'
 import { enGB } from './en-GB'
 import { LANGUAGE_TABLES, t } from './index'
