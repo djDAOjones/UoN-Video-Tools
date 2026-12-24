@@ -3,8 +3,9 @@
  * targets, every colour a role from the University's brand tokens and every
  * length a shared token. Loaded after Carbon's styles and the page kit's
  * (src/ui/theme.scss), so these rules win where both set a property. The
- * document, the bands, the logo, the content's column, the notices and the
- * question before a video is let go are the kit's (UVT-26).
+ * document, the bands, the logo, the content's column, the notices, the
+ * question before a video is let go, the steps, the text fields and the groups
+ * of fields are the kit's (UVT-26).
  */
 
 @import '../../../shared/styles/tokens.carbon.css';
@@ -15,6 +16,8 @@
   --brand-logo-height: 3rem;
   /* The preview and the players: wide enough to judge, never wider than the column. */
   --media-max-width: 48rem;
+  /* Carbon's height for a drop zone, here its least: twice the 44 px target and more. */
+  --drop-zone-height: 6rem;
   /* A picker tile's width. */
   --picker-tile-width: 9.5rem;
   --picker-thumb-height: 6rem;
@@ -27,31 +30,9 @@ p {
   margin: 0 0 var(--paragraph-spacing);
 }
 
-h2 {
-  line-height: var(--line-height-heading);
-}
-
 /* One line, however long the build's name. */
 .version {
   max-width: none;
-}
-
-/* A step: a titled block, ruled off from the one above. */
-.step {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-05);
-  padding-block: var(--spacing-07);
-  border-top: var(--border-width) solid var(--border-divider);
-}
-
-.step > * {
-  margin: 0;
-}
-
-.step h2 {
-  font-size: var(--type-heading-03);
 }
 
 .facts {
@@ -78,6 +59,24 @@ h2 {
 .player-controls .cds--form-item,
 .player-controls .cds--slider-container {
   width: 100%;
+}
+
+/* In a narrow panel at a large text size the two times, which do not wrap, would leave the track no width: they go
+   above it there, and the track takes the whole line. */
+.player-controls {
+  container-type: inline-size;
+}
+
+@container (width < 13rem) {
+  .player-position .cds--slider-container {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .player-position .cds--slider {
+    order: 1;
+    flex: 1 0 100%;
+  }
 }
 
 /* Carbon's slider with room for its handle at the 44 px target (WCAG 2.5.5): the handle's box is the target, its 20 px
@@ -169,6 +168,12 @@ h2 {
   max-width: var(--media-max-width);
 }
 
+/* Its words wrap: Carbon keeps them on one line and cuts off the rest. */
+.progress .cds--progress-bar__label-text {
+  overflow: visible;
+  white-space: normal;
+}
+
 /* Carbon's progress bar keeps a live region of its own, cut to one pixel, that says "Loading": a second voice beside
    the page's status line, which alone says the job's progress and which Announce progress quiets (WCAG 2.2.4). The
    status line is the one announcer (UVT-13). */
@@ -184,11 +189,17 @@ h2 {
   display: none;
 }
 
-/* Carbon's own drop zone, to the column's width and the 44 px floor. */
+/* Carbon's own drop zone, to the column's width and the 44 px floor, and as high as its words: Carbon fixes its height
+   and cuts off what does not fit, as at a large text size on a phone (WCAG 1.4.4, 1.4.12). */
 .step .cds--file-browse-btn,
 .step .cds--file__drop-container {
   max-width: var(--media-max-width);
-  min-block-size: calc(2 * var(--target-min));
+  min-block-size: var(--drop-zone-height);
+}
+
+.step .cds--file__drop-container {
+  block-size: auto;
+  overflow-wrap: anywhere;
 }
 
 /* Locked, its edge is the kit's locked button's: Carbon draws it in a locked button's fill, here the ground's own. */
@@ -208,7 +219,7 @@ h2 {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--spacing-03);
-  min-width: var(--field-min-width);
+  min-width: min(var(--field-min-width), 100%);
 }
 
 .card-fields {
@@ -216,24 +227,27 @@ h2 {
   flex-direction: column;
   gap: var(--spacing-05);
   width: 100%;
-  max-width: var(--media-max-width);
+  max-width: var(--measure);
 }
 
-/* Fieldsets: a plain group with a legend that reads as a label. */
-.picker,
-.choices {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-inline-size: 0;
-}
-
-.picker legend,
-.choices legend {
+/* Room under a group's name for the focus outline of what follows it, a picker tile's among them: the kit's group gives
+   none there, a legend being outside its column's gap. */
+.field-group > legend {
   margin-block-end: var(--spacing-03);
-  padding: 0;
-  font-weight: var(--type-weight-emphasis);
+}
+
+/* The subtitle, Carbon's own until the kit has its field (UVT-40), on the ground the kit's fields take and never wider
+   than its panel: Carbon gives it a least width. */
+.card-fields .cds--text-area {
+  min-inline-size: 0;
+  background: var(--layer-02);
+}
+
+/* A problem's words, all shown however long, as the kit's fields show theirs: Carbon caps their height, and a long word
+   repeated in them would run over what follows. */
+.card-fields [data-invalid] ~ .cds--form-requirement.cds--form-requirement {
+  max-block-size: none;
+  overflow-wrap: anywhere;
 }
 
 /*
@@ -241,10 +255,11 @@ h2 {
  * (UVT-13). Carbon hides the input in a clipped 1 px box and draws a 16 px box on the label: the accessibility gate
  * measured the input as a 1 × 1 px target, its focus hidden, no edge at 3:1 and no change of state with colours forced.
  * The system's own box is drawn instead, in the interactive colour, its focus the page's outline; the label beside it
- * is still a target that ticks it, and the helper text sits on a line of its own below.
+ * is still a target that ticks it, no wider than its words, and the helper text sits on a line of its own below.
  */
 .step .cds--checkbox-wrapper {
   display: flex;
+  align-self: flex-start;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
@@ -288,21 +303,10 @@ h2 {
   flex-basis: 100%;
 }
 
-/* Carbon's mark on a refused field, drawn inside the field's own box as part of it: a click on it reaches the field it
-   sits in, as a click anywhere else in the box does (UVT-13). */
-.step .cds--text-input__invalid-icon {
-  pointer-events: none;
-}
-
-/* Carbon's text fields are 40 px high: every one on the page meets the floor. */
-.step .cds--text-input {
-  min-block-size: var(--target-min);
-}
-
 /* The illustration picker: a button each, as the lobby's language switch (UVT-11, UVT-13), the chosen one marked. */
 .picker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--picker-tile-width), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--picker-tile-width), 100%), 1fr));
   gap: var(--spacing-04);
   max-width: var(--layout-width);
 }
