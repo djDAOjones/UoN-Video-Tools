@@ -7,6 +7,7 @@
 import { expect } from 'vitest'
 
 import { buildDiagnosticsBundle } from '../../../../shared/core/diagnostics'
+import { getLogRecords } from '../../../../shared/core/logger'
 import { REDACTED } from '../../../../shared/core/redact'
 import { feedbackDetails } from '../../core/interface/feedback'
 
@@ -31,11 +32,13 @@ export const THROWN: ReadonlyArray<readonly [what: string, thrown: unknown, kind
 
 const TYPED = /marlowe|20123456|quillon|thessaly|ravensworth/i
 
-/** The report a person could send now, having proved that nothing typed is in it or in what it is made from. */
+/** The report a person could send now, having proved that nothing typed is in it, in what it is made from or in the log. */
 export function reportWithoutWords(): string {
   const bundle = buildDiagnosticsBundle()
   const report = feedbackDetails(bundle, { browser: 'Chrome', fileNames: [], marker: REDACTED }).join('\n')
   expect(report).not.toMatch(TYPED)
   expect(JSON.stringify(bundle)).not.toMatch(TYPED)
+  // As it was kept: `redact()` could hide a word the log still holds.
+  expect(JSON.stringify(getLogRecords())).not.toMatch(TYPED)
   return report
 }

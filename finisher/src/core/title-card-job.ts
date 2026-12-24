@@ -93,7 +93,7 @@ export function titleCardBlocks(card: TitleCardText): CardBlock[] {
  *
  * @throws JobFailureError `title-card-refused` when the fit refuses. The
  *   message says only that: not the field, and never the text, because the
- *   worker logs it and the diagnostics may say no more than that a card was on.
+ *   page may show it in development, and no more is said than that a card was on.
  */
 export function fitTitleCardForJob(card: TitleCardText, frame: FrameSize, fonts: CardFonts): CardFit {
   const fitted = fit(titleCardBlocks(card), frame, fonts)
