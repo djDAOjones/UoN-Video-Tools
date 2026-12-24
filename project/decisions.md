@@ -34,6 +34,52 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-24 — UVT-46 — It stands, though opened without his word, and wish UVT-26.3 becomes an item
+
+**Decision:** At 15:06 in the chat "Questions needing answers": the lead opened UVT-46 without asking him, and wants another item because on a very narrow screen with doubled text some shared buttons run outside their box (wish UVT-26.3); is that all right? "Yes to both". Because, as he was told, UVT-46 is finished and checked, and the fault affects people who enlarge text.
+**Rationale:** Recorded under PLAN-32. The other choices were both, with the lead asking him before any new job after them, or UVT-46 only, the fault staying a wish. The new item is UVT-48, which its builder opens, retiring the wish there. The wish holds two smaller things besides, the hidden status line's width and the room under a group's name, which the question did not name.
+**Reviewed:** UVT-46.A1
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — UVT-26 — The finishing words, the still bar and the narrower title boxes are kept
+
+**Decision:** At 15:06 in the chat "Questions needing answers": asked to tick any of the builders' three visible choices he wants changed, "Keep them all": a finished video's length and size, then "Check it, then save it."; a still, striped bar where a job's length is not known; and narrower title and subtitle boxes. Because, as he was told, he can still change any once he has seen the preview after the push.
+**Rationale:** Recorded under PLAN-32. He was told that the words take the place of "Play it or save it below.", that a long title scrolls inside its box sooner, and that a moving bar would need a way to pause it where it can run longer than five seconds. The words and the boxes are RE in Schools'; the bar is the page kit's (UVT-39). UVT-26.A1, the language button's ring, was not asked and stays open.
+**Reviewed:** UVT-26.A2, UVT-26.A3, UVT-39.A1
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — UVT-38 — Tab goes on passing over a locked control
+
+**Decision:** At 15:06 in the chat "Questions needing answers": Tab passes over a locked box, choice or field in the shared page parts; is that right for tools that must be fully accessible? "Yes, skip locked ones". It holds for UVT-38's and UVT-40's parts alike. Because, as he was told, it is the browser's normal behaviour, and a screen reader still finds the control and its reason.
+**Rationale:** Recorded under PLAN-32. He was told that today's Finisher does the same, that the reason is shown in words on the page, but that someone moving by Tab alone could pass the control without knowing it is there, and that a screen reader finds it on reading down the page. The other choice, letting Tab reach them, would stop on each, read the reason and do nothing on a press: more stops for everyone, and finished parts reworked. UVT-38.A2 and A3 were not asked and stay open.
+**Reviewed:** UVT-38.A1, UVT-40.A1
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — PLAN-32 — Four fresh chats opened on his yes; he is at the Mac to push
+
+**Decision:** At 15:04 in the chat "Questions needing answers": shall fresh chats be opened for the four jobs whose chats are full? "Yes, open all four". Can you run the push command now? "Yes, I'm at the Mac now". Because, as he was told, each new chat works in its own folder, none sharing files, and only he can push.
+**Rationale:** The four jobs were UVT-41's opening panel and help tip, UVT-44's trim range, the Finisher's VH-250 step 7 and Name Graphics' VNG-7 stage 4. He was told that the lead's last report listed two as being built though neither had started, that only a message he types lets Claude open new chats, that the Mac's load was about 7 and 51% of the week's allowance used; the other choices were the two page parts only, or none. That chat opened the four at 15:04 and 15:05. Of the push he was told 214 commits, all four parts green at 14:35; the other choices were later today or after Christmas. The chat gave him the command at 15:06; at 15:16 main still stood at 91d7cf4e, so no push is recorded here. He gave seven answers from 15:04 to 15:06, read for this record from the questions and choices of Claude Code session `d219d19c`; each choice bore "(Recommended)" but the push's. The rest are in the three entries above and in the Finisher's and Name Graphics' ledgers (PLAN-33, PLAN-34).
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — UVT-24 — The watcher goes after ten gates without a stop; the item waits only for the owner's trial push
+
+**Decision:** RE in Schools' tests no longer watch for a stopped step: the reporter, its line and the looks at the page are deleted, the browser's switch on a Mac stays. The item stays open for one thing, the owner's trial push of the gate for any branch (`owner-UVT-24-1`, PLAN-26). Because ten of the lander's gates running passed with the switch and nothing caught, the number set for it (UVT-24.A4).
+**Rationale:** The gates are named in `project/items/UVT-24.md`, with what they do not show: the cause stays the likely one. The watcher stood in the pack's copied configuration, one change less to carry at the next refresh. Digest rule applied: house-conventions, the Finisher's (no test deleted, skipped or weakened).
+**Supersedes:** none
+**Deferred:** UVT-24
+
+## 2026-12-24 — UVT-43 — The kit's file picker is the browser's own input in a drop box, and names only the file the page has
+
+**Decision:** `shared/ui/file-picker.tsx` draws the browser's own file input, the one control, in a box that hands it a dropped file or says beside it why not. The tool gives every word, the kinds of file it takes, what it is busy with and the file it has; a file it does not take up is no longer named. Because Carbon's drop container can lose a dropped file without a word, and RE in Schools may keep its recording after another is offered.
+**Rationale:** The Finisher's `src/ui/drop-zone.ts` and `chosen-file.ts` at `dff9acbb`, whole but for its words: a refusal is kept as what it was, and the tool says it in the page's language. Four things differ. A drag that another zone or the tool's own target has answered is left to it, since two pickers on one page would each have shut the other out. The box is left when what the pointer entered last is left, or the file is held elsewhere on the page, not when a count comes back to nought, which a child locked or taken away under the pointer would keep too high. It shows a file held over it as soon as the page's work ends, and no longer once work begins. And a locked picker lets the pointer through to its box, since a browser may keep a drop from a control that is off; where the tool names nothing it is busy with, the drop is told the lock's reason. The words on the control's button and beside it are the browser's, in the browser's language, as the Finisher's are; the focus outline is the kit's, round the whole control, where the Finisher draws it round the button, and with colours forced the button is the system's, not filled as the Finisher's is. In the gate Chromium drags real files in from outside the page; a drop with nothing readable in it cannot be made so, and is a stand-in's. Digest rules applied: wcag-2.2-aaa 2.5.7, 2.5.5, 1.4.6 and 3.3.5; carbon, a custom control needs a reason; nielsen 1 and 9; house-conventions, a shared module's test beside it.
+**Assumption:** UVT-43.A1 — the button is the page's one filled action until the page has a file, then an outlined one, as the Finisher's is, unless the tool says otherwise — undo: `leads` in `shared/ui/file-picker.tsx`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-48 — The page kit's question gives up its insets where its column is narrow
 
 **Decision:** In a column too narrow for them, the page kit's question draws in its sides and its buttons' own insets, and a word longer than its line breaks; the hidden status line is never wider than the page; and the name of a group of fields (`FieldGroup`) keeps 8 px under it, so RE in Schools' own rule for that is deleted. Because at 320 px with the text at twice its size the answers ran out of their box and the page scrolled sideways, and a focus outline ran into the name above it.
