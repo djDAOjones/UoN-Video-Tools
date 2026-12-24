@@ -12,8 +12,9 @@
 //   2. The placeholders are still what the script draws, by pixels and by
 //      samples, so a pin cannot be moved to another picture or sound.
 //   3. The rest of the tool's folder holds only its source's kinds of file
-//      (code, styles, markup, settings, prose): no other file, whatever its
-//      format, and no link.
+//      (code, styles, markup, settings, prose), and pm-skills' version stamp,
+//      `tools/VERSION` (UVT-14): no other file, whatever its format, and no
+//      link.
 //   4. Git's side: nothing under `private-media/` is tracked or left
 //      unignored; and no file staged, and no file in a commit not yet on a
 //      remote, is a file of the private set or a package of this tool
@@ -153,6 +154,9 @@ function git(args, options = {}) {
 /** A NUL-separated answer as its parts. */
 const parts = (output) => (output === null ? [] : output.toString('utf8').split('\0').filter((part) => part !== ''))
 
+/** The one file here with no extension: pm-skills' version stamp, a bare release number and nothing else (UVT-14). */
+const isStamp = (path, bytes) => path === 'tools/VERSION' && /^\d+\.\d+\.\d+\n?$/.test(String(bytes()))
+
 const filesOnly = process.argv.includes('--files-only')
 const inGit = !filesOnly && git(['rev-parse', '--is-inside-work-tree']) !== null
 
@@ -165,7 +169,7 @@ const outsidePublic = inGit
   : entriesUnder(tool, '', NOT_SOURCE)
 for (const { path, kind } of outsidePublic) {
   if (kind !== 'file') problems.push(`${path} is a link or not a plain file: this folder holds its own files only`)
-  else if (!SOURCE_NAME.test(path)) {
+  else if (!SOURCE_NAME.test(path) && !isStamp(path, () => readFileSync(join(tool, path)))) {
     problems.push(`${path} is not one of the source's kinds of file: a placeholder belongs in public/media/, pinned; an organisation's file in private-media/`)
   }
 }
@@ -212,7 +216,7 @@ if (filesOnly) {
     else if (LINK_MODES.has(mode)) said(`${where}: ${path} is a link`)
     else if (own.startsWith('public/')) {
       if (hashOf(name) !== PINNED.get(own.slice('public/'.length))) said(`${where}: ${path} is not the file scripts/media-manifest.json pins`)
-    } else if (!SOURCE_NAME.test(own)) said(`${where}: ${path} is not one of the source's kinds of file, and not in public/`)
+    } else if (!SOURCE_NAME.test(own) && !isStamp(own, () => git(['cat-file', 'blob', name]))) said(`${where}: ${path} is not one of the source's kinds of file, and not in public/`)
   }
 
   // What is staged, across the repository: `mode name stage<TAB>path`.
