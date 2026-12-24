@@ -4,7 +4,7 @@
  * token systems as the Finisher does, the brand's for colour and typeface and
  * Carbon's for shape, linked by path from where they live today, so it copies
  * none of them; the build moves what the lobby needs into shared/ (rules,
- * Always). Every colour here is a role from tokens.brand.css, every size a
+ * Always). Every colour here is a role from the brand's tokens.css, every size a
  * token from tokens.carbon.css; the mock-up's own strip names its three
  * colours once, below, being no part of the design.
  */
@@ -16,7 +16,7 @@
   font-family: 'Lora';
   font-weight: 700;
   font-display: swap;
-  src: url('../../shared/brand/lora-bold.woff2') format('woff2');
+  src: url('../../shared/brand/uon/assets/lora-bold.woff2') format('woff2');
 }
 
 html {
