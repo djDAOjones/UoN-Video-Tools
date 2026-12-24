@@ -9,7 +9,7 @@
 // project/a11y/coverage.json, with their evidence: languages present, every other absent for this page.
 import { readFileSync } from 'node:fs';
 
-/* global document, window, matchMedia, getComputedStyle, MutationObserver, localStorage, HTMLInputElement, InputEvent, FocusEvent -- in the callbacks page.evaluate runs in the browser */
+/* global document, window, matchMedia, getComputedStyle, MutationObserver, localStorage, HTMLInputElement, InputEvent, FocusEvent, BroadcastChannel -- in the callbacks page.evaluate runs in the browser */
 // The gate's own port, or the run's A11Y_PORT, which the runner hands to every child: two checkouts on one machine can
 // then run their gates at once (as RE in Schools', UVT-24).
 const PORT = Number(process.env.A11Y_PORT || 4181);
@@ -330,12 +330,13 @@ const switching = (from, kind) => ({
 
 // Stand-ins for the worker that makes the file, each named in the states and journeys that use it, so a state holds
 // still however fast the machine: one that stops at 42%, one that hands back two million bytes at once, one that does so after a second and a half, one that goes up
-// 5% every 200 ms, and one that breaks. The files themselves are checked by `npm run check:build` (scripts/check-files.mjs),
+// 5% every 200 ms, as far as 60% until the page says ON on the channel, and one that breaks. The files themselves are checked by `npm run check:build` (scripts/check-files.mjs),
 // and `make-and-save` below makes one for real. A page a route was left on has it removed by the next state's setup.
 const HELD = "self.onmessage = () => self.postMessage({ type: 'progress', share: 0.42 });";
 const FINISHING = "self.onmessage = () => { const file = new ArrayBuffer(2_000_000); self.postMessage({ type: 'done', file }, [file]); };";
 const LATE = "self.onmessage = () => setTimeout(() => { const file = new ArrayBuffer(2_000_000); self.postMessage({ type: 'done', file }, [file]); }, 1_500);";
-const STEPPING = "self.onmessage = () => { let percent = 0; setInterval(() => { percent = Math.min(95, percent + 5); self.postMessage({ type: 'progress', share: percent / 100 }); }, 200); };";
+const ON = 'vng-on';
+const STEPPING = `let most = 60; const on = new BroadcastChannel('${ON}'); on.onmessage = () => { most = 95; }; self.onmessage = () => { let percent = 0; setInterval(() => { percent = Math.min(most, percent + 5); self.postMessage({ type: 'progress', share: percent / 100 }); }, 200); };`;
 const BREAKING = "self.onmessage = () => { throw new Error('stand-in'); };";
 const ROUTED = new Set();
 const standIn = async (page, body) => {
@@ -1103,7 +1104,8 @@ export default {
     {
       // The progress (VNG-6), by the STEPPING stand-in: the bar moves on its own while the line speaks at a quarter, a
       // half and three quarters alone; the box turned off by Space, it says nothing more while the bar goes on (2.2.4);
-      // and Cancel, always there, stops it all (2.2.2).
+      // and Cancel, always there, stops it all (2.2.2). The bar waits at 60% until the box is off, so a slow machine can
+      // neither read the line too late nor turn the box off after the three quarters it is to keep quiet (VNG-18).
       name: 'progress-quiet-and-stop',
       method: 'j-timing',
       rows: ['2.2.2', '2.2.4'],
@@ -1119,6 +1121,7 @@ export default {
         await page.locator('#tell-progress').focus();
         await page.keyboard.press('Space');
         await page.evaluate(() => { window.__vngTold = []; });
+        await page.evaluate((name) => { const on = new BroadcastChannel(name); on.postMessage(''); on.close(); }, ON);
         await reaches(page, 90);
         const quiet = await page.evaluate(() => window.__vngTold);
         const cancel = page.getByRole('button', { name: g['make.cancel'], exact: true });
