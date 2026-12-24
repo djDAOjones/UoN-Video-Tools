@@ -8,12 +8,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { LANGUAGE_PREFERENCE_KEY } from '../../../shared/core/language-preference'
-import {
-  LANGUAGE_NAMES,
-  LANGUAGES_OFFERED,
-  VIDEO_LANGUAGE_PREFERENCE_KEY,
-  type LanguageTag,
-} from '../config/languages'
+import { LANGUAGE_NAMES, type LanguageTag } from '../../../shared/core/language/languages'
+import { LANGUAGES_OFFERED, VIDEO_LANGUAGE_PREFERENCE_KEY } from '../config/languages'
 import { closingWords, setLanguage } from '../i18n'
 import { closingResultLines } from './closing-choice'
 import { videoKindResultText } from './video-kind'

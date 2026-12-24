@@ -1,4 +1,4 @@
-// V31-A11Y stage 3: the standard pack's Playwright configuration. Headless Chromium, one worker, no retry; every
+// V31-A11Y stage 3: the standard pack's Playwright configuration. Headless Chromium, WORKERS at once, no retry; every
 // output — the JSON report, attachments and test output — goes to the run folder the command made outside the
 // checkout, and snapshots are never updated, so the gate writes nothing in the checkout. Run it through
 // `npm run a11y` (tools/a11y-run.mjs), which sets A11Y_RUN_DIR and the project's server. Stage 4's extended command
@@ -22,6 +22,12 @@ const projects = declared.map((p) => (p.name === 'touch'
     ? { name: 'firefox', use: { browserName: 'firefox' as const, launchOptions: { firefoxUserPrefs: { 'accessibility.tabfocus': 7 } } } }
     : { name: p.name, use: { browserName: p.name as 'chromium' | 'webkit' } }));
 
+// How many tests run at once, the one place it is set (VNG-18, as RE in Schools', UVT-24; the pack's file runs one at a
+// time). Each test opens its own page in its own context, and each worker has its own browser, so focus, routes, saved
+// files and the language chosen are never shared; the server is, and it only reads its build from memory. Four: CI's
+// runner has four cores, and the owner's Mac of ten has other work to do.
+const WORKERS = 4;
+
 export default defineConfig({
   testDir: '.',
   testMatch: process.env.A11Y_SAMPLE ? ['sample.spec.ts'] : process.env.A11Y_KNOWN_BAD ? ['known-bad/known-bad.spec.ts'] : ['states.spec.ts', 'keyboard.spec.ts', 'adaptation.spec.ts', 'journeys.spec.ts'],
@@ -30,8 +36,8 @@ export default defineConfig({
   updateSnapshots: 'none',
   forbidOnly: true,
   retries: 0,
-  workers: 1,
-  fullyParallel: false,
+  workers: WORKERS,
+  fullyParallel: true, // the tests of one file too: each file is a loop over the states
   timeout: 60_000,
   use: { baseURL: process.env.A11Y_BASE_URL || undefined, headless: true, viewport: { width: 1280, height: 800 }, trace: 'off', screenshot: 'off', video: 'off' },
   projects,

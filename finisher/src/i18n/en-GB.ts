@@ -7,7 +7,7 @@
  *
  * Data only, so a translator's sheet maps onto it row for row
  * (`sheet.ts`): every leaf is a whole message, and a parameter is a
- * `{name}` placeholder that `compile.ts` fills, writing numbers with this
+ * `{name}` placeholder that the shared `compile.ts` fills, writing numbers with this
  * language's own `Intl` formatters. Where English would choose a word inside
  * a sentence — blue or white, fade or slide, start or end, one or many — each
  * choice is its own key, because the other two languages order and inflect

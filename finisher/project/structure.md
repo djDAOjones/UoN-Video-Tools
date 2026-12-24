@@ -1,6 +1,6 @@
 # Structure — UoN Video Finisher
 
-<!-- Written by hand on 2026-11-26 (VH-226) in tools/structure.mjs's form: below the repository's root that tool finds no `.git` of its own and walks the folder without the ignores, so it would count `samples/`, `release/` and `_archive/`. Counted with `git ls-files -co --exclude-standard -- finisher/`, its skip list applied (dot files and folders, `project/`, `node_modules/`, `dist/`). Directory counts include descendants; ./ counts root files only. Recounted `./` and the `src/` tree on 2026-12-24 (VH-250 step 3). -->
+<!-- Written by hand on 2026-11-26 (VH-226) in tools/structure.mjs's form: below the repository's root that tool finds no `.git` of its own and walks the folder without the ignores, so it would count `samples/`, `release/` and `_archive/`. Counted with `git ls-files -co --exclude-standard -- finisher/`, its skip list applied (dot files and folders, `project/`, `node_modules/`, `dist/`). Directory counts include descendants; ./ counts root files only. Recounted `./` and the `src/` tree on 2026-12-24 (VH-250 step 3), `src/` and `src/i18n/` again the same day (VH-261). -->
 
 | Path | Files | Role |
 | --- | --- | --- |
@@ -24,14 +24,14 @@
 | `reviews/2026-10-25/` | 13,847 | design pass 3, its walker and measurements; two load logs tracked though the log pattern ignores them, on purpose (VH-226) |
 | `reviews/2026-11-25/` | 20 | Phase 9's UX loops, the owner's sheet and the restructure prompt |
 | `scripts/` | 11 | maintainer and gate scripts: placeholders, the temp-directory build, the Xerte package, the cross-engine runner, branding builds, the strings sheet and table |
-| `src/` | 223 | the app |
+| `src/` | 221 | the app |
 | `src/acceptance/` | 5 | the §13 harness, dev-only |
 | `src/adapters/` | 2 | the page resolves the branding URL for the worker, with tests for each hosting arrangement |
 | `src/assets/` | 1 | a note: the logo, Lora and its licence are in `../shared/brand/uon/` (VH-260) |
 | `src/audio/` | 25 | the loudness meter and chain — pure functions over Float32Array; three files protected |
 | `src/config/` | 22 | every tuneable value and the build's edition declaration in `src/config/edition-define.d.ts` |
 | `src/core/` | 4 | the wake lock and the watchdog; the logger, diagnostics, redaction, egress watch and version are `../shared/core/` (UVT-2) |
-| `src/i18n/` | 12 | the three languages' tables, the compiler, the binder, the preference and the translation sheet |
+| `src/i18n/` | 10 | the three languages' tables, the binder, the page's key joined to the shared preference, and the translation sheet; the compiler and the number and date writers are `../shared/core/language/` (VH-261) |
 | `src/media/` | 57 | inspect, capability, probe, pre-flight, conform, pipeline, branding, OPFS, save |
 | `src/offline/` | 6 | the service worker, its registration and the offline file list (VH-161) |
 | `src/spike/` | 14 | maintainer probes, dev-only |

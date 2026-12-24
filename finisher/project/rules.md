@@ -20,7 +20,7 @@
 - All imports at the top; build output is read-only. Search the full source tree before proposing a change, and `src/config/` and existing controls before adding a value or control.
 - One structured logger; the diagnostics bundle is dev-only and redacted: no filename, path or media bytes.
 - A two-part version identity (product version, build id); no secret in the bundle.
-- Protected paths: `docs/*.md` — corrections are wish lines the owner approves; `src/audio/kweighting.ts`, `loudness.ts`, `truepeak.ts` — changes re-run the EBU harness; `test/ebu3341/` — never weakened; `samples/` — never written, moved or deleted; `test/fixtures/`, `dist/`, `node_modules/` — generated; `pm_skills/` — frozen canon record.
+- Protected paths: `docs/*.md` — corrections are wish lines the owner approves; `src/audio/` and `../shared/core/audio/`: `kweighting.ts`, `loudness.ts`, `truepeak.ts` — changes re-run the EBU harness; `test/ebu3341/` — never weakened; `samples/` — never written, moved or deleted; `test/fixtures/`, `dist/`, `node_modules/` — generated; `pm_skills/` — frozen canon record.
 
 ### Environment
 

@@ -21,7 +21,7 @@ import {
   type ClosingControls,
 } from '../config/branding'
 import { TITLE_CARD_SECONDS } from '../config/cards'
-import { LANGUAGE_NAMES, type LanguageTag } from '../config/languages'
+import { LANGUAGE_NAMES, type LanguageTag } from '../../../shared/core/language/languages'
 import type { PresetId } from '../config/presets'
 import type { VideoKind } from '../config/video-kind'
 import { closingWords, language, sentenceGap, t } from '../i18n'
