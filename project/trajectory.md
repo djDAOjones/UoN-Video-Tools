@@ -15,6 +15,7 @@
 
 ## The shared base — the owner's word of 2026-12-24
 
+- UVT-34 — encoding, storing and saving in `shared/media/` and `shared/core/media/`, each setting and stored name an argument; the Finisher uses them there (VH-250's step 6), its copies deleted, 95 of its tests held in the shared suite and its own settings guarded by its own tests (2026-12-24) — see decisions
 - UVT-33 — reading and timing in `shared/core/media/` and `shared/media/`, each setting an argument; the Finisher reads them there (VH-250's step 5), its copies deleted, 121 of its test cases held in the shared suite and its own settings guarded by its own tests (2026-12-24) — see decisions
 - UVT-27 — the University's brand kept once, in `shared/brand/uon/`, its bytes unchanged and each file held to a fixed SHA-256; the lobbies, RE in Schools (its logo and colours) and, by VH-260, the Finisher read it, their built pages drawn as before (2026-12-24) — see decisions
 - UVT-29 — the engine's map: 38 of the Finisher's 51 engine files go to `shared/` whole, six in part, seven stay; each file's settings, tests and RE in Schools counterpart listed, the moves filed as UVT-31 to UVT-35, VH-250's steps restated (2026-12-24) — see decisions
@@ -22,6 +23,7 @@
 - UVT-37 — the test that compared the Finisher's language code with the shared copy retired as the Finisher's copy went (VH-261); the saved language's key held to have no default, and the Finisher's own sheet of words read by a root test (2026-12-24) — see decisions
 - UVT-45 — the shared save neither writes to nor removes a file it could not read, and the source file's check no longer lets one through; a file Chrome empties as it is picked is still open, wish UVT-45.1 (2026-12-24) — see decisions
 - UVT-25 — the page kit in `shared/`: its theme and page styles as mixins, ten parts, and a proof page only the gate opens, each at AAA in light and dark; and an empty place, already joined, for each part still missing (UVT-38 to UVT-44) (2026-12-24) — see decisions
+- UVT-38 — the kit's checkbox, the system's own box with its help and its reason for a lock tied to it; and `Choice` with a line under each option, a colour swatch and a locked state, as buttons, each only when asked for (2026-12-24) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26
 

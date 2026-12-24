@@ -16,7 +16,7 @@
     },
     "pdf": {
       "state": "absent",
-      "evidence": "no PDF offered: the one file the page gives is the MP4 the user makes (index.html:81, src/media/save.ts:45)"
+      "evidence": "no PDF offered: the one file the page gives is the MP4 the user makes (index.html:81, ../shared/media/save.ts:148)"
     },
     "native-ios": {
       "state": "absent",
@@ -84,7 +84,7 @@
     },
     "exports": {
       "state": "present",
-      "evidence": "the finished MP4 is saved for people to use: src/media/save.ts:45 (save picker or download), :132"
+      "evidence": "the finished MP4 is saved for people to use: ../shared/media/save.ts:148 (save picker), :213 (download)"
     }
   },
   "rows": {

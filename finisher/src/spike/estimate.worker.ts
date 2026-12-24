@@ -18,7 +18,8 @@ import { PRESETS, outputShapeFor, videoEncodingSettingsFor, type PresetId } from
 import { CALIBRATION_PROBE_SECONDS, CONTENT_CLASS_SETTINGS } from '../config/thresholds'
 import { analyseOutputAudio, analyseSourceAudio } from '../media/audio-plan'
 import { inspectFile, openInput } from '../adapters/source-file'
-import { OpfsWorkspace } from '../media/opfs'
+import { JOB_STORE } from '../config/job-store'
+import { OpfsWorkspace } from '../../../shared/media/opfs'
 import { runPipeline } from '../media/pipeline'
 import { jobTimeEstimate, type JobTimeEstimate } from '../media/probe'
 import { brandingAllowanceSeconds } from '../media/title-card-frame'
@@ -148,7 +149,7 @@ self.onmessage = async (event: MessageEvent<EstimateRunRequest>): Promise<void> 
     const progress: StampedProgress[] = []
     const jobStartedAt = performance.now()
     const jobReport = await inspectFile(file)
-    workspace = await OpfsWorkspace.open(`spike-estimate-${runId}`)
+    workspace = await OpfsWorkspace.open(`spike-estimate-${runId}`, JOB_STORE)
     const result = await runPipeline({
       input: openInput(file),
       shape,

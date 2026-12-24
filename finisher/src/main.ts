@@ -23,7 +23,7 @@ import {
   shouldHoldWakeLock,
   shouldWarnBeforeLeaving,
   warnBeforeLeaving,
-} from './core/keep-awake'
+} from '../../shared/media/keep-awake'
 import { adoptLogRecords, log, setMinimumLogLevel } from '../../shared/core/logger'
 import { APP_VERSION, BUILD_ID } from '../../shared/core/version'
 import {
@@ -67,12 +67,13 @@ import {
 import { KEPT_MIN_SECONDS, TRIM_RECHECK_DELAY_MS } from './config/trim'
 import { STUDENT_IDS_MAX, TITLE_CARD_SECONDS } from './config/cards'
 import { resolveBrandingBase } from './adapters/branding-base'
-import { createWatchdog } from './core/watchdog'
 import { canEncodeAudio, checkEncodeSupport } from '../../shared/media/capability'
 import { detectDeviceClass } from '../../shared/media/device-class'
 import type { ContentClass } from '../../shared/core/media/content-class'
 import type { KeptRange } from '../../shared/core/media/kept-range'
-import { saveFile, suggestedFileName } from './media/save'
+import { saveFile } from '../../shared/media/save'
+import { createWatchdog } from '../../shared/media/watchdog'
+import { pickerSettings, suggestedFileName } from './media/save'
 import {
   STAFF_CARD,
   STAFF_CARD_FIELDS,
@@ -3774,6 +3775,7 @@ function renderResult(kept: RetainedResult): HTMLElement {
             branded: outcome.applied || (outcome.opening ?? false),
             sound: outcome.sound ?? true,
           }),
+          pickerSettings(),
           {
             identity: { name: source.name, size: source.size, lastModified: source.lastModified },
           },
