@@ -1,8 +1,7 @@
 /**
  * The neutral pack's graphic styles, offered in every build beside a pack's
  * own (the rules' Always): data the form, the preview and the export read
- * alike. VNG-5 sets what the text is measured against; how the bar is drawn,
- * its colours and its timing are VNG-6's.
+ * alike.
  *
  * Lengths are in pixels of the 3840 × 2160 frame. The bar's one height, the
  * two sizes and the baselines are the owner's choices for the UoN style
@@ -51,5 +50,10 @@ export const NEUTRAL_STYLES: readonly GraphicStyle[] = [
       [190, 334, 478],
       [142, 286, 406, 526],
     ],
+    // Carbon's Gray 100, which no brand owns, let through as much picture as the owner's template lets; white on it
+    // keeps AAA's 7:1 over any picture.
+    colours: { bar: '#161616', barOpacity: 0.95, text: '#ffffff' },
+    // The owner's timing for a pack's own style (PLAN-18), so a film's graphics come and go alike.
+    timing: { fadeInSeconds: 2, heldSeconds: 6, fadeOutSeconds: 1.92 },
   },
 ]
