@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## Phase 2 — one graphic, end to end
+
+- VNG-5 — the form: a name and up to three lines, measured in the face the export draws, each problem at its field with what to do, the style said, the size and what to save chosen by buttons, in three numbered steps and three languages, its VoiceOver journeys declared (2026-12-24) — see decisions
+
 ## Phase 1 — the seed, the brand packs and the output format
 
 - VNG-1 — the seed: the Finisher's tooling, core and tokens copied at 27f51dd, the neutral pack's grey palette at AAA, a page shell, the gate green and the preview deployed (2026-11-05) — see decisions

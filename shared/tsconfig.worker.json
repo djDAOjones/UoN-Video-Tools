@@ -1,0 +1,8 @@
+// shared/core/ as a tool's worker reads it (UVT-31): the root's worker layer,
+// so a name only a page has fails. The language preference is left out: it
+// takes the page's storage. Run by scripts/shared-core.test.mjs.
+{
+  "extends": "../tsconfig.worker.json",
+  "include": ["core", "env.d.ts"],
+  "exclude": ["**/*.test.ts", "core/language/preference.ts"]
+}

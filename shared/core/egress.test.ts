@@ -4,7 +4,7 @@
  * (VH-62 / review R-11).
  */
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   EgressWatch,
@@ -118,5 +118,41 @@ describe('EgressWatch', () => {
     } finally {
       globalThis.fetch = originalFetch
     }
+  })
+
+  describe('and the beacon', () => {
+    afterEach(() => vi.unstubAllGlobals())
+
+    it("records a page's beacon and its body, then puts the page's own back", () => {
+      const sent: unknown[][] = []
+      const page = {
+        userAgent: 'test',
+        // A browser refuses a beacon called without its own navigator.
+        sendBeacon(this: unknown, ...args: unknown[]) {
+          expect(this).toBe(page)
+          sent.push(args)
+          return true
+        },
+      }
+      vi.stubGlobal('navigator', page)
+      const watch = new EgressWatch()
+      watch.start()
+      expect(page.sendBeacon('https://example.test/upload', 'four')).toBe(true)
+      expect(watch.stop().withBody).toEqual([
+        { url: 'https://example.test/upload', method: 'beacon', bodyBytes: 4 },
+      ])
+      page.sendBeacon('https://example.test/later')
+      expect(sent).toEqual([['https://example.test/upload', 'four'], ['https://example.test/later']])
+      expect(watch.stop().withBody).toHaveLength(1)
+    })
+
+    it("watches a worker, whose navigator has no beacon, and gives it none", () => {
+      const worker = { userAgent: 'test' }
+      vi.stubGlobal('navigator', worker)
+      const watch = new EgressWatch()
+      watch.start()
+      expect(watch.stop().withBody).toEqual([])
+      expect(worker).toEqual({ userAgent: 'test' })
+    })
   })
 })

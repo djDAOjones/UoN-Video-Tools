@@ -3,7 +3,8 @@
 // preview (UVT-11), the page that scripts/build-lobby.mjs builds into a new folder under the system's
 // temporary folder, never the checkout, served at the Pages base path, and
 // beside it, each in a folder of its own, the two lobbies built for Xerte, so
-// every lobby page that is published is checked before it is —
+// every lobby page that is published is checked before it is, and the page
+// kit's proof page (UVT-25), which nothing publishes —
 // BASE_PATH, else /UoN-Video-Tools/, the repository's name as the deploy
 // workflow derives it — on 127.0.0.1. As Pages does, a folder serves its
 // index.html and a folder named without its slash redirects to it. The
@@ -18,6 +19,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { extname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { buildGallery } from './build-gallery.mjs'
 import { buildLobby } from './build-lobby.mjs'
 
 /** The preview's base path on Pages: `/<repository>/`. */
@@ -39,8 +41,11 @@ export const XERTE_LOBBIES = {
   'xerte-student': { edition: 'student', home: 'xerte' },
 }
 
+/** The folder, under the base path, of the page kit's proof page (UVT-25): for the gate alone, published nowhere. */
+export const PAGE_KIT = 'page-kit'
+
 /** @type {Record<string, string>} */
-const TYPES = { '.html': 'text/html; charset=utf-8' }
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' }
 
 /** @param {string} p */
 const isFile = (p) => statSync(p, { throwIfNoEntry: false })?.isFile() === true
@@ -84,7 +89,7 @@ export function locate(dir, base, pathname, search = '') {
 }
 
 /**
- * Builds the lobby into a fresh temporary folder and serves it; resolves to
+ * Builds the lobby and the page kit's proof page into a fresh temporary folder and serves them; resolves to
  * the page's URL, the folder and `close()`, which stops the server and
  * removes the folder.
  *
@@ -121,6 +126,7 @@ export async function serveLobby({ base = DEFAULT_BASE, port = DEFAULT_PORT, hos
   try {
     buildLobby(dir, PREVIEW_LOBBY)
     for (const [folder, target] of Object.entries(XERTE_LOBBIES)) buildLobby(join(dir, folder), target)
+    await buildGallery(join(dir, PAGE_KIT))
     await /** @type {Promise<void>} */ (
       new Promise((listening, failed) => {
         server.once('error', failed)

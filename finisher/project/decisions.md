@@ -24,6 +24,14 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-261 — The plan: the Finisher reads the shared language code in two stages, landed with the parent's UVT-37, the page's key still bound in one tested place
+
+**Decision:** The Finisher deletes its own language compiler, `Intl` writers, language names, switcher segments and remembered-language routines, and reads `../shared/core/language/` where each is used; `src/i18n/preference.ts` stays only to join the shared routines to the page's key.
+**Rationale:** A wish becomes an item on the owner's word of 2026-12-24, relayed by the sprint's lead: a wish may "when it finishes or protects work I have already approved", and VH-250's steps 10 and 11 wait for this one. Wish VH-254.2 would have had `src/main.ts` pass the key itself; no test runs that file, so a wrong key there would lose a remembered language with every check green, where the short file kept has a test. The names are read from the shared file, not passed on by `src/config/languages.ts`, as VH-260 settled for the key and as Name Graphics does. That file may now import a type: VH-260 kept it free of imports only for the root's comparison test, which UVT-37 retires. The files and the proofs are in `project/items/VH-261.md`.
+**Assumption:** VH-261.A1 — `src/i18n/preference.ts` is kept as that join, where the wish deletes it — undo: pass the key at `src/main.ts`'s two calls and delete the file and its test.
+**Supersedes:** none
+**Deferred:** VH-261
+
 ## 2026-12-24 — VH-250 — Step 3 checks the core with ES libraries alone
 
 **Decision:** `npm run typecheck` first checks `src/config/` and `src/audio/` without browser or Node types, so a reference to either fails there. The page resolves the branding base in an adapter and the wider project still checks the tests and `src/audio/warnings.ts`.
@@ -459,15 +467,3 @@
 **Supersedes:** 2026-11-26 — REFRESH-502 — The project runs pm-skills 5.0.2 (build b6a6707), taken by the refresh route
 
 **Deferred:** none
-
-## 2026-11-26 — PLAN-10 — The student edition out of the Icebox, and the Finisher's words to join a translation register every tool shares, both after pm-skills 5.0.3
-
-**Decision:** VH-129, the student edition, moves from the Icebox to a milestone under Current, blocked on pm-skills 5.0.3's refresh; VH-247 opens, blocked on the parent ledger's translation register (stage 6) and VH-129's words; the register is the parent's: one record of every tool's words, kept in the repository and built from the code, from which each colleague gets a workbook of only their language's new, changed and unreviewed rows — on the owner's word of 2026-11-26.
-
-**Rationale:** The owner's words in chat, 2026-11-26: "we need to split the video finisher app into staff and student versions; and I have collegues willing to help with translation - how should that be managed accross apps? a single excel for all the apps with a field for which app(s)? it would be good to date translation so updated translation requests are only requested on parts needed. … this needs to be done fairly soon, after the pm skills update to 5.0.3". Asked where shared work lives before the parent ledger exists, he answered "Stage 6 first (Recommended)"; asked how colleagues receive work, "Requests of changes only (Recommended)". The register keeps the English each translation was made from, by date and by a fingerprint of its text: a date alone cannot tell an edited string from an unchanged one, and the fingerprint is what marks a row out of date. The spreadsheet is what colleagues receive and return, not the record, so two colleagues never edit one file and the code never reads a hand-kept sheet. The first round waits for VH-129's words, so the student edition's are translated with the rest; Name Graphics' words join in later rounds as its page settles (VNG-12), and only what changed is asked for. The parent's items are written in RESTRUCTURE-LOG.md, "Stages 6 and 7", for stage 6 to open. VH-129's deferral (PLAN-1, 2026-10-18) ends; its staff-and-student lobby criterion is the owner's word of 2026-11-25 in the same log.
-
-**Supersedes:** 2026-10-18 — PLAN-1 — Band 8: a title card and an Internal only closing, in one app for staff and students
-
-**Items:** VH-129, VH-247
-
-**Deferred:** VH-129, VH-247

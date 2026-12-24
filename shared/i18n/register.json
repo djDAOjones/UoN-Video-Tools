@@ -18963,7 +18963,7 @@
             "name-graphics"
           ],
           "where": "The third paragraph of the page, until the page can make a graphic",
-          "note": "Said where the form will be, until it is built.",
+          "note": "Said until the page can save a graphic.",
           "drawn": false
         }
       ],
@@ -18983,6 +18983,1570 @@
           "reviewed": null,
           "fingerprint": "b457dd74228d3f5501f9c9a59609e287739b00919f0347eced7898b632371a92",
           "english": "This preview cannot make a graphic yet.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.steps.words",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.steps.words",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "The heading of step 1, after its number: where the name and the lines are typed",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "Name and lines",
+      "fingerprint": "3d662e84b958a039a7fa06acbaa844dd73d419a1ff53435e034b384e66d1fd3b",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "姓名和文字行",
+          "reviewed": null,
+          "fingerprint": "3d662e84b958a039a7fa06acbaa844dd73d419a1ff53435e034b384e66d1fd3b",
+          "english": "Name and lines",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Nama dan baris",
+          "reviewed": null,
+          "fingerprint": "3d662e84b958a039a7fa06acbaa844dd73d419a1ff53435e034b384e66d1fd3b",
+          "english": "Name and lines",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.steps.style",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.steps.style",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "The heading of step 2, after its number: how the graphic looks",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "Style",
+      "fingerprint": "7e744141b40ea5501412e42c8b40fd0b05f1608aa2e4073944ccccbd82f24ee8",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "样式",
+          "reviewed": null,
+          "fingerprint": "7e744141b40ea5501412e42c8b40fd0b05f1608aa2e4073944ccccbd82f24ee8",
+          "english": "Style",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Gaya",
+          "reviewed": null,
+          "fingerprint": "7e744141b40ea5501412e42c8b40fd0b05f1608aa2e4073944ccccbd82f24ee8",
+          "english": "Style",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.steps.output",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.steps.output",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "The heading of step 3, after its number: the kind of file and its size",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "What to save",
+      "fingerprint": "7ba5471bcacc94b3c4ecb309ec8292a124d63a8239ab73adefbf49ee3d1dc289",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "保存内容",
+          "reviewed": null,
+          "fingerprint": "7ba5471bcacc94b3c4ecb309ec8292a124d63a8239ab73adefbf49ee3d1dc289",
+          "english": "What to save",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Apa yang hendak disimpan",
+          "reviewed": null,
+          "fingerprint": "7ba5471bcacc94b3c4ecb309ec8292a124d63a8239ab73adefbf49ee3d1dc289",
+          "english": "What to save",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.name.label",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.name.label",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 1, the label of the first field",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "Name",
+      "fingerprint": "dcd1d5223f73b3a965c07e3ff5dbee3eedcfedb806686a05b9b3868a2c3d6d50",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "姓名",
+          "reviewed": null,
+          "fingerprint": "dcd1d5223f73b3a965c07e3ff5dbee3eedcfedb806686a05b9b3868a2c3d6d50",
+          "english": "Name",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Nama",
+          "reviewed": null,
+          "fingerprint": "dcd1d5223f73b3a965c07e3ff5dbee3eedcfedb806686a05b9b3868a2c3d6d50",
+          "english": "Name",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.name.help",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.name.help",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 1, under the name’s field",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "The largest words on the graphic.",
+      "fingerprint": "6a32b998be885d6550217f91dd48bdec1314364c68b5b8920d2e0fb08268beb1",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "字幕中最大的文字。",
+          "reviewed": null,
+          "fingerprint": "6a32b998be885d6550217f91dd48bdec1314364c68b5b8920d2e0fb08268beb1",
+          "english": "The largest words on the graphic.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Perkataan paling besar pada grafik.",
+          "reviewed": null,
+          "fingerprint": "6a32b998be885d6550217f91dd48bdec1314364c68b5b8920d2e0fb08268beb1",
+          "english": "The largest words on the graphic.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.lines.legend",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.lines.legend",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 1, over the three fields for the lines beneath the name",
+          "note": "The lines are optional: a name alone is enough.",
+          "drawn": false
+        }
+      ],
+      "english": "Lines beneath the name, if you want them",
+      "fingerprint": "5945836e699214937a0566b5d740713e6cb0feee0fa5c1cac531b0273798e35b",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "姓名下方的文字行（可选）",
+          "reviewed": null,
+          "fingerprint": "5945836e699214937a0566b5d740713e6cb0feee0fa5c1cac531b0273798e35b",
+          "english": "Lines beneath the name, if you want them",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Baris di bawah nama, jika anda mahu",
+          "reviewed": null,
+          "fingerprint": "5945836e699214937a0566b5d740713e6cb0feee0fa5c1cac531b0273798e35b",
+          "english": "Lines beneath the name, if you want them",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.lines.help",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.lines.help",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 1, under the words over the three fields",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "Such as a role, a department and an organisation. Leave any line empty and the others close up.",
+      "fingerprint": "7f42940df20fd97cb505d14ad5239dae10a7a3669571adf96d2b9b154d30eaf1",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "例如职务、部门和机构。任何一行都可以留空，其余各行会自动靠拢。",
+          "reviewed": null,
+          "fingerprint": "7f42940df20fd97cb505d14ad5239dae10a7a3669571adf96d2b9b154d30eaf1",
+          "english": "Such as a role, a department and an organisation. Leave any line empty and the others close up.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Seperti jawatan, jabatan dan organisasi. Biarkan mana-mana baris kosong dan baris yang lain akan dirapatkan.",
+          "reviewed": null,
+          "fingerprint": "7f42940df20fd97cb505d14ad5239dae10a7a3669571adf96d2b9b154d30eaf1",
+          "english": "Such as a role, a department and an organisation. Leave any line empty and the others close up.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.lines.label",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.lines.label",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 1, the label of each of the three fields",
+          "note": "The number is 1, 2 or 3. Keep {number} as written: {number} is a number.",
+          "drawn": false
+        }
+      ],
+      "english": "Line {number}",
+      "fingerprint": "ff72e5670d547570b63c108987431c4b7aac8c48712950da6cda774fac96700d",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "第 {number} 行",
+          "reviewed": null,
+          "fingerprint": "ff72e5670d547570b63c108987431c4b7aac8c48712950da6cda774fac96700d",
+          "english": "Line {number}",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Baris {number}",
+          "reviewed": null,
+          "fingerprint": "ff72e5670d547570b63c108987431c4b7aac8c48712950da6cda774fac96700d",
+          "english": "Line {number}",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.styles.darkBar",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.styles.darkBar",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 2, the name of a style: a dark bar with white words on it",
+          "note": "A name for a design, so short.",
+          "drawn": false
+        }
+      ],
+      "english": "Dark bar",
+      "fingerprint": "742798b777880bad655018be7b092654cb2e1a7a59c2ca9c85eb36ea7b924bce",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "深色条",
+          "reviewed": null,
+          "fingerprint": "742798b777880bad655018be7b092654cb2e1a7a59c2ca9c85eb36ea7b924bce",
+          "english": "Dark bar",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Bar gelap",
+          "reviewed": null,
+          "fingerprint": "742798b777880bad655018be7b092654cb2e1a7a59c2ca9c85eb36ea7b924bce",
+          "english": "Dark bar",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.style.only",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.style.only",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 2, while there is one style and nothing to choose",
+          "note": "Keep {style} as written: {style} is the style’s name.",
+          "drawn": false
+        }
+      ],
+      "english": "The style is {style}, the only one so far.",
+      "fingerprint": "4c217b46a6e494e7ea39a720e718610ea5be4f5f7b16e6fc3bab0efc956964ae",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "样式为{style}，目前仅此一种。",
+          "reviewed": null,
+          "fingerprint": "4c217b46a6e494e7ea39a720e718610ea5be4f5f7b16e6fc3bab0efc956964ae",
+          "english": "The style is {style}, the only one so far.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Gayanya ialah {style}, satu-satunya gaya setakat ini.",
+          "reviewed": null,
+          "fingerprint": "4c217b46a6e494e7ea39a720e718610ea5be4f5f7b16e6fc3bab0efc956964ae",
+          "english": "The style is {style}, the only one so far.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.output.label",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.output.label",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, the label over two buttons: the kind of file",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "Save as",
+      "fingerprint": "60af8a30e5e6433d1eac033ee7a8c5fbd9d3994645caa900bfe3ad8516aeb3b6",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "保存为",
+          "reviewed": null,
+          "fingerprint": "60af8a30e5e6433d1eac033ee7a8c5fbd9d3994645caa900bfe3ad8516aeb3b6",
+          "english": "Save as",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Simpan sebagai",
+          "reviewed": null,
+          "fingerprint": "60af8a30e5e6433d1eac033ee7a8c5fbd9d3994645caa900bfe3ad8516aeb3b6",
+          "english": "Save as",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.output.video",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.output.video",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, a button: save a video with a see-through background",
+          "note": "Transparent: the video behind it shows through everywhere but the bar.",
+          "drawn": false
+        }
+      ],
+      "english": "Transparent video",
+      "fingerprint": "be95de93608bf310980b9361a258bd1aa183ff4ad32e49c97e30b7d904b25fca",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "透明视频",
+          "reviewed": null,
+          "fingerprint": "be95de93608bf310980b9361a258bd1aa183ff4ad32e49c97e30b7d904b25fca",
+          "english": "Transparent video",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Video lut sinar",
+          "reviewed": null,
+          "fingerprint": "be95de93608bf310980b9361a258bd1aa183ff4ad32e49c97e30b7d904b25fca",
+          "english": "Transparent video",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.output.still",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.output.still",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, a button: save a picture, not a video",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "Still picture",
+      "fingerprint": "f760da5db99212cf0beb22fa0549372287dddfd6c3cca2e7b1e0bfb759b9f8f8",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "静态图片",
+          "reviewed": null,
+          "fingerprint": "f760da5db99212cf0beb22fa0549372287dddfd6c3cca2e7b1e0bfb759b9f8f8",
+          "english": "Still picture",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Gambar pegun",
+          "reviewed": null,
+          "fingerprint": "f760da5db99212cf0beb22fa0549372287dddfd6c3cca2e7b1e0bfb759b9f8f8",
+          "english": "Still picture",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.output.help",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.output.help",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, under the two buttons for the kind of file",
+          "note": "Clipchamp is the name of a video editor and PNG of a kind of picture file: keep both as they are.",
+          "drawn": false
+        }
+      ],
+      "english": "You can lay the video over your footage in Clipchamp. The still picture is a PNG file.",
+      "fingerprint": "7bacfae720d3dbd81dd8eaa266bce0600906f7e156852e012dbeddeea3cc6212",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "您可以在 Clipchamp 中将视频叠加在您的视频画面上。静态图片为 PNG 文件。",
+          "reviewed": null,
+          "fingerprint": "7bacfae720d3dbd81dd8eaa266bce0600906f7e156852e012dbeddeea3cc6212",
+          "english": "You can lay the video over your footage in Clipchamp. The still picture is a PNG file.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Anda boleh meletakkan video ini di atas rakaman anda dalam Clipchamp. Gambar pegun ialah fail PNG.",
+          "reviewed": null,
+          "fingerprint": "7bacfae720d3dbd81dd8eaa266bce0600906f7e156852e012dbeddeea3cc6212",
+          "english": "You can lay the video over your footage in Clipchamp. The still picture is a PNG file.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.size.label",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.size.label",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, the label over two buttons: how large the picture is",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "Size",
+      "fingerprint": "1af851907331c0ed99e7c63b4e55df808bc5fc4c990a1cf80ca8c0f76daf1f3b",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "尺寸",
+          "reviewed": null,
+          "fingerprint": "1af851907331c0ed99e7c63b4e55df808bc5fc4c990a1cf80ca8c0f76daf1f3b",
+          "english": "Size",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Saiz",
+          "reviewed": null,
+          "fingerprint": "1af851907331c0ed99e7c63b4e55df808bc5fc4c990a1cf80ca8c0f76daf1f3b",
+          "english": "Size",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.size.uhd",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.size.uhd",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, a button: the larger size",
+          "note": "The usual name of a size of video, 3840 by 2160 pixels.",
+          "drawn": false
+        }
+      ],
+      "english": "4K",
+      "fingerprint": "cc1e5d5a9c88e51f820aa0ea398b7195da9ae54fcd2a34a1fc9124fde6d4a9a8",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "4K",
+          "reviewed": null,
+          "fingerprint": "cc1e5d5a9c88e51f820aa0ea398b7195da9ae54fcd2a34a1fc9124fde6d4a9a8",
+          "english": "4K",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "4K",
+          "reviewed": null,
+          "fingerprint": "cc1e5d5a9c88e51f820aa0ea398b7195da9ae54fcd2a34a1fc9124fde6d4a9a8",
+          "english": "4K",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.size.hd",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.size.hd",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, a button: the smaller size",
+          "note": "The usual name of a size of video, 1920 by 1080 pixels.",
+          "drawn": false
+        }
+      ],
+      "english": "HD",
+      "fingerprint": "323e41792751e840ad9e398d5057120cb1f1b730acbb193ee6498eb3b481059c",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "HD",
+          "reviewed": null,
+          "fingerprint": "323e41792751e840ad9e398d5057120cb1f1b730acbb193ee6498eb3b481059c",
+          "english": "HD",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "HD",
+          "reviewed": null,
+          "fingerprint": "323e41792751e840ad9e398d5057120cb1f1b730acbb193ee6498eb3b481059c",
+          "english": "HD",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.size.help",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.size.help",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, under the two buttons for the size",
+          "note": "Keep {uhd}, {hd} as written: {uhd} is a size in pixels, such as 3840 × 2160; {hd} is a size in pixels, such as 1920 × 1080.",
+          "drawn": false
+        }
+      ],
+      "english": "4K is {uhd} pixels. HD is {hd}, a smaller file that is quicker to make.",
+      "fingerprint": "e863d2d045e21c639c8fa702307b4c48d60c8756da788b8dca9a65ca7f591422",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "4K 为 {uhd} 像素。HD 为 {hd}，文件更小，制作更快。",
+          "reviewed": null,
+          "fingerprint": "e863d2d045e21c639c8fa702307b4c48d60c8756da788b8dca9a65ca7f591422",
+          "english": "4K is {uhd} pixels. HD is {hd}, a smaller file that is quicker to make.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "4K ialah {uhd} piksel. HD ialah {hd}, fail yang lebih kecil dan lebih cepat dibuat.",
+          "reviewed": null,
+          "fingerprint": "e863d2d045e21c639c8fa702307b4c48d60c8756da788b8dca9a65ca7f591422",
+          "english": "4K is {uhd} pixels. HD is {hd}, a smaller file that is quicker to make.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.problems.noName",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.problems.noName",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 1, under the name’s field, when the name was taken out again",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "A graphic needs a name. Type one here.",
+      "fingerprint": "d2a852739924a126fd813d0852aa109324fe01f5ad1025ef49424f6733bbd1dc",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "字幕需要一个姓名。请在此输入。",
+          "reviewed": null,
+          "fingerprint": "d2a852739924a126fd813d0852aa109324fe01f5ad1025ef49424f6733bbd1dc",
+          "english": "A graphic needs a name. Type one here.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Grafik memerlukan nama. Taip nama di sini.",
+          "reviewed": null,
+          "fingerprint": "d2a852739924a126fd813d0852aa109324fe01f5ad1025ef49424f6733bbd1dc",
+          "english": "A graphic needs a name. Type one here.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.problems.tooLong",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.problems.tooLong",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 1, under a field whose words are too long, when all three lines are in use",
+          "note": "Keep {over} as written: {over} is the end of what the person typed, the part that does not fit.",
+          "drawn": false
+        }
+      ],
+      "english": "This is too long for the graphic: “{over}” does not fit. Shorten it.",
+      "fingerprint": "afde49ab23f0c972967eb4b71b9db4270c8d620be3f84b6fd39bf562288095ef",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "文字过长，字幕放不下：“{over}”超出范围。请缩短。",
+          "reviewed": null,
+          "fingerprint": "afde49ab23f0c972967eb4b71b9db4270c8d620be3f84b6fd39bf562288095ef",
+          "english": "This is too long for the graphic: “{over}” does not fit. Shorten it.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Ini terlalu panjang untuk grafik: “{over}” tidak muat. Pendekkannya.",
+          "reviewed": null,
+          "fingerprint": "afde49ab23f0c972967eb4b71b9db4270c8d620be3f84b6fd39bf562288095ef",
+          "english": "This is too long for the graphic: “{over}” does not fit. Shorten it.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.problems.tooLongMove",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.problems.tooLongMove",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 1, under a field whose words are too long, when a line is still empty",
+          "note": "Keep {over} as written: {over} is the end of what the person typed, the part that does not fit.",
+          "drawn": false
+        }
+      ],
+      "english": "This is too long for the graphic: “{over}” does not fit. Shorten it, or split it across two lines.",
+      "fingerprint": "7a0fd05d9a0b351d5480c72932a304b4edfdf2ef56201a880246ccb06b0e2061",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "文字过长，字幕放不下：“{over}”超出范围。请缩短，或分成两行。",
+          "reviewed": null,
+          "fingerprint": "7a0fd05d9a0b351d5480c72932a304b4edfdf2ef56201a880246ccb06b0e2061",
+          "english": "This is too long for the graphic: “{over}” does not fit. Shorten it, or split it across two lines.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Ini terlalu panjang untuk grafik: “{over}” tidak muat. Pendekkannya, atau bahagikannya kepada dua baris.",
+          "reviewed": null,
+          "fingerprint": "7a0fd05d9a0b351d5480c72932a304b4edfdf2ef56201a880246ccb06b0e2061",
+          "english": "This is too long for the graphic: “{over}” does not fit. Shorten it, or split it across two lines.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.problems.tooTall",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.problems.tooTall",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 1, under a field, in the rare case that its letters, with their accents, are too tall",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "These letters are too tall for the graphic. Check for extra marks above or below them.",
+      "fingerprint": "1338b8a01c8b268d5d7082ffc8047ef1499b5e9dd891ac8dc5dc63a32cf2f7dc",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "这些字符太高，字幕放不下。请检查字符上方或下方是否有多余的符号。",
+          "reviewed": null,
+          "fingerprint": "1338b8a01c8b268d5d7082ffc8047ef1499b5e9dd891ac8dc5dc63a32cf2f7dc",
+          "english": "These letters are too tall for the graphic. Check for extra marks above or below them.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Huruf ini terlalu tinggi untuk grafik. Semak sama ada terdapat tanda tambahan di atas atau di bawahnya.",
+          "reviewed": null,
+          "fingerprint": "1338b8a01c8b268d5d7082ffc8047ef1499b5e9dd891ac8dc5dc63a32cf2f7dc",
+          "english": "These letters are too tall for the graphic. Check for extra marks above or below them.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.problems.tooTallLine",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.problems.tooTallLine",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 1, under a line’s field, in the rare case that its letters and the other lines’, with their accents, are too tall together",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "These letters are too tall to fit with the other lines. Check for extra marks above or below them, or leave this line empty.",
+      "fingerprint": "8fac7d3d2a7cf8899c996c9aa1f9273a1c816f28e031f77486121a114fab7424",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "这些字符太高，无法与其他行一起放下。请检查字符上方或下方是否有多余的符号，或将此行留空。",
+          "reviewed": null,
+          "fingerprint": "8fac7d3d2a7cf8899c996c9aa1f9273a1c816f28e031f77486121a114fab7424",
+          "english": "These letters are too tall to fit with the other lines. Check for extra marks above or below them, or leave this line empty.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Huruf ini terlalu tinggi untuk dimuatkan bersama baris lain. Semak sama ada terdapat tanda tambahan di atas atau di bawahnya, atau biarkan baris ini kosong.",
+          "reviewed": null,
+          "fingerprint": "8fac7d3d2a7cf8899c996c9aa1f9273a1c816f28e031f77486121a114fab7424",
+          "english": "These letters are too tall to fit with the other lines. Check for extra marks above or below them, or leave this line empty.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.problems.noLetters",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.problems.noLetters",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 1, under a field, when the device has no typeface for a character typed in it",
+          "note": "Keep {letters} as written: {letters} is the characters that cannot be drawn, usually one.",
+          "drawn": false
+        }
+      ],
+      "english": "This device cannot draw “{letters}”. Try another spelling.",
+      "fingerprint": "e2cf33edd71ab7f29724409dd5f825e4b4ad3152ee9abfeeffb31245bfb7347f",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "此设备无法显示“{letters}”。请尝试其他写法。",
+          "reviewed": null,
+          "fingerprint": "e2cf33edd71ab7f29724409dd5f825e4b4ad3152ee9abfeeffb31245bfb7347f",
+          "english": "This device cannot draw “{letters}”. Try another spelling.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Peranti ini tidak dapat memaparkan “{letters}”. Cuba ejaan lain.",
+          "reviewed": null,
+          "fingerprint": "e2cf33edd71ab7f29724409dd5f825e4b4ad3152ee9abfeeffb31245bfb7347f",
+          "english": "This device cannot draw “{letters}”. Try another spelling.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:form.problems.said",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "form.problems.said",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Not seen: read out by screen readers when a field with a problem is left",
+          "note": "Keep {field}, {problem} as written: {field} is the field’s label, such as Name or Line 1; {problem} is the whole message about the problem.",
+          "drawn": false
+        }
+      ],
+      "english": "{field}: {problem}",
+      "fingerprint": "6a208abdba2a3fe7ebf4119444999b985ec2775f26491b56e7e4bc48630eecf9",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "{field}：{problem}",
+          "reviewed": null,
+          "fingerprint": "6a208abdba2a3fe7ebf4119444999b985ec2775f26491b56e7e4bc48630eecf9",
+          "english": "{field}: {problem}",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "{field}: {problem}",
+          "reviewed": null,
+          "fingerprint": "6a208abdba2a3fe7ebf4119444999b985ec2775f26491b56e7e4bc48630eecf9",
+          "english": "{field}: {problem}",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.preview.empty",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.preview.empty",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 2, in place of the picture of the graphic, before a name is typed",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "Type a name to see your graphic here.",
+      "fingerprint": "aed8d15c39a7c2dc1ea88516aa0b5f183e238e798a01532fd236967f32074e04",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "输入姓名后，即可在此处看到您的姓名字幕。",
+          "reviewed": null,
+          "fingerprint": "aed8d15c39a7c2dc1ea88516aa0b5f183e238e798a01532fd236967f32074e04",
+          "english": "Type a name to see your graphic here.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Taip nama untuk melihat grafik anda di sini.",
+          "reviewed": null,
+          "fingerprint": "aed8d15c39a7c2dc1ea88516aa0b5f183e238e798a01532fd236967f32074e04",
+          "english": "Type a name to see your graphic here.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.preview.blocked",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.preview.blocked",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 2, in place of the picture of the graphic, while what is typed does not fit",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "Your graphic shows here once every problem in step 1 is put right.",
+      "fingerprint": "e6040b4d5b1185339d9d8dc601e9c7f3282b1d1c7f267d6dc970b5e4d8b0d73d",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "更正第 1 步中的所有问题后，您的姓名字幕将显示在此处。",
+          "reviewed": null,
+          "fingerprint": "e6040b4d5b1185339d9d8dc601e9c7f3282b1d1c7f267d6dc970b5e4d8b0d73d",
+          "english": "Your graphic shows here once every problem in step 1 is put right.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Grafik anda dipaparkan di sini setelah semua masalah di langkah 1 dibetulkan.",
+          "reviewed": null,
+          "fingerprint": "e6040b4d5b1185339d9d8dc601e9c7f3282b1d1c7f267d6dc970b5e4d8b0d73d",
+          "english": "Your graphic shows here once every problem in step 1 is put right.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.preview.alt",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.preview.alt",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Not seen: the text read out by screen readers for the picture of the graphic",
+          "note": "Keep {style}, {words} as written: {style} is the style’s name; {words} is what the person typed, the name first.",
+          "drawn": false
+        }
+      ],
+      "english": "Your graphic in the style {style}. It reads: {words}.",
+      "fingerprint": "72a5cb65bbb7a9abfd1563b41c20b44dfb3618472d6dc040f3a1249b542279e0",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "您的姓名字幕，样式为{style}。内容为：{words}。",
+          "reviewed": null,
+          "fingerprint": "72a5cb65bbb7a9abfd1563b41c20b44dfb3618472d6dc040f3a1249b542279e0",
+          "english": "Your graphic in the style {style}. It reads: {words}.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Grafik anda dalam gaya {style}. Tertulis: {words}.",
+          "reviewed": null,
+          "fingerprint": "72a5cb65bbb7a9abfd1563b41c20b44dfb3618472d6dc040f3a1249b542279e0",
+          "english": "Your graphic in the style {style}. It reads: {words}.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.preview.ground",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.preview.ground",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 2, under the picture of the graphic, which stands on a pattern of light and dark squares",
+          "note": "The usual way picture editors show that a part of a picture is transparent.",
+          "drawn": false
+        }
+      ],
+      "english": "The squares show what will be see-through.",
+      "fingerprint": "af728db254c155cc678d1e702888d8c743928fd033d78ff3e554c1d31d377f53",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "方格表示透明的部分。",
+          "reviewed": null,
+          "fingerprint": "af728db254c155cc678d1e702888d8c743928fd033d78ff3e554c1d31d377f53",
+          "english": "The squares show what will be see-through.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Petak-petak menunjukkan bahagian yang lut sinar.",
+          "reviewed": null,
+          "fingerprint": "af728db254c155cc678d1e702888d8c743928fd033d78ff3e554c1d31d377f53",
+          "english": "The squares show what will be see-through.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.preview.motion",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.preview.motion",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 2, under the picture of the graphic, when a video is chosen",
+          "note": "Keep {length}, {held} as written: {length} is a number of seconds; {held} is a number of seconds.",
+          "drawn": false
+        }
+      ],
+      "english": "The video lasts {length} seconds. Your graphic fades in, stays for {held} seconds and fades out.",
+      "fingerprint": "bc61d3f6ffe9612172d9dbb22b417c838710500021a3aebb9b90a654eabf64e4",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "视频时长为 {length} 秒。您的姓名字幕会淡入，停留 {held} 秒，然后淡出。",
+          "reviewed": null,
+          "fingerprint": "bc61d3f6ffe9612172d9dbb22b417c838710500021a3aebb9b90a654eabf64e4",
+          "english": "The video lasts {length} seconds. Your graphic fades in, stays for {held} seconds and fades out.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Video ini berdurasi {length} saat. Grafik anda muncul perlahan-lahan, kekal selama {held} saat, kemudian pudar.",
+          "reviewed": null,
+          "fingerprint": "bc61d3f6ffe9612172d9dbb22b417c838710500021a3aebb9b90a654eabf64e4",
+          "english": "The video lasts {length} seconds. Your graphic fades in, stays for {held} seconds and fades out.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.start",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.start",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, the main button of the page",
+          "note": "A button, so short.",
+          "drawn": false
+        }
+      ],
+      "english": "Make my graphic",
+      "fingerprint": "e4e71e60b9ab791c5ca4cd05309c20258a8d4cd5791ceb6a01ae33759f110cbc",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "制作我的姓名字幕",
+          "reviewed": null,
+          "fingerprint": "e4e71e60b9ab791c5ca4cd05309c20258a8d4cd5791ceb6a01ae33759f110cbc",
+          "english": "Make my graphic",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Buat grafik saya",
+          "reviewed": null,
+          "fingerprint": "e4e71e60b9ab791c5ca4cd05309c20258a8d4cd5791ceb6a01ae33759f110cbc",
+          "english": "Make my graphic",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.cancel",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.cancel",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, a button beside the progress bar while the graphic is being made",
+          "note": "A button, so short.",
+          "drawn": false
+        }
+      ],
+      "english": "Cancel",
+      "fingerprint": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "取消",
+          "reviewed": null,
+          "fingerprint": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
+          "english": "Cancel",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Batal",
+          "reviewed": null,
+          "fingerprint": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
+          "english": "Cancel",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.working",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.working",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, over the progress bar, and read out by screen readers when the work starts",
+          "note": "No full stop: it is also the bar’s label.",
+          "drawn": false
+        }
+      ],
+      "english": "Making your graphic",
+      "fingerprint": "41d206a4743898af321c8d6ffedfaf77ed4714fc9d2d777af607c157445b5058",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "正在制作您的姓名字幕",
+          "reviewed": null,
+          "fingerprint": "41d206a4743898af321c8d6ffedfaf77ed4714fc9d2d777af607c157445b5058",
+          "english": "Making your graphic",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Grafik anda sedang dibuat",
+          "reviewed": null,
+          "fingerprint": "41d206a4743898af321c8d6ffedfaf77ed4714fc9d2d777af607c157445b5058",
+          "english": "Making your graphic",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.share",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.share",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, beside the progress bar, and read out by screen readers now and then",
+          "note": "Keep {percent} as written: {percent} is a whole number, 0 to 100.",
+          "drawn": false
+        }
+      ],
+      "english": "{percent}% done",
+      "fingerprint": "9217fd10ba3832e07d17db39ab7c8e53a6f22a739c008551cdeca1ffda0796c4",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "已完成 {percent}%",
+          "reviewed": null,
+          "fingerprint": "9217fd10ba3832e07d17db39ab7c8e53a6f22a739c008551cdeca1ffda0796c4",
+          "english": "{percent}% done",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "{percent}% selesai",
+          "reviewed": null,
+          "fingerprint": "9217fd10ba3832e07d17db39ab7c8e53a6f22a739c008551cdeca1ffda0796c4",
+          "english": "{percent}% done",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.tellMe",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.tellMe",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, a box to tick, under the button, on when the page opens",
+          "note": "Turning it off stops only the news of how far the work has got; the end is always read out.",
+          "drawn": false
+        }
+      ],
+      "english": "Read progress updates aloud in a screen reader",
+      "fingerprint": "6247e19a5b5d9953525d9cc8638f5d6416f769c3a5b17c2e619b4bca1fbc456b",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "让屏幕阅读器朗读进度更新",
+          "reviewed": null,
+          "fingerprint": "6247e19a5b5d9953525d9cc8638f5d6416f769c3a5b17c2e619b4bca1fbc456b",
+          "english": "Read progress updates aloud in a screen reader",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Bacakan kemas kini kemajuan melalui pembaca skrin",
+          "reviewed": null,
+          "fingerprint": "6247e19a5b5d9953525d9cc8638f5d6416f769c3a5b17c2e619b4bca1fbc456b",
+          "english": "Read progress updates aloud in a screen reader",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.ready",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.ready",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, when the graphic has been made, shown and read out by screen readers",
+          "note": "MB is megabytes, the size of the file. Keep {file}, {megabytes} as written: {file} is the file’s name, such as name-graphic-4k.webm; {megabytes} is a number, such as 1.8.",
+          "drawn": false
+        }
+      ],
+      "english": "Your graphic is ready: {file}, {megabytes} MB.",
+      "fingerprint": "5511c901ad04053636ba88dc604839d989bbc0b57e4f11db59b60df2439a6113",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "您的姓名字幕已就绪：{file}，{megabytes} MB。",
+          "reviewed": null,
+          "fingerprint": "5511c901ad04053636ba88dc604839d989bbc0b57e4f11db59b60df2439a6113",
+          "english": "Your graphic is ready: {file}, {megabytes} MB.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Grafik anda sudah siap: {file}, {megabytes} MB.",
+          "reviewed": null,
+          "fingerprint": "5511c901ad04053636ba88dc604839d989bbc0b57e4f11db59b60df2439a6113",
+          "english": "Your graphic is ready: {file}, {megabytes} MB.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.saveVideo",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.saveVideo",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, the main button once a video has been made",
+          "note": "A button, so short.",
+          "drawn": false
+        }
+      ],
+      "english": "Save the video",
+      "fingerprint": "c4909c462626f0a4f1e4a673f348b8698c0e2e0b7e02b8e09b7b186a93123d31",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "保存视频",
+          "reviewed": null,
+          "fingerprint": "c4909c462626f0a4f1e4a673f348b8698c0e2e0b7e02b8e09b7b186a93123d31",
+          "english": "Save the video",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Simpan video",
+          "reviewed": null,
+          "fingerprint": "c4909c462626f0a4f1e4a673f348b8698c0e2e0b7e02b8e09b7b186a93123d31",
+          "english": "Save the video",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.saveStill",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.saveStill",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, the main button once a still picture has been made",
+          "note": "A button, so short.",
+          "drawn": false
+        }
+      ],
+      "english": "Save the picture",
+      "fingerprint": "3a04742090212c6ee89a72c96e03ede2a0a05372124dfcba6ae9aa540164a9f7",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "保存图片",
+          "reviewed": null,
+          "fingerprint": "3a04742090212c6ee89a72c96e03ede2a0a05372124dfcba6ae9aa540164a9f7",
+          "english": "Save the picture",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Simpan gambar",
+          "reviewed": null,
+          "fingerprint": "3a04742090212c6ee89a72c96e03ede2a0a05372124dfcba6ae9aa540164a9f7",
+          "english": "Save the picture",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.again",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.again",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, after the form is changed once a graphic has been made",
+          "note": "A file already saved is not touched.",
+          "drawn": false
+        }
+      ],
+      "english": "You changed the form, so the graphic made before can no longer be saved from here. Make it again when you are ready.",
+      "fingerprint": "313be1d4031f086dea3f1471acaeade507cd2fed88ececee02906244e23b6c24",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "您更改了表单，因此无法再从此处保存之前制作的姓名字幕。准备好后请重新制作。",
+          "reviewed": null,
+          "fingerprint": "313be1d4031f086dea3f1471acaeade507cd2fed88ececee02906244e23b6c24",
+          "english": "You changed the form, so the graphic made before can no longer be saved from here. Make it again when you are ready.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Anda telah mengubah borang, jadi grafik yang dibuat sebelum ini tidak lagi boleh disimpan dari sini. Buat semula apabila anda bersedia.",
+          "reviewed": null,
+          "fingerprint": "313be1d4031f086dea3f1471acaeade507cd2fed88ececee02906244e23b6c24",
+          "english": "You changed the form, so the graphic made before can no longer be saved from here. Make it again when you are ready.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.stopped",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.stopped",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, after the form is changed while a graphic is being made, shown and read out by screen readers",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "You changed the form, so the graphic being made was stopped. Make it again when you are ready.",
+      "fingerprint": "7c9232cc28575a7dbf63805cba7fd58f329a9bb2a92294f2435a8069b64becdb",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "您更改了表单，因此已停止制作姓名字幕。准备好后请重新制作。",
+          "reviewed": null,
+          "fingerprint": "7c9232cc28575a7dbf63805cba7fd58f329a9bb2a92294f2435a8069b64becdb",
+          "english": "You changed the form, so the graphic being made was stopped. Make it again when you are ready.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Anda telah mengubah borang, jadi grafik yang sedang dibuat telah dihentikan. Buat semula apabila anda bersedia.",
+          "reviewed": null,
+          "fingerprint": "7c9232cc28575a7dbf63805cba7fd58f329a9bb2a92294f2435a8069b64becdb",
+          "english": "You changed the form, so the graphic being made was stopped. Make it again when you are ready.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.cancelled",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.cancelled",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, after the person stops the work, shown and read out by screen readers",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "Cancelled. Nothing was made, and what you typed is still here.",
+      "fingerprint": "1041fbb291b7dba949b4e8b1476fb97ad953f0e4e6d153dd1ddfec49fee052da",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "已取消。未制作任何文件，您输入的内容仍在此处。",
+          "reviewed": null,
+          "fingerprint": "1041fbb291b7dba949b4e8b1476fb97ad953f0e4e6d153dd1ddfec49fee052da",
+          "english": "Cancelled. Nothing was made, and what you typed is still here.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Dibatalkan. Tiada apa-apa dibuat, dan apa yang anda taip masih ada di sini.",
+          "reviewed": null,
+          "fingerprint": "1041fbb291b7dba949b4e8b1476fb97ad953f0e4e6d153dd1ddfec49fee052da",
+          "english": "Cancelled. Nothing was made, and what you typed is still here.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.failed",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.failed",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, when the work fails, shown and read out by screen readers",
+          "note": "",
+          "drawn": false
+        }
+      ],
+      "english": "The graphic could not be made. Close other tabs and try again, or use another browser or computer.",
+      "fingerprint": "b8b76e9e5a271d3d662217c9b8a47cad331d6e68d4848e736b113e7a893a20a1",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "无法制作姓名字幕。请关闭其他标签页后重试，或使用其他浏览器或电脑。",
+          "reviewed": null,
+          "fingerprint": "b8b76e9e5a271d3d662217c9b8a47cad331d6e68d4848e736b113e7a893a20a1",
+          "english": "The graphic could not be made. Close other tabs and try again, or use another browser or computer.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Grafik tidak dapat dibuat. Tutup tab lain dan cuba lagi, atau gunakan pelayar atau komputer lain.",
+          "reviewed": null,
+          "fingerprint": "b8b76e9e5a271d3d662217c9b8a47cad331d6e68d4848e736b113e7a893a20a1",
+          "english": "The graphic could not be made. Close other tabs and try again, or use another browser or computer.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.failedLarge",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.failedLarge",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, when the work fails at the larger size, shown and read out by screen readers",
+          "note": "HD is the name of the button for the smaller size: keep it as it is.",
+          "drawn": false
+        }
+      ],
+      "english": "The graphic could not be made. Choose HD or close other tabs and try again, or use another browser or computer.",
+      "fingerprint": "aa392d9ce207d3906f8546be26e8cecfb9c4002eb2d2d078b18ccb017b397630",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "无法制作姓名字幕。请选择 HD 或关闭其他标签页后重试，或使用其他浏览器或电脑。",
+          "reviewed": null,
+          "fingerprint": "aa392d9ce207d3906f8546be26e8cecfb9c4002eb2d2d078b18ccb017b397630",
+          "english": "The graphic could not be made. Choose HD or close other tabs and try again, or use another browser or computer.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Grafik tidak dapat dibuat. Pilih HD atau tutup tab lain dan cuba lagi, atau gunakan pelayar atau komputer lain.",
+          "reviewed": null,
+          "fingerprint": "aa392d9ce207d3906f8546be26e8cecfb9c4002eb2d2d078b18ccb017b397630",
+          "english": "The graphic could not be made. Choose HD or close other tabs and try again, or use another browser or computer.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.noEncoder",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.noEncoder",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, when the browser cannot make a transparent video, shown and read out by screen readers",
+          "note": "Chrome is the name of a web browser: keep it as it is.",
+          "drawn": false
+        }
+      ],
+      "english": "This browser cannot make the video. Choose a still picture, or open this page in Chrome.",
+      "fingerprint": "452d8444ff219809687f9b4eb2199a7fc6b70673bcf3c36732b57b580d27569c",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "此浏览器无法制作视频。请选择静态图片，或在 Chrome 中打开本页面。",
+          "reviewed": null,
+          "fingerprint": "452d8444ff219809687f9b4eb2199a7fc6b70673bcf3c36732b57b580d27569c",
+          "english": "This browser cannot make the video. Choose a still picture, or open this page in Chrome.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Pelayar ini tidak dapat membuat video. Pilih gambar pegun, atau buka halaman ini dalam Chrome.",
+          "reviewed": null,
+          "fingerprint": "452d8444ff219809687f9b4eb2199a7fc6b70673bcf3c36732b57b580d27569c",
+          "english": "This browser cannot make the video. Choose a still picture, or open this page in Chrome.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.noEncoderLarge",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.noEncoderLarge",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, when the browser cannot make a transparent video at the larger size, shown and read out by screen readers",
+          "note": "4K and HD are the names of the two buttons for the size, and Chrome of a web browser: keep them as they are.",
+          "drawn": false
+        }
+      ],
+      "english": "This browser cannot make the video at 4K. Choose HD or a still picture, or open this page in Chrome.",
+      "fingerprint": "46807db3b93f8df40a83b8a8dfa4929ad6d98dc8183c1e83994f1549a6d3958b",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "此浏览器无法制作 4K 视频。请选择 HD 或静态图片，或在 Chrome 中打开本页面。",
+          "reviewed": null,
+          "fingerprint": "46807db3b93f8df40a83b8a8dfa4929ad6d98dc8183c1e83994f1549a6d3958b",
+          "english": "This browser cannot make the video at 4K. Choose HD or a still picture, or open this page in Chrome.",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Pelayar ini tidak dapat membuat video pada 4K. Pilih HD atau gambar pegun, atau buka halaman ini dalam Chrome.",
+          "reviewed": null,
+          "fingerprint": "46807db3b93f8df40a83b8a8dfa4929ad6d98dc8183c1e83994f1549a6d3958b",
+          "english": "This browser cannot make the video at 4K. Choose HD or a still picture, or open this page in Chrome.",
+          "status": "machine"
+        }
+      }
+    },
+    {
+      "id": "name-graphics:graphic.make.problems",
+      "uses": [
+        {
+          "tool": "name-graphics",
+          "key": "graphic.make.problems",
+          "products": [
+            "name-graphics"
+          ],
+          "where": "Step 3, the heading over a list of links to the fields with a problem, after the main button is pressed",
+          "note": "A heading, so no full stop. The list may hold one problem or several.",
+          "drawn": false
+        }
+      ],
+      "english": "Put this right before making your graphic",
+      "fingerprint": "877d23605d7661b63f5ae40f707ed45fe0790925a3e1d4be9b654c91ccfd8b24",
+      "changed": "2026-12-24",
+      "translations": {
+        "zh-Hans": {
+          "text": "制作姓名字幕前请先更正以下内容",
+          "reviewed": null,
+          "fingerprint": "877d23605d7661b63f5ae40f707ed45fe0790925a3e1d4be9b654c91ccfd8b24",
+          "english": "Put this right before making your graphic",
+          "status": "machine"
+        },
+        "ms-MY": {
+          "text": "Betulkan perkara ini sebelum membuat grafik anda",
+          "reviewed": null,
+          "fingerprint": "877d23605d7661b63f5ae40f707ed45fe0790925a3e1d4be9b654c91ccfd8b24",
+          "english": "Put this right before making your graphic",
           "status": "machine"
         }
       }

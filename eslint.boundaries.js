@@ -9,6 +9,11 @@
  * `shared/` and the root's files (a tool's config extending the root's) are
  * allowed. CSS `@import` is not linted.
  *
+ * One layer inside `shared/` (UVT-25): `shared/core/` imports nothing outside
+ * itself, no package either, so neither React nor Carbon; its tests alone may
+ * import Vitest. An import it cannot read, a glob or a file name worked out as
+ * the page runs, is refused there. It judges imports only, not the browser features a file uses.
+ *
  * Imported by the root's `eslint.config.js` and by each tool's, so one rule
  * holds in every folder.
  */
@@ -40,6 +45,22 @@ export function crossing(fromFile, specifier) {
   return null
 }
 
+/** Where the shared core lives, and the one package its tests may import. */
+const CORE = resolve(ROOT, SHARED, 'core')
+const CORE_TEST = /\.test\.tsx?$/
+const CORE_TEST_PACKAGE = 'vitest'
+
+/** Whether an absolute path lies in `shared/core/`. */
+const inCore = (absolutePath) => absolutePath.startsWith(`${CORE}${sep}`)
+
+/** Whether an import from `fromFile` of `specifier` takes the shared core outside itself. */
+export function leavesCore(fromFile, specifier) {
+  if (typeof specifier !== 'string' || !inCore(fromFile)) return false
+  if (specifier.startsWith('.') || specifier.startsWith('/'))
+    return !inCore(resolve(dirname(fromFile), specifier.replace(/[?#].*$/, '')))
+  return !(specifier === CORE_TEST_PACKAGE && CORE_TEST.test(fromFile))
+}
+
 const rule = {
   meta: {
     type: 'problem',
@@ -48,27 +69,46 @@ const rule = {
     messages: {
       crossing:
         "'{{specifier}}' reaches {{to}}/ from {{from}}/: shared/ imports from no tool, and no tool imports from another (D9, the parent's rules). Move the code to shared/ by a parent item.",
+      core: "'{{specifier}}' is outside shared/core/, which imports nothing outside itself, neither React nor Carbon; only its tests may import Vitest (UVT-25). Pass the value in as an argument, or put the code in another folder of shared/.",
+      unread:
+        'shared/core/ imports nothing outside itself (UVT-25), and this import names no one file the rule can check: name each file, or pass the loader in as an argument.',
     },
   },
   create(context) {
     const file = context.filename
+    /** The text a specifier's node names: a string, a template with nothing filled in, or a type's string. */
+    const textOf = (source) => {
+      if (source?.type === 'TSLiteralType') return textOf(source.literal)
+      if (source?.type === 'Literal') return source.value
+      if (source?.type === 'TemplateLiteral' && source.expressions.length === 0) return source.quasis[0].value.cooked
+      return undefined
+    }
     const check = (node, source) => {
-      const value =
-        source &&
-        (source.type === 'Literal'
-          ? source.value
-          : source.type === 'TSLiteralType'
-            ? source.literal?.value
-            : undefined)
+      const value = textOf(source)
       const found = crossing(file, value)
       if (found)
         context.report({ node, messageId: 'crossing', data: { specifier: value, ...found } })
+      else if (leavesCore(file, value))
+        context.report({ node, messageId: 'core', data: { specifier: value } })
+    }
+    // In the core an import must be readable here: a file name worked out as the page runs, or Vite's
+    // `import.meta.glob`, whose reach its options and the build's root decide, is refused whatever it names.
+    const refuse = (node) => context.report({ node, messageId: 'unread' })
+    const checkCall = (node) => {
+      const { callee } = node
+      if (!inCore(file) || callee.type !== 'MemberExpression' || callee.object.type !== 'MetaProperty') return
+      if ((callee.computed ? textOf(callee.property) : callee.property.name) === 'glob') refuse(node)
+    }
+    const checkDynamic = (node) => {
+      if (inCore(file) && typeof textOf(node.source) !== 'string') refuse(node)
+      else check(node, node.source)
     }
     return {
       ImportDeclaration: (node) => check(node, node.source),
       ExportAllDeclaration: (node) => check(node, node.source),
       ExportNamedDeclaration: (node) => check(node, node.source),
-      ImportExpression: (node) => check(node, node.source),
+      ImportExpression: checkDynamic,
+      CallExpression: checkCall,
       TSImportType: (node) => check(node, node.source ?? node.argument),
       TSExternalModuleReference: (node) => check(node, node.expression),
     }
