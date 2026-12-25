@@ -10,8 +10,8 @@
  * and is cut around its slots here, so the link or the date stands wherever
  * that language's grammar puts it.
  *
- * The fragment that opens it and the cutting are
- * `src/core/interface/accessibility-statement.ts`'s, tested in Node; the DOM
+ * The fragment that opens it is `src/core/interface/accessibility-statement.ts`'s
+ * and the cutting `shared/core/message-parts.ts`'s, both tested in Node; the DOM
  * is checked in the browser.
  */
 
@@ -29,9 +29,9 @@ import {
 } from '../config/accessibility'
 import { EDITION, type Edition } from '../config/edition'
 import { EDITION_ADDRESSES } from '../config/edition-build'
-import { messageParts } from '../core/interface/accessibility-statement'
 import { locale, t } from '../i18n'
 import { dateFormatter } from '../../../shared/core/language/intl'
+import { messageParts } from '../../../shared/core/message-parts'
 
 /**
  * Writes a message into `element`, each slot taken by its node. The nodes

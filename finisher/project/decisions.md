@@ -24,6 +24,15 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-25 — VH-262 — The problem report's text, link and browser line come from the shared code, word for word as before
+
+**Decision:** The report's text, its email link and its browser line are `../shared/core/problem-report.ts`'s, and the statement's sentences are cut by `../shared/core/message-parts.ts`; the Finisher's copies are deleted. A report reads as it did but for a broken half of a character pair, which is now replaced. Because Name Graphics' report and this one are then the same code.
+**Rationale:** `src/core/interface/report-as-sent.test.ts` was written and passed on the old code first; only its lines that call the code changed at the switch. What an error line says stays the Finisher's own: the shared `describeUncaught` adds "at an unknown place" to one with no place, which would change the report. The dialog, its words and `index.html` are untouched, so what a person sees is the same. Eleven test cases went, each with every assertion it made in a shared test, and 20 came; the item file lists them. Digest rules applied: house-conventions, reuse before a new copy and minimal change; jsdoc 1.
+**Assumption:** VH-262.A2 — VH-262.A1, of the entry "Every log call gives a caught error by `errorKind`", is settled the other way, the rest of that entry standing: no script is named to the error capture, so an uncaught error keeps its kind and no place, as the item's promise of the same report asks — undo: take wish VH-262.4.
+**Assumption:** VH-262.A3 — the line that heads the log is given to the shared link as `FEEDBACK_HEADINGS`, from the file that writes it — undo: write it at the call in `src/main.ts`.
+**Supersedes:** none
+**Deferred:** VH-262
+
 ## 2026-12-25 — VH-267 — Vitest runs a TSX test outside `src/` as well
 
 **Decision:** The Finisher's Vitest list takes `.test.ts` and `.test.tsx` alike in `test/`, `src/`, `tests/`, `../shared/core/` and `../shared/media/`, and `test/typescript-projects.test.ts` fails on a test file with either ending anywhere else in this folder. Because a failing `test/example.test.tsx` passed the type check and was never run.

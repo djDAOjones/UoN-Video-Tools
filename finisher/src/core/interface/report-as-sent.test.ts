@@ -9,14 +9,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { LANGUAGE_TABLES, language, setLanguage, t } from '../../i18n'
-import {
-  describeBrowser,
-  feedbackDetails,
-  feedbackDisclosureParts,
-  feedbackMailto,
-  feedbackText,
-  type FeedbackBundle,
-} from './feedback'
+import { describeBrowser, reportMailto, reportText } from '../../../../shared/core/problem-report'
+import { FEEDBACK_HEADINGS, feedbackDetails, feedbackDisclosureParts, type FeedbackBundle } from './feedback'
 
 const ADDRESS = 'someone@example.ac.uk'
 const SUBJECT = 'UoN Staff Video Finisher problem report (v0.4.3+20261225.abc1234)'
@@ -28,9 +22,9 @@ const USER_AGENT =
 
 const detailsOf = (bundle: FeedbackBundle, fileNames: readonly string[] = []): string[] =>
   feedbackDetails(bundle, { browser: describeBrowser(USER_AGENT), fileNames, marker: '[redacted]', edition: 'staff' })
-const textOf = (message: string, details: readonly string[]): string => feedbackText(message, details)
+const textOf = (message: string, details: readonly string[]): string => reportText(message, details)
 const linkOf = (message: string, details: readonly string[], { address = ADDRESS, maxCharacters = LIMIT } = {}) =>
-  feedbackMailto({ address, subject: SUBJECT, message, details, maxCharacters })
+  reportMailto({ address, subject: SUBJECT, message, details, headings: FEEDBACK_HEADINGS, maxCharacters })
 
 // --- What is expected of it ------------------------------------------------
 
@@ -190,5 +184,15 @@ describe('the link at its longest', () => {
     expect(url).toHaveLength(LIMIT)
     expect(keptDetails).toBe(0)
     expect(linkOf('It stopped.', LINES, { address: `a${address}` })).toEqual({ url: null, keptDetails: 0 })
+  })
+})
+
+describe('what the shared code changes in it', () => {
+  // Before the switch the text kept the half, and the link could not be made: encoding it threw.
+  it('replaces a broken half of a character pair, in the message and the details, and leaves a whole one', () => {
+    const half = '😀'.slice(0, 1)
+    const details = [`  info a: ${half}`]
+    expect(textOf(`😀 ${half}`, details)).toBe(`😀 \uFFFD\n\n${HEADING}\n  info a: \uFFFD\n`)
+    expect(linkOf(`😀 ${half}`, details).url).toBe(linkWith('😀 \uFFFD', '', HEADING, '  info a: \uFFFD', ''))
   })
 })
