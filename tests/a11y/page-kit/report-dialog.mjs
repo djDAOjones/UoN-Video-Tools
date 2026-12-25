@@ -205,7 +205,7 @@ export const reportDialog = ({ path, setup, tabKey, focused, same }) => ({
       }, ({ lists, said }) => same(lists, [DETAILS(1)]) && said === NOT_COPIED)),
       snapshot: alone({ typed: SHORT, email: false, says: NOT_COPIED }),
       keeps: { content: [...COMMON, ...FIELDS, STATUS, button(COPY)], functions: [toggles, closes] },
-      interactions: [],
+      interactions: [{ name: 'open what goes with it', run: ({ page }) => page.locator(SUMMARY).click(), snapshot: alone({ typed: SHORT, email: false, details: [DETAILS(1)], says: NOT_COPIED }) }],
     },
   ],
   keyboardFunctions: [

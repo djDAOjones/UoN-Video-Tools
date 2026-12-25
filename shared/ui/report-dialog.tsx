@@ -300,9 +300,9 @@ function OpenReport({
       <div ref={saying} className="report-outcome">
         <StatusLine className="report-status" says={(outcome && said[outcome]) ?? ''} />
         {Object.entries(said).map(([each, itsWords]) => (
-          <p key={each} className="report-room" aria-hidden="true">
+          <span key={each} className="report-room" aria-hidden="true">
             {itsWords}
-          </p>
+          </span>
         ))}
       </div>
     </Dialog>

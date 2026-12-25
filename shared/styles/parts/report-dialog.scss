@@ -21,7 +21,7 @@
     margin-block-start: var(--spacing-05);
   }
 
-  .report-outcome > p {
+  .report-outcome > * {
     grid-area: 1 / 1;
     max-inline-size: var(--measure);
     margin: 0;

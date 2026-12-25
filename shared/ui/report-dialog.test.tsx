@@ -82,17 +82,17 @@ describe('ReportDialog', () => {
   })
 
   it('says what a press came to before the buttons, in a line that is there and empty from the start', () => {
-    expect(drawn()).toMatch(/<p class="report-status" role="status"><\/p>(<p class="report-room" aria-hidden="true">[^<]*<\/p>)*<\/div><div class="dialog-actions">/)
+    expect(drawn()).toMatch(/<p class="report-status" role="status"><\/p>(<span class="report-room" aria-hidden="true">[^<]*<\/span>)*<\/div><div class="dialog-actions">/)
   })
 
   it('keeps room for each thing it may say, out of sight and out of hearing', () => {
-    const roomIn = (html: string) => [...html.matchAll(/<p class="report-room" aria-hidden="true">([^<]*)<\/p>/g)].map(([, words]) => words)
+    const roomIn = (html: string) => [...html.matchAll(/<span class="report-room" aria-hidden="true">([^<]*)<\/span>/g)].map(([, words]) => words)
     expect(roomIn(drawn())).toEqual(['Copied.', 'Not copied.', 'Opened.', 'Opened short.', 'Too long.'])
     expect(roomIn(drawn({ email: null }))).toEqual(['Copied.', 'Not copied.'])
   })
 
   it('has no words but those it is given', () => {
-    const words = drawn({ gather: () => ['Tool: 1.0'] }).replace(/<p class="report-room"[^>]*>[^<]*<\/p>/g, '').replace(/<[^>]*>/g, '|').split('|').filter((each) => each !== '')
+    const words = drawn({ gather: () => ['Tool: 1.0'] }).replace(/<span class="report-room"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '|').split('|').filter((each) => each !== '')
     expect(words).toEqual(['Report', 'You see it first.', 'Message', 'What goes', 'These go.', 'Tool: 1.0', 'Email', 'Copy', 'Close'])
   })
 })
