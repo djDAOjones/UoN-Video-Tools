@@ -329,6 +329,28 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       })
     }
 
+    // The helper asks this only in Firefox, where the end of the page leaves focus on its last control, so it is told that
+    // the browser is Firefox; the gate runs Chromium alone.
+    it('is held in Firefox by a last button that keeps Tab and sends its page one of its own making', async () => {
+      const context = page.context()
+      const told = { browserType: () => ({ name: () => 'firefox' }) }
+      Object.defineProperty(page, 'context', { configurable: true, value: () => ({ browser: () => told, pages: () => context.pages() }) })
+      try {
+        const { trapped } = await walk(`<button>A</button><button id="b">B</button><script>
+          addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab' || e.target.id !== 'b') return
+            e.preventDefault()
+            e.stopImmediatePropagation()
+            for (const key of ['Shift', 'Tab']) dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey: true }))
+          }, true)</script>`)
+        assert.equal(trapped, true)
+      } finally {
+        // The page is every test's here.
+        Reflect.deleteProperty(page, 'context')
+      }
+      assert.equal(page.context(), context)
+    })
+
     for (const [name, body] of [
       ['a date, whose parts Tab goes through one by one', '<input type="date" aria-label="Day">'],
       [
