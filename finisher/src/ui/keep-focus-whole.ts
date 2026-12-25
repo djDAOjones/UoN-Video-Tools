@@ -35,9 +35,10 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
   /** The control focus last came to: the window taking focus back is no new focus. */
   let current: Element | null = null
   let isNew = false
-  /** Whether the ring stood whole when last looked at, so before the size change being answered. */
-  let wasWhole = false
-  let isPressed = false
+  /** The room round the ring inside the dialogue when last looked at, and where the scroll then stood. */
+  let seen: { above: number; below: number; scrollTop: number } | null = null
+  /** The pointers now pressed, by their IDs: a second finger let go frees nothing the first still holds. */
+  const pressed = new Set<number>()
   let isWaiting = false
 
   /** The focused control where it shows a ring, with the ring's own box. */
@@ -49,16 +50,26 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
   }
   const look = (): void => {
     const now = ringed()
-    wasWhole = now !== null && distanceTo(now.ring, dialog, now.focus) === 0
+    const top = dialog.getBoundingClientRect().top + dialog.clientTop
+    seen = now && { above: now.ring.top - top, below: top + dialog.clientHeight - now.ring.bottom, scrollTop: dialog.scrollTop }
+  }
+  /**
+   * Whether the ring stood whole before the size change being answered: the room it had at the old sizes, less what has
+   * been scrolled since. No `scroll` event is asked, since one may come after the sizes have changed again.
+   */
+  const wasWhole = (): boolean => {
+    if (seen === null) return false
+    const scrolled = dialog.scrollTop - seen.scrollTop
+    return seen.above - scrolled >= 0 && seen.below + scrolled >= 0
   }
   const settle = (): void => {
-    if (isPressed) {
+    if (pressed.size > 0) {
       isWaiting = true
       return
     }
     isWaiting = false
     const now = ringed()
-    if (now !== null && (isNew || wasWhole)) {
+    if (now !== null && (isNew || wasWhole())) {
       const field = isNew ? now.control.closest('.field')?.getBoundingClientRect() : undefined
       const { top, bottom } = now.ring
       const box = { top: Math.min(top, field?.top ?? top), bottom: Math.max(bottom, field?.bottom ?? bottom) }
@@ -82,13 +93,11 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
     // As the window loses focus the control keeps its place in the page.
     if (document.activeElement !== target) current = null
   })
-  dialog.addEventListener('scroll', () => {
-    if (!isWaiting) look()
-  }, { passive: true })
-  const press = ({ buttons }: PointerEvent): void => {
+  const press = ({ buttons, pointerId }: PointerEvent): void => {
     // The main button, a finger or a pen; a press with another may open a menu and never be told as over.
-    isPressed = (buttons & 1) === 1
-    if (!isPressed && isWaiting) requestAnimationFrame(settle)
+    if ((buttons & 1) === 1) pressed.add(pointerId)
+    else pressed.delete(pointerId)
+    if (pressed.size === 0 && isWaiting) requestAnimationFrame(settle)
   }
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const)
     window.addEventListener(type, press, { capture: true, passive: true })

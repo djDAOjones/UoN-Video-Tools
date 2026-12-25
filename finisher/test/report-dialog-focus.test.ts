@@ -156,6 +156,48 @@ describe('Report a problem in a short window (VH-269)', () => {
     expect((await resize(width, to)).ring).toBeGreaterThanOrEqual(0)
   })
 
+  // Each size as soon as the last is drawn, so the browser tells of the script's own scroll only after the next change.
+  it.each([
+    [320, [300, 162]],
+    [320, [300, 290, 280, 270, 260, 250, 240, 230, 220, 210, 200]],
+    [401, [350, 300, 340, 250, 162]],
+  ] as const)('keeps the ring whole through a run of sizes %i wide: %j', async (width, heights) => {
+    await open(width, 400)
+    await room()
+    await page.evaluate((sizes) => {
+      // The dialog's own height stands for the window's, which no page can set in one frame and again in the next.
+      const dialog = document.querySelector('dialog')!
+      return new Promise<void>((done) => {
+        const next = (i: number): void => {
+          const height = sizes[i]
+          if (height === undefined) return done()
+          dialog.style.setProperty('--dialog-shown', `${height - 34}px`)
+          dialog.style.maxHeight = `${height - 32}px`
+          again(i + 1)
+        }
+        const again = (i: number): void => void requestAnimationFrame(() => setTimeout(() => next(i)))
+        again(0)
+      })
+    }, heights)
+    expect((await room()).ring).toBeGreaterThanOrEqual(0)
+  })
+
+  it('keeps the ring whole, to a pixel of the screen, where the page is zoomed', async () => {
+    for (const deviceScaleFactor of [1.1, 1.25, 1.5]) {
+      const zoomed = await browser.newPage({ deviceScaleFactor })
+      const whole = page
+      page = zoomed
+      try {
+        await open(320, 301)
+        expect((await room()).ring, `opened at ${deviceScaleFactor}`).toBeGreaterThanOrEqual(0)
+        for (const height of [293, 280, 262, 251, 240]) expect((await resize(320, height)).ring, `${height} at ${deviceScaleFactor}`).toBeGreaterThanOrEqual(0)
+      } finally {
+        page = whole
+        await zoomed.close()
+      }
+    }
+  })
+
   it.each([[320, 200], [320, 300], [401, 300], [1280, 800]])(
     'moves nothing as the message box is dragged larger at %i by %i, and shows it whole when let go',
     async (width, height) => {

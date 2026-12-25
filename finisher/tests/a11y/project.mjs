@@ -964,7 +964,9 @@ export default {
         await page.emulateMedia(media);
         for (const state of ['feedback-open', 'feedback-error']) {
           await report(320, 162, state);
-          for (const control of ['#feedback-message', '#feedback-form summary', '#feedback-form button[type=submit]', '#feedback-copy', '#feedback-close']) {
+          await page.locator('#feedback-form details').evaluate((d) => { d.open = true; });
+          for (const name of stops) {
+            const control = { summary: '#feedback-form summary', 'Open email app': '#feedback-form button[type=submit]' }[name] ?? name;
             if (control !== '#feedback-message') await tab();
             pixels.push({ ...media, state, control, ...(await ringPixels(page, control)) });
           }
