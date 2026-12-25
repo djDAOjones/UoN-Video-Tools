@@ -10,5 +10,5 @@ Brand packs); every build offers the neutral styles after the pack's own;
 and the neutral build carries nothing of any other pack, which the gate
 checks (`../scripts/check-build.mjs`).
 
-This page stays until the owner lands `owner-VNG-17-1`: the signed rules
-still send a reader here.
+This page stays as the address the signed rules give: they may send a
+reader only to a page in this folder.

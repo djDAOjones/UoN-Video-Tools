@@ -9,7 +9,7 @@ import { expect, it } from 'vitest'
 
 import type { GraphicStyle } from '../../shared/brand/graphic-style'
 import { NEUTRAL_STYLES } from '../../shared/brand/neutral/styles'
-import { FRAME_RATE } from '../src/config/output'
+import { FRAME_RATE, OUTPUT_SIZES } from '../src/config/output'
 import { offeredStyles } from '../src/config/styles'
 import { drawingOf, frameCount, opacityAt } from '../src/core/graphic-drawing'
 
@@ -49,6 +49,14 @@ it('is drawn white over the blue, 132 px from the square, which is drawn with it
     [900, 1810, 96, 400, '#ffffff'],
     [900, 1954, 96, 400, '#ffffff'],
   ])
+})
+
+it('stands in the frame this tool saves: 5% from its left and bottom, the bar to its right edge, whole pixels at the smaller size', () => {
+  const { uhd, hd } = OUTPUT_SIZES
+  expect([logo?.box.leftPx, (logo?.box.topPx ?? 0) + (logo?.box.heightPx ?? 0)]).toEqual([uhd.width * 0.05, uhd.height * 0.95])
+  expect([bar.leftPx + bar.widthPx, STYLE.inkRightPx]).toEqual([uhd.width, uhd.width * 0.95])
+  const lengths = [...Object.values(logo?.box ?? {}), ...Object.values(bar), STYLE.textStartPx, STYLE.name.sizePx, STYLE.line.sizePx, ...STYLE.baselinesPx.flat()]
+  expect(lengths.map((px: number) => (px * hd.width) / uhd.width).every(Number.isInteger)).toBe(true)
 })
 
 it('comes and goes on the owner’s timing: in over 2.00 s, held 6.00 s, out over 1.92 s', () => {

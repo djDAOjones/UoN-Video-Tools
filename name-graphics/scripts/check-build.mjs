@@ -42,6 +42,8 @@ import { inflateSync } from 'node:zlib'
 import { BRANDS, NEUTRAL, colour, faceFamilies, packIds, packMarks, readPack } from '../../shared/brand/packs.mjs'
 import { launchBrowser, pageProblems } from './check-pages.mjs'
 
+/** @typedef {import('../../shared/brand/packs.mjs').PackMarks} PackMarks */
+
 /** The preview's base path on Pages, as the deploy workflow derives it from the repository's name. */
 export const DEFAULT_BASE = '/UoN-Video-Tools/name-graphics/'
 

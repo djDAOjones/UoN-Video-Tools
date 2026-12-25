@@ -91,7 +91,7 @@ University's brand pages on 2026-09-30:
 ### Contrast
 
 The AAA target (7:1 normal text, 4.5:1 large) is checked against **each
-pack's** palette, not assumed from it — `test/contrast.test.ts` resolves
+pack's** palette, not assumed from it — `../shared/brand/contrast.test.ts` resolves
 every role to the hex it is drawn in and measures each pair the app
 renders, in all three contexts, for every pack. If a brand colour cannot
 reach 7:1 against its background, that is an exception to be documented

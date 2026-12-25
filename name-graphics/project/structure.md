@@ -9,12 +9,12 @@
 | `a11y-evidence/2026-12-01/` | 28 | the seventh run, Phase 13's close: the report, the doctor, the methods' output and the VoiceOver speech logs |
 | `brands/` | 1 | a pointer: the brand packs are in `../shared/brand/`, one folder each, and Vite's mode picks one (`../shared/brand/packs.mjs`) |
 | `docs/` | 2 | the accessibility pack's testing guide and its extended pack's setup |
-| `scripts/` | 6 | the brand packs and the mode's choice of one; the gate's build check, the page built in a temporary folder at the Pages base path; the accessibility gate's server, that build held in memory and served as Pages serves it; and their types for the tests |
+| `scripts/` | 10 | the gate's build check, the page built in a temporary folder at the Pages base path; the accessibility gate's server, that build held in memory and served as Pages serves it; and their types for the tests |
 | `src/` | 8 | the React entry (`src/root.tsx`), the page's stylesheet, the core and the interface; the shared core and Carbon tokens come from `../shared/` |
 | `src/core/` | 2 | the seed's logic, the version line's words, on the root's core layer, and its test |
 | `src/styles/` | 1 | `src/styles/app.css` |
 | `src/ui/` | 3 | the interface: the seed's page in Carbon React, the active pack's logo, and Carbon's theme on the pack's tokens |
-| `test/` | 9 | the packs' tokens as drawn, the contrast test for every pack, the Carbon theme's mapping to the pack, the brand packs and the mode, the build check's findings, how the gate's server answers, the scheme states and the extended tools and journeys |
+| `test/` | 9 | the Carbon theme's mapping to the pack, a pack's own style through this tool's drawing, the logo as text, the build check's findings, how the gate's server answers, the scheme states and the extended tools and journeys |
 | `tests/` | 25 | the accessibility tests |
 | `tests/a11y/` | 25 | the accessibility pack's copied harness and known-bad fixture, and this folder's declarations |
 | `tools/` | 28 | pm-skills 5.0.3's tools and the accessibility and JSDoc packs', the release's bytes; never hand-edited |

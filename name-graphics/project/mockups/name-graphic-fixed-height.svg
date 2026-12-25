@@ -7,7 +7,7 @@
 <rect width="3840" height="2160" fill="#6b7076"/>
 <rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
 <rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
-<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../../shared/brand/uon/assets/logo.svg" width="197" height="72"/></svg>
 <text x="900" y="1738.0" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
 <text x="900" y="1882.0" font-size="96.0" fill="#ffffff">University of Nottingham</text>
 <text x="0" y="2280" font-size="84" fill="#ffffff">One line, centred: name 128 px, line 96 px, 144 px apart</text></g>
@@ -15,7 +15,7 @@
 <rect width="3840" height="2160" fill="#6b7076"/>
 <rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
 <rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
-<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../../shared/brand/uon/assets/logo.svg" width="197" height="72"/></svg>
 <text x="900" y="1680.7" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
 <text x="900" y="1825.5" font-size="96.0" fill="#ffffff">University of Nottingham</text>
 <text x="0" y="2280" font-size="84" fill="#ffffff">One line as the 2023 template places it: the name 205 px below the bar's top</text></g>
@@ -23,7 +23,7 @@
 <rect width="3840" height="2160" fill="#6b7076"/>
 <rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
 <rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
-<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../../shared/brand/uon/assets/logo.svg" width="197" height="72"/></svg>
 <text x="900" y="1666.0" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
 <text x="900" y="1810.0" font-size="96.0" fill="#ffffff">Role or course</text>
 <text x="900" y="1954.0" font-size="96.0" fill="#ffffff">University of Nottingham</text>
@@ -32,7 +32,7 @@
 <rect width="3840" height="2160" fill="#6b7076"/>
 <rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
 <rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
-<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../../shared/brand/uon/assets/logo.svg" width="197" height="72"/></svg>
 <text x="900" y="1680.7" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
 <text x="900" y="1825.5" font-size="96.0" fill="#ffffff">Role or course</text>
 <text x="900" y="1969.5" font-size="96.0" fill="#ffffff">University of Nottingham</text>
@@ -41,7 +41,7 @@
 <rect width="3840" height="2160" fill="#6b7076"/>
 <rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
 <rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
-<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../../shared/brand/uon/assets/logo.svg" width="197" height="72"/></svg>
 <text x="900" y="1618.0" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
 <text x="900" y="1762.0" font-size="96.0" fill="#ffffff">Role or course</text>
 <text x="900" y="1882.0" font-size="96.0" fill="#ffffff">School or department</text>
@@ -51,7 +51,7 @@
 <rect width="3840" height="2160" fill="#ffffff"/>
 <rect x="192" y="108" width="3456" height="1944" fill="none" stroke="#808080" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="24 24"/>
 <rect x="768" y="1476" width="3072" height="576" fill="#10263b" fill-opacity="0.95"/>
-<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../brands/uon/assets/logo.svg" width="197" height="72"/></svg>
+<svg x="192" y="1476" width="576" height="576" viewBox="0 0 72 72"><rect width="72" height="72" fill="#10263b"/><image href="../../../shared/brand/uon/assets/logo.svg" width="197" height="72"/></svg>
 <text x="900" y="1618.0" font-size="128.0" font-weight="700" fill="#ffffff">Name Surname</text>
 <text x="900" y="1762.0" font-size="96.0" fill="#ffffff">Role or course</text>
 <text x="900" y="1882.0" font-size="96.0" fill="#ffffff">School or department</text>
