@@ -43,7 +43,7 @@ Read for the Finisher from the University's brand pages on 2026-09-30;
 | `assets/lora-bold.woff2` | Lora Bold, latin subset, for headings | `c05fd5289492ed310ed882259b944ca5287e76e572a65d92d3941f9f44f0342a` |
 | `assets/OFL.txt` | Lora's licence, the SIL Open Font License 1.1 | `948aed765160f7b974105606c21994715a171f89fca48e57bf1e0a23aca0bef1` |
 | `pack.json` | the University's name, the logo's text alternative, the words no other build may carry, the language key and the address for better wording | |
-| `styles.ts` | Blue bar, the University's name-graphic style, as data: the square, the bar, the words' room, the colours and the timing, from the owner's 2023 template (Name Graphics' PLAN-18, `name-graphics/project/items/VNG-7.md`); `styles.test.ts` holds it to his rulings | |
+| `styles.ts` | `blueBar`, the University's name-graphic style, which Name Graphics' page calls “Blue bar with logo”, as data: the square, the bar, the words' room, the colours and the timing, from the owner's 2023 template (Name Graphics' PLAN-18, `name-graphics/project/items/VNG-7.md`); `styles.test.ts` holds it to his rulings | |
 
 `tokens.css` answers to two sets of names, so that no page looked
 different when the two copies became one: the band is `.on-brand`, as in every pack,

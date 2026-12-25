@@ -36,6 +36,7 @@ describe('the square and the bar', () => {
   it('are in the pack’s Nottingham Blue', () => {
     const blue = resolve(packTokens('uon').light, '--uon-brand-blue')
     expect([colours.bar, logo.behind]).toEqual([blue, blue])
+    expect(colours.barOpacity).toBe(0.95)
     expect(Math.round(colours.barOpacity * 255)).toBe(242)
   })
 })
