@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-52 — The root's accessibility tests run four at once, and its job on GitHub is well inside its cap
+
+**Decision:** The root's `npm run a11y` runs its tests four at once, as RE in Schools' and Name Graphics' do, with no test, limit or check removed or loosened. Because they were 80 to 86 % of a job that GitHub stopped twice at its 20 minutes; it now takes 7 and a half.
+**Rationale:** Measured first, step by step, in `project/items/UVT-52.md`, with what the tests share: nothing that one can change under another. Two of the page kit's own clocks, 5 s for the colour scheme and 2 s for an opened panel, could be run out by a busy machine over a right page, which four at once makes likelier; each is now one look once the page has answered, within the test's own time, which is not raised, proved by a page held for 6 s (`scripts/page-kit-setup.test.mjs`). GitHub's run 51724656218 and one on the owner's Mac each passed the same 695 tests with the same rows as one worker's. Digest rule applied: house-conventions (units in the identifier; JSDoc says why).
+**Assumption:** UVT-52.A1 — opened from wish UVT-24.1 on the lead's word, with the Mac's Chromium switch the two tools have (UVT-24, VNG-19) — undo: `workers: 1`, `fullyParallel: false` and no `CHROMIUM` in `tests/a11y/playwright.config.ts`
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — PLAN-45 — No time limit: development goes on, and the lead decides
 
 **Decision:** Typed to the sprint lead at about 03:12: "there is no time limit for the work", so the 08:00 end is gone; "I need continuous development with you taking all decision but keeping a log of decisions for review, graded by importance"; "orchestrate with fable, but build with opus (any effort is ok) and cross check regularly using codex astra on max effort (not pro effort)"; "existing chats can finish off, but all work done without codex should be thoroughly checked with codex". At about 03:18: "good. do up to 7 codex rounds per issue". Because of, in his words, a "change of situation".
