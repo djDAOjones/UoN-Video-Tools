@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-54 — Built, and parked for the owner: what is left would weaken a check
+
+**Decision:** UVT-54 is built on `lane/UVT-54` and parked, because two pages still pass its new checks that main's refuse, and weakening a test is the owner's alone to allow. The owner chooses: land it with those cases as wishes, keep it parked, or have every case closed.
+**Rationale:** The lead parked it. The work is cda7c5c3, kept and not landed; GitHub run 51810956562 was green on that tree. The two cases are in `LEAD-2/codex-answer-landing-22.md` in the lane folder.
+**Supersedes:** none
+**Deferred:** UVT-54
+
 ## 2026-12-25 — UVT-55 — RE in Schools' tests stay as they are: neither place that takes a route off can hold a test up
 
 **Decision:** No test is changed in `re-schools/`. Because, measured on GitHub's Linux, a state's setup loads the page again as soon as its route is off, and no request of the page loaded again was left unanswered, where without that reload some were; and the journey by keyboard left only the request of the worker it had just cancelled unanswered, which nothing waits for.
