@@ -60,18 +60,22 @@ export const callsOf = (pid, tid) => {
     let had = 0
     while (had < STACK_BYTES) {
       const some = Math.min(4096 - ((top + had) % 4096), STACK_BYTES - had)
+      // None at all is the answer of a process that has ended since its memory was opened.
+      let got = 0
       try {
-        had += readSync(memory, stack, had, some, top + had)
+        got = readSync(memory, stack, had, some, top + had)
       } catch {
         break
       }
+      if (got === 0) break
+      had += got
     }
     const calls = []
     const before = Buffer.alloc(LONGEST_CALL)
     for (let at = 0; at + WORD <= had && calls.length < CALLS_KEPT; at += WORD) {
       const place = Number(stack.readBigUInt64LE(at))
       if (!browser.code.some(({ from, to }) => place > from + LONGEST_CALL && place < to)) continue
-      readSync(memory, before, 0, LONGEST_CALL, place - LONGEST_CALL)
+      if (readSync(memory, before, 0, LONGEST_CALL, place - LONGEST_CALL) < LONGEST_CALL) return null
       if (endsInCall(before)) calls.push(place - browser.base)
     }
     return { file: browser.file, calls }

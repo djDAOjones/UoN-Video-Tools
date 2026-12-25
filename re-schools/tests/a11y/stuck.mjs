@@ -49,6 +49,7 @@ export default class Stuck {
   #last = new Map()
   #steps = new WeakMap()
   #done = []
+  #asked = 0
   #long = 0
   #sampled = new Set()
   #sampling = false
@@ -93,7 +94,7 @@ export default class Stuck {
     const now = Date.now()
     for (const [step, open] of this.#open)
       if (step.isUntold && open.result === result) {
-        this.#close(step, now - open.at, false)
+        this.#close(step, now - open.at, false, `, met by ${what}`)
         this.#keep(result, `(untold) ${now - open.at} ms`)
       }
     this.#last.set(result, { test, at: now, what })
@@ -106,19 +107,20 @@ export default class Stuck {
     this.#steps.set(result, steps)
   }
 
-  #close(step, took, isFailed) {
+  #close(step, took, isFailed, by = '') {
     const open = this.#open.get(step)
     this.#open.delete(step)
-    if (open.told) this.#note(`ended after ${took} ms${isFailed ? ', failed' : ''}: ${step.title} (${open.test.title})`)
+    if (open.told) this.#note(`ended after ${took} ms${isFailed ? ', failed' : ''}${by}: ${step.title} (${open.test.title})`)
     if (open.asked) this.#unask(open.result)
   }
 
   async onEnd() {
     clearInterval(this.#timer)
-    if (this.#long === 0) return
+    if (this.#asked === 0) return
     if (this.#stacks.length > 0)
       await writeStacks(join(this.#folder, 'stacks.txt'), this.#stacks).catch((error) => this.#note(`the stacks not written: ${String(error)}`))
-    console.log(`stuck: ${this.#long} step(s) open over ${LONG_MS} ms (UVT-58), kept in ${this.#folder}`)
+    // Said whenever a page was asked anything, so that no step a look may have woken goes unseen.
+    console.log(`stuck: ${this.#long} step(s) open over ${LONG_MS} ms, ${this.#asked} over ${ASK_MS} ms (UVT-58), kept in ${this.#folder}`)
     if (process.env.GITHUB_ACTIONS === 'true') this.#print()
   }
 
@@ -168,6 +170,7 @@ export default class Stuck {
       for (const [step, open] of all)
         if (!open.asked && now - open.at >= ASK_MS) {
           open.asked = true
+          this.#asked += 1
           mkdirSync(this.#folder, { recursive: true })
           writeFileSync(this.#call(open.result), `"${step.title}" of ${open.test.title}`)
         }

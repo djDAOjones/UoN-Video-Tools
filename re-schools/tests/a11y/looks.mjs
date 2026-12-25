@@ -89,6 +89,7 @@ const pageState = async (page) => {
         ready: document.readyState,
         shown: document.visibilityState,
         dark: matchMedia('(prefers-color-scheme: dark)').matches,
+        ticked: [...document.querySelectorAll('input:checked')].map((box) => box.id),
         focus: document.activeElement?.id || document.activeElement?.tagName,
         age: Math.round(performance.now()),
       })),
