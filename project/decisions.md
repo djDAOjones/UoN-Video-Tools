@@ -34,6 +34,21 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-55 — RE in Schools' tests stay as they are: neither place that takes a route off can hold a test up
+
+**Decision:** No test is changed in `re-schools/`. Because, measured on GitHub's Linux, a state's setup loads the page again as soon as its route is off, and no request of the page loaded again was left unanswered, where without that reload some were; and the journey by keyboard left only the request of the worker it had just cancelled unanswered, which nothing waits for.
+**Rationale:** Run 51774029816, with the browser's messages to Playwright kept; "unanswered" is a request of the page as it then stands with no end reported, finished or failed, 8 s after the steps were done. The setup (`page.unrouteAll`, then `page.reload`): its steps alone, 3,351 times, 273 with the page's files still being asked for as the route came off, none unanswered on the page loaded again; what the page before it had asked for goes with it and was not followed. The same steps without the reload, as a control, 2,172 times, 78 so, 46 with files unanswered, the typefaces and music among them. Two states with a stand-in worker, each opened twice on a page as the contrast check does: 906 pages, 32 so, none unanswered, the faces ready in all. VNG-25's small page that never stops asking: 0 of 480 openings lost a request with the reload, 228 of 480 without, a request there being lost when it is still unanswered after up to 1,000 later ones, one after another. The journey (`page.unroute`, no reload; `make-by-keyboard`): 697 runs, 8 with a request in flight, each time the first render worker's, asked for before the route came off; 6 had no end reported when the watch stopped, which may be the worker's ending as much as the route's. The page ends that worker on Cancel (`src/ui/use-render-job.ts`); what Create needs, the pictures, typefaces, music and the illustration chosen, is in before Create can be pressed; and no later step waits for the picker's small pictures, which load by themselves. With the stand-in's answer to that first request held until the route came off, it was in flight in 76 of 77 runs and had no end reported in those 76. In all 774 runs the second worker, asked for once the next route was on, was answered, and every row passed. So the setup rests on its reload: whoever takes it out must keep the route on, as Name Graphics does since VNG-25. This says nothing of the stops UVT-24 records: none was seen here, and none is explained. Digest rule applied: house conventions, a regression test is for a fixed bug, and none was found to fix.
+**Assumption:** UVT-55.A1 — the tests are left alone, rather than given VNG-25's mend as a precaution, since the lane's page says to mend nothing that is not broken — undo: keep the route on in `standIn` and `firstVisit`, as VNG-25 did.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-25 — UVT-55 — RE in Schools' tests that take a route off are looked at today, before UVT-53's last stage
+
+**Decision:** UVT-55 is opened today and built ahead of UVT-53's stage 3. Because RE in Schools' accessibility tests take a Playwright route off, the act VNG-25 proved can lose a page's request by chance in Name Graphics, and a chance failure is mended at its cause the day it is seen.
+**Rationale:** The lead's decision of 2026-12-25, 10:52, grade B in `decision-log.md`, under PLAN-45. The code has the shape, in `re-schools/tests/a11y/project.mjs`: `page.unrouteAll` in a state's setup, and `page.unroute` in the journey by keyboard. RE in Schools' tests have stopped by chance before with no cause found (2026-12-24, UVT-24). Whether the fault can happen there is the item's first question. Undo: build UVT-53's stage 3 first.
+**Supersedes:** none
+**Deferred:** UVT-55
+
 ## 2026-12-25 — UVT-54 — Codex's cross-lane read becomes three items, one for each ledger
 
 **Decision:** The seven faults and three record slips Codex found, reading everything landed from 7fce1de1 to 97150be8 as one change, are UVT-54 here, VNG-24 in Name Graphics and VH-267 in the Finisher, built one at a time after UVT-53. Because each ledger owns its own files, and none of the faults can be met by a person today.
