@@ -1,0 +1,29 @@
+# UVT-57 — The tenth-landing read's root mends: a trim typed in minutes, the brand checks, the kit dialog's stale focus outline, the test lists
+
+## Intent
+
+Codex read everything landed from 97150be8 to 1112db7c as one change and found seven faults. The parent's are here, with a latent one from UVT-53. One can be met by a person today: a trim's end typed as minutes and seconds can keep a frame that the same time typed as seconds leaves out. The rest are checks that pass something wrong, and an outline that goes stale. Four stages, each landing on its own.
+
+## Acceptance criteria
+
+- stage 1, the trim (fault 1): an end typed `1:40.02` keeps exactly the frames an end typed `100.02` keeps, in the shared keep and in RE in Schools; RE in Schools refuses a start of `100.02` with an end of `1:40.02` as no keep at all; no frame a correct trim keeps today is dropped
+- stage 2, the brand checks (faults 3 and 7): the packs' reader refuses a colour role that draws on a face's token overridden elsewhere (`--font-mono` white under `:lang(zh)`, with `--interactive-active: var( --font-mono )`), keeping every rejection it makes today and Name Graphics' guard from VNG-24; a face whose last `src` names no file fails
+- stage 3, the kit dialog's focus outline (UVT-53's assumption A2): the outline is right after a focused control or the window changes size, as for a 210 px field focused at 320 by 254 when the window then shrinks to 320 by 244; before VNG-8's stage 4 takes the dialog up
+- stage 4, the test lists (faults 4, 5 and 6): `eslint.boundaries.js` reads `import('x' as const)`; a `.test.tsx` in `shared/core/` is left out of the shared core and worker projects, type-checked on its own and run in every gate that takes the shared tests, Name Graphics' half being VNG-27's, and is not added to the expected production files, which would contradict UVT-31; RE in Schools' Vitest list misses no test file, with a test like VH-267's that fails on any it would miss
+- a failing proof first for each mend
+- no test is deleted, skipped or loosened, and nothing `main`'s gate refuses passes
+- every tool's gate is green where `shared/` changes
+
+## Now
+
+Updated: 2026-12-25
+
+Next step: stage 1, the trim, its failing tests first.
+
+Open question: None.
+
+## Context and sources
+
+- Codex's reads of 25 December, kept in the lane folder outside the repository as LEAD-2/codex-answer-landing-31.md, 32 and 33; their line numbers are those they read
+- the shared keep, `shared/core/media/kept-range.ts`; RE in Schools' own reading of a time, `re-schools/src/core/text.ts` and `re-schools/src/core/trim.ts`
+- wishes the later stages pay off: UVT-53.3 (stage 2) and the cast import in UVT-53.5 (stage 4)

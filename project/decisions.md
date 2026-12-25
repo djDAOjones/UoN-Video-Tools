@@ -34,6 +34,20 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-57 — PLAN-46's stop that is "over" is the one of 24 December; the stop at 90% of usage stands
+
+**Decision:** PLAN-46's words "the stop at 90% of usage is over" mean the stoppage then in force under PLAN-24, which the owner's reset ended. The rule itself stands: at 90% on all models nothing new starts (PLAN-45's standing orders). Because the entry could be read as ending the rule, and a past entry is not edited.
+**Rationale:** Codex's read of the ten landings from 97150be8 to 1112db7c found the slip. PLAN-24 set the 90% mark; PLAN-46 quotes the owner's "usage has been reset, proceed", which is about the bars, not the rule.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-25 — UVT-57 — Codex's read of the last ten landings becomes three items, one for each ledger
+
+**Decision:** The seven faults Codex found, reading everything landed from 97150be8 to 1112db7c as one change, and UVT-53's assumption A2, are UVT-57 here, VH-269 in the Finisher and VNG-27 in Name Graphics, at the front of the queue. Because each ledger owns its own files, and one of the faults, an extra frame kept by a trim, can be met by a person today.
+**Rationale:** The lead's decisions of 19:55 and 20:00, grade B in `decision-log.md`, under PLAN-45; Codex's reads are `LEAD-2/codex-answer-landing-31.md` to `-33.md` in the lane folder. UVT-57 has four stages, each landing alone: the trim, the brand checks, the kit dialog's focus outline, the test lists. One fault, a pack's colour role that draws on a face's token, was refused by `main` before UVT-53's stage 2 and passes now: a weakening. No shipped pack holds one, and Name Graphics' own check (VNG-24) catches it there, so it waits for stage 2 with no revert, which would bring back what UVT-53 mended. Undo: strike the items, or reorder them.
+**Supersedes:** none
+**Deferred:** UVT-57
+
 ## 2026-12-25 — UVT-56 — The University pack's quiet border on the dark is a step darker, so a progress bar's fill shows on its track
 
 **Decision:** The University pack's `--border-subtle`, in the dark scheme and on the blue band, is a new 55% tint of Nottingham Blue, `--uon-blue-55`, `#7c8893`, in place of the 40%. Because a progress bar's fill on that track was 2.24:1 and is now 3.36:1, where 3:1 is asked. `uon/tokens.css` is now `5afabfc303fddf8c03fe2959321e50de7815269127d8726f00ffec425ed23e29`.
