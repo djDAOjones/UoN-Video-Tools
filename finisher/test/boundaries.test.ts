@@ -1,0 +1,298 @@
+/**
+ * What `npm run boundaries` holds each area of `src/` to (VH-250 step 8). The
+ * gate runs it over the real code, which passes; a rule that refused nothing
+ * would pass there too. So the same command and rules run here over a small
+ * tree made for the purpose, laid out as this repository is: legal imports
+ * that must pass, and one fault by hand for each thing a rule refuses.
+ *
+ * The cruiser reads import statements. The other ways a file can bring
+ * another in are read from the source here, and held to where they are today.
+ */
+
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, posix, resolve, sep } from 'node:path'
+import ts from 'typescript'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+const ROOT = resolve(import.meta.dirname, '..')
+const CRUISER = resolve(ROOT, '../node_modules/dependency-cruiser/bin/dependency-cruiser.mjs')
+
+const CORE_RULE = 'core-reaches-only-core'
+const ADAPTERS_RULE = 'adapters-reach-only-core-and-adapters'
+const UI_RULE = 'ui-reaches-only-core-and-ui'
+const PAGE_RULE = 'page-imports-only-the-areas'
+const TOOL_RULE = 'no-other-tool'
+const TEST_RULE = 'no-test-behind-the-page'
+
+/** The core's folders as its type check names them, so the two lists cannot part. */
+const CORE_FOLDERS = (
+  ts.readConfigFile(resolve(ROOT, 'tsconfig.core.json'), (path) => ts.sys.readFile(path)).config as { include: string[] }
+).include
+
+/** The folders of `src/` no area holds: two sets of pages the gate's visitors never load, and two with no code. */
+const UNHELD = ['src/acceptance', 'src/assets', 'src/spike', 'src/styles']
+
+/** Every other folder of `src/`, read from the disk, so a new one is held or this test fails. */
+const HELD_FOLDERS = readdirSync(resolve(ROOT, 'src'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `src/${entry.name}`)
+  .filter((folder) => !UNHELD.includes(folder))
+
+const read = (...paths: string[]): string =>
+  paths.map((path, index) => `import * as read${index} from '${path}'\nexport const held${index} = read${index}\n`).join('')
+
+/** The files a legal tree holds. Each imports what its area may, so none may be reported. */
+const LEGAL: Record<string, string> = {
+  'src/config/settings.ts': read('../i18n/words', '../../../shared/core/logger'),
+  'src/audio/level.ts': read('../config/settings', '../../../shared/core/logger'),
+  'src/core/decide.ts': read('../audio/level', '../../../shared/core/logger'),
+  'src/core/decide.test.ts': read('vitest', '../adapters/job'),
+  'src/core/interface/say.ts': read('../decide', '../../i18n/words', '../../../../shared/core/logger'),
+  'src/i18n/words.ts': read(
+    '../../../shared/core/logger',
+    ...['staff', 'student'].flatMap((edition) =>
+      ['ms-MY', 'zh-Hans'].map((tag) => `../../../shared/i18n/tables/finisher-${edition}.${tag}.json`),
+    ),
+  ),
+  'src/adapters/test-helpers/words.ts': read('vitest'),
+  'src/adapters/job.test.ts': read('vitest', './test-helpers/words') + "export const real = () => vi.importActual('./job')\n",
+  'src/adapters/job.ts': read('mediabunny', '../core/decide', '../offline/cache', '../../../shared/media/encode', '../../../shared/core/logger'),
+  'src/offline/cache.ts': read('../config/settings'),
+  'src/ui/page.tsx': read('@carbon/react', 'react', 'react-dom', '../core/interface/say', '../../../shared/core/logger'),
+  'src/main.ts': read('./adapters/job', './core/decide', './offline/cache', './ui/page', '../../shared/media/encode') + "import './styles/app.css'\n",
+  'src/root.tsx': read('react', 'react-dom', './ui/page'),
+  'src/spike/try.ts': read('mediabunny', '../adapters/job', '../../../shared/media/encode'),
+  'src/acceptance/run.ts': read('mediabunny', '../adapters/job'),
+  'src/styles/app.css': '',
+  '../shared/core/logger.ts': 'export const log = 1\n',
+  '../shared/media/encode.ts': read('mediabunny', '../core/logger'),
+}
+
+/**
+ * What the faults reach for. Each imports nothing, so only where it lives can
+ * refuse it: a stand-in that brought Mediabunny in would be refused for that.
+ */
+const TARGETS: Record<string, string> = {
+  'src/adapters/plain.ts': 'export const plain = 1\n',
+  'src/adapters/test-helpers/plain.ts': 'export const plain = 1\n',
+  'src/offline/plain.ts': 'export const plain = 1\n',
+  'src/spike/plain.ts': 'export const plain = 1\n',
+  'src/ui/plain.ts': 'export const plain = 1\n',
+  'src/styles/plain.ts': 'export const plain = 1\n',
+  'src/ui/plain.test.tsx': 'export const plain = 1\n',
+  '../shared/media/plain.ts': 'export const plain = 1\n',
+  '../shared/ui/button.ts': 'export const button = 1\n',
+  '../shared/i18n/register.json': '{}\n',
+  '../shared/i18n/tables/name-graphics.ms-MY.json': '{}\n',
+  '../name-graphics/src/core/graphic.ts': 'export const graphic = 1\n',
+  '../re-schools/src/lesson.ts': 'export const lesson = 1\n',
+}
+
+interface Fault {
+  what: string
+  at: string
+  code: string
+  /** Every rule that must report this file, and no other may. */
+  rules: string[]
+}
+
+/** The faults that hold for each of the core's folders alike. */
+const coreFaults = (folder: string): Fault[] => [
+  { what: 'shared/media/', at: `${folder}/media.ts`, code: read('../../../shared/media/plain'), rules: [CORE_RULE] },
+  { what: 'the page’s drawing', at: `${folder}/drawing.ts`, code: read('../ui/plain'), rules: [CORE_RULE] },
+  { what: 'an adapter', at: `${folder}/adapter.ts`, code: read('../adapters/plain'), rules: [CORE_RULE] },
+  { what: 'offline code', at: `${folder}/offline.ts`, code: read('../offline/plain'), rules: [CORE_RULE] },
+  { what: 'Mediabunny', at: `${folder}/package.ts`, code: read('mediabunny'), rules: [CORE_RULE] },
+  { what: 'React', at: `${folder}/react.ts`, code: read('react'), rules: [CORE_RULE] },
+  { what: 'the shared page kit', at: `${folder}/kit.ts`, code: read('../../../shared/ui/button'), rules: [CORE_RULE] },
+  { what: 'the register behind its tables', at: `${folder}/register.ts`, code: read('../../../shared/i18n/register.json'), rules: [CORE_RULE] },
+  { what: 'another tool', at: `${folder}/tool.ts`, code: read('../../../name-graphics/src/core/graphic'), rules: [CORE_RULE, TOOL_RULE] },
+]
+
+const FAULTS: Fault[] = [
+  ...CORE_FOLDERS.flatMap(coreFaults),
+  { what: 'a type alone from Mediabunny', at: 'src/core/type.ts', code: "import type { Input } from 'mediabunny'\nexport type Source = Input\n", rules: [CORE_RULE] },
+  { what: 'an adapter as it runs', at: 'src/core/late.ts', code: "export const load = () => import('../adapters/plain')\n", rules: [CORE_RULE] },
+  { what: 'an adapter through the core’s own file', at: 'src/core/interface/through.ts', code: read('../adapter'), rules: [CORE_RULE] },
+  { what: 'another tool’s language table', at: 'src/i18n/table.ts', code: read('../../../shared/i18n/tables/name-graphics.ms-MY.json'), rules: [CORE_RULE] },
+  { what: 'the page’s drawing', at: 'src/adapters/drawing.ts', code: read('../ui/plain'), rules: [ADAPTERS_RULE] },
+  { what: 'Carbon', at: 'src/adapters/carbon.ts', code: read('@carbon/react'), rules: [ADAPTERS_RULE] },
+  { what: 'another tool', at: 'src/adapters/tool.ts', code: read('../../../re-schools/src/lesson'), rules: [ADAPTERS_RULE, TOOL_RULE] },
+  { what: 'the page’s drawing', at: 'src/offline/drawing.ts', code: read('../ui/plain'), rules: [ADAPTERS_RULE] },
+  { what: 'Mediabunny', at: 'src/ui/package.ts', code: read('mediabunny'), rules: [UI_RULE] },
+  { what: 'an adapter', at: 'src/ui/adapter.ts', code: read('../adapters/plain'), rules: [UI_RULE] },
+  { what: 'shared/media/', at: 'src/ui/media.ts', code: read('../../../shared/media/plain'), rules: [UI_RULE] },
+  { what: 'the page’s drawing', at: 'src/player/drawing.ts', code: read('../ui/plain'), rules: ['player-reaches-only-core-and-adapters'] },
+  { what: 'React', at: 'src/exported/react.ts', code: read('react'), rules: ['exported-reaches-only-core-and-adapters'] },
+  { what: 'Mediabunny', at: 'src/entry.ts', code: read('mediabunny'), rules: [PAGE_RULE] },
+  { what: 'a spike page’s code', at: 'src/entry-spike.ts', code: read('./spike/plain'), rules: [PAGE_RULE] },
+  { what: 'code kept with the stylesheets', at: 'src/entry-styles.ts', code: read('./styles/plain'), rules: [PAGE_RULE] },
+  { what: 'a test', at: 'src/entry-test.ts', code: read('./ui/plain.test'), rules: [TEST_RULE] },
+  { what: 'a test', at: 'src/ui/bridge.ts', code: read('./plain.test'), rules: [TEST_RULE] },
+  { what: 'a test’s helper', at: 'src/adapters/helped.ts', code: read('./test-helpers/plain'), rules: [TEST_RULE] },
+  { what: 'another tool, by Vitest’s own import,', at: 'src/core/actual.test.ts', code: "export const other = await vi.importActual('../../../name-graphics/src/core/graphic')\n", rules: [TOOL_RULE] },
+  { what: 'another tool, by Vitest’s mock import,', at: 'src/core/mocked.test.ts', code: "export const other = await vi.importMock('../../../name-graphics/src/core/graphic')\n", rules: [TOOL_RULE] },
+  { what: 'another tool, by Vitest’s own import under its other name,', at: 'src/core/actual-named.test.ts', code: "export const other = await vitest.importActual('../../../name-graphics/src/core/graphic')\n", rules: [TOOL_RULE] },
+  { what: 'another tool, by Vitest’s mock import under its other name,', at: 'src/core/mocked-named.test.ts', code: "export const other = await vitest.importMock('../../../name-graphics/src/core/graphic')\n", rules: [TOOL_RULE] },
+  { what: 'another tool, in a test’s helper,', at: 'src/adapters/test-helpers/tool.ts', code: read('../../../../name-graphics/src/core/graphic'), rules: [TOOL_RULE] },
+  { what: 'another tool', at: 'src/spike/tool.ts', code: read('../../../name-graphics/src/core/graphic'), rules: [TOOL_RULE] },
+  { what: 'another tool, in a test,', at: 'src/core/tool.test.ts', code: read('../../../name-graphics/src/core/graphic'), rules: [TOOL_RULE] },
+  { what: 'a file that is not there', at: 'src/spike/lost.ts', code: read('./nowhere'), rules: ['no-unresolvable'] },
+  // Reported in the shared file itself, which the spike page only leads to.
+  { what: 'another tool, from shared code,', at: '../shared/media/stray.ts', code: read('../../name-graphics/src/core/graphic'), rules: [TOOL_RULE] },
+]
+
+/** Where the source names a file the cruiser cannot see: the whole list today, by file and by what it names. */
+const NAMED: Record<string, string[]> = {
+  'src/main.ts': ['./adapters/job.worker.ts'],
+  'src/ui/brand-assets.ts': [
+    '../../../shared/brand/uon/assets/logo.{svg,png}',
+    '../../../shared/brand/uon/assets/lora-bold.woff2',
+  ],
+}
+/** The pages of their own, the tests and their helpers, which may name any file of `src/` or `shared/`. */
+const OWN = /^src\/(acceptance|spike)\/|\.test\.tsx?$|\/test-helpers\//
+const TEST = /\.test\.tsx?$|\/test-helpers\//
+
+/** What a file of `src/` brings in unseen by the cruiser, where it may not. */
+function unseen(path: string, text: string): string[] {
+  const found: string[] = []
+  if (path.endsWith('.tsx') && !TEST.test(path) && !path.startsWith('src/ui/') && path !== 'src/root.tsx') found.push('JSX')
+  const isMeta = (node: ts.Node | undefined, name: string): boolean =>
+    node !== undefined && ts.isPropertyAccessExpression(node) && ts.isMetaProperty(node.expression) && node.name.text === name
+  /** A name written out, and one this file may use. */
+  const mayName = (node: ts.Expression | undefined): boolean => {
+    if (node === undefined || !ts.isStringLiteralLike(node)) return false
+    if (!OWN.test(path)) return NAMED[path]?.includes(node.text) ?? false
+    // Vite reads `/` as the project's root, not this file's folder.
+    if (!node.text.startsWith('.')) return false
+    return /^(src|\.\.\/shared)\//.test(posix.normalize(posix.join(posix.dirname(path), node.text)))
+  }
+  /** A glob's options written out, with no `base`, which moves where its name starts from. */
+  const isPlain = (options: ts.Expression | undefined): boolean =>
+    options === undefined ||
+    (ts.isObjectLiteralExpression(options) &&
+      options.properties.every(
+        (property) => ts.isPropertyAssignment(property) && ts.isIdentifier(property.name) && property.name.text !== 'base',
+      ))
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node)) {
+      const [first, second] = node.arguments
+      if (node.expression.kind === ts.SyntaxKind.ImportKeyword && !(first && ts.isStringLiteralLike(first))) found.push('import()')
+      // The cruiser follows these by Vitest's two names for one object, so under any other name they are refused.
+      if (
+        /\.import(Actual|Mock)$/.test(node.expression.getText()) &&
+        !(/^(vi|vitest)\.\w+$/.test(node.expression.getText()) && first && ts.isStringLiteralLike(first))
+      )
+        found.push('vi.import')
+      if (isMeta(node.expression, 'glob') && !(mayName(first) && isPlain(second))) found.push('import.meta.glob')
+    }
+    // A test's address is a file it reads as text, `index.html` say, which brings no code in.
+    if (!TEST.test(path) && ts.isNewExpression(node) && isMeta(node.arguments?.[1], 'url') && !mayName(node.arguments?.[0])) found.push('new URL()')
+    ts.forEachChild(node, visit)
+  }
+  visit(ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true))
+  return found
+}
+
+/** A spike page's import, which only an area's own rule refuses, in each folder an area must hold. */
+const HOLDS = HELD_FOLDERS.map((folder) => ({ folder, at: `${folder}/spike.ts`, code: read('../spike/plain') }))
+
+let tree = ''
+/** Each file reported as an error, by its path from the made tool's folder, with the rules that reported it. */
+const reported = new Map<string, string[]>()
+let cruised: string[] = []
+
+beforeAll(() => {
+  tree = realpathSync(mkdtempSync(join(tmpdir(), 'finisher-boundaries-')))
+  const tool = join(tree, 'finisher')
+  const put = (path: string, text: string): void => {
+    const file = join(tool, path)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, text)
+  }
+  for (const name of ['@carbon/react', 'mediabunny', 'react', 'react-dom', 'vitest']) {
+    put(`../node_modules/${name}/package.json`, `${JSON.stringify({ name, version: '1.0.0', main: 'index.js' })}\n`)
+    put(`../node_modules/${name}/index.js`, 'module.exports = {}\n')
+  }
+  for (const edition of ['staff', 'student'])
+    for (const tag of ['ms-MY', 'zh-Hans']) put(`../shared/i18n/tables/finisher-${edition}.${tag}.json`, '{}\n')
+  put('tsconfig.json', '{ "compilerOptions": { "module": "esnext", "moduleResolution": "bundler" } }\n')
+  put('src/spike/stray.ts', read('../../../shared/media/stray'))
+  for (const [path, text] of Object.entries({ ...LEGAL, ...TARGETS })) put(path, text)
+  for (const { at, code } of [...FAULTS, ...HOLDS]) put(at, code)
+
+  const run = spawnSync(
+    process.execPath,
+    [CRUISER, '--config', resolve(ROOT, '.dependency-cruiser.cjs'), '--output-type', 'json', 'src'],
+    { cwd: tool, encoding: 'utf8', maxBuffer: 1 << 26 },
+  )
+  if (!run.stdout.startsWith('{')) throw new Error(`the cruiser did not run: ${run.stderr}`)
+  const result = JSON.parse(run.stdout) as {
+    modules: { source: string }[]
+    summary: { violations: { from: string; rule: { name: string; severity: string } }[] }
+  }
+  cruised = result.modules.map(({ source }) => source)
+  for (const { from, rule } of result.summary.violations)
+    if (rule.severity === 'error') reported.set(from, [...new Set([...(reported.get(from) ?? []), rule.name])].toSorted())
+}, 30_000)
+
+afterAll(() => {
+  if (tree) rmSync(tree, { recursive: true, force: true })
+})
+
+describe('the import boundaries', () => {
+  it.each(Object.keys(LEGAL))('pass the legal imports of %s', (path) => {
+    expect(cruised).toContain(path)
+    expect(reported.get(path)).toBeUndefined()
+  })
+
+  it.each(FAULTS)('refuse $what imported by $at', ({ at, rules }) => {
+    expect(reported.get(at)).toEqual(rules.toSorted())
+  })
+
+  it.each(HOLDS)('hold every file of $folder', ({ at }) => {
+    expect(reported.get(at)).toHaveLength(1)
+  })
+
+  it('leave nothing unseen in the source', () => {
+    const files = readdirSync(resolve(ROOT, 'src'), { recursive: true, encoding: 'utf8' })
+      .map((name) => posix.join('src', ...name.split(sep)))
+      .filter((path) => /\.[cm]?[jt]sx?$/.test(path))
+    // Any other extension the lint and the type checks would pass by.
+    expect(files.filter((path) => !/\.tsx?$/.test(path))).toEqual([])
+    expect(files).toEqual(expect.arrayContaining(Object.keys(NAMED)))
+    expect(files.flatMap((path) => unseen(path, readFileSync(resolve(ROOT, path), 'utf8')).map((what) => `${path}: ${what}`))).toEqual([])
+  })
+
+  it.each([
+    ['an import whose name is cast', 'src/core/interface/feedback.ts', "void import('../../ui/toggletip' as const)", 'import()'],
+    ['an import whose name is worked out', 'src/ui/late.ts', 'export const load = (name: string) => import(`../adapters/${name}.ts`)', 'import()'],
+    ['another tool by a glob', 'src/main.ts', "import.meta.glob('../../name-graphics/src/core/version-line.ts', { eager: true })", 'import.meta.glob'],
+    ['another tool by a glob, in a page of its own', 'src/spike/cards.ts', "import.meta.glob('../../../name-graphics/src/core/version-line.ts')", 'import.meta.glob'],
+    ['an adapter by a glob beside the two allowed', 'src/ui/brand-assets.ts', "import.meta.glob<string>('../adapters/*.ts')", 'import.meta.glob'],
+    ['another tool by a glob’s base', 'src/spike/cards.ts', "import.meta.glob('./version-line.ts', { base: '../../../name-graphics/src/core', eager: true })", 'import.meta.glob'],
+    ['a glob whose options are spread', 'src/spike/cards.ts', "const at = { base: '../../../name-graphics/src/core' }\nimport.meta.glob('./version-line.ts', { ...at })", 'import.meta.glob'],
+    ['another tool, in a test, by a name that is cast', 'src/i18n/tables.test.ts', "await import('../../../name-graphics/src/i18n/en-GB' as const)", 'import()'],
+    ['another tool, in a test, by a glob', 'src/i18n/tables.test.ts', "import.meta.glob('../../../name-graphics/src/i18n/*.ts')", 'import.meta.glob'],
+    ['another tool, in a test, by Vitest’s import of a cast name', 'src/config/staff-words.test.ts', "await vi.importActual('../../../name-graphics/src/i18n/en-GB' as const)", 'vi.import'],
+    ['another tool, in a test, by Vitest’s import under a name of the test’s own', 'src/config/staff-words.test.ts', "await runner.importActual('../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
+    ['another tool by a glob from the root', 'src/spike/cards.ts', "import.meta.glob('/../name-graphics/src/core/version-line.ts')", 'import.meta.glob'],
+    ['a list of globs', 'src/ui/brand-assets.ts', "import.meta.glob(['../adapters/*.ts'])", 'import.meta.glob'],
+    ['an adapter by its address', 'src/ui/worker.ts', "new Worker(new URL('../adapters/job.worker.ts', import.meta.url))", 'new URL()'],
+    ['React, unsaid, in an adapter', 'src/adapters/label.tsx', 'export const Label = () => <span />', 'JSX'],
+    ['React, unsaid, in offline code', 'src/offline/label.tsx', 'export const Label = () => <span />', 'JSX'],
+  ])('refuse %s', (_what, path, code, form) => {
+    expect(unseen(path, `${code}\n`)).toEqual([form])
+  })
+
+  it('are part of the gate', () => {
+    const { scripts } = JSON.parse(ts.sys.readFile(resolve(ROOT, 'package.json')) ?? '{}') as {
+      scripts: Record<string, string>
+    }
+    expect(scripts.boundaries).toBe('depcruise --config .dependency-cruiser.cjs src')
+    expect(scripts.check?.split(' && ')).toContain('npm run boundaries')
+  })
+})

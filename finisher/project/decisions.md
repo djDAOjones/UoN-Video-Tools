@@ -24,6 +24,61 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-264 — He keeps the statements' new date and the three boundary choices
+
+**Decision:** At 23:08 in the chat "Questions needing answers": asked whether the statements' "last updated" date of 24 December is right, "Yes, 24 December"; asked whether to keep eight small choices, three of them about which parts of the Finisher's code may use which others, "Keep them all". VH-264.A1 and VH-250.A16, A17 and A18 stand. Because, as he was told, the statements did change that day, and each choice has a note on how to change it back.
+**Rationale:** Recorded under PLAN-41; the parent's 2026-12-24 — PLAN-40 gives the question on the eight whole. The date's, whole: "When the sentence in the Finisher's two accessibility statements was corrected, the builder also changed their "last updated" dates to 24 December 2026. You were only asked about the sentence. Is the new date right?" He answered "Yes, 24 December (Recommended)", told of it: "The statements did change that day, so the date is accurate." The other was "No, put the old dates back". He was told what the boundary choices are about, not each one's wording. VH-264.A1 stood only in VH-264's Notes, where the checker does not look, so it is written here to be named.
+**Assumption:** VH-264.A1 — both statements' last updated date moves to 2026-12-24, as VH-254 moved it for a changed address, though the owner was asked only about the sentence — undo: put back 2026-12-02 and 2026-12-04 in `src/config/accessibility.ts`.
+**Reviewed:** VH-250.A16, VH-250.A17, VH-250.A18, VH-264.A1
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — VH-265 — The focus check measures a wrapped link as the parent's does
+
+**Decision:** `tests/a11y/helpers.ts` takes the parent's correction of what 2.4.13 asks of a link over several lines, byte for byte. Because the owner's "Yes, correct the test" of 2026-12-24 is for all four copies.
+**Rationale:** The parent's 2026-12-24, UVT-50, has his words, the measure and its tests, which drive this copy too and fail if it differs.
+
+- Migration edit: tests/a11y/helpers.ts — re-applied — 2.4.13's measure of a link that wraps, corrected on the owner's word of 2026-12-24 (UVT-50); the pack's own measures the box round all its lines
+
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — VH-250 — He keeps the four choices about where its code and tests stand
+
+**Decision:** At 21:53 in the chat "Questions needing answers": asked whether to keep ten small behind-the-scenes choices the builders made, six of them about where code and tests are kept, "Keep them all". This ledger's four stand: VH-250.A7, A8, A10 and A12. Because, as he was told, none changes how the tools look and each is recorded with a way to undo it.
+**Rationale:** Recorded under PLAN-38; the parent's 2026-12-24 — PLAN-37 gives the question and the choices whole. He was told what the group is about, not each choice's wording. A12 names `src/media/save.ts`, which step 7 has since moved to `src/adapters/save.ts`; its undo still applies.
+**Reviewed:** VH-250.A7, VH-250.A8, VH-250.A10, VH-250.A12
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — VH-262 — Every log call gives a caught error by `errorKind`, and a test reads them all
+
+**Decision:** A log call in `src/` gives a caught error only as `errorKind(cause)`, or by a code from the tool's own closed lists; `src/adapters/caught-errors.test.ts` reads every call and fails on any other. Because the page's calls cannot be run in Node, and one new line that kept the words would put them back in a report.
+**Rationale:** The test follows names within a file, not types: a caught error passed to a function under another name is not seen. The logger's own copy (UVT-42) is the second guard, for an error object handed to it whole. The page still shows an error's words where it did.
+**Assumption:** VH-262.A1 — no script is named to the error capture yet, so an uncaught error is kept with its kind and no place; commit 2 names them, with the shared report that prints the place — undo: call `nameOwnScripts` in `src/main.ts`.
+**Supersedes:** none
+**Deferred:** VH-262
+
+## 2026-12-24 — VH-250 — Step 8 puts the import boundaries in the gate
+
+**Decision:** `npm run check` now runs `npm run boundaries`. The core is `src/config/`, `src/audio/`, `src/core/` and `src/i18n/` as one area, which may import `../shared/core/` and the Finisher's four language tables. An adapter may also import `../shared/media/` and Mediabunny; what draws the page may import the core, React and Carbon. Because an import that crosses the areas then fails before it lands.
+**Rationale:** The lists are the imports the code has today, so nothing in `src/` changed. Packages are listed for each area: with the pack's one list, letting the adapters use Mediabunny would have let the core use it. `test/boundaries.test.ts` runs the same command over a small made tree, where legal imports pass and each rule reports a fault made by hand; it also refuses, in the source, the forms of import the command cannot see. The shared page kit, `../shared/ui/`, joins the interface's list when VH-251 first imports it.
+**Assumption:** VH-250.A16 — `../shared/core/` is allowed whole, where the item's criterion names its modules one by one: the core's type check already refuses a file there that names the browser — undo: list the modules in `.dependency-cruiser.cjs`
+**Assumption:** VH-250.A17 — `src/ui/` may not import an adapter, as today; `src/main.ts` hands it what it needs — undo: add the adapters to that rule's list, in VH-251 if the rebuild needs it
+**Assumption:** VH-250.A18 — `src/offline/` is held as an adapter until UVT-35 moves it — undo: give it a rule of its own
+**Supersedes:** none
+**Deferred:** VH-250
+
+## 2026-12-24 — VH-250 — Step 7 gives the Finisher its own core, adapters and interface
+
+**Decision:** `src/core/` holds what the Finisher decides on plain values, `src/core/interface/` what its page says, `src/adapters/` what names the browser, Mediabunny or a worker, and `src/ui/` what draws the page; `src/media/` and `src/workers/` are gone. The core project checks `src/config/`, `src/audio/`, `src/core/` and `src/i18n/` on ES libraries alone. Because the rebuilt interface can then use the same decisions and words.
+**Rationale:** Moves only: of 1,277 distinct top-level statements in `src/`, imports aside, 1,260 are the same text, and the rest change a path, a type or how the report's removal marker arrives. Every test case moved with its code. The core may read four files outside itself and `../shared/core/`: the Finisher's generated language tables, each by name. `src/offline/` waits for UVT-35. A file that both says and draws is split under one name: its words in `src/core/interface/`, its drawing in `src/ui/`.
+**Assumption:** VH-250.A13 — the closing's place on the timeline, the time estimate, the card's release check and the pre-flight summary's type go to `src/core/` with the parts the plan named, being pure — undo: move each back beside its caller.
+**Assumption:** VH-250.A14 — `src/i18n/` keeps its path as a core area, as `src/config/` and `src/audio/` do; its binder goes to `src/ui/` and the page's remembered language to `src/adapters/` — undo: move the two back and leave them out of the core project by name.
+**Assumption:** VH-250.A15 — the problem report's words are given `redact()`'s marker by the page, since `../shared/core/redact.ts` names the browser — undo: import it again once that file reads cleanly in a core.
+**Supersedes:** none
+**Deferred:** VH-250
+
 ## 2026-12-24 — VH-250 — Step 7 starts before the statement page's old test declarations are mended
 
 **Decision:** At 15:04 in the chat "Questions needing answers": 7 of the 15 accessibility tests on the statement page fail in the staff edition; should the one from an out-of-date expected copy of the page (wish VH-129.5) be mended before VH-250's step 7? "No, start the next step". Because, as he was told, these tests are not in the check that guards main, so nothing is blocked.

@@ -26,6 +26,7 @@
 
 import { StreamTarget, type StreamTargetChunk } from 'mediabunny'
 
+import { errorKind } from '../core/error-kind'
 import { log } from '../core/logger'
 
 /**
@@ -125,7 +126,7 @@ async function claimDirectory(
   } catch (cause) {
     log.warn('opfs', 'could not claim the job directory', {
       directoryName,
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
     return null
   }
@@ -197,7 +198,7 @@ export async function sweepUnclaimed(
     const gone = await attempt(name).catch((cause: unknown) => {
       log.warn('opfs', 'could not remove an orphaned job directory', {
         name,
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
       return false
     })
@@ -243,7 +244,7 @@ export async function sweepOrphanedJobs(
   } catch (cause) {
     // A failed sweep costs disk, not correctness. Never let it stop a job.
     log.warn('opfs', 'orphan sweep failed', {
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
   }
   return removed
@@ -436,7 +437,7 @@ export class OpfsWorkspace {
     } catch (cause) {
       log.warn('opfs', 'could not remove workspace', {
         jobId: this.jobId,
-        reason: cause instanceof Error ? cause.message : String(cause),
+        reason: errorKind(cause),
       })
     } finally {
       // Last, and unconditionally: while this is held, every other tab's sweep

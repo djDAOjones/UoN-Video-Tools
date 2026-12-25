@@ -16,6 +16,7 @@
  * The section numbers are its specification's, the VH IDs its record's.
  */
 
+import { errorKind } from '../core/error-kind'
 import { log } from '../core/logger'
 
 /** The bit of `navigator.wakeLock` this needs, since the DOM lib may not have it. */
@@ -89,7 +90,7 @@ export class KeepAwake {
       // Refused, unsupported, or the document was hidden. All the same to the
       // job: it runs, and the device may sleep.
       log.debug('keep-awake', 'no screen wake lock', {
-        reason: cause instanceof Error ? cause.name : String(cause),
+        reason: errorKind(cause),
       })
     }
   }

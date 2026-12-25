@@ -19,11 +19,45 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-24 — VNG-21 — The focus check measures a wrapped link as the parent's does
+
+**Decision:** `tests/a11y/helpers.ts` takes the parent's correction of what 2.4.13 asks of a link over several lines, byte for byte. Because the owner's "Yes, correct the test" of 2026-12-24 is for all four copies.
+**Rationale:** The parent's 2026-12-24, UVT-50, has his words, the measure and its tests, which drive this copy too and fail if it differs.
+
+- Migration edit: tests/a11y/helpers.ts — re-applied — 2.4.13's measure of a link that wraps, corrected on the owner's word of 2026-12-24 (UVT-50); the pack's own measures the box round all its lines
+
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — VNG-8 — His yes to the corrected wording, and the form's parts stay where they are
+
+**Decision:** At 21:53 in the chat "Questions needing answers". Should wording his answers outdated go into his one push command? "Yes, show me first"; shown the brief's and rules' lines on what leaves the device, and the brief's open question on how long a graphic runs, he typed "Happy with it". They wait for his push. Asked whether to keep the builders' ten small choices, "Keep them all": VNG-5.A1 stands. Because, as he was told, it takes no extra push, and no choice changes how the tools look.
+**Rationale:** Recorded under PLAN-39; the parent's 2026-12-24 — PLAN-37 gives both questions and their choices whole, says where the draft is and records his typed yes of 21:59 to it as it stood; any change to its words goes back to him first. It changes the brief's Direction line and open question and the first Always line of the rules; that line also loses "network or analytics" before "call", the file being at its word limit. No signed file changes here: wishes VNG-8.2 and VNG-7.2 stay open until he pushes, which is needed before the problem report ships. He was told what VNG-5.A1's group is about, where code is kept, not its wording.
+**Reviewed:** VNG-5.A1
+**Supersedes:** none
+**Deferred:** VNG-7, VNG-8
+
+## 2026-12-24 — VNG-20 — A typeface's picture of an empty place is not a letter
+
+**Decision:** The page refuses, besides what measures as the browser's empty box: a place Unicode has no letter in that measures as one it leaves empty for good; a lone mark drawn as the empty box on its circle; and a place kept for no letter. Because GNU Unifont, on GitHub's Linux, draws a picture of the number at an empty place, so the form took U+0378 for a letter and the deploy failed.
+**Rationale:** On a Linux machine with Unifont, a person who typed U+0378 was told nothing, and the graphic would have been made with the typeface's picture of a number in the name; now the field says this device cannot draw that character and to try another spelling, as on a Mac. It cannot refuse a letter Unicode has given a place, so far as the browser knows Unicode: the comparison with an empty place is made only for a place with no letter in it. Not every such place is refused, because a browser's Unicode can be older than the device's typefaces, and a new emoji the device draws would be lost; one is refused only if its ink reaches exactly as far on all four sides as the picture does. A mark's comparison is with the empty box on its circle, which a typeface that has the mark does not draw. The check was right and is unchanged. The boxes are in `project/items/VNG-20.md`, from GitHub's runs. The accessibility run then failed on Linux in `make-refused`, whose four rows fit in Liberation Sans: its letters are taller now, over by 118 px in Arial and 72 there, and what it expects is unchanged. Digest rule applied: house-conventions (fail loudly; comments say why; no test weakened).
+**Assumption:** VNG-20.A1 — opened on the lead's word to mend the red deploy, under the owner's "Main first" — undo: revert its commits
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-7 — One fixed timing for every name graphic
 
 **Decision:** At 15:04 in the chat "Questions needing answers": every name fades in over 2 seconds, stays for 6 and fades out over 2, whether it has one line or three; keep that, or let people change it? "Keep one fixed time". Both styles keep it, and the form has no field for it. Because, as he was told, the form stays simple, and someone who needs longer can extend the PNG in their video editor.
 **Rationale:** Recorded under PLAN-34; the parent's PLAN-32 says where the choice was read. He was told that he had chosen the timing for the University style, that the plain style copies it, and that the brief still asks whether people should be able to change it. The other choices were a "how long it stays" field starting at 6 seconds, a new piece of work, or a longer hold for three lines. The fade out is 1.92 s (PLAN-18), which the question gave as 2: nothing changes. This answers wish PLAN-18.9, retired. The brief's open question is in his signed file: wish VNG-7.2.
 **Reviewed:** VNG-5.A3, VNG-6.A2, VNG-7.A6
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-24 — VNG-7 — Stage 4: the University's page offers its own style first; its logo comes from the text the page already carries
+
+**Decision:** The University build's step 2 is a choice, "Blue bar with logo" then "Dark bar", opening on the first; the neutral build says its one style as before. The graphic's logo is made from the pack's logo file as the page already carries it, asks the network for nothing, and is waited for by the preview and by each file. Where it does not load, nothing is made in that style, the page says so, and the neutral style still works. Because VNG-8 draws the page's logo from that same text, and a second copy to fetch would be one more thing to fail.
+**Rationale:** A style chosen fits the words again; a problem it brings out is shown at its field and said, and a finished file is put away. Two styles of one id stop the page. `scripts/check-styles.mjs` proves these in Chromium on each pack's built page, and `npm run a11y` declares the other style chosen and the logo not loading, in both schemes, which pays off wish VNG-7.1. At about 15:00 in the chat "Questions needing answers" the owner answered "Keep one fixed time": the time a name stays up is the same for one line or three, with no choice in the form. Digest rules applied: wcag-2.2-aaa 3.3.1, 4.1.3 and 2.5.5; nielsen, errors say what next; carbon, one pattern for one concept, the form's own `Choice`.
+**Reviewed:** VNG-7.A6
 **Supersedes:** none
 **Deferred:** none
 

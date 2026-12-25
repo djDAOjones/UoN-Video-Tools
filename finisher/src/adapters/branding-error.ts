@@ -1,7 +1,7 @@
 /**
  * Keep the Finisher's words for two drawing errors (VH-250). The shared code
- * calls the branding a clip and an overlay. The worker logs the error, and
- * "Report a problem" shows a person the recent log.
+ * calls the branding a clip and an overlay. The page shows an error's
+ * words in development alone, and the log keeps none (VH-262).
  *
  * @param error - The failure reported while drawing the video.
  * @returns The same error unless one of those two messages needs its old wording.

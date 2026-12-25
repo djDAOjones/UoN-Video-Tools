@@ -9,8 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { log } from '../../../shared/core/logger'
-import { makeFile, type FileRequest } from '../adapters/make-file'
-import type { EncodeFailure } from '../core/encode-job'
+import { makeFile, type FileFailure, type FileRequest } from '../adapters/make-file'
 
 /** Where the job stands. */
 export type GraphicJobState =
@@ -22,7 +21,7 @@ export type GraphicJobState =
   | { readonly status: 'stopped' }
   /** The graphic was changed after its file was made, and the file put away. */
   | { readonly status: 'outdated' }
-  | { readonly status: 'failed'; readonly why: EncodeFailure }
+  | { readonly status: 'failed'; readonly why: FileFailure }
 
 /** The job, and what can be done with it. */
 export interface GraphicJob {

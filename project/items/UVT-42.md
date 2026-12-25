@@ -27,7 +27,7 @@ the report in the dialog.
 
 Updated: 2026-12-24
 
-Next step: b, once UVT-31 is on `main`; a, once UVT-25's stage 5 has landed, trying its proof page first.
+Next step: a and b are built; b waits on `land-UVT-42-2` for the Finisher's VH-262 commit 1 and lands in one push with it, never alone; then c, once UVT-41 has landed.
 
 Open question: None.
 
@@ -36,7 +36,7 @@ Open question: None.
 - [The decision that opened it](../decisions.md): PLAN-25, whose Rationale holds what binds all seven parts
 - [The page kit](UVT-25.md): its criteria, and stage 5, the empty places
 - [The error capture](../../shared/core/diagnostics.ts) and [the redactor](../../shared/core/redact.ts), each with its test beside it
-- [The Finisher's report](../../finisher/src/ui/feedback.ts) and its test beside it
+- [The Finisher's report](../../finisher/src/core/interface/feedback.ts) and its test beside it
 - Name Graphics' wish VNG-8.1, which b carries out, and VNG-8, whose stage 4 needs c
 
 ## Notes
@@ -61,3 +61,4 @@ Open question: None.
 - 2026-12-24 — The message field in Name Graphics' report, and the address it goes to, are the owner's to settle, in VNG-8's notes: where a person's email app is a website, opening it hands over what they wrote. So the field is the tool's choice, never the kit's.
 - 2026-12-24 — Trap: Carbon's `ComposedModal` and `Modal` put "Focus sentinel" in the page in English, and `ComposedModal` can take focus when the page loads; a form wrapped round its header stops the close button working. The browser's own `showModal()` has none of these. WebKit and Firefox on macOS leave focus where it was on a press, so the opener is focused first.
 - 2026-12-24 — Who else touches these files: UVT-31 alone, in `diagnostics.ts`. The branches of UVT-32, UVT-33, UVT-36 and VH-261 show it changed because they carry that commit.
+- 2026-12-24 — **The dialog's last reads by Codex.** The Firefox focus check and the unasked closing are resolved, the proof page's gap sound. The scroll into view was not: it moved a field under a press, and cut a control nearly as tall as the dialog. The recheck blocked on two more points, a press cut short by Escape and a hole in the check. All are mended as it said, and its last read, of `bdf79329`, passed. The new check also found that in Firefox, in a short window, the dialog opened with its heading out of view; `autofocus` on the heading mends it, and Codex read that as resolved.

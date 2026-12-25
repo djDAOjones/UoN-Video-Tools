@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "strict": false
   },
-  "include": ["scripts/**/*.mjs", "*.js", "*.mjs", ".*.js", ".*.mjs"]
+  "include": ["scripts/**/*.mjs", "shared/**/*.mjs", "*.js", "*.mjs", ".*.js", ".*.mjs"]
 }

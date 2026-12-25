@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 
 import { MADE_LENGTH_LOG_ROUNDING_SCALE } from './thresholds'
 
-const worker = readFileSync(new URL('../workers/job.worker.ts', import.meta.url), 'utf8')
+const worker = readFileSync(new URL('../adapters/job.worker.ts', import.meta.url), 'utf8')
 
 describe('MADE_LENGTH_LOG_ROUNDING_SCALE', () => {
   it('keeps the made length logged to the millisecond', () => {

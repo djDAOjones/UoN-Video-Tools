@@ -58,7 +58,17 @@ two lanes that meet only at the muxer.
 ```text
 src/
   main.ts                  entry — the whole UI, worker client, job lifecycle
-  adapters/
+  adapters/                the browser, Mediabunny and the worker (VH-250 step 7)
+    job.worker.ts          the whole job
+    protocol.ts            typed messages across the boundary
+    pipeline.ts            pass 1 / pass 2 orchestration, both feed lanes
+    audio-plan.ts          the gain solve and the content audio processor
+    probe.ts               the 3-second calibration
+    branding.ts            variant selection and fetch
+    title-card-frame.ts    the card's picture for the job, in the worker's own fonts
+    title-card-draw.ts     draws a fitted card on a page's canvas or a worker's
+    save.ts                the finished file's name and what the file picker is told
+    page-language-preference.ts   the page's language, remembered under the University's shared key
     branding-base.ts       resolves the branding URL against the page for the worker
     branding-error.ts      keeps the Finisher's words for two drawing errors
     source-file.ts         the shared reader with the Finisher's formats, rates, limits and words
@@ -71,38 +81,45 @@ src/
     thresholds.ts          pre-flight bands (§7.3), probe length, worker limits, the reading and freeze settings
     unreadable-file.ts     the English a file that cannot be read is logged with
     video-kind.ts          Staff video or Student submission, and a submission's closing rule (VH-131)
-  core/                    logger, diagnostics, redact, egress and version are
+  core/                    decisions on plain values; no browser name (tsconfig.core.json). The
+                           logger, diagnostics, redact, egress and version are
                            in the repository's ../shared/core/ since UVT-2
-    kept-silence.ts        what a pass gives when the part kept holds too little sound
-  media/
-    probe.ts               3-second calibration and the job's time estimate
-    preflight.ts           the pre-flight summary type
-    pipeline.ts            pass 1 / pass 2 orchestration, both feed lanes
-    audio-plan.ts          the gain solve and the content audio processor
+    title-card.ts          both title cards' text and fit, staff and Submission, its text measure injected (VH-127, VH-128)
+    title-card-request.ts  the card as a job is asked for it
+    title-card-job.ts      the card in the job: the worker's own fit, its frames, its silence
+    closing-timeline.ts    where the closing sits on the output's timeline
+    job-time.ts            the job's time estimate, from what the probe measured
+    preflight-summary.ts   the pre-flight summary type
+    pipeline-stage.ts      the named stages of a job
+    kept-silence.ts        when the part kept holds too little sound, and what a pass then gives
     ends-early.ts          a Submission card's running time against the length made
-    branding.ts            variant selection, fetch and closing timeline
-    title-card.ts          both title cards' fit and draw, staff and Submission, its text measure injected (VH-127, VH-128)
-    title-card-frame.ts    the card in the job: the worker's own fit, its frames, its silence
-    save.ts                the finished file's name and what the file picker is told
+    failure.ts             why a job failed, by name
+    clock-time.ts          a length as a clock shows it
+    interface/             what the page says and decides, drawn by ui/ or main.ts
+      source-panel.ts      what the file is, and what cannot be carried over
+      preflight-panel.ts   the verdict, in plain language
+      warning-text.ts      one sentence per warning code
+      system-check.ts      the System check summary line
+      closing-choice.ts    the closing controls' result line and disabled reasons
+      video-kind.ts        the switch's remembered side and the line beneath it
+      video-language.ts    the video's text language and its words marked in it (VH-132)
+      title-card-step.ts   Step 3's cards: limits in columns, the date filled, the box per side, Submission's checks, the request (VH-127, VH-128)
+      trim.ts, progress.ts, result-summary.ts, save-text.ts, failure-text.ts, announce.ts, feedback.ts
+      accessibility-statement.ts   the fragment that opens the statement, its messages cut around their links
+      format.ts            durations, sizes, rates
+      store.ts             what a remembered choice asks of a browser's store
+  i18n/                    English, the register's tables for the other languages, and the current one
   audio/
     truepeak.ts            supplies the Finisher's clipping level to the shared detector
     analyse.ts             supplies the same level to the shared analyser
     warnings.ts            the §5.4 rows, plus what production cost the user
     *.test.ts              the Finisher's settings, warning rules and §13 recordings
-  workers/
-    job.worker.ts          the whole job
-    protocol.ts            typed messages across the boundary
-  ui/
-    source-panel.ts        what the file is, and what cannot be carried over
-    preflight-panel.ts     the verdict, in plain language
-    warning-text.ts        one sentence per warning code
-    system-check.ts        the System check summary line, pure
-    closing-choice.ts      the closing controls' result line and disabled reasons
-    video-kind.ts          the switch's remembered side and the line beneath it
-    video-language.ts      the video's text language: the page's until picked, remembered, its words marked with `lang` (VH-132)
-    title-card-step.ts     Step 3's cards: limits in columns, the date filled, the box per side, Submission's checks, the request (VH-127, VH-128)
+  ui/                      what drives the page; the words are core/interface/'s
+    source-panel.ts, preflight-panel.ts, warning-text.ts, accessibility-statement.ts, video-language.ts   draw their namesakes
+    notification.ts        the one inline notification
+    bind.ts                writes the current language's words into the static page
     brand-assets.ts        installs the logo and heading font where their files exist
-    format.ts             durations, sizes, rates
+    toggletip.ts, drop-zone.ts, height-hold.ts, reveal-status.ts, …   focus, scroll and pointer helpers
   acceptance/              the §13 harness. Dev-only; not built.
   spike/                   maintainer probes. Dev-only; not built.
   styles/
@@ -164,10 +181,14 @@ test/
 samples/                   YOUR real recordings. Gitignored. Never committed.
 ```
 
-Since VH-250 step 3, `tsconfig.core.json` checks `src/config/` and
-`src/audio/` with ES libraries alone; step 5 added `src/audio/warnings.ts`
-and `src/core/kept-silence.ts`. `test/core-project.test.ts` fails when the
+Since VH-250 step 7, `tsconfig.core.json` checks `src/config/`,
+`src/audio/`, `src/core/` and `src/i18n/` with ES libraries alone.
+`test/core-project.test.ts` fails when a browser's name enters one of them, or the
 core reads anything from a package. The folder project covers the tests.
+
+Since step 8, `npm run boundaries` holds each area of `src/` to the imports
+`.dependency-cruiser.cjs` lists for it; Mediabunny is the adapters' alone.
+`test/boundaries.test.ts` proves each rule by a fault.
 
 ## Key modules
 
@@ -175,22 +196,22 @@ core reads anything from a package. The folder project covers the tests.
 | --- | --- |
 | [`../shared/media/inspect.ts`](../../shared/media/inspect.ts) | Called through `adapters/source-file.ts`. Turn a `File` into a `SourceReport`: resolution, duration, codecs, rotation, audio presence, and a VFR verdict from `computeFrameRateMetrics()`. |
 | [`../shared/media/capability.ts`](../../shared/media/capability.ts), [`device-class.ts`](../../shared/media/device-class.ts), [`preflight.ts`](../../shared/core/media/preflight.ts) | Can this device do this job? Check the exact target config with `checkEncodeSupport()`, compare `navigator.storage.estimate()` with 2.5x the projected output and take account of the device class. |
-| `media/probe.ts`, [`../shared/media/probe.ts`](../../shared/media/probe.ts) | Decode+encode 3 s of the *actual* file, measure throughput from after its first sixth of frames so the encoder's start-up is not extrapolated (VH-116), extrapolate. Turns spec §7.3's thresholds from guesses into measurements. The audio stages are priced from pre-flight's own timed analysis pass instead (VH-100). |
+| `adapters/probe.ts`, [`../shared/media/probe.ts`](../../shared/media/probe.ts) | Decode+encode 3 s of the *actual* file, measure throughput from after its first sixth of frames so the encoder's start-up is not extrapolated (VH-116), extrapolate. Turns spec §7.3's thresholds from guesses into measurements. The audio stages are priced from pre-flight's own timed analysis pass instead (VH-100). |
 | [`../shared/core/media/framerate.ts`](../../shared/core/media/framerate.ts), [`conform.ts`](../../shared/core/media/conform.ts) | The timing maths: CFR timestamps at the rounded source rate. The geometry: scale-to-fit, pad rectangle. Pure functions, heavily unit-tested. |
 | [`../shared/media/opfs.ts`](../../shared/media/opfs.ts) | The working store: a job-scoped OPFS directory, `createWritable()` handles wrapped for `StreamTarget`, and the orphan sweep at app start. Output lands in OPFS first and is copied to the user's destination only on success — writing straight to their chosen file would leave a partial on cancel, breaking spec §13 criterion 8. |
 | [`../shared/core/audio/loudness.ts`](../../shared/core/audio/loudness.ts) | The BS.1770-4 meter validated by `test/ebu3341/`. |
 | [`../shared/core/audio/chain.ts`](../../shared/core/audio/chain.ts) | Applies steps 2–6 to a stream of planar blocks. `audioChainSettings` in `src/config/audio.ts` supplies the same filter, compressor and limiter to planning and encoding. |
-| `media/branding.ts`, [`../shared/media/clips.ts`](../../shared/media/clips.ts) | The Finisher picks the master variant nearest the output frame rate and resolution class, fetches it and sets the closing timeline. The shared code applies the boundary fades. |
-| `media/save.ts`, [`../shared/media/save.ts`](../../shared/media/save.ts) | The Finisher names the file and gives the picker its words. The shared code streams the result to the user's chosen location, and refuses a destination that IS the source (VH-56). |
+| `adapters/branding.ts`, [`../shared/media/clips.ts`](../../shared/media/clips.ts) | The Finisher picks the master variant nearest the output frame rate and resolution class, fetches it and sets the closing timeline. The shared code applies the boundary fades. |
+| `adapters/save.ts`, [`../shared/media/save.ts`](../../shared/media/save.ts) | The Finisher names the file and gives the picker its words. The shared code streams the result to the user's chosen location, and refuses a destination that IS the source (VH-56). |
 | [`../shared/core/audio/gain-solve.ts`](../../shared/core/audio/gain-solve.ts) | Solves spec §5.2 step 5's gain against the chain that limits, over an injected measurement, so the harness and the product cannot diverge (VH-50). |
 | [`../shared/core/media/output-verification.ts`](../../shared/core/media/output-verification.ts) | Checks decoded sound against `OUTPUT_AUDIO_TARGET`. On a peak rescue only the loudness tolerance widens (VH-255). |
 | [`../shared/media/cancellation.ts`](../../shared/media/cancellation.ts) | The registry that makes a request cancellable from before its first await (VH-57). |
-| `workers/job.worker.ts` | Owns the job lifecycle: pass 1, pass 2, progress reporting, cancellation, OPFS cleanup. |
+| `adapters/job.worker.ts` | Owns the job lifecycle: pass 1, pass 2, progress reporting, cancellation, OPFS cleanup. |
 
 ## Communication patterns
 
 - **Across the worker boundary** — a typed request/response + progress-event
-  protocol in `workers/protocol.ts`. The main thread sends `inspect`,
+  protocol in `adapters/protocol.ts`. The main thread sends `inspect`,
   `preflight`, `process`, `cancel`, `discard`, `lease` and `egress`, and
   receives `inspected`, `preflighted`, `stage`, `processed`, `cancelled`,
   `discarded`, `failed` and `uncaught`. Cancellation is an `AbortController`
@@ -226,7 +247,7 @@ avoiding that exposure is one of the reasons this architecture exists.
 
 ## Configuration strategy
 
-Every tuneable value lives in `src/config/`. Nothing in `media/`, `audio/`
+Every tuneable value lives in `src/config/`. Nothing in `core/`, `adapters/`, `audio/`
 or `ui/` may hard-code a threshold, target, duration, bitrate or colour.
 This is not tidiness — it is how the four open decisions stay cheap:
 
@@ -303,7 +324,7 @@ down — never mutated in place by a consumer.
 | Object | Created by | Holds |
 | --- | --- | --- |
 | `SourceReport` | `../shared/media/inspect.ts` | What the file *is*: dimensions, rotation, duration, average frame rate, VFR verdict, codecs, audio presence, non-A/V track counts. |
-| `Capability` | `../shared/media/capability.ts`, `../shared/media/device-class.ts` + `media/probe.ts` | What this *device* can do: encode support for the exact target config, OPFS headroom, device class, measured throughput, time estimate. |
+| `Capability` | `../shared/media/capability.ts`, `../shared/media/device-class.ts` + `adapters/probe.ts` | What this *device* can do: encode support for the exact target config, OPFS headroom, device class, measured throughput, time estimate. |
 | `AudioAnalysis` | `../shared/core/audio/analyse.ts` | Adds true peak and clipping to the meter's `LoudnessReport`. Source analysis covers **only the kept content**. |
 | `JobSpec` | the UI | What the user asked for: preset, opening on/off, closing on/off and the closing's mode, style and colour, and the kept range when the ends are trimmed — plus the picture class pre-flight measured, handed back so the job is encoded as its verdict said. The only object that crosses into the worker as a command. |
 
@@ -347,7 +368,7 @@ stage before it waits.
 No global event bus. Three surfaces, each with its own rule:
 
 - **Worker boundary** — a typed message protocol in
-  `src/workers/protocol.ts`. Main thread sends `start` and `cancel`; the
+  `src/adapters/protocol.ts`. Main thread sends `start` and `cancel`; the
   worker emits `stage`, `progress`, `warning`, `done`, `error`. Progress
   is fire-and-forget and may be dropped; `warning` and `error` are
   acknowledged and must not be.

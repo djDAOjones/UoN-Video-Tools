@@ -9,9 +9,9 @@
  * words that leave the safe area, a size under the floor, or a 4K card that
  * breaks differently from its 1080 one is a failure. Dev-only; not built.
  *
- * The cards are fitted and drawn by the renderer, `src/media/title-card.ts`
- * (VH-127), with this page's canvas as its measure, so what this page proves
- * is what the app draws.
+ * The cards are fitted by `src/core/title-card.ts` and drawn by
+ * `src/adapters/title-card-draw.ts` (VH-127), with this page's canvas as
+ * their measure, so what this page proves is what the app draws.
  */
 
 import '../../../shared/brand/uon/tokens.css'
@@ -28,7 +28,6 @@ import {
 import {
   cardFont,
   columnsOf,
-  drawTitleCard,
   fit,
   safeArea,
   STAFF_CARD,
@@ -40,11 +39,12 @@ import {
   type CardFonts,
   type FrameSize,
   type StaffCardText,
-} from '../media/title-card'
+} from '../core/title-card'
+import { drawTitleCard } from '../adapters/title-card-draw'
 import { closingTailName, CLOSING_TAIL_SECONDS, type BrandingColour } from '../config/branding'
 import type { LanguageTag } from '../../../shared/core/language/languages'
 import { closingWords } from '../i18n'
-import { submissionCardText } from '../ui/title-card-step'
+import { submissionCardText } from '../core/interface/title-card-step'
 import { verdictLine } from '../../scripts/verdict.mjs'
 
 const log = document.getElementById('log') as HTMLPreElement

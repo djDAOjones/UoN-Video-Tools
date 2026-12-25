@@ -11,6 +11,7 @@
  * The section numbers are its specification's, the VH IDs its record's.
  */
 
+import { errorKind } from '../core/error-kind'
 import { log } from '../core/logger'
 import type {
   CapabilityReport,
@@ -60,7 +61,7 @@ export async function canEncodeAudio(config: AudioEncoderConfig): Promise<boolea
     return supported
   } catch (cause) {
     log.warn('capability', 'audio encode support could not be determined', {
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
     return false
   }
@@ -93,7 +94,7 @@ export async function checkEncodeSupport(config: VideoEncoderConfig): Promise<En
     // A throw means "no" as surely as a false does, and is more common than
     // the spec suggests for unusual dimensions.
     log.warn('capability', 'encode support check threw', {
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
     return { supported: false, config, hardwareAccelerated: null }
   }
@@ -123,7 +124,7 @@ export async function checkStorage(): Promise<StorageReport> {
     }
   } catch (cause) {
     log.warn('capability', 'storage estimate failed', {
-      reason: cause instanceof Error ? cause.message : String(cause),
+      reason: errorKind(cause),
     })
     return { availableBytes: null, quotaBytes: null, usageBytes: null }
   }

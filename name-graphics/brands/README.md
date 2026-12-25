@@ -7,7 +7,7 @@ nothing outside a pack names a brand.
 | Pack | What it is |
 | --- | --- |
 | `neutral` | The default. No organisation's name, mark, typeface or colour; system font stacks; a palette chosen for contrast alone. Its styles appear in every build. |
-| `uon` | The University of Nottingham: its palette, its logo and heading face, its words and, from VNG-7, its own styles beside the neutral ones. Copied from the Finisher (VNG-2); see [its README](uon/README.md). |
+| `uon` | The University of Nottingham: its palette, its logo and heading face, its words and its own style beside the neutral ones. Copied from the Finisher (VNG-2); see [its README](uon/README.md). |
 
 ## What a pack holds
 
@@ -25,14 +25,16 @@ Every folder here is a pack, and the build stops if one lacks its
 - `tokens.css` — the palette and the colour roles the page uses, in
   light, dark and the header band (UI-STANDARDS.md → Token systems)
 - `assets/` — the logo, `logo.svg`, and fonts, if the pack has any
+- `styles.ts` — `OWN_STYLES`, the pack's own name-graphic styles, as
+  data, offered before the neutral ones (VNG-7); an empty list where it
+  has none
 - `README.md` — the pack's brand rules and where its assets came from
 - `brand-rules.test.ts` — the pack's own brand rules, tested, where it
   has rules a test can hold
 - `assets/*.txt` — a licence an asset needs beside it, such as a font's;
   the build emits each beside the assets
 
-Later items add the pack's own lower-third styles, as data (VNG-6 and
-VNG-7), and the words that differ by organisation, such as its help
+Later items add the words that differ by organisation, such as its help
 links (VNG-8).
 
 ## Choosing a pack

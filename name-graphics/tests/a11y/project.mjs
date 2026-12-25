@@ -4,7 +4,7 @@
 // (scripts/serve-build.mjs) — in twenty states: each of its three languages (VNG-4) in the light scheme and the dark,
 // the form (VNG-5) empty and with a line too long, and in English the form filled in, a press to make the graphic refused,
 // the graphic being made and its file ready to save (VNG-6); and every other brand pack's page, built and served beside it
-// (VNG-8, wish VNG-2.1), in English in each of those kinds and translated with the form empty, sixteen states a pack,
+// (VNG-8, wish VNG-2.1), in English in each of those kinds and translated with the form empty and, where the pack has a style of its own (VNG-7), another style chosen and its logo not loading, in each scheme,
 // named by its id; each scanned whole; the TSX source its lint
 // step reads; the reviewed ARIA snapshot; what the adaptations must keep; a journey for each applicable row a journey
 // method checks; and, for the attended extended run alone, the VoiceOver journeys. Features live in
@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 
 import { NEUTRAL, packIds, readPack } from '../../scripts/brand-packs.mjs';
 
-/* global document, window, matchMedia, getComputedStyle, MutationObserver, localStorage, HTMLImageElement, HTMLInputElement, InputEvent, FocusEvent, Node, BroadcastChannel -- in the callbacks page.evaluate runs in the browser */
+/* global document, window, matchMedia, getComputedStyle, MutationObserver, localStorage, sessionStorage, HTMLImageElement, HTMLInputElement, InputEvent, FocusEvent, Node, BroadcastChannel -- in the callbacks page.evaluate runs in the browser */
 // The gate's own port, or the run's A11Y_PORT, which the runner hands to every child: two checkouts on one machine can
 // then run their gates at once (as RE in Schools', UVT-24).
 const PORT = Number(process.env.A11Y_PORT || 4181);
@@ -32,10 +32,13 @@ const base = process.env.BASE_PATH || '/UoN-Video-Tools/name-graphics/';
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 // The pages the server holds (scripts/serve-build.mjs): the neutral pack's at the base path, and each other pack's at its
 // id before it. A pack changes what its pack.json names: the logo at the head of the band, by its text alternative, and
-// the address the machine-translation note's link writes to. Its colours, faces and measures are its tokens'.
-const pageOf = (id) => { const { logo, translationFeedback } = readPack(id); return { id, path: id === NEUTRAL ? base : `/${id}${base}`, logo: logo?.alt ?? null, address: translationFeedback }; };
-const PLAIN = pageOf(NEUTRAL);
-const BRANDED = packIds().filter((id) => id !== NEUTRAL).map(pageOf);
+// the address the machine-translation note's link writes to; and the styles it offers, its own before the neutral ones, the
+// first chosen (VNG-7). Its colours, faces and measures are its tokens'.
+const stylesOf = async (id) => (await import(new URL(`../../brands/${id}/styles.ts`, import.meta.url).href)).OWN_STYLES;
+const { NEUTRAL_STYLES } = await import(new URL(`../../brands/${NEUTRAL}/styles.ts`, import.meta.url).href);
+const pageOf = async (id) => { const { logo, translationFeedback } = readPack(id); return { id, path: id === NEUTRAL ? base : `/${id}${base}`, logo: logo?.alt ?? null, address: translationFeedback, styles: [...await stylesOf(id), ...NEUTRAL_STYLES] }; };
+const PLAIN = await pageOf(NEUTRAL);
+const BRANDED = await Promise.all(packIds().filter((id) => id !== NEUTRAL).map(pageOf));
 const PAGES = [PLAIN, ...BRANDED];
 
 // The page's words in each language it offers (VNG-4): its title and description, the skip link, the switcher's legend
@@ -69,7 +72,9 @@ const ENGLISH = {
     'lines.legend': 'Lines beneath the name, if you want them',
     'lines.help': 'Such as a role, a department and an organisation. Leave any line empty and the others close up.',
     'lines.label': 'Line {number}',
+    'styles.blueBar': 'Blue bar with logo',
     'styles.darkBar': 'Dark bar',
+    'style.label': 'Graphic style',
     'style.only': 'The style is {style}, the only one so far.',
     'output.label': 'Save as',
     'output.video': 'Transparent video',
@@ -90,6 +95,7 @@ const ENGLISH = {
   graphic: {
     'preview.empty': 'Type a name to see your graphic here.',
     'preview.blocked': 'Your graphic shows here once every problem in step 1 is put right.',
+    'preview.noLogo': 'The logo in this style did not load, so a graphic in this style cannot be made. Choose another style, or reload the page and type your words again.',
     'preview.alt': 'Your graphic in the style {style}. It reads: {words}.',
     'preview.ground': 'The squares show what will be see-through.',
     'preview.motion': 'The video lasts {length} seconds. Your graphic fades in, stays for {held} seconds and fades out.',
@@ -177,34 +183,44 @@ const noteWords = (tag, at) => { const link = noteLink(tag, at); return [...(WOR
 // The text of the content and the footer in reading order, the note first on a translated page: what 1.3.2's journey
 // compares. The version line is the build's id, `v<version>+<date>.<commit>` (src/core/version-line.ts, vite.config.ts),
 // so it is matched by form.
+// A page's choice of styles in words, the first chosen as it opens; and whether it is a choice, or one style said.
+const styleNames = (tag, at) => at.styles.map(({ id }) => WORDS[tag].form[`styles.${id}`]);
+const isChoice = (at) => at.styles.length > 1;
+// The style a state shows: the one its page opens on, or, where the state chose another, the last.
+const styleIn = (tag, kind, at) => styleNames(tag, at).at(kind === 'other-style' ? -1 : 0);
 // What each of the form's states has typed (VNG-5), a name and lines a person might; the long line's end does not fit
-// the neutral style, cut at a word well clear of the bound either side, in Arial or a face of its widths.
+// the style the page opens on, cut at a word well clear of the bound either side, in Arial or a face of its widths.
 const NAME = 'Jo Bell';
 const ROLE = 'Lecturer in Film';
 const LONG = 'Senior Lecturer in Mechanical, Materials and Manufacturing Engineering and Deputy Head of School';
+// Each style's own bound leaves other words over, by the room its rows have: OVER on the plain page.
 const OVER = 'and Deputy Head of School';
-const FILLED = { empty: ['', ''], filled: [NAME, ROLE], long: [NAME, LONG], refused: ['', ''], working: [NAME, ROLE], ready: [NAME, ROLE] };
+const OVER_NARROWER = 'Engineering and Deputy Head of School';
+const roomOf = ({ textStartPx, inkRightPx }) => inkRightPx - textStartPx;
+const overIn = (at) => (roomOf(at.styles[0]) < roomOf(PLAIN.styles[0]) ? OVER_NARROWER : OVER);
+const FILLED = { empty: ['', ''], filled: [NAME, ROLE], long: [NAME, LONG], refused: ['', ''], working: [NAME, ROLE], ready: [NAME, ROLE], 'other-style': [NAME, ROLE], 'no-logo': [NAME, ROLE] };
 const isolated = (words) => `\u2068${words}\u2069`;
-const TOO_LONG = (tag) => fill(WORDS[tag].form['problems.tooLongMove'], { over: isolated(OVER) });
+const TOO_LONG = (tag, at = PLAIN) => fill(WORDS[tag].form['problems.tooLongMove'], { over: isolated(overIn(at)) });
 // The preview in a state: the graphic's words for who cannot see it, or, where there is none to show, the words in its place.
-const isDrawn = (kind) => ['filled', 'working', 'ready'].includes(kind);
-const preview = (tag, kind) => {
+const isDrawn = (kind) => ['filled', 'working', 'ready', 'other-style'].includes(kind);
+const preview = (tag, kind, at = PLAIN) => {
   const w = WORDS[tag];
+  if (kind === 'no-logo') return w.graphic['preview.noLogo'];
   if (!isDrawn(kind)) return w.graphic[kind === 'long' ? 'preview.blocked' : 'preview.empty'];
-  return fill(w.graphic['preview.alt'], { style: w.form['styles.darkBar'], words: FILLED[kind].map(isolated).join(', ') });
+  return fill(w.graphic['preview.alt'], { style: styleIn(tag, kind, at), words: FILLED[kind].map(isolated).join(', ') });
 };
 // A refused press's one problem, as its summary says it, and the ready file's line: the stand-in's two million bytes.
 const NO_NAME = (tag) => { const w = WORDS[tag].form; return fill(w['problems.said'], { field: w['name.label'], problem: w['problems.noName'] }); };
 const READY = (tag) => fill(WORDS[tag].graphic['make.ready'], { file: 'name-graphic-4k.webm', megabytes: 2 });
 // The main button's words in a state, one button at a time.
 const mainButton = (tag, kind) => WORDS[tag].graphic[{ working: 'make.cancel', ready: 'make.saveVideo' }[kind] ?? 'make.start'];
-const formWords = (tag, kind = 'empty') => {
+const formWords = (tag, kind = 'empty', at = PLAIN) => {
   const { form: w, graphic: g } = WORDS[tag];
   return [
     `1. ${w['steps.words']}`, w['name.label'], ...(kind === 'refused' ? [] : [w['name.help']]), w['lines.legend'], w['lines.help'], ...w.lines,
-    `2. ${w['steps.style']}`, w['style.only'], preview(tag, kind), g['preview.motion'], g['preview.ground'],
+    `2. ${w['steps.style']}`, ...(isChoice(at) ? [w['style.label'], ...styleNames(tag, at)] : [w['style.only']]), preview(tag, kind, at), g['preview.motion'], g['preview.ground'],
     `3. ${w['steps.output']}`, w['output.label'], w['output.video'], w['output.still'], w['output.help'], w['size.label'], w['size.uhd'], w['size.hd'], w['size.help'],
-    ...(kind === 'refused' ? [g['make.problems'], NO_NAME(tag)] : []), ...(kind === 'ready' ? [READY(tag)] : []), mainButton(tag, kind), g['make.tellMe'],
+    ...(kind === 'refused' ? [g['make.problems'], NO_NAME(tag)] : []), ...(kind === 'ready' ? [READY(tag)] : []), ...(kind === 'no-logo' ? [g['preview.noLogo']] : []), mainButton(tag, kind), g['make.tellMe'],
   ];
 };
 // The form's words on the page, in its order: headings, labels, legends, help, the style said, the options, the preview
@@ -213,8 +229,8 @@ const formWords = (tag, kind = 'empty') => {
 const FORM_WORDS = 'main h2, main label, main legend, main .help, main .cds--form__helper-text, main .step > p:not([role]), main .segment, main .preview-frame > p, main .notification--problem h3, main .notification--problem li, main .make-status:not(:empty), main .make-controls > *';
 // The controls in the Tab order: the skip link, the languages, the note's link where it has one, the four fields, the two choices' options, the button
 // that makes the graphic and the box that quiets its progress.
-const CONTROLS = (tag, at) => { const { form: w, graphic: g } = WORDS[tag]; return [WORDS[tag].skip, ...NAMES, ...(noteLink(tag, at) ? [noteLink(tag, at).words] : []), w['name.label'], ...w.lines, w['output.video'], w['output.still'], w['size.uhd'], w['size.hd'], g['make.start'], g['make.tellMe']]; };
-const reading = (tag, at) => [...noteWords(tag, at), WORDS[tag].title, ...WORDS[tag].lede, ...formWords(tag)];
+const CONTROLS = (tag, at) => { const { form: w, graphic: g } = WORDS[tag]; return [WORDS[tag].skip, ...NAMES, ...(noteLink(tag, at) ? [noteLink(tag, at).words] : []), w['name.label'], ...w.lines, ...(isChoice(at) ? styleNames(tag, at) : []), w['output.video'], w['output.still'], w['size.uhd'], w['size.hd'], g['make.start'], g['make.tellMe']]; };
+const reading = (tag, at) => [...noteWords(tag, at), WORDS[tag].title, ...WORDS[tag].lede, ...formWords(tag, 'empty', at)];
 const READING = [WORDS['en-GB'].title, ...WORDS['en-GB'].lede];
 const VERSION = /^v\d+\.\d+\.\d+\+\d{8}\.(?:[0-9a-f]+|nogit)$/;
 // What VoiceOver must say, as the report matches whole words in order: the heading as a heading, its role first as
@@ -271,7 +287,7 @@ const follows = (seen, tag, kind = 'empty', at = PLAIN) => {
   const w = WORDS[tag];
   const [link, logo] = [noteLink(tag, at), at.logo];
   const natives = JSON.stringify(seen.buttons) === JSON.stringify(TAGS.map((t) => ['button', WORDS[t].name, t])) && JSON.stringify(seen.roles) === JSON.stringify(ROLES(kind, at));
-  return natives && seen.path === at.path && seen.lang === tag && seen.title === w.title && seen.description === w.description && seen.skip === w.skip && seen.label === w.label && JSON.stringify(seen.current) === JSON.stringify([tag]) && seen.heading === w.title && JSON.stringify(seen.note) === JSON.stringify(noteWords(tag, at)) && JSON.stringify(seen.noteLinks) === JSON.stringify(link ? [link.href] : []) && JSON.stringify(seen.logo) === JSON.stringify(logo === null ? [] : [logo]) && JSON.stringify(seen.lede) === JSON.stringify(w.lede) && JSON.stringify(seen.form) === JSON.stringify(formWords(tag, kind));
+  return natives && seen.path === at.path && seen.lang === tag && seen.title === w.title && seen.description === w.description && seen.skip === w.skip && seen.label === w.label && JSON.stringify(seen.current) === JSON.stringify([tag]) && seen.heading === w.title && JSON.stringify(seen.note) === JSON.stringify(noteWords(tag, at)) && JSON.stringify(seen.noteLinks) === JSON.stringify(link ? [link.href] : []) && JSON.stringify(seen.logo) === JSON.stringify(logo === null ? [] : [logo]) && JSON.stringify(seen.lede) === JSON.stringify(w.lede) && JSON.stringify(seen.form) === JSON.stringify(formWords(tag, kind, at));
 };
 // The language switcher's button for a language, by its name.
 const button = (page, tag) => page.getByRole('button', { name: WORDS[tag].name, exact: true });
@@ -365,6 +381,20 @@ const standIn = async (page, body) => {
   ROUTED.add(page);
   await page.route('**/assets/encode.worker-*.js', (route) => route.fulfill({ contentType: 'text/javascript', body }));
 };
+// The page opened again with a logo that will not load for a graphic (VNG-7): the picture is made from the file's own text,
+// which the page carries, so its text is broken on the way to the browser. The next state's setup opens the page anew.
+const BROKEN = new Set();
+const withoutLogo = async (page) => {
+  BROKEN.add(page);
+  await page.evaluate(() => sessionStorage.setItem('vng-no-logo', 'on'));
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('vng-no-logo') === null) return;
+    const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(address) { src.set.call(this, address.startsWith('data:image/svg+xml,') ? 'data:image/svg+xml,broken' : address); } });
+  });
+  await page.reload();
+  await page.locator('.preview-frame > p').filter({ hasText: ENGLISH.graphic['preview.noLogo'] }).waitFor({ timeout: READY_MILLISECONDS });
+};
 // The name each page's last saved file was given, if any.
 const SAVED = new Map();
 // The three parts of making a graphic: its button, whichever it is; its status line; and what the line said, in turn.
@@ -391,6 +421,10 @@ const setup = (tag, colorScheme) => async ({ page }) => {
     page.removeAllListeners('download');
     SAVED.delete(page);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
+  }
+  if (BROKEN.delete(page)) {
+    await page.evaluate(() => sessionStorage.removeItem('vng-no-logo'));
+    await page.reload();
   }
   const forgot = await page.evaluate(() => { try { const held = localStorage.length > 0; localStorage.clear(); return held; } catch { return false; } });
   if (forgot === true) await page.reload();
@@ -425,16 +459,16 @@ const typeInto = (page, values) => page.evaluate((all) => {
 // 2026-12-24); and the footer's version line, matched by form.
 // A role and its name, the whole quoted for YAML, so a name the register gives with a colon in it stays one key.
 const named = (role, name, rest = '') => `'${`${role} ${JSON.stringify(name)}${rest}`.replaceAll("'", "''")}'`;
-const formSnapshot = (tag, kind, tells) => {
+const formSnapshot = (tag, kind, at, tells) => {
   const w = WORDS[tag].form;
   const [name, line] = FILLED[kind];
   const text = (words) => `text: ${JSON.stringify(words)}`;
   const paragraph = (words) => `paragraph: ${JSON.stringify(words)}`;
   const field = (label, value) => `${named('textbox', label)}${value === '' ? '' : `: ${JSON.stringify(value)}`}`;
-  const error = kind === 'long' ? TOO_LONG(tag) : '';
+  const error = kind === 'long' ? TOO_LONG(tag, at) : '';
   const g = WORDS[tag].graphic;
   const step = (number, title) => [`  - ${named('region', `${number}. ${title}`)}:`, `    - ${named('heading', `${number}. ${title}`, ' [level=2]')}`];
-  const choice = (label, options, help) => [`    - ${named('group', label)}:`, `      - ${text(label)}`, ...options.map((o) => `      - ${named('button', o)}`), `      - ${paragraph(help)}`];
+  const choice = (label, options, help) => [`    - ${named('group', label)}:`, `      - ${text(label)}`, ...options.map((o) => `      - ${named('button', o)}`), ...(help === undefined ? [] : [`      - ${paragraph(help)}`])];
   return [
     ...step(1, w['steps.words']),
     `    - ${text(w['name.label'])}`, `    - ${field(w['name.label'], name)}`, '    - alert', `    - ${text(w[kind === 'refused' ? 'problems.noName' : 'name.help'])}`,
@@ -443,15 +477,15 @@ const formSnapshot = (tag, kind, tells) => {
     `      - ${text(`${error} ${w.lines[1]}`.trim())}`, `      - ${field(w.lines[1], '')}`, '      - alert',
     `      - ${text(w.lines[2])}`, `      - ${field(w.lines[2], '')}`, '      - alert',
     error === '' ? '    - status' : `    - status: ${JSON.stringify(fill(w['problems.said'], { field: w.lines[0], problem: error }))}`,
-    ...step(2, w['steps.style']), `    - ${paragraph(w['style.only'])}`,
-    `    - ${paragraph(preview(tag, kind))}`, `    - ${paragraph(g['preview.motion'])}`,
+    ...step(2, w['steps.style']), ...(isChoice(at) ? choice(w['style.label'], styleNames(tag, at)) : [`    - ${paragraph(w['style.only'])}`]),
+    `    - ${paragraph(preview(tag, kind, at))}`, `    - ${paragraph(g['preview.motion'])}`,
     ...(isDrawn(kind) ? [`    - ${paragraph(g['preview.ground'])}`] : []),
     ...step(3, w['steps.output']),
     ...choice(w['output.label'], [w['output.video'], w['output.still']], w['output.help']),
     ...choice(w['size.label'], [w['size.uhd'], w['size.hd']], w['size.help']),
     ...(kind === 'refused' ? [`    - ${named('region', g['make.problems'])}:`, `      - ${named('heading', g['make.problems'], ' [level=3]')}`, '      - list:', '        - listitem:', `          - ${named('link', NO_NAME(tag))}:`, '            - /url: "#graphic-name"'] : []),
     ...(kind === 'working' ? [`    - ${text(g['make.working'])}`, `    - ${named('progressbar', g['make.working'])}`, `    - ${text(fill(g['make.share'], { percent: 42 }))}`, tells ? `    - status: ${JSON.stringify(fill(g['make.share'], { percent: 25 }))}` : '    - status'] : []),
-    ...(kind === 'ready' ? [`    - status: ${JSON.stringify(READY(tag))}`, `    - ${named('link', g['make.saveVideo'])}:`, '      - /url: /^blob:/'] : [...(kind === 'working' ? [] : ['    - status']), `    - ${named('button', mainButton(tag, kind))}`]),
+    ...(kind === 'ready' ? [`    - status: ${JSON.stringify(READY(tag))}`, `    - ${named('link', g['make.saveVideo'])}:`, '      - /url: /^blob:/'] : [...(kind === 'working' ? [] : [kind === 'no-logo' ? `    - status: ${JSON.stringify(g['preview.noLogo'])}` : '    - status']), `    - ${named('button', mainButton(tag, kind))}`]),
     `    - ${named('checkbox', g['make.tellMe'], tells ? ' [checked]' : '')}`, `    - ${text(g['make.tellMe'])}`,
   ];
 };
@@ -471,7 +505,7 @@ const snapshot = (tag, kind, at, tells = true) => {
     ...(w.note ? [`  - ${named('region', w.note[0])}:`, ...w.note.map((p) => `    - paragraph: ${JSON.stringify(p)}`), ...(link ? ['    - paragraph:', `      - ${named('link', link.words)}:`, `        - /url: ${JSON.stringify(link.href)}`] : [])] : []),
     `  - ${named('heading', w.title, ' [level=1]')}`,
     ...w.lede.map((p) => `  - paragraph: ${JSON.stringify(p)}`),
-    ...formSnapshot(tag, kind, tells),
+    ...formSnapshot(tag, kind, at, tells),
     '- contentinfo:',
     `  - paragraph: ${VERSION}`,
   ].join('\n');
@@ -485,12 +519,22 @@ const state = (tag, colorScheme, kind = 'empty', at = PLAIN) => ({
   path: at.path,
   setup: async ({ page }) => {
     await setup(tag, colorScheme)({ page });
+    if (kind === 'no-logo') await withoutLogo(page);
     if (kind === 'working') await standIn(page, HELD);
     if (kind === 'ready') {
       await standIn(page, FINISHING);
       page.on('download', (download) => SAVED.set(page, download.suggestedFilename()));
     }
     if (!['empty', 'refused'].includes(kind)) await typeInto(page, [['graphic-name', FILLED[kind][0]], ['graphic-line-1', FILLED[kind][1]]]);
+    if (kind === 'other-style') {
+      await page.locator('.choice-style button').last().click();
+      await fromTheTop(page);
+    }
+    if (kind === 'no-logo') {
+      await make(page).click();
+      await told(page).filter({ hasText: WORDS[tag].graphic['preview.noLogo'] }).waitFor({ timeout: READY_MILLISECONDS });
+      await fromTheTop(page);
+    }
     if (kind === 'long') await page.locator('#graphic-line-1-error-msg').waitFor({ timeout: READY_MILLISECONDS });
     if (['refused', 'working', 'ready'].includes(kind)) {
       await make(page).click();
@@ -506,8 +550,8 @@ const state = (tag, colorScheme, kind = 'empty', at = PLAIN) => ({
   // Each block on its own: the pack keeps the first element a selector finds. The shown language's button is the
   // switcher's cue, filled and underlined, as is each choice's chosen option; a refused field's, its error and mark;   // preview's, its picture; the progress's, its bar; and a pack's logo, which must show wherever the page does.
   keeps: {
-    content: ['h1', '.lede p:nth-child(1)', '.lede p:nth-child(2)', 'footer p', 'header legend', '#step-words', '#step-style', '#step-output', 'label[for="graphic-name"]', '#graphic-name', kind === 'refused' ? '#graphic-name-error-msg' : '#graphic-name-helper-text', '.field-group > legend', '#graphic-lines-help', '#graphic-line-1', '#graphic-line-3', '.segmented.choice-output > legend', '.segmented.choice-output > .help', '.segmented.choice-size > legend', '.segmented.choice-size > .help', '.make-controls > *', '.make .cds--checkbox-label-text', ...(isDrawn(kind) ? ['.notes > .help:last-child'] : ['.preview-frame > p']), ...(kind === 'long' ? ['#graphic-line-1-error-msg'] : []), ...(kind === 'refused' ? ['.notification--problem h3', '.notification--problem li a'] : []), ...(kind === 'working' ? ['.make .cds--progress-bar__label', '.make .cds--progress-bar__helper-text'] : []), ...(kind === 'ready' ? ['.make-status'] : []), ...(WORDS[tag].note ? ['.notification p:nth-child(1)', '.notification p:nth-child(2)'] : []), ...(noteLink(tag, at) ? ['.notification a'] : [])],
-    cues: [...(at.logo === null ? [] : ['.brand-logo']), 'header button[aria-current="true"]', '.choice-output [aria-current="true"]', '.choice-size [aria-current="true"]', '#tell-progress', ...(isDrawn(kind) ? ['.preview-frame > canvas'] : []), ...(kind === 'working' ? ['.make .cds--progress-bar__track'] : []), ...(['long', 'refused'].includes(kind) ? ['.cds--text-input__invalid-icon'] : [])],
+    content: ['h1', '.lede p:nth-child(1)', '.lede p:nth-child(2)', 'footer p', 'header legend', '#step-words', '#step-style', '#step-output', 'label[for="graphic-name"]', '#graphic-name', kind === 'refused' ? '#graphic-name-error-msg' : '#graphic-name-helper-text', '.field-group > legend', '#graphic-lines-help', '#graphic-line-1', '#graphic-line-3', ...(isChoice(at) ? ['.segmented.choice-style > legend'] : []), '.segmented.choice-output > legend', '.segmented.choice-output > .help', '.segmented.choice-size > legend', '.segmented.choice-size > .help', '.make-controls > *', '.make .cds--checkbox-label-text', ...(isDrawn(kind) ? ['.notes > .help:last-child'] : ['.preview-frame > p']), ...(kind === 'long' ? ['#graphic-line-1-error-msg'] : []), ...(kind === 'refused' ? ['.notification--problem h3', '.notification--problem li a'] : []), ...(kind === 'working' ? ['.make .cds--progress-bar__label', '.make .cds--progress-bar__helper-text'] : []), ...(kind === 'ready' ? ['.make-status'] : []), ...(WORDS[tag].note ? ['.notification p:nth-child(1)', '.notification p:nth-child(2)'] : []), ...(noteLink(tag, at) ? ['.notification a'] : [])],
+    cues: [...(at.logo === null ? [] : ['.brand-logo']), 'header button[aria-current="true"]', ...(isChoice(at) ? ['.choice-style [aria-current="true"]'] : []), '.choice-output [aria-current="true"]', '.choice-size [aria-current="true"]', '#tell-progress', ...(isDrawn(kind) ? ['.preview-frame > canvas'] : []), ...(kind === 'working' ? ['.make .cds--progress-bar__track'] : []), ...(['long', 'refused'].includes(kind) ? ['.cds--text-input__invalid-icon'] : [])],
     functions: [skip(tag), switching(tag, kind, at)],
   },
 });
@@ -525,7 +569,7 @@ export default {
   states: [
     ...TAGS.flatMap((tag) => ['light', 'dark'].flatMap((s) => [state(tag, s), state(tag, s, 'long')])),
     ...['filled', 'refused', 'working', 'ready'].flatMap((kind) => ['light', 'dark'].map((s) => state('en-GB', s, kind))),
-    ...BRANDED.flatMap((at) => ['light', 'dark'].flatMap((s) => [...['empty', 'long', 'filled', 'refused', 'working', 'ready'].map((kind) => state('en-GB', s, kind, at)), ...TAGS.slice(1).map((tag) => state(tag, s, 'empty', at))])),
+    ...BRANDED.flatMap((at) => ['light', 'dark'].flatMap((s) => [...['empty', 'long', 'filled', 'refused', 'working', 'ready', ...(isChoice(at) ? ['other-style'] : []), ...(at.styles[0].logo === undefined ? [] : ['no-logo'])].map((kind) => state('en-GB', s, kind, at)), ...TAGS.slice(1).map((tag) => state(tag, s, 'empty', at))])),
   ],
   // The page's functions by real keys from the top of the page, in each scheme, at no delay and with the runner's long
   // gap after every key (2.1.1, 2.1.3): Tab to the skip link, then Enter; Tab past the skip link and English to
@@ -550,7 +594,14 @@ export default {
       steps: [...Array.from({ length: 5 }, () => ({ press: 'Tab' })), { press: 'J' }, { press: 'o' }, ...Array.from({ length: 5 }, () => ({ press: 'Tab' })), { press: 'Space' }, { press: 'Tab' }, { press: 'Tab' }, { press: 'Enter' }],
       check: async ({ page }) => (await page.locator('#graphic-name').inputValue()) === 'Jo' && JSON.stringify(await chosen(page)) === JSON.stringify([ENGLISH.form['output.still'], ENGLISH.form['size.hd']]) && (await focused(page)) === ENGLISH.form['size.hd'],
     },
-  ]).concat([
+  ]).concat(BRANDED.filter(isChoice).map((at) => ({
+    // Another style by keys alone (VNG-7): the styles follow the three lines, so the second is the tenth
+    // control. It is chosen, and focus stays on it.
+    name: `${at.id}-choose-a-style`,
+    state: stateName('en-GB', 'light', at),
+    steps: [...Array.from({ length: 10 }, () => ({ press: 'Tab' })), { press: 'Enter' }],
+    check: async ({ page }) => (await focused(page)) === styleNames('en-GB', at)[1] && (await chosen(page))[0] === styleNames('en-GB', at)[1],
+  }))).concat([
     // Making the graphic by keys alone (VNG-6), in the light scheme, since the scheme changes no key: the button is the
     // thirteenth control. Refused, focus goes to the summary, whose link puts it in the field; while the graphic is made
     // Cancel is in the button's place, and once it is ready, Save; the box after it quiets the progress.
@@ -1064,7 +1115,9 @@ export default {
         await page.locator('#graphic-name').fill('');
         const later = await summary();
         // Two problems at one field, and a pasted word of 2,000 letters: each in the list, whole, and the page no wider.
-        for (const [row, words] of ['ǺȚ', 'ǺȚ', 'ǺȚ', 'ǺȚ'.repeat(1_000)].entries()) await page.locator(INPUTS).nth(row).fill(words);
+        // With a second comma below, four rows are too tall by 118 px in a Mac's Arial and by 72 in Linux's Liberation Sans,
+        // and three still fit; without it they were over by 22 in the one and fitted by 28 in the other (VNG-20).
+        for (const [row, words] of ['ǺȚ\u0326', 'ǺȚ\u0326', 'ǺȚ\u0326', 'ǺȚ\u0326'.repeat(1_000)].entries()) await page.locator(INPUTS).nth(row).fill(words);
         await make(page).click();
         const both = (await summary())?.items ?? [];
         const width = await page.evaluate(() => { const e = document.querySelector('.notification--problem'); return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, panel: e.scrollWidth - e.clientWidth }; });
@@ -1396,7 +1449,7 @@ export default {
   records: {
     date: '2026-12-24',
     rows: {
-      P09: { state: 'pass', note: 'the page gained the preview, the making and the saving of a graphic (VNG-6), so every state and journey ran: each of the three languages in the light and the dark scheme, the form empty and with a line too long; and in English the form filled in, a press refused, the graphic being made and its file ready; and every other brand pack\'s page (VNG-8) in the same kinds, in both schemes, and its two translations with the form empty' },
+      P09: { state: 'pass', note: 'the page gained the preview, the making and the saving of a graphic (VNG-6), so every state and journey ran: each of the three languages in the light and the dark scheme, the form empty and with a line too long; and in English the form filled in, a press refused, the graphic being made and its file ready; and every other brand pack\'s page (VNG-8) in the same kinds, with another style chosen and its logo not loading (VNG-7), in both schemes, and its two translations with the form empty' },
       P10: { state: 'pass', note: 'no open finding from the standard run; the switcher\'s, the form\'s and the graphic\'s VoiceOver journeys are first heard at the owner\'s attended extended run before Phase 1 closes (wish VNG-15.6)' },
     },
   },

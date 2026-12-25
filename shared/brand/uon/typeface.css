@@ -1,0 +1,17 @@
+/*
+ * Lora Bold, the brand's heading face (`assets/lora-bold.woff2`, SIL Open Font
+ * License 1.1, `assets/OFL.txt`), for a page that takes its pack whole:
+ * bundled by the build, nothing fetched from a font service. Until it loads,
+ * headings fall to Georgia, the brand's own substitute for it.
+ *
+ * In a file of its own (UVT-28) because the Finisher, RE in Schools and the
+ * lobbies read `tokens.css` and load Lora, or leave it out, in their own way.
+ */
+
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/lora-bold.woff2') format('woff2');
+}

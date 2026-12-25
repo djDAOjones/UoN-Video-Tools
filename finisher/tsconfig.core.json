@@ -1,12 +1,11 @@
-// The core's check (VH-250 step 3): settings, sound and the silent-part type,
-// with ES libraries alone. Even a type import from Mediabunny would expose
-// browser names throughout this project, so test/core-project.test.ts refuses
-// anything it reads from outside. Step 7 adds the rest of src/core/ and the
-// pure files of src/i18n/.
+// The core's check (VH-250 steps 3 and 7): settings, sound, the job's and the
+// page's decisions, and the words, with ES libraries alone. Even a type import
+// from Mediabunny would expose browser names throughout this project, so
+// test/core-project.test.ts refuses anything it reads from outside.
 {
   "extends": ["../tsconfig.core.json", "../tsconfig.erasable.json"],
   // The base skips declaration files, where a browser type would then pass unseen.
   "compilerOptions": { "skipLibCheck": false },
-  "include": ["src/config", "src/audio", "src/core/kept-silence.ts"],
+  "include": ["src/config", "src/audio", "src/core", "src/i18n"],
   "exclude": ["src/**/*.test.ts"]
 }
