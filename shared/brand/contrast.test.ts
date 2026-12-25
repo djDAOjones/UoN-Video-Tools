@@ -263,9 +263,11 @@ describe('reading a pack’s tokens', () => {
 
   it('ends a declaration where CSS does, never inside quotes or brackets, and refuses either left open (UVT-53, C1)', () => {
     const rest = '@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
-    const { light } = tokensOf(`:root { --t: #000; --a: "x;--t: #111"; --b: url(data:x;--t:#222); --c: 'it\\'s;--t: #333'; --d: "/*"; --t: #444; --e: "*/"; --f: url(a/*b); --t: #000 }\n${rest}`)
-    expect(light).toEqual({ '--t': '#000', '--a': '"x;--t: #111"', '--b': 'url(data:x;--t:#222)', '--c': "'it\\'s;--t: #333'", '--d': '"/*"', '--e': '"*/"', '--f': 'url(a/*b)' })
-    expect(() => tokensOf(`${rest}\n:root { --t: #000; }\n@font-face { src: url(data:font/woff2;base64,AAAA) format('woff2'); }`)).not.toThrow()
+    const { light } = tokensOf(
+      `:root { --t: #000; --a: "x;--t: #111"; --b: f(x;--t:#222); --c: 'it\\'s;--t: #333'; --d: "/*"; --u: #444; --e: "*/" }\n${rest}`,
+    )
+    expect(light).toEqual({ '--t': '#000', '--a': '"x;--t: #111"', '--b': 'f(x;--t:#222)', '--c': "'it\\'s;--t: #333'", '--d': '"/*"', '--u': '#444', '--e': '"*/"' })
+    expect(() => tokensOf(`${rest}\n:root { --t: #000; }\n@font-face { src: url("data:font/woff2;base64,AAAA") format('woff2'); }`)).not.toThrow()
     for (const open of ['--a: "x; --t: #111;', '--a: calc(1px; --t: #111;', '--a: 1px); --t: #111;', '--a: (]; --t: #111;)', '--a: "x\n; --t: #111;"']) {
       expect(() => tokensOf(`:root { --t: #000; ${open} }\n${rest}`), open).toThrow('quotes or brackets that do not close')
     }
@@ -273,9 +275,17 @@ describe('reading a pack’s tokens', () => {
 
   it('refuses what a browser reads otherwise than it is written: an escape, a comment in a name, an address it gives up on (UVT-53, C1)', () => {
     const rest = '@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
-    // Codex: `!\\69mportant` is `!important`; and an address with a bracket in it ends at the first that closes one.
+    // Codex: `!\\69mportant` is `!important`; an address with a bracket in it ends at the first that closes one; and one
+    // without quotes may hold a comment's marks, which `éurl(`, a function of its own name, may not.
     expect(() => tokensOf(`:root { --t: #111 !\\69mportant; --t: #000; }\n${rest}`)).toThrow('holds an escape')
-    expect(() => tokensOf(`:root { --t: #000; --a: url(a(b); --t: #111; --b: ); }\n${rest}`)).toThrow('an address that is not plain')
+    for (const hidden of [
+      '--a: url(a(b); --t: #111; --b: );',
+      '--a: url(a/*\\78); --\\74: #111; --b: url(*/);',
+      '--a: url( a/*); --t: #111; --b: URL(*/);',
+      '--t: #111; --a: éurl(a/*); --t: #000; --b: url(*/);',
+    ]) {
+      expect(() => tokensOf(`:root { --t: #000; ${hidden} }\n${rest}`), hidden).toThrow('an address without quotes')
+    }
     // To CSS a comment parts a name in two, and the declaration is none.
     expect(() => tokensOf(`:root { --t: #111; --/**/t: #000; }\n${rest}`)).toThrow('a name this reader cannot read')
     expect(() => tokensOf(`:root { --t: #000; }\n${rest}\n/* --t: #111;`)).toThrow('a comment that does not close')

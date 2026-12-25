@@ -10,21 +10,26 @@
 
 import { readFileSync } from 'node:fs'
 
-/** What CSS reads whole, so that nothing in it is a comment or ends one: a string in quotes, or a plain address without them. */
-const WHOLE = /"(?:\\[\s\S]|[^"\\\n\r\f])*"|'(?:\\[\s\S]|[^'\\\n\r\f])*'|(?<![\w-])url\(\s*[^\s"'()\\]*\s*\)/.source
+/** What a stylesheet is read by, from its start: a string, a comment, or what a browser could read otherwise than the patterns here. */
+const PARTS = /"(?:\\[\s\S]|[^"\\\n\r\f])*"|'(?:\\[\s\S]|[^'\\\n\r\f])*'|\/\*[\s\S]*?\*\/|["'\\]|\/\*|url\((?!\s*["'])/gi
 
 /**
  * A stylesheet with its comments out, so a hex value mentioned in prose is
  * never parsed as one: each a space, as it parts a name in two for CSS.
+ * Refused at the first thing a browser could read otherwise: an escape outside
+ * quotes spells a name in other characters, or `!important`; an address
+ * without quotes ends by rules of its own, and holds a comment's marks as its
+ * own characters; and a quote or a comment left open.
  */
 function withoutComments(css: string): string {
-  const bare = css.replace(new RegExp(`${WHOLE}|/\\*[\\s\\S]*?\\*/`, 'gi'), (part) => (part.startsWith('/*') ? ' ' : part))
-  if (withoutWholes(bare).includes('/*')) throw new Error('the stylesheet holds a comment that does not close')
-  return bare
+  return css.replace(PARTS, (part) => {
+    if (part === '\\') throw new Error('the stylesheet holds an escape, which can spell a name this reader cannot read')
+    if (part === '"' || part === "'") throw new Error('the stylesheet holds quotes or brackets that do not close')
+    if (part === '/*') throw new Error('the stylesheet holds a comment that does not close')
+    if (/^url/i.test(part)) throw new Error('the stylesheet holds an address without quotes, which a browser may end elsewhere: put it in quotes')
+    return part.startsWith('/*') ? ' ' : part
+  })
 }
-
-/** A stylesheet with each string and plain address emptied, for what may not stand outside them. */
-const withoutWholes = (css: string) => css.replace(new RegExp(WHOLE, 'gi'), '""')
 
 /** A file of `shared/`'s, by its path from this folder, its comments out. */
 const read = (path: string) =>
@@ -39,7 +44,7 @@ const read = (path: string) =>
  */
 function declarationsIn(body: string): Array<{ name: string; value: string }> {
   const ends: number[] = []
-  // What closes each quote or bracket still open, the innermost last. A line's end inside quotes closes them for CSS.
+  // What closes each quote or bracket still open, the innermost last.
   const open: string[] = []
   const unclosed = () => new Error('a rule holds quotes or brackets that do not close')
   for (let index = 0; index < body.length; index++) {
@@ -47,9 +52,8 @@ function declarationsIn(body: string): Array<{ name: string; value: string }> {
     const closer = open.at(-1)
     if (char === '\\') index++
     else if (char === closer) open.pop()
-    else if (closer === '"' || closer === "'") {
-      if (/[\n\r\f]/.test(char)) throw unclosed()
-    } else if (char === '"' || char === "'") open.push(char)
+    else if (closer === '"' || closer === "'") continue
+    else if (char === '"' || char === "'") open.push(char)
     else if (char === '(') open.push(')')
     else if (char === '[') open.push(']')
     else if (char === ')' || char === ']') throw unclosed()
@@ -140,11 +144,6 @@ export function tokensOf(source: string): PackTokens {
   // CSS counts five characters as white space, JavaScript's `\s` many more: a non-breaking space before a colon makes
   // another property to a browser and none to the patterns here, so a stylesheet holding one is refused, not guessed at.
   if (/[^\S \t\n\r\f]/.test(css)) throw new Error('the stylesheet holds a space that CSS reads as part of a name')
-  // An escape spells a name or `!important` in other characters, and an address that is not plain ends for a browser
-  // where these patterns do not see it: each is refused too.
-  const outside = withoutWholes(css)
-  if (outside.includes('\\')) throw new Error('the stylesheet holds an escape, which can spell a name this reader cannot read')
-  if (/(?<![\w-])url\((?!\s*["'])/i.test(outside)) throw new Error('the stylesheet holds an address that is not plain, which a browser may end elsewhere')
   const rules = rulesIn(css)
   const darkQuery = '@media (prefers-color-scheme: dark)'
   // Every rule at the top is one this reader measures, or one that sets no colour: a rule it skipped could recolour
