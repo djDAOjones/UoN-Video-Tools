@@ -6,7 +6,8 @@
  * that must pass, and one fault by hand for each thing a rule refuses.
  *
  * The cruiser reads import statements. The other ways a file can bring
- * another in are read from the source here, and held to where they are today.
+ * another in are read from the source here, in `src/` and in each shared file
+ * the cruiser finds it reaches, and held to where they are today (VH-266).
  */
 
 import { spawnSync } from 'node:child_process'
@@ -84,6 +85,9 @@ const TARGETS: Record<string, string> = {
   'src/ui/plain.test.tsx': 'export const plain = 1\n',
   '../shared/media/plain.ts': 'export const plain = 1\n',
   '../shared/ui/button.ts': 'export const button = 1\n',
+  // Its glob brings the page kit into the adapter that imports it, and the cruiser sees neither.
+  '../shared/media/globbed.ts': "export const kit = import.meta.glob('../ui/button.ts', { eager: true })\n",
+  'src/adapters/globbing.ts': read('../../../shared/media/globbed'),
   '../shared/i18n/register.json': '{}\n',
   '../shared/i18n/tables/name-graphics.ms-MY.json': '{}\n',
   '../name-graphics/src/core/graphic.ts': 'export const graphic = 1\n',
@@ -156,10 +160,10 @@ const NAMED: Record<string, string[]> = {
 const OWN = /^src\/(acceptance|spike)\/|\.test\.tsx?$|\/test-helpers\//
 const TEST = /\.test\.tsx?$|\/test-helpers\//
 
-/** What a file of `src/` brings in unseen by the cruiser, where it may not. */
+/** What a file of `src/`, or a shared file it reaches, brings in unseen by the cruiser, where it may not. */
 function unseen(path: string, text: string): string[] {
   const found: string[] = []
-  if (path.endsWith('.tsx') && !TEST.test(path) && !path.startsWith('src/ui/') && path !== 'src/root.tsx') found.push('JSX')
+  if (path.endsWith('.tsx') && !TEST.test(path) && !/^(src|\.\.\/shared)\/ui\//.test(path) && path !== 'src/root.tsx') found.push('JSX')
   const isMeta = (node: ts.Node | undefined, name: string): boolean =>
     node !== undefined && ts.isPropertyAccessExpression(node) && ts.isMetaProperty(node.expression) && node.name.text === name
   /** A name written out, and one this file may use. */
@@ -201,17 +205,50 @@ function unseen(path: string, text: string): string[] {
   return found
 }
 
+const isCode = (path: string): boolean => /\.[cm]?[jt]sx?$/.test(path)
+
+/** Every file of code in a tool's `src/`, by its path from the tool's folder. */
+const sourceOf = (tool: string): string[] =>
+  readdirSync(resolve(tool, 'src'), { recursive: true, encoding: 'utf8' })
+    .map((name) => posix.join('src', ...name.split(sep)))
+    .filter(isCode)
+
+/** The shared code among the files a cruise reached. */
+const sharedOf = (reached: string[]): string[] => reached.filter((path) => path.startsWith('../shared/') && isCode(path))
+
+/** What the cruiser cannot see in those files of a tool, each by its path and form. */
+const unseenIn = (tool: string, paths: string[]): string[] =>
+  paths.flatMap((path) => unseen(path, readFileSync(resolve(tool, path), 'utf8')).map((what) => `${path}: ${what}`))
+
+interface Cruise {
+  modules: { source: string }[]
+  summary: { violations: { from: string; rule: { name: string; severity: string } }[] }
+}
+
+/** What `npm run boundaries` finds from a tool's folder, by its own rules. */
+function cruise(tool: string): Cruise {
+  const run = spawnSync(
+    process.execPath,
+    [CRUISER, '--config', resolve(ROOT, '.dependency-cruiser.cjs'), '--output-type', 'json', 'src'],
+    { cwd: tool, encoding: 'utf8', maxBuffer: 1 << 26 },
+  )
+  if (!run.stdout.startsWith('{')) throw new Error(`the cruiser did not run: ${run.stderr}`)
+  return JSON.parse(run.stdout) as Cruise
+}
+
 /** A spike page's import, which only an area's own rule refuses, in each folder an area must hold. */
 const HOLDS = HELD_FOLDERS.map((folder) => ({ folder, at: `${folder}/spike.ts`, code: read('../spike/plain') }))
 
 let tree = ''
+/** The made tool's folder in it. */
+let tool = ''
 /** Each file reported as an error, by its path from the made tool's folder, with the rules that reported it. */
 const reported = new Map<string, string[]>()
 let cruised: string[] = []
 
 beforeAll(() => {
   tree = realpathSync(mkdtempSync(join(tmpdir(), 'finisher-boundaries-')))
-  const tool = join(tree, 'finisher')
+  tool = join(tree, 'finisher')
   const put = (path: string, text: string): void => {
     const file = join(tool, path)
     mkdirSync(dirname(file), { recursive: true })
@@ -228,16 +265,7 @@ beforeAll(() => {
   for (const [path, text] of Object.entries({ ...LEGAL, ...TARGETS })) put(path, text)
   for (const { at, code } of [...FAULTS, ...HOLDS]) put(at, code)
 
-  const run = spawnSync(
-    process.execPath,
-    [CRUISER, '--config', resolve(ROOT, '.dependency-cruiser.cjs'), '--output-type', 'json', 'src'],
-    { cwd: tool, encoding: 'utf8', maxBuffer: 1 << 26 },
-  )
-  if (!run.stdout.startsWith('{')) throw new Error(`the cruiser did not run: ${run.stderr}`)
-  const result = JSON.parse(run.stdout) as {
-    modules: { source: string }[]
-    summary: { violations: { from: string; rule: { name: string; severity: string } }[] }
-  }
+  const result = cruise(tool)
   cruised = result.modules.map(({ source }) => source)
   for (const { from, rule } of result.summary.violations)
     if (rule.severity === 'error') reported.set(from, [...new Set([...(reported.get(from) ?? []), rule.name])].toSorted())
@@ -262,13 +290,22 @@ describe('the import boundaries', () => {
   })
 
   it('leave nothing unseen in the source', () => {
-    const files = readdirSync(resolve(ROOT, 'src'), { recursive: true, encoding: 'utf8' })
-      .map((name) => posix.join('src', ...name.split(sep)))
-      .filter((path) => /\.[cm]?[jt]sx?$/.test(path))
+    const files = sourceOf(ROOT)
     // Any other extension the lint and the type checks would pass by.
     expect(files.filter((path) => !/\.tsx?$/.test(path))).toEqual([])
     expect(files).toEqual(expect.arrayContaining(Object.keys(NAMED)))
-    expect(files.flatMap((path) => unseen(path, readFileSync(resolve(ROOT, path), 'utf8')).map((what) => `${path}: ${what}`))).toEqual([])
+    expect(unseenIn(ROOT, files)).toEqual([])
+  })
+
+  it('leave nothing unseen in the shared code it reaches (VH-266)', () => {
+    const shared = sharedOf(cruise(ROOT).modules.map(({ source }) => source))
+    expect(shared).toContain('../shared/media/kept-range-frames.ts')
+    expect(unseenIn(ROOT, shared)).toEqual([])
+  }, 30_000)
+
+  it('refuse the page kit brought into an adapter by a glob in the shared file it imports (VH-266)', () => {
+    expect(reported.get('src/adapters/globbing.ts')).toBeUndefined()
+    expect(unseenIn(tool, [...sourceOf(tool), ...sharedOf(cruised)])).toEqual(['../shared/media/globbed.ts: import.meta.glob'])
   })
 
   it.each([
@@ -293,6 +330,8 @@ describe('the import boundaries', () => {
     ['a list of globs', 'src/ui/brand-assets.ts', "import.meta.glob(['../adapters/*.ts'])", 'import.meta.glob'],
     ['an adapter by its address', 'src/ui/worker.ts', "new Worker(new URL('../adapters/job.worker.ts', import.meta.url))", 'new URL()'],
     ['React, unsaid, in an adapter', 'src/adapters/label.tsx', 'export const Label = () => <span />', 'JSX'],
+    ['React, unsaid, in shared code', '../shared/media/label.tsx', 'export const Label = () => <span />', 'JSX'],
+    ['the page kit by a name worked out, in shared code', '../shared/media/late.ts', 'export const load = (name: string) => import(`../ui/${name}.ts`)', 'import()'],
     ['React, unsaid, in offline code', 'src/offline/label.tsx', 'export const Label = () => <span />', 'JSX'],
   ])('refuse %s', (_what, path, code, form) => {
     expect(unseen(path, `${code}\n`)).toEqual([form])
