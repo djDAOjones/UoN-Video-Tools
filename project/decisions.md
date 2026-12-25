@@ -78,13 +78,14 @@ Tests: `scripts/tab-walk.test.mjs`, new, and `scripts/focus-perimeter.test.mjs`,
 
 - Migration edit: tests/a11y/helpers.ts — re-applied — 2.4.13's measure of a wrapped link and 2.1.1's count of a modal dialog and a radio group, on the owner's words of 2026-12-24 and 2026-12-25 (UVT-50); wish UVT-50.1 lists each for the pack
 
-Codex read the stage seven times, the owner's limit of 2026-12-25, 03:18; each read but the last was mended with a test for each case. The last is a BLOCK on two pages whose radio choice a script lets only a pointer change, kept whole in wish UVT-50.5; it found no sound page that newly fails but for UVT-50.A5, and no shortfall in 2.4.13. Whether the stage lands over it is the lead's to rule.
+Codex read the stage seven times, the owner's limit of 2026-12-25, 03:18; each read but the last was mended with a test for each case. The last is a BLOCK on two pages whose radio choice a script lets only a pointer change, kept whole in wish UVT-50.5; it found no sound page that newly fails but for UVT-50.A5, and no shortfall in 2.4.13. The lead ruled on 2026-12-25, at 05:15, that the stage lands over it (UVT-50.A6).
 
 UVT-50.A2 is paid. PLAN-25.1 — done by UVT-50, its text now in UVT-50.1 — the owner's 21:50 answer. UVT-50.3 — done by UVT-50 — his 01:37 answer. UVT-50.4 — done by UVT-50 — with it. Of UVT-11.1 the first part is done; its other two stay.
 
 **Assumption:** UVT-50.A3 — a link of text alone that cannot be laid out on one line is asked for the shorter of its lines' outline and its lines end to end with a space at each break, never under the standard's measure; one that holds more is asked for its box, as before — undo: ask both for the box, in `focusStep`.
 **Assumption:** UVT-50.A4 — the walk presses a radio group's arrow keys, a check the pack never had, so that a group whose options they cannot reach fails — undo: take the arrow step out of `stops`.
 **Assumption:** UVT-50.A5 — what Tab reached is counted by element, so an extra stop no longer makes up for a control out of reach — undo: count the names of the steps again in `tabWalk`.
+**Assumption:** UVT-50.A6 — the stage lands over Codex's seventh BLOCK, the lead's ruling of 2026-12-25 under the owner's standing orders of that day (PLAN-45): both pages left are Codex's own, no tool has a script that undoes a radio's choice, nothing a person sees changes, and wish UVT-50.5 keeps both cases; Codex then passed the ruling itself — undo: revert the stage, and the four copies of `tests/a11y/helpers.ts` are main's again.
 **Supersedes:** 2026-12-24 — UVT-50 — The focus check asks a wrapped link for the perimeter WCAG 2.2 defines
 **Deferred:** none
 
