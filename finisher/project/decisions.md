@@ -24,6 +24,14 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-25 — VH-266 — A time within rounding of the video's end is the end
+
+**Decision:** The trim step takes a typed time up to `TRIM_ROUNDING_SECONDS`, 1e-9, past the video's length as the end itself. The boundaries' source check refuses any mention of Vitest's `importActual` or `importMock` but an outright call with a name written out, and reads every shared file the cruiser finds the Finisher reaches. Because a correct end was refused, and a forbidden import could pass the gate.
+**Rationale:** Codex's audit of 25 December found all three; nothing on `main` had either import. `1:40.02` is read as 60 + 40.02, 100.02000000000001. The audit's own mend, one decimal converted once, was built first, and Codex's read of it found two correct entries it newly refused: an end in a Matroska file whose clock makes the length fall short by a digit, and a cut exactly three seconds long. An allowance beside the comparison mends the first and leaves the second as it was. It does not reopen the refusal of `2:10.44` on a video of 130.4 seconds: a billionth of a second is finer than anyone types. A glob in a shared file is refused where it stands, so a file reached only through one needs no reading. What is left is wishes VH-266.1 to VH-266.3.
+**Assumption:** VH-266.A1 — the allowance is 1e-9 seconds, the figure the step already used for the end as the field shows it — undo: change `TRIM_ROUNDING_SECONDS` in `src/config/trim.ts`.
+**Supersedes:** none
+**Deferred:** VH-266
+
 ## 2026-12-25 — VH-250 — Step 9 checks the app and the tests as projects of their own
 
 **Decision:** `tsconfig.app.json` checks `src/` without its tests on the root's app layer, and `tsconfig.test.json` checks the tests, their helpers and `vite.config.ts` on its tests layer; both read `src/config/edition-define.d.ts`, and `npm run typecheck` runs both. Because Node's names, and a worker's own, in the page's code then fail before they land.
