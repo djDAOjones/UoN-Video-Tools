@@ -196,6 +196,22 @@ describe('Report a problem in a short window (VH-269)', () => {
     expect((await resize(320, 300)).ring).toBeGreaterThanOrEqual(0)
   })
 
+  it.each([['the end', 10_000], ['the button’s own place', 0]])(
+    'keeps a button whole as both boxes above it shrink with the window, scrolled to %s',
+    async (_where, by) => {
+      await open(320, 274)
+      await page.locator(MESSAGE).evaluate((message: HTMLElement) => (message.style.height = '400px'))
+      await page.locator('details').evaluate((details: HTMLDetailsElement) => (details.open = true))
+      for (let i = 0; i < 4; i += 1) await page.keyboard.press('Tab')
+      await room()
+      if (by > 0) await scrollTo(by)
+      const before = await room()
+      expect(before.on).toBe('feedback-copy')
+      expect(before.ring).toBeGreaterThanOrEqual(0)
+      for (const height of [162, 274, 200]) expect((await resize(320, height)).ring, `${height}`).toBeGreaterThanOrEqual(0)
+    },
+  )
+
   it('keeps the ring whole, to a pixel of the screen, where the display is scaled', async () => {
     for (const deviceScaleFactor of [1.1, 1.25, 1.5]) {
       const zoomed = await browser.newPage({ deviceScaleFactor })

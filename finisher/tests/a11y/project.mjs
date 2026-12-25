@@ -1,4 +1,4 @@
-/* global document, window, localStorage, MutationObserver, HTMLInputElement, getComputedStyle, requestAnimationFrame, OffscreenCanvas, createImageBitmap */
+/* global document, window, localStorage, MutationObserver, HTMLInputElement */
 // The baseline of 2026-11-27 (VH-249): today's interface, the Finisher in HTML and .ts (index.html, src/main.ts),
 // measured in the pack's browser, Playwright 1.56.1's Chromium 141.0.7390.37 headless shell, where start-up blocks.
 // That browser refuses H.264 encode, so the System check reads "Output video format (H.264) Not supported", step 1
@@ -542,8 +542,8 @@ const text = async (page, sel) => ((await page.locator(sel).textContent()) || ''
 // Where the focused control's ring stands, once the page is still, against what the report's dialog shows inside its
 // border: the room above, below and at the nearer side, in px, below nought where the ring is cut (VH-269).
 const ringOf = (page) => page.evaluate(async () => {
-  for (let i = 0; i < 3; i++) await new Promise((r) => { requestAnimationFrame(r); });
-  const d = document.getElementById('feedback-dialog'), e = document.activeElement, s = getComputedStyle(e);
+  for (let i = 0; i < 3; i++) await new Promise((r) => { window.requestAnimationFrame(r); });
+  const d = document.getElementById('feedback-dialog'), e = document.activeElement, s = window.getComputedStyle(e);
   const b = d.getBoundingClientRect(), r = e.getBoundingClientRect(), reach = s.outlineStyle === 'none' ? NaN : parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
   const top = b.top + d.clientTop, left = b.left + d.clientLeft;
   // The message's label and its error, where they show: the room left of what the dialog shows, at the nearer end.
@@ -569,8 +569,8 @@ const ringPixels = async (page, selector) => {
   await control.evaluate((e) => e.focus({ preventScroll: true }));
   const strong = await page.evaluate(async (pictures) => {
     const [a, b] = await Promise.all(pictures.map(async (base64) => {
-      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
-      const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      const image = await window.createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
+      const context = new window.OffscreenCanvas(image.width, image.height).getContext('2d');
       context.drawImage(image, 0, 0);
       return context.getImageData(0, 0, image.width, image.height).data;
     }));
@@ -976,7 +976,7 @@ export default {
       record('2.4.3', walks.every((w) => JSON.stringify(w) === JSON.stringify(stops)), `Tab goes to each control in turn: ${JSON.stringify(walks)}`);
       console.log(`report-outline-whole, ${page.context().browser()?.browserType().name()}: ${seen.length} rings measured, ${cut.length} cut\n${seen.map((s) => `${cut.includes(s) ? 'CUT  ' : 'whole'} ${JSON.stringify(s)}`).join('\n')}\n${pixels.map((s) => JSON.stringify(s)).join('\n')}\nscrolled ${left.join(', ')}; named ${named}`);
       expect.soft(cut, 'every ring stands whole inside what the dialog shows').toEqual([]);
-      expect.soft(pixels.filter((p) => p.strong < p.needed), 'enough of each ring changes by 3:1').toEqual([]);
+      expect.soft(pixels.filter((p) => !p.isOn || p.strong < p.needed), 'enough of each ring changes by 3:1').toEqual([]);
       expect.soft([left[0] > 0, ...left.slice(1)], `a person’s own scroll is left alone: ${left.join(', ')}`).toEqual([true, 0, 0]);
       expect.soft(named, 'the dialog keeps its accessible name').toBe(1);
     } },

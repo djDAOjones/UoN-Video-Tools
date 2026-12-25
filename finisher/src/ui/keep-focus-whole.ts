@@ -36,29 +36,26 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
   let current: Element | null = null
   let isNew = false
   /**
-   * The room above and below the focused control inside the dialogue when last looked at, and where the scroll then
-   * stood: kept for a control with no ring too, since a key pressed on one the pointer chose shows its ring at once.
+   * The room above and below the focused control inside the dialogue when last looked at, and the sizes it had there:
+   * kept for a control with no ring too, since a key pressed on one the pointer chose shows its ring at once.
    */
-  let seen: { above: number; below: number; scrollTop: number } | null = null
+  let seen: { above: number; below: number; sizes: string } | null = null
   /** The pointers now pressed, by their IDs: a second finger let go frees nothing the first still holds. */
   const pressed = new Set<number>()
   let isWaiting = false
 
   const focused = (): KeptFocus | null =>
     focusInside(dialog, document.activeElement, (control) => outlineReach(getComputedStyle(control)))
+  /** The sizes the observer below answers a change of, as one text. */
+  const sizesNow = (): string =>
+    [dialog, document.activeElement ?? dialog]
+      .map((element) => element.getBoundingClientRect())
+      .map(({ width, height }) => `${width} ${height}`)
+      .join(' ')
   const look = (): void => {
     const now = focused()
     const top = dialog.getBoundingClientRect().top + dialog.clientTop
-    seen = now && { above: now.box.top - top, below: top + dialog.clientHeight - now.box.bottom, scrollTop: dialog.scrollTop }
-  }
-  /**
-   * Whether the ring stood whole before the size change being answered: the room its control had at the old sizes, less
-   * what has been scrolled since. No `scroll` event is asked, since one may come after the sizes have changed again.
-   */
-  const wasWhole = (ring: number): boolean => {
-    if (seen === null) return false
-    const scrolled = dialog.scrollTop - seen.scrollTop
-    return seen.above - scrolled >= ring && seen.below + scrolled >= ring
+    seen = now && { above: now.box.top - top, below: top + dialog.clientHeight - now.box.bottom, sizes: sizesNow() }
   }
   const settle = (): void => {
     if (pressed.size > 0) {
@@ -68,7 +65,7 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
     isWaiting = false
     const now = focused()
     const control = document.activeElement
-    if (now !== null && control?.matches(':focus-visible') && (isNew || wasWhole(now.ring))) {
+    if (now !== null && control?.matches(':focus-visible') && (isNew || (seen && Math.min(seen.above, seen.below) >= now.ring))) {
       const field = isNew ? control.closest('.field')?.getBoundingClientRect() : undefined
       const [top, bottom] = [now.box.top - now.ring, now.box.bottom + now.ring]
       const box = { top: Math.min(top, field?.top ?? top), bottom: Math.max(bottom, field?.bottom ?? bottom) }
@@ -92,6 +89,11 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
     // As the window loses focus the control keeps its place in the page.
     if (document.activeElement !== target) current = null
   })
+  // Told of a scroll after the sizes have changed again, or of one the browser made to fit them, the old look stands
+  // until the change is answered: it says whether the ring was whole before.
+  dialog.addEventListener('scroll', () => {
+    if (seen?.sizes === sizesNow()) look()
+  }, { passive: true })
   const press = ({ buttons, pointerId }: PointerEvent): void => {
     // The main button, a finger or a pen; a press with another may open a menu and never be told as over.
     if ((buttons & 1) === 1) pressed.add(pointerId)
