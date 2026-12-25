@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-55 — RE in Schools' tests stay as they are: neither place that takes a route off can hold a test up
+
+**Decision:** No test is changed in `re-schools/`. Because, measured on GitHub's Linux, a state's setup does lose requests as its route comes off, but loads the page again at once, and no request of the page loaded again was lost; and the journey by keyboard loses only the request of the worker it has just cancelled, which nothing waits for.
+**Rationale:** Run 51774029816, with the browser's messages to Playwright kept; "lost" is unanswered 8 s later. The setup (`page.unrouteAll`, then `page.reload`): its steps alone, 3,351 times, 273 with the page's files still being asked for as the route came off, none lost after the reload; the same steps without the reload, 2,172 times, 78 so, 46 with files lost, the typefaces and music among them. Two states with a stand-in worker, each opened twice on a page as the contrast check does: 906 pages, 32 so, none lost, the faces ready in all. VNG-25's small page that never stops asking: 0 of 480 openings lost a request with the reload, 228 of 480 without. The journey (`page.unroute`, no reload; `make-by-keyboard`): 697 runs, 8 with a request in flight, each time the first render worker's, asked for as Cancel was pressed; 6 were never answered. The page ends that worker on Cancel (`src/ui/use-render-job.ts`), and the page's own files are in before Create can be pressed. With that first request held until the route came off, so that it was in flight in 76 of 77 runs, it was never answered in 76. In all 774 runs the second worker, asked for once the next route was on, was answered, and every row passed. So the reload in the setup is what keeps it sound: whoever takes it out must keep the route on, as Name Graphics does since VNG-25. This says nothing of the stops UVT-24 records: none was seen here, and none is explained. Digest rule applied: house conventions, a regression test is for a fixed bug, and none was found to fix.
+**Assumption:** UVT-55.A1 — the tests are left alone, rather than given VNG-25's mend as a precaution, since the lane's page says to mend nothing that is not broken — undo: keep the route on in `standIn` and `firstVisit`, as VNG-25 did.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — UVT-55 — RE in Schools' tests that take a route off are looked at today, before UVT-53's last stage
 
 **Decision:** UVT-55 is opened today and built ahead of UVT-53's stage 3. Because RE in Schools' accessibility tests take a Playwright route off, the act VNG-25 proved can lose a page's request by chance in Name Graphics, and a chance failure is mended at its cause the day it is seen.

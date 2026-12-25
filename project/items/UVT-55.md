@@ -14,7 +14,7 @@ VNG-25 showed on GitHub's Linux that Chromium now and then never answers a reque
 
 Updated: 2026-12-25
 
-Next step: measure both places on GitHub's Linux, on a throwaway branch.
+Next step: None; closed with no test changed.
 
 Open question: None.
 
@@ -27,3 +27,5 @@ Open question: None.
 ## Notes
 
 - 2026-12-25 — VNG-25's decision says of the setup here that it "loads the page again straight after, which leaves any lost request behind": a reading of the code, not measured.
+- 2026-12-25 — Measured, each place on its own (run 51774029816): the setup loses requests as the route comes off and its reload leaves them behind; the journey loses only the cancelled worker's. The numbers are in the decision. The probe was on the throwaway branch UVT-55-1, under gate/, and is not in `main`.
+- 2026-12-25 — The chance stops UVT-24 records are its own question: nothing measured here explains them.
