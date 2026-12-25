@@ -40,7 +40,8 @@ export function HelpTip({ id, label, beside, children }: HelpTipProps) {
     if (!isOpen || mark === null || words === null) return undefined
     // A press on something else moves focus as the mouse goes down. Closed then, the tip would draw the page up under
     // the pointer, and the press would end on another thing and do nothing. So focus that leaves during a press closes
-    // the tip once the press is over: after its click, or, where it became a drag, which has none, as the drag ends.
+    // the tip once the press is over: after its click, or, where it became a drag, which has none, as the drag ends. So
+    // does a press on something else that takes no focus, as a button in Safari, though it keep its click to itself.
     let isPressing = false
     let hasLeft = false
     let afterClick: number | undefined
@@ -50,6 +51,7 @@ export function HelpTip({ id, label, beside, children }: HelpTipProps) {
     }
     const onMouseDown = (event: MouseEvent) => {
       isPressing = event.button === MAIN_BUTTON
+      if (isPressing) hasLeft = focusClosesTip(event.target, mark, words)
     }
     const onMouseUp = () => {
       isPressing = false
@@ -58,6 +60,8 @@ export function HelpTip({ id, label, beside, children }: HelpTipProps) {
     const onKey = (event: KeyboardEvent) => {
       isPressing = false
       if (event.key !== 'Escape') return
+      // The key is the tip's own: a dialog the tip is in would close on it too.
+      event.preventDefault()
       const isBack = escapeFocusesButton(document.activeElement, document.body, mark, words)
       setIsOpen(false)
       if (isBack) mark.focus()

@@ -61,6 +61,10 @@ const read = (page) => page.evaluate((tips) => {
   return { open: open[0] ?? null, on: !e || e === document.body ? null : (e.getAttribute('aria-label') ?? (e.labels?.[0] ?? e).textContent.trim()), said: document.querySelector('.gallery-status').textContent };
 }, TIPS);
 
+// Where focus may be once the pointer has pressed the button of this name: on it. In Safari and Firefox on a Mac alone, a
+// button that is pressed need not take it (shared/ui/dialog.tsx), so there it may be nowhere too, and never elsewhere.
+const onByPress = (page, name) => (process.platform === 'darwin' && ['webkit', 'firefox'].includes(page.context().browser()?.browserType().name()) ? [name, null] : [name]);
+
 // The most characters on a line of an open tip, had it a paragraph as long as any (1.4.8). The section's own are short:
 // the pack's check takes a closed tip's paragraph, which has no lines, for one line of all its characters.
 const longestLine = (page, id) => page.evaluate((selector) => {
@@ -149,7 +153,7 @@ const openAndShut = (tip) => ({
       await page.locator(button(tip)).click();
       seen.push(await read(page));
     }
-    return seen[0].open === tip && seen[1].open === null && seen.every((s) => s.on === TIPS[tip].name);
+    return seen[0].open === tip && seen[1].open === null && seen.every((s) => onByPress(page, TIPS[tip].name).includes(s.on));
   },
 });
 // What stands under an open tip moves up as the tip closes: a press on it must reach it all the same.
@@ -202,14 +206,16 @@ export const helpTip = ({ path, setup, toTop, same }) => ({
       // Focus and the tip (2.4.3). Opening leaves focus on the "?"; its link comes next; focus going on past it, or back
       // before it, closes it and stays where it went. Escape closes it from the "?", from its words or with focus nowhere,
       // each time giving focus to the "?"; and where another control has focus, closes it and leaves focus there. A press
-      // on its own words leaves it open; one outside both closes it. Nothing opens on hover or focus alone.
+      // on its own words leaves it open; one outside both closes it, whether or not what is pressed takes focus or lets
+      // the page hear of its click. Nothing opens on hover or focus alone.
       name: 'page-kit-help-tip-order',
       method: 'j-order',
       rows: ['2.4.3'],
       run: async ({ page, open, record, tab }) => {
         const [mark, words] = [button('title'), TIPS.format.id];
         const steps = {};
-        const see = async (what, due) => { const { open: tip, on } = await read(page); steps[what] = { tip, on, ok: same([tip, on], due) }; };
+        // The tip due to be open, and where focus is due: a list where it may be in one of several places.
+        const see = async (what, [due, ...ons]) => { const { open: tip, on } = await read(page); steps[what] = { tip, on, ok: tip === due && ons.flat().includes(on) }; return on; };
         const [name, titleName] = [TIPS.format.name, TIPS.title.name];
         const fresh = async () => { await open('page-kit-help-tip'); await page.locator(button('format')).focus(); await page.keyboard.press('Enter'); };
 
@@ -248,19 +254,26 @@ export const helpTip = ({ path, setup, toTop, same }) => ({
         const save = await page.locator(SAVE).boundingBox();
         await page.mouse.move(save.x + save.width / 2, save.y + save.height / 2);
         await page.mouse.down();
-        await see('a press held on another control', ['format', 'Save the example']);
+        const held = await see('a press held on another control', ['format', onByPress(page, 'Save the example')]);
         await page.keyboard.press('Escape');
-        await see('Escape on another control', [null, 'Save the example']);
+        // Where the press gave the control no focus, there is none to leave there, and the "?" has it.
+        await see('Escape on another control', [null, held === null ? name : 'Save the example']);
         await page.mouse.up();
         await fresh();
         await page.locator('h1').click();
         await see('a press outside', [null, null]);
-        // Two presses whose click never comes to the page: one kept by the control it was on, and one that became a drag.
+        // Presses whose click never comes to the page: one kept by the control it was on, one kept by a control that takes no
+        // focus either, as every button in Safari, and one that became a drag.
         await fresh();
         await page.locator(SAVE).evaluate((e) => e.addEventListener('click', (event) => event.stopPropagation()));
         await page.locator(SAVE).click();
         await page.waitForFunction((id) => document.querySelector(id).hidden, words, { timeout: 2_000 }).catch(() => {});
-        await see('a press kept from the page', [null, 'Save the example']);
+        await see('a press kept from the page', [null, onByPress(page, 'Save the example')]);
+        await fresh();
+        await page.locator(SAVE).evaluate((e) => { e.addEventListener('mousedown', (event) => event.preventDefault()); e.addEventListener('click', (event) => event.stopPropagation()); });
+        await page.locator(SAVE).click();
+        await page.waitForFunction((id) => document.querySelector(id).hidden, words, { timeout: 2_000 }).catch(() => {});
+        await see('a press kept from the page that moves no focus', [null, name]);
         await fresh();
         await page.locator('h1').evaluate((e) => { e.tabIndex = -1; e.draggable = true; });
         await page.locator('h1').hover();
