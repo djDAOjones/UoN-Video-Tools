@@ -42,6 +42,9 @@ const EMAIL: ReportEmailSettings = {
   onlyInCopy: 'There is no room for these in the email, so they go only in a copy:',
 }
 
+/** The same, of a report with no message. */
+const NO_ROOM = 'These details are too long for your email app. Copy the report, and paste it into an email to help@example.org.'
+
 const HEADING = 'What went wrong:'
 const detailsOf = (gathering: number) => ['Tool: the example, 1.0', `Gathered: ${gathering}`, 'Browser: Chrome 140 on macOS', 'Page language: en-GB', 'Got as far as: the words', HEADING, 'Error (main): TypeError at example.js:12:34', 'Error (worker): RangeError at an unknown place']
 
@@ -76,7 +79,7 @@ export function ReportDialogProof({ query }: PartProps) {
         onClose={() => setIsOpen(false)}
         words={WORDS}
         message={query.has('details-alone') ? null : MESSAGE}
-        email={query.has('copy-alone') ? null : { ...EMAIL, ...(query.has('no-room') && { maxCharacters: 80 }) }}
+        email={query.has('copy-alone') ? null : { ...EMAIL, ...(query.has('no-room') && { maxCharacters: 80, tooLong: NO_ROOM }) }}
         gather={() => {
           gathered.current += 1
           details.current = detailsOf(gathered.current)

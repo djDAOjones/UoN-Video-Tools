@@ -17,6 +17,7 @@ const CLOSE = 'Close';
 const OPENED = 'Your email app should have opened with the report in it. If it did not, copy the report instead.';
 const OPENED_SHORT = 'Your email app should have opened with the report in it, but for some details that had no room. A copy holds them all.';
 const TOO_LONG = 'Your message is too long for your email app. Copy the report, and paste it into an email to help@example.org.';
+const NO_ROOM = 'These details are too long for your email app. Copy the report, and paste it into an email to help@example.org.';
 const COPIED = 'Copied. Paste it into an email to help@example.org.';
 const NOT_COPIED = 'It could not be copied. Open “What goes with it”, select the details, and copy them by hand.';
 const HEADING = 'What went wrong:';
@@ -364,11 +365,13 @@ export const reportDialog = ({ path, setup, tabKey, focused, same }) => ({
         await waitToSay(page, COPIED);
         const copied = await copies(page);
         const evidence = JSON.stringify({ sent, noRoom, copied });
-        record('4.1.3', sent.said === OPENED && same(sent.bodies, [inEmail(text('', DETAILS(1)))]) && noRoom.said === TOO_LONG && same(noRoom.bodies, []) && same(copied, [text('', DETAILS(1))]), `the details go alone, and an email with room for none is not opened: ${evidence}`);
+        record('4.1.3', sent.said === OPENED && same(sent.bodies, [inEmail(text('', DETAILS(1)))]) && noRoom.said === NO_ROOM && same(noRoom.bodies, []) && same(copied, [text('', DETAILS(1))]), `the details go alone, and an email with room for none is not opened: ${evidence}`);
       },
     },
     {
       // On a phone's narrowest window and a short one, what a press by key came to is in view, and the button pressed too.
+      // A clipboard that answers once the person has gone on moves nothing: not a tall field Tab has gone back to, nor what is
+      // under a press, which then does what it was aimed at.
       name: 'page-kit-report-dialog-said-in-view',
       method: 'keyboard',
       rows: ['2.4.3'],
@@ -393,8 +396,35 @@ export const reportDialog = ({ path, setup, tabKey, focused, same }) => ({
             });
           }, [DIALOG, STATUS]));
         }
-        const evidence = JSON.stringify(cuts);
-        record('2.4.3', cuts.every(([, pressed], i) => pressed.is === [EMAIL, COPY][i].slice(0, 20)), `focus stays on the button pressed: ${evidence}`);
+        const scrolled = () => page.locator(DIALOG).evaluate((dialog) => dialog.scrollTop);
+        const resolve = async () => {
+          await page.evaluate(() => window.__copies[0].resolve());
+          await settled(page);
+        };
+        await page.locator(FIELD).evaluate((field) => { field.style.blockSize = '210px'; });
+        await standIn(page, 'late');
+        await page.keyboard.press('Enter');
+        for (let i = 0; i < 6 && (await focused(page)) !== LABEL; i += 1) await page.keyboard.press(`Shift+${tabKey(page)}`);
+        await settled(page);
+        const byKey = [await focused(page), await scrolled()];
+        await resolve();
+        byKey.push(await scrolled(), (await copies(page)).length);
+
+        await page.locator(SUMMARY).click();
+        await standIn(page, 'late');
+        await page.locator(button(COPY)).click();
+        await page.locator(SUMMARY).scrollIntoViewIfNeeded();
+        await page.locator(SUMMARY).hover();
+        const wasOpen = await page.locator(PANEL).evaluate((panel) => panel.open);
+        await page.mouse.down();
+        const pressedAt = await scrolled();
+        await resolve();
+        const byPress = [pressedAt, await scrolled(), (await copies(page)).length];
+        await page.mouse.up();
+        byPress.push(wasOpen, await page.locator(PANEL).evaluate((panel) => panel.open));
+        const evidence = JSON.stringify({ cuts, byKey, byPress });
+        record('2.4.3', cuts.every(([, pressed], i) => pressed.is === [EMAIL, COPY][i].slice(0, 20)) && byKey[0] === LABEL, `focus stays on the button pressed, or where the person has gone on to: ${evidence}`);
+        expect(byKey[1] === byKey[2] && byKey[3] === 1 && byPress[0] === byPress[1] && byPress[2] === 1 && byPress[3] && !byPress[4], `a late answer moves nothing, and the press it came under does its work: ${evidence}`).toBe(true);
         expect(cuts.flat().every(({ above, below }) => above + below === 0), `what was said and the button pressed are whole in view: ${evidence}`).toBe(true);
       },
     },

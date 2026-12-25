@@ -118,7 +118,11 @@ const reveal = (said: HTMLElement) => {
   }
   let by = within(0, said, 0)
   const on = dialog.querySelector(':focus-visible')
-  if (on !== null) by = within(by, on, parseFloat(getComputedStyle(on).scrollMarginBlockStart) || 0)
+  if (on !== null) {
+    // Its own scroll margin, or as much of that as fits, as the dialog brings a control into view.
+    const spare = (dialog.clientHeight - on.getBoundingClientRect().height) / 2
+    by = within(by, on, Math.max(0, Math.min(spare, parseFloat(getComputedStyle(on).scrollMarginBlockStart) || 0)))
+  }
   if (by !== 0) dialog.scrollTop += by
 }
 
@@ -158,9 +162,22 @@ function OpenReport({
   useEffect(() => {
     if (refusals > 0) summary.current?.focus()
   }, [refusals])
+  // Whether the person has done anything since they pressed a button here. A clipboard can answer late, and what it says
+  // must not then move the page under a press, or away from the control they have gone on to: it is read out alone.
+  const hasGoneOn = useRef(false)
+  useEffect(() => {
+    const goOn = () => {
+      hasGoneOn.current = true
+    }
+    const doings = ['pointerdown', 'keydown', 'wheel'] as const
+    for (const doing of doings) document.addEventListener(doing, goOn, { capture: true, passive: true })
+    return () => {
+      for (const doing of doings) document.removeEventListener(doing, goOn, { capture: true })
+    }
+  }, [])
   const saying = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    if (outcome !== null && saying.current !== null) reveal(saying.current)
+    if (outcome !== null && saying.current !== null && !hasGoneOn.current) reveal(saying.current)
   }, [outcome])
 
   const written = message === null ? '' : typed
@@ -173,8 +190,9 @@ function OpenReport({
     flushSync(() => setOutcome(what))
   }
 
-  /** Whether there is what the tool asks for; where there is no message, says so in the summary and at the field. */
+  /** Begins a press: whether there is what the tool asks for; where there is no message, says so in the summary and at the field. */
   const isReady = (): boolean => {
+    hasGoneOn.current = false
     if (message === null || typed.trim() !== '') return true
     setOutcome(null)
     setRefusals((count) => count + 1)
