@@ -308,6 +308,17 @@ describe('reading a pack’s tokens', () => {
     }
   })
 
+  it('takes a brace in quotes for a character, never a rule (Codex, UVT-53)', () => {
+    const { light } = tokensOf(':root { --a: "}"; --t: #111; }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }')
+    expect(light).toEqual({ '--a': '"}"', '--t': '#111' })
+  })
+
+  it.each(['@note "/*;:root { --t: #000; }*/";', '@import "other.css";', '--t: #000;'])('refuses %s outside every rule, never passing over it (Codex, UVT-53)', (statement) => {
+    const rest = '@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
+    expect(() => tokensOf(`:root { --t: #111; }\n${statement}\n${rest}`)).toThrow('a statement outside every rule')
+    expect(() => tokensOf(`:root { --t: #111; }\n@media (prefers-color-scheme: dark) { ${statement} :root { } }\n.on-brand { }`)).toThrow('a statement outside every rule')
+  })
+
   it('reads a token set to nothing as set, as CSS does (UVT-53, C1)', () => {
     const { light } = tokensOf(':root { --t: #000; --t:; }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }')
     expect(resolve(light, '--t')).toBe('')

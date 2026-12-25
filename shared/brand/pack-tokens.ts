@@ -103,17 +103,28 @@ function isBand(prelude: string): boolean {
   return names.includes(BAND) && new Set(names).size === names.length && names.every((name) => name === BAND || /^\.on-brand-[a-z0-9-]+$/.test(name))
 }
 
-/** The rules at the top of a stylesheet, or inside one block: each one's prelude and body, braces balanced. */
+/**
+ * The rules at the top of a stylesheet, or inside one block: each one's
+ * prelude and body, braces balanced and those in quotes no braces. Anything
+ * there that ends in a semicolon, such as `@import`, is refused: it is no rule
+ * measured here, and could bring in one.
+ */
 function rulesIn(source: string): Array<{ prelude: string; body: string }> {
   const rules: Array<{ prelude: string; body: string }> = []
   let depth = 0
   let start = 0
   let prelude = ''
+  let quote = ''
   for (let index = 0; index < source.length; index++) {
-    const char = source[index]
-    if (char === '{') {
+    const char = source.charAt(index)
+    if (quote !== '') {
+      if (char === '\\') index++
+      else if (char === quote) quote = ''
+    } else if (char === '"' || char === "'") quote = char
+    else if (char === ';' && depth === 0) throw new Error(`"${source.slice(start, index + 1).trim()}" is a statement outside every rule, which this reader does not measure`)
+    else if (char === '{') {
       if (depth === 0) {
-        prelude = source.slice(start, index).replace(/^[\s\S]*[;}]/, '').trim()
+        prelude = source.slice(start, index).trim()
         start = index + 1
       }
       depth++
