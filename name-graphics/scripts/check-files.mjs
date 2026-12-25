@@ -30,7 +30,7 @@ const COLOUR_TOLERANCE = 6
 const WORDS_APART_PER_THOUSAND = 30
 /** How much less opaque than the bar's middle any one pixel of a video's bar may be, of 255: a lossy encoder leaves ripples at its edge and about the letters. The real files read 12 at the most. A still's reads 0. */
 const BAR_THIN_TOLERANCE = 20
-/** How many in a thousand of a video's bar, wherever no letter touches it, may read apart from its middle: ripples again. The real files read 0.4 at the most. A still's reads none. */
+/** How many in a thousand of a video's bar, wherever no letter touches it, may read apart from its middle: ripples again. The real files read 0.4 at the most. As many may be under the words' contrast. A still's reads none. */
 const BAR_APART_PER_THOUSAND = 1
 /** How many in a thousand of the bar's pixels an end frame may leave faintly shown, where a lossy file leaves some. The real files read 0.6 at the most. */
 const FAINT_PER_THOUSAND = 2
@@ -52,12 +52,12 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
 /**
  * One frame read back: the most opaque pixel about the bar, on every side; the most opaque in it and its own edge,
  * and how many in a thousand there show more than an end frame may; the bar, the middle value of each channel wherever
- * no letter touches it, how many in a thousand of that read apart from it, its worst for contrast, the palest and
- * thinnest but for one pixel in a thousand, and the least opaque pixel of the whole bar; the words, the middle
+ * no letter touches it, how many in a thousand of that read apart from it, each colour there with how many in a
+ * thousand have it, and the least opaque pixel of the whole bar; the words, the middle
  * value of each channel where the style puts their letters; how many in a thousand of the bar's pixels are opaque white
  * there; and how many in a thousand of a row's letters read apart from that middle, in the row where the most do.
  *
- * @typedef {{ about: number, most: number, faint: number, bar: Rgba, barApart: number, barWorst: Rgba, barLeast: number, word: Rgba, words: number, apart: number }} FrameReading
+ * @typedef {{ about: number, most: number, faint: number, bar: Rgba, barApart: number, barColours: readonly (readonly [Rgba, number])[], barLeast: number, word: Rgba, words: number, apart: number }} FrameReading
  */
 /**
  * A file read back: its frame's size, and its frames by name; a video's container, codec, packets and seconds besides.
@@ -110,7 +110,7 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
   const names = Object.keys(file.frames)
   const wanted = isVideo ? Object.keys(framesOf(timing)) : ['held']
   if (names.join() !== wanted.join()) found.push(`was read at ${names.join()}, not ${wanted.join()}`)
-  for (const [name, { about, most, faint, bar, barApart, barWorst, barLeast, word, words, apart }] of Object.entries(file.frames)) {
+  for (const [name, { about, most, faint, bar, barApart, barColours, barLeast, word, words, apart }] of Object.entries(file.frames)) {
     const at = isVideo ? (framesOf(timing)[name] ?? 0) : null
     // A lossy encoder may hold a flat area a frame early or late, so a fading place may read as the frames either side.
     const near = at === null ? [1] : [at - 1, at, at + 1].map((n) => opacityAt(Math.min(count - 1, Math.max(0, n)), timing, FRAME_RATE))
@@ -138,9 +138,11 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
       continue
     }
     if (words < 5) found.push(`shows its words, opaque white, on ${words} in a thousand of the bar`)
-    // Its own check: a bar at the tolerance's edge would pass above and not here, or a part of one.
-    const least = Math.min(leastContrast(bar, word), leastContrast(barWorst, word))
+    // Its own check: a bar at the tolerance's edge would pass above and not here, or a part of one, each pixel by its own colour.
+    const least = leastContrast(bar, word)
+    const under = barColours.reduce((sum, [colour, share]) => sum + (leastContrast(colour, word) < CONTRAST_AAA ? share : 0), 0)
     if (least < CONTRAST_AAA) found.push(`has words at ${least.toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1`)
+    else if (under > (isVideo ? BAR_APART_PER_THOUSAND : 0)) found.push(`has ${under.toFixed(2)} in a thousand of its bar under ${CONTRAST_AAA}:1 with its words`)
   }
   return found
 }
@@ -200,29 +202,34 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   const barPixels = barWidth * (bottom - top)
   /** Where one of the bar's pixels is in the frame. @param {number} n its number in the bar */
   const at = (n) => 4 * ((top + Math.floor(n / barWidth)) * width + left + (n % barWidth))
-  /** The value of each channel that a share of some places are at or under: at a half, the middle one. @param {readonly number[]} places @param {number} share @returns {Rgba} */
-  const valueAt = (places, share) => {
+  /** The middle value of each channel at some places. @param {readonly number[]} places @returns {Rgba} */
+  const middle = (places) => {
     /** @param {number} channel */
     const of = (channel) => {
       const seen = new Uint32Array(256)
       for (const i of places) seen[pixels[i + channel] ?? 0] = (seen[pixels[i + channel] ?? 0] ?? 0) + 1
       let passed = 0
-      return Math.max(0, seen.findIndex((count) => (passed += count) > places.length * share))
+      return Math.max(0, seen.findIndex((count) => (passed += count) > places.length / 2))
     }
     return [of(0), of(1), of(2), of(3)]
   }
   // Where each row's letters should be, wholly covered: told by the style and not by the file, so a mark elsewhere is no word.
   const letters = rows.map((row) => Array.from(row).flatMap((cover, n) => (cover === 255 ? [at(n)] : [])))
   const lettered = letters.flat()
-  const word = valueAt(lettered, 1 / 2)
+  const word = middle(lettered)
   /** How many in a thousand of some places read apart from their middle, none to read being all of them. @param {readonly number[]} places @param {Rgba} from */
   const apartIn = (places, from) => (places.length === 0 ? 1 : places.filter((i) => from.some((value, channel) => Math.abs((pixels[i + channel] ?? 0) - value) > middleTolerance)).length / places.length) * 1000
   const white = lettered.filter((i) => Math.min(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0) >= 240 && (pixels[i + 3] ?? 0) >= 249).length
   /** The bar itself: every pixel of it no letter touches, beside the letters and at its edge as well. @type {number[]} */
   const ground = []
   for (let n = 0; n < barPixels; n += 1) if (rows.every((row) => row[n] === 0)) ground.push(at(n))
-  const own = valueAt(ground, 1 / 2)
-  const palest = valueAt(ground, 999 / 1000)
+  const own = middle(ground)
+  /** Each colour of it, its channels together, and how many pixels have it. @type {Map<number, number>} */
+  const colours = new Map()
+  for (const i of ground) {
+    const colour = (((pixels[i] ?? 0) * 256 + (pixels[i + 1] ?? 0)) * 256 + (pixels[i + 2] ?? 0)) * 256 + (pixels[i + 3] ?? 0)
+    colours.set(colour, (colours.get(colour) ?? 0) + 1)
+  }
   // A letter over the bar is more opaque than it, never less, so a hole shows wherever it is.
   let barLeast = 255
   for (let n = 0; n < barPixels; n += 1) barLeast = Math.min(barLeast, pixels[at(n) + 3] ?? 0)
@@ -232,7 +239,7 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
     faint: (faint / ((wholeRight - wholeLeft) * (wholeBottom - wholeTop))) * 1000,
     bar: own,
     barApart: apartIn(ground, own),
-    barWorst: [palest[0], palest[1], palest[2], valueAt(ground, 1 / 1000)[3]],
+    barColours: Array.from(colours, ([colour, count]) => [[Math.floor(colour / 256 ** 3), Math.floor(colour / 256 ** 2) % 256, Math.floor(colour / 256) % 256, colour % 256], (count / ground.length) * 1000]),
     barLeast,
     word,
     words: (white / barPixels) * 1000,

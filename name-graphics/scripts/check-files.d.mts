@@ -11,7 +11,7 @@ export interface FrameReading {
   readonly faint: number
   readonly bar: Rgba
   readonly barApart: number
-  readonly barWorst: Rgba
+  readonly barColours: readonly (readonly [Rgba, number])[]
   readonly barLeast: number
   readonly word: Rgba
   readonly words: number

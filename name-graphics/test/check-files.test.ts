@@ -15,7 +15,7 @@ const STYLE = first
 const UHD = { width: 3840, height: 2160 }
 const WHITE = [255, 255, 255, 255] as const
 /** A frame as decoded, the bar this opaque and the words as far shown as it is. */
-const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], barApart: 0, barWorst: [22, 22, 22, alpha], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], words: 20, apart: 7 })
+const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], barApart: 0, barColours: [[[22, 22, 22, alpha], 1000]], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], words: 20, apart: 7 })
 const VIDEO: FileReading = {
   ...UHD,
   container: 'WebM',
@@ -142,10 +142,16 @@ describe('a file read pixel by pixel', () => {
 
   // Codex's cases of its third read, each within a video's allowance for ripples but for how much of the bar it takes.
   it.each([
-    ['a third of its bar thin enough to lose 7:1', (x: number, y: number, cover: number): Pixel => (cover === 0 && x < BAR.width / 3 ? [22, 22, 22, 230] : good(x, y, cover)), 'at 6.76:1'],
+    ['a third of its bar thin enough to lose 7:1', (x: number, y: number, cover: number): Pixel => (cover === 0 && x < BAR.width / 3 ? [22, 22, 22, 230] : good(x, y, cover)), 'of its bar under 7:1'],
     ['a white stripe along the top of its bar', (x: number, y: number, cover: number): Pixel => (y === 0 ? [255, 255, 255, 242] : good(x, y, cover)), 'of its bar apart from the rest'],
+    // Of its fourth: two kinds of pixel, each too few by itself, each under 7:1 by its own colour and opacity together.
+    ['two small places in its bar thin or pale enough to lose 7:1', (x: number, y: number, cover: number): Pixel => (y === 1 && x < 12 ? (x < 6 ? [22, 22, 22, 230] : [30, 30, 30, 232]) : good(x, y, cover)), 'of its bar under 7:1'],
   ])('fails a video with %s', (_, drawn, fault) => {
     expect(faultsOf(drawn, true)).toContainEqual(expect.stringContaining(fault))
+  })
+
+  it('passes a video with a few places thinner and a few paler, each over 7:1', () => {
+    expect(faultsOf((x, y, cover) => (y === 1 && x < 16 ? (x < 8 ? [22, 22, 22, 232] : [30, 30, 30, 242]) : good(x, y, cover)), true)).toEqual([])
   })
 })
 
