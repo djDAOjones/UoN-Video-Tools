@@ -24,6 +24,15 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-24 — VH-264 — He keeps the statements' new date and the three boundary choices
+
+**Decision:** At 23:08 in the chat "Questions needing answers": asked whether the statements' "last updated" date of 24 December is right, "Yes, 24 December"; asked whether to keep eight small choices, three of them about which parts of the Finisher's code may use which others, "Keep them all". VH-264.A1 and VH-250.A16, A17 and A18 stand. Because, as he was told, the statements did change that day, and each choice has a note on how to change it back.
+**Rationale:** Recorded under PLAN-41; the parent's 2026-12-24 — PLAN-40 gives the question on the eight whole. The date's, whole: "When the sentence in the Finisher's two accessibility statements was corrected, the builder also changed their "last updated" dates to 24 December 2026. You were only asked about the sentence. Is the new date right?" He answered "Yes, 24 December (Recommended)", told of it: "The statements did change that day, so the date is accurate." The other was "No, put the old dates back". He was told what the boundary choices are about, not each one's wording. VH-264.A1 stood only in VH-264's Notes, where the checker does not look, so it is written here to be named.
+**Assumption:** VH-264.A1 — both statements' last updated date moves to 2026-12-24, as VH-254 moved it for a changed address, though the owner was asked only about the sentence — undo: put back 2026-12-02 and 2026-12-04 in `src/config/accessibility.ts`.
+**Reviewed:** VH-250.A16, VH-250.A17, VH-250.A18, VH-264.A1
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VH-265 — The focus check measures a wrapped link as the parent's does
 
 **Decision:** `tests/a11y/helpers.ts` takes the parent's correction of what 2.4.13 asks of a link over several lines, byte for byte. Because the owner's "Yes, correct the test" of 2026-12-24 is for all four copies.
