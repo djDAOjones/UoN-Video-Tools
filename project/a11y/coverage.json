@@ -60,7 +60,7 @@
     },
     "hover-focus-content": {
       "state": "absent",
-      "evidence": "lobby/Lobby.tsx shows no content on hover or focus: no title attribute or tooltip; the :hover rules of lobby/lobby.css change only a tile's border, background and underline; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) shows nothing on hover or focus either: no title attribute or tooltip, its help tips open by a press alone, its buttons change only their colours, and its skip link, drawn when focused, is the control itself"
+      "evidence": "lobby/Lobby.tsx shows no content on hover or focus: no title attribute or tooltip; the :hover rules of lobby/lobby.css change only a tile's border, background and underline and a button's border and background; the page kit's proof page (shared/gallery/gallery.tsx, UVT-25) shows nothing on hover or focus either: no tooltip, and no title attribute but the empty one Carbon puts on a checkbox's label, its help tips open by a press alone, its controls change only how they themselves look, such as their colours and their focus outline, and its skip link, drawn when focused, is the control itself"
     },
     "keyboard-shortcuts": {
       "state": "absent",
