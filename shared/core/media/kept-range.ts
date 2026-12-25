@@ -133,20 +133,28 @@ export interface FrameSpan {
   readonly durationSeconds: number
 }
 
+/** The decimals a typed time is read to when its rounding is undone: billionths, {@link TIME_ROUNDING_SECONDS}. */
+const TYPED_TIME_DECIMALS = 9
+
 /**
- * Whether a cut is the moment a frame starts, but for what floating point
- * loses (UVT-57). `1:40.02` is read as 60 + 40.02, 100.02000000000001, a hair
- * after the frame that starts at 100.02.
+ * Whether a cut is the moment a frame starts, but for what floating point lost
+ * in adding its minutes to its seconds (UVT-57). `1:40.02` is read as
+ * 60 + 40.02, 100.02000000000001, a hair after the frame that starts at 100.02.
  *
- * A sum of minutes and seconds is out by at most one `Number.EPSILON` of
- * itself, half in reading its seconds and half in adding them; a frame's start,
- * its ticks divided by its clock, by at most half of one. Two of them hold both
- * and one rounding more. No wider: a cut 0.8 ns inside a frame is truly inside
- * it, and the frame is kept (Codex).
+ * The hair is undone, not allowed for: the cut is read again as the decimal it
+ * was typed as, and must then be the frame's start to the last digit, as the
+ * same time typed in seconds would be. Any allowance, however small, would take
+ * in a frame that starts truly that near to a cut inside it (Codex). The sum is
+ * out by half a unit in its last place, its seconds and the frame's start by at
+ * most half each, so by one unit once rounded: at most `Number.EPSILON` of the
+ * time. A decimal further off than that is not what was typed.
  */
 function isFrameStart(cutSeconds: number, frame: FrameSpan): boolean {
-  const lostSeconds = Math.min(2 * Number.EPSILON * cutSeconds, TIME_ROUNDING_SECONDS)
-  return Math.abs(cutSeconds - frame.timestampSeconds) <= lostSeconds
+  const typedSeconds = Number(cutSeconds.toFixed(TYPED_TIME_DECIMALS))
+  return (
+    typedSeconds === frame.timestampSeconds &&
+    Math.abs(typedSeconds - cutSeconds) <= Number.EPSILON * cutSeconds
+  )
 }
 
 /**

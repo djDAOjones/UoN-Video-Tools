@@ -250,19 +250,17 @@ describe('a cut typed as minutes and seconds, on frames (UVT-57)', () => {
     expect(snappedStart(typedStart, at)).toBe(start)
   })
 
-  it('reads every hundredth in ten hours as the frame it names, at 50 frames a second', () => {
-    for (let hour = 0; hour < 10; hour++) {
-      for (let minute = hour === 0 ? 1 : 0; minute < 60; minute++) {
-        for (let index = 0; index < 60 * 50; index++) {
-          const atFrame = ((hour * 60 + minute) * 60 * 50 + index) / 50
-          const sum = (hour * 60 + minute) * 60 + Number((index / 50).toFixed(2))
-          if (sum === atFrame) continue
-          const at = { timestampSeconds: atFrame, durationSeconds: 0.02 }
-          expect(snapKeptRangeToFrames({ startSeconds: sum, endSeconds: sum }, at, at)).toEqual({
-            startSeconds: atFrame,
-            endSeconds: atFrame,
-          })
-        }
+  it('reads every hundredth of a second in ten hours as the frame that starts there', () => {
+    for (let minute = 1; minute < 10 * 60; minute++) {
+      for (let hundredths = 0; hundredths < 60 * 100; hundredths++) {
+        const sum = typed(minute, Number((hundredths / 100).toFixed(2)))
+        const frameStart = (minute * 60 * 100 + hundredths) / 100
+        if (sum === frameStart) continue
+        const at = { timestampSeconds: frameStart, durationSeconds: 0.01 }
+        expect(snapKeptRangeToFrames({ startSeconds: sum, endSeconds: sum }, at, at)).toEqual({
+          startSeconds: frameStart,
+          endSeconds: frameStart,
+        })
       }
     }
   })
@@ -276,6 +274,25 @@ describe('a cut typed as minutes and seconds, on frames (UVT-57)', () => {
     expect(end).toBeCloseTo(3.04, 6)
     // And a tick apart at a picture's usual finest clock, a millionth of a second.
     expect(snappedEnd(100.02, { timestampSeconds: 100.019999, durationSeconds: 0.02 })).toBeCloseTo(100.039999, 9)
+  })
+
+  it('leaves a cut typed in seconds alone hours in, where a frame starts three units of the last place away (Codex)', () => {
+    // A clock of 2,000,000,001 a second, near the finest a file can name.
+    const clock = 2_000_000_001
+    const frame = (index: number): FrameSpan => ({
+      timestampSeconds: (60_014_400 + (index - 1) * 40_000_000) / clock,
+      durationSeconds: 40_000_000 / clock,
+    })
+    const last = frame(720_000)
+    expect(14400.01 - last.timestampSeconds).toBeGreaterThan(0)
+    expect(14400.01 - last.timestampSeconds).toBeLessThan(2 * Number.EPSILON * 14400.01)
+    expect(snappedEnd(14400.01, last)).toBe(last.timestampSeconds + last.durationSeconds)
+    // The same at a start: the frame before is the one showing, and is kept.
+    const next = frame(719_999)
+    expect(next.timestampSeconds).toBeGreaterThan(14399.99)
+    const range = { startSeconds: 14399.99, endSeconds: 14410 }
+    expect(snapKeptRangeToFrames(range, next, null).startSeconds).toBe(14399.99)
+    expect(snapKeptRangeToFrames(range, frame(719_998), null).startSeconds).toBe(frame(719_998).timestampSeconds)
   })
 
   it('cuts the sound where the picture ends, so both keep the same moment', () => {
