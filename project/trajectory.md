@@ -15,7 +15,7 @@
 
 ## The gate's speed — the owner's word of 2026-12-23
 
-- UVT-52 — the root's accessibility tests run four at once, the same 695 tests and rows: its job on GitHub, stopped twice at its 20-minute cap, takes 7 and a half (2026-12-25) — see decisions
+- UVT-52 — the root's accessibility tests run four at once, the same 695 tests and rows: its job on GitHub, stopped twice at its 20-minute cap, took 7 and a half with them (2026-12-25) — see decisions
 
 ## The shared base — the owner's word of 2026-12-24
 

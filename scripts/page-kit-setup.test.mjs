@@ -21,7 +21,7 @@ import { chromium } from 'playwright-core'
 import { DEFAULT_BASE, serveLobby } from './serve-lobby.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
-/** How long a busy page is held: past the heading's 5 s. */
+/** How long a busy page is held: past the heading's 5 s and the panel's 2 s. */
 const HELD_MILLISECONDS = 6_000
 /** Run in the page: its one thread taken for that long. */
 const HOLD = `{ const end = performance.now() + ${HELD_MILLISECONDS}; while (performance.now() < end); }`
@@ -156,6 +156,11 @@ describe("the page kit's states, a panel opened by its address", () => {
     await page.addInitScript({
       content: `Object.defineProperty(HTMLDetailsElement.prototype, 'open', { get() { return this.hasAttribute('open') }, set() {} })`,
     })
+    await assert.rejects(openPanel(), /the address did not open the panel/)
+  })
+
+  it('never pass a panel whose page takes longer than its 2 s to open it', async () => {
+    await page.addInitScript({ content: `addEventListener('hashchange', () => { ${HOLD} }, { once: true })` })
     await assert.rejects(openPanel(), /the address did not open the panel/)
   })
 
