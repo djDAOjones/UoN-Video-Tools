@@ -14,6 +14,7 @@
  * A probe is a file only the compiler is told of; nothing is written.
  */
 
+import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { matchesGlob, relative, resolve, sep } from 'node:path'
 import ts from 'typescript'
@@ -148,15 +149,10 @@ describe('Vitest', () => {
     include.some((glob) => matchesGlob(path, glob)) && !exclude.some((glob) => matchesGlob(path, glob))
 
   it('runs every test file of this folder and of the shared code it takes', () => {
-    // Left out: what .gitignore names (installed, built, archived, the owner's media) and the dot folders.
-    const ours = readdirSync(ROOT, { withFileTypes: true }).filter(
-      ({ name }) => !/^(\.|dist(-|$)|(node_modules|build|release|_archive|samples)$)/.test(name),
-    )
-    const beside = ours.filter((entry) => !entry.isDirectory()).map(({ name }) => name)
-    const folders = ours.filter((entry) => entry.isDirectory()).map(({ name }) => name)
-    const tests = [...beside, ...[...folders, '../shared/core', '../shared/media'].flatMap(under)].filter((path) =>
-      /\.test\.tsx?$/.test(path),
-    )
+    // Git's list, new files too, so no name or folder is passed by but what .gitignore keeps out of a commit.
+    const wanted = ['', '../shared/core/', '../shared/media/'].flatMap((at) => [`${at}*.test.ts`, `${at}*.test.tsx`])
+    const list = ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...wanted]
+    const tests = execFileSync('git', list, { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean)
     expect(tests).toContain('test/typescript-projects.test.ts')
     expect(tests).toContain('../shared/core/audio/limiter.test.ts')
     expect(tests.filter((path) => !runs(path))).toEqual([])
