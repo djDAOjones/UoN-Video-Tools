@@ -653,7 +653,7 @@ async function endOfPage(page: Page) {
     const w = window as unknown as { __a11yTab: boolean | null; __a11yLeft: boolean };
     if (w.__a11yTab !== false || w.__a11yLeft) return false;
     const modals = [...document.querySelectorAll('dialog:modal')];
-    const order = [...document.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]')]
+    const order = [...document.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]')]
       .filter((e) => e.tabIndex >= 0 && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
       .filter((e) => !modals.length || modals.some((m) => m.contains(e)))
       .map((e, i) => ({ e, k: e.tabIndex > 0 ? e.tabIndex : Infinity, i })).sort((a, b) => (a.k - b.k) || (a.i - b.i));
@@ -667,7 +667,8 @@ async function endOfPage(page: Page) {
 // arrows to the rest; one whose arrows a script keeps from an option is not reached. A radio with no name is a group of its own. While a modal dialog holds focus only its controls
 // count; it holds none if focus went anywhere else on the page, or if it has no control, and then every control counts,
 // as they do where the walk ended at the page's end (`left`) with only a script to say the dialog is modal.
-const STOPS = 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+// A control a locked fieldset disables is no stop, whether or not it says so itself.
+const STOPS = 'a[href], button:not(:disabled), input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
 const MODAL = ':is(dialog, [role=dialog], [role=alertdialog])[aria-modal=true]';
 async function stops(page: Page, left: boolean) {
   const { reachable, reached, radios } = await page.evaluate(({ selector, modal }) => {
@@ -693,7 +694,7 @@ async function stops(page: Page, left: boolean) {
     const all = new Set((held ? shown.filter(within) : shown).map(stop));
     const taken = [...all].map((s) => [...now].filter((e) => stop(e) === s)).filter((from) => from.length);
     // The groups Tab reached, for the arrows: where Tab stopped in each, and the options the arrows have reached.
-    const options = w.__a11yOptions = (e: HTMLInputElement) => [...document.querySelectorAll<HTMLInputElement>('input[type=radio]:not([disabled])')].filter((o) => o.name === e.name && o.form === e.form && o.getClientRects().length && getComputedStyle(o).visibility !== 'hidden');
+    const options = w.__a11yOptions = (e: HTMLInputElement) => [...document.querySelectorAll<HTMLInputElement>('input[type=radio]:not(:disabled)')].filter((o) => o.name === e.name && o.form === e.form && o.getClientRects().length && getComputedStyle(o).visibility !== 'hidden');
     w.__a11yNamed = named;
     w.__a11yOn = [...document.querySelectorAll<HTMLInputElement>('input[type=radio]:checked')];
     w.__a11yRadios = taken.filter(([e]) => named(e)).map((from) => ({ from, met: new Set((from as HTMLInputElement[]).map((e) => options(e).indexOf(e))) }));
@@ -702,15 +703,17 @@ async function stops(page: Page, left: boolean) {
   }, { selector: STOPS, modal: left ? 'dialog:modal' : `dialog:modal, ${MODAL}` });
   let kept = 0;
   for (const [i, size] of radios.entries()) {
-    // The arrows are pressed as a person would, each in turn, until every option of the group has had focus.
-    let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.form = g.from[0].form; g.bare = !(window as any).__a11yOn.some((o: HTMLInputElement) => o.name === g.from[0].name && o.form === g.form); if (g.met.size < (window as any).__a11yOptions(g.from[0]).length) g.from[0].focus(); return g.met.size as number; }, i);
+    // The arrows are pressed as a person would, each in turn, until every option of the group has had focus and they have
+    // brought it back to the first: a choice no arrow can undo is a fault too.
+    let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.form = g.from[0].form; g.bare = !(window as any).__a11yOn.some((o: HTMLInputElement) => o.name === g.from[0].name && o.form === g.form); g.start = (window as any).__a11yOptions(g.from[0]).indexOf(g.from[0]); g.from[0].focus(); return 0; }, i);
+    if (size < 2) continue;
     for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) for (let k = 0; k < size && met < size; k++) {
       await page.keyboard.press(key);
-      met = await page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n], at = document.activeElement; if (w.__a11yNamed(at) && (at as HTMLInputElement).name === g.from[0].name && (at as HTMLInputElement).form === g.form) g.met.add(w.__a11yOptions(at).indexOf(at)); return g.met.size as number; }, i);
+      met = await page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n], at = document.activeElement; if (w.__a11yNamed(at) && (at as HTMLInputElement).name === g.from[0].name && (at as HTMLInputElement).form === g.form) { const o = w.__a11yOptions(at).indexOf(at); g.met.add(o); if (o !== g.start) g.away = true; else if (g.away && g.met.size >= w.__a11yOptions(at).length) g.back = true; } return g.back ? g.met.size as number : 0; }, i);
     }
     if (met < size) kept++;
     // Each option that was chosen on the page is chosen again; a group that began with none is left with none.
-    await page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n]; for (const o of w.__a11yOn) if (o.isConnected && !o.checked) o.click(); if (g.bare) for (const o of w.__a11yOptions(g.from[0])) o.checked = false; }, i);
+    await page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n]; for (const o of w.__a11yOn) if (o.isConnected && !o.checked) { o.click(); if (!o.checked) o.checked = true; } if (g.bare) for (const o of w.__a11yOptions(g.from[0])) o.checked = false; }, i);
   }
   return { reachable, reached: reached === null ? null : reached - kept };
 }
