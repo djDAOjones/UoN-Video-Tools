@@ -299,6 +299,35 @@ for (const tool of TOOLS) {
       assert.ok(step.strong >= step.perimeter, `${step.strong} of ${step.perimeter} px`)
     })
 
+    it('asks of pictures cut to a shape in a wrapped link the box they are cut in', async () => {
+      const [step] = await steps(
+        helper.focusStep,
+        `${TILES} .tile { overflow: visible; clip-path: inset(0); } canvas { display: block; }
+        a:focus .tile { outline: 3px solid #000; outline-offset: -3px; }`,
+        `<p><a href="#x" aria-label="Preview"><b class="tile"><canvas></canvas></b> <b class="tile"><canvas></canvas></b></a></p>`,
+      )
+      assert.ok(
+        step.perimeter >= band(88, 60) && step.perimeter < 2 * band(50, 66),
+        `${step.perimeter} px`,
+      )
+      assert.ok(step.strong >= step.perimeter, `${step.strong} of ${step.perimeter} px`)
+    })
+
+    it('asks a link kept wrapped with a badge its style sheet writes for the box round it, as it did', async () => {
+      const [step] = await steps(
+        helper.focusStep,
+        `p { inline-size: 60px; font: 16px/64px sans-serif; } a::after { content: 'MP4'; padding: 12px 8px; background: #ccc; }
+        a:focus::after { box-shadow: inset 0 6px #000; }`,
+        '<p><a href="#x" style="white-space: normal !important">Clip </a></p>',
+      )
+      assert.equal(step.lines.length, 2)
+      assert.equal(step.perimeter, band(step.width, step.height))
+      assert.ok(
+        step.strong > 0 && step.strong < step.perimeter,
+        `${step.strong} of ${step.perimeter} px`,
+      )
+    })
+
     it('asks a link kept wrapped round tiles its style sheet draws for the box round them, as it did', async () => {
       const [step] = await steps(
         helper.focusStep,

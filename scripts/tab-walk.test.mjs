@@ -187,6 +187,13 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         1,
       ],
       [
+        'a radio group whose arrows stop once its second option is chosen',
+        `<div onkeydown="if ((this.querySelector('input').checked ? /Arrow(Up|Left)/ : /Arrow(Down|Right)/).test(event.key)) event.preventDefault()">
+        ${radios('g', 'a')}</div>`,
+        0,
+        1,
+      ],
+      [
         'a radio group whose arrows are stopped, the option Tab reached since replaced',
         `<div onkeydown="if (event.key.startsWith('Arrow')) event.preventDefault()">${radios('g', 'a')}</div>
         <button onfocus="const on = document.querySelector('input'); on.replaceWith(on.cloneNode())">Save</button>`,
