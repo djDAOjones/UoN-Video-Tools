@@ -82,7 +82,7 @@ describe('ReportDialog', () => {
   })
 
   it('says what a press came to before the buttons, in a line that is there and empty from the start', () => {
-    expect(drawn()).toMatch(/<p class="report-status" role="status"><\/p>(<span class="report-room" aria-hidden="true">[^<]*<\/span>)*<\/div><div class="dialog-actions">/)
+    expect(drawn()).toMatch(/<span class="report-status" role="status"><\/span>(<span class="report-room" aria-hidden="true">[^<]*<\/span>)*<\/div><div class="dialog-actions">/)
   })
 
   it('keeps room for each thing it may say, out of sight and out of hearing', () => {

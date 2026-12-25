@@ -20,7 +20,6 @@ import { errorKind } from '../core/error-kind'
 import { reportMailto, reportText } from '../core/problem-report'
 import { Dialog } from './dialog'
 import { Disclosure } from './disclosure'
-import { StatusLine } from './status-line'
 import { TextArea } from './text-area'
 
 /** What the report says, whichever ways of sending it there are. */
@@ -174,11 +173,9 @@ function OpenReport({
       for (const doing of doings) document.removeEventListener(doing, goOn, { capture: true })
     }
   }, [])
-  const saying = useRef<HTMLDivElement>(null)
+  const line = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
-    // The line itself, which stands at the foot of the room kept for it.
-    const line = saying.current?.querySelector<HTMLElement>('[role="status"]')
-    if (outcome !== null && line && !hasGoneOn.current) reveal(line)
+    if (outcome !== null && line.current !== null && !hasGoneOn.current) reveal(line.current)
   }, [outcome])
 
   const written = message === null ? '' : typed
@@ -296,9 +293,12 @@ function OpenReport({
         </Disclosure>
       </Section>
       {/* Room for the longest of what may be said, kept from the start: a line that grew would move the buttons under it,
-          perhaps from under a press or out of view, whenever the clipboard answered. */}
-      <div ref={saying} className="report-outcome">
-        <StatusLine className="report-status" says={(outcome && said[outcome]) ?? ''} />
+          perhaps from under a press or out of view, whenever the clipboard answered. The line is a span as its room is, not the kit's `StatusLine`, a paragraph,
+          to which a reader's own spacing gives a margin the room would not have. */}
+      <div className="report-outcome">
+        <span ref={line} className="report-status" role="status">
+          {(outcome && said[outcome]) ?? ''}
+        </span>
         {Object.entries(said).map(([each, itsWords]) => (
           <span key={each} className="report-room" aria-hidden="true">
             {itsWords}
