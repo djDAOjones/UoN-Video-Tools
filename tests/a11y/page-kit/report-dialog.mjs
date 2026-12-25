@@ -422,9 +422,21 @@ export const reportDialog = ({ path, setup, tabKey, focused, same }) => ({
         const byPress = [pressedAt, await scrolled(), (await copies(page)).length];
         await page.mouse.up();
         byPress.push(wasOpen, await page.locator(PANEL).evaluate((panel) => panel.open));
-        const evidence = JSON.stringify({ cuts, byKey, byPress });
+        // Nor does what is said move anything by taking room of its own: the dialog and each button stay as they were, the
+        // last one too, whatever the window's height.
+        await page.setViewportSize({ width: 320, height: 800 });
+        await standIn(page, 'late');
+        await page.locator(button(COPY)).click();
+        await page.locator(button(CLOSE)).focus();
+        const places = () => page.locator(`${DIALOG}, .dialog-actions button`).evaluateAll((all) => all.map((each) => { const r = each.getBoundingClientRect(); return [r.top, r.bottom]; }));
+        const before = await places();
+        await page.evaluate(() => window.__copies[0].reject());
+        await waitToSay(page, NOT_COPIED);
+        await settled(page);
+        const byRoom = [before, await places()];
+        const evidence = JSON.stringify({ cuts, byKey, byPress, byRoom });
         record('2.4.3', cuts.every(([, pressed], i) => pressed.is === [EMAIL, COPY][i].slice(0, 20)) && byKey[0] === LABEL, `focus stays on the button pressed, or where the person has gone on to: ${evidence}`);
-        expect(byKey[1] === byKey[2] && byKey[3] === 1 && byPress[0] === byPress[1] && byPress[2] === 1 && byPress[3] && !byPress[4], `a late answer moves nothing, and the press it came under does its work: ${evidence}`).toBe(true);
+        expect(byKey[1] === byKey[2] && byKey[3] === 1 && byPress[0] === byPress[1] && byPress[2] === 1 && byPress[3] && !byPress[4] && byRoom[0].length === 4 && same(byRoom[0], byRoom[1]), `a late answer moves nothing, and the press it came under does its work: ${evidence}`).toBe(true);
         expect(cuts.flat().every(({ above, below }) => above + below === 0), `what was said and the button pressed are whole in view: ${evidence}`).toBe(true);
       },
     },

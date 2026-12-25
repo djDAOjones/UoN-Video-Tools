@@ -15,13 +15,20 @@
     background: var(--layer-02);
   }
 
-  .report-status {
+  // What a press came to, drawn over the room each of its outcomes would take, so nothing moves as it is said.
+  .report-outcome {
+    display: grid;
+    margin-block-start: var(--spacing-05);
+  }
+
+  .report-outcome > p {
+    grid-area: 1 / 1;
     max-inline-size: var(--measure);
     margin: 0;
     line-height: var(--line-height-body);
   }
 
-  .report-status:not(:empty) {
-    margin-block-start: var(--spacing-05);
+  .report-room {
+    visibility: hidden;
   }
 }

@@ -102,8 +102,7 @@ const followLink = (url: string) => {
 
 /**
  * Brings what was just said wholly into view in its dialog, by the least
- * scroll: in a short window its words push the button pressed down, or stand
- * above the part in view. The control the keys are on wins where the two do
+ * scroll: in a short window they may stand above the part in view. The control the keys are on wins where the two do
  * not fit (2.4.12).
  */
 const reveal = (said: HTMLElement) => {
@@ -224,7 +223,11 @@ function OpenReport({
     if (edits.current === mine) say(ended)
   }
 
-  const said = { copied: words.copied, couldNotCopy: words.couldNotCopy, opened: email?.opened, openedShort: email?.openedShort, tooLong: email?.tooLong }
+  const said: Readonly<Partial<Record<Outcome, string>>> = {
+    copied: words.copied,
+    couldNotCopy: words.couldNotCopy,
+    ...(email && { opened: email.opened, openedShort: email.openedShort, tooLong: email.tooLong }),
+  }
   return (
     <Dialog
       isOpen={isOpen}
@@ -290,8 +293,15 @@ function OpenReport({
           )}
         </Disclosure>
       </Section>
-      <div ref={saying}>
+      {/* Room for the longest of what may be said, kept from the start: a line that grew would move the buttons under it,
+          perhaps from under a press or out of view, whenever the clipboard answered. */}
+      <div ref={saying} className="report-outcome">
         <StatusLine className="report-status" says={(outcome && said[outcome]) ?? ''} />
+        {Object.entries(said).map(([each, itsWords]) => (
+          <p key={each} className="report-room" aria-hidden="true">
+            {itsWords}
+          </p>
+        ))}
       </div>
     </Dialog>
   )
