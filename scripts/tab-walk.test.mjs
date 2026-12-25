@@ -270,6 +270,41 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       })
     }
 
+    // A script that keeps Tab, as `HOLD` does, or gives focus straight back as it goes.
+    const HOLD = `onkeydown="if (event.key === 'Tab') event.preventDefault()"`
+    for (const [name, body, stop] of [
+      ['a radio group alone on its page, which keeps Tab and lets the arrows go', `<div ${HOLD}>${radios('g', 'a')}</div>`, 'input:0'],
+      ['the one button of a page, which keeps Tab', `<button id="one" ${HOLD}>1</button>`, '#one'],
+      ['the one button of a page, which takes focus back as it goes', '<button id="one" onblur="this.focus()">1</button>', '#one'],
+      [
+        'the one button of a page, whose script keeps Tab before anything else hears of it',
+        `<button id="one">1</button><script>document.querySelector('#one').focus(); addEventListener('keydown', (e) => {
+          if (e.key !== 'Tab') return
+          e.preventDefault()
+          e.stopImmediatePropagation()
+        }, true)</script>`,
+        '#one',
+      ],
+    ]) {
+      it(`is held by ${name}`, async () => {
+        const { steps, trapped } = await walk(String(body))
+        assert.equal(steps.at(-1).el, stop)
+        assert.equal(trapped, true)
+      })
+    }
+
+    for (const [name, body] of [
+      ['a date, whose parts Tab goes through one by one', '<input type="date" aria-label="Day">'],
+      ['a page in a page, with controls of its own', `<iframe title="Inside" srcdoc='${THREE}'></iframe>`],
+      ['the one control of a dialog its page’s script keeps modal', scripted('<button>Close</button>')],
+      ['the one radio group of a dialog that keeps Tab', `<dialog ${HOLD}>${radios('g', 'a')}</dialog>${MODAL}`],
+    ]) {
+      it(`is not held by ${name}`, async () => {
+        const { trapped } = await walk(String(body))
+        assert.equal(trapped, false)
+      })
+    }
+
     it('stops at the option that is checked', async () => {
       const { steps } = await walk(radios('g', 'b'))
       assert.deepEqual(
@@ -294,6 +329,33 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         '#three',
         '#two',
       ])
+    })
+
+    describe('and the focus of a radio group’s options', () => {
+      /** Three options, each with an id of its own. @param {string} style @param {string} [more] on the group */
+      const group = (style, more = '') => `<style>input:focus { outline: 3px solid black } ${style}</style><div ${more}>${['a', 'b', 'c']
+        .map((v) => `<label><input type="radio" name="g" id="${v}" ${v === 'a' ? 'checked' : ''}>${v}</label>`)
+        .join('<br>')}</div>`
+      /** @param {string} body */
+      const seen = async (body) => {
+        const { evidence, reached, reachable } = await walk(body)
+        const drawn = Object.fromEntries(evidence.map((/** @type {{ el: string, visible: boolean }} */ e) => [e.el, e.visible]))
+        return { steps: evidence.length, drawn, reached, reachable }
+      }
+
+      it('is looked at on each, those only the arrows reach with them, once', async () => {
+        assert.deepEqual(await seen(group('')), { steps: 3, drawn: { '#a': true, '#b': true, '#c': true }, reached: 1, reachable: 1 })
+      })
+
+      it('fails where one option alone shows none', async () => {
+        const { drawn } = await seen(group('#b:focus { outline: none }'))
+        assert.deepEqual(drawn, { '#a': true, '#b': false, '#c': true })
+      })
+
+      it('is looked at on each where the page draws an option again as focus leaves it', async () => {
+        const again = `onfocusout="const was = event.target; if (event.relatedTarget === null) was.replaceWith(was.cloneNode())"`
+        assert.deepEqual(await seen(group('', again)), { steps: 3, drawn: { '#a': true, '#b': true, '#c': true }, reached: 1, reachable: 1 })
+      })
     })
   })
 }
