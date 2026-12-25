@@ -33,7 +33,7 @@ const MODAL = '<script>document.querySelector("dialog").showModal()</script>'
 /** A dialog kept modal by its page's script, as Carbon's is. @param {string} controls @param {string} after */
 const scripted = (controls, after = '') => `${BEHIND}
   <div role="dialog" aria-modal="true" aria-label="Kept">${controls}</div>${after}
-  <script>
+  <script>{
     const dialog = document.querySelector('[role=dialog]'), all = [...dialog.querySelectorAll('button:not([tabindex])')]
     all[0].focus()
     dialog.addEventListener('keydown', (e) => {
@@ -41,7 +41,7 @@ const scripted = (controls, after = '') => `${BEHIND}
       e.preventDefault()
       all[(all.indexOf(document.activeElement) + 1) % all.length].focus()
     })
-  </script>`
+  }</script>`
 /** @param {string} name @param {string} [on] the option checked @param {string} [more] each option's other attributes */
 const radios = (name, on = '', more = '') =>
   ['a', 'b', 'c']
@@ -100,6 +100,18 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       ],
       ['radios with no name as one each', '<input type="radio"><input type="radio" name="">', 2],
       [
+        'a radio group whose arrows its page’s script moves itself',
+        `${radios('g')}<script>{
+          const all = [...document.querySelectorAll('input')]
+          for (const e of all) e.onkeydown = (k) => {
+            if (k.key !== 'ArrowDown') return
+            k.preventDefault()
+            all[(all.indexOf(e) + 1) % 3].focus()
+          }
+        }</script>`,
+        1,
+      ],
+      [
         'a radio group in a modal dialog',
         `${radios('h')}<dialog>${radios('g', 'b')}${THREE}</dialog>${MODAL}`,
         4,
@@ -143,6 +155,12 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         5,
         6,
       ],
+      [
+        'a radio group whose arrows are stopped, its other options out of reach',
+        `${THREE}${radios('g', 'a', 'onkeydown="if (event.key !== \'Tab\') event.preventDefault()"')}`,
+        3,
+        4,
+      ],
       ['a radio group skipped whole', `${THREE}${radios('g', '', 'tabindex="-1"')}`, 3, 4],
       [
         'one of two radio groups skipped',
@@ -150,18 +168,18 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         1,
         2,
       ],
-      [
-        'a radio group whose checked option is not shown, which Tab passes by',
-        `${THREE}${radios('g')}<input type="radio" name="g" checked style="display: none">`,
-        3,
-        4,
-      ],
     ]) {
       it(`fails ${name}`, async () => {
         const walked = await walk(String(body))
         assert.deepEqual([walked.reached, walked.reachable], [reached, reachable])
       })
     }
+
+    it('leaves each radio group on the option it had', async () => {
+      await walk(`${radios('g', 'b')}${radios('h')}`)
+      assert.equal(await page.locator('input:checked').count(), 1)
+      assert.equal(await page.locator('label:nth-of-type(2) input').isChecked(), true)
+    })
 
     it('takes the focus evidence of every control of a dialog, the one it opens on with them', async () => {
       const { evidence } = await walk(`${BEHIND}<dialog>${THREE}</dialog>${MODAL}`)

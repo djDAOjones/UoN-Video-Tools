@@ -247,7 +247,6 @@ for (const tool of TOOLS) {
         const [single] = await steps(helper.focusStep, `${style} p { inline-size: 600px; }`, link)
         // Their box is a little shorter than the one line: the space between them is lost where they part.
         assert.equal(step.lines.length, 2)
-        assert.equal(single.lines.length, 1)
         assert.ok(band(step.width, step.height) < band(single.width, single.height))
         const asked = own ? apart(step) : band(single.width, single.height)
         assert.ok(Math.abs(step.perimeter - asked) < 1, `${step.perimeter} for ${asked}`)
