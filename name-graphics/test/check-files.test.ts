@@ -16,7 +16,7 @@ const STYLE = first
 const UHD = { width: 3840, height: 2160 }
 const WHITE = [255, 255, 255, 255] as const
 /** A frame as decoded, the bar this opaque and the words as far shown as it is. */
-const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], word: [255, 255, 255, Math.round((alpha / 242) * 255)], words: 20, apart: 7 })
+const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], barApart: 0, barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], words: 20, apart: 7 })
 const VIDEO: FileReading = {
   ...UHD,
   container: 'WebM',
@@ -127,4 +127,24 @@ describe('a still read pixel by pixel', () => {
     const gone = Math.floor((STYLE.baselinesPx[3][missing] ?? 0) * SCALE)
     expect(faultsOf((x, y, cover) => good(x, y, y < gone && y >= gone - 4 ? 0 : cover))).toEqual([expect.stringContaining('pixels apart')])
   })
+
+  // C4 of the same audit: the words read as they should, and the bar at its right end.
+  it('fails with the left half of its bar missing', () => {
+    expect(faultsOf((x, y, cover) => (cover < 255 && x < BAR.width / 2 ? CLEAR : good(x, y, cover))).join()).toContain('has a hole in its bar')
+  })
+
+  it.each([
+    ['a hole in its bar', CLEAR, 'has a hole in its bar'],
+    ['a paler place in its bar', [60, 60, 60, 242] as const, 'of its bar apart from the rest'],
+  ])('fails with %s', (_, colour, fault) => {
+    const y = Math.floor(STYLE.baselinesPx[3][0] * SCALE) - 2
+    expect(faultsOf((x, down, cover) => (down === y && x === 100 ? colour : good(x, down, cover)))).toContainEqual(expect.stringContaining(fault))
+  })
+})
+
+it('fails a video with a hole in its bar, which its ripples never make', () => {
+  expect(videoFrame('held', { barLeast: 230, barApart: 0.05 })).toEqual([])
+  // Codex's case: a hole so near a letter that the bar is not read there for its colour.
+  expect(videoFrame('held', { barLeast: 0 })).toEqual([expect.stringContaining('has a hole in its bar')])
+  expect(videoFrame('rising', { bar: [22, 22, 22, 121], barLeast: 121, word: [255, 255, 255, 128], barApart: 40 })).toEqual([expect.stringContaining('of its bar apart from the rest')])
 })
