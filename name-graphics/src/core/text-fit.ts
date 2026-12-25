@@ -141,18 +141,27 @@ const cutsOf = (text: string): string[] => {
 /**
  * The end of a row that does not fit: the words after the last that does, or,
  * where not even the first fits, the characters. Words are measured whole,
- * since a joined letter can be wider while its word is unfinished. Cut only
+ * since a joined letter can be wider while its word is unfinished. A space is
+ * a break between them whatever is joined to it: a mark or a joiner after it
+ * is one character with it (UAX #29, GB9) and is kept with the word it
+ * stands before; so is a sign before it that joins to what follows (GB9b),
+ * which ends the word before. Cut only
  * between whole characters as a reader sees them, never inside a joined
  * letter, an accented one or an emoji.
  */
 function overOf(text: string, fits: (start: string) => boolean): string {
   const characters = cutsOf(text)
   const startOf = (length: number): string => characters.slice(0, length).join('')
-  const spaces = characters.flatMap((character, index) => (character === ' ' ? [index] : []))
-  const words = mostThatFits(spaces.length, (many) => fits(startOf(spaces[many - 1] ?? 0)))
-  const space = spaces[words - 1]
-  if (space !== undefined) return characters.slice(space + 1).join('')
-  const firstWord = spaces[0] ?? characters.length
+  /** Each break: where the word before it ends, and where what is said of the words after it starts; a space alone is in neither. */
+  const breaks = characters.flatMap((character, index) => {
+    if (character === ' ') return [{ end: index, next: index + 1 }]
+    if (character.startsWith(' ')) return [{ end: index, next: index }]
+    return character.includes(' ') ? [{ end: index + 1, next: index + 1 }] : []
+  })
+  const words = mostThatFits(breaks.length, (many) => fits(startOf(breaks[many - 1]?.end ?? 0)))
+  const next = breaks[words - 1]?.next
+  if (next !== undefined) return characters.slice(next).join('')
+  const firstWord = breaks[0]?.end ?? characters.length
   return characters.slice(mostThatFits(firstWord - 1, (many) => fits(startOf(many)))).join('')
 }
 

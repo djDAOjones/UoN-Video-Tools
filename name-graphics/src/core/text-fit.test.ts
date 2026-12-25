@@ -204,6 +204,16 @@ describe('text too long for the style', () => {
     expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} \u200dx`)).toMatchObject({ problems: [{ over: ' \u200dx' }] })
   })
 
+  it('breaks between words at a space with something joined to it, as at a space alone', () => {
+    // A3 of Codex's audit, 2026-12-25: a mark or a joiner after a space is one character with it (UAX #29, GB9).
+    const wide = 'M'.repeat(NAME_ROOM)
+    for (const joined of ['\u200d', '\u0301', '\ufe0f', '\u200d\u200b'])
+      expect(fit(`Jo Bell ${joined}${wide}`)).toMatchObject({ problems: [{ over: ` ${joined}${wide}` }] })
+    // A number sign written before what it counts takes the space after it as its own (GB9b).
+    expect(fit(`Jo Bell\u0600 ${wide}`)).toMatchObject({ problems: [{ over: wide }] })
+    expect(fit(`Jo Bell \u0600 ${wide}`)).toMatchObject({ problems: [{ over: wide }] })
+  })
+
   it('fits to the last pixel either way a row runs', () => {
     const room = STYLE.inkRightPx - STYLE.textStartPx
     const back = STYLE.textStartPx - STYLE.inkLeftPx
