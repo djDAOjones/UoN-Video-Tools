@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url'
 import { compile, compileString } from 'sass'
 import { describe, expect, it } from 'vitest'
 
+import { contrast, packTokens, resolve, tokensOf, withoutComments, type PackTokens } from '../../shared/brand/pack-tokens'
 import { NEUTRAL, packIds } from '../../shared/brand/packs.mjs'
 
 const folder = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -116,16 +117,88 @@ function declarations(css: string): Declaration[] {
 }
 
 /**
- * The Carbon tokens the page's components draw with, and the pack's role each
- * must be, pinned here apart from the theme: the page's ground and text
- * (Carbon's reset on body), and the skip link focused — its ground, its text
- * and its border (Carbon's UI shell header module).
+ * The Carbon tokens the page takes from the pack, and the pack's role each
+ * must be, pinned here apart from the theme, so that one taken for another,
+ * though a colour role too, is found (VNG-24): the whole of the theme's map.
+ * The pairs they make are measured by `../shared/brand/contrast.test.ts`, and
+ * by `PAIRS` below.
  */
 const DRAWN: Record<string, string> = {
   background: '--layer-00',
+  'layer-01': '--layer-01',
+  'layer-02': '--layer-02',
+  'layer-03': '--layer-01',
+  'field-01': '--layer-01',
+  'field-02': '--layer-02',
+  'field-03': '--layer-01',
+  'layer-active-01': '--layer-active',
+  'layer-active-02': '--layer-active',
+  'layer-active-03': '--layer-active',
   'text-primary': '--text-primary',
   'text-secondary': '--text-secondary',
+  'text-helper': '--text-secondary',
+  'text-placeholder': '--text-secondary',
+  'text-on-color': '--text-on-interactive',
+  'text-inverse': '--text-on-interactive',
+  'text-error': '--support-error',
+  'icon-primary': '--text-primary',
+  'icon-secondary': '--text-secondary',
+  'icon-on-color': '--text-on-interactive',
+  'icon-inverse': '--text-on-interactive',
+  'link-primary': '--interactive',
+  'link-primary-hover': '--interactive-hover',
+  'link-secondary': '--interactive',
+  'link-visited': '--interactive',
+  'link-inverse': '--text-on-interactive',
+  interactive: '--interactive',
+  'background-inverse': '--interactive',
+  'background-inverse-hover': '--interactive-hover',
+  'border-interactive': '--interactive',
+  'border-subtle-00': '--border-subtle',
+  'border-subtle-01': '--border-subtle',
+  'border-subtle-02': '--border-subtle',
+  'border-subtle-03': '--border-subtle',
+  'border-strong-01': '--border-strong',
+  'border-strong-02': '--border-strong',
+  'border-strong-03': '--border-strong',
+  'border-tile-01': '--border-subtle',
+  'border-tile-02': '--border-subtle',
+  'border-tile-03': '--border-subtle',
+  'border-inverse': '--border-strong',
+  'border-disabled': '--border-divider',
   focus: '--focus',
+  'focus-inset': '--layer-01',
+  'support-error': '--support-error',
+  'support-success': '--support-success',
+  'support-warning': '--support-warning',
+}
+
+/** Carbon's buttons, whose tokens the theme gives beside its map, over Carbon's own blue (VNG-6): the pack's role each must end as. */
+const BUTTONS: Record<string, string> = {
+  'button-primary': '--interactive',
+  'button-primary-hover': '--interactive-hover',
+  'button-primary-active': '--interactive-active',
+  'button-tertiary': '--interactive',
+  'button-tertiary-hover': '--interactive-hover',
+  'button-tertiary-active': '--interactive-active',
+}
+
+/**
+ * Every value `css` gives the colours of a progress bar still running: its
+ * fill, its track, and the token Carbon hands the track for the layer it
+ * stands on. A finished or failed bar, which the page never shows, is left out.
+ */
+function progressBar(css: string): { fill: string[]; track: string[]; layered: string[] } {
+  const running = rules(css).filter((r) => !r.selectors.every((s) => /--(?:finished|error)\b/.test(s)))
+  const given = (part: string, property: RegExp) => {
+    const own = running.filter((r) => r.selectors.some((s) => s.endsWith(`.cds--progress-bar__${part}`)))
+    return [...new Set(own.flatMap((r) => [...r.body.matchAll(property)].map(([, value = '']) => value.trim())))]
+  }
+  return {
+    fill: given('bar', /(?:^|[;\s])(?:background(?:-color)?|color)\s*:\s*([^;]+)/g),
+    track: given('track', /(?:^|[;\s])background(?:-color)?\s*:\s*([^;]+)/g),
+    layered: [...new Set(customProperties(css).filter((d) => d.token === 'cds-border-subtle').map((d) => d.value))].sort(),
+  }
 }
 
 /** The entries of a Sass map's body, split at its own commas, never at one inside a value's brackets. */
@@ -210,14 +283,34 @@ function colourRolesIn(shared: Declaration[], pack: Declaration[]): Set<string> 
   return new Set(dark.filter((d) => colours.has(d.token) && onRoot.has(d.token)).map((d) => `--${d.token}`))
 }
 
+/** Every token the packs' own reader finds, in any context, by name without its leading `--`. */
+function namesRead({ light, dark, darkTokens, bandTokens }: PackTokens): string[] {
+  return [light, dark, darkTokens, bandTokens].flatMap(Object.keys).map((name) => name.slice(2))
+}
+
+/**
+ * The tokens, a face's own aside, that name a face's token in any context a browser computes, read by the packs' own
+ * reader: `:lang(zh)` may set a `--font-` token where that reader's contrast tests do not look, so a colour drawn
+ * from one could turn a Chinese page's text the colour of its ground unseen.
+ */
+function drawnFromFaces({ light, dark, darkTokens, bandTokens }: PackTokens): string[] {
+  const values = [light, dark, darkTokens, bandTokens].flatMap((tokens) => Object.entries(tokens))
+  return [...new Set(values.filter(([name, value]) => !name.startsWith('--font-') && value.includes('--font-')).map(([name]) => name))]
+}
+
 const colourTokens = colourTokensIn(tokenDeclarations)
 const colourRoles = colourRolesIn(customProperties(sharedCss), customProperties(packCss))
 
 /**
  * The tokens any pack owns, its faces among them, and the shared colour tokens: the page's own styles set none of
- * them, whichever pack the build takes.
+ * them, whichever pack the build takes. With them, every token the packs' own reader finds in a pack or the shared
+ * ones, colour or not, so none goes unseen for how it is written (Codex's read of VNG-24: a space before its colon).
  */
-const packOwned = new Set([...packDeclarations.map((d) => d.token), ...[...colourTokens].filter((t) => sharedCss.includes(`--${t}:`))])
+const packOwned = new Set([
+  ...packDeclarations.map((d) => d.token),
+  ...[...colourTokens].filter((t) => sharedCss.includes(`--${t}:`)),
+  ...packs.flatMap(({ id }) => namesRead(packTokens(id))),
+])
 
 /**
  * How the declarations depart from giving `--cds-<token>` the pack role
@@ -296,19 +389,149 @@ function ownStyleProblems(name: string, text: string): string[] {
   return problems
 }
 
+/**
+ * The tokens the pack owns that a text names anywhere but as a `var()` reference, so that it may set: not one shape of
+ * declaration looked for, since a browser takes more shapes than a pattern does (Codex's reads of VNG-24: a name that
+ * opens with a digit). A stylesheet with an escape, which can spell any name, is refused by `withoutComments`.
+ */
+function ownedNamedIn(text: string, owned = packOwned): string[] {
+  const named = [...text.matchAll(/(var\(\s*)?--([^\s:;,(){}[\]'"`/*!]+)/gi)]
+  return [...new Set(named.filter(([, reference, token = '']) => reference === undefined && owned.has(token)).map(([, , token]) => `--${token}`))]
+}
+
 /** The page's own stylesheets: every CSS and Sass file under `src/`. */
 const ownSheets = readdirSync(join(folder, 'src'), { recursive: true, encoding: 'utf8' })
   .filter((name) => /\.s?css$/.test(name))
   .sort()
   .map((name) => ({ name: `src/${name}`, text: read(`src/${name}`) }))
 
+/** Every text of the page's own that could set a token: its stylesheets, comments out, the theme as Sass compiles it, and its code. */
+const ownTexts = [
+  ...ownSheets.map(({ name, text }) => ({ name, text: name.endsWith('.css') ? withoutComments(text) : uncommented(text) })),
+  { name: 'the compiled theme', text: compiled },
+  ...readdirSync(join(folder, 'src'), { recursive: true, encoding: 'utf8' })
+    .filter((name) => /\.[cm]?[jt]sx?$/.test(name))
+    .map((name) => ({ name: `src/${name}`, text: read(`src/${name}`) })),
+  { name: 'index.html', text: read('index.html') },
+]
+
 /** Every `--cds-*` value the page's styles give: the compiled theme's and the plain stylesheets' alike. */
 const found = [...declarations(compiled), ...ownSheets.filter((s) => s.name.endsWith('.css')).flatMap((s) => declarations(s.text))]
+
+/**
+ * The least contrast between the preview's two squares for them to be seen as squares: no standard's number, since
+ * they are a backing and the words beneath say what they show. It is a little under the faintest shipped, the neutral
+ * pack's grey 10 and grey 20 at 1.20:1, so one step of a palette passes and two all but equal colours do not.
+ */
+const SQUARES_LEAST = 1.15
+
+/** The squares' two tokens as `css`, the page's own stylesheet, gives them: in each scheme, `--clear-square` and `--clear-ground`. */
+function squaresIn(css: string): Record<'light' | 'dark', Record<string, string>> {
+  const given = customProperties(css).filter((d) => d.token.startsWith('clear-') && d.selectors.join() === ':root')
+  const inScheme = (context: string) => Object.fromEntries(given.filter((d) => d.context.join() === context).map((d) => [`--${d.token}`, tidy(d.value)]))
+  const light = inScheme('')
+  return { light, dark: { ...light, ...inScheme('@media (prefers-color-scheme: dark)') } }
+}
+
+/** Each scheme in which the preview's two squares, drawn in the pack's `tokens`, are too near one colour to tell apart. */
+function squaresLost(tokens: PackTokens, css: string): string[] {
+  const squares = squaresIn(css)
+  return (['light', 'dark'] as const).flatMap((scheme) => {
+    const all = { ...tokens[scheme], ...squares[scheme] }
+    const [square, ground] = [resolve(all, '--clear-square'), resolve(all, '--clear-ground')]
+    // Asked this way round, a colour that cannot be read is no contrast, so lost.
+    return contrast(square, ground) >= SQUARES_LEAST ? [] : [`${scheme}: ${square} on ${ground}`]
+  })
+}
+
+const pageCss = read('src/styles/app.css')
+
+/**
+ * The pairs this page draws that the packs' shared contrast test does not measure, and the least contrast of each: a
+ * button's three fills told apart (UI-STANDARDS.md, Operable; the least is no standard's, a little under the faintest
+ * shipped, 1.13:1), and the preview's frame and a field's edge on the grounds they stand on (WCAG 1.4.11).
+ */
+const PAIRS: ReadonlyArray<readonly [string, string, number]> = [
+  ['--interactive-hover', '--interactive', 1.1],
+  ['--interactive-hover', '--interactive-active', 1.1],
+  ['--interactive-active', '--interactive', 1.1],
+  ['--border-strong', '--layer-00', 3],
+  ['--border-strong', '--layer-02', 3],
+]
+
+/** Each of `PAIRS` a pack's tokens hold too near one colour, in each scheme. */
+function pairsLost(tokens: PackTokens): string[] {
+  return (['light', 'dark'] as const).flatMap((scheme) =>
+    PAIRS.flatMap(([a, b, least]) => {
+      const ratio = contrast(resolve(tokens[scheme], a), resolve(tokens[scheme], b))
+      return ratio >= least ? [] : [`${scheme}: ${a} on ${b}, ${ratio.toFixed(2)}:1`]
+    }),
+  )
+}
+
+/** The neutral pack's stylesheet with the value it gives `token` in one place, counted from none, replaced, however it is written now. */
+function given(token: string, place: number, value: string): string {
+  let seen = 0
+  const css = packCss.replace(new RegExp(`(\\s${token}\\s*:)[^;]*;`, 'g'), (whole, name: string) => (seen++ === place ? `${name} ${value};` : whole))
+  if (seen <= place) throw new Error(`the pack gives ${token} ${seen} values`)
+  return css
+}
+
+/** Whether a text refers to a colour: one of the pack's, one of the preview's squares, or any token of Carbon's, which may stand for one. */
+const namesColour = (text: string) => [...text.matchAll(/var\(\s*--([a-z0-9-]+)/gi)].some(([, token = '']) => colourTokens.has(token) || /^(?:clear|cds)-/.test(token))
+
+/** A value with its white space as it is usually written, so that `var( --x )` and `var(--x)` compare alike. */
+const tidy = (value: string) => value.trim().replace(/[ \t\n\r\f]+/g, ' ').replace(/\( | \)/g, (space) => space.trim())
+
+/** Every declaration in a plain stylesheet that draws with a colour, with its rule's selectors. */
+function coloursUsed(css: string): string[] {
+  return rules(css).flatMap(({ selectors, body }) =>
+    [...body.matchAll(/([a-z-]+)\s*:\s*([^;]+)/gi)].filter(([, , value = '']) => namesColour(value)).map(([, property, value = '']) => `${selectors.join(', ')} { ${property}: ${tidy(value)} }`),
+  )
+}
+
+/** What the page's own stylesheet draws with the pack's colours, and the theme beside its map, pinned apart from both. */
+const USED: string[] = [
+  'body { background: var(--layer-00) }',
+  'body { color: var(--text-primary) }',
+  '.band { background: var(--layer-00) }',
+  '.band { color: var(--text-primary) }',
+  '.band--header { border-bottom: var(--border-width) solid var(--border-subtle) }',
+  '.band--footer { border-top: var(--border-width) solid var(--border-subtle) }',
+  ':root { --clear-square: var(--layer-active) }',
+  ':root { --clear-ground: var(--layer-00) }',
+  ':root { --clear-square: var(--text-secondary) }',
+  ':root { --clear-ground: var(--text-primary) }',
+  '.segment { border: var(--border-width) solid var(--interactive) }',
+  '.segment { color: var(--interactive) }',
+  ".segment[aria-current='true'] { background: var(--interactive) }",
+  ".segment[aria-current='true'] { color: var(--text-on-interactive) }",
+  '.segment:focus-visible { box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-outline-width)) var(--layer-00) }',
+  '.segment:active { background: var(--interactive) }',
+  '.segment:active { color: var(--text-on-interactive) }',
+  ".segment[aria-current='true']:active { color: var(--interactive) }",
+  '.notification { border: var(--border-width) solid var(--border-subtle) }',
+  '.notification { border-left: var(--rail-width) solid var(--interactive) }',
+  '.notification { background: var(--layer-01) }',
+  '.notification--problem { border-inline-start-color: var(--support-error) }',
+  '.version { color: var(--text-secondary) }',
+  '.panel { border: var(--border-width) solid var(--border-subtle) }',
+  '.panel { background: var(--layer-01) }',
+  '.step-number { color: var(--text-secondary) }',
+  '.help { color: var(--text-secondary) }',
+  '.step .cds--text-input { background: var(--layer-02) }',
+  '.preview-frame { border: var(--border-width) solid var(--border-strong) }',
+  '.preview-frame--clear { background: repeating-conic-gradient(var(--clear-square) 0% 25%, var(--clear-ground) 0% 50%) 0 0 / var(--spacing-06) var(--spacing-06) }',
+  '.make .cds--checkbox { accent-color: var(--interactive) }',
+  '.step .segment:focus-visible { box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-outline-width)) var(--layer-01) }',
+]
+const THEME_USED: string[] = ['outline: var(--focus-outline-width) solid var(--focus) !important']
 
 describe('the Carbon theme on the neutral pack', () => {
   it('maps the tokens the page draws with, and finds the pack’s colour roles', () => {
     // Guards against a reading that finds nothing and passes on nothing.
     expect(mapped.length).toBeGreaterThanOrEqual(10)
+    expect(Object.keys(DRAWN)).toEqual(mapped.map((m) => m.token))
     for (const token of ['background', 'text-primary', 'text-secondary', 'focus', 'link-primary']) {
       expect(mapped.map((m) => m.token), token).toContain(token)
     }
@@ -328,10 +551,87 @@ describe('the Carbon theme on the neutral pack', () => {
     expect(departures(found, token, role)).toEqual([])
   })
 
+  it.each(Object.entries(BUTTONS))('ends --cds-%s as the pack role %s, after Carbon’s own blue and nowhere else (VNG-24)', (token, role) => {
+    const own = found.filter((d) => d.token === token)
+    expect(own.map((d) => [d.selectors.join(), d.context.length])).toEqual([[':root,.on-brand', 0], [':root,.on-brand', 0]])
+    expect(own.at(-1)?.value).toBe(`var(${role})`)
+  })
+
   it.each(mapped)('emits --cds-$token as $value, one of the pack’s colour roles, in every rule and context', ({ token, value, role }) => {
     expect(role, `${token}: ${value} is not exactly one var(--role)`).not.toBe('')
     expect(colourRoles.has(role), `${role} is not a colour role the pack assigns in both schemes`).toBe(true)
     expect(departures(found, token, role)).toEqual([])
+  })
+
+  it('draws Carbon’s progress bar as the packs’ contrast test measures it: --interactive on --border-subtle (VNG-24)', () => {
+    // The numbers are in `../shared/brand/contrast.test.ts`; `DRAWN` holds each token below to its role.
+    const plain = ownSheets.filter((s) => s.name.endsWith('.css')).map((s) => s.text)
+    const drawn = progressBar([compiled, ...plain].join('\n'))
+    expect(drawn).toEqual({
+      fill: ['currentColor', 'var(--cds-interactive, var(--interactive))'],
+      track: ['var(--cds-border-subtle)'],
+      layered: ['00', '01', '02'].map((layer) => `var(--cds-border-subtle-${layer}, var(--border-subtle))`),
+    })
+    // A colour of the page's own for either part is found.
+    const own = progressBar(`${compiled}\n.make .cds--progress-bar__track { background: var(--interactive); }`)
+    expect(own.track).toEqual(['var(--cds-border-subtle)', 'var(--interactive)'])
+  })
+
+  it.each([
+    ['interactive', '--interactive', '--border-subtle'],
+    ['border-subtle-00', '--border-subtle', '--interactive'],
+  ])('finds --cds-%s mapped to a role other than %s, though a colour role too (VNG-24)', (token, role, other) => {
+    const swapped = themeSource.replace(`\n  ${token}: var(${role}),`, `\n  ${token}: var(${other}),`)
+    expect(swapped).not.toBe(themeSource)
+    const altered = declarations(compileString(swapped, sassOptions).css)
+    expect(DRAWN[token]).toBe(role)
+    expect(departures(altered, token, DRAWN[token] ?? '')).toEqual([`var(${other}) on :root, .on-brand`])
+  })
+
+  it('draws the preview’s clear ground from the two tokens measured, each set once a scheme (VNG-24)', () => {
+    expect(squaresIn(pageCss)).toEqual({
+      light: { '--clear-square': 'var(--layer-active)', '--clear-ground': 'var(--layer-00)' },
+      dark: { '--clear-square': 'var(--text-secondary)', '--clear-ground': 'var(--text-primary)' },
+    })
+    expect(uncommented(pageCss).match(/(?<!var\(\s*)--clear-/g), 'set nowhere else').toHaveLength(4)
+    const clear = rules(uncommented(pageCss)).filter((r) => r.selectors.some((s) => s.includes('.preview-frame--clear')))
+    expect(clear.map((r) => tidy(r.body))).toEqual([
+      'background: repeating-conic-gradient(var(--clear-square) 0% 25%, var(--clear-ground) 0% 50%) 0 0 / var(--spacing-06) var(--spacing-06);',
+    ])
+  })
+
+  it.each([
+    ['light', 0, '--layer-active', '--layer-00'],
+    ['dark', 1, '--text-secondary', '--text-primary'],
+  ])('finds a pack whose squares are one colour in the %s scheme, though each is a colour role (Codex’s read of VNG-24)', (scheme, place, token, other) => {
+    const css = given(token, place, `var(${other})`)
+    expect(colourRolesIn(customProperties(sharedCss), customProperties(css)).has(token)).toBe(true)
+    const lost = squaresLost(tokensOf(`${sharedCss}\n${css}`), pageCss)
+    expect(lost).toHaveLength(1)
+    expect(lost[0]).toMatch(new RegExp(`^${scheme}: (#[0-9a-f]{6}) on \\1$`))
+  })
+
+  it.each([
+    ['--interactive-hover', '--interactive-active'],
+    ['--border-strong', '--layer-00'],
+  ])('finds a pack whose %s is its %s, though each is a colour role (Codex’s read of VNG-24)', (token, other) => {
+    const css = given(token, 0, `var(${other})`)
+    expect(colourRolesIn(customProperties(sharedCss), customProperties(css)).has(token)).toBe(true)
+    expect(pairsLost(tokensOf(`${sharedCss}\n${css}`))).toContain(`light: ${token} on ${other}, 1.00:1`)
+  })
+
+  it('draws with the pack’s colours only as listed here, so a new use is a choice made with its pair measured (Codex’s read of VNG-24)', () => {
+    expect(coloursUsed(pageCss)).toEqual(USED)
+    // Codex's cases: the track recoloured through a selector `progressBar` does not look for, by the pack's token or Carbon's.
+    for (const token of ['--border-strong', '--cds-border-strong-01']) {
+      const restyled = coloursUsed(`${pageCss}\n@media (forced-colors: none) { .make [role="progressbar"] { background: var(${token}); } }`)
+      expect(restyled.filter((use) => !USED.includes(use))).toEqual([`.make [role="progressbar"] { background: var(${token}) }`])
+    }
+    // The theme's own few, beside its map and the buttons' tokens, which `BUTTONS` holds.
+    const beside = uncommented(themeSource).replace(/\$pack-roles:\s*\([\s\S]*?\n\);/, '')
+    expect([...beside.matchAll(/([a-z-]+)\s*:\s*([^;{}]*var\([^;{}]*);/g)].filter(([, property = '', value = '']) => !property.startsWith('--cds-button-') && namesColour(value)).map(([, property, value = '']) => `${property}: ${tidy(value)}`)).toEqual(THEME_USED)
+    // And the page's code draws with none.
+    for (const { name, text } of ownTexts.filter((t) => /\.[cm]?[jt]sx?$|\.html$/.test(t.name))) expect(namesColour(text), name).toBe(false)
   })
 
   it('declares the tokens again where the pack re-assigns its roles: the header band, in both schemes', () => {
@@ -377,6 +677,32 @@ describe('the Carbon theme on the neutral pack', () => {
     const roles = colourRolesIn(customProperties(sharedCss), customProperties(darkOnly))
     expect(roles.has('--layer-01')).toBe(true)
     expect(roles.has('--field-surface')).toBe(false)
+  })
+
+  it('finds a token drawn from a face’s, which Chinese may set unmeasured, however it is written (Codex’s reads of VNG-24)', () => {
+    const drawn = (root: string) =>
+      drawnFromFaces(tokensOf(`:root { --font-mono: #393939; ${root} }\n:lang(zh) { --font-mono: #ffffff; }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }`))
+    expect(drawn('--ink: #393939; --interactive-hover: var( --ink ); --font-body: var(--font-mono);')).toEqual([])
+    for (const reference of ['var(--font-mono)', 'var( --font-mono )']) expect(drawn(`--interactive-hover: ${reference};`)).toEqual(['--interactive-hover'])
+    // The winning value stands between two strings that hold a comment's marks.
+    const hidden = '--over: #393939; --a: "/*"; --over: var(--font-mono); --b: "*/"; --interactive-hover: var( --over );'
+    expect(drawn(hidden)).toEqual(['--over'])
+  })
+
+  it('owns a token however it is written, and one that is no colour (Codex’s read of VNG-24)', () => {
+    const names = namesRead(tokensOf(':root { --ground : #161616; --a: "/*"; --ink: #161616; --b: "*/"; }\n@media (prefers-color-scheme: dark) { :root { --ink: #ffffff; } }\n.on-brand { }'))
+    for (const token of ['ground', 'ink']) expect(names).toContain(token)
+    expect(ownStyleProblems('a.css', '.a { --spacing-05: 1rem; }')).toEqual(["a.css sets --spacing-05, the pack's"])
+  })
+
+  it.each(ownTexts)('names a token of the pack’s only to draw with it in $name', ({ text }) => {
+    expect(ownedNamedIn(text)).toEqual([])
+  })
+
+  it('finds a token of the pack’s set in any shape a browser takes (Codex’s reads of VNG-24)', () => {
+    const owned = new Set(['3d-press'])
+    for (const set of ['--3d-press: #fff', '--3d-press : #fff', "style.setProperty('--3d-press', '#fff')", '@property --3d-press']) expect(ownedNamedIn(set, owned), set).toEqual(['--3d-press'])
+    expect(ownedNamedIn('color: var( --3d-press ); --3d-press-own: var(--3d-press)', owned)).toEqual([])
   })
 
   it.each(ownSheets)('holds no colour or token of the pack’s in $name, the page’s own', ({ name, text }) => {
@@ -433,6 +759,18 @@ describe.each(packs)('the Carbon theme on the $id pack', ({ id, css }) => {
 
   it('offers the faces the theme and the page name, and no other', () => {
     expect([...new Set(own.map((d) => d.token).filter((t) => t.startsWith('font-')))].sort()).toEqual([...packFaces].sort())
+  })
+
+  it('draws no other token from a face’s, whose value for Chinese no contrast test measures', () => {
+    expect(drawnFromFaces(packTokens(id))).toEqual([])
+  })
+
+  it('holds each pair this page draws, and the shared test does not measure, to its contrast in both schemes', () => {
+    expect(pairsLost(packTokens(id))).toEqual([])
+  })
+
+  it('draws the preview’s squares in two colours that can be told apart, in both schemes', () => {
+    expect(squaresLost(packTokens(id), pageCss)).toEqual([])
   })
 
   it('names no Carbon token', () => {
