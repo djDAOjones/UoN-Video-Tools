@@ -48,6 +48,7 @@
 ### The gate's speed — the owner's word of 2026-12-23
 
 - [!] UVT-24 — The gate made faster: RE in Schools' 305 accessibility tests, 12 of the gate's 19 minutes on CI, run side by side, no test deleted or skipped — since 2026-12-23 — (from: PLAN-19, 2026-12-23) — blocked: the owner's trial push of `owner-UVT-24-1` (PLAN-26)
+- [~] UVT-52 — The root's check on GitHub well inside its 20-minute cap: its own accessibility tests run side by side, no test deleted or skipped — since 2026-12-25 — (from: UVT-24, 2026-12-23)
 
 ### The repository's history — the owner's word of 2026-12-12 — CLOSED 2026-12-17
 

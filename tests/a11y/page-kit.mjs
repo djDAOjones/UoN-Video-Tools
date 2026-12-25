@@ -183,17 +183,21 @@ const ask = async (page) => {
 
 // Each state's setup: the guard, then the page in one colour scheme, proved drawn in it before anything is measured,
 // its ground lighter than its text in light and darker in dark. With colours forced the system's own colours stand. Then
-// whatever brings the page to the state, where something must.
+// whatever brings the page to the state, where something must. The proof is one look, once `emulateMedia` has returned
+// and the page is there, with no clock of its own, as the tools' are (UVT-52, after VNG-22): a page not in the scheme
+// fails at once, and one slow to answer is waited for, within the test's own time (scripts/page-kit-scheme.test.mjs).
 const setup = (guard, scheme, then) => async ({ page }) => {
   await guard(page);
   await page.emulateMedia({ colorScheme: scheme });
-  await page.waitForFunction((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches && document.querySelector('h1') !== null, scheme, { timeout: READY_MILLISECONDS });
-  const drawn = await page.evaluate((s) => {
-    if (matchMedia('(forced-colors: active)').matches) return true;
+  await page.locator('h1').waitFor({ state: 'attached' });
+  const { matches, drawn } = await page.evaluate((s) => {
+    const matches = matchMedia(`(prefers-color-scheme: ${s})`).matches;
+    if (matchMedia('(forced-colors: active)').matches) return { matches, drawn: true };
     const light = (c) => (/^rgb\(([^)]+)\)$/.exec(c)?.[1].split(',').map(Number) ?? [NaN]).reduce((a, v) => a + v, 0);
     const body = getComputedStyle(document.body);
-    return s === 'light' ? light(body.backgroundColor) > light(body.color) : light(body.backgroundColor) < light(body.color);
+    return { matches, drawn: s === 'light' ? light(body.backgroundColor) > light(body.color) : light(body.backgroundColor) < light(body.color) };
   }, scheme);
+  if (!matches) throw new Error(`the proof page does not match the ${scheme} scheme it was given`);
   if (!drawn) throw new Error(`the proof page is not drawn in the ${scheme} scheme`);
   await then?.(page);
 };
