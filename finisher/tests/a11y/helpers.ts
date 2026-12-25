@@ -668,16 +668,20 @@ async function endOfPage(page: Page) {
 
 // Whether a Tab that ended on the page's first stop, without focus having left the page, was held there by a script and
 // not come round to it (UVT-54; not the pack's): no browser here goes from a page's last stop to its first by itself.
-// Where focus never moved (`still`) a script prevented the key, kept it from being heard, or gave focus back as it went;
-// else the browser moved on inside the control, as in a date or a page in a page. A modal dialog's circuit is its own.
+// Where focus never moved (`still`) a script prevented the key, kept it from being heard, or gave focus back as it went.
+// Said only of stops that have no use of their own for Tab: a field, an editor or a grid may take it, as to indent or go
+// from cell to cell, and tell the person another way out, which no walk can read. A dialog's circuit is its own, whether
+// or not it says it is modal.
 async function heldHere(page: Page, still: boolean) {
-  return page.evaluate(async ({ modal, still }) => {
+  return page.evaluate(async ({ dialog, still }) => {
     await new Promise((r) => setTimeout(r));
-    const w = window as unknown as { __a11yTab: boolean | null; __a11yLeft: boolean }, at = document.activeElement;
+    const w = window as unknown as { __a11yTab: boolean | null; __a11yLeft: boolean; __a11yTook: Set<Element> };
     // A form's own field may have the name of a part of it, so the parts are asked for by where they are from.
     const { matches, closest } = Element.prototype;
-    return !!at && !matches.call(at, 'iframe, frame, object, embed') && !closest.call(at, modal) && (!still || w.__a11yTab !== false || w.__a11yLeft);
-  }, { modal: `dialog:modal, ${MODAL}`, still });
+    const isPlain = (e: Element) => matches.call(e, 'a[href], button, summary, input:is([type=radio], [type=checkbox], [type=button], [type=submit], [type=reset], [type=image], [type=file], [type=range], [type=color])')
+      && !closest.call(e, `${dialog}, [role=grid], [role=treegrid], [role=application], [contenteditable]`);
+    return [...w.__a11yTook].every(isPlain) && (!still || w.__a11yTab !== false || w.__a11yLeft);
+  }, { dialog: 'dialog, [role=dialog], [role=alertdialog]', still });
 }
 
 // What the walk must reach and what of it took focus, counted in stops (UVT-50; not the pack's). A native radio group,
@@ -761,31 +765,37 @@ async function stops(page: Page, left: boolean) {
 // judged, since a look takes focus away for a moment and a script that answers could let go of what it held. An option
 // the keys no longer bring is given focus.
 type Look = NonNullable<Awaited<ReturnType<typeof focusStep>>>;
-// Whether the radio that has focus is covered, wholly or in part, by something that is drawn: a clear layer over it covers
-// nothing, and what its label holds is its own face.
-const covered = (page: Page) => page.evaluate(() => {
-  const e = document.activeElement as HTMLInputElement, labels = [...e.labels ?? []], r = e.getBoundingClientRect(), step = Math.max(2, Math.sqrt((r.width * r.height) / 1600));
-  const along = (from: number, size: number) => { const all = [from + size - 0.5]; for (let v = from + 0.5; v < from + size; v += step) all.push(v); return all; };
-  const isOwn = (c: Element) => c === e || c.contains(e) || labels.some((l) => l.contains(c));
-  const isClear = (c: Element) => {
-    if (!c.checkVisibility({ opacityProperty: true })) return true;
-    // A colour of no opacity draws nothing, in a border kept for another state as in a background.
-    const isUnseen = (colour: string) => /transparent|rgba\([^)]*, 0\)|\/ 0\)/.test(colour);
-    const drawn = [null, '::before', '::after'].some((part) => {
-      const style = getComputedStyle(c, part);
-      if (part && /^(none|normal)$/.test(style.content)) return false;
-      return (part !== null && style.content !== '""') || !isUnseen(style.backgroundColor) || style.backgroundImage !== 'none' || style.backdropFilter !== 'none'
-        || (style.boxShadow !== 'none' && !style.boxShadow.split(/,(?![^(]*\))/).every(isUnseen))
-        || (['Top', 'Right', 'Bottom', 'Left'] as const).some((side) => parseFloat(style[`border${side}Width`]) > 0 && !isUnseen(style[`border${side}Color`]));
-    });
-    return !drawn && !c.matches('img, svg, svg *, video, canvas, input, select, textarea, button, iframe, object, embed') && ![...c.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
+// Whether the radio that has focus is covered by something drawn over it: in part, if what is over it draws anything in its
+// box, and wholly, if the radio and its labels then draw nothing there. Asked of the screen, each taken out of the picture
+// in turn by an animation, which touches no element; so a clear layer covers nothing, nor does a radio's own face.
+async function covered(page: Page) {
+  const seen = await page.evaluate(() => {
+    const e = document.activeElement as HTMLInputElement, labels = [...e.labels ?? []], r = e.getBoundingClientRect(), step = Math.max(2, Math.sqrt((r.width * r.height) / 1600));
+    const along = (from: number, size: number) => { const all = [from + size - 0.5]; for (let v = from + 0.5; v < from + size; v += step) all.push(v); return all; };
+    const isOwn = (c: Element) => c === e || c.contains(e) || labels.some((l) => l.contains(c)), over = new Set<Element>();
+    // Where the radio is not under the point at all, it is cut off there.
+    const cut = along(r.x, r.width).flatMap((x) => along(r.y, r.height).map((y) => {
+      const all = document.elementsFromPoint(x, y), own = all.findIndex(isOwn);
+      for (const c of all.slice(0, Math.max(0, own))) over.add(c);
+      return own < 0;
+    }));
+    const off = (all: Iterable<Element>) => { const done = [...all].map((c) => c.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'both' })); return () => { for (const one of done) one.cancel(); }; };
+    Object.assign(window, { __a11yOff: { over: () => off(over), own: () => off([e, ...labels]) } });
+    return { x: r.x, y: r.y, width: r.width, height: r.height, cut: cut.some(Boolean), gone: cut.every(Boolean) };
+  });
+  const clip = around(page, seen, 0);
+  if (seen.gone || !clip) return { hidden: true, partly: true };
+  const picture = () => page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
+  const without = async (what: 'over' | 'own') => {
+    await page.evaluate((what) => { const w = window as any; w.__a11yBring = w.__a11yOff[what](); }, what);
+    const taken = await picture();
+    await page.evaluate(() => (window as any).__a11yBring());
+    return taken;
   };
-  const hits = along(r.x, r.width).flatMap((x) => along(r.y, r.height).map((y) => {
-    const top = document.elementsFromPoint(x, y).find((c) => isOwn(c) || !isClear(c));
-    return !!top && isOwn(top);
-  }));
-  return { hidden: hits.every((h) => !h), partly: hits.some((h) => !h) };
-});
+  const whole = await picture();
+  if (!(await changedPixels(page, clip, await without('over'), whole)).changed) return { hidden: false, partly: seen.cut };
+  return { hidden: !(await changedPixels(page, clip, await without('own'), whole)).changed, partly: true };
+}
 async function lookAtOptions(page: Page, pressed: string[][], evidence: Look[]) {
   if (!await page.evaluate(() => !!(window as any).__a11yRadios)) return; // another page
   for (const [i, keys] of pressed.entries()) {
@@ -856,14 +866,15 @@ export async function tabWalk(page: Page, limit = 60) {
     steps.push({ el: id, key, changedContext });
     if (changedContext) break;
     if (judged) {
-      if (!id) break;
-      if (await page.evaluate(() => { const w = window as any, cell = document.activeElement?.getAttribute('aria-activedescendant'); return !!cell && w.__a11yCells.delete(cell); })) more++;
+      if (!id || !await heldHere(page, false)) break;
       if (--more > 0) { last = id; continue; }
-      // The other way out in ordinary use, of an editor say, whose Tab indents: Escape, and then Tab.
+      // The standard way out: Escape, which may take focus off the stops that held it, or let the next Tab do so.
+      const isOff = () => page.evaluate(() => { const e = document.activeElement; return !e || e === document.body || !(window as any).__a11yTook.has(e); });
       await page.keyboard.press('Escape');
+      if (await isOff()) break;
       await page.evaluate(END_PROBE);
       await page.keyboard.press(key);
-      looped = await page.evaluate(() => !!document.activeElement && document.activeElement !== document.body) && !await endOfPage(page);
+      looped = !await isOff() && !await endOfPage(page);
       break;
     }
     if (id && id === last) stuck++; else stuck = 0;
@@ -872,11 +883,10 @@ export async function tabWalk(page: Page, limit = 60) {
     if (!id) break; // focus left the page
     if (steps.length > 1 && id === steps[0].el) { // it came round to the start
       if (steps.some((s) => !s.el) || !await heldHere(page, id === last)) break;
-      // Held by a script, which may keep a few Tabs for itself, as to take a suggestion or go through a date it draws, and
-      // then let focus go. What Tab reached is judged first, as the page stands; then it is a trap if focus has still not
-      // left the page after Tabs enough for twice round every stop and ten beside, the first to each cell a grid has now
-      // not counted, nor by Escape and Tab. Nothing is looked at on the way.
-      await page.evaluate(() => { const w = window as any; w.__a11yBack = document.activeElement; w.__a11yCells = new Set([...document.querySelectorAll('[id]')].map((e) => e.getAttribute('id'))); });
+      // Held by a script, which may do so once, as to send a person back to what they missed. What Tab reached is judged
+      // first, as the page stands; then it is a trap if focus has still not left the page after Tabs enough for twice
+      // round every stop and ten beside, nor does by Escape. Nothing is looked at on the way.
+      await page.evaluate(() => { (window as any).__a11yBack = document.activeElement; });
       judged = await stops(page, left);
       await page.evaluate(() => { const e = (window as any).__a11yBack; if (e !== document.activeElement) HTMLElement.prototype.focus.call(e); });
       more = 2 * judged.reachable + 10; last = id; stuck = 0;
