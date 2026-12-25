@@ -202,8 +202,8 @@ function unseen(path: string, text: string): string[] {
     }
     // Named in any way but that one call, either may be kept under another name and called where neither check looks.
     if ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && /^import(Actual|Mock)$/.test(node.text) && !isVitestCall(node)) found.push('vi.import')
-    // Node's own loader for its older modules takes any file, by a name no check reads (VH-269).
-    if ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && /^createRequire$/.test(node.text)) found.push('require()')
+    // The loader of Node's older modules, which Vitest hands every test, takes any file, and may be kept under another name (VH-269).
+    if ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && /^(createR|r)equire$/.test(node.text)) found.push('require()')
     // A test's address is a file it reads as text, `index.html` say, which brings no code in.
     if (!TEST.test(path) && ts.isNewExpression(node) && isMeta(node.arguments?.[1], 'url') && !mayName(node.arguments?.[0])) found.push('new URL()')
     ts.forEachChild(node, visit)
@@ -353,6 +353,7 @@ describe('the import boundaries', () => {
     ['another tool, in a test the cruiser does not read, by Vitest’s import', 'test/screen-text.test.ts', "await vi.importActual('../../name-graphics/src/i18n/en-GB')", 'vi.import'],
     ['another tool, in a test under tests/, by Vitest’s import', 'tests/a11y/example.test.ts', "await vi.importActual('../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
     ['another tool, in a test, by Node’s own loader', 'tests/a11y/example.test.ts', "process.getBuiltinModule('node:module').createRequire(import.meta.url)('../../../name-graphics/src/core/version-line.ts')", 'require()'],
+    ['another tool, in a test, by the loader Vitest hands it, kept under a name', 'tests/a11y/example.test.ts', "const load = require\nload('../../../name-graphics/src/core/version-line.ts')", 'require()'],
     ['another tool by a glob from the root', 'src/spike/cards.ts', "import.meta.glob('/../name-graphics/src/core/version-line.ts')", 'import.meta.glob'],
     ['a list of globs', 'src/ui/brand-assets.ts', "import.meta.glob(['../adapters/*.ts'])", 'import.meta.glob'],
     ['an adapter by its address', 'src/ui/worker.ts', "new Worker(new URL('../adapters/job.worker.ts', import.meta.url))", 'new URL()'],

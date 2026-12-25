@@ -182,7 +182,21 @@ describe('Report a problem in a short window (VH-269)', () => {
     expect((await room()).ring).toBeGreaterThanOrEqual(0)
   })
 
-  it('keeps the ring whole, to a pixel of the screen, where the page is zoomed', async () => {
+  it('keeps a ring whole that a key showed on a control the pointer chose', async () => {
+    await open(320, 568)
+    await room()
+    await page.locator('summary').click()
+    expect((await room()).ring).toBeNaN()
+    await page.keyboard.press('Space')
+    await room()
+    await scrollTo((await scrolled()) + 20)
+    const before = await room()
+    expect(before.on).toBe('summary')
+    expect(before.ring).toBeGreaterThanOrEqual(0)
+    expect((await resize(320, 300)).ring).toBeGreaterThanOrEqual(0)
+  })
+
+  it('keeps the ring whole, to a pixel of the screen, where the display is scaled', async () => {
     for (const deviceScaleFactor of [1.1, 1.25, 1.5]) {
       const zoomed = await browser.newPage({ deviceScaleFactor })
       const whole = page

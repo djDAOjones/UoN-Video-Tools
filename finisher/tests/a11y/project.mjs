@@ -962,13 +962,13 @@ export default {
       const forced = page.context().browser()?.browserType().name() === 'chromium' ? [{ colorScheme: 'light', forcedColors: 'active' }] : [];
       for (const media of [{ colorScheme: 'light' }, { colorScheme: 'dark' }, ...forced]) {
         await page.emulateMedia(media);
-        for (const state of ['feedback-open', 'feedback-error']) {
+        for (const [state, details] of [['feedback-open', false], ['feedback-open', true], ['feedback-error', false], ['feedback-error', true]]) {
           await report(320, 162, state);
-          await page.locator('#feedback-form details').evaluate((d) => { d.open = true; });
-          for (const name of stops) {
+          await page.locator('#feedback-form details').evaluate((d, isOpen) => { d.open = isOpen; }, details);
+          for (const name of stops.filter((c) => details || c !== '#feedback-details')) {
             const control = { summary: '#feedback-form summary', 'Open email app': '#feedback-form button[type=submit]' }[name] ?? name;
             if (control !== '#feedback-message') await tab();
-            pixels.push({ ...media, state, control, ...(await ringPixels(page, control)) });
+            pixels.push({ ...media, state, details, control, ...(await ringPixels(page, control)) });
           }
         }
       }
