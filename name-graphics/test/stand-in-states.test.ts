@@ -41,9 +41,10 @@ const OPENINGS = 10
 /**
  * What the state's steps need, in the light scheme, and a page that asks the
  * server for something every few milliseconds from its first moment. `lost`
- * stops the asking, asks a hundred times more, one after another, and says
- * which of the first requests are still unanswered when those are: a request
- * overtaken by a hundred later ones is lost, however slow the machine.
+ * stops the asking and says which requests are never answered. No clock says
+ * so, since a busy machine would run one out: while any is unanswered it asks
+ * again, one request after another, and one that a thousand later ones have
+ * overtaken is taken as lost.
  */
 const PAGE = `<!doctype html><html lang="en-GB"><title>Asking</title>
 <style>body { color: rgb(22, 22, 22); background-color: rgb(244, 244, 244); }</style>
@@ -58,7 +59,7 @@ const PAGE = `<!doctype html><html lang="en-GB"><title>Asking</title>
   window.lost = async () => {
     clearInterval(asking);
     const first = asked;
-    for (let i = 0; i < 100; i += 1) await ask();
+    for (let i = 0; i < 1000 && waiting.size > 0; i += 1) await ask();
     return { asked: first, lost: [...waiting] };
   };
 </script></html>`
@@ -83,15 +84,13 @@ describe('the states with a stand-in worker', () => {
     const browser = await (await playwrightLib(root)).chromium.launch()
     try {
       const page = await browser.newPage()
-      const lost: number[][] = []
       for (let opening = 0; opening <= OPENINGS; opening += 1) {
         await page.goto(address)
         await ready.setup({ page })
         const seen = await page.evaluate<{ asked: number; lost: number[] }>('window.lost()')
         expect(seen.asked).toBeGreaterThan(0)
-        lost.push(seen.lost)
+        expect(seen.lost, `never answered, at opening ${opening} after the first`).toEqual([])
       }
-      expect(lost).toEqual(lost.map(() => []))
     } finally {
       await browser.close()
       server.closeAllConnections()

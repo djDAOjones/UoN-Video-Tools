@@ -383,7 +383,7 @@ const LATE = "self.onmessage = () => setTimeout(() => { const file = new ArrayBu
 const ON = 'vng-on';
 const STEPPING = `let most = 60; const on = new BroadcastChannel('${ON}'); on.onmessage = () => { most = 95; }; self.onmessage = () => { let percent = 0; setInterval(() => { percent = Math.min(most, percent + 5); self.postMessage({ type: 'progress', share: percent / 100 }); }, 200); };`;
 const BREAKING = "self.onmessage = () => { throw new Error('stand-in'); };";
-const STAND_INS = new Map();
+const STAND_INS = new WeakMap();
 const standIn = async (page, body) => {
   const routed = STAND_INS.has(page);
   STAND_INS.set(page, body);
