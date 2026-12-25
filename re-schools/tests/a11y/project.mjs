@@ -171,6 +171,15 @@ const blockMedia = (page) => {
 const SAVED = new WeakMap()
 const create = (page) => page.getByRole('button', { name: /^Create (the video|it again)$/ }).click()
 
+// A button is off while what it needs still loads: the previews' and Create, the page's pictures and music; Create, an
+// illustration just chosen too. Focus or a key sent to a button that is off is lost with no error, and Tab passes it by
+// (UVT-51). A click waits for that by itself; whatever goes by focus or by keys waits here first: for Create where it is
+// offered, else for the opening's.
+const isOn = (page, words) =>
+  page.locator('button:enabled', { hasText: words }).waitFor({ timeout: 15_000 })
+const createOn = (page) => isOn(page, 'Create the video')
+const openingOn = (page) => isOn(page, 'Play the opening')
+
 // ---- The scheme -----------------------------------------------------------------------------------------------------
 
 // WCAG's contrast ratio of two computed colours; an unreadable or translucent colour gives 0, a failure.
@@ -201,15 +210,13 @@ const ratio = (fg, bg) => {
 // Each state opens the page in one colour scheme, as the system asks for it, and proves the page is drawn in that
 // scheme before anything is measured, as Name Graphics' do: the page matches the scheme's media query, and its ground
 // is lighter than its text in light and darker in dark (shared/brand/uon/tokens.css); with colours forced, the
-// browser's own system colours stand as the proof.
+// browser's own system colours stand as the proof. It is one look, once `emulateMedia` has returned, with no clock of
+// its own, as theirs is (UVT-51): a page that does not match then fails at once, and one slow to answer is waited for,
+// within the test's own time.
 const scheme = async (page, colorScheme) => {
   await page.emulateMedia({ colorScheme })
-  await page.waitForFunction(
-    (s) => matchMedia(`(prefers-color-scheme: ${s})`).matches,
-    colorScheme,
-    { timeout: 5_000 },
-  )
-  const { color, ground, forced, system } = await page.evaluate(() => {
+  const { matches, color, ground, forced, system } = await page.evaluate((s) => {
+    const matches = matchMedia(`(prefers-color-scheme: ${s})`).matches
     const body = getComputedStyle(document.body)
     const forced = matchMedia('(forced-colors: active)').matches
     let system = null
@@ -222,8 +229,9 @@ const scheme = async (page, colorScheme) => {
       system = { text: c.color, canvas: c.backgroundColor }
       probe.remove()
     }
-    return { color: body.color, ground: body.backgroundColor, forced, system }
-  })
+    return { matches, color: body.color, ground: body.backgroundColor, forced, system }
+  }, colorScheme)
+  if (!matches) throw new Error(`the page does not match the ${colorScheme} scheme it was given`)
   const luminance = (c) =>
     (
       /^rgba?\(([^)]+)\)$/
@@ -302,17 +310,20 @@ const STEPS = {
   empty: async (page) => {
     const file = await recording(page)
     page.on('filechooser', (chooser) => chooser.setFiles(file))
+    await openingOn(page)
   },
-  // A recording read and a title typed: Create is offered.
+  // A recording read and a title typed: Create is offered, and so is the opening, which needs the same pictures.
   read: async (page) => {
     await choose(page)
     await page.locator('#card-title').fill(TITLE)
     await page.locator('#card-subtitle').fill(SUBTITLE)
+    await createOn(page)
   },
   // A file chosen that is no video.
   unreadable: async (page) => {
     await page.locator('input[type=file]').setInputFiles(NOT_A_VIDEO)
     await page.getByText('This recording cannot be used.', { exact: true }).waitFor({ timeout: 10_000 })
+    await openingOn(page)
   },
   // The trim refused, an end before the start, and the card refused, a title too long for it.
   refused: async (page) => {
@@ -347,12 +358,14 @@ const STEPS = {
       .last()
       .waitFor({ timeout: 5_000 })
   },
-  // Finished, by the FINISHING stand-in: the video ready to check and save.
+  // Finished, by the FINISHING stand-in: the video ready to check and save. The page says so before its player has read
+  // the video's length, and the player's button is off until then, so the state is reached once it is on (UVT-51).
   done: async (page) => {
     await standIn(page, FINISHING)
     await STEPS.read(page)
     await create(page)
     await page.getByText('The video is ready.', { exact: true }).waitFor({ timeout: 15_000 })
+    await isOn(page, 'Play the video')
     page.on('download', (download) => SAVED.set(page, download))
   },
   // Finished, then changed and Create pressed again before saving: the page asks first.
@@ -1784,6 +1797,8 @@ const journeys = [
       await page.keyboard.press('Enter')
       const moved = (await second.getAttribute('aria-current')) === 'true'
       const stayed = (await focusKey(page)) === ILLUSTRATION_BUTTONS[1]
+      // The illustration just chosen may still be loading, and Tab would pass Create by.
+      await createOn(page)
       await to('#ending-aston')
       await page.keyboard.press('Space')
       const unticked = !(await page.locator('#ending-aston').isChecked())
