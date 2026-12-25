@@ -27,7 +27,7 @@ Open question: None.
 
 - [The run's configuration](../../tests/a11y/playwright.config.ts)
 - [The page kit's declarations](../../tests/a11y/page-kit.mjs)
-- [The proof of the scheme's look](../../scripts/page-kit-scheme.test.mjs)
+- [The proof of the two waits](../../scripts/page-kit-setup.test.mjs)
 - [RE in Schools' item](UVT-24.md)
 
 ## Notes
@@ -46,4 +46,8 @@ Open question: None.
   | **The accessibility tests** | **842** | **975** | **794** |
   | All, to the ledger's check | 1,052 | 1,182 | 925 |
 
-  The tests are 80 to 86 % of it; nothing else is over 70 s.
+  The tests are 80 to 86 % of it; no other single step is over 70 s. Sums differ by a second or so, from rounding.
+- 2026-12-25 — What the tests share, looked for first by reading, then by Codex. Each test has its own page and context, each worker its own browser; two headless Chromiums on the owner's Mac were shown to keep separate clipboards. The files a test drags are written once for each worker, in a folder of its own. The server is one, and only reads a build made before the first test. No port, snapshot or run file is written by two.
+- 2026-12-25 — Two clocks of the page kit's that a busy machine could run out over a right page, each mended to one look once the page has answered, within the test's own time, which is not raised: the colour scheme's, 5 s, in every state's setup, and the opened panel's, 2 s, in the two open states'. `scripts/page-kit-setup.test.mjs` holds the page for 6 s: before, it failed with "page.waitForFunction: Timeout 5000ms exceeded" and "the address did not open the panel"; after, it passes, and a page in the wrong scheme, one drawn in the other and a panel that does not open still fail.
+- 2026-12-25 — The Mac's switch, `--disable-best-effort-tasks`, comes with the four workers, for the cause UVT-24 found likely; it is for a Mac alone, so GitHub's browser is unchanged.
+- 2026-12-25 — Once on the owner's Mac through the queue, before the panel's mend: 695 passed in 3.6 minutes, 3 m 50 s in all; the one-minute load 6.7 at the start and 10.9 at its highest. The same 695 tests, with the same outcomes and the same rows of the report, as the one-worker run 51715873867.

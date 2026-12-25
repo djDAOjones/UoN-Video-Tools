@@ -184,8 +184,8 @@ const ask = async (page) => {
 // Each state's setup: the guard, then the page in one colour scheme, proved drawn in it before anything is measured,
 // its ground lighter than its text in light and darker in dark. With colours forced the system's own colours stand. Then
 // whatever brings the page to the state, where something must. The proof is one look, once `emulateMedia` has returned
-// and the page is there, with no clock of its own, as the tools' are (UVT-52, after VNG-22): a page not in the scheme
-// fails at once, and one slow to answer is waited for, within the test's own time (scripts/page-kit-scheme.test.mjs).
+// and the page is there, with no clock of its own (UVT-52): a page not in the scheme fails at once, and one slow to
+// answer is waited for, within the test's own time (scripts/page-kit-setup.test.mjs).
 const setup = (guard, scheme, then) => async ({ page }) => {
   await guard(page);
   await page.emulateMedia({ colorScheme: scheme });

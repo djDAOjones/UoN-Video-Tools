@@ -29,9 +29,9 @@ const projects = declared.map((p) => (p.name === 'touch'
 // How many tests run at once, the one place it is set (UVT-52, as RE in Schools', UVT-24, and Name Graphics', VNG-18; the
 // pack's file runs one at a time). Each test opens its own page in its own context, and each worker has its own browser,
 // so focus, routes and the language chosen are never shared, nor the clipboard, which a headless Chromium keeps to
-// itself; the files a test drags or chooses are written once for each worker, in a folder of its own; what is shared is
-// the server, which only answers GETs from a build made before the first test. Four: CI's runner has four cores, and the
-// owner's Mac of ten has other work to do.
+// itself; in an engine that shares the computer's, every copy made here is of one address. The files a test drags or
+// chooses are written once for each worker, in a folder of its own. What is shared is the server, which only reads, from
+// a build made before the first test. Four: CI's runner has four cores, and the owner's Mac of ten has other work to do.
 const WORKERS = 4;
 
 export default defineConfig({
@@ -43,7 +43,7 @@ export default defineConfig({
   forbidOnly: true,
   retries: 0,
   workers: WORKERS,
-  fullyParallel: true, // the tests of one file too: each file is a loop over the states
+  fullyParallel: true, // the tests of one file too: each file is a loop over the states, the journeys' over the journeys
   timeout: 60_000,
   use: { baseURL: process.env.A11Y_BASE_URL || undefined, headless: true, viewport: { width: 1280, height: 800 }, trace: 'off', screenshot: 'off', video: 'off' },
   projects,
