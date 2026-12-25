@@ -27,6 +27,7 @@
 - VNG-22 — a state's colour scheme is read in one look: the 5 s wait that failed by chance timed a busy Mac, not the scheme (2026-12-25) — see decisions
 - VNG-23 — a row runs the way of its first strong character, a Roman numeral before Arabic among them; the too-long message names no word that fits; and the check of the page's files finds words that are missing and a bar that is not whole (2026-12-25) — see decisions
 - VNG-25 — the contrast check no longer waits for ever for a typeface: a stand-in worker is taken away with its route left on, since Chromium can lose a request made as a route goes (2026-12-25) — see decisions
+- VNG-26 — the accessibility helper's two mends taken from the parent, byte for byte: a stop that holds Tab, and the focus of every radio option (2026-12-25) — see decisions
 
 ## Phase 1 — the seed, the brand packs and the output format
 

@@ -19,6 +19,16 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-25 — VNG-26 — The accessibility helper takes the parent's two mends
+
+**Decision:** `tests/a11y/helpers.ts` takes the parent's correction, byte for byte: a page whose one stop holds Tab fails, and each radio option the arrows reach has its focus looked at. Because the four copies are one file, and each fault passed here too.
+**Rationale:** The parent's 2026-12-25, UVT-54, has the two faults and the tests, which drive this copy too and fail if it differs.
+
+- Migration edit: tests/a11y/helpers.ts — re-applied — 2.1.2's held first stop and the focus of each radio option (UVT-54), beside UVT-50's; the parent's wish UVT-50.1 lists each for the pack
+
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — VNG-25 — A state's stand-in worker is taken away without taking its route off the page
 
 **Decision:** In `tests/a11y/project.mjs` the route that hands a page its stand-in worker stays for the page's life, and only what it hands over changes. Because Chromium now and then never answers a request made just as Playwright takes a page's last route off: the setup did that as the University page asked for its typeface, and the next screenshot waited for it until the test's minute ran out.
