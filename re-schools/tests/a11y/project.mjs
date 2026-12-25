@@ -29,12 +29,14 @@
 //   the page, and synthetic drag events are not real input. The drop's alternative, the chooser, is in every state.
 // - A preview playing: it plays for a few seconds and stops on its own; the play button's "Stop" is a reviewed
 //   interaction snapshot.
-/* global document, window, requestAnimationFrame, localStorage, matchMedia, getComputedStyle, MutationObserver, OffscreenCanvas, OfflineAudioContext, Blob, btoa, Storage */
+/* global document, window, requestAnimationFrame, localStorage, matchMedia, getComputedStyle, MutationObserver, OffscreenCanvas, OfflineAudioContext, Blob, btoa, Storage, performance */
 import { Buffer } from 'node:buffer'
 import { existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+import { isWatched, watch } from './looks.mjs'
 
 // The gate's own port, or the run's A11Y_PORT, which the runner hands to every child: two checkouts on one machine
 // can then run their gates at once (UVT-24).
@@ -286,13 +288,25 @@ const firstVisit = async (page) => {
 // A state's steps leave focus in the field they typed in: the start of sequential focus is put back at the top of the
 // page, where a keyboard user opening the state begins and the pack's Tab walk of the whole state starts. Where focus
 // itself is the finding, a journey reaches it by the user's own keys (reading-and-focus-order, make-and-keep).
+// While the gate's pages are watched for a stop (looks.mjs, UVT-58), the same message has the page note each key on its
+// console with the control it reached: a listener that only reads, so no key waits and no message is added for it.
 const reached = async (page) => {
-  await page.evaluate(() => {
+  await page.evaluate((watched) => {
     const body = document.body
     body.tabIndex = -1
     body.focus()
     body.removeAttribute('tabindex')
-  })
+    if (!watched || window.__stuckNotesKeys) return
+    window.__stuckNotesKeys = true
+    const note = (event) => {
+      const at = document.activeElement
+      console.debug(
+        `stuck: ${event.type} ${event.key === ' ' ? 'Space' : event.key} at ${at?.id ? `#${at.id}` : at?.tagName}, ${Math.round(performance.now())} ms into the page`,
+      )
+    }
+    for (const kind of ['keydown', 'keyup'])
+      window.addEventListener(kind, note, { capture: true, passive: true })
+  }, isWatched)
 }
 
 // ---- Shared probes --------------------------------------------------------------------------------------------------
@@ -975,6 +989,7 @@ const state = (kind, colorScheme) => ({
   name: `${kind}-${colorScheme}`,
   path: base,
   setup: async ({ page }) => {
+    watch(page, `${kind}-${colorScheme}`)
     await firstVisit(page)
     await scheme(page, colorScheme)
     await STEPS[kind](page)
