@@ -153,6 +153,15 @@ describe('the help tip’s accessibility checks', () => {
   const NO_FOCUS = KEPT_OFF.replace('e.preventDefault()', "e.preventDefault(); Object.defineProperty(e, 'defaultPrevented', { value: false })")
   /** A button takes focus as it is pressed, and its page throws it away at the click. */
   const THROWN = `addEventListener('click', (e) => { if (e.detail) e.target.closest('button')?.blur() }, true)`
+  /** The same, and no listener after it hears of the focus. */
+  const THROWN_UNHEARD = `addEventListener('focus', (e) => e.stopImmediatePropagation(), true); ${THROWN}`
+  /** The page keeps focus from a button, and no listener after it hears of the press. */
+  const KEPT_OFF_UNHEARD = `addEventListener('mousedown', (e) => {
+    if (!e.target.closest('button')) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    document.activeElement.blur()
+  }, true)`
   /** Focus goes to the page's field, whichever button is pressed. */
   const ELSEWHERE = `addEventListener('mousedown', (e) => {
     if (!e.target.closest('button')) return
@@ -165,14 +174,21 @@ describe('the help tip’s accessibility checks', () => {
   /**
    * What the checks answer: the two that open each tip and shut it by the pointer, and the steps of the journey that fail.
    * @param {string} [script] run in the page before its own
-   * @param {{ engine: string, platform: string }} [as] the browser and the computer the checks are told of
+   * @param {{ engine: string, platform: string, gives?: boolean }} [as] the browser and the computer the checks are told
+   *   of, and whether that browser gives focus to a button that is pressed, as Safari does not
    */
   const ask = async (script, as) => {
     if (script) await page.addInitScript({ content: script })
     const platform = Object.getOwnPropertyDescriptor(process, 'platform')
     assert.ok(platform)
     if (as) {
-      Object.assign(page, { context: () => ({ browser: () => ({ browserType: () => ({ name: () => as.engine }) }) }) })
+      const newPage = async () => {
+        const blank = await browser.newPage()
+        if (!as.gives) await blank.addInitScript({ content: NO_FOCUS })
+        return blank
+      }
+      const told = { browserType: () => ({ name: () => as.engine }), newPage }
+      Object.assign(page, { context: () => ({ browser: () => told }) })
       Object.defineProperty(process, 'platform', { ...platform, value: as.platform })
     }
     try {
@@ -239,12 +255,17 @@ describe('the help tip’s accessibility checks', () => {
     it(`pass one in ${as.engine} on a Mac, where it need not`, async () => {
       assert.deepEqual(await ask(NO_FOCUS, as), { byPointer: [true, true], failed: [] })
     })
-    for (const [what, script] of [
-      ['that takes focus and has it thrown away', THROWN],
-      ['whose page keeps focus from it', KEPT_OFF],
-    ]) {
+    for (const [what, script, gives] of /** @type {[string, string, boolean][]} */ ([
+      ['that takes focus and has it thrown away', THROWN, true],
+      ['that takes focus and has it thrown away, unheard', THROWN_UNHEARD, true],
+      ['whose page keeps focus from it', KEPT_OFF, true],
+      ['whose page keeps focus from it, unheard', KEPT_OFF_UNHEARD, true],
+      ['whose page keeps focus from it, though the browser gives none', KEPT_OFF, false],
+      ['whose page keeps focus from it, unheard, though the browser gives none', KEPT_OFF_UNHEARD, false],
+      ['whose page gives it focus and throws it away, though the browser gives none', `${THROWN}; addEventListener('click', (e) => e.detail && e.target.closest('button')?.focus(), true); ${THROWN}`, false],
+    ])) {
       it(`refuse one in ${as.engine} on a Mac ${what}`, async () => {
-        const { byPointer, failed } = await ask(script, as)
+        const { byPointer, failed } = await ask(script, { ...as, gives })
         assert.deepEqual(byPointer, [false, false])
         assert.ok(failed.includes(KEPT), failed.join(', '))
       })

@@ -61,21 +61,43 @@ const read = (page) => page.evaluate((tips) => {
   return { open: open[0] ?? null, on: !e || e === document.body ? null : (e.getAttribute('aria-label') ?? (e.labels?.[0] ?? e).textContent.trim()), said: document.querySelector('.gallery-status').textContent };
 }, TIPS);
 
+// Whether this browser gives focus to a button that is pressed: Safari does not, nor need Firefox on a Mac
+// (shared/ui/dialog.tsx). Asked once of each, on a plain button in a page of its own, where no script of ours can answer.
+const giving = new WeakMap();
+const givesFocus = (browser) => {
+  if (!giving.has(browser)) {
+    giving.set(browser, (async () => {
+      const blank = await browser.newPage();
+      try {
+        await blank.goto('data:text/html,<button>Press</button>');
+        await blank.locator('button').click();
+        return await blank.evaluate(() => document.activeElement?.matches('button') ?? false);
+      } finally {
+        await blank.close();
+      }
+    })());
+  }
+  return giving.get(browser);
+};
 // Watches the button of this selector from before the pointer presses it, for `onByPress`: whether it has had focus, and
 // each press on it.
 const watch = (page, selector) => page.evaluate((selector) => {
   const isIt = (e) => e instanceof Element && e.matches(selector);
-  const seen = { focused: isIt(document.activeElement), presses: [] };
+  const seen = { focused: isIt(document.activeElement), pointerdown: [], mousedown: [] };
   window.addEventListener('focus', (event) => { seen.focused ||= isIt(event.target); }, true);
-  for (const type of ['pointerdown', 'mousedown']) window.addEventListener(type, (event) => { if (event.target.closest?.(selector)) seen.presses.push(event); }, true);
+  for (const type of ['pointerdown', 'mousedown']) window.addEventListener(type, (event) => { if (event.target.closest?.(selector)) seen[type].push(event); }, true);
   window.helpTipPress = seen;
 }, selector);
-// Where focus may be once the pointer has pressed the watched button, of this name: on it. In Safari and Firefox on a Mac
-// alone, a button that is pressed need not take it (shared/ui/dialog.tsx), so there it may be nowhere too, never
-// elsewhere; but only where the button has had none at all, and no script kept it off by preventing the press.
+// Where focus may be once the pointer has pressed the watched button, of this name: on it. On a Mac alone, in a Safari or
+// Firefox that gives a pressed button none, it may be nowhere too, never elsewhere; but only where the button has had
+// none at all, and each press on it was heard whole and prevented by no script.
 const onByPress = async (page, name) => {
-  const isMac = process.platform === 'darwin' && ['webkit', 'firefox'].includes(page.context().browser()?.browserType().name());
-  const isNeverGiven = isMac && await page.evaluate(() => { const { focused, presses } = window.helpTipPress; return !focused && presses.length > 0 && !presses.some((e) => e.defaultPrevented); });
+  const browser = page.context().browser();
+  if (process.platform !== 'darwin' || !['webkit', 'firefox'].includes(browser?.browserType().name()) || await givesFocus(browser)) return [name];
+  const isNeverGiven = await page.evaluate(() => {
+    const { focused, pointerdown, mousedown } = window.helpTipPress;
+    return !focused && mousedown.length > 0 && mousedown.length === pointerdown.length && ![...pointerdown, ...mousedown].some((e) => e.defaultPrevented);
+  });
   return isNeverGiven ? [name, null] : [name];
 };
 
