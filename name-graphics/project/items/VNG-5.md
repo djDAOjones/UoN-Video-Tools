@@ -39,7 +39,7 @@ Open question: None.
 - [The decisions](../decisions.md): PLAN-18's two entries of 2026-12-08, and this item's plan
 - [VNG-7](VNG-7.md), whose settings notes give the baselines, the 12 px of clear ink and the measurements behind them
 - [The wish list](../wish-list.md): PLAN-18.6, PLAN-18.8, PLAN-18.9, VNG-1.1 and VNG-11.4
-- [The UI standards](../../UI-STANDARDS.md) and [the neutral pack](../../brands/neutral/README.md)
+- [The UI standards](../../UI-STANDARDS.md) and [the neutral pack](../../../shared/brand/neutral/README.md)
 
 ## Notes
 

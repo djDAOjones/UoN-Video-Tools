@@ -2,7 +2,7 @@
 // is the documentation.
 import type { Page } from '@playwright/test'
 
-import type { GraphicStyle } from '../src/core/graphic-style'
+import type { GraphicStyle } from '../../shared/brand/graphic-style'
 
 type Rgba = readonly [number, number, number, number]
 export interface FrameReading {

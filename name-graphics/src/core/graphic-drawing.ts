@@ -6,7 +6,7 @@
  * `src/config/output.ts`.
  */
 
-import type { FrameRect, GraphicStyle, GraphicTiming, LogoSquare, TextFace } from './graphic-style'
+import type { FrameRect, GraphicStyle, GraphicTiming, LogoSquare, TextFace } from '../../../shared/brand/graphic-style'
 import type { Direction, Fit } from './text-fit'
 
 /** The bar, in pixels of the native frame. */

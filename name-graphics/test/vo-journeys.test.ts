@@ -19,7 +19,7 @@ import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
-import { NEUTRAL, packIds, readPack } from '../scripts/brand-packs.mjs'
+import { NEUTRAL, packIds, readPack } from '../../shared/brand/packs.mjs'
 import { DEFAULT_BASE } from '../scripts/check-build.mjs'
 import { LANGUAGE_TABLES } from '../src/i18n'
 import { enGB } from '../src/i18n/en-GB'

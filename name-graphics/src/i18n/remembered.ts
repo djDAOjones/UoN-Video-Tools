@@ -2,7 +2,7 @@
  * The language a reader chose last time, in this browser only (VNG-4): read
  * once, before the page's first render, so it opens in that language with
  * nothing said, since restoring it is no one's press. The key is the brand
- * pack's (`languageKey` in `brands/<id>/pack.json`), passed in by
+ * pack's (`languageKey` in `../shared/brand/<id>/pack.json`), passed in by
  * `src/root.tsx`: a branded pack's may be the key its organisation's other
  * pages share, so a choice made there carries here; the neutral pack's names
  * no organisation. No language is guessed from the browser.

@@ -11,7 +11,7 @@
 // project/a11y/coverage.json, with their evidence: languages present, every other absent for this page.
 import { readFileSync } from 'node:fs';
 
-import { NEUTRAL, packIds, readPack } from '../../scripts/brand-packs.mjs';
+import { NEUTRAL, packIds, readPack } from '../../../shared/brand/packs.mjs';
 
 /* global document, window, matchMedia, getComputedStyle, MutationObserver, localStorage, sessionStorage, HTMLImageElement, HTMLInputElement, InputEvent, FocusEvent, Node, BroadcastChannel -- in the callbacks page.evaluate runs in the browser */
 // The gate's own port, or the run's A11Y_PORT, which the runner hands to every child: two checkouts on one machine can
@@ -34,8 +34,8 @@ const ORIGIN = `http://127.0.0.1:${PORT}`;
 // id before it. A pack changes what its pack.json names: the logo at the head of the band, by its text alternative, and
 // the address the machine-translation note's link writes to; and the styles it offers, its own before the neutral ones, the
 // first chosen (VNG-7). Its colours, faces and measures are its tokens'.
-const stylesOf = async (id) => (await import(new URL(`../../brands/${id}/styles.ts`, import.meta.url).href)).OWN_STYLES;
-const { NEUTRAL_STYLES } = await import(new URL(`../../brands/${NEUTRAL}/styles.ts`, import.meta.url).href);
+const stylesOf = async (id) => (await import(new URL(`../../../shared/brand/${id}/styles.ts`, import.meta.url).href)).OWN_STYLES;
+const { NEUTRAL_STYLES } = await import(new URL(`../../../shared/brand/${NEUTRAL}/styles.ts`, import.meta.url).href);
 const pageOf = async (id) => { const { logo, translationFeedback } = readPack(id); return { id, path: id === NEUTRAL ? base : `/${id}${base}`, logo: logo?.alt ?? null, address: translationFeedback, styles: [...await stylesOf(id), ...NEUTRAL_STYLES] }; };
 const PLAIN = await pageOf(NEUTRAL);
 const BRANDED = await Promise.all(packIds().filter((id) => id !== NEUTRAL).map(pageOf));
@@ -314,7 +314,7 @@ const ratio = (fg, bg) => {
 
 // Each state opens the page in one colour scheme, as the system asks for it, and proves the page is drawn in that
 // scheme before anything is measured: the page matches the scheme's media query, and its ground is lighter than its
-// text in light and darker in dark, the roles the pack assigns again for the dark scheme (brands/neutral/tokens.css).
+// text in light and darker in dark, the roles the pack assigns again for the dark scheme (../shared/brand/neutral/tokens.css).
 // The skip link, the page's one Carbon control, is drawn only while it has focus: the focus method measures its outline
 // over the header band in each scheme, and the keyboard journey below its text against its ground. A state that opened
 // with the skip link focused would leave the keyboard walk nothing to reach. With colours forced, a browser may draw

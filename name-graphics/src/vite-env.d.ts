@@ -9,7 +9,7 @@ declare const __BUILD_ID__: string
 /**
  * The active brand pack's data the page shows, from its `pack.json` (VNG-2):
  * injected by `define` in `vite.config.ts` for the pack the build's mode
- * names. See `scripts/brand-packs.mjs`.
+ * names. See `../shared/brand/packs.mjs`.
  */
 declare const __BRAND__: {
   /** The organisation's name, or null for the neutral pack's no one. */

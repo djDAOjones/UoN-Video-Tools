@@ -7,13 +7,13 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { NEUTRAL_STYLES, OWN_STYLES } from '../../brands/neutral/styles'
-import { packIds, readPack } from '../../scripts/brand-packs.mjs'
-import type { GraphicStyle } from '../core/graphic-style'
+import { NEUTRAL_STYLES, OWN_STYLES } from '../../../shared/brand/neutral/styles'
+import { packIds, readPack } from '../../../shared/brand/packs.mjs'
+import type { GraphicStyle } from '../../../shared/brand/graphic-style'
 import { enGB } from '../i18n/en-GB'
 import { offeredStyles, STYLES } from './styles'
 
-const packStyles = import.meta.glob<readonly GraphicStyle[]>('../../brands/*/styles.ts', { eager: true, import: 'OWN_STYLES' })
+const packStyles = import.meta.glob<readonly GraphicStyle[]>('../../../shared/brand/*/styles.ts', { eager: true, import: 'OWN_STYLES' })
 const ids = (styles: readonly GraphicStyle[]): string[] => styles.map(({ id }) => id)
 
 it('are the neutral ones alone in the neutral build, whose pack has none of its own', () => {
@@ -22,7 +22,7 @@ it('are the neutral ones alone in the neutral build, whose pack has none of its 
 })
 
 describe.each(packIds().filter((id) => id !== 'neutral'))('in the %s build', (pack) => {
-  const own = packStyles[`../../brands/${pack}/styles.ts`] ?? []
+  const own = packStyles[`../../../shared/brand/${pack}/styles.ts`] ?? []
   const offered = offeredStyles(own, NEUTRAL_STYLES)
 
   it('are the pack’s own, the first the page opens on, then every neutral one', () => {

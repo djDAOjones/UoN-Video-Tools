@@ -1,7 +1,7 @@
 // Carbon React's styles on the neutral pack's tokens (VNG-15), from the forms starter's theme (V31-APP-PACK, React
 // kinds; Sass signed 2026-11-11, P-sass). The brand pack owns colour and typeface (the rules' Always, UI-STANDARDS.md
 // -> Token systems), so Carbon takes them from it and never the reverse: each Carbon colour token below names one of
-// the pack's roles, which `brands/neutral/tokens.css` assigns in light, in dark and on the header band; Carbon's type
+// the pack's roles, which `../shared/brand/neutral/tokens.css` assigns in light, in dark and on the header band; Carbon's type
 // takes the pack's faces, and no IBM Plex is loaded or named (the Carbon digest's recorded exception). The tokens
 // mapped are those the page's components draw with and their siblings; a component that arrives later maps its own
 // here first. `test/carbon-theme.test.ts` holds the mapping to the pack and `test/contrast.test.ts` measures the
