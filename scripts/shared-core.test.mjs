@@ -4,7 +4,7 @@
 // nothing is written.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -24,11 +24,14 @@ const SIX = [
   'version.ts',
 ]
 
+/** A probe's name, which no file has: a file of the same name would have its importers fail in the probe's place. */
+const PROBE = 'probe-that-no-file-is-named'
+
 /** Paths as a program and the disk both give them: from shared/core/, with forward slashes. */
 const inCore = (path) => relative(CORE, resolve(path)).split(sep).join('/')
 
 /** One of shared/'s projects compiled, with a probe file beside its own where one is given. */
-function compile(project, probe, name = 'probe.ts') {
+function compile(project, probe, name = `${PROBE}.ts`) {
   const file = join(ROOT, 'shared', project)
   const config = ts.getParsedCommandLineOfConfigFile(
     file,
@@ -43,6 +46,7 @@ function compile(project, probe, name = 'probe.ts') {
   const host = ts.createCompilerHost(config.options)
   const probePath = join(CORE, 'media', name)
   if (probe !== undefined) {
+    assert.ok(!existsSync(probePath), `${name} is a probe's name, so no file may have it`)
     const { fileExists, readFile, getSourceFile } = host
     host.fileExists = (path) => resolve(path) === probePath || fileExists(path)
     host.readFile = (path) => (resolve(path) === probePath ? probe : readFile(path))
@@ -103,7 +107,7 @@ for (const [what, probe] of [
   test(`${what} in shared/core/ fails`, () => {
     const { errors } = compile('tsconfig.core.json', probe)
     assert.ok(
-      errors.some((e) => e.startsWith('media/probe.ts: ')),
+      errors.some((e) => e.startsWith(`media/${PROBE}.ts: `)),
       errors.join('\n'),
     )
   })
@@ -113,10 +117,10 @@ test('a browser type in a declaration file in shared/core/ fails', () => {
   const { errors } = compile(
     'tsconfig.core.json',
     'export type Config = VideoEncoderConfig\n',
-    'probe.d.ts',
+    `${PROBE}.d.ts`,
   )
   assert.ok(
-    errors.some((e) => e.startsWith('media/probe.d.ts: ')),
+    errors.some((e) => e.startsWith(`media/${PROBE}.d.ts: `)),
     errors.join('\n'),
   )
 })
@@ -159,7 +163,10 @@ test('shared/core/ but the language preference compiles as a worker reads it, an
     ['language/preference.ts'],
   )
   assert.deepEqual(errors, [])
+  // The missing name itself, at the probe: any other error would pass a worker project that knew a page's names.
+  const probed = compile('tsconfig.worker.json', 'export const title = document.title\n').errors
   assert.ok(
-    compile('tsconfig.worker.json', 'export const title = document.title\n').errors.length > 0,
+    probed.some((e) => e.startsWith(`media/${PROBE}.ts: Cannot find name 'document'.`)),
+    probed.join('\n'),
   )
 })

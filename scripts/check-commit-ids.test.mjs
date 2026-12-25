@@ -311,3 +311,39 @@ test('a path Git would quote is still judged by its folder', (t) => {
   assert.equal(bad.code, 1, bad.out)
   assert.match(bad.out, /touches finisher\/a "b"\.ts, finisher\/café\.ts/)
 })
+
+test('a shallow clone asked for a range is refused, since a commit cut from its parent shows every file as its own (UVT-53)', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'uvt-53-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const { origin, pr } = history(root)
+  // Main's own commit, VNG-2, is the merge's first parent and the clone's edge: it looks to have added package.json.
+  const range = ['--range', `${pr}^2..${pr}`]
+  assert.equal(run(origin, range).code, 0, 'the whole history holds no breach')
+  assert.throws(() => run(shallow(root, origin, pr, 2, 'edge'), range), /a shallow clone cannot say .* git fetch --unshallow/)
+})
+
+test('no file name is read as a commit, nor as another file (UVT-53)', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'uvt-53-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const { origin } = history(root)
+  const git = (...args) => gitAt(origin, 56, ...args)
+  const commit = (subject, ...paths) => {
+    for (const path of paths) {
+      mkdirSync(dirname(join(origin, path)), { recursive: true })
+      writeFileSync(join(origin, path), 'x\n')
+    }
+    git('add', '.')
+    git('commit', '-q', '-m', subject)
+    return run(origin, ['--range', 'HEAD^..HEAD'])
+  }
+  git('checkout', '-q', 'main')
+  // The name of a commit's line in Git's list: what follows it was laid to that commit, and the breach passed.
+  const posing = commit('VH-7: outside its folder', `${'0'.repeat(40)}\x01UVT-1: posing`, 'shared/z.ts')
+  assert.equal(posing.code, 1, posing.out)
+  assert.match(posing.out, /VH-7 may write only finisher\/, but it touches .*shared\/z\.ts/)
+  assert.match(posing.out, /1 commit\(s\) checked, 1 failure/)
+  // A folder whose name opens with a line break is not the one named after it.
+  const broken = commit('VH-8: a folder like its own', '\nfinisher/a.ts', '\nfinisher/b.ts', 'finisher/c.ts')
+  assert.equal(broken.code, 1, broken.out)
+  assert.match(broken.out, /touches \nfinisher\/a\.ts, \nfinisher\/b\.ts\n/)
+})

@@ -118,6 +118,9 @@ function parentsOfHead(git) {
     .filter((line) => line.startsWith('parent ')).length
 }
 
+/** What opens a commit's line in Git's list: no path holds an empty folder's name, so no file is read as a commit. */
+const COMMIT_MARK = '//'
+
 /** The commits to check, oldest first: [{ sha, subject, files }]. */
 function commits(git, ...revs) {
   // -z, so that Git gives each path as it is: it quotes one with an accent, which then starts with no folder's name.
@@ -127,16 +130,20 @@ function commits(git, ...revs) {
     '--reverse',
     '--no-merges',
     '--no-renames',
-    '--format=%H%x01%s',
+    `--format=${COMMIT_MARK}%H%x01%s`,
     '--name-only',
     ...revs,
   )
   const list = []
-  for (const part of out.split('\0')) {
-    const text = part.replace(/^\n/, '')
-    const [sha, subject] = text.split('\x01')
-    if (subject !== undefined && /^[0-9a-f]{40,64}$/.test(sha)) list.push({ sha, subject, files: [] })
-    else if (text) list.at(-1).files.push(text)
+  for (const part of out.split('\0').filter(Boolean)) {
+    if (part.startsWith(COMMIT_MARK)) {
+      const [sha, subject] = part.slice(COMMIT_MARK.length).split('\x01')
+      list.push({ sha, subject, files: [] })
+    } else {
+      // Git puts a line break before a commit's first file; any other is the file's own.
+      const { files } = list.at(-1)
+      files.push(files.length ? part : part.replace(/^\n/, ''))
+    }
   }
   return list
 }
@@ -145,19 +152,19 @@ function commits(git, ...revs) {
  * For each ledger with a founding commit, which of the commits to check were made on top of it.
  * A ledger left out of the answer judges them all: the newest commit of a shallow clone, checked
  * alone (`newest`), carries this file and so is later. A shallow clone asked for more may lack
- * the line between a commit and the founding, so it is refused rather than guessed at. So is a
+ * the line between a commit and the founding, and a commit at its edge, cut from its parent, shows
+ * every file as its own (UVT-53), so it is refused rather than guessed at, ledgers founded or not. So is a
  * founding commit that is missing, or on no line of HEAD's: it was amended or mistyped.
  */
 function laterThan(git, ledgers, list, newest) {
   const later = new Map()
-  const founded = ledgers.filter((l) => l.since)
-  if (!founded.length) return later
   if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
     if (newest) return later
     throw new Error(
-      'a shallow clone cannot say which commits came after a ledger was founded: run git fetch --unshallow',
+      'a shallow clone cannot say what each commit changed, nor which came after a ledger was founded: run git fetch --unshallow',
     )
   }
+  const founded = ledgers.filter((l) => l.since)
   for (const { name, since } of founded) {
     if (!has(git, since))
       throw new Error(`${name}'s founding commit ${since} is not in this repository`)
