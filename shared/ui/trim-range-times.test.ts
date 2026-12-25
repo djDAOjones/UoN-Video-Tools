@@ -192,15 +192,16 @@ describe('a time is one number however it is typed (UVT-57)', () => {
 
   it('takes a handle from it by a key to the same place', () => {
     const pageUpFrom = (text: string) =>
-      trimKeyTarget('PageUp', parseTrimTime(text, TYPING)!, { min: 0, max: 2500 }, 2500, STEPS)
-    expect(pageUpFrom('1:40.02')).toBe(pageUpFrom('100.02'))
+      trimKeyTarget('PageUp', parseTrimTime(text, TYPING) ?? Number.NaN, { min: 0, max: 2500 }, 2500, STEPS)
+    expect(pageUpFrom('1:40.02')).toBe(125.02)
+    expect(pageUpFrom('100.02')).toBe(125.02)
   })
 })
 
 describe('a cut typed as minutes and seconds, read and then kept on frames (UVT-57)', () => {
   // Added up, 1:40.02 is 60 + 40.02, 100.02000000000001, and 1:08.04 is
   // 60 + 8.04, 68.03999999999999: a frame more was kept, at the end and at the start.
-  const typed = (text: string) => parseTrimTime(text, TYPING)!
+  const typed = (text: string) => parseTrimTime(text, TYPING) ?? Number.NaN
   const snappedEnd = (endSeconds: number, atEnd: FrameSpan) =>
     snapKeptRangeToFrames({ startSeconds: 0, endSeconds }, null, atEnd).endSeconds
   const snappedStart = (startSeconds: number, atStart: FrameSpan) =>
@@ -263,7 +264,7 @@ describe('a cut typed as minutes and seconds, read and then kept on frames (UVT-
   it('keeps the frame Page Up takes a typed end into, by one unit of the last place (Codex)', () => {
     // 50 fps on a clock of 50,000,050 a second, the last frame 50 ticks short.
     const durationSeconds = 200_100_200_050 / 50_000_050
-    const cut = trimKeyTarget('PageUp', typed('60.00000001'), { min: 0, max: durationSeconds }, durationSeconds, STEPS)!
+    const cut = trimKeyTarget('PageUp', typed('60.00000001'), { min: 0, max: durationSeconds }, durationSeconds, STEPS) ?? Number.NaN
     expect(cut).toBe(60 + 40.02)
     expect(snappedEnd(cut, FRAME)).toBe(FRAME.timestampSeconds + FRAME.durationSeconds)
   })
