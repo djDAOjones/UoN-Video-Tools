@@ -13,11 +13,13 @@ const run = promisify(execFile)
 
 /** How much of each stack is read, and how many calls of it are kept. */
 const STACK_BYTES = 48 * 1024
-const CALLS_KEPT = 40
+const CALLS_KEPT = 60
 const WORD = 8
 /** The longest x86-64 call through an address, in bytes. */
 const LONGEST_CALL = 7
 const NAME_KEPT = 140
+/** Calls that say nothing of a wait: what earlier allocations left behind on the stack. */
+const LEFT_BEHIND = /partition_alloc|allocator_shim|^operator new|^malloc|^calloc/
 
 // Where the browser's own file is in the process, and its code within that.
 const mapped = (pid) => {
@@ -109,6 +111,9 @@ export const writeStacks = async (to, stacks) => {
   } catch {
     // Without the tools the places alone are written: the same browser's file gives their names later.
   }
-  const lines = stacks.flatMap(({ who, calls }) => [who, ...calls.map((place) => `    ${plain(place)} ${(names.get(place) ?? '').slice(0, NAME_KEPT)}`)])
+  const lines = stacks.flatMap(({ who, calls }) => [
+    who,
+    ...calls.filter((place) => !LEFT_BEHIND.test(names.get(place) ?? '')).map((place) => `    ${plain(place)} ${(names.get(place) ?? '').slice(0, NAME_KEPT)}`),
+  ])
   writeFileSync(to, `${lines.join('\n')}\n`)
 }

@@ -35,7 +35,7 @@ const LOOK_MS = 500
 const MOST_SAMPLED = process.platform === 'darwin' ? 3 : 20
 /** How many of a test's last steps are kept, and how much of each file GitHub's log is given. */
 const STEPS_KEPT = 30
-const PRINTED = 60_000
+const PRINTED = 120_000
 /** The kernel counts a thread's processor time in hundredths of a second. */
 const TICK_MS = 10
 
