@@ -14,6 +14,7 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { withoutComments } from './pack-tokens'
 import { BRANDS, NEUTRAL, colour, faceFamilies, packForMode, packIds, packMarks, readPack } from './packs.mjs'
 
 const made: string[] = []
@@ -159,12 +160,18 @@ describe('a pack’s data', () => {
 })
 
 describe('a pack’s two stylesheets', () => {
-  const css = (id: string, file: string) => readFileSync(join(BRANDS, id, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const css = (id: string, file: string) => withoutComments(readFileSync(join(BRANDS, id, file), 'utf8'))
+  const besidesFaces = (sheet: string) => sheet.replace(/@font-face\s*\{[^{}]*\}/gi, '').trim()
 
   it.each(packIds())('the %s pack declares its faces in typeface.css alone, and nothing else there', (id) => {
     // A page that loads the typeface its own way takes `tokens.css` and gets no second copy (the Finisher, the lobbies).
     expect(css(id, 'tokens.css')).not.toMatch(/@font-face/i)
-    expect(css(id, 'typeface.css').replace(/@font-face\s*\{[^{}]*\}/gi, '').trim()).toBe('')
+    expect(besidesFaces(css(id, 'typeface.css'))).toBe('')
+  })
+
+  it('sees a rule between two strings that hold a comment’s marks, as a browser does (Codex, UVT-53)', () => {
+    const sheet = '@font-face { src: local("/*"); }\n:root { --cds-button-primary: #ffffff; }\n@font-face { src: local("*/"); }\n/* :root { } */'
+    expect(besidesFaces(withoutComments(sheet))).toBe(':root { --cds-button-primary: #ffffff; }')
   })
 
   it.each(packIds())('the %s pack’s faces come from its own assets, each file there', (id) => {

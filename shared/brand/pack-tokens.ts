@@ -21,7 +21,7 @@ const PARTS = /"(?:\\[\s\S]|[^"\\\n\r\f])*"|'(?:\\[\s\S]|[^'\\\n\r\f])*'|\/\*[\s
  * without quotes ends by rules of its own, and holds a comment's marks as its
  * own characters; and a quote or a comment left open.
  */
-function withoutComments(css: string): string {
+export function withoutComments(css: string): string {
   return css.replace(PARTS, (part) => {
     if (part === '\\') throw new Error('the stylesheet holds an escape, which can spell a name this reader cannot read')
     if (part === '"' || part === "'") throw new Error('the stylesheet holds quotes or brackets that do not close')

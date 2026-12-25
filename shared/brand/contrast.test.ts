@@ -22,7 +22,7 @@ import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { BRANDS, NEUTRAL, packIds } from './packs.mjs'
-import { contrast, packTokens, resolve, tokensOf } from './pack-tokens'
+import { contrast, packTokens, resolve, tokensOf, withoutComments } from './pack-tokens'
 
 /** Foreground token, background token. Mirrors what the tools' stylesheets actually pair. */
 const TEXT_PAIRS: ReadonlyArray<readonly [string, string]> = [
@@ -343,7 +343,7 @@ describe('reading a pack’s tokens', () => {
 })
 
 /** A pack's stylesheet, its comments out. */
-const text = (id: string, file: string) => readFileSync(join(BRANDS, id, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const text = (id: string, file: string) => withoutComments(readFileSync(join(BRANDS, id, file), 'utf8'))
 
 // A page takes any pack by the same names, and maps Carbon's own tokens to them (Name Graphics' `src/ui/theme.scss`,
 // whose test holds the mapping): so every pack offers what the neutral one does, and none sets a Carbon token, which
