@@ -331,25 +331,44 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
 
     // The helper asks this only in Firefox, where the end of the page leaves focus on its last control, so it is told that
     // the browser is Firefox; the gate runs Chromium alone.
-    it('is held in Firefox by a last button that keeps Tab and sends its page one of its own making', async () => {
-      const context = page.context()
-      const told = { browserType: () => ({ name: () => 'firefox' }) }
-      Object.defineProperty(page, 'context', { configurable: true, value: () => ({ browser: () => told, pages: () => context.pages() }) })
-      try {
-        const { trapped } = await walk(`<button>A</button><button id="b">B</button><script>
+    for (const [name, body] of [
+      [
+        'a last button that keeps Tab and sends its page one of its own making',
+        `<button>A</button><button id="b">B</button><script>
           addEventListener('keydown', (e) => {
             if (e.key !== 'Tab' || e.target.id !== 'b') return
             e.preventDefault()
             e.stopImmediatePropagation()
             for (const key of ['Shift', 'Tab']) dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey: true }))
-          }, true)</script>`)
-        assert.equal(trapped, true)
-      } finally {
-        // The page is every test's here.
-        Reflect.deleteProperty(page, 'context')
-      }
-      assert.equal(page.context(), context)
-    })
+          }, true)</script>`,
+      ],
+      [
+        'a last button that keeps Tab and is given the id of the one before it, whose loss of focus goes unheard',
+        `<button>A</button><button id="now">B</button><button ${HOLD}>C</button><script>{
+          const middle = document.querySelector('#now')
+          addEventListener('focusout', (e) => { if (e.target === middle) e.stopImmediatePropagation() }, true)
+          addEventListener('keydown', (e) => {
+            if (e.target !== middle || e.key !== 'Tab') return
+            middle.removeAttribute('id')
+            middle.nextElementSibling.id = 'now'
+          }, true)
+        }</script>`,
+      ],
+    ]) {
+      it(`is held in Firefox by ${name}`, async () => {
+        const context = page.context()
+        const told = { browserType: () => ({ name: () => 'firefox' }) }
+        Object.defineProperty(page, 'context', { configurable: true, value: () => ({ browser: () => told, pages: () => context.pages() }) })
+        try {
+          const { trapped } = await walk(String(body))
+          assert.equal(trapped, true)
+        } finally {
+          // The page is every test's here.
+          Reflect.deleteProperty(page, 'context')
+        }
+        assert.equal(page.context(), context)
+      })
+    }
 
     for (const [name, body] of [
       ['a date, whose parts Tab goes through one by one', '<input type="date" aria-label="Day">'],
@@ -633,6 +652,31 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
           )
         })
       }
+
+      // As Tab is pressed on it, what is named "now" goes, and the first option has its name, and focus; it alone shows none.
+      const TAKES_NAME = `<style>input:focus { outline: 4px solid black } input#now:focus { outline: none }</style>${radios('g', 'a')}<script>{
+        const was = document.querySelector('#now')
+        let presses = 0
+        was.addEventListener('keydown', (e) => {
+          if (e.key !== 'Tab') return
+          e.preventDefault()
+          if (++presses < +was.dataset.at) return
+          was.remove()
+          const first = document.querySelector('input')
+          first.id = 'now'
+          first.focus()
+        })
+        if (was.matches('dialog')) was.showModal()
+        }</script>`
+      it('does not stand in for controls that Tab gave no evidence of', async () => {
+        const { evidence } = await walk(`<dialog id="now" tabindex="-1" data-at="2">Wait</dialog>${TAKES_NAME}`)
+        assert.deepEqual(evidence, [])
+      })
+
+      it('is looked at on the option Tab came to, if the walk ended before it was', async () => {
+        const { evidence } = await walk(`<button>1</button><button id="now" data-at="1">2</button>${TAKES_NAME}`)
+        assert.ok(evidence.some((/** @type {{ el: string, strong: number }} */ e) => e.el === '#now' && e.strong === 0), JSON.stringify(evidence))
+      })
 
       it('fails where only a ring round them all shows, and not which has focus', async () => {
         const [visible] = await looks('#b:focus { outline: none } div:focus-within { outline: 3px solid black }', '#b')

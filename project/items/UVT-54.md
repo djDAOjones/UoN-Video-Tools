@@ -19,7 +19,7 @@ Codex read everything landed since its audit as one change (7fce1de1..97150be8) 
 
 Updated: 2026-12-25
 
-Next step: the lead decides whether it lands over Codex's eighth BLOCK; its three cases, working pages the helper refuses, are wishes UVT-54.2 to UVT-54.4.
+Next step: wait for the lead's ruling on where a weakened check ends and a page written to deceive one begins; the mends of Codex's last five cases are made and not yet read by it. Nothing lands until then.
 
 Open question: None.
 

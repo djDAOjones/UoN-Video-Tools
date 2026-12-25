@@ -1,6 +1,6 @@
 // The help tip's declarations (UVT-41), which page-kit.mjs joins to its own: shared/gallery/parts/help-tip.tsx, both
 // tips closed, and each open, in each scheme.
-/* global document, window, Element, getComputedStyle, matchMedia -- in the callbacks page.evaluate runs in the browser */
+/* global document, window, Element, Event, HTMLElement, getComputedStyle, matchMedia -- in the callbacks page.evaluate runs in the browser */
 import { measure } from './mends.mjs';
 
 const TIPS = {
@@ -79,24 +79,31 @@ const givesFocus = (browser) => {
   }
   return giving.get(browser);
 };
-// Watches the button of this selector from before the pointer presses it, for `onByPress`: whether it has had focus, and
-// each press on it.
-const watch = (page, selector) => page.evaluate((selector) => {
+// Whether a button that is pressed may be without focus here: on a Mac alone, in a Safari or Firefox that gives it none.
+const mayHaveNone = async (page) => {
+  const browser = page.context().browser();
+  return process.platform === 'darwin' && ['webkit', 'firefox'].includes(browser?.browserType().name()) && !(await givesFocus(browser));
+};
+// Where it may be, watches the button of this selector from before the pointer presses it, for `onByPress`: whether it has
+// had focus, and each press of the browser's own on it. A script that keeps its focus from being heard counts as focus.
+const watch = async (page, selector) => (await mayHaveNone(page)) && page.evaluate((selector) => {
   const isIt = (e) => e instanceof Element && e.matches(selector);
   const seen = { focused: isIt(document.activeElement), pointerdown: [], mousedown: [] };
   window.addEventListener('focus', (event) => { seen.focused ||= isIt(event.target); }, true);
-  for (const type of ['pointerdown', 'mousedown']) window.addEventListener(type, (event) => { if (event.target.closest?.(selector)) seen[type].push(event); }, true);
+  const stop = Event.prototype.stopImmediatePropagation;
+  Event.prototype.stopImmediatePropagation = function () { seen.focused ||= this.type.startsWith('focus') && isIt(this.target); return stop.call(this); };
+  const focus = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function (...how) { seen.focused ||= isIt(this); return focus.apply(this, how); };
+  for (const type of ['pointerdown', 'mousedown']) window.addEventListener(type, (event) => { if (event.isTrusted && event.target.closest?.(selector)) seen[type].push(event); }, true);
   window.helpTipPress = seen;
 }, selector);
-// Where focus may be once the pointer has pressed the watched button, of this name: on it. On a Mac alone, in a Safari or
-// Firefox that gives a pressed button none, it may be nowhere too, never elsewhere; but only where the button has had
-// none at all, and each press on it was heard whole and prevented by no script.
+// Where focus may be once the pointer has pressed the watched button, of this name: on it. Where a pressed button may be
+// without focus, it may be nowhere too, never elsewhere; but only where the button has had none at all, and this one press
+// was heard whole and prevented by no script: one that prevents it, or keeps it from being heard, is the page's doing.
 const onByPress = async (page, name) => {
-  const browser = page.context().browser();
-  if (process.platform !== 'darwin' || !['webkit', 'firefox'].includes(browser?.browserType().name()) || await givesFocus(browser)) return [name];
-  const isNeverGiven = await page.evaluate(() => {
-    const { focused, pointerdown, mousedown } = window.helpTipPress;
-    return !focused && mousedown.length > 0 && mousedown.length === pointerdown.length && ![...pointerdown, ...mousedown].some((e) => e.defaultPrevented);
+  const isNeverGiven = (await mayHaveNone(page)) && await page.evaluate(() => {
+    const { focused, pointerdown, mousedown } = window.helpTipPress, presses = [...pointerdown.splice(0), ...mousedown.splice(0)];
+    return !focused && presses.map((e) => e.type).join() === 'pointerdown,mousedown' && !presses.some((e) => e.defaultPrevented);
   });
   return isNeverGiven ? [name, null] : [name];
 };
@@ -185,7 +192,10 @@ const openAndShut = (tip) => ({
   run: async ({ page }) => {
     const seen = [];
     await watch(page, button(tip));
-    if ((await read(page)).open === tip) await page.locator(button(tip)).click();
+    if ((await read(page)).open === tip) {
+      await page.locator(button(tip)).click();
+      await onByPress(page, TIPS[tip].name); // this press is not judged
+    }
     for (let i = 0; i < 2; i += 1) {
       await page.locator(button(tip)).click();
       seen.push({ ...(await read(page)), due: await onByPress(page, TIPS[tip].name) });

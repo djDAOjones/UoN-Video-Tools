@@ -162,6 +162,34 @@ describe('the help tip’s accessibility checks', () => {
     e.stopImmediatePropagation()
     document.activeElement.blur()
   }, true)`
+  /** Pages in a browser that gives a pressed button no focus, whose script meddles with a press or with focus, unheard. */
+  const UNHEARD = [
+    [
+      'gives it focus and throws it away',
+      `addEventListener('focus', (e) => e.stopImmediatePropagation(), true)
+      addEventListener('click', (e) => {
+        const button = e.target.closest('.help-tip-button')
+        if (button && e.detail) { button.focus(); button.blur() }
+      }, true)`,
+    ],
+    [
+      'prevents the second press alone',
+      `for (const type of ['pointerdown', 'mousedown']) addEventListener(type, (e) => {
+        if (!e.target.closest('.help-tip-button[aria-expanded=true]')) return
+        e.stopImmediatePropagation()
+        if (type === 'mousedown') e.preventDefault()
+      }, true)`,
+    ],
+    [
+      'prevents each press and makes one up in its place',
+      `addEventListener('mousedown', (e) => {
+        if (!e.isTrusted || !e.target.closest('.help-tip-button')) return
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        e.target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+      }, true)`,
+    ],
+  ]
   /** Focus goes to the page's field, whichever button is pressed. */
   const ELSEWHERE = `addEventListener('mousedown', (e) => {
     if (!e.target.closest('button')) return
@@ -268,6 +296,12 @@ describe('the help tip’s accessibility checks', () => {
         const { byPointer, failed } = await ask(script, { ...as, gives })
         assert.deepEqual(byPointer, [false, false])
         assert.ok(failed.includes(KEPT), failed.join(', '))
+      })
+    }
+    for (const [what, script] of UNHEARD) {
+      it(`refuse one in ${as.engine} on a Mac whose page ${what}, unheard`, async () => {
+        const { byPointer } = await ask(`${script}\n${NO_FOCUS}`, as)
+        assert.deepEqual(byPointer, [false, false])
       })
     }
     it(`refuse one in ${as.engine} on a Mac that sends focus to another control`, async () => {
