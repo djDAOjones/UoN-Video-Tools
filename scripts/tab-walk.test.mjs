@@ -119,8 +119,27 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       ],
       [
         'a page whose fieldset is locked, a box that scrolls beside it',
-        `<fieldset disabled><legend>Title</legend><input type="checkbox" aria-label="Add a title">${radios('g', 'a')}</fieldset>
+        `<fieldset disabled><legend>Title</legend><input type="checkbox" aria-label="Add a title">${radios('g', 'a')}
+        <button tabindex="0">Presets</button></fieldset>
         <pre style="block-size: 2em; overflow: auto">Reading\nEncoding\nSaving</pre><button>Cancel</button>`,
+        1,
+      ],
+      [
+        'a radio group whose choice its page keeps itself, a frame late',
+        `${radios('g', 'a')}<script>{
+          const all = [...document.querySelectorAll('input')]
+          let kept = all[0]
+          for (const e of all) e.onchange = () => {
+            const next = e
+            kept.checked = true
+            requestAnimationFrame(() => { kept = next; kept.checked = true })
+          }
+        }</script>`,
+        1,
+      ],
+      [
+        'a radio group its page says is locked, whose choice stays',
+        `<div role="radiogroup" aria-disabled="true" onclick="event.preventDefault()">${radios('g', 'a')}</div>`,
         1,
       ],
       [
@@ -207,6 +226,12 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         'a radio group whose arrows cannot go back to the option it began on',
         `<div onkeydown="if (event.key.startsWith('Arrow') && this.querySelector('[value=b]').checked) event.preventDefault()">
         <input type="radio" name="m" value="a" checked><input type="radio" name="m" value="b"></div>${THREE}`,
+        3,
+        4,
+      ],
+      [
+        'a radio group whose choice only a pointer can change',
+        `<form data-on="a" onchange="this.elements.g.value = this.dataset.on">${radios('g', 'a')}</form>${THREE}`,
         3,
         4,
       ],
