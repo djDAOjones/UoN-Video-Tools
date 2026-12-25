@@ -183,17 +183,23 @@ const ask = async (page) => {
 
 // Each state's setup: the guard, then the page in one colour scheme, proved drawn in it before anything is measured,
 // its ground lighter than its text in light and darker in dark. With colours forced the system's own colours stand. Then
-// whatever brings the page to the state, where something must.
+// whatever brings the page to the state, where something must. A page a busy machine holds up is let answer first,
+// within the test's own time, so what it is held for until then is not taken from the clock on its heading (UVT-52);
+// from its answer it has that clock to show the heading; and the scheme is then one look, a page not in it failing at
+// once (scripts/page-kit-setup.test.mjs).
 const setup = (guard, scheme, then) => async ({ page }) => {
   await guard(page);
   await page.emulateMedia({ colorScheme: scheme });
-  await page.waitForFunction((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches && document.querySelector('h1') !== null, scheme, { timeout: READY_MILLISECONDS });
-  const drawn = await page.evaluate((s) => {
-    if (matchMedia('(forced-colors: active)').matches) return true;
+  await page.evaluate(() => null);
+  await page.waitForFunction(() => document.querySelector('h1') !== null, null, { timeout: READY_MILLISECONDS });
+  const { matches, drawn } = await page.evaluate((s) => {
+    const matches = matchMedia(`(prefers-color-scheme: ${s})`).matches;
+    if (matchMedia('(forced-colors: active)').matches) return { matches, drawn: true };
     const light = (c) => (/^rgb\(([^)]+)\)$/.exec(c)?.[1].split(',').map(Number) ?? [NaN]).reduce((a, v) => a + v, 0);
     const body = getComputedStyle(document.body);
-    return s === 'light' ? light(body.backgroundColor) > light(body.color) : light(body.backgroundColor) < light(body.color);
+    return { matches, drawn: s === 'light' ? light(body.backgroundColor) > light(body.color) : light(body.backgroundColor) < light(body.color) };
   }, scheme);
+  if (!matches) throw new Error(`the proof page does not match the ${scheme} scheme it was given`);
   if (!drawn) throw new Error(`the proof page is not drawn in the ${scheme} scheme`);
   await then?.(page);
 };

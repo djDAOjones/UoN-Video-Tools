@@ -27,11 +27,33 @@
 **Supersedes:** none
 **Deferred:** none
 
+## 2026-12-25 — VNG-23 — A row's direction goes by Unicode's strong classes, a joined space parts words, and the file check draws what it expects
+
+**Decision:** A row runs the way of its first character of Bidi_Class L, R or AL outside an isolate (UAX #9, P2 and P3), letter or not, from a table in `src/core/strong-direction.ts`. A space parts two words whatever is joined to it (UAX #29, GB9 and GB9b). The check of the page's files draws each row itself, by the style's numbers, and reads the words there and the bar wherever no letter touches it. Because Codex's audit showed a line drawn the wrong way round, a word named that fits, and two wrong files that passed.
+**Rationale:** *Direction.* `\p{L}` is a general category, not a direction: Roman numerals, circled letters, most scripts' digits and the danda are L and no letters; the Hebrew maqaf, the Arabic question mark and N'Ko's digits are R or AL; and some modifier letters, U+02B9 among them, are neutral. JavaScript has no Bidi_Class, so the module lists what is not strong, 208 ranges beside eight properties; all else is strong, as Unicode has an unassigned place. It was compared for every code point with ICU at Unicode 17: only the private use areas differ, which that ICU, Apple's, has classes of its own for and the standard has as L, and marks new in Unicode 18, which their category already says. Chromium 141's own `dir="auto"` field, asked about every code point, differs only where its Unicode is older. A row opening with a letter that is strong is drawn as before, so what changes is a row the standard runs the other way, and its field too, save one with an unseen isolate mark (wish VNG-23.8).
+*Words.* A mark or joiner after a space is one character with it and goes with the word after; a sign before a space, as U+0600, takes the space, and any mark on it, and ends the word before. What cannot be seen is no word.
+*The file check.* What was white on the bar was taken for the words, and the bar was read at one place. Now a row's wholly covered letters must be the words' colour, row by row; the bar must read one colour but for one pixel in a thousand of a video, with no pixel more than 20 of 255 thinner, and keep 7:1, each pixel by its own colour and each row by its own letters, but for as few; a still is held to a rounding. The real files, on a Mac: stills exact; videos 10 in a thousand of a row's letters apart (30 allowed), 0.44 of the bar, 12 thinner, and nothing under 7:1. GitHub's Linux reads the same, but for 15 of a row's letters.
+What is left for later is on the wish list, VNG-23.1 to VNG-23.9. Digest rule applied: house conventions, a regression test for each fixed bug; each failed before its mend.
+**Assumption:** VNG-23.A1 — a character newer than Unicode 17 and in neither list is taken as strong, left to right outside the right-to-left blocks — undo: make the table again from the newer version.
+**Assumption:** VNG-23.A2 — a video may have one pixel in a thousand of its bar apart, and one 20 of 255 thinner, about twice what the real files read — undo: the two constants in `scripts/check-files.mjs`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — VNG-17 — The brand packs are read from `../shared/brand/`, and this tool keeps no copy
 
 **Decision:** Vite, the page, the checks and the tests read the packs, their reader and the type of a style from `../shared/brand/`; `brands/`, `scripts/brand-packs.mjs`, `test/pack-tokens.ts` and `src/core/graphic-style.ts` are gone. Both builds look and work as before. Because the owner's "yes to all" of 2026-12-24 (the parent's PLAN-20 and PLAN-23) lets the packs move, each proved unchanged.
 **Rationale:** The University's logo, Lora and its licence are byte for byte the files this folder had, so the protected assets moved and did not change. Both builds were compared with `7fce1de1`'s, file by file, their source maps aside: the neutral stylesheet, the worker and the font are byte for byte the same; the scripts differ by the build id and the packs' paths; and the University's stylesheet by the second names its band and logo's sizes now have, to the same values. The tests of the packs went with them (the parent's UVT-28) and run in this gate too, from `../shared/brand/`; three of the University style's stay here, in `test/pack-styles.test.ts`, since they test this tool's drawing, fade and offer. The better-wording address is held to the Finisher's by the parent's `scripts/shared-brand.test.mjs`, in the root's gate. The core and the adapters may now reach one file outside `src/`, the style's type, which itself imports nothing; the Finisher's core reaches `shared/core/` the same way. The signed rules still name `brands/<id>/`: their new wording waits alone on `owner-VNG-17-1` for the owner to land, and `brands/README.md` stays for good as a pointer, since a rules file may route only to its own ledger's folder. The dead-code check no longer reads the packs' code, as it reads none of `shared/`: the parent's wish UVT-28.3.
 **Assumption:** VNG-17.A1 — `.dependency-cruiser.cjs` lets the core and adapters read `../shared/brand/graphic-style.ts` and nothing else in `shared/` — undo: move the type into `shared/core/` and allow that folder.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-25 — VNG-21 — The accessibility helper takes the parent's last corrections
+
+**Decision:** `tests/a11y/helpers.ts` takes the parent's stage 2, byte for byte: the Tab walk counts an open modal dialog's controls alone and a radio group as one stop, and every wrapped link is asked what WCAG 2.2 asks. Because the owner's "Yes, correct those too" of 2026-12-24 is for all four copies.
+**Rationale:** The parent's 2026-12-25, UVT-50, has his words, what is counted and the tests, which drive this copy too and fail if it differs.
+
+- Migration edit: tests/a11y/helpers.ts — re-applied — 2.4.13's measure of a wrapped link and 2.1.1's count of a modal dialog and a radio group, on the owner's words of 2026-12-24 and 2026-12-25 (UVT-50); the parent's wish UVT-50.1 lists each for the pack
+
 **Supersedes:** none
 **Deferred:** none
 

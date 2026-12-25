@@ -13,6 +13,10 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
+## The gate's speed — the owner's word of 2026-12-23
+
+- UVT-52 — the root's accessibility tests run four at once, the same 695 tests and rows: its job on GitHub, stopped twice at its 20-minute cap, took 7 and a half with them (2026-12-25) — see decisions
+
 ## The shared base — the owner's word of 2026-12-24
 
 - UVT-48 — the page kit at 320 px with the text at twice its size: the question's answers stay in its box, the hidden status line no longer widens the page, and the name of a group of fields has room under it for the focus outline below; RE in Schools' own rule for that is gone (2026-12-24) — see decisions
@@ -28,12 +32,13 @@
 - UVT-38 — the kit's checkbox, the system's own box with its help and its reason for a lock tied to it; and `Choice` with a line under each option, a colour swatch and a locked state, as buttons, each only when asked for (2026-12-24) — see decisions
 - UVT-40 — the kit's text area and select, the browser's own controls in Carbon's styles, each described by its help, its problem or its lock's reason and by every id it is given; and `TextField` with its help kept beside its problem, or locked with a reason, only when asked for (2026-12-24) — see decisions
 - UVT-43 — the kit's file picker, the browser's own input in a box that takes a dropped file or says beside it, aloud, why not, the reason gone when its cause is; and a file dropped elsewhere no longer replaces the page (2026-12-24) — see decisions
-- UVT-39 — the page kit's progress bar, the browser's own, named and described by its tool's words with none of its own, its edge and fill at 3:1 and its shape kept with colours forced (2026-12-24) — see decisions
-- UVT-41 — the page kit's opening panel, which the page's address opens and brings the reader to, and its help tip, a "?" whose text opens beneath it and is read out; and `messageParts`, which cuts a message at its placeholders (2026-12-24) — see decisions
 - UVT-44 — the kit's trim range, two of the browser's own range inputs above and below one bar, each whole where they meet, saying its time in words and kept its own side of the other by key, by mouse and by finger; with the Finisher's general trim routines beside it (2026-12-24) — see decisions
+- UVT-39 — the page kit's progress bar, the browser's own, named and described by its tool's words with none of its own, its edge and fill at 3:1 and its shape kept with colours forced (2026-12-24) — see decisions
 - UVT-49 — the file picker's keyboard check no longer fails by chance on Linux: it presses only once the page has the request to hand its chooser over; the picker itself was sound (2026-12-24) — see decisions
-- UVT-51 — RE in Schools' accessibility states wait until a button is on before a key is sent to it, the cause of one chance failure on Linux, and read their colour scheme in one look (2026-12-25) — see decisions
+- UVT-41 — the page kit's opening panel, which the page's address opens and brings the reader to, and its help tip, a "?" whose text opens beneath it and is read out; and `messageParts`, which cuts a message at its placeholders (2026-12-24) — see decisions
 - UVT-28 — the brand packs in `shared/brand/`: the neutral pack and the University's, one copy with both sets of names, what reads a pack for a build and a test, and the packs' name-graphic styles with their type, ready for Name Graphics to switch to (VNG-17) (2026-12-25) — see decisions
+- UVT-50 — the accessibility helper's known faults mended in its four copies: a wrapped link's ring measured as WCAG 2.2 does, an open modal dialog's controls counted alone, a radio group one stop; each real fault beside them still fails, by tests (2026-12-25) — see decisions
+- UVT-51 — RE in Schools' accessibility states wait until a button is on before a key is sent to it, the cause of one chance failure on Linux, and read their colour scheme in one look (2026-12-25) — see decisions
 - UVT-42 — the page kit's dialog, the browser's own, and its problem report, every line shown before it goes, by the person's email app or a copy; and an error kept by its kind and place alone, so no typed word reaches a report but the message (2026-12-25) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26

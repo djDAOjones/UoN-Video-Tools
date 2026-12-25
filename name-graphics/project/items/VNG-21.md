@@ -14,9 +14,9 @@ changes with it. Nothing anyone sees changes.
 
 ## Now
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
-Next step: the parent's stage 2, once stage 1 is on main.
+Next step: None; closed.
 
 Open question: None.
 
