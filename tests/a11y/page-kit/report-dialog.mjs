@@ -428,7 +428,7 @@ export const reportDialog = ({ path, setup, tabKey, focused, same }) => ({
         const places = () => page.locator(`${DIALOG}, .dialog-actions button`).evaluateAll((all) => all.map((each) => { const r = each.getBoundingClientRect(); return [r.top, r.bottom]; }));
         const byRoom = [];
         for (const spacing of ['', '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-block-end: 2em !important; }']) {
-          await page.addStyleTag({ content: spacing });
+          if (spacing) await page.addStyleTag({ content: spacing });
           await page.locator(FIELD).fill(spacing === '' ? SHORT : `${SHORT} `);
           await standIn(page, 'late');
           await page.locator(button(COPY)).click();
