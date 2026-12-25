@@ -34,7 +34,8 @@
 *Words.* A mark or joiner after a space is one character with it and goes with the word after; a sign before a space, as U+0600, takes the space, and any mark on it, and ends the word before. What cannot be seen is no word.
 *The file check.* What was white on the bar was taken for the words, and the bar was read at one place. Now a row's wholly covered letters must be the words' colour, row by row; the bar must read one colour but for one pixel in a thousand of a video, with no pixel more than 20 of 255 thinner, and keep 7:1, each pixel by its own colour and each row by its own letters, but for as few; a still is held to a rounding. The real files, on a Mac: stills exact; videos 10 in a thousand of a row's letters apart (30 allowed), 0.44 of the bar, 12 thinner, and nothing under 7:1. GitHub's Linux reads the same, but for 15 of a row's letters.
 What is left for later is on the wish list, VNG-23.1 to VNG-23.9. Digest rule applied: house conventions, a regression test for each fixed bug; each failed before its mend.
-**Assumption:** VNG-23.A1 — a character newer than Unicode 17 and in neither list is taken as strong, left to right outside the right-to-left blocks — undo: make the table again from the newer version. VNG-23.A2 — a video may have one pixel in a thousand of its bar apart, and one 20 of 255 thinner, about twice what the real files read — undo: the two constants in `scripts/check-files.mjs`.
+**Assumption:** VNG-23.A1 — a character newer than Unicode 17 and in neither list is taken as strong, left to right outside the right-to-left blocks — undo: make the table again from the newer version.
+**Assumption:** VNG-23.A2 — a video may have one pixel in a thousand of its bar apart, and one 20 of 255 thinner, about twice what the real files read — undo: the two constants in `scripts/check-files.mjs`.
 **Supersedes:** none
 **Deferred:** none
 
