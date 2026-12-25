@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-25 — VH-265 — The accessibility helper takes the parent's last corrections
+
+**Decision:** `tests/a11y/helpers.ts` takes the parent's stage 2, byte for byte: the Tab walk counts an open modal dialog's controls alone and a radio group as one stop, and every wrapped link is asked what WCAG 2.2 asks. Because the owner's "Yes, correct those too" of 2026-12-24 is for all four copies.
+**Rationale:** The parent's 2026-12-25, UVT-50, has his words, what is counted and the tests, which drive this copy too and fail if it differs. The baseline of 2026-11-27 is stale for 2.1.1 in the feedback dialog's three states and those with radio groups; it stays as the record of its day.
+
+- Migration edit: tests/a11y/helpers.ts — re-applied — 2.4.13's measure of a wrapped link and 2.1.1's count of a modal dialog and a radio group, on the owner's words of 2026-12-24 and 2026-12-25 (UVT-50); the parent's wish UVT-50.1 lists each for the pack
+
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VH-264 — He keeps the statements' new date and the three boundary choices
 
 **Decision:** At 23:08 in the chat "Questions needing answers": asked whether the statements' "last updated" date of 24 December is right, "Yes, 24 December"; asked whether to keep eight small choices, three of them about which parts of the Finisher's code may use which others, "Keep them all". VH-264.A1 and VH-250.A16, A17 and A18 stand. Because, as he was told, the statements did change that day, and each choice has a note on how to change it back.
