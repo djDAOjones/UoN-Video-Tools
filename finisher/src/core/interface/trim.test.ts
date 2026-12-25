@@ -193,7 +193,8 @@ describe('a typed time for one end', () => {
       const durationSeconds = hundredths / 100
       const end = trimFieldValue(typed(hundredths * 10), 'end', durationSeconds)
       const past = trimFieldValue(typed(hundredths * 10 + 1), 'end', durationSeconds)
-      if (!('seconds' in end) || end.seconds > durationSeconds || !('problem' in past)) wrong.push(typed(hundredths * 10))
+      const isEnd = 'seconds' in end && end.seconds <= durationSeconds && durationSeconds - end.seconds < 1e-9
+      if (!isEnd || !('problem' in past) || past.problem.kind !== 'after-end') wrong.push(typed(hundredths * 10))
     }
     expect(wrong).toEqual([])
   })
@@ -222,6 +223,12 @@ describe('whether a range can be used', () => {
 
   it('is a range when an end is cut', () => {
     expect(said(trimRangeFor(12.3, 130, 130))).toEqual({ range: { startSeconds: 12.3, endSeconds: 130 } })
+  })
+
+  it('is one for a cut of exactly three seconds, typed with colons (VH-266)', () => {
+    // Codex's review: read as one decimal each, these two are a digit short of three seconds apart.
+    const typed = ['1:01.067', '1:04.067'].map((text) => parseTrimTime(text) ?? NaN) as [number, number]
+    expect(trimRangeFor(...typed, 90)).toMatchObject({ range: { startSeconds: typed[0], endSeconds: typed[1] } })
   })
 
   it('says why, in the worker’s own words, when it cannot be used', () => {

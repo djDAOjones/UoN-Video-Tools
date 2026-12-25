@@ -6,8 +6,9 @@
  * that must pass, and one fault by hand for each thing a rule refuses.
  *
  * The cruiser reads import statements. The other ways a file can bring
- * another in are read from the source here, in `src/` and in each shared file
- * the cruiser finds it reaches, and held to where they are today (VH-266).
+ * another in are read from the source here, in `src/`, in each shared file the
+ * cruiser finds it reaches and in `test/`, which the cruiser does not read at
+ * all, and held to where they are today (VH-266).
  */
 
 import { spawnSync } from 'node:child_process'
@@ -160,7 +161,7 @@ const NAMED: Record<string, string[]> = {
 const OWN = /^src\/(acceptance|spike)\/|\.test\.tsx?$|\/test-helpers\//
 const TEST = /\.test\.tsx?$|\/test-helpers\//
 
-/** What a file of `src/`, or a shared file it reaches, brings in unseen by the cruiser, where it may not. */
+/** What a file of `src/` or `test/`, or a shared file `src/` reaches, brings in unseen by the cruiser, where it may not. */
 function unseen(path: string, text: string): string[] {
   const found: string[] = []
   if (path.endsWith('.tsx') && !TEST.test(path) && !/^(src|\.\.\/shared)\/ui\//.test(path) && path !== 'src/root.tsx') found.push('JSX')
@@ -181,8 +182,12 @@ function unseen(path: string, text: string): string[] {
       options.properties.every(
         (property) => ts.isPropertyAssignment(property) && ts.isIdentifier(property.name) && property.name.text !== 'base',
       ))
-  /** Vitest's own import or mock import called outright with a name written out, by the two names the cruiser follows it under. */
+  /**
+   * Vitest's own import or mock import called outright with a name written out, by the two names the cruiser follows it
+   * under. None in `test/`, where the cruiser follows nothing.
+   */
   const isVitestCall = ({ parent: callee }: ts.Node): boolean =>
+    !path.startsWith('test/') &&
     ts.isPropertyAccessExpression(callee) &&
     /^(vi|vitest)\.\w+$/.test(callee.getText()) &&
     ts.isCallExpression(callee.parent) &&
@@ -207,10 +212,10 @@ function unseen(path: string, text: string): string[] {
 
 const isCode = (path: string): boolean => /\.[cm]?[jt]sx?$/.test(path)
 
-/** Every file of code in a tool's `src/`, by its path from the tool's folder. */
-const sourceOf = (tool: string): string[] =>
-  readdirSync(resolve(tool, 'src'), { recursive: true, encoding: 'utf8' })
-    .map((name) => posix.join('src', ...name.split(sep)))
+/** Every file of code in one of a tool's folders, by its path from the tool's own. */
+const codeIn = (tool: string, folder: string): string[] =>
+  readdirSync(resolve(tool, folder), { recursive: true, encoding: 'utf8' })
+    .map((name) => posix.join(folder, ...name.split(sep)))
     .filter(isCode)
 
 /** The shared code among the files a cruise reached. */
@@ -290,10 +295,10 @@ describe('the import boundaries', () => {
   })
 
   it('leave nothing unseen in the source', () => {
-    const files = sourceOf(ROOT)
+    const files = [...codeIn(ROOT, 'src'), ...codeIn(ROOT, 'test')]
     // Any other extension the lint and the type checks would pass by.
     expect(files.filter((path) => !/\.tsx?$/.test(path))).toEqual([])
-    expect(files).toEqual(expect.arrayContaining(Object.keys(NAMED)))
+    expect(files).toEqual(expect.arrayContaining([...Object.keys(NAMED), 'test/boundaries.test.ts']))
     expect(unseenIn(ROOT, files)).toEqual([])
   })
 
@@ -305,7 +310,7 @@ describe('the import boundaries', () => {
 
   it('refuse the page kit brought into an adapter by a glob in the shared file it imports (VH-266)', () => {
     expect(reported.get('src/adapters/globbing.ts')).toBeUndefined()
-    expect(unseenIn(tool, [...sourceOf(tool), ...sharedOf(cruised)])).toEqual(['../shared/media/globbed.ts: import.meta.glob'])
+    expect(unseenIn(tool, [...codeIn(tool, 'src'), ...sharedOf(cruised)])).toEqual(['../shared/media/globbed.ts: import.meta.glob'])
   })
 
   it.each([
@@ -326,6 +331,7 @@ describe('the import boundaries', () => {
     ['another tool, in a test, by Vitest’s import taken out of its object', 'src/config/staff-words.test.ts', "const { importActual: load } = vi\nawait load('../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
     ['another tool, in a test, by Vitest’s import looked up by its text', 'src/config/staff-words.test.ts', "await vi['importMock']('../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
     ['another tool, in a test, by Vitest’s import with no name given', 'src/config/staff-words.test.ts', 'await vi.importActual()', 'vi.import'],
+    ['another tool, in a test the cruiser does not read, by Vitest’s import', 'test/screen-text.test.ts', "await vi.importActual('../../name-graphics/src/i18n/en-GB')", 'vi.import'],
     ['another tool by a glob from the root', 'src/spike/cards.ts', "import.meta.glob('/../name-graphics/src/core/version-line.ts')", 'import.meta.glob'],
     ['a list of globs', 'src/ui/brand-assets.ts', "import.meta.glob(['../adapters/*.ts'])", 'import.meta.glob'],
     ['an adapter by its address', 'src/ui/worker.ts', "new Worker(new URL('../adapters/job.worker.ts', import.meta.url))", 'new URL()'],
