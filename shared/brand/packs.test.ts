@@ -162,6 +162,14 @@ describe('a pack’s data', () => {
 describe('a pack’s two stylesheets', () => {
   const css = (id: string, file: string) => withoutComments(readFileSync(join(BRANDS, id, file), 'utf8'))
   const besidesFaces = (sheet: string) => sheet.replace(/@font-face\s*\{[^{}]*\}/gi, '').trim()
+  /** A string, whole, with the `url(` it is the address of, if any: `withoutComments` leaves none open and no address without quotes. */
+  const STRINGS = /(url\(\s*)?("(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')/gi
+  /** The addresses and the families a sheet's faces declare, none from the text of a string. */
+  const facesIn = (face: string) => ({
+    urls: [...face.matchAll(STRINGS)].flatMap(([, address, text = '']) => (address === undefined ? [] : [text.slice(1, -1)])),
+    // Without its colons a string still names a family, and can declare none.
+    families: faceFamilies(face.replace(STRINGS, (text) => text.replaceAll(':', ''))),
+  })
 
   it.each(packIds())('the %s pack declares its faces in typeface.css alone, and nothing else there', (id) => {
     // A page that loads the typeface its own way takes `tokens.css` and gets no second copy (the Finisher, the lobbies).
@@ -174,10 +182,17 @@ describe('a pack’s two stylesheets', () => {
     expect(besidesFaces(withoutComments(sheet))).toBe(':root { --cds-button-primary: #ffffff; }')
   })
 
+  it('takes no address or family from inside a string, where a browser sees none (Codex, UVT-53)', () => {
+    const read = (body: string) => facesIn(withoutComments(`@font-face { ${body} }`))
+    // One family and no address, then one address and no family: each a mismatch, which the packs' own test refuses.
+    expect(read(`font-family: Acme; src: local("/* url('./assets/face.woff2') */");`)).toEqual({ urls: [], families: ['Acme'] })
+    expect(read(`src: url('./assets/face.woff2'), local("/* ;font-family: Acme */");`)).toEqual({ urls: ['./assets/face.woff2'], families: [] })
+    expect(read(`font-family: 'Acme'; src: local('url("x")'), URL( "./assets/face.woff2" ) format("woff2");`)).toEqual({ urls: ['./assets/face.woff2'], families: ['Acme'] })
+  })
+
   it.each(packIds())('the %s pack’s faces come from its own assets, each file there', (id) => {
-    const face = css(id, 'typeface.css')
-    const urls = [...face.matchAll(/url\(\s*['"]?([^'")]*)/gi)].map(([, url = '']) => url)
-    expect(urls.length).toBe(faceFamilies(face).length)
+    const { urls, families } = facesIn(css(id, 'typeface.css'))
+    expect(urls.length).toBe(families.length)
     const assets = packMarks(id).assets.map((asset) => `./assets/${asset.name}`)
     for (const url of urls) expect(assets).toContain(url)
   })

@@ -30,7 +30,7 @@ VH-266 may land.
 
 Updated: 2026-12-25
 
-Done: stage 1, the shared trim (VH-266.1 and VH-266.2); stage 2, the kit's dialog and the packs' reader (B2, C1 and C2).
+Done: stage 1, the shared trim (VH-266.1 and VH-266.2); stage 2, the kit's dialog and the packs' reader (B2, C1 and C2), with the test of a pack's faces, which takes nothing from inside a string.
 
 Next step: stage 3, the root's checks (C5, C6, C7, C10, C11, C12), and the item closes with it.
 
