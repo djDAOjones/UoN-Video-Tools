@@ -652,14 +652,14 @@ export const keyFor = (page: Page, key: string) => (key === 'Tab' ? tabKey(page)
 // still a trap, as is a held focus anywhere else or in another engine. While a modal dialog is open its last control is
 // the last there is, and any radio of a group ends the page where the group does (UVT-50; not the pack's).
 // WebKit's Tab on macOS comes after the key it is held with, so the probe waits for the Tab itself, the browser's own and
-// not one a script makes up (UVT-54).
-const END_PROBE = `(() => { window.__a11yTab = null; window.__a11yLeft = false; addEventListener('focusout', () => { window.__a11yLeft = true; }, { capture: true, once: true }); const heard = (e) => { if (!e.isTrusted || e.key !== 'Tab') return; removeEventListener('keydown', heard, true); setTimeout(() => { window.__a11yTab = e.defaultPrevented; }); }; addEventListener('keydown', heard, true); })()`;
+// not one a script makes up; and the control is the same one, whatever its id (UVT-54).
+const END_PROBE = `(() => { window.__a11yTab = null; window.__a11yLeft = false; window.__a11yFrom = document.activeElement; addEventListener('focusout', () => { window.__a11yLeft = true; }, { capture: true, once: true }); const heard = (e) => { if (!e.isTrusted || e.key !== 'Tab') return; removeEventListener('keydown', heard, true); setTimeout(() => { window.__a11yTab = e.defaultPrevented; }); }; addEventListener('keydown', heard, true); })()`;
 async function endOfPage(page: Page) {
   if (engineOf(page) !== 'firefox') return false;
   return page.evaluate(async () => {
     await new Promise((r) => setTimeout(r));
-    const w = window as unknown as { __a11yTab: boolean | null; __a11yLeft: boolean };
-    if (w.__a11yTab !== false || w.__a11yLeft) return false;
+    const w = window as unknown as { __a11yTab: boolean | null; __a11yLeft: boolean; __a11yFrom: Element | null };
+    if (w.__a11yTab !== false || w.__a11yLeft || w.__a11yFrom !== document.activeElement) return false;
     const modals = [...document.querySelectorAll('dialog:modal')];
     const order = [...document.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]')]
       .filter((e) => e.tabIndex >= 0 && !e.matches(':disabled') && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
@@ -742,7 +742,7 @@ async function stops(page: Page, left: boolean) {
     // The arrows are pressed as a person would, each in turn, until every option of the group has had focus and they have
     // brought it back to the first: a choice no arrow can undo is a fault too. An option counts once it is chosen, by the
     // arrow or, where that brings focus alone, by Space; one the page says is locked counts by its focus.
-    let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.form = g.from[0].form; g.bare = !(window as any).__a11yOn.some((o: HTMLInputElement) => o.name === g.from[0].name && o.form === g.form); g.start = (window as any).__a11yOptions(g.from[0]).indexOf(g.from[0]); g.looked = (g.from as HTMLInputElement[]).map((o) => `${(window as any).__a11yOptions(o).indexOf(o)}${(window as any).__a11yOn.includes(o)}`); g.from[0].focus(); return 0; }, i);
+    let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.form = g.from[0].form; g.bare = !(window as any).__a11yOn.some((o: HTMLInputElement) => o.name === g.from[0].name && o.form === g.form); g.start = (window as any).__a11yOptions(g.from[0]).indexOf(g.from[0]); g.looked = (g.from as HTMLInputElement[]).filter((o) => !(window as any).__a11yUnseen?.has(o)).map((o) => `${(window as any).__a11yOptions(o).indexOf(o)}${(window as any).__a11yOn.includes(o)}`); g.from[0].focus(); return 0; }, i);
     if (size < 2) continue;
     for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) for (let k = 0; k < size && met < size; k++) {
       pressed[i].push(key);
@@ -870,9 +870,10 @@ export async function tabWalk(page: Page, limit = 60) {
   const key = tabKey(page);
   // With a modal dialog open, focus often begins inside it, past its first control and past the page behind it, so the
   // walk goes round once: to every control of the dialog, and to the page if the dialog lets focus out.
-  let left = false, round = await page.evaluate((modal) => { (window as any).__a11yTook = new Set(); return !!document.querySelector(modal); }, `dialog:modal, ${MODAL}`);
-  // The stop that has focus, noted as one that took it; none if focus is off the page.
-  const here = () => page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return ''; (window as any).__a11yTook?.add(e); return e.id ? `#${e.id}` : `${e.tagName.toLowerCase()}:${[...document.querySelectorAll(e.tagName)].indexOf(e)}`; });
+  let left = false, round = await page.evaluate((modal) => { (window as any).__a11yTook = new Set(); (window as any).__a11yUnseen = new Set(); return !!document.querySelector(modal); }, `dialog:modal, ${MODAL}`);
+  // The stop that has focus, noted as one that took it, and as one not looked at until it is, unless the
+  // page has drawn it again in place of one that was, the same but for its state; none if focus is off the page.
+  const here = () => page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return ''; const w = window as any; if (w.__a11yTook && !w.__a11yTook.has(e)) { const isAgain = [...w.__a11yTook].some((was) => !was.isConnected && !w.__a11yUnseen.has(was) && was.id === e.id && was.cloneNode().isEqualNode(e.cloneNode())); w.__a11yTook.add(w.__a11yNew = e); if (!isAgain) w.__a11yUnseen.add(e); } return e.id ? `#${e.id}` : `${e.tagName.toLowerCase()}:${[...document.querySelectorAll(e.tagName)].indexOf(e)}`; });
   for (let i = 0; i < limit || judged; i++) {
     await page.evaluate(END_PROBE);
     await page.keyboard.press(key);
@@ -913,9 +914,10 @@ export async function tabWalk(page: Page, limit = 60) {
     // WebKit rests on the dialog itself as it goes round: the browser's own stop, no control of the page's.
     if (await page.evaluate(() => { const e = document.activeElement as HTMLElement; return e.matches('dialog:modal') && e.tabIndex < 0; })) continue;
     const e = await focusStep(page); if (e) evidence.push(e);
+    if (e) await page.evaluate(() => { const w = window as any; w.__a11yUnseen?.delete(w.__a11yNew); });
   }
   const { reachable, reached, pressed } = judged ?? await stops(page, left);
-  await lookAtOptions(page, pressed, evidence);
+  if (evidence.length) await lookAtOptions(page, pressed, evidence); // they add to what Tab showed, and stand in for none of it
   return { steps, evidence, trapped: stuck >= 2 || looped, reached: reached ?? new Set(steps.map((s) => s.el).filter(Boolean)).size, reachable };
 }
 
