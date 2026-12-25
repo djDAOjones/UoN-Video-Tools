@@ -51,6 +51,14 @@ export const TRIM_PAGE_STEP_SECONDS = 10
 export const TRIM_PAGE_STEP_FRACTION = 0.01
 
 /**
+ * How far apart two times may be and still be the same time, in seconds
+ * (VH-266): what is lost to rounding when a typed time and the video's length
+ * are each worked out in floating point. We chose it: over a hundred times what
+ * a sum loses at ten hours, and far less than one sample of sound.
+ */
+export const TRIM_ROUNDING_SECONDS = 1e-9
+
+/**
  * The Unicode form a typed time is read in (VH-243, E-03): it folds the
  * full-width digits, colon and full stop a Chinese input method types to the
  * Latin ones the fields show, as the student ID numbers' box is read

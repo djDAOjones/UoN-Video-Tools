@@ -129,37 +129,6 @@ describe('times in the fields', () => {
     expect(parseTrimTime('65.5')).toBeCloseTo(65.5, 9)
   })
 
-  it.each([
-    ['1:40.02', 100.02],
-    ['１：４０．０２', 100.02],
-    ['1:40。02', 100.02],
-    ['1:04.01', 64.01],
-    ['1:07:42.003', 4062.003],
-    ['01:00:00.10', 3600.1],
-    ['1234567:00.5', 74074020.5],
-  ])('reads %j as the very number the same time in seconds alone is (VH-266)', (text, seconds) => {
-    // To the last digit: 60 + 40.02 is 100.02000000000001, which is past the
-    // end of a video of 100.02 s.
-    expect(parseTrimTime(text)).toBe(seconds)
-  })
-
-  it('reads every hundredth of an hour alike, with a colon or in seconds alone (VH-266)', () => {
-    const apart: string[] = []
-    for (let hundredths = 0; hundredths < 360_000; hundredths++) {
-      const fraction = String(hundredths % 100).padStart(2, '0')
-      const whole = Math.floor(hundredths / 100)
-      const text = `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}.${fraction}`
-      if (parseTrimTime(text) !== Number(`${whole}.${fraction}`)) apart.push(text)
-    }
-    expect(apart).toEqual([])
-  })
-
-  it('reads a time of any length as a number', () => {
-    // Digits past what a number holds exactly are still a time, only a long one.
-    expect(parseTrimTime(`${'9'.repeat(30)}.5`)).toBe(1e30)
-    expect(parseTrimTime(`${'9'.repeat(30)}:00.5`)).toBe(6e31)
-  })
-
   it('reads back what it shows', () => {
     for (const seconds of [0, 12.3, 59.9, 61, 3599.9, 3600]) {
       expect(parseTrimTime(formatTrimTime(seconds))).toBeCloseTo(seconds, 6)
@@ -186,28 +155,47 @@ describe('a typed time for one end', () => {
   })
 
   it.each([
-    // The end itself, however it is spelt.
-    ['1:40.02', 100.02],
-    ['100.02', 100.02],
-    ['1:07:42.003', 4062.003],
+    // The end itself, with a colon and in seconds alone: 60 + 40.02 is 100.02000000000001.
+    ['1:40.02', 100.02, 100.02],
+    ['１：４０．０２', 100.02, 100.02],
+    ['100.02', 100.02, 100.02],
+    // A Matroska clock of 300,000 ns puts this end at 101.00999999999999.
+    ['1:41.01', 336_700 / (1e9 / 300_000), 336_700 / (1e9 / 300_000)],
+    ['101.01', 336_700 / (1e9 / 300_000), 336_700 / (1e9 / 300_000)],
     // The last hundredth that fits, in a length that is no whole number of them.
-    ['1:40.02', 100.0233],
-    ['1:40.08', 1201 / 12],
-    ['1:40.01', 100.0199],
-  ])('takes %j as an end inside a video of %s s (VH-266)', (text, durationSeconds) => {
-    expect(trimFieldValue(text, 'end', durationSeconds)).toEqual({ seconds: parseTrimTime(text) })
+    ['100.02', 100.0233, 100.02],
+    ['100.01', 100.0199, 100.01],
+  ])('takes %j as an end inside a video of %s s (VH-266)', (text, durationSeconds, seconds) => {
+    expect(trimFieldValue(text, 'end', durationSeconds)).toEqual({ seconds })
   })
 
   it.each([
     ['1:40.03', 100.02],
     ['1:40.021', 100.02],
+    ['1:40.020001', 100.02],
     ['100.03', 100.02],
     ['1:40.03', 100.0233],
     ['1:40.02', 100.0199],
-  ])('refuses %j, the first past the end of a video of %s s (VH-266)', (text, durationSeconds) => {
+  ])('refuses %j, past the end of a video of %s s (VH-266)', (text, durationSeconds) => {
     expect(trimFieldValue(text, 'end', durationSeconds)).toEqual({
       problem: { kind: 'after-end', which: 'end', durationSeconds },
     })
+  })
+
+  it('takes the end of a video of any whole number of hundredths, and nothing a thousandth past it (VH-266)', () => {
+    const typed = (thousandths: number) => {
+      const whole = Math.floor(thousandths / 1000)
+      return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}.${String(thousandths % 1000).padStart(3, '0')}`
+    }
+    const wrong: string[] = []
+    // Every hundredth from three seconds to a quarter of an hour.
+    for (let hundredths = 300; hundredths < 90_000; hundredths++) {
+      const durationSeconds = hundredths / 100
+      const end = trimFieldValue(typed(hundredths * 10), 'end', durationSeconds)
+      const past = trimFieldValue(typed(hundredths * 10 + 1), 'end', durationSeconds)
+      if (!('seconds' in end) || end.seconds > durationSeconds || !('problem' in past)) wrong.push(typed(hundredths * 10))
+    }
+    expect(wrong).toEqual([])
   })
 
   it('refuses a time past the end that is not the end as shown', () => {

@@ -21,6 +21,7 @@ import {
   TRIM_KEY_STEP_SECONDS,
   TRIM_PAGE_STEP_FRACTION,
   TRIM_PAGE_STEP_SECONDS,
+  TRIM_ROUNDING_SECONDS,
   TRIM_TIME_DECIMAL_POINT,
   TRIM_TIME_FOLD,
   TRIM_TIME_FULL_STOPS,
@@ -56,11 +57,6 @@ export function formatTrimTime(seconds: number): string {
  * punctuation the same keyboard types `。` for the decimal point, which the
  * fold leaves alone, so it is read as the point here (VH-243).
  *
- * Its whole seconds are summed first, as whole numbers, and the fraction put
- * after them as text, so the time becomes a number once: `1:40.02` is the very
- * number `100.02` is. Summed as numbers, 60 + 40.02 is 100.02000000000001, past
- * the end of a video of that length, and the correct end was refused (VH-266).
- *
  * @returns Seconds, or `null` for anything that is not a time — never a guess.
  */
 export function parseTrimTime(text: string): number | null {
@@ -74,9 +70,7 @@ export function parseTrimTime(text: string): number | null {
   // colon stay under 60.
   if (parts.slice(0, -1).some((part) => part.includes('.'))) return null
   if (parts.slice(1).some((part) => Number(part) >= 60)) return null
-  const [lastWhole = '', fraction = '0'] = (parts.at(-1) ?? '').split('.')
-  const wholeSeconds = [...parts.slice(0, -1), lastWhole].reduce((total, part) => total * 60n + BigInt(part), 0n)
-  return Number(`${wholeSeconds}.${fraction}`)
+  return parts.reduce((total, part) => total * 60 + Number(part), 0)
 }
 
 /** Why a trim cannot be used: which field, and what is wrong with it or with the range. */
@@ -131,13 +125,16 @@ export function trimFieldValue(
 ): { readonly seconds: number } | { readonly problem: TrimProblem } {
   const seconds = parseTrimTime(text)
   if (seconds === null) return { problem: { kind: 'not-a-time', which } }
-  if (seconds <= durationSeconds) return { seconds }
+  // Within the rounding of the sums, a time is the end: 1:40.02 is read as
+  // 60 + 40.02, 100.02000000000001, and was refused on a video of 100.02 s; and
+  // a length worked out from a file's own clock can fall as far short (VH-266).
+  if (seconds <= durationSeconds + TRIM_ROUNDING_SECONDS) return { seconds: Math.min(seconds, durationSeconds) }
   // The one exception: the end exactly as the fields show it, rounded to a
   // tenth, which can read later than the video really runs — a 130.46 s
   // video's end reads "2:10.5". Typing back what the page showed is the end;
   // any other time past it is refused (Codex review).
   const shownEnd = parseTrimTime(formatTrimTime(durationSeconds))
-  if (shownEnd !== null && Math.abs(seconds - shownEnd) < 1e-9) return { seconds: durationSeconds }
+  if (shownEnd !== null && Math.abs(seconds - shownEnd) < TRIM_ROUNDING_SECONDS) return { seconds: durationSeconds }
   return { problem: { kind: 'after-end', which, durationSeconds } }
 }
 
