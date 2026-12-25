@@ -183,13 +183,15 @@ const ask = async (page) => {
 
 // Each state's setup: the guard, then the page in one colour scheme, proved drawn in it before anything is measured,
 // its ground lighter than its text in light and darker in dark. With colours forced the system's own colours stand. Then
-// whatever brings the page to the state, where something must. The proof is one look, once `emulateMedia` has returned
-// and the page is there, with no clock of its own (UVT-52): a page not in the scheme fails at once, and one slow to
-// answer is waited for, within the test's own time (scripts/page-kit-setup.test.mjs).
+// whatever brings the page to the state, where something must. A page a busy machine holds up is let answer first,
+// within the test's own time, so the clock on its heading is never run out by the machine (UVT-52); from its answer it
+// has that clock to show the heading; and the scheme is then one look, a page not in it failing at once
+// (scripts/page-kit-setup.test.mjs).
 const setup = (guard, scheme, then) => async ({ page }) => {
   await guard(page);
   await page.emulateMedia({ colorScheme: scheme });
-  await page.locator('h1').waitFor({ state: 'attached' });
+  await page.evaluate(() => null);
+  await page.waitForFunction(() => document.querySelector('h1') !== null, null, { timeout: READY_MILLISECONDS });
   const { matches, drawn } = await page.evaluate((s) => {
     const matches = matchMedia(`(prefers-color-scheme: ${s})`).matches;
     if (matchMedia('(forced-colors: active)').matches) return { matches, drawn: true };

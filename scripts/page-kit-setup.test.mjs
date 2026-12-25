@@ -5,7 +5,8 @@
  * Each state's setup proves the page is drawn in the scheme it was given before anything is measured, and an open
  * panel's that its address opened it. Both waited against a short clock of their own, which a busy machine can run out
  * over a page that was right all along; the root's tests now run four at once, so each is one look, once the page has
- * answered, within the test's own time. A page that is wrong still fails.
+ * answered, within the test's own time. A page that is wrong still fails, and so does one that answers but does not
+ * show its heading in the 5 s it is given from then.
  */
 
 /* global performance */
@@ -24,6 +25,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const HELD_MILLISECONDS = 6_000
 /** Run in the page: its one thread taken for that long. */
 const HOLD = `{ const end = performance.now() + ${HELD_MILLISECONDS}; while (performance.now() < end); }`
+/** When a page that answers all along shows its heading too late: past the 5 s a heading is given. */
+const LATE_MILLISECONDS = 6_000
 const SCHEMES = `<!doctype html><html lang="en"><title>Page kit</title><style>
   :root { color-scheme: light dark; }
   body { background: rgb(255, 255, 255); color: rgb(22, 22, 22); }
@@ -101,6 +104,12 @@ describe("the page kit's states, in a colour scheme", () => {
     await page.evaluate(`setTimeout(() => document.body.insertAdjacentHTML('beforeend', '${HEADING}'), 300) && true`)
     await setUp('light')
     assert.equal(await page.locator('h1').count(), 1)
+  })
+
+  it('never pass a page that answers but shows its heading only after its five seconds', async () => {
+    await page.setContent(SCHEMES)
+    await page.evaluate(`setTimeout(() => document.body.insertAdjacentHTML('beforeend', '${HEADING}'), ${LATE_MILLISECONDS}) && true`)
+    await assert.rejects(setUp('light'), /Timeout 5000ms exceeded/)
   })
 
   it('never pass a page that is not in the scheme', async () => {
