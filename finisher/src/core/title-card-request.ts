@@ -23,7 +23,7 @@ export type TitleCardText =
 export type TitleCardRequest = TitleCardText & TitleCardDrawing
 
 /** What the worker draws a card with, beside its words. */
-export interface TitleCardDrawing {
+interface TitleCardDrawing {
   /**
    * Lora Bold's URL, resolved against the page (`brand-assets.ts`), or `null`
    * when the build has no file; the card then falls back to Georgia, as the

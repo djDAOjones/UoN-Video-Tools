@@ -14,7 +14,7 @@
 export type NotificationKind = 'info' | 'success' | 'warning' | 'error'
 
 /** One of several things worth knowing, with its own title. */
-export interface NotificationItem {
+interface NotificationItem {
   readonly title: string
   readonly detail: string
 }

@@ -196,6 +196,11 @@ Since step 8, `npm run boundaries` holds each area of `src/` to the imports
 `.dependency-cruiser.cjs` lists for it; Mediabunny is the adapters' alone.
 `test/boundaries.test.ts` proves each rule by a fault.
 
+Since step 10, `npm run deadcode` fails on a file, an export or a dependency
+nothing uses. A new spike page, worker or script run by hand is added to
+`knip.json`'s entries; an export only a script loads by name carries `@public`
+and says which.
+
 ## Key modules
 
 | Module | Responsibility |

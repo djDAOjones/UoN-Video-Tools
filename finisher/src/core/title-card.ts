@@ -33,7 +33,7 @@ import {
 } from '../config/cards'
 
 /** How wide a text draws in a CSS font shorthand, in px: the caller's canvas, or a test's fake. */
-export type MeasureText = (font: string, text: string) => number
+type MeasureText = (font: string, text: string) => number
 
 /** What a fit knows of type: each face's CSS family list, and how wide text draws in it. */
 export interface CardFonts {
@@ -52,12 +52,12 @@ export interface CardRun {
 }
 
 /** A run-in label's gap before its value (VH-128): breakable like a space, {@link CARD_LABEL_GAP_EM} wide. */
-export const LABEL_GAP: CardRun = { text: '\uE000', weight: 'normal' }
+const LABEL_GAP: CardRun = { text: '\uE000', weight: 'normal' }
 /** The wider gap between two label-and-value pairs on one line, {@link CARD_PAIR_GAP_EM} wide. */
-export const PAIR_GAP: CardRun = { text: '\uE001', weight: 'normal' }
+const PAIR_GAP: CardRun = { text: '\uE001', weight: 'normal' }
 
 /** One unbreakable piece of a line, at its offset from the line's start. */
-export interface CardPiece {
+interface CardPiece {
   readonly text: string
   readonly weight: CardWeight
   readonly xPx: number
@@ -89,7 +89,7 @@ export interface CardRect {
   readonly heightPx: number
 }
 
-export interface LaidBlock<Name extends string = string> {
+interface LaidBlock<Name extends string = string> {
   readonly block: CardBlock<Name>
   /** Its size, px per {@link CARD_SCALE_LINES} lines of the shorter side. */
   readonly sizePx: number
@@ -357,7 +357,7 @@ export const SUBMISSION_CARD: Readonly<
 }
 
 /** The labels Submission draws, in the video's language, from its table. */
-export interface SubmissionCardLabels {
+interface SubmissionCardLabels {
   readonly module: string
   readonly convenor: string
   /** "Student ID number" or "Student ID numbers", chosen for the count. */

@@ -69,7 +69,7 @@ function outcomeHeading(verdict: PreflightSummary['verdict']): string {
 }
 
 /** The remedy where the browser is the cause: try Chrome, or — already in Chrome — why it lacks the feature. */
-export function remedyFor(context: { readonly chromeOnComputer: boolean }): string {
+function remedyFor(context: { readonly chromeOnComputer: boolean }): string {
   return context.chromeOnComputer ? t().preflight.chromeLacks : t().preflight.tryChrome
 }
 

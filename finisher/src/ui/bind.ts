@@ -25,20 +25,6 @@ export function messageAt(messages: object, key: string): string | undefined {
   return typeof node === 'string' ? node : undefined
 }
 
-/** Every static binding under `root`: the key, and whether it is text or an attribute. */
-export function staticBindings(root: ParentNode): Array<{ readonly key: string; readonly attribute: string | null }> {
-  const bindings: Array<{ key: string; attribute: string | null }> = []
-  for (const element of root.querySelectorAll<HTMLElement>('[data-i18n]')) {
-    bindings.push({ key: element.dataset['i18n'] ?? '', attribute: null })
-  }
-  for (const element of root.querySelectorAll<HTMLElement>('[data-i18n-attr]')) {
-    for (const [attribute, key] of attributeBindings(element.dataset['i18nAttr'] ?? '')) {
-      bindings.push({ key, attribute })
-    }
-  }
-  return bindings
-}
-
 /** `"aria-label:closing.helpLabel content:app.description"` as pairs. */
 export function attributeBindings(spec: string): Array<readonly [string, string]> {
   return spec
