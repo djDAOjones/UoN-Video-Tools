@@ -373,17 +373,25 @@ const switching = (from, kind, at) => ({
 // Stand-ins for the worker that makes the file, each named in the states and journeys that use it, so a state holds
 // still however fast the machine: one that stops at 42%, one that hands back two million bytes at once, one that does so after a second and a half, one that goes up
 // 5% every 200 ms, as far as 60% until the page says ON on the channel, and one that breaks. The files themselves are checked by `npm run check:build` (scripts/check-files.mjs),
-// and `make-and-save` below makes one for real. A page a route was left on has it removed by the next state's setup.
+// and `make-and-save` below makes one for real. A stand-in left on a page is taken away by the next state's setup.
+// The route that hands them over stays on the page, and only what it hands over changes (VNG-25): Chromium now and then
+// never answers a request made just as Playwright takes a page's last route off, and the setup did that as the
+// University page asked for its typeface, so the next screenshot waited for the page's faces until the test's time ran out.
 const HELD = "self.onmessage = () => self.postMessage({ type: 'progress', share: 0.42 });";
 const FINISHING = "self.onmessage = () => { const file = new ArrayBuffer(2_000_000); self.postMessage({ type: 'done', file }, [file]); };";
 const LATE = "self.onmessage = () => setTimeout(() => { const file = new ArrayBuffer(2_000_000); self.postMessage({ type: 'done', file }, [file]); }, 1_500);";
 const ON = 'vng-on';
 const STEPPING = `let most = 60; const on = new BroadcastChannel('${ON}'); on.onmessage = () => { most = 95; }; self.onmessage = () => { let percent = 0; setInterval(() => { percent = Math.min(most, percent + 5); self.postMessage({ type: 'progress', share: percent / 100 }); }, 200); };`;
 const BREAKING = "self.onmessage = () => { throw new Error('stand-in'); };";
-const ROUTED = new Set();
+const STAND_INS = new WeakMap();
 const standIn = async (page, body) => {
-  ROUTED.add(page);
-  await page.route('**/assets/encode.worker-*.js', (route) => route.fulfill({ contentType: 'text/javascript', body }));
+  const routed = STAND_INS.has(page);
+  STAND_INS.set(page, body);
+  if (routed) return;
+  await page.route('**/assets/encode.worker-*.js', (route) => {
+    const now = STAND_INS.get(page);
+    return now === null ? route.fallback() : route.fulfill({ contentType: 'text/javascript', body: now });
+  });
 };
 // The page opened again with a logo that will not load for a graphic (VNG-7): the picture is made from the file's own text,
 // which the page carries, so its text is broken on the way to the browser. The next state's setup opens the page anew.
@@ -421,10 +429,10 @@ const fromTheTop = (page) => page.evaluate(() => { document.body.tabIndex = -1; 
 // An English state opens the page again only where the store held something, a choice made earlier in the same test,
 // so the page it measures is the one a first visit finds; a page with no store, or none of its own, is left as it is.
 const setup = (tag, colorScheme) => async ({ page }) => {
-  if (ROUTED.delete(page)) {
+  if (STAND_INS.has(page)) {
     page.removeAllListeners('download');
     SAVED.delete(page);
-    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    STAND_INS.set(page, null);
   }
   if (BROKEN.delete(page)) {
     await page.evaluate(() => sessionStorage.removeItem('vng-no-logo'));
@@ -1161,12 +1169,10 @@ export default {
         await look('making', g['make.cancel']);
         await page.keyboard.press('Enter');
         await look('cancelled', g['make.start']);
-        await page.unrouteAll({ behavior: 'ignoreErrors' });
         await standIn(page, FINISHING);
         await page.keyboard.press('Enter');
         await page.locator('.make a[download]').waitFor({ timeout: READY_MILLISECONDS });
         await look('ready', g['make.saveVideo']);
-        await page.unrouteAll({ behavior: 'ignoreErrors' });
         await standIn(page, LATE);
         for (const [step, leave, want] of [
           ['ready, focus on the box', () => page.locator('#tell-progress').focus(), 'tell-progress'],
