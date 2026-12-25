@@ -346,6 +346,15 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
           this.setAttribute('aria-activedescendant', 'c' + (at + 1))">${Array.from({ length: 36 }, (_, i) => `<b role="gridcell" id="c${i}">${i}</b>`).join(' ')}</div>`,
       ],
       [
+        'a grid that grows as Tab comes to its last cell, and lets go at Escape',
+        `<div role="grid" tabindex="0" aria-label="Grid. Press Escape, then Tab, to leave" aria-activedescendant="c0" onkeydown="const at = +this.getAttribute('aria-activedescendant').slice(1)
+          if (event.key === 'Escape') this.dataset.goes = 'yes'
+          if (event.key !== 'Tab' || this.dataset.goes) return
+          event.preventDefault()
+          if (at + 1 === this.children.length) this.append(Object.assign(document.createElement('b'), { id: 'c' + (at + 1), textContent: 'New' }))
+          this.setAttribute('aria-activedescendant', 'c' + (at + 1))"><b id="c0">0</b><b id="c1">1</b></div>`,
+      ],
+      [
         'a form with a button named as a part of the form is, which sends Tab back to the form once',
         `<form tabindex="0" aria-label="Form"><button name="closest" type="button" onkeydown="if (event.key !== 'Tab' || this.value) return
           event.preventDefault()
@@ -498,6 +507,8 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       for (const [layer, where, isCovered] of [
         ['transparent', 'over its label', false],
         ['white; opacity: 0', 'over its label', false],
+        ['transparent; border: 1px solid transparent', 'over its label', false],
+        ['transparent; border: 1px solid black', 'over its label', true],
         ['white', 'over its label', true],
         ['white', 'in its label, as its face', false],
       ]) {
