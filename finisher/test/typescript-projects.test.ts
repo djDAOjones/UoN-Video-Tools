@@ -97,8 +97,8 @@ const VERSION = 'export const version: string = __APP_VERSION__\n'
 const PAGE = 'export const title: string = document.title\n'
 const WORKER = "export const fonts = self.fonts\nexport const read = importScripts('x.js')\n"
 const NODE = 'export const folder: string = process.cwd()\n'
-/** In a declaration file, as `src/vite-env.d.ts` is. */
-const NODE_TYPE = 'type PageTimer = NodeJS.Timeout\n'
+/** In a declaration file, as a module: a global name here would reach the real ones. */
+const NODE_TYPE = 'export type PageTimer = NodeJS.Timeout\n'
 
 describe('the app project', () => {
   it('names every file of src/ but the tests, their helpers and the three workers', () => {
