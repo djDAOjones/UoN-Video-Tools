@@ -19,6 +19,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { matchesGlob, relative, resolve, sep } from 'node:path'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { configDefaults } from 'vitest/config'
 
 import viteConfig from '../vite.config'
 
@@ -144,8 +145,10 @@ describe('the tests project', () => {
 })
 
 describe('Vitest', () => {
-  const { include = [], exclude = [] } = viteConfig({ command: 'serve', mode: 'test' }).test ?? {}
+  const { include = [], exclude = configDefaults.exclude } = viteConfig({ command: 'serve', mode: 'test' }).test ?? {}
+  // Vitest's own matcher stops at a line break in a name, where Node's does not.
   const runs = (path: string): boolean =>
+    /^.+$/.test(path) &&
     include.some((glob) => matchesGlob(path, glob)) && !exclude.some((glob) => matchesGlob(path, glob))
 
   it('runs every test file of this folder and of the shared code it takes', () => {
