@@ -112,6 +112,12 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         1,
       ],
       [
+        'a control the page replaces as focus moves on',
+        `<a id="guide" href="#x">Guide</a><a href="#y">Copy</a>
+        <button onfocus="for (const e of document.querySelectorAll('a')) e.replaceWith(e.cloneNode(true))">Save</button>`,
+        3,
+      ],
+      [
         'a radio group in a modal dialog',
         `${radios('h')}<dialog>${radios('g', 'b')}${THREE}</dialog>${MODAL}`,
         4,
@@ -161,6 +167,25 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         3,
         4,
       ],
+      [
+        'a radio group whose arrows its page’s script moves past one option',
+        `<div onkeydown="if (event.key.startsWith('Arrow')) {
+          event.preventDefault()
+          const [a, b] = this.querySelectorAll('input')
+          const next = event.target === a ? b : a
+          next.focus()
+          next.click()
+        }">${radios('g', 'a')}</div>`,
+        0,
+        1,
+      ],
+      [
+        'one behind a dialog that says it is modal, holds focus as it opens and lets Tab out at its end',
+        `${BEHIND}${SKIPPED}<div role="dialog" aria-modal="true" tabindex="-1" id="d"><button>Close</button></div>
+        <script>document.querySelector('#d').focus()</script>`,
+        3,
+        4,
+      ],
       ['a radio group skipped whole', `${THREE}${radios('g', '', 'tabindex="-1"')}`, 3, 4],
       [
         'one of two radio groups skipped',
@@ -174,6 +199,14 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         assert.deepEqual([walked.reached, walked.reachable], [reached, reachable])
       })
     }
+
+    it('stops at the option that is checked', async () => {
+      const { steps } = await walk(radios('g', 'b'))
+      assert.deepEqual(
+        steps.map((/** @type {{ el: string }} */ e) => e.el),
+        ['input:1', ''],
+      )
+    })
 
     it('leaves each radio group on the option it had', async () => {
       await walk(`${radios('g', 'b')}${radios('h')}`)

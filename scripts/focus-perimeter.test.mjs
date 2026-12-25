@@ -255,6 +255,33 @@ for (const tool of TOOLS) {
       })
     }
 
+    for (const own of ['', 'white-space: normal !important'])
+      for (const [name, ring, whole] of [
+        ['passes a whole ring on', 'a:focus i { outline: 2px solid #000; }', true],
+        [
+          'fails a ring missing from one of',
+          'a:focus i:first-child { outline: 2px solid #000; }',
+          false,
+        ],
+      ]) {
+        it(`${name} the tall tiles of a wrapped link${own && ', kept wrapped by a style of its own'}`, async () => {
+          const [step] = await steps(
+            helper.focusStep,
+            `p { inline-size: 64px; font: 16px/110px sans-serif; } ${ring}
+            i { display: inline-block; vertical-align: middle; inline-size: 44px; block-size: 60px; background: #ccc; }`,
+            `<p><a href="#x" style="${own}" aria-label="Preview"><i></i> <i></i></a></p>`,
+          )
+          assert.equal(step.lines.length, 2)
+          // At least the two side by side with no space between; its lines' boxes, a line of text tall, ask for less.
+          assert.ok(step.perimeter >= band(88, 60), `${step.perimeter} px`)
+          assert.equal(
+            step.strong >= step.perimeter,
+            whole,
+            `${step.strong} of ${step.perimeter} px`,
+          )
+        })
+      }
+
     it('measures a wrapped link written down the page the same way', async () => {
       const [step] = await steps(
         helper.focusStep,
