@@ -54,6 +54,12 @@ export function formatTrimTime(seconds: number, { decimalPoint, hasHours }: Pick
  * form a tool's help asks for, and in Chinese punctuation `。` for the decimal
  * point (the Finisher's VH-243).
  *
+ * Hours and minutes are added in whole seconds, and the fraction read with
+ * their sum as one decimal, so a time is one number however it is typed
+ * (UVT-57): 60 + 40.02 is 100.02000000000001, a hair past the frame at 100.02,
+ * which a cut there then kept. Rounded once, a time with more digits than a
+ * number holds is the nearest one to it.
+ *
  * @returns Seconds, or `null` for anything that is not a time — never a guess.
  */
 export function parseTrimTime(text: string, { fold, decimalPoint, fullStops }: TrimTyping): number | null {
@@ -66,9 +72,10 @@ export function parseTrimTime(text: string, { fold, decimalPoint, fullStops }: T
   // Only the last part may carry a fraction, and minutes and seconds after a
   // colon stay under 60.
   if (parts.slice(0, -1).some((part) => part.length > 1)) return null
-  const values = parts.map((part) => Number(part.join('.')))
-  if (values.slice(1).some((value) => value >= 60)) return null
-  return values.reduce((total, value) => total * 60 + value, 0)
+  if (parts.slice(1).some((part) => Number(part.join('.')) >= 60)) return null
+  const wholeSeconds = parts.reduce((total, [whole = '']) => total * 60n + BigInt(whole), 0n)
+  const [, fraction = '0'] = parts.at(-1) ?? []
+  return Number(`${wholeSeconds}.${fraction}`)
 }
 
 /** Why a typed time cannot be used: a descriptor, not a sentence, so a page can say it again in another language. */
@@ -91,9 +98,8 @@ export function trimFieldValue(
 ): { readonly seconds: number } | { readonly problem: TrimFieldProblem } {
   const seconds = parseTrimTime(text, typing)
   if (seconds === null) return { problem: { kind: 'not-a-time', which } }
-  // Within the rounding of the sums, a time is the end: 1:40.02 is read as
-  // 60 + 40.02, 100.02000000000001, and was refused on a video of 100.02 s; and
-  // a length worked out from a file's own clock can fall as far short (VH-266.1).
+  // Within the rounding of the sums, a time is the end: a length worked out
+  // from a file's own clock can fall a hair short of it (VH-266.1).
   if (seconds <= durationSeconds + TIME_ROUNDING_SECONDS) return { seconds: Math.min(seconds, durationSeconds) }
   // The one exception: the end exactly as the fields show it, rounded to a
   // tenth, which can read later than the video really runs — a 130.46 s
