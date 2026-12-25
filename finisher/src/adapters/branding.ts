@@ -29,7 +29,6 @@ import { errorKind } from '../../../shared/core/error-kind'
 import { log } from '../../../shared/core/logger'
 import type { Clip } from '../../../shared/media/clips'
 import {
-  BRANDING_DURATIONS,
   CLOSING_DEFAULTS,
   brandingAssetHeight,
   brandingAssetUrl,
@@ -170,11 +169,4 @@ export async function loadClosingOnset(
     options.brandingBaseUrl,
   )
   return fetchClip(url, 'closing')
-}
-
-/** Nominal duration for a segment, used before the asset is loaded. */
-export function nominalDuration(segment: BrandingSegment): number {
-  return segment === 'opening'
-    ? BRANDING_DURATIONS.openingSeconds
-    : BRANDING_DURATIONS.closingSeconds
 }

@@ -8,7 +8,7 @@
  */
 
 /** Spec 7.2: require this multiple of the projected output size in free storage. */
-export const STORAGE_HEADROOM_MULTIPLE = 2.5
+const STORAGE_HEADROOM_MULTIPLE = 2.5
 
 /**
  * How long the worker may say nothing during a job before the main thread
@@ -88,7 +88,7 @@ export const CALIBRATION_PROBE_SECONDS = 3
 export const CALIBRATION_PROBE_WARM_UP_FRACTION = 1 / 6
 
 /** Spec 7.3 bands, in seconds of estimated processing time. */
-export const ESTIMATE_BANDS = {
+const ESTIMATE_BANDS = {
   /** Below this: proceed, showing the estimate. */
   proceedBelowSeconds: 20 * 60,
   /** Between the two: warn, and say to keep the tab open. */
@@ -132,7 +132,7 @@ export const MADE_LENGTH_LOG_ROUNDING_SCALE = 1000
  * smaller, so 32 MiB holds the last cluster of any lecture recording while
  * never holding the file.
  */
-export const MATROSKA_CUT_READ = {
+const MATROSKA_CUT_READ = {
   headBytes: 1024,
   firstTailBytes: 4 * 1024 * 1024,
   lastTailBytes: 32 * 1024 * 1024,
@@ -201,17 +201,17 @@ export const SELECTION_DEADLINE_MS = {
  * the smallest spread that covers both ends and the body without turning
  * classification into another full-file pass.
  */
-export const CONTENT_SAMPLE_WINDOW_FRACTIONS = [0, 0.25, 0.5, 0.75, 1] as const
+const CONTENT_SAMPLE_WINDOW_FRACTIONS = [0, 0.25, 0.5, 0.75, 1] as const
 
 /** One second catches normal slide changes while keeping the sparse decode cheap. */
-export const CONTENT_SAMPLE_WINDOW_SECONDS = 1
+const CONTENT_SAMPLE_WINDOW_SECONDS = 1
 
 /** Ten observations per second resolved motion cleanly in the VH-19 source corpus. */
-export const CONTENT_SAMPLE_FRAMES_PER_SECOND = 10
+const CONTENT_SAMPLE_FRAMES_PER_SECOND = 10
 
 /** Tiny analysis dimensions: enough for gross motion, bounded to 2,304 luma bytes. */
-export const CONTENT_SAMPLE_WIDTH = 64
-export const CONTENT_SAMPLE_HEIGHT = 36
+const CONTENT_SAMPLE_WIDTH = 64
+const CONTENT_SAMPLE_HEIGHT = 36
 
 /**
  * Maximum mean adjacent-frame luma change for an unambiguously static source.
@@ -229,7 +229,7 @@ export const CONTENT_CAMERA_MIN_MEAN_DIFFERENCE = 0.003
  * Static-looking, high-density video may be a nearly still camera shot rather
  * than slides. Above this density a static source is not called screen.
  */
-export const CONTENT_SCREEN_MAX_SOURCE_BITS_PER_PIXEL_PER_FRAME = 0.08
+const CONTENT_SCREEN_MAX_SOURCE_BITS_PER_PIXEL_PER_FRAME = 0.08
 
 /** The eight above, as the shared `measureContentClass` takes them. */
 export const CONTENT_CLASS_SETTINGS = {

@@ -321,7 +321,7 @@ export interface BrandingMaster {
   readonly frameRate: number
 }
 
-export const OPENING_MASTERS: readonly BrandingMaster[] = [
+const OPENING_MASTERS: readonly BrandingMaster[] = [
   { width: 1920, height: 1080, frameRate: 25 },
   { width: 1920, height: 1080, frameRate: 30 },
   { width: 3840, height: 2160, frameRate: 25 },

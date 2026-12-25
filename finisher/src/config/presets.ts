@@ -106,7 +106,7 @@ const SMALLER_REFERENCE_BPS: Readonly<Record<ContentClass, number>> = {
 const SMALLER_REFERENCE_PIXEL_RATE = 1920 * 1080 * 30
 
 /** Spec 6.1 and 6.2: a keyframe every 2 seconds. */
-export const KEYFRAME_INTERVAL_SECONDS = 2
+const KEYFRAME_INTERVAL_SECONDS = 2
 
 /**
  * Spec section 6.3: the standard values a rate may be rounded *to*, in frames
@@ -152,7 +152,7 @@ export interface OutputShape {
  * that comparison started reporting "already compressed as far as this setting
  * would take it" about outputs running at twice the source.
  */
-export type BitrateBasis =
+type BitrateBasis =
   /** The preset's own figure; the source bitrate could not be measured. */
   | 'preset'
   /** Spec 6.2's never-exceed-source cap bit. "Smaller file" only. */

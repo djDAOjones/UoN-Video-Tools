@@ -13,7 +13,7 @@
  */
 
 /** The one part of `navigator.serviceWorker` this needs; a stand-in in tests. */
-export interface ServiceWorkerHost {
+interface ServiceWorkerHost {
   register(scriptUrl: string): Promise<unknown>
 }
 

@@ -54,6 +54,7 @@ locally; a dependency change is the parent ledger's decision.
 | `typecheck` | `tsc --noEmit` for core, app, tests, folder and accessibility tests, then project coverage and the JSDoc ratchet | Check the core first with ES libraries alone |
 | `lint` | `eslint . --max-warnings 0` | Correctness lint, non-mutating |
 | `boundaries` | `depcruise --config .dependency-cruiser.cjs src` | What each area of `src/` may import |
+| `deadcode` | `knip` | Files, exports and dependencies nothing uses, from the entries `knip.json` names |
 | `lint:fix` | `eslint . --fix` | Auto-fix. **Never** part of `check`. |
 | `format` | `prettier --write .` | Auto-fix. **Never** part of `check`. |
 | `docs:lint` | `markdownlint-cli2 "**/*.md" "#node_modules" "#pm_skills"` | Markdown lint |
@@ -304,7 +305,7 @@ npm run check
 ```
 
 ```bash
-npm run check:placeholders && npm run typecheck && npm run lint && npm run boundaries && npm run test && npm run check:build && npm run docs:lint && npm run docs:links && npm run check:memory && node tools/check.mjs
+npm run check:placeholders && npm run typecheck && npm run lint && npm run boundaries && npm run deadcode && npm run test && npm run check:build && npm run docs:lint && npm run docs:links && npm run check:memory && node tools/check.mjs
 ```
 
 **Non-mutating and CI-safe.** It reports; it never reformats or writes.
@@ -322,6 +323,7 @@ Runs, in order:
 | `typecheck` | Type errors, broken imports |
 | `lint` | Unused/broken imports, dead code, floating promises |
 | `boundaries` | An area of `src/` importing what its list leaves out (`.dependency-cruiser.cjs`) |
+| `deadcode` | A file, export or dependency nothing uses (`knip.json`) |
 | `test` | Unit suite — **including the EBU Tech 3341 harness**, and the readability check over every string the page can show (`test/readability.test.ts`, spec §9.2) |
 | `check:build` | Anything that only breaks in a production bundle. Builds both editions' site and Xerte package to a temp directory, never `dist/`, and fails if a package contains a folder |
 | `docs:lint` + `docs:links` | Broken Markdown and dead cross-references in `docs/` and project memory |

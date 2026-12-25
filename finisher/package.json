@@ -30,7 +30,7 @@
     "check:placeholders": "node scripts/check-placeholders.mjs",
     "check:build": "node scripts/check-build.mjs",
     "check:memory": "node pm_skills/scaffold/check-memory.mjs",
-    "check": "npm run check:placeholders && npm run typecheck && npm run lint && npm run boundaries && npm run test && npm run check:build && npm run docs:lint && npm run docs:links && npm run check:memory && node tools/check.mjs",
+    "check": "npm run check:placeholders && npm run typecheck && npm run lint && npm run boundaries && npm run deadcode && npm run test && npm run check:build && npm run docs:lint && npm run docs:links && npm run check:memory && node tools/check.mjs",
     "a11y": "node ../scripts/link-root-install.mjs . && node tools/a11y-run.mjs",
     "a11y:sample": "node ../scripts/link-root-install.mjs . && node tools/a11y-sample.mjs",
     "a11y:doctor": "node ../scripts/link-root-install.mjs . && node tools/a11y-doctor.mjs",

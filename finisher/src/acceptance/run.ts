@@ -39,7 +39,7 @@ import type { WorkerOutbound } from '../adapters/protocol'
  * (review R-11). `external` says where the evidence is instead of borrowing
  * its colour.
  */
-export type CheckStatus = 'pass' | 'fail' | 'manual' | 'external'
+type CheckStatus = 'pass' | 'fail' | 'manual' | 'external'
 
 export interface Check {
   readonly criterion: string

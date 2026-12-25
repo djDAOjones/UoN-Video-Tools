@@ -44,7 +44,7 @@ export interface SaidNode {
 }
 
 /** The page's announcer, as the refusal writes a fresh node into it, empties it and reads its children back. */
-export interface RefusalAnnouncer<N extends SaidNode> {
+interface RefusalAnnouncer<N extends SaidNode> {
   readonly childNodes: ArrayLike<unknown>
   replaceChildren(...nodes: N[]): void
 }
