@@ -18,7 +18,7 @@ const root = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url))
 
 /** Each file of the University's brand, with the SHA-256 of its bytes. */
 const DIGESTS = {
-  'shared/brand/uon/tokens.css': 'd4475a09c3de986abd717b48da5426d54f9d9c2020a0cb1532ec933eee2db1aa',
+  'shared/brand/uon/tokens.css': '5afabfc303fddf8c03fe2959321e50de7815269127d8726f00ffec425ed23e29',
   'shared/brand/uon/typeface.css': '08741d947132bd2c9333295f8b84cd5ba02a667a871221e466c79dc11513959e',
   'shared/brand/uon/assets/logo.svg': '956f2d19136400bcd8b391a921c4256a117dd7c16179cb97c7f0025afb763549',
   'shared/brand/uon/assets/lora-bold.woff2': 'c05fd5289492ed310ed882259b944ca5287e76e572a65d92d3941f9f44f0342a',

@@ -37,7 +37,7 @@ Read for the Finisher from the University's brand pages on 2026-09-30;
 
 | File | What | SHA-256 |
 | --- | --- | --- |
-| `tokens.css` | the palette (`--uon-*`), the colour roles in light, in dark and on the band, the font stacks and the logo's geometry; one of the two token systems, never collapsed into `../../styles/tokens.carbon.css` | `d4475a09c3de986abd717b48da5426d54f9d9c2020a0cb1532ec933eee2db1aa` |
+| `tokens.css` | the palette (`--uon-*`), the colour roles in light, in dark and on the band, the font stacks and the logo's geometry; one of the two token systems, never collapsed into `../../styles/tokens.carbon.css` | `5afabfc303fddf8c03fe2959321e50de7815269127d8726f00ffec425ed23e29` |
 | `typeface.css` | Lora Bold's `@font-face`, for a page that takes the pack whole | `08741d947132bd2c9333295f8b84cd5ba02a667a871221e466c79dc11513959e` |
 | `assets/logo.svg` | the white University logo, for the blue band | `956f2d19136400bcd8b391a921c4256a117dd7c16179cb97c7f0025afb763549` |
 | `assets/lora-bold.woff2` | Lora Bold, latin subset, for headings | `c05fd5289492ed310ed882259b944ca5287e76e572a65d92d3941f9f44f0342a` |

@@ -15,7 +15,7 @@ Name Graphics draws Carbon's progress bar with its fill, `--interactive`, on a t
 
 Updated: 2026-12-25
 
-Next step: the mend, in the University pack's `tokens.css`.
+Next step: None; closed.
 
 Open question: None.
 
@@ -29,3 +29,4 @@ Open question: None.
 ## Notes
 
 - 2026-12-25 — The proof before the mend: 3 of 306 tests fail, the pair at 2.238:1 in the University pack's dark scheme and on its band in either scheme, which takes the same roles.
+- 2026-12-25 — The mend: `--border-subtle` on the dark is the new 55% tint. The fill on it is 3.36:1, and the border 4.26, 3.68 and 3.14:1 on layers 00, 01 and 02. No instruction of the owner's own is recorded for this item; it was opened by the lead under PLAN-45.
