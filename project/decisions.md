@@ -34,6 +34,22 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-56 — The University pack's quiet border on the dark is a step darker, so a progress bar's fill shows on its track
+
+**Decision:** The University pack's `--border-subtle`, in the dark scheme and on the blue band, is a new 55% tint of Nottingham Blue, `--uon-blue-55`, `#7c8893`, in place of the 40%. Because a progress bar's fill on that track was 2.24:1 and is now 3.36:1, where 3:1 is asked. `uon/tokens.css` is now `5afabfc303fddf8c03fe2959321e50de7815269127d8726f00ffec425ed23e29`.
+**Rationale:** What a person sees: in the dark scheme the thin edges of panels, notices, help boxes, dialogs, locked controls and RE in Schools' player and previews, and the track of Name Graphics' progress bar, are a little darker; so are the line at the edge of the blue header and footer, and the edge of the panel in the lobby's footer, in either scheme. No other colour role changes. The edges keep 4.26, 3.68 and 3.14:1 on layers 00, 01 and 02, from 6.39, 5.53 and 4.71. The 60% tint already in the palette would leave 2.69 on layer 02; the brand's other published steps are further out. The packs' contrast test holds both pairs, the fill on the track and the border on layer 02, in every pack and scheme; before the mend the first failed three times, in the University pack's dark scheme and on its band in either scheme, and nothing else did. A neutral pack whose track is its fill's own colour now fails it, spaces inside `var( )` or none. The 40% tint stays in the palette, used by no role. Digest rule applied: wcag-2.2-aaa, every A and AA criterion applies, here 1.4.11. How it looks, only a person can judge.
+**Assumption:** UVT-56.A1 — a tint the brand does not publish, as the palette's 95, 90, 40 and 10 already are, since no published step meets both sides — undo: give both `--border-subtle` lines another tint, and name the new digest.
+**Assumption:** UVT-56.A2 — the border on layer 02 is measured too, though the item's page asked only for the fill, since the mend leaves it the least room — undo: take that pair out of `BORDER_PAIRS`.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-25 — UVT-56 — A progress bar's fill is to be measured against its track, in every pack
+
+**Decision:** UVT-56 is opened: the pair a Carbon progress bar draws, `--interactive` on `--border-subtle`, joins the packs' contrast test at 3:1, and the University pack's dark scheme is mended to meet it. Because no test measures it, and there it reads 2.24:1.
+**Rationale:** The lead's decision of 2026-12-25, grade B, under PLAN-45, from Name Graphics' VNG-24 and Codex's read, `LEAD-2/codex-answer-landing-25.md` in the lane folder. The pack is `shared/`'s, so the item is this ledger's. Undo: drop the pair and the item.
+**Supersedes:** none
+**Deferred:** UVT-56
+
 ## 2026-12-25 — UVT-54 — Built, and parked for the owner: what is left would weaken a check
 
 **Decision:** UVT-54 is built on `lane/UVT-54` and parked, because two pages still pass its new checks that main's refuse, and weakening a test is the owner's alone to allow. The owner chooses: land it with those cases as wishes, keep it parked, or have every case closed.
