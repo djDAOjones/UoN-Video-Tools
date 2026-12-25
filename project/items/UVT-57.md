@@ -18,7 +18,7 @@ Codex read everything landed from 97150be8 to 1112db7c as one change and found s
 
 Updated: 2026-12-25
 
-Next step: stage 2, the brand checks, its failing tests first. Stage 1, the trim, is built.
+Next step: stage 2, the brand checks, its failing tests first. Stage 1, the trim, is built and read by Codex.
 
 Open question: None.
 
