@@ -19,7 +19,7 @@ Codex read everything landed since its audit as one change (7fce1de1..97150be8) 
 
 Updated: 2026-12-25
 
-Next step: None; closed.
+Next step: the lead decides whether it lands over Codex's eighth BLOCK; its three cases, working pages the helper refuses, are wishes UVT-54.2 to UVT-54.4.
 
 Open question: None.
 
