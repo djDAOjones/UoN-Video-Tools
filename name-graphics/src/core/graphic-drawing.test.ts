@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { NEUTRAL_STYLES } from '../../brands/neutral/styles'
+import { NEUTRAL_STYLES } from '../../../shared/brand/neutral/styles'
 import { FRAME_RATE, OUTPUT_SIZES } from '../config/output'
 import { drawingOf, frameCount, opacityAt } from './graphic-drawing'
 import { directionOf } from './text-fit'

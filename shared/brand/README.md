@@ -9,9 +9,9 @@ at build time, and nothing outside a pack names a brand.
 | `neutral` | No organisation's name, mark, typeface or colour; system font stacks; a palette chosen for contrast alone. [Its README](neutral/README.md) |
 | `uon` | The University of Nottingham: its palette, logo, heading face and words, kept once for every tool (UVT-27, UVT-28). [Its README](uon/README.md) |
 
-Name Graphics' packs came here from its `brands/` (VNG-2) by UVT-28; until
-its VNG-17 it still builds from its own copies. The lobbies, RE in Schools
-and the Finisher read `uon/` alone, file by file.
+Name Graphics' packs came here from its `brands/` (VNG-2) by UVT-28, and it
+builds from them since its VNG-17, a pack to a build. The lobbies, RE in
+Schools and the Finisher read `uon/` alone, file by file.
 
 ## What a pack holds
 

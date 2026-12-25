@@ -6,7 +6,7 @@
 import { expect, it } from 'vitest'
 
 import type { GraphicDrawing } from '../core/graphic-drawing'
-import type { LogoSquare } from '../core/graphic-style'
+import type { LogoSquare } from '../../../shared/brand/graphic-style'
 import { drawGraphic } from './draw-graphic'
 
 const DRAWING: GraphicDrawing = {

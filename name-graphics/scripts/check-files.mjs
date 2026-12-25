@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises'
 
 /** The source's own data, read as Node reads TypeScript, its types stripped. @param {string} path */
 const source = (path) => import(new URL(`../${path}`, import.meta.url).href)
-const { NEUTRAL_STYLES } = await source('brands/neutral/styles.ts')
+const { NEUTRAL_STYLES } = await source('../shared/brand/neutral/styles.ts')
 const { ALPHA_TOLERANCE, FRAME_RATE, OUTPUT_SIZES } = await source('src/config/output.ts')
 const { frameCount, opacityAt } = await source('src/core/graphic-drawing.ts')
 const { enGB } = await source('src/i18n/en-GB.ts')

@@ -28,7 +28,7 @@
     },
     "flashing": {
       "state": "absent",
-      "evidence": "src/styles/app.css and src/ui/theme.scss set no animation, and the theme turns off every transition of Carbon's; the video made fades in once and out once, over about 2 s each, in every style (each pack's styles.ts under brands/); nothing blinks or flashes"
+      "evidence": "src/styles/app.css and src/ui/theme.scss set no animation, and the theme turns off every transition of Carbon's; the video made fades in once and out once, over about 2 s each, in every style (each pack's styles.ts under ../shared/brand/); nothing blinks or flashes"
     },
     "moving-content": {
       "state": "present",

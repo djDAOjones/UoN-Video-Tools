@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url'
 import { compile, compileString } from 'sass'
 import { describe, expect, it } from 'vitest'
 
-import { NEUTRAL, packIds } from '../scripts/brand-packs.mjs'
+import { NEUTRAL, packIds } from '../../shared/brand/packs.mjs'
 
 const folder = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path: string) => readFileSync(join(folder, path), 'utf8')
@@ -171,9 +171,9 @@ const mapped = packRoles(themeSource)
  * The pack's tokens and the shared ones (the Carbon tokens' status colours among them), every value of each: the
  * neutral pack's for the regressions below, every pack's for what the theme must hold in each (VNG-2).
  */
-const packCss = read(`brands/${NEUTRAL}/tokens.css`)
+const packCss = read(`../shared/brand/${NEUTRAL}/tokens.css`)
 const sharedCss = read('../shared/styles/tokens.carbon.css')
-const packs = packIds().map((id) => ({ id, css: read(`brands/${id}/tokens.css`) }))
+const packs = packIds().map((id) => ({ id, css: read(`../shared/brand/${id}/tokens.css`) }))
 const packDeclarations = packs.flatMap(({ css }) => customProperties(css))
 const tokenDeclarations = [...customProperties(sharedCss), ...packDeclarations]
 

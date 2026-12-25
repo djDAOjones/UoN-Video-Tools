@@ -10,7 +10,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { BRANDS, packIds, readPack } from '../scripts/brand-packs.mjs'
+import { BRANDS, packIds, readPack } from '../../shared/brand/packs.mjs'
 import { logoDrawing } from '../src/ui/brand'
 
 /**

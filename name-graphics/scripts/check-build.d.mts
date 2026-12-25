@@ -14,23 +14,6 @@ export declare function problems(
   pack?: string,
   brands?: string,
 ): string[]
-/** A pack's marks, read from its folder alone, never from a build (VNG-2). */
-export interface PackMarks {
-  /** The pack's id. */
-  id: string
-  /** Its organisation's name and its words. */
-  words: string[]
-  /** Its palette's own prefix, `--<id>-`. */
-  prefix: string
-  /** Its palette's colours (its `--<id>-*` tokens' hex values), white and black aside. */
-  colours: string[]
-  /** The families its `@font-face` rules declare, lowercase. */
-  faces: string[]
-  /** Its asset files, by their path in `assets/`. */
-  assets: { name: string; bytes: Buffer }[]
-}
-/** The marks of the pack `id`, from `brands/<id>/` alone. */
-export declare function packMarks(id: string, brands?: string): PackMarks
 /**
  * What is wrong with the build in `directory` for the brand pack `pack`: the neutral build carrying another pack's
  * mark, or no other pack to hold it to; another pack's build lacking a mark or a licence of its own.

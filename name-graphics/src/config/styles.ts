@@ -4,8 +4,8 @@
  * Always). The page opens on the first.
  */
 
-import { NEUTRAL_STYLES } from '../../brands/neutral/styles'
-import type { GraphicStyle } from '../core/graphic-style'
+import { NEUTRAL_STYLES } from '../../../shared/brand/neutral/styles'
+import type { GraphicStyle } from '../../../shared/brand/graphic-style'
 
 /** One style or more, the first the page opens on. */
 type Offer = readonly [GraphicStyle, ...GraphicStyle[]]

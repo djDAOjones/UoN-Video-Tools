@@ -16,7 +16,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-/** A pack's key, as `brands/<id>/pack.json` gives it. */
+/** A pack's key, as `../shared/brand/<id>/pack.json` gives it. */
 const KEY = 'video-name-graphics:language'
 
 /** A store holding one value under one key. */
