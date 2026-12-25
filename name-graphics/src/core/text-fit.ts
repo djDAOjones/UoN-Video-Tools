@@ -13,6 +13,7 @@
 
 import type { GraphicStyle, TextFace } from '../../../shared/brand/graphic-style'
 import { drawnRows, isSeen, type GraphicForm, type GraphicRow, type RowId } from './name-graphic'
+import { isStrong } from './strong-direction'
 
 /** The way a row's script runs. */
 export type Direction = 'ltr' | 'rtl'
@@ -62,9 +63,7 @@ export type Fit =
   | { readonly fits: true; readonly rows: readonly PlacedRow[] }
   | { readonly fits: false; readonly problems: readonly FitProblem[] }
 
-/** A letter, or one of the unseen marks typed to set a row's direction. */
-const STRONG = /[\p{L}\u200e\u200f\u061c]/u
-/** The blocks Unicode keeps for scripts written right to left, whose every letter is, one shared by several scripts among them; and the two marks. */
+/** The blocks Unicode keeps for scripts written right to left, whose every strong character is, one shared by several scripts among them; and the mark typed to set that direction. */
 const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefe\u{10800}-\u{10fff}\u{1e800}-\u{1efff}\u200f]/u
 
 /** The marks that open a stretch of text isolated from the direction of what is around it, and the one that closes it. */
@@ -72,9 +71,9 @@ const ISOLATE = /[\u2066-\u2068]/u
 const END_OF_ISOLATE = '\u2069'
 
 /**
- * The way a row runs: its first letter's, as Unicode's bidirectional rule
- * gives a paragraph its direction (P2 and P3), so a letter inside an isolate
- * does not count; left to right where no letter does.
+ * The way a row runs: its first strong character's, a letter or not, as
+ * Unicode's bidirectional rule gives a paragraph its direction (P2 and P3),
+ * so one inside an isolate does not count; left to right where none does.
  *
  * @param text - The row's text.
  * @returns The row's base direction.
@@ -84,7 +83,7 @@ export function directionOf(text: string): Direction {
   for (const character of text)
     if (ISOLATE.test(character)) isolates += 1
     else if (character === END_OF_ISOLATE) isolates = Math.max(0, isolates - 1)
-    else if (isolates === 0 && STRONG.test(character)) return RTL.test(character) ? 'rtl' : 'ltr'
+    else if (isolates === 0 && isStrong(character)) return RTL.test(character) ? 'rtl' : 'ltr'
   return 'ltr'
 }
 
@@ -124,15 +123,16 @@ const BLANK_WITH_ROOM = /[\u2800\u115f\u1160\u3164\uffa0]/
 
 /**
  * A text's characters as the places it can be cut: one that takes no room
- * goes with the one before it, though never with a space, which is a place to
- * cut by itself. A pasted run of thousands is then one place.
+ * goes with the one before it, though never with one that holds a space,
+ * which is a place to cut by itself. A pasted run of thousands is then one
+ * place.
  */
 const cutsOf = (text: string): string[] => {
   const cuts: string[] = []
   for (const character of charactersOf(text)) {
     const before = cuts.at(-1)
     const takesRoom = character.startsWith(' ') || isSeen(character) || BLANK_WITH_ROOM.test(character)
-    const joins = !takesRoom && before !== undefined && before !== ' '
+    const joins = !takesRoom && before !== undefined && !before.includes(' ')
     if (joins) cuts.pop()
     cuts.push(joins ? before + character : character)
   }
@@ -142,18 +142,29 @@ const cutsOf = (text: string): string[] => {
 /**
  * The end of a row that does not fit: the words after the last that does, or,
  * where not even the first fits, the characters. Words are measured whole,
- * since a joined letter can be wider while its word is unfinished. Cut only
+ * since a joined letter can be wider while its word is unfinished. A space is
+ * a break between them whatever is joined to it: a mark or a joiner after it
+ * is one character with it (UAX #29, GB9) and is kept with the word it
+ * stands before; so is a sign before it that joins to what follows (GB9b),
+ * which ends the word before. What has nothing to see is no word. Cut only
  * between whole characters as a reader sees them, never inside a joined
  * letter, an accented one or an emoji.
  */
 function overOf(text: string, fits: (start: string) => boolean): string {
   const characters = cutsOf(text)
   const startOf = (length: number): string => characters.slice(0, length).join('')
-  const spaces = characters.flatMap((character, index) => (character === ' ' ? [index] : []))
-  const words = mostThatFits(spaces.length, (many) => fits(startOf(spaces[many - 1] ?? 0)))
-  const space = spaces[words - 1]
-  if (space !== undefined) return characters.slice(space + 1).join('')
-  const firstWord = spaces[0] ?? characters.length
+  /** Each space: where the word before it ends, and where what is said of the words after it starts; a space alone is in neither. */
+  const spaces = characters.flatMap((character, index) => {
+    if (character === ' ') return [{ end: index, next: index + 1 }]
+    if (character.startsWith(' ')) return [{ end: index, next: index }]
+    return character.includes(' ') ? [{ end: index + 1, next: index + 1 }] : []
+  })
+  const firstSeen = characters.findIndex(isSeen)
+  const breaks = spaces.filter(({ end }) => end > firstSeen)
+  const words = mostThatFits(breaks.length, (many) => fits(startOf(breaks[many - 1]?.end ?? 0)))
+  const next = breaks[words - 1]?.next
+  if (next !== undefined) return characters.slice(next).join('')
+  const firstWord = breaks[0]?.end ?? characters.length
   return characters.slice(mostThatFits(firstWord - 1, (many) => fits(startOf(many)))).join('')
 }
 

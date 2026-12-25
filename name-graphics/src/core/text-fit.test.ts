@@ -204,6 +204,19 @@ describe('text too long for the style', () => {
     expect(fit('Jo', `${'b'.repeat(LINE_ROOM)} \u200dx`)).toMatchObject({ problems: [{ over: ' \u200dx' }] })
   })
 
+  it('breaks between words at a space with something joined to it, as at a space alone', () => {
+    // A3 of Codex's audit, 2026-12-25: a mark or a joiner after a space is one character with it (UAX #29, GB9).
+    const wide = 'M'.repeat(NAME_ROOM)
+    for (const joined of ['\u200d', '\u0301', '\ufe0f', '\u200d\u200b'])
+      expect(fit(`Jo Bell ${joined}${wide}`)).toMatchObject({ problems: [{ over: ` ${joined}${wide}` }] })
+    // A number sign written before what it counts takes the space after it as its own (GB9b).
+    expect(fit(`Jo Bell\u0600 ${wide}`)).toMatchObject({ problems: [{ over: wide }] })
+    expect(fit(`Jo Bell \u0600 ${wide}`)).toMatchObject({ problems: [{ over: wide }] })
+    // Codex's cases: a direction mark after such a space is the next word's; and what cannot be seen is no first word.
+    expect(fit(`Jo Bell\u0600 \u200eعلي-${wide}`)).toMatchObject({ problems: [{ over: `\u200eعلي-${wide}` }] })
+    for (const space of [' ', ' \u200d', ' \u0301']) expect(fit(`\u200b${space}${wide}MM`)).toMatchObject({ problems: [{ over: 'MMMM' }] })
+  })
+
   it('fits to the last pixel either way a row runs', () => {
     const room = STYLE.inkRightPx - STYLE.textStartPx
     const back = STYLE.textStartPx - STYLE.inkLeftPx
@@ -266,6 +279,21 @@ describe('the way a row runs', () => {
   it('is its first letter’s, whatever stands before it', () => {
     expect(['نورة', '«עברית»', '12 نورة', '(א) Jo', '\u0640نورة!', '\u200fJo'].map(directionOf)).toEqual(Array(6).fill('rtl'))
     expect(['Jo نورة', '李明', '2024', '', '…'].map(directionOf)).toEqual(['ltr', 'ltr', 'ltr', 'ltr', 'ltr'])
+  })
+
+  // A2 of Codex's audit, 2026-12-25: the class is Unicode's Bidi_Class, which a character's being a letter does not say.
+  it('is that of the first character Unicode calls strong, a letter or not', () => {
+    // Class L: a Roman numeral, a circled letter, a Devanagari digit and full stop, a Braille cell, a vowel sign.
+    expect(['Ⅱ. علي', 'Ⓐ علي', '१ علي', '। علي', '⠓ علي', '\u093e علي'].map(directionOf)).toEqual(Array(6).fill('ltr'))
+    // Classes R and AL: an N'Ko digit, a Hebrew hyphen and an Arabic question mark.
+    expect(['߁ Jo', '־ Jo', '؟ Jo'].map(directionOf)).toEqual(Array(3).fill('rtl'))
+  })
+
+  it('is not that of a digit, a sign, a mark or a letter Unicode calls neutral', () => {
+    // An Arabic digit, number sign and vowel mark, a bracket kept among the Arabic letters, and a modifier letter.
+    const weak = ['7', '٢', '۲', '\u0600', '\u064b', '﴾', '①', '€', '😀', 'ʹ']
+    expect(weak.map((one) => directionOf(`${one} Jo علي`))).toEqual(weak.map(() => 'ltr'))
+    expect(weak.map((one) => directionOf(`${one} علي Jo`))).toEqual(weak.map(() => 'rtl'))
   })
 
   it('is not that of a letter inside an isolate, one in another among them', () => {

@@ -25,6 +25,7 @@
 - VNG-20 — a letter no typeface has is refused on Linux as on a Mac: a typeface's picture of an empty place is no letter (2026-12-24) — see decisions
 - VNG-21 — the accessibility helper's corrections taken from the parent, byte for byte: wrapped links, modal dialogs and radio groups (2026-12-25) — see decisions
 - VNG-22 — a state's colour scheme is read in one look: the 5 s wait that failed by chance timed a busy Mac, not the scheme (2026-12-25) — see decisions
+- VNG-23 — a row runs the way of its first strong character, a Roman numeral before Arabic among them; the too-long message names no word that fits; and the check of the page's files finds words that are missing and a bar that is not whole (2026-12-25) — see decisions
 
 ## Phase 1 — the seed, the brand packs and the output format
 
