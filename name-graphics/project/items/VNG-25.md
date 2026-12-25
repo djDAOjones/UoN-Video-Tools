@@ -21,7 +21,7 @@ Open question: None.
 
 ## Context and sources
 
-- `tests/a11y/states.spec.ts`, line 28: the test
+- `tests/a11y/states.spec.ts`, lines 21 to 24: the contrast test (the run's log gives it as line 28)
 - `tests/a11y/helpers.ts`, line 72: `page.screenshot` in `pixels`
 - [The decision](../decisions.md)
 
