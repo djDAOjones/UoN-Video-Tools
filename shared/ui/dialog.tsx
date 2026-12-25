@@ -95,10 +95,11 @@ export function Dialog({ isOpen, title, children, actions, closeLabel, opener, o
   const focused = ({ target, currentTarget }: FocusEvent<HTMLDialogElement>) => {
     const control = target.getBoundingClientRect()
     const spare = (currentTarget.clientHeight - control.height) / 2
-    // Unmarked first, so what is read is the outline it would have outside.
-    target.removeAttribute(OUTLINE_INSIDE)
-    const { outlineWidth, outlineOffset } = getComputedStyle(target)
-    if (spare < parseFloat(outlineWidth) + parseFloat(outlineOffset)) target.setAttribute(OUTLINE_INSIDE, '')
+    // By the outline's own tokens, not as it is drawn now: a button that is pressed shows none until a key is, and no
+    // focus comes with that.
+    const tokens = getComputedStyle(target)
+    const length = (...names: string[]) => names.map((name) => parseFloat(tokens.getPropertyValue(name))).find((px) => !Number.isNaN(px)) ?? 0
+    target.toggleAttribute(OUTLINE_INSIDE, spare < length('--focus-outline-width', '--focus-width') + length('--focus-offset'))
     if (isPressing.current || !target.matches(':focus-visible')) return
     const top = currentTarget.getBoundingClientRect().top + currentTarget.clientTop
     const bottom = top + currentTarget.clientHeight

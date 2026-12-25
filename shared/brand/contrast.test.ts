@@ -263,12 +263,24 @@ describe('reading a pack’s tokens', () => {
 
   it('ends a declaration where CSS does, never inside quotes or brackets, and refuses either left open (UVT-53, C1)', () => {
     const rest = '@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
-    const { light } = tokensOf(`:root { --t: #000; --a: "x;--t: #111"; --b: url(data:x;--t:#222); --c: 'it\\'s;--t: #333' }\n${rest}`)
-    expect(light).toEqual({ '--t': '#000', '--a': '"x;--t: #111"', '--b': 'url(data:x;--t:#222)', '--c': "'it\\'s;--t: #333'" })
+    const { light } = tokensOf(`:root { --t: #000; --a: "x;--t: #111"; --b: url(data:x;--t:#222); --c: 'it\\'s;--t: #333'; --d: "/*"; --t: #444; --e: "*/"; --f: url(a/*b); --t: #000 }\n${rest}`)
+    expect(light).toEqual({ '--t': '#000', '--a': '"x;--t: #111"', '--b': 'url(data:x;--t:#222)', '--c': "'it\\'s;--t: #333'", '--d': '"/*"', '--e': '"*/"', '--f': 'url(a/*b)' })
     expect(() => tokensOf(`${rest}\n:root { --t: #000; }\n@font-face { src: url(data:font/woff2;base64,AAAA) format('woff2'); }`)).not.toThrow()
     for (const open of ['--a: "x; --t: #111;', '--a: calc(1px; --t: #111;', '--a: 1px); --t: #111;', '--a: (]; --t: #111;)', '--a: "x\n; --t: #111;"']) {
       expect(() => tokensOf(`:root { --t: #000; ${open} }\n${rest}`), open).toThrow('quotes or brackets that do not close')
     }
+  })
+
+  it('refuses what a browser reads otherwise than it is written: an escape, a comment in a name, an address it gives up on (UVT-53, C1)', () => {
+    const rest = '@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
+    // Codex: `!\\69mportant` is `!important`; and an address with a bracket in it ends at the first that closes one.
+    expect(() => tokensOf(`:root { --t: #111 !\\69mportant; --t: #000; }\n${rest}`)).toThrow('holds an escape')
+    expect(() => tokensOf(`:root { --t: #000; --a: url(a(b); --t: #111; --b: ); }\n${rest}`)).toThrow('an address that is not plain')
+    // To CSS a comment parts a name in two, and the declaration is none.
+    expect(() => tokensOf(`:root { --t: #111; --/**/t: #000; }\n${rest}`)).toThrow('a name this reader cannot read')
+    expect(() => tokensOf(`:root { --t: #000; }\n${rest}\n/* --t: #111;`)).toThrow('a comment that does not close')
+    // An escape in quotes is a character of theirs and nothing more.
+    expect(resolve(tokensOf(`:root { --a: '\\201C'; }\n${rest}`).light, '--a')).toBe("'\\201C'")
   })
 
   it('reads a token set to nothing as set, as CSS does (UVT-53, C1)', () => {

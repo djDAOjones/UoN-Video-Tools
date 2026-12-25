@@ -42,10 +42,11 @@ $outline-width: var(--focus-outline-width, var(--focus-width));
 
   // A control as tall as the dialog leaves no room for the outline outside it, where the dialog's edge would cut it: it is
   // drawn inside the control's border, with a ring of the dialog's ground within, which keeps it seen on a button filled
-  // in the outline's own colour (2.4.13). `ui/dialog.tsx` marks the control. Over the theme's outline, hence !important.
+  // in the outline's own colour (2.4.13), twice as wide as it, since a pressed button may be part out of view.
+  // `ui/dialog.tsx` marks the control. Over the theme's outline, hence !important.
   .dialog [data-outline-inside]:focus-visible {
     outline-offset: calc(-1 * (#{$outline-width} + var(--border-width))) !important;
-    box-shadow: inset 0 0 0 calc(2 * #{$outline-width}) var(--layer-01) !important;
+    box-shadow: inset 0 0 0 calc(3 * #{$outline-width}) var(--layer-01) !important;
   }
 
   .dialog-actions {

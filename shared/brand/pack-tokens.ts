@@ -10,19 +10,32 @@
 
 import { readFileSync } from 'node:fs'
 
+/** What CSS reads whole, so that nothing in it is a comment or ends one: a string in quotes, or a plain address without them. */
+const WHOLE = /"(?:\\[\s\S]|[^"\\\n\r\f])*"|'(?:\\[\s\S]|[^'\\\n\r\f])*'|(?<![\w-])url\(\s*[^\s"'()\\]*\s*\)/.source
+
+/**
+ * A stylesheet with its comments out, so a hex value mentioned in prose is
+ * never parsed as one: each a space, as it parts a name in two for CSS.
+ */
+function withoutComments(css: string): string {
+  const bare = css.replace(new RegExp(`${WHOLE}|/\\*[\\s\\S]*?\\*/`, 'gi'), (part) => (part.startsWith('/*') ? ' ' : part))
+  if (withoutWholes(bare).includes('/*')) throw new Error('the stylesheet holds a comment that does not close')
+  return bare
+}
+
+/** A stylesheet with each string and plain address emptied, for what may not stand outside them. */
+const withoutWholes = (css: string) => css.replace(new RegExp(WHOLE, 'gi'), '""')
+
 /** A file of `shared/`'s, by its path from this folder, its comments out. */
 const read = (path: string) =>
-  readFileSync(new URL(path, import.meta.url), 'utf8')
-    // A byte-order mark at a file's start is the encoding's, which a browser drops; anywhere else it is a character.
-    .replace(/^\uFEFF/, '')
-    // Comments out, so a hex value mentioned in prose is never parsed as one.
-    .replace(/\/\*[\s\S]*?\*\//g, '')
+  // A byte-order mark at a file's start is the encoding's, which a browser drops; anywhere else it is a character.
+  withoutComments(readFileSync(new URL(path, import.meta.url), 'utf8').replace(/^\uFEFF/, ''))
 
 /**
  * A rule's declarations as CSS bounds them: each ends at a semicolon outside
  * quotes and brackets, or with the rule. Refused, never dropped, where a name
- * is not in plain letters, digits and hyphens: `--text\2d primary` is
- * `--text-primary` to a browser, which would draw what no pair here measures.
+ * is not in plain letters, digits and hyphens: a browser may honour it, and
+ * draw what no pair here measures.
  */
 function declarationsIn(body: string): Array<{ name: string; value: string }> {
   const ends: number[] = []
@@ -122,10 +135,16 @@ function rulesIn(source: string): Array<{ prelude: string; body: string }> {
  * the stylesheet's order; the band from its one `.on-brand` rule, whatever
  * other names that rule gives it.
  */
-export function tokensOf(css: string): PackTokens {
+export function tokensOf(source: string): PackTokens {
+  const css = withoutComments(source)
   // CSS counts five characters as white space, JavaScript's `\s` many more: a non-breaking space before a colon makes
   // another property to a browser and none to the patterns here, so a stylesheet holding one is refused, not guessed at.
   if (/[^\S \t\n\r\f]/.test(css)) throw new Error('the stylesheet holds a space that CSS reads as part of a name')
+  // An escape spells a name or `!important` in other characters, and an address that is not plain ends for a browser
+  // where these patterns do not see it: each is refused too.
+  const outside = withoutWholes(css)
+  if (outside.includes('\\')) throw new Error('the stylesheet holds an escape, which can spell a name this reader cannot read')
+  if (/(?<![\w-])url\((?!\s*["'])/i.test(outside)) throw new Error('the stylesheet holds an address that is not plain, which a browser may end elsewhere')
   const rules = rulesIn(css)
   const darkQuery = '@media (prefers-color-scheme: dark)'
   // Every rule at the top is one this reader measures, or one that sets no colour: a rule it skipped could recolour
