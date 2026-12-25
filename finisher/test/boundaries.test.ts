@@ -7,8 +7,8 @@
  *
  * The cruiser reads import statements. The other ways a file can bring
  * another in are read from the source here, in `src/`, in each shared file the
- * cruiser finds it reaches and in `test/`, which the cruiser does not read at
- * all, and held to where they are today (VH-266).
+ * cruiser finds it reaches and in `test/` and `tests/`, which the cruiser does
+ * not read at all, and held to where they are today (VH-266, VH-269).
  */
 
 import { spawnSync } from 'node:child_process'
@@ -161,7 +161,7 @@ const NAMED: Record<string, string[]> = {
 const OWN = /^src\/(acceptance|spike)\/|\.test\.tsx?$|\/test-helpers\//
 const TEST = /\.test\.tsx?$|\/test-helpers\//
 
-/** What a file of `src/` or `test/`, or a shared file `src/` reaches, brings in unseen by the cruiser, where it may not. */
+/** What a file of `src/`, `test/` or `tests/`, or a shared file `src/` reaches, brings in unseen by the cruiser, where it may not. */
 function unseen(path: string, text: string): string[] {
   const found: string[] = []
   if (path.endsWith('.tsx') && !TEST.test(path) && !/^(src|\.\.\/shared)\/ui\//.test(path) && path !== 'src/root.tsx') found.push('JSX')
@@ -184,10 +184,10 @@ function unseen(path: string, text: string): string[] {
       ))
   /**
    * Vitest's own import or mock import called outright with a name written out, by the two names the cruiser follows it
-   * under. None in `test/`, where the cruiser follows nothing.
+   * under. None in `test/` or `tests/`, where the cruiser follows nothing.
    */
   const isVitestCall = ({ parent: callee }: ts.Node): boolean =>
-    !path.startsWith('test/') &&
+    !/^tests?\//.test(path) &&
     ts.isPropertyAccessExpression(callee) &&
     /^(vi|vitest)\.\w+$/.test(callee.getText()) &&
     ts.isCallExpression(callee.parent) &&
@@ -217,6 +217,15 @@ const codeIn = (tool: string, folder: string): string[] =>
   readdirSync(resolve(tool, folder), { recursive: true, encoding: 'utf8' })
     .map((name) => posix.join(folder, ...name.split(sep)))
     .filter(isCode)
+
+/** Every folder of a tool's own whose tests Vitest runs, `src/` with its code beside them. */
+const FOLDERS = ['src', 'test', 'tests']
+
+/** Every file of code the source check reads in a tool. */
+const sourceOf = (tool: string): string[] => FOLDERS.flatMap((folder) => codeIn(tool, folder))
+
+/** The accessibility checks' files that are not TypeScript: the pack's three and this tool's declarations. The lint reads them. */
+const PACK_SCRIPTS = ['contrast', 'graphics', 'names', 'project'].map((name) => `tests/a11y/${name}.mjs`)
 
 /** The shared code among the files a cruise reached. */
 const sharedOf = (reached: string[]): string[] => reached.filter((path) => path.startsWith('../shared/') && isCode(path))
@@ -266,6 +275,9 @@ beforeAll(() => {
   for (const edition of ['staff', 'student'])
     for (const tag of ['ms-MY', 'zh-Hans']) put(`../shared/i18n/tables/finisher-${edition}.${tag}.json`, '{}\n')
   put('tsconfig.json', '{ "compilerOptions": { "module": "esnext", "moduleResolution": "bundler" } }\n')
+  // Two tests the cruiser never reads, each bringing in another tool by a cast name.
+  put('test/example.test.ts', "await import('../../name-graphics/src/core/version-line' as const)\n")
+  put('tests/a11y/example.test.ts', "await import('../../../name-graphics/src/core/version-line' as const)\n")
   put('src/spike/stray.ts', read('../../../shared/media/stray'))
   for (const [path, text] of Object.entries({ ...LEGAL, ...TARGETS })) put(path, text)
   for (const { at, code } of [...FAULTS, ...HOLDS]) put(at, code)
@@ -295,11 +307,16 @@ describe('the import boundaries', () => {
   })
 
   it('leave nothing unseen in the source', () => {
-    const files = [...codeIn(ROOT, 'src'), ...codeIn(ROOT, 'test')]
-    // Any other extension the lint and the type checks would pass by.
-    expect(files.filter((path) => !/\.tsx?$/.test(path))).toEqual([])
-    expect(files).toEqual(expect.arrayContaining([...Object.keys(NAMED), 'test/boundaries.test.ts']))
+    const files = sourceOf(ROOT)
+    // Any other extension the lint and the type checks would pass by. The pack's four are named, so a fifth fails.
+    expect(files.filter((path) => !/\.tsx?$/.test(path)).toSorted()).toEqual(PACK_SCRIPTS)
+    expect(files).toEqual(expect.arrayContaining([...Object.keys(NAMED), 'test/boundaries.test.ts', 'tests/a11y/helpers.ts']))
     expect(unseenIn(ROOT, files)).toEqual([])
+  })
+
+  it('find a test in test/ or tests/ that brings in another tool (VH-269)', () => {
+    const outside = sourceOf(tool).filter((path) => !path.startsWith('src/'))
+    expect(unseenIn(tool, outside)).toEqual(['test/example.test.ts: import()', 'tests/a11y/example.test.ts: import()'])
   })
 
   it('leave nothing unseen in the shared code it reaches (VH-266)', () => {
@@ -332,6 +349,7 @@ describe('the import boundaries', () => {
     ['another tool, in a test, by Vitest’s import looked up by its text', 'src/config/staff-words.test.ts', "await vi['importMock']('../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
     ['another tool, in a test, by Vitest’s import with no name given', 'src/config/staff-words.test.ts', 'await vi.importActual()', 'vi.import'],
     ['another tool, in a test the cruiser does not read, by Vitest’s import', 'test/screen-text.test.ts', "await vi.importActual('../../name-graphics/src/i18n/en-GB')", 'vi.import'],
+    ['another tool, in a test under tests/, by Vitest’s import', 'tests/a11y/example.test.ts', "await vi.importActual('../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
     ['another tool by a glob from the root', 'src/spike/cards.ts', "import.meta.glob('/../name-graphics/src/core/version-line.ts')", 'import.meta.glob'],
     ['a list of globs', 'src/ui/brand-assets.ts', "import.meta.glob(['../adapters/*.ts'])", 'import.meta.glob'],
     ['an adapter by its address', 'src/ui/worker.ts', "new Worker(new URL('../adapters/job.worker.ts', import.meta.url))", 'new URL()'],
