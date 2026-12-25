@@ -1,3 +1,127 @@
-// Opening panel: its styles, for `ui/disclosure.tsx` (UVT-41). Empty until it is built.
+// Opening panel: its styles, for `ui/disclosure.tsx` (UVT-41), from the lobbies' statement (`lobby/lobby.css` at
+// `ca50fd31`) and the Finisher's (`src/styles/app.css`, its VH-88 and VH-130).
+//
+// They name tokens and roles alone and load nothing of Carbon's, so a page without React takes them by this markup:
+//
+//   <details class="disclosure"><summary><h2>…</h2></summary><div class="disclosure-body">…</div></details>
+//
+// Include `styles` after `page.scss`'s `base`, whose paragraphs and headings it sets here.
+
+/// The panel; its summary, the whole width of it and at least the target's height; and the words it opens.
 @mixin styles {
+  // A long unbroken word, such as an address, breaks where it must rather than push a phone's page sideways (1.4.10).
+  .disclosure {
+    margin: 0 0 var(--spacing-06);
+    border: var(--border-width) solid var(--border-subtle);
+    background: var(--layer-01);
+    overflow-wrap: anywhere;
+    // Brought into view by the page's address, it stops short of the window's edge, its summary's outline whole (2.4.13).
+    scroll-margin-block: var(--spacing-06);
+  }
+
+  // On a step, whose ground is the panel's own, it takes the layer above, and the step's gaps are its room.
+  .step .disclosure {
+    margin: 0;
+    background: var(--layer-02);
+  }
+
+  .disclosure > summary {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding: var(--spacing-04) var(--spacing-05);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  // Safari draws its own marker, flex or not.
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  // The mark that it opens, drawn from two borders so it takes the words' colour, forced ones too: right when it is
+  // closed and down when it is open, at once, as Carbon's accordion points.
+  .disclosure > summary::before {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: calc(var(--spacing-03) + var(--border-width-emphasis));
+    block-size: calc(var(--spacing-03) + var(--border-width-emphasis));
+    margin-inline: var(--spacing-02) var(--spacing-05);
+    border: solid currentcolor;
+    border-width: 0 var(--border-width-emphasis) var(--border-width-emphasis) 0;
+    content: '';
+    transform: rotate(-45deg);
+  }
+
+  .disclosure[open] > summary::before {
+    transform: rotate(45deg);
+  }
+
+  .disclosure > summary > :is(h2, h3, h4, h5, h6) {
+    min-inline-size: 0;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--type-heading-03);
+    font-weight: var(--type-weight-heading);
+    line-height: var(--line-height-heading-03);
+  }
+
+  // Clear of the summary's focus outline, by room that is no part of it, so nothing of it touches the summary (2.4.12).
+  .disclosure-body {
+    margin-block-start: var(--spacing-03);
+    padding: 0 var(--spacing-05) var(--spacing-05);
+  }
+
+  // Running text at the measure, a blank line between paragraphs (1.4.8).
+  .disclosure-body :is(p, ul, ol, pre) {
+    max-inline-size: var(--measure);
+    margin: 0 0 var(--paragraph-spacing);
+    line-height: var(--line-height-body);
+  }
+
+  .disclosure-body :is(ul, ol) {
+    padding: 0;
+    padding-inline-start: var(--spacing-06);
+  }
+
+  .disclosure-body ul {
+    list-style: disc;
+  }
+
+  .disclosure-body ol {
+    list-style: decimal;
+  }
+
+  .disclosure-body li + li {
+    margin-block-start: var(--spacing-03);
+  }
+
+  .disclosure-body :is(h3, h4, h5, h6) {
+    margin: var(--spacing-06) 0 var(--spacing-03);
+    font-family: var(--font-body);
+    font-size: var(--type-body);
+    font-weight: var(--type-weight-heading);
+    line-height: var(--line-height-body);
+  }
+
+  // Lines kept as they were written, each wrapped where the panel ends.
+  .disclosure-body pre {
+    font-family: var(--font-mono);
+    font-size: var(--type-body-compact);
+    white-space: pre-wrap;
+  }
+
+  .disclosure-body > :first-child {
+    margin-block-start: 0;
+  }
+
+  .disclosure-body > :last-child {
+    margin-block-end: 0;
+  }
+
+  // A link that runs over two lines keeps a whole outline on each: at the page's offset the two meet and are drawn as
+  // one, the edges between the lines lost (2.4.13; the Finisher's VH-233).
+  .disclosure-body a:focus-visible {
+    outline-offset: 0 !important;
+  }
 }

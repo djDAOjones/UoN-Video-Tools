@@ -47,6 +47,14 @@ One answer he gave earlier that morning is kept here too, not yet being in the l
 **Supersedes:** 2026-12-24 — PLAN-24 — The owner widens the sprint
 **Deferred:** none
 
+## 2026-12-25 — UVT-28 — Stage 2: the packs' graphic styles join them in `shared/brand/`, and the item closes
+
+**Decision:** `shared/brand/graphic-style.ts` holds the type `GraphicStyle`, and each pack's `styles.ts` its name-graphic styles, no value changed. The type stands with the packs, not in `shared/core/`, because it says what a pack holds. `packs.mjs` does not ask a pack for `styles.ts`, since most tools draw no name graphic; a test asks it of every pack.
+**Rationale:** The files are Name Graphics' at `84553f17`, changed in their comments and import paths alone, so VNG-17 can switch by path and delete its own. The tests of the styles' numbers came with them; those of Name Graphics' drawing, fade and offer stay there, since `shared/` imports no tool. No page reads the new files yet, so none is drawn differently. This is the first of the three steps PLAN-20 asks for, added; VNG-17 is the switch.
+**Assumption:** UVT-28.A3 — a pack without a `styles.ts` fails the root's test, not a tool's build — undo: add `styles.ts` to `PACK_FILES` in `shared/brand/packs.mjs`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — PLAN-43 — Wait for a quiet Mac, and nothing new tonight
 
 **Decision:** At 00:04 in "Questions needing answers". This Mac's checks of 40d734b6 timed out: "Wait for a quiet Mac", so "Both checks" stands; with no try by 01:30, it is saved for another day. Start more work tonight? "No, leave it for tonight": what is finished is saved or landed. Because, as he was told, nothing is lost by waiting.
@@ -162,6 +170,14 @@ One answer he gave earlier that morning is kept here too, not yet being in the l
 **Supersedes:** none
 **Deferred:** none
 
+## 2026-12-24 — UVT-42 — The kit's dialog is the browser's own, and focus begins on its heading
+
+**Decision:** `shared/ui/dialog.tsx` opens the browser's own `<dialog>` by `showModal()`, named by its heading, where focus begins; the tool says whether it is open and names the control that opened it, which has focus back; what it holds is in the page only while it is open; and a press beside it does nothing. Because Carbon's two dialogs put "Focus sentinel" in the page in English, and the browser's own keeps focus inside, closes on Escape and gives focus back by itself.
+**Rationale:** The opener is an argument because Safari and Firefox on a Mac leave focus off a button that is pressed, so the browser alone would give it back to nothing: the part focuses the opener, then opens. Escape asks the tool, which closes the dialog, so the two never differ. A closing nobody asked the tool for, as by a `<form method="dialog">`, is heard by the element's `open` going, not by `close`, which comes too late for an opener pressed at once. Words in a closed dialog would fail the gate's check of text blocks, which reads them as one line. Codex blocked the first draft on both and four more, all taken. The gate's walk counts the controls behind an open dialog (wish PLAN-25.1), so the proof page's open form holds the dialog alone, and the way in and out is proved from its closed form. Digest rules applied: wcag-2.2-aaa 2.1.3, 2.4.12, 2.4.13 and 2.5.5, and the source's 2.1.2 and 2.4.3; carbon, a custom control says why; nielsen 3, a way out.
+**Assumption:** UVT-42.A1 — a press beside the dialog does not close it, since a slip would then hide what was typed — undo: `closedby="any"` on the element in `shared/ui/dialog.tsx`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — UVT-46 — It stands, though opened without his word, and wish UVT-26.3 becomes an item
 
 **Decision:** At 15:06 in the chat "Questions needing answers": the lead opened UVT-46 without asking him, and wants another item because on a very narrow screen with doubled text some shared buttons run outside their box (wish UVT-26.3); is that all right? "Yes to both". Because, as he was told, UVT-46 is finished and checked, and the fault affects people who enlarge text.
@@ -216,11 +232,13 @@ One answer he gave earlier that morning is kept here too, not yet being in the l
 **Supersedes:** none
 **Deferred:** none
 
-## 2026-12-24 — UVT-42 — The kit's dialog is the browser's own, and focus begins on its heading
+## 2026-12-24 — UVT-41 — The kit's opening panel is the browser's own, and its help tip opens in the page's flow
 
-**Decision:** `shared/ui/dialog.tsx` opens the browser's own `<dialog>` by `showModal()`, named by its heading, where focus begins; the tool says whether it is open and names the control that opened it, which has focus back; what it holds is in the page only while it is open; and a press beside it does nothing. Because Carbon's two dialogs put "Focus sentinel" in the page in English, and the browser's own keeps focus inside, closes on Escape and gives focus back by itself.
-**Rationale:** The opener is an argument because Safari and Firefox on a Mac leave focus off a button that is pressed, so the browser alone would give it back to nothing: the part focuses the opener, then opens. Escape asks the tool, which closes the dialog, so the two never differ. A closing nobody asked the tool for, as by a `<form method="dialog">`, is heard by the element's `open` going, not by `close`, which comes too late for an opener pressed at once. Words in a closed dialog would fail the gate's check of text blocks, which reads them as one line. Codex blocked the first draft on both and four more, all taken. The gate's walk counts the controls behind an open dialog (wish PLAN-25.1), so the proof page's open form holds the dialog alone, and the way in and out is proved from its closed form. Digest rules applied: wcag-2.2-aaa 2.1.3, 2.4.12, 2.4.13 and 2.5.5, and the source's 2.1.2 and 2.4.3; carbon, a custom control says why; nielsen 3, a way out.
-**Assumption:** UVT-42.A1 — a press beside the dialog does not close it, since a slip would then hide what was typed — undo: `closedby="any"` on the element in `shared/ui/dialog.tsx`.
+**Decision:** `shared/ui/disclosure.tsx` is the browser's own `<details>` with a heading in its summary, opened by its id at the end of the page's address, which also puts focus on it; `shared/ui/help-tip.tsx` is a "?" whose text opens beneath it, by the Finisher's rules, in `help-tip-rules.ts`; and `shared/core/message-parts.ts` cuts a message at its placeholders. Because Carbon's accordion has no heading, and its toggletip floats, announces nothing and answers Escape only from inside.
+**Rationale:** Custom in place of Carbon's two, as the item gives them. React never holds whether a panel is open, so new words leave it as the reader set it. The panel answers a press on a link to the page's own address as well as `hashchange`: pressed again, once the panel was closed, such a link changes no address, and Firefox tells of nothing. The two closed states of the panel are declared with no link in it, since the accessibility pack counts a link inside a closed panel as one Tab must reach; the order journey walks past a closed panel that holds one. The tip's text pushes the page down, so a tip that closed as the mouse went down on something beneath drew that thing away from the pointer and the press was lost: while the main button is held the tip stays, and the press's end closes it: its click, or a drag's end. The panel's sheet names tokens and roles alone, for a page without React. Digest rules applied: wcag-2.2-aaa 1.4.8, 2.4.13 and 2.5.5; carbon, a custom control says why; house-conventions, a shared module's test beside it.
+**Assumption:** UVT-41.A1 — the page's address puts focus on the panel it opens, where the Finisher's only opens it and leaves the browser to scroll: React draws the panel after the browser has looked for it — undo: the `focus` line in `shared/ui/disclosure.tsx`.
+**Assumption:** UVT-41.A2 — the "?" stands at the middle of what it explains, and `HelpTip` draws both, so its text is always beneath the two — undo: `align-items` in `styles/parts/help-tip.scss`.
+**Assumption:** UVT-41.A3 — the two parts land together, though the item asks for a commit each that can land alone: the browser run and the reader's faults were mended for both in one commit, and the signed wording the tip waited for is on `main` — undo: none needed; a tool takes either part without the other.
 **Supersedes:** none
 **Deferred:** none
 
