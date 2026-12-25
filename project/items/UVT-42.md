@@ -25,9 +25,9 @@ the report in the dialog.
 
 ## Now
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
-Next step: a and b are built; b waits on `land-UVT-42-2` for the Finisher's VH-262 commit 1 and lands in one push with it, never alone; then c, once UVT-41 has landed.
+Next step: None; closed.
 
 Open question: None.
 
@@ -62,3 +62,6 @@ Open question: None.
 - 2026-12-24 — Trap: Carbon's `ComposedModal` and `Modal` put "Focus sentinel" in the page in English, and `ComposedModal` can take focus when the page loads; a form wrapped round its header stops the close button working. The browser's own `showModal()` has none of these. WebKit and Firefox on macOS leave focus where it was on a press, so the opener is focused first.
 - 2026-12-24 — Who else touches these files: UVT-31 alone, in `diagnostics.ts`. The branches of UVT-32, UVT-33, UVT-36 and VH-261 show it changed because they carry that commit.
 - 2026-12-24 — **The dialog's last reads by Codex.** The Firefox focus check and the unasked closing are resolved, the proof page's gap sound. The scroll into view was not: it moved a field under a press, and cut a control nearly as tall as the dialog. The recheck blocked on two more points, a press cut short by Escape and a hole in the check. All are mended as it said, and its last read, of `bdf79329`, passed. The new check also found that in Firefox, in a short window, the dialog opened with its heading out of view; `autofocus` on the heading mends it, and Codex read that as resolved.
+- 2026-12-25 — c is built. For a tool that takes the report: `<ReportDialog>` stays in the page, so its message is kept, with `isOpen`, `opener` and `onClose` as the dialog has them; `message` null for no field and `email` null for no address; `gather` gives the lines, called once at each opening (twice in React's Strict Mode, in development alone); `onCopyFailed` is handed an error's kind alone. Its sheet is `shared/styles/parts/report-dialog.scss`, beside those of `dialog`, `text-area` and `disclosure`, and `notice` of `page.scss`.
+- 2026-12-25 — For the Finisher, whose dialog this will be: `email.follow` is where it lifts its "Leave site?" for the link. Its report today adds its worker's log lines when the worker answers, after the dialog has opened; here the details are gathered once, so it asks its worker before it opens the report, or the part is given a second gathering (wish UVT-42.6).
+- 2026-12-25 — The report's last form passed on GitHub's Linux in Chromium (run 51720274030). In Firefox and WebKit its states and journeys passed by a script of the lane's before three later mends, to a late clipboard's scroll and the room kept for what it says; those two engines meet them first in UVT-9's extended run. Nobody has heard it with a screen reader, or opened a real email app from it.
