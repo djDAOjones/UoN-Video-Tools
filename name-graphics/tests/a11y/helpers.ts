@@ -645,7 +645,8 @@ export const keyFor = (page: Page, key: string) => (key === 'Tab' ? tabKey(page)
 // focus never left the control during it: a script that prevents the Tab, or refocuses the control as it blurs, is
 // still a trap, as is a held focus anywhere else or in another engine. While a modal dialog is open its last control is
 // the last there is, and any radio of a group ends the page where the group does (UVT-50; not the pack's).
-const END_PROBE = `(() => { window.__a11yTab = null; window.__a11yLeft = false; addEventListener('focusout', () => { window.__a11yLeft = true; }, { capture: true, once: true }); addEventListener('keydown', (e) => { if (e.key === 'Tab') setTimeout(() => { window.__a11yTab = e.defaultPrevented; }); }, { capture: true, once: true }); })()`;
+// WebKit's Tab on macOS comes after the key it is held with, so the probe waits for the Tab itself (UVT-54).
+const END_PROBE = `(() => { window.__a11yTab = null; window.__a11yLeft = false; addEventListener('focusout', () => { window.__a11yLeft = true; }, { capture: true, once: true }); const heard = (e) => { if (e.key !== 'Tab') return; removeEventListener('keydown', heard, true); setTimeout(() => { window.__a11yTab = e.defaultPrevented; }); }; addEventListener('keydown', heard, true); })()`;
 async function endOfPage(page: Page) {
   if (engineOf(page) !== 'firefox') return false;
   return page.evaluate(async () => {
@@ -662,15 +663,27 @@ async function endOfPage(page: Page) {
   });
 }
 
+// Whether focus that a Tab left on the page's first stop is held there, not come round to it (UVT-54; not the pack's): a
+// script prevented the key, kept it from being heard, or gave focus back as it went. Not so where the browser moved
+// focus on inside the control, as in a date or a page in a page, nor in a modal dialog, whose one stop is its circuit.
+async function heldHere(page: Page) {
+  return page.evaluate(async (modal) => {
+    await new Promise((r) => setTimeout(r));
+    const w = window as unknown as { __a11yTab: boolean | null; __a11yLeft: boolean }, at = document.activeElement;
+    return !!at && !at.matches('iframe, frame, object, embed') && !at.closest(modal) && (w.__a11yTab !== false || w.__a11yLeft);
+  }, `dialog:modal, ${MODAL}`);
+}
+
 // What the walk must reach and what of it took focus, counted in stops (UVT-50; not the pack's). A native radio group,
 // the shown radios of one name and form, is one stop, as the browser's own rule has it: Tab goes to one of them and the
 // arrows to the rest; one whose arrows a script keeps from an option is not reached. A radio with no name is a group of its own. While a modal dialog holds focus only its controls
 // count; it holds none if focus went anywhere else on the page, or if it has no control, and then every control counts,
 // as they do where the walk ended at the page's end (`left`) with only a script to say the dialog is modal.
-// A control a locked fieldset disables is no stop, whether or not it says so itself.
+// A control a locked fieldset disables is no stop, whether or not it says so itself. An option only the arrows reach adds
+// its focus to the walk's evidence as they first choose it (UVT-54): each option of a group shows focus for itself.
 const STOPS = 'a[href], button:not(:disabled), input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
 const MODAL = ':is(dialog, [role=dialog], [role=alertdialog])[aria-modal=true]';
-async function stops(page: Page, left: boolean) {
+async function stops(page: Page, left: boolean, evidence: NonNullable<Awaited<ReturnType<typeof focusStep>>>[]) {
   const { reachable, reached, radios } = await page.evaluate(({ selector, modal }) => {
     const w = window as any, took = w.__a11yTook as Set<Element> | undefined;
     const shown = [...document.querySelectorAll(selector)].filter((e) => { const r = e.getBoundingClientRect(); return !e.matches(':disabled') && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
@@ -706,7 +719,7 @@ async function stops(page: Page, left: boolean) {
     // The arrows are pressed as a person would, each in turn, until every option of the group has had focus and they have
     // brought it back to the first: a choice no arrow can undo is a fault too. An option counts once it is chosen, by the
     // arrow or, where that brings focus alone, by Space; one the page says is locked counts by its focus.
-    let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.form = g.from[0].form; g.bare = !(window as any).__a11yOn.some((o: HTMLInputElement) => o.name === g.from[0].name && o.form === g.form); g.start = (window as any).__a11yOptions(g.from[0]).indexOf(g.from[0]); g.from[0].focus(); return 0; }, i);
+    let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.form = g.from[0].form; g.bare = !(window as any).__a11yOn.some((o: HTMLInputElement) => o.name === g.from[0].name && o.form === g.form); g.start = (window as any).__a11yOptions(g.from[0]).indexOf(g.from[0]); g.looked = new Set(g.met); g.from[0].focus(); return 0; }, i);
     if (size < 2) continue;
     for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) for (let k = 0; k < size && met < size; k++) {
       await page.keyboard.press(key);
@@ -717,15 +730,22 @@ async function stops(page: Page, left: boolean) {
         return on();
       });
       if (!await chosen()) { await page.keyboard.press('Space'); if (!await chosen()) continue; }
-      met = await page.evaluate((n) => {
+      const on = await page.evaluate((n) => {
         const w = window as any, g = w.__a11yRadios[n], at = document.activeElement as HTMLInputElement;
-        if (!w.__a11yNamed(at) || at.name !== g.from[0].name || at.form !== g.form) return 0;
+        if (!w.__a11yNamed(at) || at.name !== g.from[0].name || at.form !== g.form) return { met: 0, option: -1 };
         const options = w.__a11yOptions(at), o = options.indexOf(at);
         g.met.add(o);
         if (o !== g.start) g.away = true;
         else if (g.away && g.met.size >= options.length) g.back = true;
-        return g.back ? g.met.size as number : 0;
+        const option = g.looked.has(o) ? -1 : o;
+        g.looked.add(o);
+        return { met: g.back ? g.met.size as number : 0, option };
       }, i);
+      met = on.met;
+      if (on.option < 0) continue;
+      const e = await focusStep(page); if (e) evidence.push(e);
+      // The look takes focus off the option and puts it back; where the page drew it again meanwhile, on the new one.
+      await page.evaluate(({ n, option }) => { const w = window as any, g = w.__a11yRadios[n], options = w.__a11yOptions({ name: g.from[0].name, form: g.form }); if (!options.includes(document.activeElement)) options[option]?.focus(); }, { n: i, option: on.option });
     }
     if (met < size) kept++;
     // Each option that was chosen on the page is chosen again; a group that began with none is left with none.
@@ -756,14 +776,14 @@ export async function tabWalk(page: Page, limit = 60) {
     if (id && id === last) stuck++; else stuck = 0;
     if (stuck >= 2) break;
     if (!id && round) { round = false; last = ''; continue; }
-    if (!id || (steps.length > 1 && id === steps[0].el)) break; // focus left the page or came round to the start
+    if (!id || (steps.length > 1 && id === steps[0].el && !(id === last && await heldHere(page)))) break; // focus left the page or came round to the start
     if (steps.slice(0, -1).some((s) => s.el === id)) { looped = true; break; } // round again without the start: a trap
     last = id;
     // WebKit rests on the dialog itself as it goes round: the browser's own stop, no control of the page's.
     if (await page.evaluate(() => { const e = document.activeElement as HTMLElement; return e.matches('dialog:modal') && e.tabIndex < 0; })) continue;
     const e = await focusStep(page); if (e) evidence.push(e);
   }
-  const { reachable, reached } = await stops(page, left);
+  const { reachable, reached } = await stops(page, left, evidence);
   return { steps, evidence, trapped: stuck >= 2 || looped, reached: reached ?? new Set(steps.map((s) => s.el).filter(Boolean)).size, reachable };
 }
 
