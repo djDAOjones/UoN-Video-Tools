@@ -51,7 +51,7 @@ locally; a dependency change is the parent ledger's decision.
 | `preview` | `vite preview` | Serve `dist/` at <http://localhost:4173>; `-- --outDir dist-student`, the student's |
 | `test` | `vitest run` | Full test suite, once |
 | `test:watch` | `vitest` | Watch mode during development |
-| `typecheck` | `tsc --noEmit` for core, folder and accessibility tests, then project coverage and the JSDoc ratchet | Check the core first with ES libraries alone |
+| `typecheck` | `tsc --noEmit` for core, app, tests, folder and accessibility tests, then project coverage and the JSDoc ratchet | Check the core first with ES libraries alone |
 | `lint` | `eslint . --max-warnings 0` | Correctness lint, non-mutating |
 | `boundaries` | `depcruise --config .dependency-cruiser.cjs src` | What each area of `src/` may import |
 | `lint:fix` | `eslint . --fix` | Auto-fix. **Never** part of `check`. |
