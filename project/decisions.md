@@ -34,6 +34,15 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-57 — Stage 1: a trim typed as minutes and seconds keeps no extra frame
+
+**Decision:** In the shared keep, a cut that is a frame's start but for floating point's rounding is that start exactly, so an end there leaves the frame out. RE in Schools reads `1:40.02` as the same number as `100.02`, so it keeps the same frames, and a start and end that are one time are refused. Because 60 + 40.02 is 100.02000000000001, and one frame more was kept.
+**Rationale:** What changes, and for whom: a person who trims in the Finisher or in RE in Schools, types minutes and seconds, and lands on a frame's start gets a video one frame shorter where the sum fell a hair late (an end) or a hair early (a start, `1:08.04` being 68.03999999999999, which had the frame before it read too). Few sums do: of the 3.6 million hundredths of a second in ten hours, 1,232 fall late and 1,232 early. Every other cut is as it was, and no message, label or layout changes. The allowance is `2 * Number.EPSILON` of the time, 4.4e-14 s at 100 s, and never over `TIME_ROUNDING_SECONDS`: the sum is out by at most one, a frame's start by half. A nanosecond throughout would drop a frame that is truly cut: on a clock of 25,000,001 a second, one starts 0.8 ns before 3.02 s (Codex); it is a test, and is kept. The shared keep is mended where it meets the frames, since the Finisher has a parser of its own; pre-flight and the encode both take the keep from `keptRangeOnFrames`, so no caller changes. The sound is cut at the same moment. One consequence: at 50 frames a second, sound that begins at 99.63 s has 390 ms kept to `1:40.02`, as to `100.02`, not 410; the Finisher needs 400 to level it, so it makes that part silent and says so with the warning it already has. RE in Schools is mended in its own parser, where the hair came from; a time set from the player stays exact. Digest rule applied: house-conventions, units in the identifier.
+**Assumption:** UVT-57.A1 — a start a hair before a frame is taken as that frame's start too, though the item names only an end, since the same sum had the frame before it read — undo: take `isFrameStart` out of the start's line in `snapKeptRangeToFrames`.
+**Assumption:** UVT-57.A2 — RE in Schools' parser is mended and its `readTrim` has no allowance of its own, since both forms are now one number — undo: add the shared allowance to `readTrim`.
+**Supersedes:** none
+**Deferred:** UVT-57
+
 ## 2026-12-25 — UVT-57 — PLAN-46's stop that is "over" is the one of 24 December; the stop at 90% of usage stands
 
 **Decision:** PLAN-46's words "the stop at 90% of usage is over" mean the stoppage then in force under PLAN-24, which the owner's reset ended. The rule itself stands: at 90% on all models nothing new starts (PLAN-45's standing orders). Because the entry could be read as ending the rule, and a past entry is not edited.

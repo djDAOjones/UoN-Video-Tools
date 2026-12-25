@@ -134,9 +134,27 @@ export interface FrameSpan {
 }
 
 /**
+ * Whether a cut is the moment a frame starts, but for what floating point
+ * loses (UVT-57). `1:40.02` is read as 60 + 40.02, 100.02000000000001, a hair
+ * after the frame that starts at 100.02.
+ *
+ * A sum of minutes and seconds is out by at most one `Number.EPSILON` of
+ * itself, half in reading its seconds and half in adding them; a frame's start,
+ * its ticks divided by its clock, by at most half of one. Two of them hold both
+ * and one rounding more. No wider: a cut 0.8 ns inside a frame is truly inside
+ * it, and the frame is kept (Codex).
+ */
+function isFrameStart(cutSeconds: number, frame: FrameSpan): boolean {
+  const lostSeconds = Math.min(2 * Number.EPSILON * cutSeconds, TIME_ROUNDING_SECONDS)
+  return Math.abs(cutSeconds - frame.timestampSeconds) <= lostSeconds
+}
+
+/**
  * Moves each cut to the edge of the frame it falls in: the in-point back to
  * the start of the frame showing there, the out-point on to the end of the
- * frame showing there.
+ * frame showing there. A cut that is a frame's start but for rounding is that
+ * start exactly, whichever side it fell: an end there leaves the frame out, and
+ * a start there leaves out the frame before (UVT-57).
  *
  * A picture is made of whole frames and sound of samples, so a cut mid-frame
  * cannot land on the same instant in both. The sound would start at the cut
@@ -155,16 +173,19 @@ export function snapKeptRangeToFrames(
   atEnd: FrameSpan | null,
 ): KeptRange {
   const startSeconds =
-    atStart && atStart.timestampSeconds < range.startSeconds
+    atStart && (atStart.timestampSeconds < range.startSeconds || isFrameStart(range.startSeconds, atStart))
       ? Math.max(0, atStart.timestampSeconds)
       : range.startSeconds
-  const endSeconds =
-    atEnd &&
-    atEnd.timestampSeconds < range.endSeconds &&
-    atEnd.timestampSeconds + atEnd.durationSeconds > range.endSeconds
-      ? atEnd.timestampSeconds + atEnd.durationSeconds
-      : range.endSeconds
-  return { startSeconds, endSeconds }
+  return { startSeconds, endSeconds: atEnd ? snappedEndSeconds(range.endSeconds, atEnd) : range.endSeconds }
+}
+
+/** The out-point against the frame showing there: the frame's start, its end, or left alone. */
+function snappedEndSeconds(endSeconds: number, atEnd: FrameSpan): number {
+  // The exact start, since the end is exclusive: a hair after it would still
+  // have the frame read.
+  if (isFrameStart(endSeconds, atEnd)) return atEnd.timestampSeconds
+  const frameEndSeconds = atEnd.timestampSeconds + atEnd.durationSeconds
+  return atEnd.timestampSeconds < endSeconds && frameEndSeconds > endSeconds ? frameEndSeconds : endSeconds
 }
 
 /** How long a range keeps, or the whole file when there is none. */

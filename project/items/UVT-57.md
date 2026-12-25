@@ -18,7 +18,7 @@ Codex read everything landed from 97150be8 to 1112db7c as one change and found s
 
 Updated: 2026-12-25
 
-Next step: stage 1, the trim, its failing tests first.
+Next step: stage 2, the brand checks, its failing tests first. Stage 1, the trim, is built.
 
 Open question: None.
 
@@ -27,3 +27,7 @@ Open question: None.
 - Codex's reads of 25 December, kept in the lane folder outside the repository as LEAD-2/codex-answer-landing-31.md, 32 and 33; their line numbers are those they read
 - the shared keep, `shared/core/media/kept-range.ts`; RE in Schools' own reading of a time, `re-schools/src/core/text.ts` and `re-schools/src/core/trim.ts`
 - wishes the later stages pay off: UVT-53.3 (stage 2) and the cast import in UVT-53.5 (stage 4)
+
+## Notes
+
+- 2026-12-25 — stage 1: Mediabunny's own packet lookup takes a time a hair before a frame as that frame, so the keep is given the right frame at either side of its start; its ranged read does not, which is why the cut has to be the frame's exact start.
