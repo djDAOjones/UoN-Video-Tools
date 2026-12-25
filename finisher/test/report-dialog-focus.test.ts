@@ -209,6 +209,7 @@ describe('Report a problem in a short window (VH-269)', () => {
       expect(before.on).toBe('feedback-copy')
       expect(before.ring).toBeGreaterThanOrEqual(0)
       for (const height of [162, 274, 200]) expect((await resize(320, height)).ring, `${height}`).toBeGreaterThanOrEqual(0)
+      expect((await room()).on).toBe('feedback-copy')
     },
   )
 
@@ -283,6 +284,42 @@ describe('Report a problem in a short window (VH-269)', () => {
     const now = await room()
     expect(now.on).toBe('feedback-message')
     expect(now.ring).toBeGreaterThanOrEqual(0)
+  })
+
+  it('leaves the person’s scroll alone when they make it with the pointer pressed', async () => {
+    // As they drag the message box a little larger, its ring still whole, and look on to the buttons.
+    await open(320, 500)
+    await page.locator('details').evaluate((details: HTMLDetailsElement) => (details.open = true))
+    await scrollTo(0)
+    const before = await room()
+    expect(before.ring).toBeGreaterThanOrEqual(0)
+    const box = (await page.locator(MESSAGE).boundingBox())!
+    const [x, y] = [box.x + box.width - 4, box.y + box.height - 4]
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y + 16, { steps: 4 })
+    expect((await room()).height).toBeGreaterThan(before.height)
+    await scrollTo(10_000)
+    expect((await room()).ring).toBeLessThan(0)
+    const at = await scrolled()
+    await page.mouse.up()
+    await room()
+    expect(await scrolled()).toBe(at)
+
+    // As they press on a message box partly out of view.
+    await open(320, 300)
+    await page.keyboard.press('Tab')
+    await room()
+    await scrollTo(0)
+    const cut = (await page.locator(MESSAGE).boundingBox())!
+    await page.mouse.move(cut.x + 20, cut.y + 20)
+    await page.mouse.down()
+    await room()
+    await scrollTo(5)
+    await room()
+    await page.mouse.up()
+    expect((await room()).on).toBe('feedback-message')
+    expect(await scrolled()).toBe(5)
   })
 
   it('is the dialog it was without the script, but for its two boxes', async () => {
