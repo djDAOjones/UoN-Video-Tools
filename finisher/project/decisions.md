@@ -24,6 +24,14 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-25 — VH-250 — Step 9 checks the app and the tests as projects of their own
+
+**Decision:** `tsconfig.app.json` checks `src/` without its tests on the root's app layer, and `tsconfig.test.json` checks the tests, their helpers and `vite.config.ts` on its tests layer; both read `src/config/edition-define.d.ts`, and `npm run typecheck` runs both. Because Node's names, and a worker's own, in the page's code then fail before they land.
+**Rationale:** The folder project gives every file the page's, the worker's and Node's names at once, so it let any of them pass anywhere. The app layer found one, the worker's `self.fonts` in `src/adapters/title-card-frame.ts`: a declaration in that file now says what it uses, and the compiled code is the same. The folder project reads every file but the accessibility harness, so the check that none is left out could not see one missing from the app project: `test/typescript-projects.test.ts` holds each project's list to the disk. The base skips declaration files, where a name the compiler does not know turns to `any`; Mediabunny's do not pass on these layers, so that test checks the Finisher's own. Vitest now runs a `.test.tsx` file too, as the tests project reads one. `tsconfig.json` stays for ESLint, editors and the workers, and the builds run it as before.
+**Assumption:** VH-250.A19 — the three worker entries are left out of the app project's list, though the estimate page's import of its worker's message types brings that one in, held to the page's names as well until step 18 — undo: take the three lines from `exclude` in `tsconfig.app.json` and mend what it then refuses.
+**Supersedes:** none
+**Deferred:** VH-250
+
 ## 2026-12-24 — VH-264 — He keeps the statements' new date and the three boundary choices
 
 **Decision:** At 23:08 in the chat "Questions needing answers": asked whether the statements' "last updated" date of 24 December is right, "Yes, 24 December"; asked whether to keep eight small choices, three of them about which parts of the Finisher's code may use which others, "Keep them all". VH-264.A1 and VH-250.A16, A17 and A18 stand. Because, as he was told, the statements did change that day, and each choice has a note on how to change it back.

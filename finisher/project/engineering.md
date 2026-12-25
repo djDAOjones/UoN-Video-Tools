@@ -184,7 +184,13 @@ samples/                   YOUR real recordings. Gitignored. Never committed.
 Since VH-250 step 7, `tsconfig.core.json` checks `src/config/`,
 `src/audio/`, `src/core/` and `src/i18n/` with ES libraries alone.
 `test/core-project.test.ts` fails when a browser's name enters one of them, or the
-core reads anything from a package. The folder project covers the tests.
+core reads anything from a package.
+
+Since step 9, `tsconfig.app.json` checks `src/` without its tests, where a
+worker's or Node's name fails, and `tsconfig.test.json` checks the tests.
+`test/typescript-projects.test.ts` fails when either leaves out a file. The
+folder project, `tsconfig.json`, serves ESLint and editors, and checks the
+three worker entries until step 18.
 
 Since step 8, `npm run boundaries` holds each area of `src/` to the imports
 `.dependency-cruiser.cjs` lists for it; Mediabunny is the adapters' alone.
