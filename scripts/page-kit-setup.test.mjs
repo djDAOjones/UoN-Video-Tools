@@ -3,10 +3,10 @@
  * `tests/a11y/page-kit.mjs` and `tests/a11y/page-kit/disclosure.mjs`.
  *
  * Each state's setup proves the page is drawn in the scheme it was given before anything is measured, and an open
- * panel's that its address opened it. Both waited against a short clock of their own, which a busy machine can run out
- * over a page that was right all along; the root's tests now run four at once, so each is one look, once the page has
- * answered, within the test's own time. A page that is wrong still fails, and so does one that answers but does not
- * show its heading in the 5 s it is given from then.
+ * panel's that its address opened it. Both waited against a short clock that began before the page had answered, which a
+ * busy machine can run out over a page that was right all along; the root's tests now run four at once, so the page is
+ * let answer first, within the test's own time. From then the heading has its 5 s, the panel its 2 s, and the scheme one
+ * look, so a page that is wrong, or answers but is late, still fails.
  */
 
 /* global performance */
@@ -21,13 +21,13 @@ import { chromium } from 'playwright-core'
 import { DEFAULT_BASE, serveLobby } from './serve-lobby.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
-/** How long a busy page is held: past the 5 s the scheme's wait had, and the 2 s the panel's had. */
+/** How long a busy page is held: past the heading's 5 s and the panel's 2 s. */
 const HELD_MILLISECONDS = 6_000
 /** Run in the page: its one thread taken for that long. */
 const HOLD = `{ const end = performance.now() + ${HELD_MILLISECONDS}; while (performance.now() < end); }`
 /** When a page that answers all along shows its heading too late: past the 5 s a heading is given. */
 const LATE_MILLISECONDS = 6_000
-/** When a panel taken off the page is put back: past the 2 s its opening once had. */
+/** When a panel taken off the page is put back: past the 2 s it has to open. */
 const PUT_BACK_MILLISECONDS = 3_000
 const SCHEMES = `<!doctype html><html lang="en"><title>Page kit</title><style>
   :root { color-scheme: light dark; }
@@ -168,15 +168,30 @@ describe("the page kit's states, a panel opened by its address", () => {
     await assert.rejects(openPanel(), /the address did not open the panel/)
   })
 
-  it('never pass a panel taken off the page as its address changes and put back, open, too late', async () => {
-    await page.addInitScript({
+  /**
+   * The panel taken off the page as its address changes, and put back, open.
+   * @param {string} when a statement that calls `back` when it is to be put back
+   */
+  const takeOff = (when) =>
+    page.addInitScript({
       content: `addEventListener('hashchange', () => {
         const panel = document.querySelector(location.hash)
         const loading = document.createElement('p')
         panel.replaceWith(loading)
-        setTimeout(() => { loading.replaceWith(panel); panel.open = true }, ${PUT_BACK_MILLISECONDS})
+        const back = () => { loading.replaceWith(panel); panel.open = true }
+        ${when}
       }, { once: true })`,
     })
+
+  it('never pass a panel taken off the page as its address changes and put back, open, too late', async () => {
+    await takeOff(`setTimeout(back, ${PUT_BACK_MILLISECONDS})`)
+    await assert.rejects(openPanel(), /the address did not open the panel/)
+  })
+
+  it('never pass a panel taken off the page as its address changes and put back, open, frames later', async () => {
+    // Ten frames a second, so the page is asked long before the panel is back.
+    await page.addInitScript({ content: `window.requestAnimationFrame = (then) => setTimeout(() => then(performance.now()), 100)` })
+    await takeOff(`let frames = 6; const next = () => { frames -= 1; if (frames) requestAnimationFrame(next); else back() }; requestAnimationFrame(next)`)
     await assert.rejects(openPanel(), /the address did not open the panel/)
   })
 })

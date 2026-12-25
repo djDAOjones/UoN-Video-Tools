@@ -125,14 +125,13 @@ const faults = async (page, open) => {
 const prove = (open, toTop) => async (page) => {
   await page.locator(ABOUT).waitFor();
   if (open) {
-    // One look, once the page has heard its address change and drawn since, with no clock of its own (UVT-52). A panel not
-    // on the page then has not opened: a locator would wait for it to come back.
+    // A page a busy machine holds up is let hear its address change first, within the test's own time; from then the panel
+    // has its clock to open (UVT-52).
     await page.evaluate((hash) => new Promise((done) => {
       window.addEventListener('hashchange', () => done(), { capture: true, once: true });
       window.location.hash = hash;
     }), ABOUT);
-    await followed(page);
-    if (!(await page.evaluate((selector) => document.querySelector(selector)?.open === true, ABOUT))) throw new Error('the address did not open the panel');
+    await page.waitForFunction((selector) => document.querySelector(selector).open, ABOUT, { timeout: 2_000 }).catch(() => { throw new Error('the address did not open the panel'); });
     await page.locator(summary(ON_STEP)).click();
     await page.evaluate(() => window.scrollTo(0, 0));
     await toTop(page);
