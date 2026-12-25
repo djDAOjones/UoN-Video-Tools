@@ -35,6 +35,16 @@
 **Supersedes:** none
 **Deferred:** none
 
+## 2026-12-25 — VNG-21 — The accessibility helper takes the parent's last corrections
+
+**Decision:** `tests/a11y/helpers.ts` takes the parent's stage 2, byte for byte: the Tab walk counts an open modal dialog's controls alone and a radio group as one stop, and every wrapped link is asked what WCAG 2.2 asks. Because the owner's "Yes, correct those too" of 2026-12-24 is for all four copies.
+**Rationale:** The parent's 2026-12-25, UVT-50, has his words, what is counted and the tests, which drive this copy too and fail if it differs.
+
+- Migration edit: tests/a11y/helpers.ts — re-applied — 2.4.13's measure of a wrapped link and 2.1.1's count of a modal dialog and a radio group, on the owner's words of 2026-12-24 and 2026-12-25 (UVT-50); the parent's wish UVT-50.1 lists each for the pack
+
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-21 — The focus check measures a wrapped link as the parent's does
 
 **Decision:** `tests/a11y/helpers.ts` takes the parent's correction of what 2.4.13 asks of a link over several lines, byte for byte. Because the owner's "Yes, correct the test" of 2026-12-24 is for all four copies.

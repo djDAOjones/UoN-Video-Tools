@@ -45,7 +45,6 @@ Its items are shipped; its close waits on the attended extended run (wish VNG-15
 
 ### The shared base — the owner's word of 2026-12-24
 
-- [~] VNG-21 — The parent's corrections to the accessibility helper, in its bytes: the wrapped link's measure is in; the Tab walk's two are to come — since 2026-12-24 — (from: UVT-50, 2026-12-24)
 - [ ] VNG-16 — The page's general parts taken from `../shared/`, this tool's copies deleted — since 2026-12-24 — (from: PLAN-22, 2026-12-24) — blocked: VNG-6, UVT-25
 
 ## Next

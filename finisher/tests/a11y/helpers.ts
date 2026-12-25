@@ -518,8 +518,9 @@ async function changedPixels(page: Page, clip: { x: number; y: number; width: nu
 // The area of the 2 px perimeter 2.4.13 asks for, as a band just inside the component. WCAG 2.2's perimeter is the
 // boundary of the component's shape, shared edges left out, or its minimum bounding box, whichever is shorter; and the
 // box of a component that wraps in a sentence is the one it would have on a single line. `wrapped` is an inline element
-// that wraps, before focus: its lines, and its box laid out on one. Any other is asked for its box (UVT-50; not the pack's).
-type Wrapped = { lines: { x: number; y: number; w: number; h: number }[]; single: { w: number; h: number } };
+// that wraps, before focus: its lines, and its box laid out on one, or null where it could not be, which leaves its
+// lines' own outline: never less than the standard asks. Any other is asked for its box (UVT-50; not the pack's).
+type Wrapped = { lines: { x: number; y: number; w: number; h: number }[]; single: { w: number; h: number } | null };
 export function focusPerimeter(box: { w: number; h: number }, wrapped: Wrapped | null) {
   const band = (b: { w: number; h: number }) => Math.max(0, 4 * b.w + 4 * b.h - 16);
   if (!wrapped) return band(box);
@@ -535,7 +536,7 @@ export function focusPerimeter(box: { w: number; h: number }, wrapped: Wrapped |
     const near = (at: number[], v: number) => at.flatMap((a, k) => (k + 1 < at.length && a < v + 2 && at[k + 1] > v - 2 ? [k] : []));
     if (near(xs, x).some((m) => near(ys, y).some((n) => !filled[m][n]))) shape += (xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j]);
   }
-  return Math.min(shape, band(wrapped.single));
+  return wrapped.single ? Math.min(shape, band(wrapped.single)) : shape;
 }
 
 // One keyboard step's focus evidence: an indicator visible, the element not hidden under author content, and at AAA
@@ -550,37 +551,81 @@ export async function focusStep(page: Page) {
     const points: number[][] = [];
     for (let x = r.x + 0.5; x < r.x + r.width; x += step) for (let y = r.y + 0.5; y < r.y + r.height; y += step) points.push([x, y]);
     for (const [x, y] of [[r.x + r.width - 0.5, r.y + 0.5], [r.x + 0.5, r.y + r.height - 0.5], [r.x + r.width - 0.5, r.y + r.height - 0.5]]) points.push([x, y]);
+    // What a wrapped link holds in its lines: a picture, a box or larger text can be taller than they are, and their boxes
+    // leave that out. A picture or box counts by its own edge, whatever is in it; one taken out of the line is left out.
+    const sealed = (c: Element, display: string) => !/^(inline|contents)$/.test(display) || c.matches('img, svg, video, canvas, input, select, textarea, iframe, object, embed');
+    const inside = (at: Element): { c: Element; box: boolean }[] => [...at.children].flatMap((c) => {
+      const { display, position } = getComputedStyle(c);
+      if (display === 'none' || position === 'absolute' || position === 'fixed') return [];
+      return sealed(c, display) ? [{ c, box: true }] : [{ c, box: false }, ...inside(c)];
+    });
+    const parts = () => inside(e).filter(({ c }) => getComputedStyle(c).visibility !== 'hidden').flatMap(({ c }) => [...c.getClientRects()]).filter((l) => l.width > 0 && l.height > 0);
+    // Whether it is text alone, all of it in the lines: no picture or box, nothing taken out of them, and nothing a style
+    // sheet writes in it by ::before or ::after.
+    const text = () => [...e.querySelectorAll('*')].every((c) => { const { display, position } = getComputedStyle(c); return display === 'none' || (!sealed(c, display) && position !== 'absolute' && position !== 'fixed'); })
+      && ![e, ...e.querySelectorAll('*')].some((c) => ['::before', '::after'].some((part) => !/^(none|normal)$/.test(getComputedStyle(c, part).content)));
+    Object.assign(window, { __a11yParts: parts, __a11yText: text });
+    const all = [r, ...getComputedStyle(e).display === 'inline' && e.getClientRects().length > 1 ? parts() : []];
+    const left = Math.min(...all.map((l) => l.x)), top = Math.min(...all.map((l) => l.y));
+    const drawn = { x: left, y: top, w: Math.max(...all.map((l) => l.right)) - left, h: Math.max(...all.map((l) => l.bottom)) - top };
     const hits = points.map(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h) || h.contains(e)); });
-    return { el: e.id ? `#${e.id}` : e.tagName.toLowerCase(), x: r.x, y: r.y, w: r.width, h: r.height, hits };
+    return { el: e.id ? `#${e.id}` : e.tagName.toLowerCase(), w: r.width, h: r.height, drawn, hits };
   });
   if (!box) return null;
-  const pad = 6, vp = page.viewportSize()!;
-  const clip = { x: Math.max(0, box.x - pad), y: Math.max(0, box.y - pad), width: Math.min(vp.width, box.w + 2 * pad), height: Math.min(vp.height, box.h + 2 * pad) };
+  const pad = 6, vp = page.viewportSize()!, { drawn } = box;
+  const clip = { x: Math.max(0, drawn.x - pad), y: Math.max(0, drawn.y - pad), width: Math.min(vp.width, drawn.w + 2 * pad), height: Math.min(vp.height, drawn.h + 2 * pad) };
   const focused = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
   await page.evaluate(() => { const e = document.activeElement as HTMLElement; (window as any).__a11yRefocus = e; e.blur(); });
   const plain = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
-  // Where it is inline along a level line and wraps, its lines and its box on a single line, both without focus. The page
-  // is laid out so and put back in one step, by a sheet that touches no element, so nothing is drawn or told of it.
+  // Where it is inline and wraps, its lines and its box on a single line, both without focus. The page is laid out so and
+  // put back in one step, by a sheet that touches no element, so nothing is drawn or told of it.
   const wrapped = await page.evaluate(() => {
     const e = (window as any).__a11yRefocus as HTMLElement, style = getComputedStyle(e);
-    if (!e.isConnected || style.display !== 'inline' || style.writingMode !== 'horizontal-tb') return null;
-    const size = () => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height }; };
-    const boxes = () => [...e.getClientRects()].filter((l) => l.width > 0 && l.height > 0).map((l) => ({ x: l.x, y: l.y, w: l.width, h: l.height }));
-    const own = size(), lines = boxes();
-    let path = '';
-    for (let at: Element | null = e; at; at = at.parentElement) path = `${at.parentElement ? `:nth-child(${[...at.parentElement.children].indexOf(at) + 1})` : ':root'}${path && ` > ${path}`}`;
+    if (!e.isConnected || style.display !== 'inline') return null;
+    const plain = (l: DOMRect) => ({ x: l.x, y: l.y, w: l.width, h: l.height });
+    const boxes = () => [...e.getClientRects()].filter((l) => l.width > 0 && l.height > 0).map(plain);
+    const parts = () => ((window as any).__a11yParts() as DOMRect[]).map(plain);
+    if (boxes().length < 2) return null;
+    let path = '', columns = false;
+    for (let at: Element | null = e; at; at = at.parentElement) {
+      path = `${at.parentElement ? `:nth-child(${[...at.parentElement.children].indexOf(at) + 1})` : ':root'}${path && ` > ${path}`}`;
+      const { columnCount, columnWidth } = getComputedStyle(at);
+      columns ||= columnCount !== 'auto' || columnWidth !== 'auto';
+    }
     const sheet = new CSSStyleSheet(), sheets = [...document.adoptedStyleSheets];
-    sheet.replaceSync(`${path} { text-wrap: nowrap !important; } ${path} br { display: none !important; }`);
+    // Chromium gives an inline element with nothing of its own to draw no box, but answers with each of its children's:
+    // an outline no one can see gives it one box a line, whatever is inside it.
+    const boxed = `${path} { outline: 1px solid transparent !important; }`;
+    let lines: ReturnType<typeof boxes>, held: typeof lines;
     try {
+      sheet.replaceSync(boxed);
       document.adoptedStyleSheets = [...sheets, sheet];
-      // On one line only if its boxes now share one top and height: where a style of its own outranks the sheet it may
-      // still wrap, and is asked for its box, as one that never wrapped is.
-      const [single, now] = [size(), boxes()];
-      const level = now.length > 0 && now.every((l) => l.y === now[0].y && l.h === now[0].h);
-      return lines.length > 1 && level && single.h < own.h ? { lines, single } : null;
+      lines = boxes();
+      if (lines.length < 2) return null;
+      held = parts();
+      sheet.replaceSync(`${boxed} ${path} { text-wrap: nowrap !important; } ${path} br { display: none !important; }`);
+      // On one line for certain only as one box: lines in columns side by side can share a top and a height.
+      const now = boxes();
+      if (now.length === 1) {
+        const all = [now[0], ...parts()], span = (from: number[], to: number[]) => Math.max(...to) - Math.min(...from);
+        return { lines: [...lines, ...held], single: { w: span(all.map((l) => l.x), all.map((l) => l.x + l.w)), h: span(all.map((l) => l.y), all.map((l) => l.y + l.h)) } };
+      }
     } finally {
       document.adoptedStyleSheets = sheets;
     }
+    // Still several boxes. Outside columns, boxes level with each other are parts of one line, as where two directions of
+    // text meet, and it never wrapped. Else a style of its own keeps it wrapped: if it is more than text alone it may not
+    // be measured whole, so it is asked for the box round it.
+    const [first] = lines, across = style.writingMode === 'horizontal-tb';
+    const level = !columns && lines.every((l) => (across ? l.y === first.y && l.h === first.h : l.x === first.x && l.w === first.w));
+    if (level || !(window as any).__a11yText()) return null;
+    // Text alone: its single line is no longer than its lines end to end with a space at each break, the widest it has.
+    // That is left out, and its lines' outline is the measure, where spaces are kept as typed or larger text stands out.
+    const all = [e, ...e.querySelectorAll('*')].map((c) => getComputedStyle(c)), pen = document.createElement('canvas').getContext('2d')!;
+    const spaces = all.map((c) => { pen.font = c.font; return c.font && c.whiteSpaceCollapse === 'collapse' ? pen.measureText(' ').width + Math.max(0, parseFloat(c.wordSpacing) || 0) + Math.max(0, parseFloat(c.letterSpacing) || 0) : NaN; });
+    const long = lines.reduce((sum, l) => sum + (across ? l.w : l.h), 0) + (lines.length - 1) * Math.max(...spaces), deep = Math.max(...lines.map((l) => (across ? l.h : l.w)));
+    const flush = held.every((l) => lines.some((o) => l.x >= o.x - 0.1 && l.y >= o.y - 0.1 && l.x + l.w <= o.x + o.w + 0.1 && l.y + l.h <= o.y + o.h + 0.1));
+    return { lines: [...lines, ...held], single: flush && !Number.isNaN(long) ? (across ? { w: long, h: deep } : { w: deep, h: long }) : null };
   });
   await page.evaluate(() => { (window as any).__a11yRefocus.focus({ preventScroll: true }); });
   const { changed, strong } = await changedPixels(page, clip, plain, focused);
@@ -598,7 +643,8 @@ export const keyFor = (page: Page, key: string) => (key === 'Tab' ? tabKey(page)
 // controls to move on to, so focus stays on the last control there, never leaving it, where Chromium and WebKit move it
 // off the page. Only there, and only when the control is the last in sequential order, no script prevented the key and
 // focus never left the control during it: a script that prevents the Tab, or refocuses the control as it blurs, is
-// still a trap, as is a held focus anywhere else or in another engine.
+// still a trap, as is a held focus anywhere else or in another engine. While a modal dialog is open its last control is
+// the last there is, and any radio of a group ends the page where the group does (UVT-50; not the pack's).
 const END_PROBE = `(() => { window.__a11yTab = null; window.__a11yLeft = false; addEventListener('focusout', () => { window.__a11yLeft = true; }, { capture: true, once: true }); addEventListener('keydown', (e) => { if (e.key === 'Tab') setTimeout(() => { window.__a11yTab = e.defaultPrevented; }); }, { capture: true, once: true }); })()`;
 async function endOfPage(page: Page) {
   if (engineOf(page) !== 'firefox') return false;
@@ -606,11 +652,86 @@ async function endOfPage(page: Page) {
     await new Promise((r) => setTimeout(r));
     const w = window as unknown as { __a11yTab: boolean | null; __a11yLeft: boolean };
     if (w.__a11yTab !== false || w.__a11yLeft) return false;
-    const order = [...document.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]')]
-      .filter((e) => e.tabIndex >= 0 && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
+    const modals = [...document.querySelectorAll('dialog:modal')];
+    const order = [...document.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]')]
+      .filter((e) => e.tabIndex >= 0 && !e.matches(':disabled') && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
+      .filter((e) => !modals.length || modals.some((m) => m.contains(e)))
       .map((e, i) => ({ e, k: e.tabIndex > 0 ? e.tabIndex : Infinity, i })).sort((a, b) => (a.k - b.k) || (a.i - b.i));
-    return order.length > 0 && order.at(-1)!.e === document.activeElement;
+    const last = order.at(-1)?.e, at = document.activeElement, radio = (e: unknown): e is HTMLInputElement => e instanceof HTMLInputElement && e.type === 'radio' && !!e.name;
+    return !!last && (last === at || (radio(last) && radio(at) && last.name === at.name && last.form === at.form));
   });
+}
+
+// What the walk must reach and what of it took focus, counted in stops (UVT-50; not the pack's). A native radio group,
+// the shown radios of one name and form, is one stop, as the browser's own rule has it: Tab goes to one of them and the
+// arrows to the rest; one whose arrows a script keeps from an option is not reached. A radio with no name is a group of its own. While a modal dialog holds focus only its controls
+// count; it holds none if focus went anywhere else on the page, or if it has no control, and then every control counts,
+// as they do where the walk ended at the page's end (`left`) with only a script to say the dialog is modal.
+// A control a locked fieldset disables is no stop, whether or not it says so itself.
+const STOPS = 'a[href], button:not(:disabled), input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
+const MODAL = ':is(dialog, [role=dialog], [role=alertdialog])[aria-modal=true]';
+async function stops(page: Page, left: boolean) {
+  const { reachable, reached, radios } = await page.evaluate(({ selector, modal }) => {
+    const w = window as any, took = w.__a11yTook as Set<Element> | undefined;
+    const shown = [...document.querySelectorAll(selector)].filter((e) => { const r = e.getBoundingClientRect(); return !e.matches(':disabled') && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
+    // A control the page has since replaced counts by the one now in its place: of the same id, else its exact copy.
+    const now = new Set([...took ?? []].filter((e) => e.isConnected));
+    for (const e of took ?? []) {
+      const next = e.isConnected ? null : shown.find((c) => !now.has(c) && (e.id ? c.id === e.id : c.isEqualNode(e)));
+      if (next) now.add(next);
+    }
+    const modals = [...document.querySelectorAll(modal)];
+    const within = (e: Element) => modals.some((m) => m.contains(e));
+    const held = shown.some(within) && [...took ?? []].every((e) => !e.isConnected || within(e));
+    const named = (e: Element | null): e is HTMLInputElement => e instanceof HTMLInputElement && e.type === 'radio' && !!e.name;
+    const groups: HTMLInputElement[] = [];
+    const stop = (e: Element) => {
+      if (!named(e)) return e;
+      const known = groups.find((g) => g.name === e.name && g.form === e.form);
+      if (!known) groups.push(e);
+      return known ?? e;
+    };
+    const all = new Set((held ? shown.filter(within) : shown).map(stop));
+    const taken = [...all].map((s) => [...now].filter((e) => stop(e) === s)).filter((from) => from.length);
+    // The groups Tab reached, for the arrows: where Tab stopped in each, and the options the arrows have reached.
+    const options = w.__a11yOptions = (e: HTMLInputElement) => [...document.querySelectorAll<HTMLInputElement>('input[type=radio]:not(:disabled)')].filter((o) => o.name === e.name && o.form === e.form && o.getClientRects().length && getComputedStyle(o).visibility !== 'hidden');
+    w.__a11yNamed = named;
+    w.__a11yOn = [...document.querySelectorAll<HTMLInputElement>('input[type=radio]:checked')];
+    w.__a11yRadios = taken.filter(([e]) => named(e)).map((from) => ({ from, met: new Set((from as HTMLInputElement[]).map((e) => options(e).indexOf(e))) }));
+    // A step that opened another page left its record behind: null, and the steps are counted instead.
+    return { reachable: all.size, reached: took ? taken.length : null, radios: w.__a11yRadios.map((g: { from: HTMLInputElement[] }) => options(g.from[0]).length) as number[] };
+  }, { selector: STOPS, modal: left ? 'dialog:modal' : `dialog:modal, ${MODAL}` });
+  let kept = 0;
+  for (const [i, size] of radios.entries()) {
+    // The arrows are pressed as a person would, each in turn, until every option of the group has had focus and they have
+    // brought it back to the first: a choice no arrow can undo is a fault too. An option counts once it is chosen, by the
+    // arrow or, where that brings focus alone, by Space; one the page says is locked counts by its focus.
+    let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.form = g.from[0].form; g.bare = !(window as any).__a11yOn.some((o: HTMLInputElement) => o.name === g.from[0].name && o.form === g.form); g.start = (window as any).__a11yOptions(g.from[0]).indexOf(g.from[0]); g.from[0].focus(); return 0; }, i);
+    if (size < 2) continue;
+    for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) for (let k = 0; k < size && met < size; k++) {
+      await page.keyboard.press(key);
+      const chosen = () => page.evaluate(async () => {
+        const at = document.activeElement as HTMLInputElement, on = () => !(window as any).__a11yNamed(at) || at.checked || !!at.closest('[aria-disabled=true]');
+        // A page that keeps the choice itself may answer a frame late.
+        for (let wait = 0; wait < 2 && !on(); wait++) await new Promise((next) => requestAnimationFrame(next));
+        return on();
+      });
+      if (!await chosen()) { await page.keyboard.press('Space'); if (!await chosen()) continue; }
+      met = await page.evaluate((n) => {
+        const w = window as any, g = w.__a11yRadios[n], at = document.activeElement as HTMLInputElement;
+        if (!w.__a11yNamed(at) || at.name !== g.from[0].name || at.form !== g.form) return 0;
+        const options = w.__a11yOptions(at), o = options.indexOf(at);
+        g.met.add(o);
+        if (o !== g.start) g.away = true;
+        else if (g.away && g.met.size >= options.length) g.back = true;
+        return g.back ? g.met.size as number : 0;
+      }, i);
+    }
+    if (met < size) kept++;
+    // Each option that was chosen on the page is chosen again; a group that began with none is left with none.
+    await page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n]; for (const o of w.__a11yOn) if (o.isConnected && !o.checked) { o.click(); if (!o.checked) o.checked = true; } if (g.bare) for (const o of w.__a11yOptions(g.from[0])) o.checked = false; }, i);
+  }
+  return { reachable, reached: reached === null ? null : reached - kept };
 }
 
 // Tab through a state with real key events: every step's focus evidence, the order, traps and context changes.
@@ -621,23 +742,29 @@ export async function tabWalk(page: Page, limit = 60) {
   let stuck = 0, last = '', looped = false;
   const pages = page.context().pages().length;
   const key = tabKey(page);
+  // With a modal dialog open, focus often begins inside it, past its first control and past the page behind it, so the
+  // walk goes round once: to every control of the dialog, and to the page if the dialog lets focus out.
+  let left = false, round = await page.evaluate((modal) => { (window as any).__a11yTook = new Set(); return !!document.querySelector(modal); }, `dialog:modal, ${MODAL}`);
   for (let i = 0; i < limit; i++) {
     await page.evaluate(END_PROBE);
     await page.keyboard.press(key);
-    const id = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return ''; return e.id ? `#${e.id}` : `${e.tagName.toLowerCase()}:${[...document.querySelectorAll(e.tagName)].indexOf(e)}`; });
+    const id = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return ''; (window as any).__a11yTook?.add(e); return e.id ? `#${e.id}` : `${e.tagName.toLowerCase()}:${[...document.querySelectorAll(e.tagName)].indexOf(e)}`; });
     const changedContext = page.url() !== startUrl || page.context().pages().length !== pages;
-    if (id && id === last && !changedContext && await endOfPage(page)) break; // the end of the page, not a trap
+    if (id && id === last && !changedContext && await endOfPage(page)) { left = true; break; } // the end of the page, not a trap
     steps.push({ el: id, key, changedContext });
     if (changedContext) break;
     if (id && id === last) stuck++; else stuck = 0;
     if (stuck >= 2) break;
+    if (!id && round) { round = false; last = ''; continue; }
     if (!id || (steps.length > 1 && id === steps[0].el)) break; // focus left the page or came round to the start
     if (steps.slice(0, -1).some((s) => s.el === id)) { looped = true; break; } // round again without the start: a trap
     last = id;
+    // WebKit rests on the dialog itself as it goes round: the browser's own stop, no control of the page's.
+    if (await page.evaluate(() => { const e = document.activeElement as HTMLElement; return e.matches('dialog:modal') && e.tabIndex < 0; })) continue;
     const e = await focusStep(page); if (e) evidence.push(e);
   }
-  const reachable = await page.evaluate(() => [...document.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }).length);
-  return { steps, evidence, trapped: stuck >= 2 || looped, reached: new Set(steps.map((s) => s.el).filter(Boolean)).size, reachable };
+  const { reachable, reached } = await stops(page, left);
+  return { steps, evidence, trapped: stuck >= 2 || looped, reached: reached ?? new Set(steps.map((s) => s.el).filter(Boolean)).size, reachable };
 }
 
 // Run one declared keyboard function: its steps at no delay, then with a long gap between keys. Either failing means
