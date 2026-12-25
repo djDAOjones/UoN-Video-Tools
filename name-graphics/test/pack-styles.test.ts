@@ -7,7 +7,7 @@
 
 import { expect, it } from 'vitest'
 
-import type { GraphicStyle } from '../../shared/brand/graphic-style'
+import type { FrameRect, GraphicStyle } from '../../shared/brand/graphic-style'
 import { NEUTRAL_STYLES } from '../../shared/brand/neutral/styles'
 import { FRAME_RATE, OUTPUT_SIZES } from '../src/config/output'
 import { offeredStyles } from '../src/config/styles'
@@ -18,7 +18,7 @@ const packStyles = Object.values(
 )
 const OWN_STYLES = packStyles.find((styles) => styles.some(({ id }) => id === 'blueBar')) ?? []
 const [STYLE] = OWN_STYLES
-if (STYLE === undefined) throw new Error('no pack has the style blueBar')
+if (STYLE?.logo === undefined) throw new Error('no pack has the style blueBar, with its logo')
 const { bar, logo, timing } = STYLE
 
 /** A graphic of the name and lines given, each row where `fitForm` puts words that clear: from the style's start, on its own baselines. */
@@ -41,7 +41,6 @@ it('is one style, before Dark bar in its pack’s build, which opens on it', () 
 
 it('is drawn white over the blue, 132 px from the square, which is drawn with its words', () => {
   const { logo: square, bar: ground, texts } = draw('Lecturer in Film', 'School of Education')
-  expect(square).toBeDefined()
   expect(square).toEqual(logo)
   expect(ground).toEqual({ ...bar, colour: '#10263b', opacity: 0.95 })
   expect(texts.map(({ xPx, baselinePx, face, colour }) => [xPx, baselinePx, face.sizePx, face.weight, colour])).toEqual([
@@ -53,10 +52,11 @@ it('is drawn white over the blue, 132 px from the square, which is drawn with it
 
 it('stands in the frame this tool saves: 5% from its left and bottom, the bar to its right edge, whole pixels at the smaller size', () => {
   const { uhd, hd } = OUTPUT_SIZES
-  expect([logo?.box.leftPx, (logo?.box.topPx ?? 0) + (logo?.box.heightPx ?? 0)]).toEqual([uhd.width * 0.05, uhd.height * 0.95])
+  expect([logo.box.leftPx, logo.box.topPx + logo.box.heightPx]).toEqual([uhd.width * 0.05, uhd.height * 0.95])
   expect([bar.leftPx + bar.widthPx, STYLE.inkRightPx]).toEqual([uhd.width, uhd.width * 0.95])
-  const lengths = [...Object.values(logo?.box ?? {}), ...Object.values(bar), STYLE.textStartPx, STYLE.name.sizePx, STYLE.line.sizePx, ...STYLE.baselinesPx.flat()]
-  expect(lengths.map((px: number) => (px * hd.width) / uhd.width).every(Number.isInteger)).toBe(true)
+  const sides = ({ leftPx, topPx, widthPx, heightPx }: FrameRect): number[] => [leftPx, topPx, widthPx, heightPx]
+  const lengths = [...sides(logo.box), ...sides(bar), STYLE.textStartPx, STYLE.name.sizePx, STYLE.line.sizePx, ...STYLE.baselinesPx.flat()]
+  expect(lengths.map((px) => (px * hd.width) / uhd.width).every(Number.isInteger)).toBe(true)
 })
 
 it('comes and goes on the owner’s timing: in over 2.00 s, held 6.00 s, out over 1.92 s', () => {
