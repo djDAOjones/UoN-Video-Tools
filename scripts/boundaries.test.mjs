@@ -122,7 +122,7 @@ test("a glob's pattern is judged by the folder it starts from (UVT-53)", () => {
   // The repository's own folder in its other case, by which a pattern may leave it and come back in.
   const swapped = basename(ROOT).replace(/[a-z]/gi, (c) => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()))
   // A top folder the pattern leaves open, the build's root, any folder on the disk, a way up out of an alias.
-  for (const pattern of ['../../*/src/a.ts', '../../{finisher,lobby}/a.ts', '../../[f]inisher/a.ts', '../../../*/finisher/a.ts', '/../finisher/a.ts', '/src/a.ts', '**/a.ts', '@brand/../../../finisher/a.ts', '../../"finisher"/a.ts', `../../../${swapped}/finisher/a.ts`, './a|b.ts', undefined])
+  for (const pattern of ['../../*/src/a.ts', '../../{finisher,lobby}/a.ts', '../../[f]inisher/a.ts', '../../../*/finisher/a.ts', '/../finisher/a.ts', '/src/a.ts', '**/a.ts', '@brand/../../../finisher/a.ts', '../../"finisher"/a.ts', `../../../${swapped}/finisher/a.ts`, './a|b.ts', `${pathToFileURL(ROOT).href}/finisher/a.ts`, `${pathToFileURL(ROOT).href}/shared/../finisher/*.ts`, undefined])
     assert.equal(globCrossing(kit, pattern), 'unread', String(pattern))
   for (const pattern of ['./parts/*', '../**/*.{ts,tsx}', '../../tests/a11y/page-kit/*', '!../../finisher/**', '@brand/styles.ts'])
     assert.equal(globCrossing(kit, pattern), null, pattern)

@@ -84,15 +84,16 @@ const PLAIN_NAME = /^[\w.-]+$/
 /**
  * Why an `import.meta.glob` pattern in `fromFile` crosses a boundary, `'unread'` when it names no one folder at the
  * repository's top, or null when it may. A pattern with a quote, which Vite drops, or a `|`, which may part it in two, is
- * not read, nor is one that leaves the repository, which may come back in. Vite takes a leading `/` as the build's root, which this file cannot tell,
- * and a leading `**` as any folder on the disk.
+ * not read, nor is one that leaves the repository, which may come back in. Vite takes a leading `/` as the build's
+ * root, which this file cannot tell, a leading `**` as any folder on the disk, and a `file:` address as its path.
  */
 export function globCrossing(fromFile, pattern) {
   const from = areaOf(fromFile)
   if (from !== SHARED && !TOOLS.includes(from)) return null // held to nothing by an import either
   if (typeof pattern !== 'string') return 'unread'
   if (pattern.startsWith('!')) return null // it only takes files away
-  if (!pattern.startsWith('.')) return /^[/*]/.test(pattern) || climbsFromAlias(pattern) ? 'unread' : null // else an alias
+  if (!pattern.startsWith('.'))
+    return /^[/*]/.test(pattern) || URL.canParse(pattern) || climbsFromAlias(pattern) ? 'unread' : null // else an alias
   const reach = resolve(dirname(fromFile), pattern)
   const top = relative(ROOT, reach).split(sep)[0]
   if (/["'|]/.test(pattern) || top === '..' || !PLAIN_NAME.test(top)) return 'unread'
