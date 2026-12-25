@@ -123,15 +123,16 @@ const BLANK_WITH_ROOM = /[\u2800\u115f\u1160\u3164\uffa0]/
 
 /**
  * A text's characters as the places it can be cut: one that takes no room
- * goes with the one before it, though never with a space, which is a place to
- * cut by itself. A pasted run of thousands is then one place.
+ * goes with the one before it, though never with one that holds a space,
+ * which is a place to cut by itself. A pasted run of thousands is then one
+ * place.
  */
 const cutsOf = (text: string): string[] => {
   const cuts: string[] = []
   for (const character of charactersOf(text)) {
     const before = cuts.at(-1)
     const takesRoom = character.startsWith(' ') || isSeen(character) || BLANK_WITH_ROOM.test(character)
-    const joins = !takesRoom && before !== undefined && before !== ' '
+    const joins = !takesRoom && before !== undefined && !before.includes(' ')
     if (joins) cuts.pop()
     cuts.push(joins ? before + character : character)
   }
@@ -145,15 +146,17 @@ const cutsOf = (text: string): string[] => {
  * a break between them whatever is joined to it: a mark or a joiner after it
  * is one character with it (UAX #29, GB9) and is kept with the word it
  * stands before; so is a sign before it that joins to what follows (GB9b),
- * which ends the word before. Cut only
+ * which ends the word before. What has nothing to see is no word. Cut only
  * between whole characters as a reader sees them, never inside a joined
  * letter, an accented one or an emoji.
  */
 function overOf(text: string, fits: (start: string) => boolean): string {
   const characters = cutsOf(text)
   const startOf = (length: number): string => characters.slice(0, length).join('')
+  const firstSeen = characters.findIndex(isSeen)
   /** Each break: where the word before it ends, and where what is said of the words after it starts; a space alone is in neither. */
   const breaks = characters.flatMap((character, index) => {
+    if (index < firstSeen) return []
     if (character === ' ') return [{ end: index, next: index + 1 }]
     if (character.startsWith(' ')) return [{ end: index, next: index }]
     return character.includes(' ') ? [{ end: index + 1, next: index + 1 }] : []
