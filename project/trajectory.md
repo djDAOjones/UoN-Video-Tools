@@ -34,6 +34,8 @@
 - UVT-41 — the page kit's opening panel, which the page's address opens and brings the reader to, and its help tip, a "?" whose text opens beneath it and is read out; and `messageParts`, which cuts a message at its placeholders (2026-12-24) — see decisions
 - UVT-28 — the brand packs in `shared/brand/`: the neutral pack and the University's, one copy with both sets of names, what reads a pack for a build and a test, and the packs' name-graphic styles with their type, ready for Name Graphics to switch to (VNG-17) (2026-12-25) — see decisions
 - UVT-50 — the accessibility helper's known faults mended in its four copies: a wrapped link's ring measured as WCAG 2.2 does, an open modal dialog's controls counted alone, a radio group one stop; each real fault beside them still fails, by tests (2026-12-25) — see decisions
+- UVT-51 — RE in Schools' accessibility states wait until a button is on before a key is sent to it, the cause of one chance failure on Linux, and read their colour scheme in one look (2026-12-25) — see decisions
+- UVT-42 — the page kit's dialog, the browser's own, and its problem report, every line shown before it goes, by the person's email app or a copy; and an error kept by its kind and place alone, so no typed word reaches a report but the message (2026-12-25) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26
 

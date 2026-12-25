@@ -54,8 +54,8 @@
 ### The shared base — the owner's word of 2026-12-24
 
 - [~] UVT-32 — The sound: the Finisher's 12 general sound files and its output check in shared/core/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250's step 4, the Finisher's switch; the owner lands the rules' line on `owner-UVT-32-1`
+- [ ] UVT-53 — The audit's root mends, and the Finisher's deferrals VH-266.1 and VH-266.2 — since 2026-12-25 — (from: VH-266, 2026-12-25)
 - [ ] UVT-35 — Offline: the Finisher's offline cache and service worker in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24)
-- [~] UVT-42 — The page kit's dialog and problem report, and no typed word in a report — since 2026-12-24 — (from: PLAN-25, 2026-12-24) — blocked: its third commit, UVT-41
 
 ## Next
 

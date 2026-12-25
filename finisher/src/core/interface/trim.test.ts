@@ -154,6 +154,51 @@ describe('a typed time for one end', () => {
     expect(said(trimFieldValue('2:10.5', 'end', 130.46))).toEqual({ seconds: 130.46 })
   })
 
+  it.each([
+    // The end itself, with a colon and in seconds alone: 60 + 40.02 is 100.02000000000001.
+    ['1:40.02', 100.02, 100.02],
+    ['１：４０．０２', 100.02, 100.02],
+    ['100.02', 100.02, 100.02],
+    // A Matroska clock of 300,000 ns puts this end at 101.00999999999999.
+    ['1:41.01', 336_700 / (1e9 / 300_000), 336_700 / (1e9 / 300_000)],
+    ['101.01', 336_700 / (1e9 / 300_000), 336_700 / (1e9 / 300_000)],
+    // The last hundredth that fits, in a length that is no whole number of them.
+    ['100.02', 100.0233, 100.02],
+    ['100.01', 100.0199, 100.01],
+  ])('takes %j as an end inside a video of %s s (VH-266)', (text, durationSeconds, seconds) => {
+    expect(trimFieldValue(text, 'end', durationSeconds)).toEqual({ seconds })
+  })
+
+  it.each([
+    ['1:40.03', 100.02],
+    ['1:40.021', 100.02],
+    ['1:40.020001', 100.02],
+    ['100.03', 100.02],
+    ['1:40.03', 100.0233],
+    ['1:40.02', 100.0199],
+  ])('refuses %j, past the end of a video of %s s (VH-266)', (text, durationSeconds) => {
+    expect(trimFieldValue(text, 'end', durationSeconds)).toEqual({
+      problem: { kind: 'after-end', which: 'end', durationSeconds },
+    })
+  })
+
+  it('takes the end of a video of any whole number of hundredths, and nothing a thousandth past it (VH-266)', () => {
+    const typed = (thousandths: number) => {
+      const whole = Math.floor(thousandths / 1000)
+      return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}.${String(thousandths % 1000).padStart(3, '0')}`
+    }
+    const wrong: string[] = []
+    // Every hundredth from three seconds to a quarter of an hour.
+    for (let hundredths = 300; hundredths < 90_000; hundredths++) {
+      const durationSeconds = hundredths / 100
+      const end = trimFieldValue(typed(hundredths * 10), 'end', durationSeconds)
+      const past = trimFieldValue(typed(hundredths * 10 + 1), 'end', durationSeconds)
+      const isEnd = 'seconds' in end && end.seconds <= durationSeconds && durationSeconds - end.seconds < 1e-9
+      if (!isEnd || !('problem' in past) || past.problem.kind !== 'after-end') wrong.push(typed(hundredths * 10))
+    }
+    expect(wrong).toEqual([])
+  })
+
   it('refuses a time past the end that is not the end as shown', () => {
     // Codex review: a rounding allowance let "2:10.44" through on a 130.4 s
     // video, and moved it to the end.
@@ -178,6 +223,12 @@ describe('whether a range can be used', () => {
 
   it('is a range when an end is cut', () => {
     expect(said(trimRangeFor(12.3, 130, 130))).toEqual({ range: { startSeconds: 12.3, endSeconds: 130 } })
+  })
+
+  it('is one for a cut of exactly three seconds, typed with colons (VH-266)', () => {
+    // Codex's review: read as one decimal each, these two are a digit short of three seconds apart.
+    const typed = ['1:01.067', '1:04.067'].map((text) => parseTrimTime(text) ?? NaN) as [number, number]
+    expect(trimRangeFor(...typed, 90)).toMatchObject({ range: { startSeconds: typed[0], endSeconds: typed[1] } })
   })
 
   it('says why, in the worker’s own words, when it cannot be used', () => {

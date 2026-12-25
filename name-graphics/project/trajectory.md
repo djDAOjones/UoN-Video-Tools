@@ -24,6 +24,7 @@
 - VNG-19 — the accessibility tests' browser on a Mac leaves its lowest-priority work undone, the parent's likely mend for tests stopping for seconds; the same 529 tests and rows (2026-12-24) — see decisions
 - VNG-20 — a letter no typeface has is refused on Linux as on a Mac: a typeface's picture of an empty place is no letter (2026-12-24) — see decisions
 - VNG-21 — the accessibility helper's corrections taken from the parent, byte for byte: wrapped links, modal dialogs and radio groups (2026-12-25) — see decisions
+- VNG-22 — a state's colour scheme is read in one look: the 5 s wait that failed by chance timed a busy Mac, not the scheme (2026-12-25) — see decisions
 
 ## Phase 1 — the seed, the brand packs and the output format
 

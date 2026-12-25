@@ -19,6 +19,14 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-25 — VNG-22 — A state's colour scheme is read in one look, with no clock of its own
+
+**Decision:** `scheme` in `tests/a11y/project.mjs` reads whether the page matches its scheme in the look that reads its colours; one that does not fails at once. Because the 5 s wait timed how soon a busy Mac let the page answer, not the scheme, which was never late.
+**Rationale:** The failed run's own times, 24 December, load peaking at 35: from about 22:35:45 to 22:35:59 the tests in all four workers, each with its own browser, stood still together: "forced colours: filled-light", which failed, 18.7 s where a quiet Mac took 5.2; "reflow: filled-dark" 16.3 s, not 1.8; "reduced motion: filled-light" 17.5 s, not 3.4; "orientation: filled-light" 22.7 s, not 7.8; those before and after ran at their usual speed. The state is light, as every Playwright page is until told otherwise, and Playwright 1.56.1's wait looks once at once, so the scheme matched and the answer was late; what held the Mac is not known. Measured on a small page of its own in Chromium, Firefox and WebKit, 1,600 first looks after a change of scheme, with colours forced and not, Chromium also slowed 20 times: none late. With a page held busy 7 s, already in its scheme, the old wait failed in all three. `test/scheme-states.test.ts` holds a page busy for 6 s after its scheme is set: the old wait fails with the lander's words, "page.waitForFunction: Timeout 5000ms exceeded", and the look passes; and it refuses a page that does not match. Said plainly: a page slow to answer now has the test's own 60 s, unchanged, where it had 5 s; no other limit, no retry and no check changed. The other 5 s waits in the file are for something the page does, and a stop this long could still meet one (wish VNG-22.1). The file is this tool's own, not pm-skills'. GitHub's Linux passed the whole gate at `c4b48aa5` (run 51720185815), 586 accessibility tests here, as many as in the run that failed; `main` was merged after it, and no whole run was made on this Mac. Digest rule applied: house-conventions (no test weakened).
+**Assumption:** VNG-22.A1 — opened from wish PLAN-42.1, now retired, on the sprint lead's word, under the owner's go-wide allowance — undo: revert the item's commits and restore the wish
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — VNG-17 — The brand packs are read from `../shared/brand/`, and this tool keeps no copy
 
 **Decision:** Vite, the page, the checks and the tests read the packs, their reader and the type of a style from `../shared/brand/`; `brands/`, `scripts/brand-packs.mjs`, `test/pack-tokens.ts` and `src/core/graphic-style.ts` are gone. Both builds look and work as before. Because the owner's "yes to all" of 2026-12-24 (the parent's PLAN-20 and PLAN-23) lets the packs move, each proved unchanged.
