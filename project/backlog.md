@@ -54,7 +54,7 @@
 ### The shared base — the owner's word of 2026-12-24
 
 - [~] UVT-32 — The sound: the Finisher's 12 general sound files and its output check in shared/core/ — since 2026-12-24 — (from: UVT-29, 2026-12-24) — blocked: VH-250's step 4, the Finisher's switch; the owner lands the rules' line on `owner-UVT-32-1`
-- [ ] UVT-54 — The cross-lane read's root mends: the Tab walk's radio groups, a help tip's Escape inside a dialog, the help tip's checks off Chromium — since 2026-12-25 — (from: PLAN-45, 2026-12-25)
+- [!] UVT-54 — The cross-lane read's root mends: the Tab walk's radio groups, a help tip's Escape inside a dialog, the help tip's checks off Chromium — since 2026-12-25 — (from: PLAN-45, 2026-12-25) — blocked: the owner's word on a weakened check; built on lane/UVT-54 (lead, 2026-12-25)
 - [ ] UVT-35 — Offline: the Finisher's offline cache and service worker in shared/ — since 2026-12-24 — (from: UVT-29, 2026-12-24)
 
 ## Next
