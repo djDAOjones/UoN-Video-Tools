@@ -334,6 +334,18 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
           this.setSelectionRange(...next)" onfocus="this.setSelectionRange(0, 2)">`,
       ],
       [
+        'an editor whose Tab indents until Escape is pressed',
+        `<textarea aria-label="Code. Press Escape, then Tab, to leave" onkeydown="if (event.key === 'Escape') this.dataset.goes = 'yes'
+          if (event.key === 'Tab' && !this.dataset.goes) { event.preventDefault(); this.value += '  ' }"></textarea>`,
+      ],
+      [
+        'a grid of cells that Tab goes through one by one',
+        `<div role="grid" tabindex="0" aria-label="Grid" aria-activedescendant="c0" onkeydown="const at = +this.getAttribute('aria-activedescendant').slice(1)
+          if (event.key !== 'Tab' || at === 35) return
+          event.preventDefault()
+          this.setAttribute('aria-activedescendant', 'c' + (at + 1))">${Array.from({ length: 36 }, (_, i) => `<b role="gridcell" id="c${i}">${i}</b>`).join(' ')}</div>`,
+      ],
+      [
         'a form with a button named as a part of the form is, which sends Tab back to the form once',
         `<form tabindex="0" aria-label="Form"><button name="closest" type="button" onkeydown="if (event.key !== 'Tab' || this.value) return
           event.preventDefault()
@@ -483,13 +495,20 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         assert.deepEqual(evidence.filter((/** @type {{ hidden: boolean, partly: boolean }} */ e) => e.hidden || e.partly), [])
       })
 
-      for (const [layer, isCovered] of [
-        ['transparent', false],
-        ['white', true],
+      for (const [layer, where, isCovered] of [
+        ['transparent', 'over its label', false],
+        ['white; opacity: 0', 'over its label', false],
+        ['white', 'over its label', true],
+        ['white', 'in its label, as its face', false],
       ]) {
-        it(`is ${isCovered ? '' : 'not '}covered by a layer that is ${layer}`, async () => {
-          const { evidence } = await walk(`<style>label { position: relative } i { position: absolute; inset: 0; background: ${layer} }</style>${group('')}
-            <script>document.querySelector('#b').after(document.createElement('i'))</script>`)
+        it(`is ${isCovered ? '' : 'not '}covered by a layer that is ${layer} ${where}`, async () => {
+          const { evidence } = await walk(`<style>span, label { position: relative; display: inline-block } i { position: absolute; inset: 0; background: ${layer} }</style>${group('')}
+            <script>{
+              const label = document.querySelector('#b').parentElement, around = document.createElement('span'), layer = document.createElement('i')
+              label.replaceWith(around)
+              around.append(label)
+              ${String(where).startsWith('in') ? 'label' : 'around'}.append(layer)
+            }</script>`)
           assert.deepEqual(
             evidence.map((/** @type {{ el: string, hidden: boolean }} */ e) => [e.el, e.hidden]),
             [['#a', false], ['#b', isCovered], ['#c', false]],

@@ -761,11 +761,14 @@ async function stops(page: Page, left: boolean) {
 // judged, since a look takes focus away for a moment and a script that answers could let go of what it held. An option
 // the keys no longer bring is given focus.
 type Look = NonNullable<Awaited<ReturnType<typeof focusStep>>>;
-// Whether what has focus is covered, wholly or in part, by something that is drawn: a clear layer over it covers nothing.
+// Whether the radio that has focus is covered, wholly or in part, by something that is drawn: a clear layer over it covers
+// nothing, and what its label holds is its own face.
 const covered = (page: Page) => page.evaluate(() => {
-  const e = document.activeElement!, r = e.getBoundingClientRect(), step = Math.max(2, Math.sqrt((r.width * r.height) / 1600));
+  const e = document.activeElement as HTMLInputElement, labels = [...e.labels ?? []], r = e.getBoundingClientRect(), step = Math.max(2, Math.sqrt((r.width * r.height) / 1600));
   const along = (from: number, size: number) => { const all = [from + size - 0.5]; for (let v = from + 0.5; v < from + size; v += step) all.push(v); return all; };
+  const isOwn = (c: Element) => c === e || c.contains(e) || labels.some((l) => l.contains(c));
   const isClear = (c: Element) => {
+    if (!c.checkVisibility({ opacityProperty: true })) return true;
     const drawn = [null, '::before', '::after'].some((part) => {
       const style = getComputedStyle(c, part);
       if (part && /^(none|normal)$/.test(style.content)) return false;
@@ -775,8 +778,8 @@ const covered = (page: Page) => page.evaluate(() => {
     return !drawn && !c.matches('img, svg, svg *, video, canvas, input, select, textarea, button, iframe, object, embed') && ![...c.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
   };
   const hits = along(r.x, r.width).flatMap((x) => along(r.y, r.height).map((y) => {
-    const top = document.elementsFromPoint(x, y).find((c) => c === e || e.contains(c) || c.contains(e) || !isClear(c));
-    return !!top && (top === e || e.contains(top) || top.contains(e));
+    const top = document.elementsFromPoint(x, y).find((c) => isOwn(c) || !isClear(c));
+    return !!top && isOwn(top);
   }));
   return { hidden: hits.every((h) => !h), partly: hits.some((h) => !h) };
 });
@@ -849,7 +852,16 @@ export async function tabWalk(page: Page, limit = 60) {
     if (id && id === last && !changedContext && await endOfPage(page)) { left = true; break; } // the end of the page, not a trap
     steps.push({ el: id, key, changedContext });
     if (changedContext) break;
-    if (judged) { if (!id) break; if (more-- <= 0) { looped = true; break; } last = id; continue; }
+    if (judged) {
+      if (!id) break;
+      if (await page.evaluate(() => { const w = window as any, cell = document.activeElement?.getAttribute('aria-activedescendant'); return !!cell && !w.__a11yCells.has(cell) && !!w.__a11yCells.add(cell); })) more++;
+      if (--more > 0) { last = id; continue; }
+      // The other way out in ordinary use, of an editor say, whose Tab indents: Escape, and then Tab.
+      await page.keyboard.press('Escape');
+      await page.keyboard.press(key);
+      looped = await page.evaluate(() => !!document.activeElement && document.activeElement !== document.body);
+      break;
+    }
     if (id && id === last) stuck++; else stuck = 0;
     if (stuck >= 2) break;
     if (!id && round) { round = false; last = ''; continue; }
@@ -858,8 +870,9 @@ export async function tabWalk(page: Page, limit = 60) {
       if (steps.some((s) => !s.el) || !await heldHere(page, id === last)) break;
       // Held by a script, which may keep a few Tabs for itself, as to take a suggestion or go through a date it draws, and
       // then let focus go. What Tab reached is judged first, as the page stands; then it is a trap if focus has still not
-      // left the page after Tabs enough for twice round every stop and ten beside. Nothing is looked at on the way.
-      await page.evaluate(() => { (window as any).__a11yBack = document.activeElement; });
+      // left the page after Tabs enough for twice round every stop and ten beside, those that bring a new cell of a grid
+      // not counted, nor by Escape and Tab. Nothing is looked at on the way.
+      await page.evaluate(() => { const w = window as any; w.__a11yBack = document.activeElement; w.__a11yCells = new Set(); });
       judged = await stops(page, left);
       await page.evaluate(() => { const e = (window as any).__a11yBack; if (e !== document.activeElement) HTMLElement.prototype.focus.call(e); });
       more = 2 * judged.reachable + 10; last = id; stuck = 0;
