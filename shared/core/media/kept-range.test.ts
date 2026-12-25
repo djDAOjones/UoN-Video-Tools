@@ -11,11 +11,13 @@ import { describe, expect, it } from 'vitest'
 
 import {
   KeptRangeError,
+  TIME_ROUNDING_SECONDS,
   clipAudioBlock,
   keptAudioAnchorSeconds,
   keptDurationSeconds,
   normaliseKeptRange,
   snapKeptRangeToFrames,
+  type FrameSpan,
   type KeptRangeLimits,
 } from './kept-range'
 
@@ -193,6 +195,96 @@ describe('snapKeptRangeToFrames', () => {
       startSeconds: 1,
       endSeconds: 9,
     })
+  })
+})
+
+describe('a cut typed as minutes and seconds, on frames (UVT-57)', () => {
+  // As a tool's parser reads it: 1:40.02 is 60 + 40.02, 100.02000000000001,
+  // and 1:08.04 is 60 + 8.04, 68.03999999999999.
+  const typed = (minutes: number, seconds: number) => minutes * 60 + seconds
+  const snappedEnd = (endSeconds: number, atEnd: FrameSpan) =>
+    snapKeptRangeToFrames({ startSeconds: 0, endSeconds }, null, atEnd).endSeconds
+  const snappedStart = (startSeconds: number, atStart: FrameSpan) =>
+    snapKeptRangeToFrames({ startSeconds, endSeconds: 200 }, atStart, null).startSeconds
+  /** 50 fps: the frame from 100.02 s. */
+  const FRAME: FrameSpan = { timestampSeconds: 100.02, durationSeconds: 0.02 }
+
+  it('has the hairs these cases are about', () => {
+    expect(typed(1, 40.02)).toBeGreaterThan(100.02)
+    expect(typed(1, 8.04)).toBeLessThan(68.04)
+    expect(typed(1, 7.067)).toBeGreaterThan(67.067)
+    expect(typed(1, 39.099)).toBeLessThan(99.099)
+  })
+
+  it('ends before the frame that starts at the typed end, as the same end in seconds does', () => {
+    expect(snappedEnd(100.02, FRAME)).toBe(100.02)
+    expect(snappedEnd(typed(1, 40.02), FRAME)).toBe(100.02)
+  })
+
+  // The end is exclusive, so a frame is kept when it starts before it. `at` is
+  // the frame the lookup finds there, `end` where the keep must end.
+  it.each<[string, { typedEnd: number; at: FrameSpan; end: number }]>([
+    ['a hair under a frame’s start leaves that frame out', { typedEnd: typed(1, 8.04), at: { timestampSeconds: 68.04, durationSeconds: 0.04 }, end: 68.04 }],
+    ['a hair over a frame’s end is that end, the next frame’s start', { typedEnd: typed(1, 40.02), at: FRAME, end: 100.02 }],
+    ['a hair under the last frame’s end keeps it whole', { typedEnd: typed(1, 8.04), at: { timestampSeconds: 68, durationSeconds: 68.04 - 68 }, end: 68 + (68.04 - 68) }],
+    ['a hair over the last frame’s end stays there', { typedEnd: typed(1, 40.02), at: { timestampSeconds: 100, durationSeconds: 100.02 - 100 }, end: typed(1, 40.02) }],
+    ['exactly at a frame’s end stays there', { typedEnd: 100.04, at: { timestampSeconds: 100.04, durationSeconds: 0.02 }, end: 100.04 }],
+    ['off the frames’ grid, on a frame’s start', { typedEnd: typed(1, 40.02), at: { timestampSeconds: 100.02, durationSeconds: 0.0373 }, end: 100.02 }],
+    ['off the frames’ grid, inside a frame', { typedEnd: typed(1, 40.02), at: { timestampSeconds: 100.013, durationSeconds: 0.0373 }, end: 100.013 + 0.0373 }],
+    ['29.97 fps, a hair over the start of frame 2,010', { typedEnd: typed(1, 7.067), at: { timestampSeconds: (2010 * 1001) / 30000, durationSeconds: 1001 / 30000 }, end: 67.067 }],
+    ['29.97 fps, a hair under the start of frame 2,970', { typedEnd: typed(1, 39.099), at: { timestampSeconds: (2970 * 1001) / 30000, durationSeconds: 1001 / 30000 }, end: 99.099 }],
+    ['29.97 fps, inside a frame', { typedEnd: typed(1, 7.07), at: { timestampSeconds: (2010 * 1001) / 30000, durationSeconds: 1001 / 30000 }, end: (2010 * 1001) / 30000 + 1001 / 30000 }],
+  ])('an end %s', (_, { typedEnd, at, end }) => {
+    expect(snappedEnd(typedEnd, at)).toBe(end)
+  })
+
+  // A start a hair before a frame would have the frame before it read too.
+  it.each<[string, { typedStart: number; at: FrameSpan; start: number }]>([
+    ['a hair over a frame’s start is that start', { typedStart: typed(1, 40.02), at: FRAME, start: 100.02 }],
+    ['a hair under a frame’s start is that start', { typedStart: typed(1, 8.04), at: { timestampSeconds: 68.04, durationSeconds: 0.04 }, start: 68.04 }],
+    ['exactly at a frame’s start stays there', { typedStart: 100.02, at: FRAME, start: 100.02 }],
+    ['inside a frame goes back to its start', { typedStart: typed(1, 40.03), at: FRAME, start: 100.02 }],
+    ['29.97 fps, a hair over the start of frame 2,010', { typedStart: typed(1, 7.067), at: { timestampSeconds: (2010 * 1001) / 30000, durationSeconds: 1001 / 30000 }, start: 67.067 }],
+    ['29.97 fps, a hair under the start of frame 2,970', { typedStart: typed(1, 39.099), at: { timestampSeconds: (2970 * 1001) / 30000, durationSeconds: 1001 / 30000 }, start: 99.099 }],
+  ])('a start %s', (_, { typedStart, at, start }) => {
+    expect(snappedStart(typedStart, at)).toBe(start)
+  })
+
+  it('reads every hundredth in ten hours as the frame it names, at 50 frames a second', () => {
+    for (let hour = 0; hour < 10; hour++) {
+      for (let minute = hour === 0 ? 1 : 0; minute < 60; minute++) {
+        for (let index = 0; index < 60 * 50; index++) {
+          const atFrame = ((hour * 60 + minute) * 60 * 50 + index) / 50
+          const sum = (hour * 60 + minute) * 60 + Number((index / 50).toFixed(2))
+          if (sum === atFrame) continue
+          const at = { timestampSeconds: atFrame, durationSeconds: 0.02 }
+          expect(snapKeptRangeToFrames({ startSeconds: sum, endSeconds: sum }, at, at)).toEqual({
+            startSeconds: atFrame,
+            endSeconds: atFrame,
+          })
+        }
+      }
+    }
+  })
+
+  it('keeps the frame a typed end truly cuts inside, however near its start (Codex)', () => {
+    // A timescale of 25,000,001: the frame starts 0.8 ns before 3.02 s.
+    const at = { timestampSeconds: 75_500_003 / 25_000_001, durationSeconds: 500_000 / 25_000_001 }
+    expect(3.02 - at.timestampSeconds).toBeLessThan(TIME_ROUNDING_SECONDS)
+    const end = snappedEnd(3.02, at)
+    expect(end).toBe(at.timestampSeconds + at.durationSeconds)
+    expect(end).toBeCloseTo(3.04, 6)
+    // And a tick apart at a picture's usual finest clock, a millionth of a second.
+    expect(snappedEnd(100.02, { timestampSeconds: 100.019999, durationSeconds: 0.02 })).toBeCloseTo(100.039999, 9)
+  })
+
+  it('cuts the sound where the picture ends, so both keep the same moment', () => {
+    // Sound from 99.63 s: 390 ms of it kept, as with an end typed 100.02, not 410 ms.
+    const range = snapKeptRangeToFrames({ startSeconds: 0, endSeconds: typed(1, 40.02) }, null, FRAME)
+    const sound = clipAudioBlock([new Float32Array(RATE)], 99.63, RATE, range)
+    expect(sound?.planar[0]).toHaveLength(0.39 * RATE)
+    expect(keptDurationSeconds(range, 120)).toBe(100.02)
+    expect(keptAudioAnchorSeconds(range, 99.63)).toBe(99.63)
   })
 })
 
