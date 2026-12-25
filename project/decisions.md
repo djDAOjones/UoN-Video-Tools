@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-58 — A browser test that stopped for no reason on GitHub is searched for today, ahead of all else
+
+**Decision:** UVT-58 is opened and built today, before any other work: the watcher UVT-24 took out goes back first, then the stop is looked for on GitHub's Linux. Because UVT-24 says a test that stops for no reason again is a new search, UVT-49 that a chance failure is mended at its cause the day it is seen, and main's deploy is red with it.
+**Rationale:** The lead's decision of 2026-12-25, under the owner's standing word in UVT-49. Deploy run 51852151454, on `df32b051`: "keyboard function: untick-a-logo-by-space" had no answer from its page until its 60 s ran out, 304 others passed. Codex read the page of work first and had the watcher put before the mend. Undo: drop the item.
+**Supersedes:** none
+**Deferred:** UVT-58
+
 ## 2026-12-25 — UVT-56 — The University pack's quiet border on the dark is a step darker, so a progress bar's fill shows on its track
 
 **Decision:** The University pack's `--border-subtle`, in the dark scheme and on the blue band, is a new 55% tint of Nottingham Blue, `--uon-blue-55`, `#7c8893`, in place of the 40%. Because a progress bar's fill on that track was 2.24:1 and is now 3.36:1, where 3:1 is asked. `uon/tokens.css` is now `5afabfc303fddf8c03fe2959321e50de7815269127d8726f00ffec425ed23e29`.
