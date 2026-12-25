@@ -30,7 +30,9 @@ VH-266 may land.
 
 Updated: 2026-12-25
 
-Next step: a builder's, from `node tools/brief.mjs UVT-53`.
+Done: stage 1, the shared trim (VH-266.1 and VH-266.2).
+
+Next step: stage 2, the kit's dialog and the packs' reader (B2, C1, C2); then stage 3, the root's checks (C5, C6, C7, C10, C11, C12).
 
 Open question: None.
 

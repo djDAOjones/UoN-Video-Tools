@@ -9,6 +9,8 @@
  * Pure, and apart from the part itself, so a page without React can use it.
  */
 
+import { TIME_ROUNDING_SECONDS } from '../core/media/kept-range'
+
 /** One end of the part kept. */
 export type TrimEnd = 'start' | 'end'
 
@@ -89,13 +91,16 @@ export function trimFieldValue(
 ): { readonly seconds: number } | { readonly problem: TrimFieldProblem } {
   const seconds = parseTrimTime(text, typing)
   if (seconds === null) return { problem: { kind: 'not-a-time', which } }
-  if (seconds <= durationSeconds) return { seconds }
+  // Within the rounding of the sums, a time is the end: 1:40.02 is read as
+  // 60 + 40.02, 100.02000000000001, and was refused on a video of 100.02 s; and
+  // a length worked out from a file's own clock can fall as far short (VH-266.1).
+  if (seconds <= durationSeconds + TIME_ROUNDING_SECONDS) return { seconds: Math.min(seconds, durationSeconds) }
   // The one exception: the end exactly as the fields show it, rounded to a
   // tenth, which can read later than the video really runs — a 130.46 s
   // video's end reads "2:10.5". Typing back what the page showed is the end;
   // any other time past it is refused.
   const shownEnd = parseTrimTime(formatTrimTime(durationSeconds, typing), typing)
-  if (shownEnd !== null && Math.abs(seconds - shownEnd) < 1e-9) return { seconds: durationSeconds }
+  if (shownEnd !== null && Math.abs(seconds - shownEnd) < TIME_ROUNDING_SECONDS) return { seconds: durationSeconds }
   return { problem: { kind: 'after-end', which, durationSeconds } }
 }
 
@@ -134,7 +139,8 @@ const lastDigit = (a: number, b: number) => Math.max(Math.abs(a), Math.abs(b)) *
  *
  * From the Finisher's `src/main.ts`, where the keys and a drag each worked it out.
  * There 1.1 and 4.1 seconds were three apart to a handle and less to the rule
- * its worker shares, 4.1 − 1.1 being 2.9999999999999996: here a reach gives way
+ * its worker shares, 4.1 − 1.1 being 2.9999999999999996. That rule now allows
+ * for rounding (UVT-53); a reach needs no allowance, as here it gives way
  * by the last digit a number holds until the difference itself is long enough.
  */
 export function trimReach(

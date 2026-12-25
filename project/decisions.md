@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-53 — Stage 1: the shared trim allows for rounding, at the video's end and at the shortest keep
+
+**Decision:** In `shared/`, a typed time up to 1e-9 s past the video's length counts as the length, and a cut that falls up to 1e-9 s short of the shortest keep is long enough. Because a correct end, `1:40.02` on a video of 100.02 seconds, and a cut of exactly three seconds, from 1.1 to 4.1, were refused.
+**Rationale:** The Finisher deferred both here as VH-266.1 and VH-266.2. The first is its own mend, VH-266 of this date, with its cases: 60 + 40.02 is 100.02000000000001, so the lesser of the time and the length is taken, and `1:40.03` is still refused. The second is in `normaliseKeptRange`, which the Finisher's page and worker both run, so both now take the cut: 4.1 − 1.1 is 2.9999999999999996. The range goes on as it was typed; the sound is cut to the nearest sample, and 1e-9 s is far less than one. The allowance has one home, `TIME_ROUNDING_SECONDS` in `shared/core/media/kept-range.ts`. The kit's `trimReach` keeps giving way for its handles, which the rule takes as before. Digest rule applied: house-conventions, units in the name and a shared module's tests beside it.
+**Assumption:** UVT-53.A1 — the allowance is a constant in `shared/`, not one more of a tool's settings, since it is a property of the arithmetic and a new setting would change every caller — undo: make it a field of `KeptRangeLimits` and an argument of `trimFieldValue`.
+**Supersedes:** none
+**Deferred:** UVT-53
+
 ## 2026-12-25 — UVT-42 — The kit's problem report shows every line it would send, and never says it was sent
 
 **Decision:** `shared/ui/report-dialog.tsx` puts a report in the kit's dialog: every detail that would go, by the person's email app or a copy, with a message where the tool asks for one. Because a static page cannot know whether a report was sent.
