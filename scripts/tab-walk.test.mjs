@@ -355,6 +355,34 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
           this.setAttribute('aria-activedescendant', 'c' + (at + 1))"><b id="c0">0</b><b id="c1">1</b></div>`,
       ],
       [
+        'a grid that draws its 36 cells as Tab comes to them and lets go at the last',
+        `<div role="grid" tabindex="0" aria-label="Grid" aria-activedescendant="c0" onkeydown="const at = +this.getAttribute('aria-activedescendant').slice(1)
+          if (event.key !== 'Tab' || at === 35) return
+          event.preventDefault()
+          if (at + 1 === this.children.length) this.append(Object.assign(document.createElement('b'), { id: 'c' + (at + 1), textContent: at + 1 }))
+          this.setAttribute('aria-activedescendant', 'c' + (at + 1))"><b id="c0">0</b><b id="c1">1</b></div>`,
+      ],
+      [
+        'an editor that Escape leaves for a button with another after it',
+        `<button id="edit" hidden>Edit</button><button id="save" hidden>Save</button><textarea aria-label="Code" onkeydown="if (event.key === 'Tab') event.preventDefault()
+          if (event.key !== 'Escape') return
+          for (const b of document.querySelectorAll('button')) b.hidden = false
+          document.querySelector('#edit').focus()
+          this.remove()"></textarea>`,
+      ],
+      [
+        'buttons that keep Tab among them until Escape closes them',
+        `<button id="open" hidden>Open</button><div onkeydown="const [a, b] = this.children
+          if (event.key === 'Escape') { document.querySelector('#open').hidden = false; document.querySelector('#open').focus(); this.remove() }
+          if (event.key !== 'Tab') return
+          event.preventDefault()
+          ;(event.target === a ? b : a).focus()"><button>Cut</button><button>Copy</button></div>`,
+      ],
+      [
+        'an editor that names another key as its way out',
+        `<p>Press Ctrl+M to leave.</p><textarea aria-label="Code" onkeydown="if (event.key === 'Tab') event.preventDefault()"></textarea>`,
+      ],
+      [
         'a form with a button named as a part of the form is, which sends Tab back to the form once',
         `<form tabindex="0" aria-label="Form"><button name="closest" type="button" onkeydown="if (event.key !== 'Tab' || this.value) return
           event.preventDefault()
@@ -376,6 +404,7 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       ['a page that begins on a page in it', `<iframe title="Inside" srcdoc="<button>1</button>"></iframe><button>2</button>`],
       ['a page in a page, with controls of its own', `<iframe title="Inside" srcdoc='${THREE}'></iframe>`],
       ['the one control of a dialog its page’s script keeps modal', scripted('<button>Close</button>')],
+      ['a dialog that keeps Tab and does not say it is modal', `<div role="dialog" aria-label="Cookies" ${HOLD}><button>Close</button></div>`],
       ['the one radio group of a dialog that keeps Tab', `<dialog ${HOLD}>${radios('g', 'a')}</dialog>${MODAL}`],
     ]) {
       it(`is not held by ${name}`, async () => {
@@ -504,15 +533,17 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         assert.deepEqual(evidence.filter((/** @type {{ hidden: boolean, partly: boolean }} */ e) => e.hidden || e.partly), [])
       })
 
-      for (const [layer, where, isCovered] of [
-        ['transparent', 'over its label', false],
-        ['white; opacity: 0', 'over its label', false],
-        ['transparent; border: 1px solid transparent', 'over its label', false],
-        ['transparent; border: 1px solid black', 'over its label', true],
-        ['white', 'over its label', true],
-        ['white', 'in its label, as its face', false],
+      for (const [layer, where, covers] of [
+        ['transparent', 'over its label', 'nothing'],
+        ['white; opacity: 0', 'over its label', 'nothing'],
+        ['transparent; border: 1px solid transparent', 'over its label', 'nothing'],
+        // Its border is drawn clear of the option.
+        ['transparent; border: 1px solid black } span { padding: 12px', 'over its label', 'nothing'],
+        ['rgb(0 0 0 / 30%)', 'over its label', 'part'],
+        ['white', 'over its label', 'all'],
+        ['white', 'in its label, as its face', 'nothing'],
       ]) {
-        it(`is ${isCovered ? '' : 'not '}covered by a layer that is ${layer} ${where}`, async () => {
+        it(`has ${covers} of it covered by a layer that is ${layer} ${where}`, async () => {
           const { evidence } = await walk(`<style>span, label { position: relative; display: inline-block } i { position: absolute; inset: 0; background: ${layer} }</style>${group('')}
             <script>{
               const label = document.querySelector('#b').parentElement, around = document.createElement('span'), layer = document.createElement('i')
@@ -521,8 +552,8 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
               ${String(where).startsWith('in') ? 'label' : 'around'}.append(layer)
             }</script>`)
           assert.deepEqual(
-            evidence.map((/** @type {{ el: string, hidden: boolean }} */ e) => [e.el, e.hidden]),
-            [['#a', false], ['#b', isCovered], ['#c', false]],
+            evidence.map((/** @type {{ el: string, hidden: boolean, partly: boolean }} */ e) => [e.el, e.hidden ? 'all' : e.partly ? 'part' : 'nothing']),
+            [['#a', 'nothing'], ['#b', covers], ['#c', 'nothing']],
           )
         })
       }
