@@ -57,7 +57,7 @@
 **Rationale:** Measured first, step by step, in `project/items/UVT-52.md`, with what the tests share: nothing that one can change under another. The page kit's 5 s for the colour scheme and the heading could be run out by a busy machine over a right page, which four at once makes likelier. Each page is now let answer first, within the test's own time, which is not raised, proved by a page held for 6 s; from its answer the heading has the same 5 s, proved by one shown after 6 s, which fails, and the scheme is one look (`scripts/page-kit-setup.test.mjs`). An opened panel's 2 s are untouched: counting them otherwise would loosen a check (wish UVT-52.5). GitHub's run 51724656218 and one on the owner's Mac each passed the same 695 tests with the same rows as one worker's. Digest rule applied: house-conventions (units in the identifier; JSDoc says why).
 **Assumption:** UVT-52.A1 — opened from wish UVT-24.1 on the lead's word, with the Mac's Chromium switch the two tools have (UVT-24, VNG-19) — undo: `workers: 1`, `fullyParallel: false` and no `CHROMIUM` in `tests/a11y/playwright.config.ts`
 **Supersedes:** none
-**Deferred:** UVT-52.5
+**Deferred:** none
 
 ## 2026-12-25 — PLAN-45 — No time limit: development goes on, and the lead decides
 
