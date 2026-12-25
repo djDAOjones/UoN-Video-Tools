@@ -26,12 +26,17 @@ const FLARE = 0.05
 const VIDEO_EDGE_PX = 8
 /** How far a colour may read from itself held, of 255, halfway through a fade: a fade changes how much of a colour shows, never the colour. Half the near-black bar's own is 11 away; the real files read 0. */
 const COLOUR_TOLERANCE = 6
-/** How many in a thousand of the words' pixels may read apart from the rest of them in a frame, so no row can go missing in a fade. The real files' letter edges read 7 at the most. */
+/** How many in a thousand of the words' pixels may read apart from the rest of them in a frame, in the row where the most do, so none can go missing. The real files' letter edges read 16 at the most, at 1920 × 1080. */
 const WORDS_APART_PER_THOUSAND = 30
 /** How many in a thousand of the bar's pixels an end frame may leave faintly shown, where a lossy file leaves some. The real files read 0.6 at the most. */
 const FAINT_PER_THOUSAND = 2
-/** What is typed: a mark in each row, looked for afterwards in what the page asked the network for. */
-const ROWS = ['Zqname Bell', 'Zqone in Film', 'محاضر Zqtwo', '电影 Zqthree']
+/** What is typed, and the way each row runs: a mark in each, looked for afterwards in what the page asked the network for. */
+const ROWS = /** @type {const} */ ([
+  { text: 'Zqname Bell', direction: 'ltr' },
+  { text: 'Zqone in Film', direction: 'ltr' },
+  { text: 'محاضر Zqtwo', direction: 'rtl' },
+  { text: '电影 Zqthree', direction: 'ltr' },
+])
 /** The bundle that reads the files back, run in the page beside the build, which does not ship it. */
 const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\/dist\/.*$/, '/dist/bundles/mediabunny.min.mjs')), 'utf8')
 
@@ -43,8 +48,8 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
 /**
  * One frame read back: the most opaque pixel about the bar, on every side; the most opaque in it and its own edge,
  * and how many in a thousand there show more than an end frame may; the bar where no words are; the words, the middle
- * value of each channel where the held frame has them; how many in a thousand of the bar's pixels those are, and how
- * many in a thousand of them read apart from that middle.
+ * value of each channel where the style puts their letters; how many in a thousand of the bar's pixels are opaque white
+ * there; and how many in a thousand of a row's letters read apart from that middle, in the row where the most do.
  *
  * @typedef {{ about: number, most: number, faint: number, bar: Rgba, word: Rgba, words: number, apart: number }} FrameReading
  */
@@ -150,65 +155,130 @@ function framesOf(timing) {
 }
 
 /**
+ * One frame as read back. Written to stand alone, since `readBack` sends its text to the page's browser: it uses
+ * nothing from outside itself.
+ *
+ * @param {ArrayLike<number>} pixels the whole frame, red, green, blue and alpha for each pixel, row by row
+ * @param {number} width the frame's width in pixels
+ * @param {readonly ArrayLike<number>[]} rows for each row of words, how much of each of the bar's pixels its letters should cover, 0 to 255
+ * @param {{ bar: { leftPx: number, topPx: number, widthPx: number, heightPx: number }, scale: number, about: number, endTolerance: number, middleTolerance: number }} on the bar in the native frame, the frame's scale to it, how far about the bar it is not read, and the tolerances
+ * @returns {FrameReading} what it holds
+ */
+export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance, middleTolerance }) {
+  const height = pixels.length / 4 / width
+  /** An area of the native frame in this one's pixels, cut at its edges: left, top, right and bottom. @param {number} out how far out from the bar */
+  const around = (out) => [
+    Math.max(0, Math.round((bar.leftPx - out) * scale)),
+    Math.max(0, Math.round((bar.topPx - out) * scale)),
+    Math.min(width, Math.round((bar.leftPx + bar.widthPx + out) * scale)),
+    Math.min(height, Math.round((bar.topPx + bar.heightPx + out) * scale)),
+  ]
+  const [left = 0, top = 0, right = 0, bottom = 0] = around(0)
+  // The bar with its own edge, which is read apart from neither it nor what is about it.
+  const [wholeLeft = 0, wholeTop = 0, wholeRight = 0, wholeBottom = 0] = around(about)
+  let [mostAbout, most, faint] = [0, 0, 0]
+  for (let y = 0; y < height; y += 1)
+    for (let x = 0; x < width; x += 1) {
+      const alpha = pixels[4 * (y * width + x) + 3] ?? 0
+      if (x < wholeLeft || x >= wholeRight || y < wholeTop || y >= wholeBottom) mostAbout = Math.max(mostAbout, alpha)
+      else {
+        most = Math.max(most, alpha)
+        if (alpha > endTolerance) faint += 1
+      }
+    }
+  const barWidth = right - left
+  const barPixels = barWidth * (bottom - top)
+  /** Where one of the bar's pixels is in the frame. @param {number} n its number in the bar */
+  const at = (n) => 4 * ((top + Math.floor(n / barWidth)) * width + left + (n % barWidth))
+  /** The middle value of each channel at some places. @param {readonly number[]} places @returns {Rgba} */
+  const middle = (places) => {
+    /** @param {number} channel */
+    const of = (channel) => {
+      const seen = new Uint32Array(256)
+      for (const i of places) seen[pixels[i + channel] ?? 0] = (seen[pixels[i + channel] ?? 0] ?? 0) + 1
+      let passed = 0
+      return Math.max(0, seen.findIndex((count) => (passed += count) > places.length / 2))
+    }
+    return [of(0), of(1), of(2), of(3)]
+  }
+  // Where each row's letters should be, wholly covered: told by the style and not by the file, so a mark elsewhere is no word.
+  const letters = rows.map((row) => Array.from(row).flatMap((cover, n) => (cover === 255 ? [at(n)] : [])))
+  const lettered = letters.flat()
+  const word = middle(lettered)
+  /** How many in a thousand of some places read apart from the words' middle, none to read being all of them. @param {readonly number[]} places */
+  const apartIn = (places) => (places.length === 0 ? 1 : places.filter((i) => word.some((value, channel) => Math.abs((pixels[i + channel] ?? 0) - value) > middleTolerance)).length / places.length) * 1000
+  const white = lettered.filter((i) => Math.min(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0) >= 240 && (pixels[i + 3] ?? 0) >= 249).length
+  // Near its right end, clear of the words, which are all short.
+  const spot = 4 * (Math.round((bar.topPx + bar.heightPx / 2) * scale) * width + Math.round((bar.leftPx + bar.widthPx * 0.95) * scale))
+  return {
+    about: mostAbout,
+    most,
+    faint: (faint / ((wholeRight - wholeLeft) * (wholeBottom - wholeTop))) * 1000,
+    bar: middle([spot]),
+    word,
+    words: (white / barPixels) * 1000,
+    apart: Math.max(...letters.map(apartIn)),
+  }
+}
+
+/**
+ * Where a style sets each row of what is typed, by its own numbers: ROWS' letters all keep clear on its own baselines,
+ * so the page moves none.
+ *
+ * @param {import('../../shared/brand/graphic-style').GraphicStyle} style the style
+ * @returns {{ text: string, direction: 'ltr' | 'rtl', weight: number, sizePx: number, baselinePx: number }[]} each row, its baseline down the native frame
+ */
+function textsIn({ bar, name, line, baselinesPx }) {
+  return baselinesPx[3].map((baselinePx, n) => {
+    const { text, direction } = ROWS[n] ?? { text: '', direction: 'ltr' }
+    return { text, direction, ...(n === 0 ? name : line), baselinePx: bar.topPx + baselinePx }
+  })
+}
+
+/**
  * Reads a file back in the page's browser.
  *
  * @param {import('@playwright/test').Page} page any page of that browser
  * @param {Buffer} bytes the file
  * @param {boolean} isVideo whether it is the video
- * @param {{ bar: { leftPx: number, topPx: number, widthPx: number, heightPx: number }, timing: { fadeInSeconds: number, heldSeconds: number, fadeOutSeconds: number } }} style the style it was drawn in
+ * @param {import('../../shared/brand/graphic-style').GraphicStyle} style the style it was drawn in
  * @returns {Promise<FileReading>} what it holds
  */
-async function readBack(page, bytes, isVideo, { bar, timing }) {
+async function readBack(page, bytes, isVideo, style) {
+  const { bar, timing } = style
   return page.evaluate(
-    async ({ base64, reader, frames, bar, nativeWidth, frameRate, about, tolerance }) => {
+    async ({ base64, reader, reading, frames, bar, texts, fontFamily, textStartPx, nativeWidth, frameRate, about, tolerance }) => {
       const data = Uint8Array.from(globalThis.atob(base64), (c) => c.charCodeAt(0))
-      /** Where the held frame has the words' own colour, wholly opaque: the bar's pixels by number. @type {number[]} */
-      let lettered = []
-      /** One frame, drawn by `draw`, read whole; the held one first, whose words the others are read at. @param {number} width @param {number} height @param {(surface: any) => void} draw @param {boolean} isHeld */
-      const read = (width, height, draw, isHeld) => {
-        const surface = /** @type {any} */ (new globalThis.OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true }))
-        draw(surface)
+      const { readFrame } = await import(URL.createObjectURL(new globalThis.Blob([`export ${reading}`], { type: 'text/javascript' })))
+      /** How much of each of the bar's pixels each row's letters cover, drawn here by the style and not read from the file. @type {Uint8Array[] | undefined} */
+      let expected
+      /** One frame, drawn by `draw`, read whole. @param {number} width @param {number} height @param {(surface: any) => void} draw */
+      const read = (width, height, draw) => {
         const scale = width / nativeWidth
-        /** @param {number} x @param {number} y @param {number} w @param {number} h */
-        const area = (x, y, w, h) => surface.getImageData(Math.round(x * scale), Math.round(y * scale), Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale))).data
-        /** @type {(at: any) => any} */
-        const pixel = (at) => [...at.slice(0, 4)]
-        /** The most opaque pixel of an area. @param {any} pixels */
-        const mostOf = (pixels) => {
-          let most = 0
-          for (let i = 3; i < pixels.length; i += 4) most = Math.max(most, pixels[i])
-          return most
+        /** What is drawn on a frame of this size, by `by`. @param {(surface: any) => void} by @param {number[]} area */
+        const drawn = (by, [x, y, w, h] = [0, 0, width, height]) => {
+          const surface = /** @type {any} */ (new globalThis.OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true }))
+          by(surface)
+          return surface.getImageData(x, y, w, h).data
         }
-        const inside = area(bar.leftPx, bar.topPx, bar.widthPx, bar.heightPx)
-        if (isHeld) for (let i = 0; i < inside.length; i += 4) if (Math.min(inside[i], inside[i + 1], inside[i + 2]) >= 240 && inside[i + 3] >= 249) lettered.push(i)
-        // The bar with its own edge, which is read apart from neither it nor what is about it.
-        const whole = area(bar.leftPx - about, bar.topPx - about, bar.widthPx + 2 * about, bar.heightPx + 2 * about)
-        let faint = 0
-        for (let i = 3; i < whole.length; i += 4) if (whole[i] > tolerance.endTolerance) faint += 1
-        /** The words' middle value of one channel. @param {number} channel */
-        const middle = (channel) => lettered.map((i) => inside[i + channel]).sort((one, other) => one - other)[Math.floor(lettered.length / 2)] ?? 0
-        const word = /** @type {Rgba} */ ([middle(0), middle(1), middle(2), middle(3)])
-        const apart = lettered.filter((i) => word.some((value, channel) => Math.abs(inside[i + channel] - value) > tolerance.middleTolerance)).length
-        const [right, bottom] = [bar.leftPx + bar.widthPx + about, bar.topPx + bar.heightPx + about]
-        return {
-          about: Math.max(
-            mostOf(area(0, 0, nativeWidth, bar.topPx - about)),
-            mostOf(area(0, bottom, nativeWidth, height / scale - bottom)),
-            mostOf(area(0, 0, bar.leftPx - about, height / scale)),
-            mostOf(area(right, 0, nativeWidth - right, height / scale)),
-          ),
-          most: mostOf(whole),
-          faint: (faint / (whole.length / 4)) * 1000,
-          // Near its right end, clear of the words, which are all short.
-          bar: pixel(area(bar.leftPx + bar.widthPx * 0.95, bar.topPx + bar.heightPx / 2, 1, 1)),
-          word,
-          words: (lettered.length / (inside.length / 4)) * 1000,
-          apart: lettered.length === 0 ? 0 : (apart / lettered.length) * 1000,
-        }
+        expected ??= texts.map(({ text, direction, weight, sizePx, baselinePx }) => {
+          const pixels = drawn(
+            (surface) => {
+              surface.scale(scale, scale)
+              surface.font = `${weight} ${sizePx}px ${fontFamily}`
+              surface.direction = direction
+              surface.textAlign = 'left'
+              surface.fillText(text, textStartPx, baselinePx)
+            },
+            [bar.leftPx, bar.topPx, bar.widthPx, bar.heightPx].map((px) => Math.round(px * scale)),
+          )
+          return Uint8Array.from({ length: pixels.length / 4 }, (_, n) => pixels[4 * n + 3])
+        })
+        return readFrame(drawn(draw), width, expected, { bar, scale, about, ...tolerance })
       }
       if (frames === null) {
         const picture = await globalThis.createImageBitmap(new globalThis.Blob([data], { type: 'image/png' }))
-        return { width: picture.width, height: picture.height, frames: { held: read(picture.width, picture.height, (surface) => surface.drawImage(picture, 0, 0), true) } }
+        return { width: picture.width, height: picture.height, frames: { held: read(picture.width, picture.height, (surface) => surface.drawImage(picture, 0, 0)) } }
       }
       const address = URL.createObjectURL(new globalThis.Blob([reader], { type: 'text/javascript' }))
       const { ALL_FORMATS, BufferSource, Input, VideoSampleSink } = await import(address)
@@ -217,15 +287,14 @@ async function readBack(page, bytes, isVideo, { bar, timing }) {
       /** The frames asked for, by one kind of decoder, in the order asked for. @param {string} hardwareAcceleration */
       const decoded = async (hardwareAcceleration) => {
         const sink = new VideoSampleSink(track, { hardwareAcceleration })
-        lettered = []
         /** @type {Record<string, any>} */
         const seen = {}
-        for (const name of ['held', ...Object.keys(frames).filter((one) => one !== 'held')]) {
+        for (const name of Object.keys(frames)) {
           const sample = await sink.getSample(((frames[name] ?? 0) + 0.5) / frameRate)
-          seen[name] = read(track.displayWidth, track.displayHeight, (surface) => sample.draw(surface, 0, 0), name === 'held')
+          seen[name] = read(track.displayWidth, track.displayHeight, (surface) => sample.draw(surface, 0, 0))
           sample.close()
         }
-        return Object.fromEntries(Object.keys(frames).map((name) => [name, seen[name]]))
+        return seen
       }
       // VNG-3's rule: the software decoder, or, where the browser refuses it, the one it chooses.
       const seen = await decoded('prefer-software').catch(() => decoded('no-preference'))
@@ -239,7 +308,7 @@ async function readBack(page, bytes, isVideo, { bar, timing }) {
         frames: seen,
       }
     },
-    { base64: bytes.toString('base64'), reader: isVideo ? READER : '', frames: isVideo ? framesOf(timing) : null, bar, nativeWidth: OUTPUT_SIZES.uhd.width, frameRate: FRAME_RATE, about: isVideo ? VIDEO_EDGE_PX : 0, tolerance: ALPHA_TOLERANCE },
+    { base64: bytes.toString('base64'), reader: isVideo ? READER : '', reading: readFrame.toString(), frames: isVideo ? framesOf(timing) : null, bar, texts: textsIn(style), fontFamily: style.fontFamily, textStartPx: style.textStartPx, nativeWidth: OUTPUT_SIZES.uhd.width, frameRate: FRAME_RATE, about: isVideo ? VIDEO_EDGE_PX : 0, tolerance: ALPHA_TOLERANCE },
   )
 }
 
@@ -265,7 +334,7 @@ export async function graphicProblems(fresh) {
   })
   /** @param {import('@playwright/test').Page} page */
   const type = async (page) => {
-    for (const [n, id] of ['graphic-name', 'graphic-line-1', 'graphic-line-2', 'graphic-line-3'].entries()) await page.locator(`#${id}`).fill(ROWS[n] ?? '')
+    for (const [n, id] of ['graphic-name', 'graphic-line-1', 'graphic-line-2', 'graphic-line-3'].entries()) await page.locator(`#${id}`).fill(ROWS[n]?.text ?? '')
   }
 
   const { page, done } = await fresh()

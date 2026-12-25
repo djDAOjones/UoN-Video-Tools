@@ -2,7 +2,7 @@
 // is the documentation.
 import type { Page } from '@playwright/test'
 
-import type { GraphicStyle } from '../../shared/brand/graphic-style'
+import type { FrameRect, GraphicStyle } from '../../shared/brand/graphic-style'
 
 type Rgba = readonly [number, number, number, number]
 export interface FrameReading {
@@ -23,6 +23,14 @@ export interface FileReading {
   readonly seconds?: number
   readonly frames: Readonly<Record<string, FrameReading>>
 }
+export interface ReadingPlaces {
+  readonly bar: FrameRect
+  readonly scale: number
+  readonly about: number
+  readonly endTolerance: number
+  readonly middleTolerance: number
+}
+export function readFrame(pixels: ArrayLike<number>, width: number, rows: readonly ArrayLike<number>[], places: ReadingPlaces): FrameReading
 export function leastContrast(bar: Rgba, word: Rgba): number
 export function fileFaults(file: FileReading, want: { readonly width: number; readonly height: number; readonly isVideo: boolean }, style: Pick<GraphicStyle, 'colours' | 'timing'>): string[]
 export function graphicProblems(fresh: () => Promise<{ page: Page; done: () => Promise<void> }>): Promise<string[]>

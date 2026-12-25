@@ -4,10 +4,11 @@
  * alone is held to readings of a good file, and of each fault.
  */
 
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { NEUTRAL_STYLES } from '../../shared/brand/neutral/styles'
-import { fileFaults, leastContrast, type FileReading, type FrameReading } from '../scripts/check-files.mjs'
+import { ALPHA_TOLERANCE } from '../src/config/output'
+import { fileFaults, leastContrast, readFrame, type FileReading, type FrameReading } from '../scripts/check-files.mjs'
 
 const [first] = NEUTRAL_STYLES
 if (first === undefined) throw new Error('the neutral pack has no style')
@@ -83,4 +84,47 @@ it('takes a fading bar at the last whole number of its range', () => {
   const falling = (alpha: number) => videoFrame('falling', { bar: [22, 22, 22, alpha], word: [255, 255, 255, 128] })
   expect(falling(141)).toEqual([])
   expect(falling(142)).toEqual([expect.stringContaining('not 102 to 141')])
+})
+
+describe('a still read pixel by pixel', () => {
+  // The still in little, a sixteenth of the native frame each way, its letters standing in as upright strokes.
+  const SCALE = 1 / 16
+  const SMALL = { width: UHD.width * SCALE, height: UHD.height * SCALE }
+  const BAR = { left: STYLE.bar.leftPx * SCALE, top: Math.round(STYLE.bar.topPx * SCALE), width: STYLE.bar.widthPx * SCALE, height: STYLE.bar.heightPx * SCALE }
+  /** How much of each of the bar's pixels a row's letters cover: strokes four wide with a soft side, half the name's size tall. */
+  const ROWS = STYLE.baselinesPx[3].map((baselinePx) => {
+    const baseline = Math.floor(baselinePx * SCALE)
+    return Array.from({ length: BAR.width * BAR.height }, (_, n) => {
+      const [x, y] = [(n % BAR.width) - STYLE.name.sizePx * SCALE, Math.floor(n / BAR.width)]
+      if (x < 0 || x >= 80 || y >= baseline || y < baseline - 4) return 0
+      return [255, 255, 255, 255, 128, 0, 0, 0][x % 8] ?? 0
+    })
+  })
+  type Pixel = readonly [number, number, number, number]
+  const [CLEAR, DARK, LETTER]: readonly Pixel[] = [[0, 0, 0, 0], [22, 22, 22, 242], [255, 255, 255, 255]] as const
+  if (CLEAR === undefined || DARK === undefined || LETTER === undefined) throw new Error('a colour is missing')
+  /** The faults of a still whose bar holds, at each place across and down it, what `drawn` gives. */
+  const faultsOf = (drawn: (x: number, y: number, cover: number) => Pixel): string[] => {
+    const pixels = new Uint8ClampedArray(SMALL.width * SMALL.height * 4)
+    for (let n = 0; n < BAR.width * BAR.height; n += 1) {
+      const [x, y] = [n % BAR.width, Math.floor(n / BAR.width)]
+      pixels.set(drawn(x, y, Math.max(...ROWS.map((row) => row[n] ?? 0))), 4 * ((BAR.top + y) * SMALL.width + BAR.left + x))
+    }
+    const held = readFrame(pixels, SMALL.width, ROWS, { bar: STYLE.bar, scale: SCALE, about: 0, ...ALPHA_TOLERANCE })
+    return fileFaults({ ...UHD, frames: { held } }, { ...UHD, isVideo: false }, STYLE)
+  }
+  const good = (_x: number, _y: number, cover: number): Pixel => (cover === 255 ? LETTER : cover > 0 ? [138, 138, 138, 248] : DARK)
+
+  it('passes as it is made', () => {
+    expect(faultsOf(good)).toEqual([])
+  })
+
+  it('fails with a white square on the bar and no words (C3 of Codex’s audit, 2026-12-25)', () => {
+    expect(faultsOf((x, y) => (x >= 100 && x < 112 && y >= 4 && y < 16 ? LETTER : DARK))).toEqual(expect.arrayContaining([expect.stringContaining('shows its words, opaque white, on ')]))
+  })
+
+  it.each([0, 1, 2, 3])('fails with row %i of its words missing', (missing) => {
+    const gone = Math.floor((STYLE.baselinesPx[3][missing] ?? 0) * SCALE)
+    expect(faultsOf((x, y, cover) => good(x, y, y < gone && y >= gone - 4 ? 0 : cover))).toEqual([expect.stringContaining('pixels apart')])
+  })
 })
