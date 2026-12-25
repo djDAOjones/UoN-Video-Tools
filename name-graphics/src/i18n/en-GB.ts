@@ -82,7 +82,7 @@ export const enGB = {
       /** A line's own label: Line 1, Line 2, Line 3. */
       label: 'Line {number}',
     },
-    /** The styles' names, by their ids in the brand pack (`brands/<id>/styles.ts`), naming no organisation: every build carries them all. */
+    /** The styles' names, by their ids in the brand pack (`../shared/brand/<id>/styles.ts`), naming no organisation: every build carries them all. */
     styles: {
       blueBar: 'Blue bar with logo',
       darkBar: 'Dark bar',

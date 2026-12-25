@@ -14,17 +14,17 @@
  * build; it names no unbuilt source; and, the brand pack owning the typeface
  * (the rules' Always), no font file is bundled but the built pack's own, byte
  * for byte, no page, stylesheet or script declares a font face but one its
- * pack's `tokens.css` declares, and none names IBM Plex, the face Carbon's
+ * pack declares, and none names IBM Plex, the face Carbon's
  * Sass would otherwise bring.
  *
- * The brand packs (VNG-2): every pack under `brands/` is built, the neutral
+ * The brand packs (VNG-2): every pack in `../shared/brand/` is built, the neutral
  * one by a plain build and each other by its mode. The neutral build's
  * shipped files, source maps included, carry nothing of any other pack, its
- * marks read from that pack alone (`packMarks`): its name and words, its
+ * marks read from that pack alone (the shared `packMarks`): its name and words, its
  * palette's prefix and colours (white and black aside, no one's), its faces
  * and its asset files by their bytes, base64 or text; each other pack's
  * build carries all of its own and its licences, so a detector that finds
- * nothing fails; and a `brands/` with no pack beside the neutral one fails,
+ * nothing fails; and a packs' folder with no pack beside the neutral one fails,
  * leaving the check nothing to compare. Vite loads
  * its configuration natively, so nothing is written under `node_modules/`,
  * and the temporary folder is refused inside the repository.
@@ -39,7 +39,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
 
-import { BRANDS, NEUTRAL, packIds, readPack } from './brand-packs.mjs'
+import { BRANDS, NEUTRAL, colour, faceFamilies, packIds, packMarks, readPack } from '../../shared/brand/packs.mjs'
 import { launchBrowser, pageProblems } from './check-pages.mjs'
 
 /** The preview's base path on Pages, as the deploy workflow derives it from the repository's name. */
@@ -180,39 +180,6 @@ function files(directory) {
 }
 
 /**
- * The family each `@font-face` rule in `css` declares, in order; a rule
- * whose family cannot be read gives none, so it is never taken for a pack's.
- *
- * @param {string} css a stylesheet, or text holding one
- * @returns {string[]} the families
- */
-function faceFamilies(css) {
-  return [...css.matchAll(/@font-face\s*\{([^}]*)\}/gi)].flatMap(([, body = '']) => {
-    const family = /(?:^|[;{\s])font-family\s*:\s*(?:"([^"]+)"|'([^']+)'|([^;"'}]+))/i.exec(body)
-    const value = family ? (family[1] ?? family[2] ?? family[3] ?? '').trim() : ''
-    return value === '' ? [] : [value]
-  })
-}
-
-/** White and black, in every pack's palette and no one's mark. */
-const NO_ONES = ['#ffffff', '#000000']
-
-/**
- * A colour written as CSS writes hex, `#rgb`, `#rgba`, `#rrggbb` or
- * `#rrggbbaa`, as its six lowercase digits, its alpha aside: a translucent
- * colour is still the colour, as a minifier writes `rgb(… / 50%)`, with an
- * alpha byte. Undefined for any other length.
- *
- * @param {string} hex the digits, without `#`
- * @returns {string | undefined} the colour, `#rrggbb`
- */
-function colour(hex) {
-  const digits = hex.toLowerCase()
-  const long = digits.length === 3 || digits.length === 4 ? [...digits].map((d) => d + d).join('') : digits
-  return long.length === 6 || long.length === 8 ? `#${long.slice(0, 6)}` : undefined
-}
-
-/**
  * Every colour in `text` written as hex or as `rgb()`/`rgba()` with three
  * whole numbers, normalised as `colour` writes them, alpha aside.
  *
@@ -230,56 +197,6 @@ function coloursIn(text) {
     found.add(`#${[r, g, b].map((n) => Math.min(255, Number(n)).toString(16).padStart(2, '0')).join('')}`)
   }
   return found
-}
-
-/**
- * A pack's marks, read from its folder alone, never from a build.
- *
- * @typedef {object} PackMarks
- * @property {string} id the pack's id
- * @property {string[]} words its organisation's name and its words
- * @property {string} prefix its palette's own prefix, `--<id>-`
- * @property {string[]} colours its palette's colours (its `--<id>-*` tokens' hex values, alpha aside), white and black aside
- * @property {string[]} faces the families its `@font-face` rules declare, lowercase
- * @property {{ name: string, bytes: Buffer }[]} assets its asset files, by their path in `assets/`
- */
-
-/**
- * The marks of the pack `id`, from `brands/<id>/` alone: `pack.json`'s name
- * and words, the prefix `--<id>-`, the hex values of `tokens.css`'s
- * `--<id>-*` tokens (white and black aside), its `@font-face` families and
- * the files in its `assets/` (an empty file is no mark).
- *
- * @param {string} id the pack's id
- * @param {string} [brands] the packs' folder
- * @returns {PackMarks} its marks
- */
-export function packMarks(id, brands = BRANDS) {
-  const { name, words } = readPack(id, brands)
-  // Comments aside: a palette's colour is a declared one.
-  const tokens = readFileSync(join(brands, id, 'tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-  const prefix = `--${id}-`
-  /** @type {Set<string>} */
-  const colours = new Set()
-  const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  for (const [, hex = ''] of tokens.matchAll(new RegExp(`${escaped}[\\w-]*\\s*:\\s*#([0-9a-f]{3,8})(?![0-9a-z])`, 'gi'))) {
-    const c = colour(hex)
-    if (c && !NO_ONES.includes(c)) colours.add(c)
-  }
-  const folder = join(brands, id, 'assets')
-  const assets = existsSync(folder)
-    ? files(folder)
-        .map((file) => ({ name: file, bytes: readFileSync(join(folder, file)) }))
-        .filter((asset) => asset.bytes.length > 0)
-    : []
-  return {
-    id,
-    words: [...(name === null ? [] : [name]), ...words],
-    prefix,
-    colours: [...colours].sort(),
-    faces: [...new Set(faceFamilies(tokens).map((family) => family.toLowerCase()))],
-    assets,
-  }
 }
 
 /** Asset files read as text, besides by their bytes. */
@@ -540,7 +457,7 @@ function search(marks, build) {
 /**
  * What is wrong with the build in `directory` for the brand pack `pack`, one
  * line each: the neutral build carrying any mark of any other pack, or a
- * `brands/` with no other pack to hold it to; another pack's build lacking
+ * no other pack to hold it to; another pack's build lacking
  * any mark of its own, or a licence (`assets/*.txt`) at `assets/<name>`
  * byte for byte.
  *
@@ -556,7 +473,7 @@ export function brandProblems(directory, base, pack, brands = BRANDS) {
   const build = carried(directory, base)
   if (pack === NEUTRAL) {
     const others = packIds(brands).filter((id) => id !== NEUTRAL)
-    if (others.length === 0) return ['brands/ has no pack beside the neutral one, so the neutral build is held to nothing']
+    if (others.length === 0) return ['shared/brand/ has no pack beside the neutral one, so the neutral build is held to nothing']
     for (const id of others) {
       for (const { mark } of search(packMarks(id, brands), build).filter((r) => r.found)) {
         found.push(`the neutral build carries ${id}'s ${mark}`)

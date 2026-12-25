@@ -27,7 +27,7 @@ import { createServer } from 'node:http'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { NEUTRAL, packIds } from './brand-packs.mjs'
+import { NEUTRAL, packIds } from '../../shared/brand/packs.mjs'
 import { DEFAULT_BASE, buildInto, temporaryFolder } from './check-build.mjs'
 import { contentType, locate, readBuild } from './serve-files.mjs'
 

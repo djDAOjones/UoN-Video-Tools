@@ -11,7 +11,7 @@
  * form.
  */
 
-import type { GraphicStyle, TextFace } from './graphic-style'
+import type { GraphicStyle, TextFace } from '../../../shared/brand/graphic-style'
 import { drawnRows, isSeen, type GraphicForm, type GraphicRow, type RowId } from './name-graphic'
 
 /** The way a row's script runs. */

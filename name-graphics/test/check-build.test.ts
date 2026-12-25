@@ -14,7 +14,8 @@ import { deflateSync } from 'node:zlib'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { brandProblems, keyProblems, packMarks, problems, temporaryFolder } from '../scripts/check-build.mjs'
+import { packMarks } from '../../shared/brand/packs.mjs'
+import { brandProblems, keyProblems, problems, temporaryFolder } from '../scripts/check-build.mjs'
 
 const base = '/UoN-Video-Tools/name-graphics/'
 const made: string[] = []
@@ -147,8 +148,10 @@ const face = Buffer.from('wOF2 made-up bytes, 7f3a9c, not a font')
 const licence = 'A made-up licence for a made-up face, 7f3a9c.\n'
 const logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">\n  <path d="M1 1h8v8H1z" fill="currentColor"/>\n</svg>\n'
 const acmeTokens = `/* --acme-ignored: #123456; a comment is no colour */
-@font-face { font-family: 'Brisk Serif'; src: url('./assets/face.woff2') format('woff2'); }
 :root { --acme-blue: #1A2B3C; --acme-sand: #fa6; --acme-white: #FFF; --acme-ink: #000000ff; --text-primary: var(--acme-blue); }`
+
+/** Acme's typeface, in the sheet a pack keeps it in. */
+const acmeTypeface = `@font-face { font-family: 'Brisk Serif'; src: url('./assets/face.woff2') format('woff2'); }`
 
 /** A packs' folder: the neutral pack, its tokens `neutral`, and, unless `alone`, Acme. */
 function brands(neutral = ':root { --neutral-grey: #161616; }', alone = false): string {
@@ -160,6 +163,7 @@ function brands(neutral = ':root { --neutral-grey: #161616; }', alone = false): 
   }
   write('neutral/pack.json', JSON.stringify({ name: null, logo: null, words: [], languageKey: 'tool:language', translationFeedback: null }))
   write('neutral/tokens.css', neutral)
+  write('neutral/typeface.css', '')
   if (alone) return folder
   write(
     'acme/pack.json',
@@ -172,6 +176,7 @@ function brands(neutral = ':root { --neutral-grey: #161616; }', alone = false): 
     }),
   )
   write('acme/tokens.css', acmeTokens)
+  write('acme/typeface.css', acmeTypeface)
   write('acme/assets/logo.svg', logo)
   write('acme/assets/face.woff2', face)
   write('acme/assets/LICENCE.txt', licence)
@@ -216,7 +221,7 @@ describe('the brand packs in the build check (VNG-2)', () => {
 
   it('fails with no pack beside the neutral one, which would hold the neutral build to nothing', () => {
     expect(brandProblems(neutral(), base, 'neutral', brands(undefined, true))).toEqual([
-      'brands/ has no pack beside the neutral one, so the neutral build is held to nothing',
+      'shared/brand/ has no pack beside the neutral one, so the neutral build is held to nothing',
     ])
   })
 
@@ -319,7 +324,7 @@ describe('the brand packs in the build check (VNG-2)', () => {
     // repository, which carry the repository's name here and in CI, words a pack may hold; they are not the build's.
     expect(map(['node_modules/react/index.js', 'name-graphics/src/root.tsx'])).toEqual([])
     const folder = brands()
-    expect(map(['name-graphics/brands/acme/assets/logo.svg'], [], folder)).toEqual([`the neutral build carries acme's word "Acme"`])
+    expect(map(['shared/brand/acme/assets/logo.svg'], [], folder)).toEqual([`the neutral build carries acme's word "Acme"`])
     expect(map(['name-graphics/src/root.tsx'], ['// made for Acme University'], folder)).toEqual([
       `the neutral build carries acme's word "Acme University"`,
       `the neutral build carries acme's word "Acme"`,

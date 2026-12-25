@@ -1,6 +1,6 @@
 /**
  * The link on the machine-translation note (VNG-4): an email to the address
- * the brand pack gives (`translationFeedback` in `brands/<id>/pack.json`),
+ * the brand pack gives (`translationFeedback` in `../shared/brand/<id>/pack.json`),
  * after the Finisher's `translationFeedbackMailto`
  * (`finisher/src/ui/language-switcher.ts`). Pure, and on the core layer: the
  * page passes in the address, its English title and the language's name.
@@ -13,7 +13,7 @@
  * (`<name> translation: <language>`). Nothing typed on the page goes in it
  * (the rules' Always), and no body is prefilled: what to say is the reader's.
  *
- * @param address - The pack's one plain address, held to that shape by `scripts/brand-packs.mjs`; a `%` in it, which
+ * @param address - The pack's one plain address, held to that shape by `../shared/brand/packs.mjs`; a `%` in it, which
  *   that shape allows, is written `%25`, so the address the mail program reads is the pack's (Codex's close check).
  * @param title - The page's title in English, whatever language is shown.
  * @param languageName - The language's name in its own language and script.

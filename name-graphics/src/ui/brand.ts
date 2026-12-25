@@ -2,7 +2,7 @@
  * The active brand pack's logo (VNG-2): `assets/logo.svg` in the pack the
  * build's mode names, found through the `@brand` alias at build time, with the
  * text alternative its `pack.json` gives. A pack without a logo has no such
- * file and no text alternative, `scripts/brand-packs.mjs` holding the two
+ * file and no text alternative, `../shared/brand/packs.mjs` holding the two
  * together, and the band draws nothing.
  *
  * Drawn inline as one path, not as an image (VNG-8, after the lobbies, the

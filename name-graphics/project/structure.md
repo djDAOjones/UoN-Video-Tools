@@ -7,10 +7,7 @@
 | `./` | 17 | the contract (AGENTS.md, CLAUDE.md), README.md, NEXT_STEPS.md, UI-STANDARDS.md, the page shell (`index.html`), `package.json` (what the folder uses, at the root's specifiers; the install is the root's), the TypeScript and ESLint configs on the root's bases (the core, app, tests and folder projects), the Vite config with the forms kind's merged in, Knip's from the pack, the accessibility pack's ESLint fragment, and the link checker |
 | `a11y-evidence/` | 28 | the owner's attended extended accessibility runs, one folder each by date |
 | `a11y-evidence/2026-12-01/` | 28 | the seventh run, Phase 13's close: the report, the doctor, the methods' output and the VoiceOver speech logs |
-| `brands/` | 11 | the brand packs, one folder each; Vite's mode picks one (`scripts/brand-packs.mjs`) |
-| `brands/neutral/` | 3 | the neutral pack: its rules, its data (no organisation, no logo) and its tokens, Carbon's grey ramp for every colour role |
-| `brands/uon/` | 7 | the UoN pack, copied from the Finisher: its data, tokens, brand rules and their test, and its assets |
-| `brands/uon/assets/` | 3 | the University's logo, Lora Bold and Lora's licence, byte for byte; protected |
+| `brands/` | 1 | a pointer: the brand packs are in `../shared/brand/`, one folder each, and Vite's mode picks one (`../shared/brand/packs.mjs`) |
 | `docs/` | 2 | the accessibility pack's testing guide and its extended pack's setup |
 | `scripts/` | 6 | the brand packs and the mode's choice of one; the gate's build check, the page built in a temporary folder at the Pages base path; the accessibility gate's server, that build held in memory and served as Pages serves it; and their types for the tests |
 | `src/` | 8 | the React entry (`src/root.tsx`), the page's stylesheet, the core and the interface; the shared core and Carbon tokens come from `../shared/` |
