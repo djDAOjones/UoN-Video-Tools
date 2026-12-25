@@ -27,5 +27,5 @@ Open question: None.
 ## Notes
 
 - 2026-12-25 — VNG-25's decision says of the setup here that it "loads the page again straight after, which leaves any lost request behind": a reading of the code, not measured.
-- 2026-12-25 — Measured, each place on its own (run 51774029816): the setup loses requests as the route comes off and its reload leaves them behind; the journey loses only the cancelled worker's. The numbers are in the decision. The probe was on the throwaway branch UVT-55-1, under gate/, and is not in `main`.
+- 2026-12-25 — Measured, each place on its own (run 51774029816): after the setup's reload no request of the page was left unanswered, where a control without the reload left some; in the journey only the cancelled worker's request was. The numbers are in the decision. The probe was on the throwaway branch UVT-55-1, under gate/, and is not in `main`.
 - 2026-12-25 — The chance stops UVT-24 records are its own question: nothing measured here explains them.
