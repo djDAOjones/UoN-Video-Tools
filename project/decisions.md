@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-56 — A progress bar's fill is to be measured against its track, in every pack
+
+**Decision:** UVT-56 is opened: the pair a Carbon progress bar draws, `--interactive` on `--border-subtle`, joins the packs' contrast test at 3:1, and the University pack's dark scheme is mended to meet it. Because no test measures it, and there it reads 2.24:1.
+**Rationale:** The lead's decision of 2026-12-25, grade B, under PLAN-45, from Name Graphics' VNG-24 and Codex's read, `LEAD-2/codex-answer-landing-25.md` in the lane folder. The pack is `shared/`'s, so the item is this ledger's. Undo: drop the pair and the item.
+**Supersedes:** none
+**Deferred:** UVT-56
+
 ## 2026-12-25 — UVT-54 — Built, and parked for the owner: what is left would weaken a check
 
 **Decision:** UVT-54 is built on `lane/UVT-54` and parked, because two pages still pass its new checks that main's refuse, and weakening a test is the owner's alone to allow. The owner chooses: land it with those cases as wishes, keep it parked, or have every case closed.
