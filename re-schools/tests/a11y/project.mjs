@@ -171,11 +171,14 @@ const blockMedia = (page) => {
 const SAVED = new WeakMap()
 const create = (page) => page.getByRole('button', { name: /^Create (the video|it again)$/ }).click()
 
-// Create is off while the page still loads its pictures and music, or an illustration just chosen, and focus or a key
-// sent to a button that is off is lost with no error (UVT-51). A click waits for that by itself; whatever goes by focus
-// or by keys waits here first.
-const createOn = (page) =>
-  page.locator('button:enabled', { hasText: 'Create the video' }).waitFor({ timeout: 15_000 })
+// A button is off while what it needs still loads: the previews' and Create, the page's pictures and music; Create, an
+// illustration just chosen too. Focus or a key sent to a button that is off is lost with no error, and Tab passes it by
+// (UVT-51). A click waits for that by itself; whatever goes by focus or by keys waits here first: for Create where it is
+// offered, else for the opening's.
+const isOn = (page, words) =>
+  page.locator('button:enabled', { hasText: words }).waitFor({ timeout: 15_000 })
+const createOn = (page) => isOn(page, 'Create the video')
+const openingOn = (page) => isOn(page, 'Play the opening')
 
 // ---- The scheme -----------------------------------------------------------------------------------------------------
 
@@ -307,6 +310,7 @@ const STEPS = {
   empty: async (page) => {
     const file = await recording(page)
     page.on('filechooser', (chooser) => chooser.setFiles(file))
+    await openingOn(page)
   },
   // A recording read and a title typed: Create is offered, and so is the opening, which needs the same pictures.
   read: async (page) => {
@@ -319,6 +323,7 @@ const STEPS = {
   unreadable: async (page) => {
     await page.locator('input[type=file]').setInputFiles(NOT_A_VIDEO)
     await page.getByText('This recording cannot be used.', { exact: true }).waitFor({ timeout: 10_000 })
+    await openingOn(page)
   },
   // The trim refused, an end before the start, and the card refused, a title too long for it.
   refused: async (page) => {
@@ -360,9 +365,7 @@ const STEPS = {
     await STEPS.read(page)
     await create(page)
     await page.getByText('The video is ready.', { exact: true }).waitFor({ timeout: 15_000 })
-    await page
-      .locator('button:enabled', { hasText: 'Play the video' })
-      .waitFor({ timeout: 15_000 })
+    await isOn(page, 'Play the video')
     page.on('download', (download) => SAVED.set(page, download))
   },
   // Finished, then changed and Create pressed again before saving: the page asks first.
@@ -1794,8 +1797,7 @@ const journeys = [
       await page.keyboard.press('Enter')
       const moved = (await second.getAttribute('aria-current')) === 'true'
       const stayed = (await focusKey(page)) === ILLUSTRATION_BUTTONS[1]
-      // The tool's pictures and music, or the illustration just chosen, may still be loading, and Tab would pass by the
-      // previews' buttons and Create.
+      // The illustration just chosen may still be loading, and Tab would pass Create by.
       await createOn(page)
       await to('#ending-aston')
       await page.keyboard.press('Space')
