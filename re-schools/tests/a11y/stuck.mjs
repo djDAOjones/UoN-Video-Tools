@@ -8,9 +8,9 @@
 //   this run's browser processes (their numbers, state, load, memory, age and kind, no command line), and what the
 //   threads of the browser that test runs in are at. On a Mac that is a one-second `sample` of each process, which pauses
 //   what it reads, so no other test's browser is sampled, one test is at a time, and the first few in a run alone. On
-//   Linux it is each thread's state, the kernel's word for what it waits in and the processor time it took in a second,
-//   read from /proc, which pauses nothing; a thread's own calls, which a Mac's sample names, cannot be had there without
-//   a debugger the runner does not have.
+//   Linux it is each thread's state, the kernel's word for what it waits in, the processor time it took in a second and
+//   the calls it waits in (stacks.mjs), read from /proc, which pauses nothing. What a thread that is running is at cannot
+//   be had there: that would need a debugger, which the runner does not have.
 // GitHub keeps nothing of a run but its log, so there what was seen is printed as the run ends, whether it passed or not.
 // It goes once the cause is found.
 import { execFile } from 'node:child_process'
@@ -20,6 +20,8 @@ import { basename, join } from 'node:path'
 import { clearInterval, setInterval } from 'node:timers'
 import { setTimeout as pause } from 'node:timers/promises'
 import { promisify } from 'node:util'
+
+import { callsOf, writeStacks } from './stacks.mjs'
 
 const run = promisify(execFile)
 
@@ -33,7 +35,7 @@ const LOOK_MS = 500
 const MOST_SAMPLED = process.platform === 'darwin' ? 3 : 20
 /** How many of a test's last steps are kept, and how much of each file GitHub's log is given. */
 const STEPS_KEPT = 30
-const PRINTED = 24_000
+const PRINTED = 60_000
 /** The kernel counts a thread's processor time in hundredths of a second. */
 const TICK_MS = 10
 
@@ -50,6 +52,7 @@ export default class Stuck {
   #long = 0
   #sampled = new Set()
   #sampling = false
+  #stacks = []
   #folder = join(process.env.A11Y_RUN_DIR, 'stuck') // playwright.config.ts refuses a run without one
   #timer = null
 
@@ -110,9 +113,11 @@ export default class Stuck {
     if (open.asked) this.#unask(open.result)
   }
 
-  onEnd() {
+  async onEnd() {
     clearInterval(this.#timer)
     if (this.#long === 0) return
+    if (this.#stacks.length > 0)
+      await writeStacks(join(this.#folder, 'stacks.txt'), this.#stacks).catch((error) => this.#note(`the stacks not written: ${String(error)}`))
     console.log(`stuck: ${this.#long} step(s) open over ${LONG_MS} ms (UVT-58), kept in ${this.#folder}`)
     if (process.env.GITHUB_ACTIONS === 'true') this.#print()
   }
@@ -277,6 +282,13 @@ export default class Stuck {
       return threads
     }
     const before = at()
+    for (const { pid, type } of processes)
+      if (type === 'renderer' || type === 'gpu-process')
+        for (const [id, { who }] of before)
+          if (id.startsWith(`${pid}/`)) {
+            const stack = callsOf(pid, id.slice(pid.length + 1))
+            if (stack !== null && stack.calls.length > 0) this.#stacks.push({ who: `#${number} ${who}`, ...stack })
+          }
     await pause(1_000)
     const lines = [...at()].map(([id, now]) => `${now.who}: ${now.state} ${now.waits}, ${now.took - (before.get(id)?.took ?? 0)} ms of the last 1000, ${now.took} ms in all`)
     writeFileSync(join(this.#folder, `${number}-threads.txt`), `${lines.join('\n')}\n`)
