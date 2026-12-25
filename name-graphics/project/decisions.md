@@ -22,7 +22,7 @@
 ## 2026-12-25 — VNG-26 — The accessibility helper takes the parent's two mends
 
 **Decision:** `tests/a11y/helpers.ts` takes the parent's correction, byte for byte: a page whose links, buttons and choices never let Tab leave it fails, but for a dialog, and each radio option the arrows reach has its focus looked at. Because the four copies are one file, and each fault passed here too.
-**Rationale:** The parent's 2026-12-25, UVT-54, has the two faults and the tests, which drive this copy too and fail if it differs.
+**Rationale:** The parent's 2026-12-25, UVT-54, has the two faults and the tests, which drive this copy too and fail if it differs. What the helper still misjudges, three working pages it refuses among them, none of them here, is the parent's wishes UVT-54.1 to UVT-54.5.
 
 - Migration edit: tests/a11y/helpers.ts — re-applied — 2.1.2's held first stop and the focus of each radio option (UVT-54), beside UVT-50's; the parent's wish UVT-50.1 lists each for the pack
 
