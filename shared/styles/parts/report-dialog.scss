@@ -28,6 +28,11 @@
     line-height: var(--line-height-body);
   }
 
+  // At the foot of its room, by the buttons.
+  .report-status {
+    align-self: end;
+  }
+
   .report-room {
     visibility: hidden;
   }

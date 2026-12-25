@@ -176,7 +176,9 @@ function OpenReport({
   }, [])
   const saying = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    if (outcome !== null && saying.current !== null && !hasGoneOn.current) reveal(saying.current)
+    // The line itself, which stands at the foot of the room kept for it.
+    const line = saying.current?.querySelector<HTMLElement>('[role="status"]')
+    if (outcome !== null && line && !hasGoneOn.current) reveal(line)
   }, [outcome])
 
   const written = message === null ? '' : typed
