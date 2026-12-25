@@ -769,11 +769,14 @@ const covered = (page: Page) => page.evaluate(() => {
   const isOwn = (c: Element) => c === e || c.contains(e) || labels.some((l) => l.contains(c));
   const isClear = (c: Element) => {
     if (!c.checkVisibility({ opacityProperty: true })) return true;
+    // A colour of no opacity draws nothing, in a border kept for another state as in a background.
+    const isUnseen = (colour: string) => /transparent|rgba\([^)]*, 0\)|\/ 0\)/.test(colour);
     const drawn = [null, '::before', '::after'].some((part) => {
       const style = getComputedStyle(c, part);
       if (part && /^(none|normal)$/.test(style.content)) return false;
-      return part !== null || !/^(rgba\(.*, 0\)|transparent)$/.test(style.backgroundColor) || style.backgroundImage !== 'none' || style.boxShadow !== 'none' || style.backdropFilter !== 'none'
-        || ['Top', 'Right', 'Bottom', 'Left'].some((side) => parseFloat(style[`border${side}Width` as 'borderTopWidth']) > 0);
+      return (part !== null && style.content !== '""') || !isUnseen(style.backgroundColor) || style.backgroundImage !== 'none' || style.backdropFilter !== 'none'
+        || (style.boxShadow !== 'none' && !style.boxShadow.split(/,(?![^(]*\))/).every(isUnseen))
+        || (['Top', 'Right', 'Bottom', 'Left'] as const).some((side) => parseFloat(style[`border${side}Width`]) > 0 && !isUnseen(style[`border${side}Color`]));
     });
     return !drawn && !c.matches('img, svg, svg *, video, canvas, input, select, textarea, button, iframe, object, embed') && ![...c.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
   };
@@ -854,12 +857,13 @@ export async function tabWalk(page: Page, limit = 60) {
     if (changedContext) break;
     if (judged) {
       if (!id) break;
-      if (await page.evaluate(() => { const w = window as any, cell = document.activeElement?.getAttribute('aria-activedescendant'); return !!cell && !w.__a11yCells.has(cell) && !!w.__a11yCells.add(cell); })) more++;
+      if (await page.evaluate(() => { const w = window as any, cell = document.activeElement?.getAttribute('aria-activedescendant'); return !!cell && w.__a11yCells.delete(cell); })) more++;
       if (--more > 0) { last = id; continue; }
       // The other way out in ordinary use, of an editor say, whose Tab indents: Escape, and then Tab.
       await page.keyboard.press('Escape');
+      await page.evaluate(END_PROBE);
       await page.keyboard.press(key);
-      looped = await page.evaluate(() => !!document.activeElement && document.activeElement !== document.body);
+      looped = await page.evaluate(() => !!document.activeElement && document.activeElement !== document.body) && !await endOfPage(page);
       break;
     }
     if (id && id === last) stuck++; else stuck = 0;
@@ -870,9 +874,9 @@ export async function tabWalk(page: Page, limit = 60) {
       if (steps.some((s) => !s.el) || !await heldHere(page, id === last)) break;
       // Held by a script, which may keep a few Tabs for itself, as to take a suggestion or go through a date it draws, and
       // then let focus go. What Tab reached is judged first, as the page stands; then it is a trap if focus has still not
-      // left the page after Tabs enough for twice round every stop and ten beside, those that bring a new cell of a grid
+      // left the page after Tabs enough for twice round every stop and ten beside, the first to each cell a grid has now
       // not counted, nor by Escape and Tab. Nothing is looked at on the way.
-      await page.evaluate(() => { const w = window as any; w.__a11yBack = document.activeElement; w.__a11yCells = new Set(); });
+      await page.evaluate(() => { const w = window as any; w.__a11yBack = document.activeElement; w.__a11yCells = new Set([...document.querySelectorAll('[id]')].map((e) => e.getAttribute('id'))); });
       judged = await stops(page, left);
       await page.evaluate(() => { const e = (window as any).__a11yBack; if (e !== document.activeElement) HTMLElement.prototype.focus.call(e); });
       more = 2 * judged.reachable + 10; last = id; stuck = 0;
