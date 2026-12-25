@@ -651,8 +651,9 @@ export const keyFor = (page: Page, key: string) => (key === 'Tab' ? tabKey(page)
 // focus never left the control during it: a script that prevents the Tab, or refocuses the control as it blurs, is
 // still a trap, as is a held focus anywhere else or in another engine. While a modal dialog is open its last control is
 // the last there is, and any radio of a group ends the page where the group does (UVT-50; not the pack's).
-// WebKit's Tab on macOS comes after the key it is held with, so the probe waits for the Tab itself (UVT-54).
-const END_PROBE = `(() => { window.__a11yTab = null; window.__a11yLeft = false; addEventListener('focusout', () => { window.__a11yLeft = true; }, { capture: true, once: true }); const heard = (e) => { if (e.key !== 'Tab') return; removeEventListener('keydown', heard, true); setTimeout(() => { window.__a11yTab = e.defaultPrevented; }); }; addEventListener('keydown', heard, true); })()`;
+// WebKit's Tab on macOS comes after the key it is held with, so the probe waits for the Tab itself, the browser's own and
+// not one a script makes up (UVT-54).
+const END_PROBE = `(() => { window.__a11yTab = null; window.__a11yLeft = false; addEventListener('focusout', () => { window.__a11yLeft = true; }, { capture: true, once: true }); const heard = (e) => { if (!e.isTrusted || e.key !== 'Tab') return; removeEventListener('keydown', heard, true); setTimeout(() => { window.__a11yTab = e.defaultPrevented; }); }; addEventListener('keydown', heard, true); })()`;
 async function endOfPage(page: Page) {
   if (engineOf(page) !== 'firefox') return false;
   return page.evaluate(async () => {
