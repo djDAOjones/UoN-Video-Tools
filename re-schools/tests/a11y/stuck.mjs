@@ -37,8 +37,14 @@ const PRINTED = 24_000
 /** The kernel counts a thread's processor time in hundredths of a second. */
 const TICK_MS = 10
 
+/** What has been done yet about an open step: its page asked, its line written, its browser's threads read. */
+const UNSEEN = { asked: false, told: false, read: false, number: 0 }
+
+const isLook = (step) => step.location !== undefined && basename(step.location.file) === 'looks.mjs'
+
 export default class Stuck {
   #open = new Map()
+  #last = new Map()
   #steps = new WeakMap()
   #done = []
   #long = 0
@@ -52,35 +58,56 @@ export default class Stuck {
     this.#timer.unref()
   }
 
+  onTestBegin(test, result) {
+    this.#last.set(result, { test, at: Date.now(), what: 'its start' })
+  }
+
   onStepBegin(test, result, step) {
-    if (step.category !== 'pw:api' && step.category !== 'expect') return
     // The looks' own questions are no step of the test's.
-    if (step.location && basename(step.location.file) === 'looks.mjs') return
-    this.#open.set(step, { test, result, at: Date.now(), asked: false, told: false, read: false, number: 0 })
+    if (isLook(step)) return
+    this.#heard(test, result, `"${step.title}" began`)
+    if (step.category !== 'pw:api' && step.category !== 'expect') return
+    this.#open.set(step, { test, result, at: Date.now(), ...UNSEEN })
   }
 
   onStepEnd(test, result, step) {
-    const open = this.#open.get(step)
-    if (open === undefined) return
-    if (open.told)
-      this.#note(`ended after ${step.duration} ms${step.error ? ', failed' : ''}: ${step.title} (${test.title})`)
-    this.#open.delete(step)
-    const steps = this.#steps.get(result) ?? []
-    steps.push(`${step.title} ${step.duration} ms`)
-    if (steps.length > STEPS_KEPT) steps.shift()
-    this.#steps.set(result, steps)
-    if (open.asked) this.#unask(result)
+    if (isLook(step)) return
+    this.#heard(test, result, `"${step.title}"`)
+    if (!this.#open.has(step)) return
+    this.#close(step, step.duration, step.error !== undefined)
+    this.#keep(result, `${step.title} ${step.duration} ms`)
   }
 
   onTestEnd(test, result) {
-    let asked = false
-    for (const [step, open] of this.#open)
-      if (open.result === result) {
-        asked ||= open.asked
-        this.#open.delete(step)
-      }
-    if (asked) this.#unask(result)
+    this.#last.delete(result)
+    for (const [step, open] of this.#open) if (open.result === result) this.#close(step, Date.now() - open.at, true)
     this.#done.push({ at: Date.now(), took: result.duration, title: test.title })
+  }
+
+  // Playwright tells a reporter nothing of a call that only reads, `isChecked`, `isVisible`, `textContent`, and the stop
+  // UVT-58 is for was in one. So a test with no step open, and none begun or ended since, is taken to be in such a call.
+  #heard(test, result, what) {
+    const now = Date.now()
+    for (const [step, open] of this.#open)
+      if (step.isUntold && open.result === result) {
+        this.#close(step, now - open.at, false)
+        this.#keep(result, `(untold) ${now - open.at} ms`)
+      }
+    this.#last.set(result, { test, at: now, what })
+  }
+
+  #keep(result, line) {
+    const steps = this.#steps.get(result) ?? []
+    steps.push(line)
+    if (steps.length > STEPS_KEPT) steps.shift()
+    this.#steps.set(result, steps)
+  }
+
+  #close(step, took, isFailed) {
+    const open = this.#open.get(step)
+    this.#open.delete(step)
+    if (open.told) this.#note(`ended after ${took} ms${isFailed ? ', failed' : ''}: ${step.title} (${open.test.title})`)
+    if (open.asked) this.#unask(open.result)
   }
 
   onEnd() {
@@ -128,6 +155,10 @@ export default class Stuck {
     try {
       // Every open step against one moment, so that nothing done here makes another look long.
       const now = Date.now()
+      const busy = new Set([...this.#open.values()].map((open) => open.result))
+      for (const [result, { test, at, what }] of this.#last)
+        if (!busy.has(result) && now - at >= ASK_MS)
+          this.#open.set({ title: `a call reporters are not told of, or none, after ${what}`, isUntold: true }, { test, result, at, ...UNSEEN })
       const all = [...this.#open]
       for (const [step, open] of all)
         if (!open.asked && now - open.at >= ASK_MS) {
