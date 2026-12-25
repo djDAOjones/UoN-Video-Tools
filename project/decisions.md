@@ -34,6 +34,23 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-58 — The watcher for a stopped test is back, on GitHub too, and no mend is released, as the cause is not proved
+
+**Decision:** RE in Schools' browser tests are watched again, now through a keyboard function's keys and its check, and on Linux by the calls a stopped page waits in, printed in GitHub's log. No mend goes with it and the item stays open. Because the stop did not come back in 11,045 repeats on GitHub's Linux, and a likely cause is not enough (UVT-24).
+**Rationale:** The runs, what they rule out and what they do not are in the item's notes. The watcher as UVT-24 left it would have missed this stop: Playwright tells a reporter nothing of `isChecked`. It only looks: no test waits for it, no key is held for it, and no limit, assertion, error or test is changed; the function still proves the logo unticked at both paces and the description. A look's question could wake a page that waits for any message, so whenever a page was asked anything the log says so, in a run that passed too. Main's deploy went green on its rerun, with nothing changed. Digest rule applied: house-conventions (no test weakened). Codex found that the stack reader could loop for good on a browser that ended as it was read; mended.
+**Assumption:** UVT-58.A1 — a page is asked how it stands once a step has been open 2.5 s, so its answers come inside the shortest wait, 5 s — undo: raise `ASK_MS` in `stuck.mjs`.
+**Assumption:** UVT-58.A2 — while watched, a page notes each key on its console, by a listener that only reads — undo: take the listener out of `reached` in `project.mjs`.
+**Assumption:** UVT-58.A3 — the pack's copied configuration names this tool's reporter, as in UVT-24.A3 — undo: take the name out and delete `stuck.mjs`, `looks.mjs` and `stacks.mjs`.
+**Supersedes:** 2026-12-24 — UVT-24 — The watcher goes after ten gates without a stop; the item waits only for the owner's trial push
+**Deferred:** UVT-58
+
+## 2026-12-25 — UVT-58 — A browser test that stopped for no reason on GitHub is searched for today, ahead of all else
+
+**Decision:** UVT-58 is opened and built today, before any other work: the watcher UVT-24 took out goes back first, then the stop is looked for on GitHub's Linux. Because UVT-24 says a test that stops for no reason again is a new search, UVT-49 that a chance failure is mended at its cause the day it is seen, and main's deploy is red with it.
+**Rationale:** The lead's decision of 2026-12-25, under the owner's standing word in UVT-49. Deploy run 51852151454, on `df32b051`: "keyboard function: untick-a-logo-by-space" had no answer from its page until its 60 s ran out, 304 others passed. Codex read the page of work first and had the watcher put before the mend. Undo: drop the item.
+**Supersedes:** none
+**Deferred:** UVT-58
+
 ## 2026-12-25 — UVT-57 — Stage 1 corrected: a typed time is one number however it is typed, and the shared keep is left as it was
 
 **Decision:** The shared reading of a typed time, `parseTrimTime` in `shared/ui/trim-range-times.ts`, reads `1:40.02` as the number `100.02` is, as RE in Schools' own reading already does on this branch; and the shared keep judges a cut as `main` does, `isFrameStart` withdrawn. Because the keep cannot tell a typed sum from a cut truly inside a frame, and dropped a frame that was rightly kept.
