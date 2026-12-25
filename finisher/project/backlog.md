@@ -70,8 +70,6 @@ No release awaits its Xerte upload (PLAN-6): VH-258's cut, 0.4.3, is on both pag
 
 ### The shared base — the owner's word of 2026-12-24
 
-- [ ] VH-267 — The cross-lane read's Finisher mend: a TSX test outside src/ is run — since 2026-12-25 — (from: PLAN-45, 2026-12-25)
-
 ## Next
 
 After the release.

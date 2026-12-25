@@ -14,10 +14,14 @@
  * A probe is a file only the compiler is told of; nothing is written.
  */
 
+import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
-import { relative, resolve, sep } from 'node:path'
+import { matchesGlob, relative, resolve, sep } from 'node:path'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { configDefaults } from 'vitest/config'
+
+import viteConfig from '../vite.config'
 
 const ROOT = resolve(import.meta.dirname, '..')
 
@@ -138,6 +142,33 @@ describe('the tests project', () => {
     expect(probes).toEqual([[], [], [], [], [], []])
     expect(declarations).toEqual([])
   })
+})
+
+describe('Vitest', () => {
+  const { include = [], exclude = configDefaults.exclude } = viteConfig({ command: 'serve', mode: 'test' }).test ?? {}
+  // Vitest's own matcher stops at a line break in a name, where Node's does not.
+  const runs = (path: string): boolean =>
+    /^.+$/.test(path) &&
+    include.some((glob) => matchesGlob(path, glob)) && !exclude.some((glob) => matchesGlob(path, glob))
+
+  it('runs every test file of this folder and of the shared code it takes', () => {
+    // Git's list, new files too, so no name or folder is passed by but what .gitignore keeps out of a commit.
+    const wanted = ['', '../shared/core/', '../shared/media/'].flatMap((at) => [`${at}*.test.ts`, `${at}*.test.tsx`])
+    const list = ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...wanted]
+    const tests = execFileSync('git', list, { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean)
+    expect(tests).toContain('test/typescript-projects.test.ts')
+    expect(tests).toContain('../shared/core/audio/limiter.test.ts')
+    expect(tests.filter((path) => !runs(path))).toEqual([])
+  })
+
+  // One that passed the type check and never ran would say nothing when it fails (VH-267).
+  it.each(['src', 'test', 'tests', 'tests/a11y', '../shared/core', '../shared/media'])(
+    'would run a new test in %s, with JSX or without, at any depth',
+    (folder) => {
+      const added = ['example.test.ts', 'example.test.tsx', 'a/b/example.test.ts', 'a/b/example.test.tsx']
+      expect(added.map((name) => `${folder}/${name}`).filter((path) => !runs(path))).toEqual([])
+    },
+  )
 })
 
 it('typecheck gives every project to the compiler and to the check that no file is left out', () => {

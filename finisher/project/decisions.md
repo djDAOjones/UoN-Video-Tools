@@ -24,6 +24,15 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-25 — VH-267 — Vitest runs a TSX test outside `src/` as well
+
+**Decision:** The Finisher's Vitest list takes `.test.ts` and `.test.tsx` alike in `test/`, `src/`, `tests/`, `../shared/core/` and `../shared/media/`, and `test/typescript-projects.test.ts` fails on a test file with either ending anywhere else in this folder. Because a failing `test/example.test.tsx` passed the type check and was never run.
+**Rationale:** VH-250's step 9 gave the tests project both endings and the list took the second for `src/` alone; Codex's cross-lane read of 25 December found it (finding 6). The mend only adds: every pattern the list had is still in it, and the same 153 files run before and after, since no file in the added places exists yet. The test reads the list from `vite.config.ts` itself and asks it of the files git lists here, new ones too, not of a project's list, since the type check also follows an import to a file no project names. Only a file git ignores is passed by, and no commit carries one unless it is forced in, when git lists it. The test cannot speak for itself: a list without `test/` would drop this test with the rest, as it would have before. The accessibility pack's own files end `.spec.ts` and stay Playwright's.
+**Assumption:** VH-267.A1 — all of `tests/` is on the list, `tests/a11y/` with it, since the type check can read a test there and Playwright is told its files by name — undo: take its line from `include` in `vite.config.ts` and its two names from the test's folders; a test file put there is then refused.
+**Assumption:** VH-267.A2 — the two shared folders take `.test.tsx` here as well, though the finding names `test/` alone and neither has such a file — undo: give their two lines in `vite.config.ts` back `.test.ts`, and take their names from the test's folders; a `.test.tsx` file there is then refused.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — VH-266 — A time within rounding of the video's end is the end
 
 **Decision:** The trim step takes a typed time up to `TRIM_ROUNDING_SECONDS`, 1e-9, past the video's length as the end itself. The boundaries' source check refuses any mention of Vitest's `importActual` or `importMock` but an outright call with a name written out, and reads every shared file the cruiser finds the Finisher reaches, and `test/`, where neither is allowed at all. Because a correct end was refused, and a forbidden import could pass the gate.
