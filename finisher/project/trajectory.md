@@ -15,6 +15,7 @@
 - VH-263 — the save neither writes to nor removes a file it could not read, so the person's own file is safe there; a file Chrome empties as it is picked is still open, wish VH-263.1 (2026-12-24) — see decisions
 - VH-265 — the accessibility helper's corrections taken from the parent, byte for byte: wrapped links, modal dialogs and radio groups (2026-12-25) — see decisions
 - VH-266 — a correct end time typed with a colon, such as `1:40.02` on a video of 100.02 seconds, is taken; and the boundaries' source check refuses Vitest's own imports in any form but an outright call, and reads the shared files the Finisher reaches as well as `src/` (2026-12-25) — see decisions
+- VH-267 — a test file ending `.test.tsx` outside `src/`, or any test in `tests/a11y/`, is run by the gate as well as type-checked, and a test fails if the two lists part again (2026-12-25) — see decisions
 
 ## Outside the phases — pm-skills 5.1.7, the owner's word of 2026-12-23
 
