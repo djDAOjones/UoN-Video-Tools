@@ -3,7 +3,7 @@
 // counts every control on the page, those an open dialog keeps from being reached among them (wish PLAN-25.1); focus
 // starts on its heading, as it does for a person, which Tab does not stop at. The way in, the way out and what stands
 // behind are proved from the closed page: by the gate's own check of a dialog, and by the journeys here.
-/* global document, window, getComputedStyle, MutationObserver -- in the callbacks page.evaluate runs in the browser */
+/* global document, window, getComputedStyle, OffscreenCanvas, createImageBitmap, fetch, MutationObserver -- in the callbacks page.evaluate runs in the browser */
 const TITLE = 'How the example is made';
 const AFTER = 'After it';
 const MAKE = 'Make another example';
@@ -60,6 +60,42 @@ const cutOf = (page, selector) => page.evaluate(async ([dialog, control]) => {
   return { isOn: document.activeElement === document.querySelector(control), above: Math.max(0, top - r.top), below: Math.max(0, r.bottom - top - element.clientHeight), top: r.top, left: r.left };
 }, [DIALOG, selector]);
 const isWhole = ({ isOn, above, below }) => isOn && above < 0.5 && below < 0.5;
+
+// How much of a focused control's outline is seen: the pixels round and in it that change by 3:1 as focus leaves it, and
+// how many 2.4.13 asks for, a 2 px perimeter of the control (`focusStep` in helpers.ts, which a declaration cannot
+// import). Focus is put back, with nothing scrolled.
+const outlineOf = async (page, selector) => {
+  const box = await page.evaluate(async (control) => {
+    for (let i = 0; i < 2; i += 1) await new Promise((resolve) => { window.requestAnimationFrame(resolve); });
+    const element = document.querySelector(control);
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { isOn: document.activeElement === element, offset: parseFloat(getComputedStyle(element).outlineOffset), x, y, width, height };
+  }, selector);
+  const size = page.viewportSize();
+  const [x, y] = [Math.max(0, Math.floor(box.x) - 6), Math.max(0, Math.floor(box.y) - 6)];
+  const clip = { x, y, width: Math.min(size.width, Math.ceil(box.x + box.width) + 6) - x, height: Math.min(size.height, Math.ceil(box.y + box.height) + 6) - y };
+  const picture = async () => (await page.screenshot({ clip, animations: 'disabled', caret: 'hide', scale: 'css' })).toString('base64');
+  const on = await picture();
+  await page.locator(selector).evaluate((element) => element.blur());
+  const off = await picture();
+  await page.locator(selector).evaluate((element) => element.focus({ preventScroll: true }));
+  const strong = await page.evaluate(async (pictures) => {
+    const [a, b] = await Promise.all(pictures.map(async (base64) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      context.drawImage(image, 0, 0);
+      return context.getImageData(0, 0, image.width, image.height).data;
+    }));
+    const light = (data, i) => [0, 1, 2].map((c) => data[i + c] / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, c) => sum + v * [0.2126, 0.7152, 0.0722][c], 0);
+    let count = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      const [hi, lo] = [light(a, i), light(b, i)].sort((p, q) => q - p);
+      if ((hi + 0.05) / (lo + 0.05) >= 3) count += 1;
+    }
+    return count;
+  }, [on, off]);
+  return { isOn: box.isOn, offset: box.offset, strong, needed: 4 * box.width + 4 * box.height - 16 };
+};
 
 // What is not as the open dialog has it, in words; none where all is well.
 const faults = (page) => page.evaluate(([dialog, heading]) => {
@@ -309,6 +345,55 @@ export const dialog = ({ path, setup, tabKey, focused, says, said, same }) => ({
         expect.soft([byPress, byPressAgain, byKey].map(isWhole), `it opens with its heading whole in view: ${evidence}`).toEqual([true, true, true]);
         expect.soft([pressed.isOn, Math.abs(pressed.top - before.top) < 1, taken.trim()], `a pressed field stays under the pointer: ${evidence}`).toEqual([true, true, 'Week']);
         expect.soft([fromAbove, next, fromBelow].map(isWhole), `a field Tab comes to is whole in view: ${evidence}`).toEqual([true, true, true]);
+      },
+    },
+    {
+      // In a window that leaves the dialog 210 px to show: a field and a filled button as tall as that, one with a little
+      // room and one with just enough, each reached by Tab from above and from below, and pressed and then typed at, when
+      // the browser shows its focus with no new focus event. Each has enough of its outline seen: 2.4.13's 2 px perimeter,
+      // changed by 3:1, counted from the screen's own pixels; inside where there is no room and outside where there is. In
+      // light, in dark and in forced colours. The controls are put in here, since the proof page has none so tall.
+      name: 'page-kit-dialog-outline-in-view',
+      method: 'keyboard',
+      rows: ['2.4.3'],
+      run: async ({ page, open, record, expect }) => {
+        await page.setViewportSize({ width: 320, height: 244 });
+        await open('page-kit-dialog');
+        await page.locator(OPENER).press('Enter');
+        const shown = await page.locator(DIALOG).evaluate((element) => element.clientHeight);
+        const put = (kind, height) => page.evaluate(([heading, button, what, tall]) => {
+          document.querySelector('#a-tall-control')?.remove();
+          // The button is the dialog's own filled one again, its classes and so its colours.
+          const control = what === 'field' ? document.createElement('textarea') : document.querySelector(button).cloneNode(true);
+          control.id = 'a-tall-control';
+          control.style.cssText = `display: block; box-sizing: border-box; block-size: ${tall}px; max-block-size: none; inline-size: 100%; margin: 0`;
+          document.querySelector(heading).after(control);
+          document.querySelector(heading).focus();
+        }, [HEADING, MAKE_BUTTON, kind, height]);
+        const seen = [];
+        for (const media of [{ colorScheme: 'light' }, { colorScheme: 'dark' }, { colorScheme: 'light', forcedColors: 'active' }]) {
+          await page.emulateMedia(media);
+          for (const kind of ['field', 'button']) for (const height of [210, 204, 200]) {
+            const at = { ...media, kind, height };
+            await put(kind, height);
+            await page.keyboard.press(tabKey(page));
+            seen.push({ ...at, by: 'Tab from above', ...(await outlineOf(page, '#a-tall-control')) });
+            await page.locator(FIELD).focus();
+            await page.keyboard.press(`Shift+${tabKey(page)}`);
+            seen.push({ ...at, by: 'Tab from below', ...(await outlineOf(page, '#a-tall-control')) });
+            await put(kind, height);
+            await page.locator('#a-tall-control').click();
+            // Safari leaves focus off a button that is pressed.
+            if (!(await page.locator('#a-tall-control').evaluate((element) => element === document.activeElement))) continue;
+            await page.keyboard.press('a');
+            seen.push({ ...at, by: 'a press, then a key', ...(await outlineOf(page, '#a-tall-control')) });
+          }
+        }
+        const evidence = JSON.stringify({ shown, seen });
+        record('2.4.3', seen.every(({ isOn }) => isOn), `Tab goes to each tall control, and back: ${evidence}`);
+        expect(shown, `the dialog shows 210 px: ${evidence}`).toBe(210);
+        expect.soft(seen.filter(({ isOn, strong, needed }) => !isOn || strong < needed), 'enough of each tall control\'s focus outline is seen').toEqual([]);
+        expect.soft(seen.filter(({ height, offset }) => (height === 200 ? offset <= 0 : offset >= 0)), 'the outline is inside where there is no room, and outside where there is').toEqual([]);
       },
     },
     {
