@@ -353,7 +353,7 @@ describe('how far a handle may go', () => {
   })
 
   it('leaves a part no shorter than the shortest keep by the last digit of a number', () => {
-    // 4.1 − 1.1 is 2.9999999999999996, which the Finisher's worker refuses as under three seconds.
+    // 4.1 − 1.1 is 2.9999999999999996, which the Finisher's worker refused as under three seconds until UVT-53.
     expect(4.1 - 1.1).toBeLessThan(3)
     for (let tenths = 0; tenths <= 1270; tenths += 1) {
       const at = tenths / 10

@@ -90,7 +90,8 @@ describe('normaliseKeptRange', () => {
         normaliseKeptRange({ startSeconds, endSeconds }, 4000, LIMITS)
         return false
       } catch (cause) {
-        return cause instanceof KeptRangeError && cause.reason === 'too-short'
+        if (cause instanceof KeptRangeError && cause.reason === 'too-short') return true
+        throw cause
       }
     }
     const wrong: number[] = []
