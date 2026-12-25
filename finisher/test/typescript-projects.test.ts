@@ -147,14 +147,23 @@ describe('Vitest', () => {
   const runs = (path: string): boolean =>
     include.some((glob) => matchesGlob(path, glob)) && !exclude.some((glob) => matchesGlob(path, glob))
 
-  it('runs every test file the tests project reads', () => {
-    const tests = project('tsconfig.test.json').fileNames.map(named).filter((path) => /\.test\.tsx?$/.test(path))
+  it('runs every test file of this folder and of the shared code it takes', () => {
+    // Left out: what .gitignore names (installed, built, archived, the owner's media) and the dot folders.
+    const ours = readdirSync(ROOT, { withFileTypes: true }).filter(
+      ({ name }) => !/^(\.|dist(-|$)|(node_modules|build|release|_archive|samples)$)/.test(name),
+    )
+    const beside = ours.filter((entry) => !entry.isDirectory()).map(({ name }) => name)
+    const folders = ours.filter((entry) => entry.isDirectory()).map(({ name }) => name)
+    const tests = [...beside, ...[...folders, '../shared/core', '../shared/media'].flatMap(under)].filter((path) =>
+      /\.test\.tsx?$/.test(path),
+    )
     expect(tests).toContain('test/typescript-projects.test.ts')
+    expect(tests).toContain('../shared/core/audio/limiter.test.ts')
     expect(tests.filter((path) => !runs(path))).toEqual([])
   })
 
-  // A test that passes the type check and never runs would say nothing when it fails (VH-267).
-  it.each(['src', 'test', 'tests/a11y', '../shared/core', '../shared/media'])(
+  // One that passed the type check and never ran would say nothing when it fails (VH-267).
+  it.each(['src', 'test', 'tests', 'tests/a11y', '../shared/core', '../shared/media'])(
     'would run a new test in %s, with JSX or without, at any depth',
     (folder) => {
       const added = ['example.test.ts', 'example.test.tsx', 'a/b/example.test.ts', 'a/b/example.test.tsx']
