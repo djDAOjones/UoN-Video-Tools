@@ -201,15 +201,12 @@ const ratio = (fg, bg) => {
 // Each state opens the page in one colour scheme, as the system asks for it, and proves the page is drawn in that
 // scheme before anything is measured, as Name Graphics' do: the page matches the scheme's media query, and its ground
 // is lighter than its text in light and darker in dark (shared/brand/uon/tokens.css); with colours forced, the
-// browser's own system colours stand as the proof.
+// browser's own system colours stand as the proof. It is one look with no clock of its own, as theirs is (UVT-51): the
+// browser answers `emulateMedia` once the scheme is set, so a limit timed only how soon a busy Mac let the page answer.
 const scheme = async (page, colorScheme) => {
   await page.emulateMedia({ colorScheme })
-  await page.waitForFunction(
-    (s) => matchMedia(`(prefers-color-scheme: ${s})`).matches,
-    colorScheme,
-    { timeout: 5_000 },
-  )
-  const { color, ground, forced, system } = await page.evaluate(() => {
+  const { matches, color, ground, forced, system } = await page.evaluate((s) => {
+    const matches = matchMedia(`(prefers-color-scheme: ${s})`).matches
     const body = getComputedStyle(document.body)
     const forced = matchMedia('(forced-colors: active)').matches
     let system = null
@@ -222,8 +219,9 @@ const scheme = async (page, colorScheme) => {
       system = { text: c.color, canvas: c.backgroundColor }
       probe.remove()
     }
-    return { color: body.color, ground: body.backgroundColor, forced, system }
-  })
+    return { matches, color: body.color, ground: body.backgroundColor, forced, system }
+  }, colorScheme)
+  if (!matches) throw new Error(`the page does not match the ${colorScheme} scheme it was given`)
   const luminance = (c) =>
     (
       /^rgba?\(([^)]+)\)$/
