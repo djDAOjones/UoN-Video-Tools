@@ -187,6 +187,17 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         1,
       ],
       [
+        'a radio group whose arrows move the choice in another form, of the same name',
+        `<div onkeydown="if (event.key.startsWith('Arrow')) {
+          event.preventDefault()
+          const next = this.querySelector('input:not(:checked)')
+          next.focus()
+          next.click()
+        }"><form>${radios('g', 'a')}</form><form>${radios('g', 'a')}</form></div>`,
+        0,
+        2,
+      ],
+      [
         'a radio group whose arrows stop once its second option is chosen',
         `<div onkeydown="if ((this.querySelector('input').checked ? /Arrow(Up|Left)/ : /Arrow(Down|Right)/).test(event.key)) event.preventDefault()">
         ${radios('g', 'a')}</div>`,
@@ -231,6 +242,7 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
 
     it('leaves each radio group on the option it had', async () => {
       await walk(`${radios('g', 'b')}${radios('h')}`)
+      assert.equal(await page.evaluate('document.activeElement.type'), 'radio')
       assert.equal(await page.locator('input:checked').count(), 1)
       assert.equal(await page.locator('label:nth-of-type(2) input').isChecked(), true)
     })

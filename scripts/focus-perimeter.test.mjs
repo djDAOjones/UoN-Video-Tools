@@ -210,10 +210,11 @@ for (const tool of TOOLS) {
         const [step] = await steps(helper.focusStep, `${NARROW} ${last}`, `<p>${KEPT}</p>`)
         assert.equal(step.lines.length, 3)
         assert.ok(step.strong > 0)
-        assert.ok(Math.abs(step.perimeter - apart(step)) < 1, `${step.perimeter} of ${apart(step)}`)
-        // Never less than the standard's other measure, the box of its words and the space between on a single line.
+        // Never less than the standard's shorter measure, the box of its words and the space between on a single line, and
+        // never more than its lines' own outline.
         const words = step.lines.reduce((sum, l) => sum + l.width, 0)
-        assert.ok(step.perimeter > band(words + step.lines[0].width / 5, step.lines[0].height))
+        assert.ok(step.perimeter >= band(words + step.lines[0].width / 5, step.lines[0].height) - 1)
+        assert.ok(step.perimeter <= apart(step), `${step.perimeter} of ${apart(step)}`)
         assert.equal(step.strong >= step.perimeter, whole, `${step.strong} of ${step.perimeter} px`)
         assert.equal(await page.evaluate('document.adoptedStyleSheets.length'), 0)
       })
@@ -226,7 +227,7 @@ for (const tool of TOOLS) {
         `<p><span style="display: inline-block; inline-size: 510px"></span><a href="#x" style="white-space: normal !important"><span>one</span> <span>two</span><br><span>three</span></a></p>`,
       )
       assert.ok(step.lines.length > 1)
-      assert.ok(Math.abs(step.perimeter - apart(step)) < 1)
+      assert.ok(step.perimeter <= apart(step))
       assert.ok(step.perimeter < band(step.width, step.height) / 2)
       assert.ok(step.strong >= step.perimeter, `${step.strong} of ${step.perimeter} px`)
     })
@@ -248,7 +249,7 @@ for (const tool of TOOLS) {
         // Their box is a little shorter than the one line: the space between them is lost where they part.
         assert.equal(step.lines.length, 2)
         assert.ok(band(step.width, step.height) < band(single.width, single.height))
-        const asked = own ? apart(step) : band(single.width, single.height)
+        const asked = band(single.width, single.height)
         assert.ok(Math.abs(step.perimeter - asked) < 1, `${step.perimeter} for ${asked}`)
         assert.ok(step.perimeter > band(single.width, single.height) - 1)
         assert.ok(step.strong < step.perimeter, `${step.strong} of ${step.perimeter} px`)
@@ -311,6 +312,44 @@ for (const tool of TOOLS) {
         `${step.perimeter} px`,
       )
       assert.ok(step.strong >= step.perimeter, `${step.strong} of ${step.perimeter} px`)
+    })
+
+    it('passes a bar under every word of a text link kept wrapped, enough for it on one line', async () => {
+      const bars = 'a:focus span { box-shadow: 0 5px #000; }'
+      const link =
+        '<p><a href="#x" style="white-space: normal !important"><span>View</span> <span>your</span> <span>saved</span> <span>video</span></a></p>'
+      const [step] = await steps(
+        helper.focusStep,
+        `p { inline-size: 60px; font: 16px/28px monospace; } ${bars}`,
+        link,
+      )
+      const [single] = await steps(
+        helper.focusStep,
+        `p { font: 16px/28px monospace; } ${bars}`,
+        link,
+      )
+      assert.equal(step.lines.length, 4)
+      assert.ok(
+        Math.abs(step.perimeter - band(single.width, single.height)) < 1,
+        `${step.perimeter} px`,
+      )
+      assert.ok(step.perimeter < apart(step))
+    })
+
+    it('asks a link kept wrapped with a badge set beside its text for the box round it, as it did', async () => {
+      const [step] = await steps(
+        helper.focusStep,
+        `p { inline-size: 156px; font: 16px/64px sans-serif; } span { position: relative; padding-left: 60px; }
+        b { position: absolute; bottom: 0; left: 0; inline-size: 54px; line-height: 40px; background: #ccc; }
+        a:focus b { outline: 3px solid #000; }`,
+        '<p>See also <a href="#x" style="white-space: normal !important">Download <span>guide<b>PDF</b></span></a></p>',
+      )
+      assert.ok(step.lines.length > 1)
+      assert.equal(step.perimeter, band(step.width, step.height))
+      assert.ok(
+        step.strong > 0 && step.strong < step.perimeter,
+        `${step.strong} of ${step.perimeter} px`,
+      )
     })
 
     it('asks a link kept wrapped with a badge its style sheet writes for the box round it, as it did', async () => {

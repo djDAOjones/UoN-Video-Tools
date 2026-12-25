@@ -560,8 +560,10 @@ export async function focusStep(page: Page) {
       return sealed(c, display) ? [{ c, box: true }] : [{ c, box: false }, ...inside(c)];
     });
     const parts = () => inside(e).filter(({ c }) => getComputedStyle(c).visibility !== 'hidden').flatMap(({ c }) => [...c.getClientRects()]).filter((l) => l.width > 0 && l.height > 0);
-    // Whether it is text alone: no picture or box, and nothing a style sheet draws in it by ::before or ::after.
-    const text = () => !inside(e).some(({ box: b }) => b) && ![e, ...e.querySelectorAll('*')].some((c) => ['::before', '::after'].some((part) => !/^(none|normal)$/.test(getComputedStyle(c, part).content)));
+    // Whether it is text alone, all of it in the lines: no picture or box, nothing taken out of them, and nothing a style
+    // sheet writes in it by ::before or ::after.
+    const text = () => [...e.querySelectorAll('*')].every((c) => { const { display, position } = getComputedStyle(c); return display === 'none' || (!sealed(c, display) && position !== 'absolute' && position !== 'fixed'); })
+      && ![e, ...e.querySelectorAll('*')].some((c) => ['::before', '::after'].some((part) => !/^(none|normal)$/.test(getComputedStyle(c, part).content)));
     Object.assign(window, { __a11yParts: parts, __a11yText: text });
     const all = [r, ...getComputedStyle(e).display === 'inline' && e.getClientRects().length > 1 ? parts() : []];
     const left = Math.min(...all.map((l) => l.x)), top = Math.min(...all.map((l) => l.y));
@@ -612,11 +614,18 @@ export async function focusStep(page: Page) {
       document.adoptedStyleSheets = sheets;
     }
     // Still several boxes. Outside columns, boxes level with each other are parts of one line, as where two directions of
-    // text meet, and it never wrapped; else a style of its own keeps it wrapped, and its lines
-    // alone are the measure if it is text alone; what else it holds may not be measured whole, so it is asked for its box.
+    // text meet, and it never wrapped. Else a style of its own keeps it wrapped: if it is more than text alone it may not
+    // be measured whole, so it is asked for the box round it.
     const [first] = lines, across = style.writingMode === 'horizontal-tb';
     const level = !columns && lines.every((l) => (across ? l.y === first.y && l.h === first.h : l.x === first.x && l.w === first.w));
-    return level || !(window as any).__a11yText() ? null : { lines: [...lines, ...held], single: null };
+    if (level || !(window as any).__a11yText()) return null;
+    // Text alone: its single line is no longer than its lines end to end with a space at each break, the widest it has.
+    // That is left out, and its lines' outline is the measure, where spaces are kept as typed or larger text stands out.
+    const all = [e, ...e.querySelectorAll('*')].map((c) => getComputedStyle(c)), pen = document.createElement('canvas').getContext('2d')!;
+    const spaces = all.map((c) => { pen.font = c.font; return c.font && c.whiteSpaceCollapse === 'collapse' ? pen.measureText(' ').width + Math.max(0, parseFloat(c.wordSpacing) || 0) + Math.max(0, parseFloat(c.letterSpacing) || 0) : NaN; });
+    const long = lines.reduce((sum, l) => sum + (across ? l.w : l.h), 0) + (lines.length - 1) * Math.max(...spaces), deep = Math.max(...lines.map((l) => (across ? l.h : l.w)));
+    const flush = held.every((l) => lines.some((o) => l.x >= o.x - 0.1 && l.y >= o.y - 0.1 && l.x + l.w <= o.x + o.w + 0.1 && l.y + l.h <= o.y + o.h + 0.1));
+    return { lines: [...lines, ...held], single: flush && !Number.isNaN(long) ? (across ? { w: long, h: deep } : { w: deep, h: long }) : null };
   });
   await page.evaluate(() => { (window as any).__a11yRefocus.focus({ preventScroll: true }); });
   const { changed, strong } = await changedPixels(page, clip, plain, focused);
@@ -686,6 +695,7 @@ async function stops(page: Page, left: boolean) {
     // The groups Tab reached, for the arrows: where Tab stopped in each, and the options the arrows have reached.
     const options = w.__a11yOptions = (e: HTMLInputElement) => [...document.querySelectorAll<HTMLInputElement>('input[type=radio]:not([disabled])')].filter((o) => o.name === e.name && o.form === e.form && o.getClientRects().length && getComputedStyle(o).visibility !== 'hidden');
     w.__a11yNamed = named;
+    w.__a11yOn = [...document.querySelectorAll<HTMLInputElement>('input[type=radio]:checked')];
     w.__a11yRadios = taken.filter(([e]) => named(e)).map((from) => ({ from, met: new Set((from as HTMLInputElement[]).map((e) => options(e).indexOf(e))) }));
     // A step that opened another page left its record behind: null, and the steps are counted instead.
     return { reachable: all.size, reached: took ? taken.length : null, radios: w.__a11yRadios.map((g: { from: HTMLInputElement[] }) => options(g.from[0]).length) as number[] };
@@ -693,14 +703,14 @@ async function stops(page: Page, left: boolean) {
   let kept = 0;
   for (const [i, size] of radios.entries()) {
     // The arrows are pressed as a person would, each in turn, until every option of the group has had focus.
-    let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.on = (window as any).__a11yOptions(g.from[0]).find((o: HTMLInputElement) => o.checked); if (g.met.size < (window as any).__a11yOptions(g.from[0]).length) g.from[0].focus(); return g.met.size as number; }, i);
+    let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.form = g.from[0].form; g.bare = !(window as any).__a11yOn.some((o: HTMLInputElement) => o.name === g.from[0].name && o.form === g.form); if (g.met.size < (window as any).__a11yOptions(g.from[0]).length) g.from[0].focus(); return g.met.size as number; }, i);
     for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) for (let k = 0; k < size && met < size; k++) {
       await page.keyboard.press(key);
-      met = await page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n], at = document.activeElement; if (w.__a11yNamed(at) && (at as HTMLInputElement).name === g.from[0].name) g.met.add(w.__a11yOptions(at).indexOf(at)); return g.met.size as number; }, i);
+      met = await page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n], at = document.activeElement; if (w.__a11yNamed(at) && (at as HTMLInputElement).name === g.from[0].name && (at as HTMLInputElement).form === g.form) g.met.add(w.__a11yOptions(at).indexOf(at)); return g.met.size as number; }, i);
     }
     if (met < size) kept++;
-    // The option it began on is chosen again; a group that began with none is left with none.
-    await page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n]; if (g.on?.isConnected) { if (!g.on.checked) g.on.click(); } else if (!g.on) for (const o of w.__a11yOptions(g.from[0])) o.checked = false; }, i);
+    // Each option that was chosen on the page is chosen again; a group that began with none is left with none.
+    await page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n]; for (const o of w.__a11yOn) if (o.isConnected && !o.checked) o.click(); if (g.bare) for (const o of w.__a11yOptions(g.from[0])) o.checked = false; }, i);
   }
   return { reachable, reached: reached === null ? null : reached - kept };
 }
