@@ -48,6 +48,7 @@
 ### The gate's speed — the owner's word of 2026-12-23
 
 - [!] UVT-24 — The gate made faster: RE in Schools' 305 accessibility tests, 12 of the gate's 19 minutes on CI, run side by side, no test deleted or skipped — since 2026-12-23 — (from: PLAN-19, 2026-12-23) — blocked: the owner's trial push of `owner-UVT-24-1` (PLAN-26)
+- [ ] UVT-55 — RE in Schools' accessibility tests take a route off while the page may still be asking for its files, the cause of Name Graphics' chance failure (VNG-25): shown or ruled out here, and mended at its cause, no limit raised — since 2026-12-25 — (from: VNG-25, 2026-12-25)
 
 ### The repository's history — the owner's word of 2026-12-12 — CLOSED 2026-12-17
 

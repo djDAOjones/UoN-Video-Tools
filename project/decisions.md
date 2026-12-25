@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-55 — RE in Schools' tests that take a route off are looked at today, before UVT-53's last stage
+
+**Decision:** UVT-55 is opened today and built ahead of UVT-53's stage 3. Because RE in Schools' accessibility tests take a Playwright route off, the act VNG-25 proved can lose a page's request by chance in Name Graphics, and a chance failure is mended at its cause the day it is seen.
+**Rationale:** The lead's decision of 2026-12-25, 10:52, grade B in `decision-log.md`, under PLAN-45. The code has the shape, in `re-schools/tests/a11y/project.mjs`: `page.unrouteAll` in a state's setup, and `page.unroute` in the journey by keyboard. RE in Schools' tests have stopped by chance before with no cause found (2026-12-24, UVT-24). Whether the fault can happen there is the item's first question. Undo: build UVT-53's stage 3 first.
+**Supersedes:** none
+**Deferred:** UVT-55
+
 ## 2026-12-25 — UVT-54 — Codex's cross-lane read becomes three items, one for each ledger
 
 **Decision:** The seven faults and three record slips Codex found, reading everything landed from 7fce1de1 to 97150be8 as one change, are UVT-54 here, VNG-24 in Name Graphics and VH-267 in the Finisher, built one at a time after UVT-53. Because each ledger owns its own files, and none of the faults can be met by a person today.
