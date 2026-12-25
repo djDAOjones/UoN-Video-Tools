@@ -107,6 +107,9 @@ test('a parent folder written in percent codes is still a parent folder, as Node
   for (const specifier of [`${address}/shared/%2e%2e/finisher/a.mjs`, ` ${address.replace('file:', 'FILE:')}/finisher/a.mjs`])
     assert.deepEqual(crossing(at('shared/brand/packs.mjs'), specifier), toFinisher, specifier)
   assert.equal(crossing(at('shared/brand/packs.mjs'), `${address}/shared/i18n/csv.ts`), null)
+  // The checkout's own folders in their other case, which a Mac's disk takes for the same.
+  const swapped = pathToFileURL(ROOT.replace(/[a-z]/gi, (c) => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()))).href
+  assert.deepEqual(crossing(at('shared/brand/packs.mjs'), `${swapped}/shared/%2e%2e/finisher/a.mjs`), toFinisher)
 })
 
 test("a glob's pattern is judged by the folder it starts from (UVT-53)", () => {
@@ -185,6 +188,14 @@ test("the root's lint reads what Vitest's own imports name: a probe fails, and p
     assert.ok((await probe(`${line}\n`, core)).includes('uvt/boundaries'), line)
   await allowed("export const a = await vi.importActual<object>('./redact')", core)
   await allowed("export const a = vi['fn']()", core)
+  // An alias stands for a folder this rule is not told of, so a way up out of it is refused, coded or not, by an import too.
+  for (const line of [
+    "export const a = await vi.importActual('@brand/../../../finisher/scripts/verdict.mjs')",
+    "export const a = await vi.importMock('@brand/%2e%2e/../../finisher/scripts/verdict.mjs')",
+    "export const a = await import('@brand/../../../finisher/scripts/verdict.mjs')",
+  ])
+    await refused(line, 'shared/ui/progress-bar.test.tsx')
+  await allowed("export const a = await vi.importActual('@brand/styles')", 'shared/ui/progress-bar.test.tsx')
   await allowed("export const a = await vi.importActual('react')", 'shared/ui/progress-bar.test.tsx')
 })
 

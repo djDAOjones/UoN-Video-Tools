@@ -30,10 +30,11 @@ export const SHARED = 'shared'
 
 /** The area an absolute path falls in: a tool's folder, `shared`, `root`, or `outside` the repository. */
 export function areaOf(absolutePath) {
-  const rel = relative(ROOT, absolutePath)
+  // In one case, since a Mac's disk, and a glob told to, take `Finisher` for `finisher`.
+  const rel = relative(ROOT.toLowerCase(), absolutePath.toLowerCase())
   if (rel === '') return 'root'
   if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return 'outside'
-  const top = rel.split(sep)[0].toLowerCase() // a Mac's disk, and a glob told to, take `Finisher` for `finisher`
+  const top = rel.split(sep)[0]
   if (TOOLS.includes(top)) return top
   return top === SHARED ? SHARED : 'root'
 }
@@ -65,6 +66,10 @@ function crossingTo(from, absolutePath) {
   return null
 }
 
+/** Whether a specifier goes up out of an alias, `@brand/../…`, whose folder a tool's Vite settings know and this rule does not. */
+const climbsFromAlias = (specifier) =>
+  !/^[./]/.test(specifier) && !isAddress(specifier) && /(^|[/\\])(\.|%2e){2}([/\\?#]|%2f|%5c|$)/i.test(specifier)
+
 /** Why an import from `fromFile` of `specifier` crosses a boundary, or null when it may. */
 export function crossing(fromFile, specifier) {
   if (typeof specifier !== 'string') return null
@@ -87,7 +92,7 @@ export function globCrossing(fromFile, pattern) {
   if (from !== SHARED && !TOOLS.includes(from)) return null // held to nothing by an import either
   if (typeof pattern !== 'string') return 'unread'
   if (pattern.startsWith('!')) return null // it only takes files away
-  if (!pattern.startsWith('.')) return /^[/*]|(^|\/)\.\.(\/|$)/.test(pattern) ? 'unread' : null // else an alias
+  if (!pattern.startsWith('.')) return /^[/*]/.test(pattern) || climbsFromAlias(pattern) ? 'unread' : null // else an alias
   const reach = resolve(dirname(fromFile), pattern)
   const top = relative(ROOT, reach).split(sep)[0]
   if (/["'|]/.test(pattern) || top === '..' || !PLAIN_NAME.test(top)) return 'unread'
@@ -127,6 +132,7 @@ const rule = {
       core: "'{{specifier}}' is outside shared/core/, which imports nothing outside itself, neither React nor Carbon; only its tests may import Vitest (UVT-25). Pass the value in as an argument, or put the code in another folder of shared/.",
       unread:
         'shared/core/ imports nothing outside itself (UVT-25), and this import names no one file the rule can check: name each file, or pass the loader in as an argument.',
+      alias: "'{{specifier}}' goes up out of an alias, so the folder it reaches cannot be read here: write the path from this file, starting with './' or '../' (D9, the parent's rules).",
       glob: "this glob may reach a tool's folder, or its reach cannot be read here: shared/ imports from no tool, and no tool imports from another (D9, the parent's rules). Write each pattern out as text that starts with './' or '../' and names its folder, inside the repository and with no quote or `|`, and give no `base`.",
       vitest:
         "Vitest's own import is checked as any other (UVT-53): call it outright, `vi.importActual('./file')`, with the file's name written out.",
@@ -148,6 +154,8 @@ const rule = {
         context.report({ node, messageId: 'crossing', data: { specifier: value, ...found } })
       else if (leavesCore(file, value))
         context.report({ node, messageId: 'core', data: { specifier: value } })
+      else if (typeof value === 'string' && climbsFromAlias(value) && areaOf(file) !== 'root')
+        context.report({ node, messageId: 'alias', data: { specifier: value } })
     }
     // In the core an import must be readable here: a file name worked out as the page runs, or Vite's
     // `import.meta.glob`, whose reach its options and the build's root decide, is refused whatever it names.
