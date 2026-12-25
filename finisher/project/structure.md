@@ -1,10 +1,10 @@
 # Structure — UoN Video Finisher
 
-<!-- Written by hand on 2026-11-26 (VH-226) in tools/structure.mjs's form: below the repository's root that tool finds no `.git` of its own and walks the folder without the ignores, so it would count `samples/`, `release/` and `_archive/`. Counted with `git ls-files -co --exclude-standard -- finisher/`, its skip list applied (dot files and folders, `project/`, `node_modules/`, `dist/`). Directory counts include descendants; ./ counts root files only. Recounted `./` and the `src/` tree on 2026-12-24 (VH-250 step 3), `src/` and `src/i18n/` again the same day (VH-261), and `src/`, `src/audio/`, `src/media/` and `test/` for step 4. `src/`, its `adapters/`, `config/`, `core/` and `media/`, and `test/` recounted for step 5. Recounted `src/`, `src/adapters/` and `src/media/` for VH-250 step 6a, and `src/`, `src/config/`, `src/core/`, `src/media/` and `src/workers/` for 6b; the `src/` tree for step 7. -->
+<!-- Written by hand on 2026-11-26 (VH-226) in tools/structure.mjs's form: below the repository's root that tool finds no `.git` of its own and walks the folder without the ignores, so it would count `samples/`, `release/` and `_archive/`. Counted with `git ls-files -co --exclude-standard -- finisher/`, its skip list applied (dot files and folders, `project/`, `node_modules/`, `dist/`). Directory counts include descendants; ./ counts root files only. Recounted `./` and the `src/` tree on 2026-12-24 (VH-250 step 3), `src/` and `src/i18n/` again the same day (VH-261), and `src/`, `src/audio/`, `src/media/` and `test/` for step 4. `src/`, its `adapters/`, `config/`, `core/` and `media/`, and `test/` recounted for step 5. Recounted `src/`, `src/adapters/` and `src/media/` for VH-250 step 6a, and `src/`, `src/config/`, `src/core/`, `src/media/` and `src/workers/` for 6b; the `src/` tree for step 7. `./` and `test/` recounted for step 9. -->
 
 | Path | Files | Role |
 | --- | --- | --- |
-| `./` | 30 | the app shell (`index.html`), spike pages, Vite, TypeScript (including `tsconfig.core.json`), ESLint and lint configs, the app pack's boundaries and Knip configs (`.dependency-cruiser.cjs`, `knip.json`, the first in the gate since VH-250's step 8, the second from its step 10), the contract (`AGENTS.md`, `CLAUDE.md`), `package.json` (the install is the root's) and the rulebooks `UI-STANDARDS.md` and `DEV-INFRASTRUCTURE.md` |
+| `./` | 32 | the app shell (`index.html`), spike pages, Vite, TypeScript (`tsconfig.json` and the core, app and tests projects), ESLint and lint configs, the app pack's boundaries and Knip configs (`.dependency-cruiser.cjs`, `knip.json`, the first in the gate since VH-250's step 8, the second from its step 10), the contract (`AGENTS.md`, `CLAUDE.md`), `package.json` (the install is the root's) and the rulebooks `UI-STANDARDS.md` and `DEV-INFRASTRUCTURE.md` |
 | `docs/` | 5 | the specification set — protected; docs/01-specification.md is authoritative, docs/02-technical-rationale.md the settled why, docs/03-open-decisions.md the human questions |
 | `pm_skills/` | 37 | the frozen canon 4.9.2 record and framework copy, pinned by `project/migration/inventory.json`; never edited (`project/history.md`) |
 | `pm_skills/integrations/` | 6 | canon workflows, frozen |
@@ -37,7 +37,7 @@
 | `src/spike/` | 14 | maintainer probes, dev-only |
 | `src/styles/` | 1 | `src/styles/app.css`; the brand's tokens are `../shared/brand/uon/`, the Carbon tokens `../shared/styles/` |
 | `src/ui/` | 35 | what draws and drives the page: panels, the notification, the static words' binder, focus and scroll helpers; the React shell `src/ui/App.tsx` and its Carbon theme `src/ui/theme.scss` (VH-250), served by no page until VH-251 |
-| `test/` | 12 | the Vitest suite, the core project's and the boundaries' tests among it |
+| `test/` | 13 | the Vitest suite, the TypeScript projects' and the boundaries' tests among it |
 | `test/ebu3341/` | 2 | the EBU Tech 3341 acceptance harness — protected, never weakened |
 | `tools/` | 15 | pm-skills 5.0.3's tools, the release's bytes |
 | `verbs/` | 9 | pm-skills 5.0.3's verbs, the release's bytes |

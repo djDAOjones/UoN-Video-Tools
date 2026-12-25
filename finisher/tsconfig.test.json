@@ -1,0 +1,31 @@
+// The tests project (VH-250 step 9): test/, the tests and test helpers beside
+// the code, the scripts' declarations, vite.config.ts, which configures the
+// tests and runs in Node, and any file this folder writes in tests/a11y/
+// beside the accessibility pack's copied harness (whose eight TypeScript files
+// are tests/a11y/tsconfig.json's); on the root's tests layer. The two
+// declaration files are named because no import reaches them: they hold the
+// names Vite puts in at build time, __EDITION__ among them.
+{
+  "extends": ["../tsconfig.test.json", "../tsconfig.erasable.json"],
+  "include": [
+    "test",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/test-helpers",
+    "src/vite-env.d.ts",
+    "src/config/edition-define.d.ts",
+    "scripts/*.d.mts",
+    "tests/a11y",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "tests/a11y/adaptation.spec.ts",
+    "tests/a11y/helpers.ts",
+    "tests/a11y/journeys.spec.ts",
+    "tests/a11y/keyboard.spec.ts",
+    "tests/a11y/known-bad/known-bad.spec.ts",
+    "tests/a11y/playwright.config.ts",
+    "tests/a11y/sample.spec.ts",
+    "tests/a11y/states.spec.ts"
+  ]
+}
