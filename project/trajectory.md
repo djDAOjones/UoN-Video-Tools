@@ -28,8 +28,9 @@
 - UVT-38 — the kit's checkbox, the system's own box with its help and its reason for a lock tied to it; and `Choice` with a line under each option, a colour swatch and a locked state, as buttons, each only when asked for (2026-12-24) — see decisions
 - UVT-40 — the kit's text area and select, the browser's own controls in Carbon's styles, each described by its help, its problem or its lock's reason and by every id it is given; and `TextField` with its help kept beside its problem, or locked with a reason, only when asked for (2026-12-24) — see decisions
 - UVT-43 — the kit's file picker, the browser's own input in a box that takes a dropped file or says beside it, aloud, why not, the reason gone when its cause is; and a file dropped elsewhere no longer replaces the page (2026-12-24) — see decisions
-- UVT-44 — the kit's trim range, two of the browser's own range inputs above and below one bar, each whole where they meet, saying its time in words and kept its own side of the other by key, by mouse and by finger; with the Finisher's general trim routines beside it (2026-12-24) — see decisions
 - UVT-39 — the page kit's progress bar, the browser's own, named and described by its tool's words with none of its own, its edge and fill at 3:1 and its shape kept with colours forced (2026-12-24) — see decisions
+- UVT-41 — the page kit's opening panel, which the page's address opens and brings the reader to, and its help tip, a "?" whose text opens beneath it and is read out; and `messageParts`, which cuts a message at its placeholders (2026-12-24) — see decisions
+- UVT-44 — the kit's trim range, two of the browser's own range inputs above and below one bar, each whole where they meet, saying its time in words and kept its own side of the other by key, by mouse and by finger; with the Finisher's general trim routines beside it (2026-12-24) — see decisions
 - UVT-49 — the file picker's keyboard check no longer fails by chance on Linux: it presses only once the page has the request to hand its chooser over; the picker itself was sound (2026-12-24) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26
@@ -80,9 +81,11 @@
 - REFRESH-504 — the project runs pm-skills 5.0.4, canon's tag v5.0.4 at 71967d6: the version stamp and two verbs replaced as a set (control and orchestrate made to last past a compaction), none of the project's own, tools/jsdoc-ratchet.mjs and tests/a11y/tsconfig.json kept by decision, no pack, hook or setting, no signed file touched, by pull request (2026-12-02) — see decisions
 
 ## Outside the phases — the Finisher's editions on the preview
+
 - UVT-10 — the preview builds the Finisher's staff and student editions, each in its own folder with its title checked before the upload, and the placeholder lobby links both; the owner's Xerte addresses and answers recorded, PLAN-11.2 retired; five Codex-reviewed steps (2026-12-01) — see decisions
 
 ## Phase 11 — The full pm-skills stack, both tools rebuilt on it — the owner's word of 2026-11-26
+
 - UVT-7 — the stack's foundation at the root, five Codex-reviewed steps: the model policy and Codex hooks written by hand; Set 1 exact at the one install, one playwright-core, Node ^22.19.0 || ^24.0.0 || >=26.0.0; the base configs offered, none switched on, an entry check; the pack tools' reach, a link script and a JSDoc runner, a way round each app-pack config; `node_modules` in OneDrive by exception and the signed lines rewritten, the Carbon rule stated once (2026-11-27) — see decisions
 - UVT-8 — the root's packs, five Codex-reviewed steps: the accessibility pack at extended depth, AAA, its lobby a TSX page rendered at build time, 42 rows checked; JSDoc over the scripts, a guarded ratchet at 12; CI running the whole gate with Chromium; the architecture record (2026-11-27) — see decisions
 

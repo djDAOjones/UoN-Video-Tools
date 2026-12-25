@@ -1,3 +1,76 @@
-// Help tip: its styles, for `ui/help-tip.tsx` (UVT-41). Empty until it is built.
+// Help tip: its styles, for `ui/help-tip.tsx` (UVT-41), from the Finisher's "?" and its text (`src/styles/app.css` at
+// `ca50fd31`, its VH-184 and VH-217). They load nothing of Carbon's. Include `styles` after `page.scss`'s `base`.
+
+/// What is explained with the "?" beside it, and the text beneath both.
 @mixin styles {
+  .help-tip-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-04);
+  }
+
+  .help-tip-beside {
+    min-inline-size: 0;
+  }
+
+  .help-tip-beside > p {
+    margin: 0;
+  }
+
+  // A square at the target's size, edged as an unchosen button of a choice is.
+  .help-tip-button {
+    flex: none;
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
+    margin: 0;
+    padding: 0;
+    border: var(--border-width) solid var(--interactive);
+    background: transparent;
+    color: var(--interactive);
+    font: inherit;
+    font-size: var(--type-body-compact);
+    font-weight: var(--type-weight-emphasis);
+    cursor: pointer;
+  }
+
+  // Open, it is filled as a chosen one is. The text beneath says the same without colour.
+  .help-tip-button[aria-expanded='true'] {
+    background: var(--interactive);
+    color: var(--text-on-interactive);
+  }
+
+  .help-tip-button:hover {
+    border-color: var(--interactive-hover);
+    background: var(--interactive-hover);
+    color: var(--text-on-interactive);
+  }
+
+  .help-tip-button:active {
+    border-color: var(--interactive-active);
+    background: var(--interactive-active);
+    color: var(--text-on-interactive);
+  }
+
+  // Help and not a notice: a hairline box in the neutral edge, with no rail. Never wider than its lines need.
+  .help-tip-text {
+    max-inline-size: calc(var(--measure) + 2 * (var(--spacing-05) + var(--border-width)));
+    margin-block-start: var(--spacing-04);
+    padding: var(--spacing-04) var(--spacing-05);
+    border: var(--border-width) solid var(--border-subtle);
+    background: var(--layer-02);
+    font-size: var(--type-body-compact);
+  }
+
+  .help-tip-text p {
+    margin: 0 0 var(--paragraph-spacing);
+  }
+
+  .help-tip-text p:last-child {
+    margin-block-end: 0;
+  }
+
+  // As in an opening panel: a link that runs over two lines keeps a whole outline on each (2.4.13).
+  .help-tip-text a:focus-visible {
+    outline-offset: 0 !important;
+  }
 }
