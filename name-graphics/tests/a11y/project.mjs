@@ -322,10 +322,13 @@ const ratio = (fg, bg) => {
 // CanvasText on Canvas as the engine resolves them, whichever is lighter. Firefox keeps its light system colours in
 // the dark scheme (the owner's first extended run, 2026-11-30); Chromium's follow the scheme; WebKit's emulation
 // leaves the page's own colours, which must then be the scheme's.
+// All of it is one look, with no clock of its own (VNG-22): the browser answers `emulateMedia` once the scheme is set,
+// so the first look is the answer, and a page that does not match fails at once. A limit here timed only how soon a
+// busy Mac let the page answer.
 const scheme = (colorScheme) => async ({ page }) => {
   await page.emulateMedia({ colorScheme });
-  await page.waitForFunction((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches, colorScheme, { timeout: READY_MILLISECONDS });
-  const { color, ground, forced, system } = await page.evaluate(() => {
+  const { matches, color, ground, forced, system } = await page.evaluate((s) => {
+    const matches = matchMedia(`(prefers-color-scheme: ${s})`).matches;
     const body = getComputedStyle(document.body);
     const forced = matchMedia('(forced-colors: active)').matches;
     let system = null;
@@ -339,8 +342,9 @@ const scheme = (colorScheme) => async ({ page }) => {
       system = { text: c.color, canvas: c.backgroundColor };
       probe.remove();
     }
-    return { color: body.color, ground: body.backgroundColor, forced, system };
-  });
+    return { matches, color: body.color, ground: body.backgroundColor, forced, system };
+  }, colorScheme);
+  if (!matches) throw new Error(`the page does not match the ${colorScheme} scheme it was given`);
   const luminance = (c) => (/^rgba?\(([^)]+)\)$/.exec(c)?.[1].split(/[ ,/]+/).slice(0, 3).map(Number) ?? []).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
   const drawn = (luminance(ground) > luminance(color)) === (colorScheme === 'light') || (forced && color === system?.text && ground === system?.canvas);
   if (ratio(color, ground) === 0 || !drawn) throw new Error(`the page is not drawn in the ${colorScheme} scheme${forced ? ` nor in the forced system colours, ${system?.text} on ${system?.canvas}` : ''}: text ${color} on ${ground}`);
