@@ -19,6 +19,14 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-25 — VNG-17 — The brand packs are read from `../shared/brand/`, and this tool keeps no copy
+
+**Decision:** Vite, the page, the checks and the tests read the packs, their reader and the type of a style from `../shared/brand/`; `brands/`, `scripts/brand-packs.mjs`, `test/pack-tokens.ts` and `src/core/graphic-style.ts` are gone. Both builds look and work as before. Because the owner's "yes to all" of 2026-12-24 (the parent's PLAN-20 and PLAN-23) lets the packs move, each proved unchanged.
+**Rationale:** The University's logo, Lora and its licence are byte for byte the files this folder had, so the protected assets moved and did not change. The tests of the packs went with them (the parent's UVT-28) and run in this gate too, from `../shared/brand/`; three of the University style's stay here, in `test/pack-styles.test.ts`, since they test this tool's drawing, fade and offer. The better-wording address is held to the Finisher's by the parent's `scripts/shared-brand.test.mjs`, in the root's gate. The core and the adapters may now reach one file outside `src/`, the style's type, which itself imports nothing; the Finisher's core reaches `shared/core/` the same way. The signed rules still name `brands/<id>/`: their new wording waits alone on `owner-VNG-17-1` for the owner to land, and until then `brands/README.md` stays as a pointer, since the rules send a reader there.
+**Assumption:** VNG-17.A1 — `.dependency-cruiser.cjs` lets the core and adapters read `../shared/brand/graphic-style.ts` and nothing else in `shared/` — undo: move the type into `shared/core/` and allow that folder.
+**Supersedes:** none
+**Deferred:** VNG-17
+
 ## 2026-12-24 — VNG-21 — The focus check measures a wrapped link as the parent's does
 
 **Decision:** `tests/a11y/helpers.ts` takes the parent's correction of what 2.4.13 asks of a link over several lines, byte for byte. Because the owner's "Yes, correct the test" of 2026-12-24 is for all four copies.
