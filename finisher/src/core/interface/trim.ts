@@ -21,6 +21,7 @@ import {
   TRIM_KEY_STEP_SECONDS,
   TRIM_PAGE_STEP_FRACTION,
   TRIM_PAGE_STEP_SECONDS,
+  TRIM_ROUNDING_SECONDS,
   TRIM_TIME_DECIMAL_POINT,
   TRIM_TIME_FOLD,
   TRIM_TIME_FULL_STOPS,
@@ -124,13 +125,16 @@ export function trimFieldValue(
 ): { readonly seconds: number } | { readonly problem: TrimProblem } {
   const seconds = parseTrimTime(text)
   if (seconds === null) return { problem: { kind: 'not-a-time', which } }
-  if (seconds <= durationSeconds) return { seconds }
+  // Within the rounding of the sums, a time is the end: 1:40.02 is read as
+  // 60 + 40.02, 100.02000000000001, and was refused on a video of 100.02 s; and
+  // a length worked out from a file's own clock can fall as far short (VH-266).
+  if (seconds <= durationSeconds + TRIM_ROUNDING_SECONDS) return { seconds: Math.min(seconds, durationSeconds) }
   // The one exception: the end exactly as the fields show it, rounded to a
   // tenth, which can read later than the video really runs — a 130.46 s
   // video's end reads "2:10.5". Typing back what the page showed is the end;
   // any other time past it is refused (Codex review).
   const shownEnd = parseTrimTime(formatTrimTime(durationSeconds))
-  if (shownEnd !== null && Math.abs(seconds - shownEnd) < 1e-9) return { seconds: durationSeconds }
+  if (shownEnd !== null && Math.abs(seconds - shownEnd) < TRIM_ROUNDING_SECONDS) return { seconds: durationSeconds }
   return { problem: { kind: 'after-end', which, durationSeconds } }
 }
 
