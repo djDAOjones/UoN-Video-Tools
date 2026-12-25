@@ -153,14 +153,14 @@ const cutsOf = (text: string): string[] => {
 function overOf(text: string, fits: (start: string) => boolean): string {
   const characters = cutsOf(text)
   const startOf = (length: number): string => characters.slice(0, length).join('')
-  const firstSeen = characters.findIndex(isSeen)
-  /** Each break: where the word before it ends, and where what is said of the words after it starts; a space alone is in neither. */
-  const breaks = characters.flatMap((character, index) => {
-    if (index < firstSeen) return []
+  /** Each space: where the word before it ends, and where what is said of the words after it starts; a space alone is in neither. */
+  const spaces = characters.flatMap((character, index) => {
     if (character === ' ') return [{ end: index, next: index + 1 }]
     if (character.startsWith(' ')) return [{ end: index, next: index }]
     return character.includes(' ') ? [{ end: index + 1, next: index + 1 }] : []
   })
+  const firstSeen = characters.findIndex(isSeen)
+  const breaks = spaces.filter(({ end }) => end > firstSeen)
   const words = mostThatFits(breaks.length, (many) => fits(startOf(breaks[many - 1]?.end ?? 0)))
   const next = breaks[words - 1]?.next
   if (next !== undefined) return characters.slice(next).join('')

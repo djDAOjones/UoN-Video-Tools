@@ -214,7 +214,7 @@ describe('text too long for the style', () => {
     expect(fit(`Jo Bell \u0600 ${wide}`)).toMatchObject({ problems: [{ over: wide }] })
     // Codex's cases: a direction mark after such a space is the next word's; and what cannot be seen is no first word.
     expect(fit(`Jo Bell\u0600 \u200eعلي-${wide}`)).toMatchObject({ problems: [{ over: `\u200eعلي-${wide}` }] })
-    for (const space of [' ', ' \u200d']) expect(fit(`\u200b${space}${wide}MM`)).toMatchObject({ problems: [{ over: 'MMMM' }] })
+    for (const space of [' ', ' \u200d', ' \u0301']) expect(fit(`\u200b${space}${wide}MM`)).toMatchObject({ problems: [{ over: 'MMMM' }] })
   })
 
   it('fits to the last pixel either way a row runs', () => {
