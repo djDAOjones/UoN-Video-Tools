@@ -143,12 +143,16 @@ describe('the help tip’s accessibility checks', () => {
   })
   after(() => served?.close())
 
-  /** A button that is pressed takes no focus, and what had it loses it, as in Safari. */
-  const NO_FOCUS = `addEventListener('mousedown', (e) => {
+  /** The page's own script keeps focus from a button that is pressed, and takes it from what had it. */
+  const KEPT_OFF = `addEventListener('mousedown', (e) => {
     if (e.defaultPrevented || !e.target.closest('button')) return
     e.preventDefault()
     document.activeElement.blur()
   })`
+  /** The browser gives it none, as Safari: the same, but no script is seen to have done it. */
+  const NO_FOCUS = KEPT_OFF.replace('e.preventDefault()', "e.preventDefault(); Object.defineProperty(e, 'defaultPrevented', { value: false })")
+  /** A button takes focus as it is pressed, and its page throws it away at the click. */
+  const THROWN = `addEventListener('click', (e) => { if (e.detail) e.target.closest('button')?.blur() }, true)`
   /** Focus goes to the page's field, whichever button is pressed. */
   const ELSEWHERE = `addEventListener('mousedown', (e) => {
     if (!e.target.closest('button')) return
@@ -235,6 +239,16 @@ describe('the help tip’s accessibility checks', () => {
     it(`pass one in ${as.engine} on a Mac, where it need not`, async () => {
       assert.deepEqual(await ask(NO_FOCUS, as), { byPointer: [true, true], failed: [] })
     })
+    for (const [what, script] of [
+      ['that takes focus and has it thrown away', THROWN],
+      ['whose page keeps focus from it', KEPT_OFF],
+    ]) {
+      it(`refuse one in ${as.engine} on a Mac ${what}`, async () => {
+        const { byPointer, failed } = await ask(script, as)
+        assert.deepEqual(byPointer, [false, false])
+        assert.ok(failed.includes(KEPT), failed.join(', '))
+      })
+    }
     it(`refuse one in ${as.engine} on a Mac that sends focus to another control`, async () => {
       const { byPointer, failed } = await ask(ELSEWHERE, as)
       assert.deepEqual(byPointer, [false, false])

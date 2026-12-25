@@ -1,6 +1,6 @@
 // The help tip's declarations (UVT-41), which page-kit.mjs joins to its own: shared/gallery/parts/help-tip.tsx, both
 // tips closed, and each open, in each scheme.
-/* global document, window, getComputedStyle, matchMedia -- in the callbacks page.evaluate runs in the browser */
+/* global document, window, Element, getComputedStyle, matchMedia -- in the callbacks page.evaluate runs in the browser */
 import { measure } from './mends.mjs';
 
 const TIPS = {
@@ -61,9 +61,23 @@ const read = (page) => page.evaluate((tips) => {
   return { open: open[0] ?? null, on: !e || e === document.body ? null : (e.getAttribute('aria-label') ?? (e.labels?.[0] ?? e).textContent.trim()), said: document.querySelector('.gallery-status').textContent };
 }, TIPS);
 
-// Where focus may be once the pointer has pressed the button of this name: on it. In Safari and Firefox on a Mac alone, a
-// button that is pressed need not take it (shared/ui/dialog.tsx), so there it may be nowhere too, and never elsewhere.
-const onByPress = (page, name) => (process.platform === 'darwin' && ['webkit', 'firefox'].includes(page.context().browser()?.browserType().name()) ? [name, null] : [name]);
+// Watches the button of this selector from before the pointer presses it, for `onByPress`: whether it has had focus, and
+// each press on it.
+const watch = (page, selector) => page.evaluate((selector) => {
+  const isIt = (e) => e instanceof Element && e.matches(selector);
+  const seen = { focused: isIt(document.activeElement), presses: [] };
+  window.addEventListener('focus', (event) => { seen.focused ||= isIt(event.target); }, true);
+  for (const type of ['pointerdown', 'mousedown']) window.addEventListener(type, (event) => { if (event.target.closest?.(selector)) seen.presses.push(event); }, true);
+  window.helpTipPress = seen;
+}, selector);
+// Where focus may be once the pointer has pressed the watched button, of this name: on it. In Safari and Firefox on a Mac
+// alone, a button that is pressed need not take it (shared/ui/dialog.tsx), so there it may be nowhere too, never
+// elsewhere; but only where the button has had none at all, and no script kept it off by preventing the press.
+const onByPress = async (page, name) => {
+  const isMac = process.platform === 'darwin' && ['webkit', 'firefox'].includes(page.context().browser()?.browserType().name());
+  const isNeverGiven = isMac && await page.evaluate(() => { const { focused, presses } = window.helpTipPress; return !focused && presses.length > 0 && !presses.some((e) => e.defaultPrevented); });
+  return isNeverGiven ? [name, null] : [name];
+};
 
 // The most characters on a line of an open tip, had it a paragraph as long as any (1.4.8). The section's own are short:
 // the pack's check takes a closed tip's paragraph, which has no lines, for one line of all its characters.
@@ -148,12 +162,13 @@ const openAndShut = (tip) => ({
   name: `open ${TIPS[tip].name} and shut it again by its button`,
   run: async ({ page }) => {
     const seen = [];
+    await watch(page, button(tip));
     if ((await read(page)).open === tip) await page.locator(button(tip)).click();
     for (let i = 0; i < 2; i += 1) {
       await page.locator(button(tip)).click();
-      seen.push(await read(page));
+      seen.push({ ...(await read(page)), due: await onByPress(page, TIPS[tip].name) });
     }
-    return seen[0].open === tip && seen[1].open === null && seen.every((s) => onByPress(page, TIPS[tip].name).includes(s.on));
+    return seen[0].open === tip && seen[1].open === null && seen.every((s) => s.due.includes(s.on));
   },
 });
 // What stands under an open tip moves up as the tip closes: a press on it must reach it all the same.
@@ -253,8 +268,9 @@ export const helpTip = ({ path, setup, toTop, same }) => ({
         await fresh();
         const save = await page.locator(SAVE).boundingBox();
         await page.mouse.move(save.x + save.width / 2, save.y + save.height / 2);
+        await watch(page, SAVE);
         await page.mouse.down();
-        const held = await see('a press held on another control', ['format', onByPress(page, 'Save the example')]);
+        const held = await see('a press held on another control', ['format', await onByPress(page, 'Save the example')]);
         await page.keyboard.press('Escape');
         // Where the press gave the control no focus, there is none to leave there, and the "?" has it.
         await see('Escape on another control', [null, held === null ? name : 'Save the example']);
@@ -266,9 +282,10 @@ export const helpTip = ({ path, setup, toTop, same }) => ({
         // focus either, as every button in Safari, and one that became a drag.
         await fresh();
         await page.locator(SAVE).evaluate((e) => e.addEventListener('click', (event) => event.stopPropagation()));
+        await watch(page, SAVE);
         await page.locator(SAVE).click();
         await page.waitForFunction((id) => document.querySelector(id).hidden, words, { timeout: 2_000 }).catch(() => {});
-        await see('a press kept from the page', [null, onByPress(page, 'Save the example')]);
+        await see('a press kept from the page', [null, await onByPress(page, 'Save the example')]);
         await fresh();
         await page.locator(SAVE).evaluate((e) => { e.addEventListener('mousedown', (event) => event.preventDefault()); e.addEventListener('click', (event) => event.stopPropagation()); });
         await page.locator(SAVE).click();
