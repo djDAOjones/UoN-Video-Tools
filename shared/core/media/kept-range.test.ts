@@ -295,6 +295,17 @@ describe('a cut typed as minutes and seconds, on frames (UVT-57)', () => {
     expect(snapKeptRangeToFrames(range, frame(719_998), null).startSeconds).toBe(frame(719_998).timestampSeconds)
   })
 
+  it('leaves a cut set from the keyboard alone, a unit of the last place inside a frame (Codex)', () => {
+    // A hundredth of a video of 18,000.0000000005 s, added to 4:40:00 and taken from 4:46:00.
+    const page = 18000.0000000005 / 100
+    const at: FrameSpan = { timestampSeconds: 16980, durationSeconds: 0.02 }
+    expect(16800 + page).toBeGreaterThan(16980)
+    expect(snappedEnd(16800 + page, at)).toBe(16980.02)
+    const start = 17160 - page
+    expect(start).toBeLessThan(16980)
+    expect(snapKeptRangeToFrames({ startSeconds: start, endSeconds: 17000 }, at, null).startSeconds).toBe(start)
+  })
+
   it('cuts the sound where the picture ends, so both keep the same moment', () => {
     // Sound from 99.63 s: 390 ms of it kept, as with an end typed 100.02, not 410 ms.
     const range = snapKeptRangeToFrames({ startSeconds: 0, endSeconds: typed(1, 40.02) }, null, FRAME)

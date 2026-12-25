@@ -133,7 +133,7 @@ export interface FrameSpan {
   readonly durationSeconds: number
 }
 
-/** The decimals a typed time is read to when its rounding is undone: billionths, {@link TIME_ROUNDING_SECONDS}. */
+/** The decimals a typed time is read to when its sum is undone: billionths, as {@link TIME_ROUNDING_SECONDS}. */
 const TYPED_TIME_DECIMALS = 9
 
 /**
@@ -141,20 +141,19 @@ const TYPED_TIME_DECIMALS = 9
  * in adding its minutes to its seconds (UVT-57). `1:40.02` is read as
  * 60 + 40.02, 100.02000000000001, a hair after the frame that starts at 100.02.
  *
- * The hair is undone, not allowed for: the cut is read again as the decimal it
- * was typed as, and must then be the frame's start to the last digit, as the
- * same time typed in seconds would be. Any allowance, however small, would take
- * in a frame that starts truly that near to a cut inside it (Codex). The sum is
- * out by half a unit in its last place, its seconds and the frame's start by at
- * most half each, so by one unit once rounded: at most `Number.EPSILON` of the
- * time. A decimal further off than that is not what was typed.
+ * The sum is undone, not allowed for: the decimal nearest the cut is added up
+ * again as a parser adds it, and only a cut that is that very sum is taken as
+ * the decimal, which must then be the frame's start to the last digit. Any
+ * allowance, however small, would take in a cut truly inside a frame and as
+ * near to its start, typed or set from the keyboard (Codex).
  */
 function isFrameStart(cutSeconds: number, frame: FrameSpan): boolean {
-  const typedSeconds = Number(cutSeconds.toFixed(TYPED_TIME_DECIMALS))
-  return (
-    typedSeconds === frame.timestampSeconds &&
-    Math.abs(typedSeconds - cutSeconds) <= Number.EPSILON * cutSeconds
-  )
+  const decimal = cutSeconds.toFixed(TYPED_TIME_DECIMALS)
+  if (Number(decimal) !== frame.timestampSeconds) return false
+  const fraction = decimal.slice(-TYPED_TIME_DECIMALS)
+  const wholeSeconds = Number(decimal.slice(0, -(TYPED_TIME_DECIMALS + 1)))
+  const secondsPastMinute = wholeSeconds % 60
+  return wholeSeconds - secondsPastMinute + Number(`${secondsPastMinute}.${fraction}`) === cutSeconds
 }
 
 /**
