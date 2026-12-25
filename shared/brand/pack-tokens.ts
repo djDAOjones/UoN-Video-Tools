@@ -18,15 +18,44 @@ const read = (path: string) =>
     // Comments out, so a hex value mentioned in prose is never parsed as one.
     .replace(/\/\*[\s\S]*?\*\//g, '')
 
-/** Pulls custom properties out of one rule's declarations, the last of which may go without its semicolon. */
-function parseBlock(source: string): Record<string, string> {
-  const tokens: Record<string, string> = {}
-  for (const match of source.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+)(?:;|$)/g)) {
-    const [, name, value] = match
-    if (name && value) tokens[name] = value.trim()
+/**
+ * A rule's declarations as CSS bounds them: each ends at a semicolon outside
+ * quotes and brackets, or with the rule. Refused, never dropped, where a name
+ * is not in plain letters, digits and hyphens: `--text\2d primary` is
+ * `--text-primary` to a browser, which would draw what no pair here measures.
+ */
+function declarationsIn(body: string): Array<{ name: string; value: string }> {
+  const ends: number[] = []
+  // What closes each quote or bracket still open, the innermost last. A line's end inside quotes closes them for CSS.
+  const open: string[] = []
+  const unclosed = () => new Error('a rule holds quotes or brackets that do not close')
+  for (let index = 0; index < body.length; index++) {
+    const char = body.charAt(index)
+    const closer = open.at(-1)
+    if (char === '\\') index++
+    else if (char === closer) open.pop()
+    else if (closer === '"' || closer === "'") {
+      if (/[\n\r\f]/.test(char)) throw unclosed()
+    } else if (char === '"' || char === "'") open.push(char)
+    else if (char === '(') open.push(')')
+    else if (char === '[') open.push(']')
+    else if (char === ')' || char === ']') throw unclosed()
+    else if (char === ';' && open.length === 0) ends.push(index)
   }
-  return tokens
+  if (open.length > 0) throw unclosed()
+  return [...ends, body.length]
+    .map((end, which) => body.slice(which === 0 ? 0 : ends[which - 1]! + 1, end).trim())
+    .filter((declaration) => declaration !== '')
+    .map((declaration) => {
+      const [, name, value] = /^(--[a-z0-9-]+|-?[a-z][a-z0-9-]*)\s*:([\s\S]*)$/i.exec(declaration) ?? []
+      if (name === undefined || value === undefined) throw new Error(`"${declaration}" has a name this reader cannot read`)
+      return { name, value: value.trim() }
+    })
 }
+
+/** The custom properties one rule declares, the last of a name's as it wins. */
+const parseBlock = (body: string): Record<string, string> =>
+  Object.fromEntries(declarationsIn(body).flatMap(({ name, value }) => (name.startsWith('--') ? [[name, value]] : [])))
 
 /** A pack's tokens resolved in its three contexts, with the shared ones under them. */
 export interface PackTokens {
@@ -163,12 +192,7 @@ function computedValue(tokens: Record<string, string>, name: string): string {
 const FACE_DESCRIPTORS = ['font-family', 'font-style', 'font-weight', 'font-display', 'src', 'unicode-range']
 
 /** The property names a rule's body declares, custom or not. */
-function declarationNames(body: string): string[] {
-  return body
-    .split(';')
-    .map((declaration) => /^\s*(-{0,2}[a-z][a-z0-9-]*)\s*:/i.exec(declaration)?.[1] ?? '')
-    .filter((name) => name !== '')
-}
+const declarationNames = (body: string) => declarationsIn(body).map(({ name }) => name)
 
 /** The pack `id`'s tokens, read from its two stylesheets after the shared Carbon tokens. */
 export function packTokens(id: string): PackTokens {
@@ -184,7 +208,7 @@ export function resolve(
 ): string {
   const value = tokens[name]
   if (value === undefined) throw new Error(`missing token ${name}`)
-  const reference = /^var\((--[a-z0-9-]+)\)$/.exec(value)?.[1]
+  const reference = /^var\(\s*(--[a-z0-9-]+)\s*\)$/.exec(value)?.[1]
   if (!reference) return value
   if (seen.has(reference)) throw new Error(`circular token ${name}`)
   return resolve(tokens, reference, seen.add(name))

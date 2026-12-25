@@ -248,6 +248,40 @@ describe('reading a pack’s tokens', () => {
     for (const band of bands) expect(() => tokensOf(`${rest}\n${band}`), band).toThrow('holds a space that CSS reads as part of a name')
   })
 
+  it('refuses a declaration whose name it cannot read, in every rule, never dropping it unseen (UVT-53, C1)', () => {
+    const sheet = ({ root = '', dark = '', band = '', zh = '', face = '' }) =>
+      `:root { --t: #000; ${root} }\n@media (prefers-color-scheme: dark) { :root { --t: #fff; ${dark} } }\n.on-brand { --t: #fff; ${band} }\n:lang(zh) { --font-body: Arial; ${zh} }\n@font-face { font-family: X; ${face} }`
+    expect(() => tokensOf(sheet({}))).not.toThrow()
+    // `\2d ` is a hyphen to CSS, so a browser reads `--text-primary`; the others are a name in other characters, one
+    // part of which could be taken for a token's, and no declaration at all.
+    for (const unread of ['--text\\2d primary: var(--layer-00);', '--x_--t: #111;', '--é--t: #111;', 'oops;', '--t #111']) {
+      for (const rule of ['root', 'dark', 'band', 'zh', 'face']) {
+        expect(() => tokensOf(sheet({ [rule]: unread })), `${unread} in ${rule}`).toThrow('a name this reader cannot read')
+      }
+    }
+  })
+
+  it('ends a declaration where CSS does, never inside quotes or brackets, and refuses either left open (UVT-53, C1)', () => {
+    const rest = '@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
+    const { light } = tokensOf(`:root { --t: #000; --a: "x;--t: #111"; --b: url(data:x;--t:#222); --c: 'it\\'s;--t: #333' }\n${rest}`)
+    expect(light).toEqual({ '--t': '#000', '--a': '"x;--t: #111"', '--b': 'url(data:x;--t:#222)', '--c': "'it\\'s;--t: #333'" })
+    expect(() => tokensOf(`${rest}\n:root { --t: #000; }\n@font-face { src: url(data:font/woff2;base64,AAAA) format('woff2'); }`)).not.toThrow()
+    for (const open of ['--a: "x; --t: #111;', '--a: calc(1px; --t: #111;', '--a: 1px); --t: #111;', '--a: (]; --t: #111;)', '--a: "x\n; --t: #111;"']) {
+      expect(() => tokensOf(`:root { --t: #000; ${open} }\n${rest}`), open).toThrow('quotes or brackets that do not close')
+    }
+  })
+
+  it('reads a token set to nothing as set, as CSS does (UVT-53, C1)', () => {
+    const { light } = tokensOf(':root { --t: #000; --t:; }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }')
+    expect(resolve(light, '--t')).toBe('')
+  })
+
+  it('follows a reference with spaces inside its brackets (UVT-53, C2)', () => {
+    const css = ':root { --ink: #161616; --t: var( --ink ); --u: var(\n    --t\n  ); }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
+    const { light, band } = tokensOf(css)
+    expect([resolve(light, '--t'), resolve(light, '--u'), resolve(band, '--u')]).toEqual(['#161616', '#161616', '#161616'])
+  })
+
   it('refuses a stylesheet without exactly one dark query and one band rule', () => {
     expect(() => tokensOf(':root { --a: #000; } .on-brand { --a: #fff; }')).toThrow('0 rules for @media (prefers-color-scheme: dark), not 1')
   })

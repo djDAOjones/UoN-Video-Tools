@@ -34,6 +34,15 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-53 — Stage 2: a dialog's tall control draws its focus outline inside, and the packs' reader refuses a name it cannot read
+
+**Decision:** Where the kit's dialog has no room for the focus outline above and below a control, the outline is drawn inside it. The packs' reader ends each declaration where CSS does, refuses one whose name it cannot read, and follows `var( --x )`. Because the dialog's edge cut the outline below what 2.4.13 asks, and a pack could recolour a page unmeasured.
+**Rationale:** Codex's audit of 25 December, B2, C1 and C2. Measured in Chromium at 320 by 244 px, where the dialog shows 210: a field of 210 px showed 1,260 px of outline where 1,840 are asked for, and one of 204 px, 1,776 of 1,816; the journey `page-kit-dialog-outline-in-view` holds both, and a filled button of each height. `ui/dialog.tsx` marks such a control as it takes focus, by key or by press, and its styles draw the outline within the border, with a ring of the dialog's ground inside that, so it shows on a button of the outline's own colour. In the reader, `--text\2d primary` is `--text-primary` to a browser and was dropped unseen; a semicolon inside quotes or brackets no longer ends a declaration, either left open is refused, and a token set to nothing is read as set. No pack on `main` had any of these. Digest rules applied: wcag-2.2-aaa 2.4.13; house-conventions, a shared module's tests beside it.
+**Assumption:** UVT-53.A2 — the mark is set as a control takes focus, not again if the window or the control changes size while it has focus — undo: watch both with a `ResizeObserver` in `shared/ui/dialog.tsx`.
+**Assumption:** UVT-53.A3 — a readable name is plain letters, digits and hyphens; a pack that wants another character in one is refused — undo: widen the pattern in `declarationsIn` in `shared/brand/pack-tokens.ts`.
+**Supersedes:** none
+**Deferred:** UVT-53
+
 ## 2026-12-25 — UVT-53 — Stage 1: the shared trim allows for rounding, at the video's end and at the shortest keep
 
 **Decision:** In `shared/`, a typed time up to 1e-9 s past the video's length counts as the length, and a cut that falls up to 1e-9 s short of the shortest keep is long enough. Because a correct end, `1:40.02` on a video of 100.02 seconds, and a cut of exactly three seconds, from 1.1 to 4.1, were refused.

@@ -14,6 +14,9 @@ import { Button, Heading, Section } from '@carbon/react'
 import { useId, useLayoutEffect, useRef, type FocusEvent, type ReactNode, type RefObject, type SyntheticEvent } from 'react'
 import { flushSync } from 'react-dom'
 
+/** Marks a control whose focus outline is drawn inside it, for `styles/parts/dialog.scss`. */
+const OUTLINE_INSIDE = 'data-outline-inside'
+
 /** What the dialog shows, and who opened it. */
 export interface DialogProps {
   readonly isOpen: boolean
@@ -85,14 +88,20 @@ export function Dialog({ isOpen, title, children, actions, closeLabel, opener, o
    * Brings all of a control into view as it takes focus by key: in a short window Safari shows a field's words and
    * leaves its edges cut (2.4.12). Never under a press, which would then miss what it was aimed at. Moved by what is
    * cut and by its own scroll margin, or as much of that as fits: the browser's `scrollIntoView` counts the whole
-   * margin, and so cuts a control nearly as tall as the dialog. A taller one is left to the browser.
+   * margin, and so cuts a control nearly as tall as the dialog. A taller one is left to the browser. Where the dialog
+   * has no room for the focus outline above and below a control, by key or by press, the control is marked for its
+   * styles to draw it inside (2.4.13).
    */
   const focused = ({ target, currentTarget }: FocusEvent<HTMLDialogElement>) => {
-    if (isPressing.current || !target.matches(':focus-visible')) return
     const control = target.getBoundingClientRect()
+    const spare = (currentTarget.clientHeight - control.height) / 2
+    // Unmarked first, so what is read is the outline it would have outside.
+    target.removeAttribute(OUTLINE_INSIDE)
+    const { outlineWidth, outlineOffset } = getComputedStyle(target)
+    if (spare < parseFloat(outlineWidth) + parseFloat(outlineOffset)) target.setAttribute(OUTLINE_INSIDE, '')
+    if (isPressing.current || !target.matches(':focus-visible')) return
     const top = currentTarget.getBoundingClientRect().top + currentTarget.clientTop
     const bottom = top + currentTarget.clientHeight
-    const spare = (currentTarget.clientHeight - control.height) / 2
     if (spare < 0) return
     const room = Math.min(spare, parseFloat(getComputedStyle(target).scrollMarginBlockStart) || 0)
     if (control.top - room < top) currentTarget.scrollTop += control.top - room - top
