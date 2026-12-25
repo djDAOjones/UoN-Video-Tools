@@ -11,6 +11,7 @@ export interface FrameReading {
   readonly faint: number
   readonly bar: Rgba
   readonly barApart: number
+  readonly barWorst: Rgba
   readonly barLeast: number
   readonly word: Rgba
   readonly words: number
@@ -33,6 +34,7 @@ export interface ReadingPlaces {
   readonly middleTolerance: number
 }
 export function readFrame(pixels: ArrayLike<number>, width: number, rows: readonly ArrayLike<number>[], places: ReadingPlaces): FrameReading
+export function toleranceOf(isVideo: boolean): { readonly endTolerance: number; readonly middleTolerance: number }
 export function leastContrast(bar: Rgba, word: Rgba): number
 export function fileFaults(file: FileReading, want: { readonly width: number; readonly height: number; readonly isVideo: boolean }, style: Pick<GraphicStyle, 'colours' | 'timing'>): string[]
 export function graphicProblems(fresh: () => Promise<{ page: Page; done: () => Promise<void> }>): Promise<string[]>

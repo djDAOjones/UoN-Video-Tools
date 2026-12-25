@@ -30,8 +30,8 @@ const COLOUR_TOLERANCE = 6
 const WORDS_APART_PER_THOUSAND = 30
 /** How much less opaque than the bar's middle any one pixel of a video's bar may be, of 255: a lossy encoder leaves ripples at its edge and about the letters. The real files read 12 at the most. A still's reads 0. */
 const BAR_THIN_TOLERANCE = 20
-/** How many in a thousand of a video's bar, clear of its edge and the letters, may read apart from its middle, where those ripples reach further: at 3840 × 2160 a place 13 pixels square. The real files read one pixel at the most. A still's reads none. */
-const BAR_APART_PER_THOUSAND = 0.1
+/** How many in a thousand of a video's bar, wherever no letter touches it, may read apart from its middle: ripples again. The real files read 0.4 at the most. A still's reads none. */
+const BAR_APART_PER_THOUSAND = 1
 /** How many in a thousand of the bar's pixels an end frame may leave faintly shown, where a lossy file leaves some. The real files read 0.6 at the most. */
 const FAINT_PER_THOUSAND = 2
 /** What is typed, and the way each row runs: a mark in each, looked for afterwards in what the page asked the network for. */
@@ -51,13 +51,13 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  */
 /**
  * One frame read back: the most opaque pixel about the bar, on every side; the most opaque in it and its own edge,
- * and how many in a thousand there show more than an end frame may; the bar, the middle value of each channel over all
- * of it that is clear of its edge and the letters, how many in a thousand of that read apart from it, and the least
- * opaque pixel of the whole bar; the words, the middle
+ * and how many in a thousand there show more than an end frame may; the bar, the middle value of each channel wherever
+ * no letter touches it, how many in a thousand of that read apart from it, its worst for contrast, the palest and
+ * thinnest but for one pixel in a thousand, and the least opaque pixel of the whole bar; the words, the middle
  * value of each channel where the style puts their letters; how many in a thousand of the bar's pixels are opaque white
  * there; and how many in a thousand of a row's letters read apart from that middle, in the row where the most do.
  *
- * @typedef {{ about: number, most: number, faint: number, bar: Rgba, barApart: number, barLeast: number, word: Rgba, words: number, apart: number }} FrameReading
+ * @typedef {{ about: number, most: number, faint: number, bar: Rgba, barApart: number, barWorst: Rgba, barLeast: number, word: Rgba, words: number, apart: number }} FrameReading
  */
 /**
  * A file read back: its frame's size, and its frames by name; a video's container, codec, packets and seconds besides.
@@ -65,6 +65,8 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  * @typedef {{ width: number, height: number, container?: string, codec?: string | null, packets?: number, seconds?: number, frames: Record<string, FrameReading> }} FileReading
  */
 
+/** How far a file's pixels may read from what was drawn, of 255: a video's by VNG-3's tolerances, a still's by no more than a rounding. @param {boolean} isVideo */
+export const toleranceOf = (isVideo) => (isVideo ? ALPHA_TOLERANCE : { endTolerance: 0, middleTolerance: 1 })
 /** A share of light, 0 to 1, of one sRGB value, by WCAG's formula. @param {number} v */
 const linear = (v) => (v / FULL <= 0.04045 ? v / FULL / 12.92 : ((v / FULL + 0.055) / 1.055) ** 2.4)
 /** The luminance of three shares of light. @param {readonly number[]} c */
@@ -104,11 +106,11 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
   const count = frameCount(timing, FRAME_RATE)
   if (isVideo && (file.container !== 'WebM' || file.codec !== 'vp9' || file.packets !== count || Math.abs((file.seconds ?? 0) - count / FRAME_RATE) > 1 / FRAME_RATE / 2))
     found.push(`is ${file.container}, ${file.codec}, ${file.packets} frames, ${file.seconds} s, not WebM, vp9, ${count} and ${count / FRAME_RATE}`)
-  const { endTolerance, middleTolerance } = isVideo ? ALPHA_TOLERANCE : { endTolerance: 0, middleTolerance: 1 }
+  const { endTolerance, middleTolerance } = toleranceOf(isVideo)
   const names = Object.keys(file.frames)
   const wanted = isVideo ? Object.keys(framesOf(timing)) : ['held']
   if (names.join() !== wanted.join()) found.push(`was read at ${names.join()}, not ${wanted.join()}`)
-  for (const [name, { about, most, faint, bar, barApart, barLeast, word, words, apart }] of Object.entries(file.frames)) {
+  for (const [name, { about, most, faint, bar, barApart, barWorst, barLeast, word, words, apart }] of Object.entries(file.frames)) {
     const at = isVideo ? (framesOf(timing)[name] ?? 0) : null
     // A lossy encoder may hold a flat area a frame early or late, so a fading place may read as the frames either side.
     const near = at === null ? [1] : [at - 1, at, at + 1].map((n) => opacityAt(Math.min(count - 1, Math.max(0, n)), timing, FRAME_RATE))
@@ -136,8 +138,8 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
       continue
     }
     if (words < 5) found.push(`shows its words, opaque white, on ${words} in a thousand of the bar`)
-    // Its own check: a bar at the tolerance's edge would pass above and not here.
-    const least = leastContrast(bar, word)
+    // Its own check: a bar at the tolerance's edge would pass above and not here, or a part of one.
+    const least = Math.min(leastContrast(bar, word), leastContrast(barWorst, word))
     if (least < CONTRAST_AAA) found.push(`has words at ${least.toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1`)
   }
   return found
@@ -198,38 +200,29 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   const barPixels = barWidth * (bottom - top)
   /** Where one of the bar's pixels is in the frame. @param {number} n its number in the bar */
   const at = (n) => 4 * ((top + Math.floor(n / barWidth)) * width + left + (n % barWidth))
-  /** The middle value of each channel at some places. @param {readonly number[]} places @returns {Rgba} */
-  const middle = (places) => {
+  /** The value of each channel that a share of some places are at or under: at a half, the middle one. @param {readonly number[]} places @param {number} share @returns {Rgba} */
+  const valueAt = (places, share) => {
     /** @param {number} channel */
     const of = (channel) => {
       const seen = new Uint32Array(256)
       for (const i of places) seen[pixels[i + channel] ?? 0] = (seen[pixels[i + channel] ?? 0] ?? 0) + 1
       let passed = 0
-      return Math.max(0, seen.findIndex((count) => (passed += count) > places.length / 2))
+      return Math.max(0, seen.findIndex((count) => (passed += count) > places.length * share))
     }
     return [of(0), of(1), of(2), of(3)]
   }
   // Where each row's letters should be, wholly covered: told by the style and not by the file, so a mark elsewhere is no word.
   const letters = rows.map((row) => Array.from(row).flatMap((cover, n) => (cover === 255 ? [at(n)] : [])))
   const lettered = letters.flat()
-  const word = middle(lettered)
+  const word = valueAt(lettered, 1 / 2)
   /** How many in a thousand of some places read apart from their middle, none to read being all of them. @param {readonly number[]} places @param {Rgba} from */
   const apartIn = (places, from) => (places.length === 0 ? 1 : places.filter((i) => from.some((value, channel) => Math.abs((pixels[i + channel] ?? 0) - value) > middleTolerance)).length / places.length) * 1000
   const white = lettered.filter((i) => Math.min(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0) >= 240 && (pixels[i + 3] ?? 0) >= 249).length
-  // The bar itself: every pixel no letter touches, and in a lossy file none as near a letter or the bar's edge as `about`.
-  const reach = Math.round(about * scale)
-  const near = new Uint8Array(barPixels)
-  for (let n = 0; n < barPixels; n += 1) if (rows.some((row) => (row[n] ?? 0) > 0)) near.fill(1, Math.max(n - (n % barWidth), n - reach), Math.min(n - (n % barWidth) + barWidth, n + reach + 1))
-  /** @type {number[]} */
+  /** The bar itself: every pixel of it no letter touches, beside the letters and at its edge as well. @type {number[]} */
   const ground = []
-  for (let n = 0; n < barPixels; n += 1) {
-    const [x, y] = [n % barWidth, Math.floor(n / barWidth)]
-    if (Math.min(x, y, barWidth - 1 - x, bottom - top - 1 - y) < reach) continue
-    let isNear = false
-    for (let up = -reach; up <= reach && !isNear; up += 1) isNear = near[n + up * barWidth] === 1
-    if (!isNear) ground.push(at(n))
-  }
-  const own = middle(ground)
+  for (let n = 0; n < barPixels; n += 1) if (rows.every((row) => row[n] === 0)) ground.push(at(n))
+  const own = valueAt(ground, 1 / 2)
+  const palest = valueAt(ground, 999 / 1000)
   // A letter over the bar is more opaque than it, never less, so a hole shows wherever it is.
   let barLeast = 255
   for (let n = 0; n < barPixels; n += 1) barLeast = Math.min(barLeast, pixels[at(n) + 3] ?? 0)
@@ -239,6 +232,7 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
     faint: (faint / ((wholeRight - wholeLeft) * (wholeBottom - wholeTop))) * 1000,
     bar: own,
     barApart: apartIn(ground, own),
+    barWorst: [palest[0], palest[1], palest[2], valueAt(ground, 1 / 1000)[3]],
     barLeast,
     word,
     words: (white / barPixels) * 1000,
@@ -333,7 +327,7 @@ async function readBack(page, bytes, isVideo, style) {
         frames: seen,
       }
     },
-    { base64: bytes.toString('base64'), reader: isVideo ? READER : '', reading: readFrame.toString(), frames: isVideo ? framesOf(timing) : null, bar, texts: textsIn(style), fontFamily: style.fontFamily, textStartPx: style.textStartPx, nativeWidth: OUTPUT_SIZES.uhd.width, frameRate: FRAME_RATE, about: isVideo ? VIDEO_EDGE_PX : 0, tolerance: ALPHA_TOLERANCE },
+    { base64: bytes.toString('base64'), reader: isVideo ? READER : '', reading: readFrame.toString(), frames: isVideo ? framesOf(timing) : null, bar, texts: textsIn(style), fontFamily: style.fontFamily, textStartPx: style.textStartPx, nativeWidth: OUTPUT_SIZES.uhd.width, frameRate: FRAME_RATE, about: isVideo ? VIDEO_EDGE_PX : 0, tolerance: toleranceOf(isVideo) },
   )
 }
 
