@@ -34,6 +34,19 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — PLAN-44 — A second sprint to 08:00, and Fable may be used
+
+**Decision:** At about 02:10, typed to the sprint lead: "yes, do another sprint, finishing by 08:00. we can use fable as there is usage available". So a second sprint runs on 25 December, and Fable, barred when the first opened and later stopped for new work at 70%, may be used. Because, in his words, usage is available.
+**Rationale:** Recorded under PLAN-44. His words are from the lead's chat, Claude Code session `local_c56e4556-e6f5-47db-920c-f12584d55c10`, each line whole. At about 02:05 he asked "what needs to happen next with uon video tools?"; the lead answered with his list and its own and asked "Shall I start UVT-41 and the focus check's stage 2 now?". His answer, at about 02:10 with a picture of the usage card, is the line quoted above. The picture offered up to 2x usage until 3 January at 4 PM PT and a limit reset to use by 25 December at 7:59 AM GMT, and showed the week at 80% for all models and 81% for Fable.
+
+The rest is the lead's reading, not his words: the first sprint's rules hold, and the second ends at 08:00 with a final report. Fable may be used although it stood above 70%. Before this, the sprint's opening message said nothing runs on Fable, and his line of about 02:00 on 24 December (PLAN-24) said "Fable at 70%: new work on Opus only." His other usage lines stand: at 85% on either bar the lead's next message opens "press the reset", and at 90% on all models nothing new starts; the lead told him at once to press it, the bars standing at 81% and 82% by its own reading at 02:11. Both checks before main (PLAN-36) stand, signed files stay his to push, and nothing is prepared for his one command until he says he is at the Mac.
+
+Of PLAN-24, superseded here, only the Fable limit changes. PLAN-43's "No, leave it for tonight", given at 00:04 before this message, is overtaken by it for new work; the rest of PLAN-43 stands.
+
+One answer he gave earlier that morning is kept here too, not yet being in the ledger; the work it allows is UVT-50's. At 01:37 on 25 December, in "Questions needing answers", session `d219d19c`, asked whether the next change to the accessibility test may lower what it asks of links styled to stay on several lines, he chose "Yes, match the standard", and was told of that choice: "The same rule then applies to every wrapped link. A new test must prove that a ring missing from one of the lines still fails."
+**Supersedes:** 2026-12-24 — PLAN-24 — The owner widens the sprint
+**Deferred:** none
+
 ## 2026-12-25 — UVT-42 — The kit's problem report shows every line it would send, and never says it was sent
 
 **Decision:** `shared/ui/report-dialog.tsx` puts a report in the kit's dialog: every detail that would go, by the person's email app or a copy, with a message where the tool asks for one. Because a static page cannot know whether a report was sent.
