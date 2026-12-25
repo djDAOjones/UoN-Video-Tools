@@ -268,6 +268,21 @@ describe('the way a row runs', () => {
     expect(['Jo نورة', '李明', '2024', '', '…'].map(directionOf)).toEqual(['ltr', 'ltr', 'ltr', 'ltr', 'ltr'])
   })
 
+  // A2 of Codex's audit, 2026-12-25: the class is Unicode's Bidi_Class, which a character's being a letter does not say.
+  it('is that of the first character Unicode calls strong, a letter or not', () => {
+    // Class L: a Roman numeral, a circled letter, a Devanagari digit and full stop, a Braille cell, a vowel sign.
+    expect(['Ⅱ. علي', 'Ⓐ علي', '१ علي', '। علي', '⠓ علي', '\u093e علي'].map(directionOf)).toEqual(Array(6).fill('ltr'))
+    // Classes R and AL: an N'Ko digit, a Hebrew hyphen and an Arabic question mark.
+    expect(['߁ Jo', '־ Jo', '؟ Jo'].map(directionOf)).toEqual(Array(3).fill('rtl'))
+  })
+
+  it('is not that of a digit, a sign, a mark or a letter Unicode calls neutral', () => {
+    // An Arabic digit, number sign and vowel mark, a bracket kept among the Arabic letters, and a modifier letter.
+    const weak = ['7', '٢', '۲', '\u0600', '\u064b', '﴾', '①', '€', '😀', 'ʹ']
+    expect(weak.map((one) => directionOf(`${one} Jo علي`))).toEqual(weak.map(() => 'ltr'))
+    expect(weak.map((one) => directionOf(`${one} علي Jo`))).toEqual(weak.map(() => 'rtl'))
+  })
+
   it('is not that of a letter inside an isolate, one in another among them', () => {
     expect(['\u2066Dr\u2069 نورة', '\u2067\u2066Dr\u2069 Jo\u2069 نورة'].map(directionOf)).toEqual(['rtl', 'rtl'])
     expect(['\u2068نورة\u2069 Jo', '\u2069Jo', '\u2067نورة'].map(directionOf)).toEqual(['ltr', 'ltr', 'ltr'])
