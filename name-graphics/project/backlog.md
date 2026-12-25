@@ -46,6 +46,7 @@ Its items are shipped; its close waits on the attended extended run (wish VNG-15
 ### The shared base — the owner's word of 2026-12-24
 
 - [ ] VNG-16 — The page's general parts taken from `../shared/`, this tool's copies deleted — since 2026-12-24 — (from: PLAN-22, 2026-12-24) — blocked: VNG-6, UVT-25
+- [ ] VNG-24 — The cross-lane read's Name Graphics mends: the file check's row median, and spaces inside var() — since 2026-12-25 — (from: PLAN-45, 2026-12-25)
 
 ## Next
 
