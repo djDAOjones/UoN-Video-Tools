@@ -40,6 +40,7 @@ Its items are shipped; its close waits on the attended extended run (wish VNG-15
 
 - [ ] VNG-6 — The first neutral style drawn and saved as video and as PNG — since 2026-11-05
 - [ ] VNG-7 — The UoN pack's style, from the owner's 2023 lower third, rulings and choices (PLAN-18), drawn from the readings in its item file — since 2026-11-05
+- [~] VNG-23 — Four faults Codex's audit of main found: a mixed-script line's direction, the words a too-long message names, and two ways a wrong file passes the check of the built page's files — since 2026-12-25 — (from: PLAN-45, 2026-12-25)
 
 ### The shared translation register — the owner's word of 2026-11-26, after pm-skills 5.0.3
 
