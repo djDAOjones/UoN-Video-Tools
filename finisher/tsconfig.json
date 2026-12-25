@@ -8,10 +8,10 @@
 // tests layer, the widest of the stack's (the DOM, the worker scope, JSX,
 // Vite's client types and Node's). The app pack's tsconfig.json is merged
 // here, its JSX and libraries in the root's layers (UVT-7).
-// `npm run typecheck` runs tsconfig.core.json first (VH-250 step 3), then
-// this project and tests/a11y/tsconfig.json. Step 9 adds the app and tests
-// projects. This project covers the worker entries until step 18 gives them
-// their own project. Both core and folder extend tsconfig.erasable.json,
+// `npm run typecheck` runs tsconfig.core.json (VH-250 step 3), then
+// tsconfig.app.json and tsconfig.test.json (step 9), then this project and
+// tests/a11y/tsconfig.json. This one covers the worker entries until step 18
+// gives them their own project. All but the harness's extend tsconfig.erasable.json,
 // first used here in step 2.
 {
   "extends": ["../tsconfig.test.json", "../tsconfig.erasable.json"],

@@ -14,6 +14,9 @@ import { CARD_HEADING_FAMILY, cardFamilies, type FrameSize } from '../core/title
 import { fitTitleCardForJob } from '../core/title-card-job'
 import type { TitleCardRequest } from '../core/title-card-request'
 
+/** The worker's own scope, as far as this file uses it: a page's `self`, whose type the app project reads, has no fonts. */
+declare const self: { readonly fonts: Pick<FontFaceSet, 'add'> }
+
 /**
  * Loads Lora Bold into the worker's own fonts, which a document's never reach.
  * One that fails to load leaves Georgia in place, as on the page

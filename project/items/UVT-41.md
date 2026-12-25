@@ -23,9 +23,9 @@ in one.
 
 ## Now
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
-Next step: once UVT-25's stage 5 has landed, the disclosure and `message-parts.ts`.
+Next step: None; closed.
 
 Open question: None.
 
@@ -46,3 +46,9 @@ Open question: None.
 - 2026-12-24 — Trap: Carbon's `Accordion` has no heading and its title sits where a heading is not allowed. Its `Toggletip` floats, closes when the window loses focus, answers Escape only with focus inside it, and announces nothing.
 - 2026-12-24 — Trap: React draws the panel after the browser has looked for the address, so the page has to be brought to it once drawn.
 - 2026-12-24 — The Finisher's branch for VH-261 also changes the file `messageParts` is in: copy from `main` as it stands when this is built.
+- 2026-12-24 — Built, on the green stack that holds the signed wording. For a tool that takes the panel: `<Disclosure title id>` with its words as children; its title is a heading at the level of the place it stands in, so on a step put a `Section` round it, or it stands level with the step's own; load `shared/styles/parts/disclosure.scss` and include its `styles` after `page.scss`'s `base`. A page without React uses the markup at the head of that sheet. A tool that must open one itself, as the Finisher does when a check fails, sets `open` on the element of its id.
+- 2026-12-24 — For a tool that takes the tip: `<HelpTip id label beside>` with paragraphs as children, `label` the button's name, `beside` the words or the control it explains; its sheet is `shared/styles/parts/help-tip.scss`. A page without React takes the two rules from `shared/ui/help-tip-rules.ts`, a file this item adds beside the part.
+- 2026-12-24 — For the Finisher's switch, in its own ledger: `messageParts` and `toggletip.ts` with their tests are here whole, and its copies stand until then. Its `messageParts` test over every language's table is its own words' and stays with it. Its page still loses a press on what stands beneath an open tip, the fault the kit's tip mends.
+- 2026-12-24 — Trap for a tool that takes either: Chrome gives what is inside a closed `<details>` a size, so the accessibility pack fails a closed panel that holds a link (2.1.1, 2.5.3), though Tab and a screen reader rightly pass it; and it takes a closed tip's paragraph of over 80 characters for one line (1.4.8). The pack's faults, not the parts': here the closed states hold no link and the tips' paragraphs are short, each fact proved by the page kit's own checks instead (wish UVT-41.1).
+- 2026-12-24 — For UVT-42's report: in `.disclosure-body` a `pre` keeps its lines and breaks a long unbroken one.
+- 2026-12-25 — Held a day by the accessibility pack's measure of a wrapped link's focus outline, which failed the panel's lead sentence in Malay on Linux alone; UVT-50 corrected the measure on the owner's word, and the panel and tip then passed on GitHub's Linux with no test changed (run 51708421882).

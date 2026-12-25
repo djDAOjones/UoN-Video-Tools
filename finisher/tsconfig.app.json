@@ -1,0 +1,20 @@
+// The app project (VH-250 step 9): src/ without its tests, on the root's app
+// layer, so a worker's or Node's name in the page's code fails. The three
+// worker entries are left out, since each is written for the worker scope:
+// tsconfig.json reads them until step 18 gives them a project of their own.
+// The estimate page takes its message types from its worker, so that one is
+// read here too.
+// What a worker shares with the page (src/adapters/pipeline.ts and what it
+// reads) is checked here. test/typescript-projects.test.ts holds the list.
+{
+  "extends": ["../tsconfig.app.json", "../tsconfig.erasable.json"],
+  "include": ["src"],
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/test-helpers",
+    "src/adapters/job.worker.ts",
+    "src/offline/service-worker.ts",
+    "src/spike/estimate.worker.ts"
+  ]
+}
