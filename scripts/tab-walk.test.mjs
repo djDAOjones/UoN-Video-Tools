@@ -47,7 +47,7 @@ const radios = (name, on = '', more = '') =>
   ['a', 'b', 'c']
     .map(
       (v) =>
-        `<label><input type="radio" name="${name}" ${v === on ? 'checked' : ''} ${more}>${v}</label>`,
+        `<label><input type="radio" name="${name}" value="${v}" ${v === on ? 'checked' : ''} ${more}>${v}</label>`,
     )
     .join('')
 
@@ -178,6 +178,20 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         }">${radios('g', 'a')}</div>`,
         0,
         1,
+      ],
+      [
+        'a radio group whose arrows go to and fro between two of its three options',
+        `<div onkeydown="if ((event.target.value === 'a' ? /Arrow(Up|Left)/ : /Arrow(Down|Right)/).test(event.key)) event.preventDefault()">
+        ${radios('g', 'a')}</div>`,
+        0,
+        1,
+      ],
+      [
+        'a radio group whose arrows are stopped, the option Tab reached since replaced',
+        `<div onkeydown="if (event.key.startsWith('Arrow')) event.preventDefault()">${radios('g', 'a')}</div>
+        <button onfocus="const on = document.querySelector('input'); on.replaceWith(on.cloneNode())">Save</button>`,
+        1,
+        2,
       ],
       [
         'one behind a dialog that says it is modal, holds focus as it opens and lets Tab out at its end',

@@ -551,11 +551,20 @@ export async function focusStep(page: Page) {
     const points: number[][] = [];
     for (let x = r.x + 0.5; x < r.x + r.width; x += step) for (let y = r.y + 0.5; y < r.y + r.height; y += step) points.push([x, y]);
     for (const [x, y] of [[r.x + r.width - 0.5, r.y + 0.5], [r.x + 0.5, r.y + r.height - 0.5], [r.x + r.width - 0.5, r.y + r.height - 0.5]]) points.push([x, y]);
-    // What a wrapped link holds that is taller than its lines, a picture or a box: its lines' boxes leave it out.
-    const parts = (window as any).__a11yParts = () => [...e.querySelectorAll('*')].filter((c) => {
-      const { display, position } = getComputedStyle(c);
-      return position !== 'absolute' && position !== 'fixed' && (!/^(inline|contents|none)$/.test(display) || c.matches('img, svg, video, canvas, input, select, textarea, iframe, object, embed'));
-    }).map((c) => c.getBoundingClientRect()).filter((l) => l.width > 0 && l.height > 0);
+    // What a wrapped link holds, as the page shows it: a picture, a box or larger text can be taller than its lines, whose
+    // boxes leave that out. Each is cut to what the boxes round it let show; one taken out of the line is left out.
+    const parts = (window as any).__a11yParts = () => [...e.querySelectorAll('*')].flatMap((c) => {
+      if (getComputedStyle(c).visibility === 'hidden') return [];
+      let shown = [...c.getClientRects()].map((l) => ({ x: l.x, y: l.y, right: l.right, bottom: l.bottom }));
+      for (let at: Element | null = c; at && at !== e; at = at.parentElement) {
+        const { position, display, overflow } = getComputedStyle(at);
+        if (position === 'absolute' || position === 'fixed') return [];
+        if (at === c || display === 'inline' || overflow === 'visible') continue;
+        const by = at.getBoundingClientRect();
+        shown = shown.map((l) => ({ x: Math.max(l.x, by.x), y: Math.max(l.y, by.y), right: Math.min(l.right, by.right), bottom: Math.min(l.bottom, by.bottom) }));
+      }
+      return shown.filter((l) => l.right > l.x && l.bottom > l.y);
+    });
     const all = [r, ...getComputedStyle(e).display === 'inline' && e.getClientRects().length > 1 ? parts() : []];
     const left = Math.min(...all.map((l) => l.x)), top = Math.min(...all.map((l) => l.y));
     const drawn = { x: left, y: top, w: Math.max(...all.map((l) => l.right)) - left, h: Math.max(...all.map((l) => l.bottom)) - top };
@@ -575,7 +584,7 @@ export async function focusStep(page: Page) {
     if (!e.isConnected || style.display !== 'inline') return null;
     const plain = (l: DOMRect) => ({ x: l.x, y: l.y, w: l.width, h: l.height });
     const boxes = () => [...e.getClientRects()].filter((l) => l.width > 0 && l.height > 0).map(plain);
-    const parts = () => ((window as any).__a11yParts() as DOMRect[]).map(plain);
+    const parts = () => ((window as any).__a11yParts() as { x: number; y: number; right: number; bottom: number }[]).map((l) => ({ x: l.x, y: l.y, w: l.right - l.x, h: l.bottom - l.y }));
     if (boxes().length < 2) return null;
     let path = '', columns = false;
     for (let at: Element | null = e; at; at = at.parentElement) {
@@ -608,7 +617,9 @@ export async function focusStep(page: Page) {
     // text meet, and it never wrapped; else a style of its own keeps it wrapped, and its lines alone are the measure.
     const [first] = lines, across = style.writingMode === 'horizontal-tb';
     const level = !columns && lines.every((l) => (across ? l.y === first.y && l.h === first.h : l.x === first.x && l.w === first.w));
-    return level ? null : { lines: [...lines, ...held], single: null };
+    // A box a style sheet draws inside it, by ::before or ::after, cannot be measured: it is asked for the box round it all.
+    const generated = [e, ...e.querySelectorAll('*')].some((c) => ['::before', '::after'].some((part) => { const { content, display } = getComputedStyle(c, part); return content !== 'none' && content !== 'normal' && display !== 'inline' && display !== 'none'; }));
+    return level || generated ? null : { lines: [...lines, ...held], single: null };
   });
   await page.evaluate(() => { (window as any).__a11yRefocus.focus({ preventScroll: true }); });
   const { changed, strong } = await changedPixels(page, clip, plain, focused);
@@ -650,40 +661,45 @@ async function endOfPage(page: Page) {
 // arrows to the rest; one whose arrows a script keeps from an option is not reached. A radio with no name is a group of its own. While a modal dialog holds focus only its controls
 // count; it holds none if focus went anywhere else on the page, or if it has no control, and then every control counts,
 // as they do where the walk ended at the page's end (`left`) with only a script to say the dialog is modal.
+const STOPS = 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 const MODAL = ':is(dialog, [role=dialog], [role=alertdialog])[aria-modal=true]';
 async function stops(page: Page, left: boolean) {
-  const radios = await page.evaluate(() => {
-    const w = window as any;
-    w.__a11yStopped = new Set();
-    const native = [...document.querySelectorAll<HTMLInputElement>('input[type=radio]:not([disabled])')].filter((e) => e.name);
-    // Each radio Tab reached, with the options of its group that the arrows have still to reach.
-    w.__a11yRadios = native.filter((e) => w.__a11yTook?.has(e)).map((e) => ({ e, rest: new Set(native.filter((o) => o !== e && o.name === e.name && o.form === e.form && o.getClientRects().length && getComputedStyle(o).visibility !== 'hidden')) }));
-    return w.__a11yRadios.map((g: { rest: Set<Element> }) => g.rest.size) as number[];
-  });
-  for (const [i, size] of radios.entries()) {
-    let rest = size;
-    if (rest) await page.evaluate((n) => (window as any).__a11yRadios[n].e.focus(), i);
-    for (const key of ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft']) for (let k = 0; k < size && rest; k++) {
-      // The page's own handlers hear the arrow first. One they leave alone is the browser's, which reaches every option:
-      // it is stopped here, so that no option changes. One they act on must reach each option itself.
-      await page.evaluate(() => { const w = window as any; w.__a11yFree = false; addEventListener('keydown', (e) => { if (!e.defaultPrevented) { w.__a11yFree = true; e.preventDefault(); } }, { once: true }); });
-      await page.keyboard.press(key);
-      rest = await page.evaluate((n) => { const w = window as any, group = w.__a11yRadios[n]; if (w.__a11yFree) group.rest.clear(); group.rest.delete(document.activeElement); return group.rest.size; }, i);
-    }
-    if (rest) await page.evaluate((n) => { const w = window as any; w.__a11yStopped.add(w.__a11yRadios[n].e); }, i);
-  }
-  return page.evaluate((modal) => {
-    const took = (window as any).__a11yTook as Set<Element> | undefined;
-    const shown = [...document.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
-    const modals = [...document.querySelectorAll(modal)];
-    const within = (e: Element) => modals.some((m) => m.contains(e));
-    const held = shown.some(within) && [...took ?? []].every((e) => !e.isConnected || within(e));
+  const radios = await page.evaluate((selector) => {
+    const w = window as any, took = w.__a11yTook as Set<Element> | undefined;
+    const shown = [...document.querySelectorAll(selector)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
     // A control the page has since replaced counts by the one now in its place: of the same id, else its exact copy.
     const now = new Set([...took ?? []].filter((e) => e.isConnected));
     for (const e of took ?? []) {
       const next = e.isConnected ? null : shown.find((c) => !now.has(c) && (e.id ? c.id === e.id : c.isEqualNode(e)));
       if (next) now.add(next);
     }
+    Object.assign(w, { __a11yShown: shown, __a11yNow: now, __a11yStopped: new Set() });
+    // Each named radio Tab reached: its group's options in order, and which of them it is.
+    const named = [...document.querySelectorAll<HTMLInputElement>('input[type=radio]:not([disabled])')].filter((e) => e.name && (now.has(e) || shown.includes(e)));
+    w.__a11yRadios = named.filter((e) => now.has(e)).map((e) => ({ e, options: named.filter((o) => o.name === e.name && o.form === e.form) }));
+    return w.__a11yRadios.map((g: { e: HTMLInputElement; options: HTMLInputElement[] }) => ({ size: g.options.length, from: g.options.indexOf(g.e) })) as { size: number; from: number }[];
+  }, STOPS);
+  for (const [i, { size, from }] of radios.entries()) {
+    // Where each arrow leads from each option, until all are reached from the one Tab stops at. The page's own handlers
+    // hear the arrow first; one they leave alone would move the browser to the next option, or the one before, and is
+    // stopped here, so that no option changes.
+    const leads: [number, number][] = [], reached = new Set([from]);
+    for (const [key, by] of [['ArrowDown', 1], ['ArrowUp', -1], ['ArrowRight', 1], ['ArrowLeft', -1]] as const) {
+      for (let k = 0; k < size && reached.size < size; k++) {
+        await page.evaluate(([n, o]) => { const w = window as any; w.__a11yRadios[n].options[o].focus(); w.__a11yFree = false; addEventListener('keydown', (e) => { if (!e.defaultPrevented) { w.__a11yFree = true; e.preventDefault(); } }, { once: true }); }, [i, k]);
+        await page.keyboard.press(key);
+        const to = await page.evaluate((n) => { const w = window as any; return w.__a11yFree ? null : w.__a11yRadios[n].options.indexOf(document.activeElement) as number; }, i);
+        leads.push([k, to ?? (k + by + size) % size]);
+        for (let more = true; more;) { more = false; for (const [a, b] of leads) if (b >= 0 && reached.has(a) && !reached.has(b)) { reached.add(b); more = true; } }
+      }
+    }
+    if (reached.size < size) await page.evaluate((n) => { const w = window as any; w.__a11yStopped.add(w.__a11yRadios[n].e); }, i);
+  }
+  return page.evaluate((modal) => {
+    const { __a11yTook: took, __a11yShown: shown, __a11yNow: now, __a11yStopped: stopped } = window as any as { __a11yTook?: Set<Element>; __a11yShown: Element[]; __a11yNow: Set<Element>; __a11yStopped: Set<Element> };
+    const modals = [...document.querySelectorAll(modal)];
+    const within = (e: Element) => modals.some((m) => m.contains(e));
+    const held = shown.some(within) && [...took ?? []].every((e) => !e.isConnected || within(e));
     const groups: HTMLInputElement[] = [];
     const stop = (e: Element) => {
       if (!(e instanceof HTMLInputElement) || e.type !== 'radio' || !e.name) return e;
@@ -691,7 +707,7 @@ async function stops(page: Page, left: boolean) {
       if (!known) groups.push(e);
       return known ?? e;
     };
-    const all = new Set((held ? shown.filter(within) : shown).map(stop)), taken = new Set([...now].filter((e) => !(window as any).__a11yStopped.has(e)).map(stop));
+    const all = new Set((held ? shown.filter(within) : shown).map(stop)), taken = new Set([...now].filter((e) => !stopped.has(e)).map(stop));
     // A step that opened another page left its record behind: null, and the steps are counted instead.
     return { reachable: all.size, reached: took ? [...all].filter((e) => taken.has(e)).length : null };
   }, left ? 'dialog:modal' : `dialog:modal, ${MODAL}`);

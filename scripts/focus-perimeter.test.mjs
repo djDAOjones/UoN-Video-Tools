@@ -282,6 +282,36 @@ for (const tool of TOOLS) {
         })
       }
 
+    const TILES = `p { inline-size: 64px; font: 16px/110px sans-serif; }
+      .tile, i::before { display: inline-block; vertical-align: middle; inline-size: 44px; block-size: 60px; overflow: hidden; background: #ccc; }`
+
+    it('asks of cropped pictures in a wrapped link what shows of them', async () => {
+      const [step] = await steps(
+        helper.focusStep,
+        `${TILES} canvas { display: block; } a:focus .tile { outline: 3px solid #000; }`,
+        `<p><a href="#x" style="white-space: normal !important" aria-label="Preview"><b class="tile"><canvas></canvas></b> <b class="tile"><canvas></canvas></b></a></p>`,
+      )
+      assert.equal(step.lines.length, 2)
+      assert.ok(
+        step.perimeter >= band(88, 60) && step.perimeter < 2 * band(50, 66),
+        `${step.perimeter} px`,
+      )
+      assert.ok(step.strong >= step.perimeter, `${step.strong} of ${step.perimeter} px`)
+    })
+
+    it('asks a link kept wrapped round tiles its style sheet draws for the box round them, as it did', async () => {
+      const [step] = await steps(
+        helper.focusStep,
+        `${TILES} i::before { content: ''; } a:focus i:first-child::before { box-shadow: inset 0 -12px #000; }`,
+        '<p><a href="#x" style="white-space: normal !important" aria-label="Preview"><i></i> <i></i></a></p>',
+      )
+      assert.equal(step.perimeter, band(step.width, step.height))
+      assert.ok(
+        step.strong > 0 && step.strong < step.perimeter,
+        `${step.strong} of ${step.perimeter} px`,
+      )
+    })
+
     it('measures a wrapped link written down the page the same way', async () => {
       const [step] = await steps(
         helper.focusStep,
