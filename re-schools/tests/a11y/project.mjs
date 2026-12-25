@@ -171,6 +171,12 @@ const blockMedia = (page) => {
 const SAVED = new WeakMap()
 const create = (page) => page.getByRole('button', { name: /^Create (the video|it again)$/ }).click()
 
+// Create is off while the page still loads its pictures and music, or an illustration just chosen, and focus or a key
+// sent to a button that is off is lost with no error (UVT-51). A click waits for that by itself; whatever goes by focus
+// or by keys waits here first.
+const createOn = (page) =>
+  page.locator('button:enabled', { hasText: 'Create the video' }).waitFor({ timeout: 15_000 })
+
 // ---- The scheme -----------------------------------------------------------------------------------------------------
 
 // WCAG's contrast ratio of two computed colours; an unreadable or translucent colour gives 0, a failure.
@@ -302,11 +308,12 @@ const STEPS = {
     const file = await recording(page)
     page.on('filechooser', (chooser) => chooser.setFiles(file))
   },
-  // A recording read and a title typed: Create is offered.
+  // A recording read and a title typed: Create is offered, and so is the opening, which needs the same pictures.
   read: async (page) => {
     await choose(page)
     await page.locator('#card-title').fill(TITLE)
     await page.locator('#card-subtitle').fill(SUBTITLE)
+    await createOn(page)
   },
   // A file chosen that is no video.
   unreadable: async (page) => {
@@ -347,8 +354,7 @@ const STEPS = {
       .waitFor({ timeout: 5_000 })
   },
   // Finished, by the FINISHING stand-in: the video ready to check and save. The page says so before its player has read
-  // the video's length, and the player's button is off until then; focus sent to a button that is off goes nowhere, with
-  // no error, and the key after it is lost (UVT-51). So the state is reached once the button is on.
+  // the video's length, and the player's button is off until then, so the state is reached once it is on (UVT-51).
   done: async (page) => {
     await standIn(page, FINISHING)
     await STEPS.read(page)
@@ -1798,6 +1804,8 @@ const journeys = [
         `a logo unticked by Space (${unticked}) and an illustration chosen by Enter (${moved}); focus ${stayed ? 'stayed' : 'moved'}; the page and the tab count stayed`,
       )
       await to('#announce-progress')
+      // The illustration just chosen may still be loading, and Tab would pass Create by.
+      await createOn(page)
       await page.keyboard.press('Tab')
       const onCreate = (await focusKey(page)) === 'Create the video'
       passed.push(await focusKey(page))
