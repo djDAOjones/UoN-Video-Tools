@@ -24,6 +24,16 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-25 — VH-268 — The accessibility helper takes the parent's two mends
+
+**Decision:** `tests/a11y/helpers.ts` takes the parent's correction, byte for byte: a page whose one stop holds Tab fails, and each radio option the arrows reach has its focus looked at. Because the four copies are one file, and each fault passed here too.
+**Rationale:** The parent's 2026-12-25, UVT-54, has the two faults and the tests, which drive this copy too and fail if it differs.
+
+- Migration edit: tests/a11y/helpers.ts — re-applied — 2.1.2's held first stop and the focus of each radio option (UVT-54), beside UVT-50's; the parent's wish UVT-50.1 lists each for the pack
+
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — VH-266 — A time within rounding of the video's end is the end
 
 **Decision:** The trim step takes a typed time up to `TRIM_ROUNDING_SECONDS`, 1e-9, past the video's length as the end itself. The boundaries' source check refuses any mention of Vitest's `importActual` or `importMock` but an outright call with a name written out, and reads every shared file the cruiser finds the Finisher reaches, and `test/`, where neither is allowed at all. Because a correct end was refused, and a forbidden import could pass the gate.
