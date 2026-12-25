@@ -315,7 +315,7 @@ for (const tool of TOOLS) {
     })
 
     it('passes a bar under every word of a text link kept wrapped, enough for it on one line', async () => {
-      const bars = 'a:focus span { box-shadow: 0 5px #000; }'
+      const bars = 'a:focus span { box-shadow: 0 6px #000; }'
       const link =
         '<p><a href="#x" style="white-space: normal !important"><span>View</span> <span>your</span> <span>saved</span> <span>video</span></a></p>'
       const [step] = await steps(
@@ -333,6 +333,7 @@ for (const tool of TOOLS) {
         Math.abs(step.perimeter - band(single.width, single.height)) < 1,
         `${step.perimeter} px`,
       )
+      assert.ok(step.strong >= step.perimeter, `${step.strong} of ${step.perimeter} px`)
       assert.ok(step.perimeter < apart(step))
     })
 

@@ -118,6 +118,12 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         3,
       ],
       [
+        'a page whose fieldset is locked, a box that scrolls beside it',
+        `<fieldset disabled><legend>Title</legend><input type="checkbox" aria-label="Add a title">${radios('g', 'a')}</fieldset>
+        <pre style="block-size: 2em; overflow: auto">Reading\nEncoding\nSaving</pre><button>Cancel</button>`,
+        1,
+      ],
+      [
         'a radio group in a modal dialog',
         `${radios('h')}<dialog>${radios('g', 'b')}${THREE}</dialog>${MODAL}`,
         4,
@@ -198,6 +204,13 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         2,
       ],
       [
+        'a radio group whose arrows cannot go back to the option it began on',
+        `<div onkeydown="if (event.key.startsWith('Arrow') && this.querySelector('[value=b]').checked) event.preventDefault()">
+        <input type="radio" name="m" value="a" checked><input type="radio" name="m" value="b"></div>${THREE}`,
+        3,
+        4,
+      ],
+      [
         'a radio group whose arrows stop once its second option is chosen',
         `<div onkeydown="if ((this.querySelector('input').checked ? /Arrow(Up|Left)/ : /Arrow(Down|Right)/).test(event.key)) event.preventDefault()">
         ${radios('g', 'a')}</div>`,
@@ -245,6 +258,8 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       assert.equal(await page.evaluate('document.activeElement.type'), 'radio')
       assert.equal(await page.locator('input:checked').count(), 1)
       assert.equal(await page.locator('label:nth-of-type(2) input').isChecked(), true)
+      await walk(`<input id="was" type="radio" name="g" disabled checked>${radios('g')}`)
+      assert.equal(await page.locator('#was').isChecked(), true)
     })
 
     it('takes the focus evidence of every control of a dialog, the one it opens on with them', async () => {
