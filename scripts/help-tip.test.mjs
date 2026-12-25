@@ -109,6 +109,19 @@ describe('a help tip open in a dialog', () => {
     })
   }
 
+  it('closes after a press beside it that keeps its click and sends focus to its button', async () => {
+    await open()
+    await page.locator('#link').focus()
+    await page.evaluate(`{
+      const field = document.querySelector('#field')
+      field.addEventListener('mousedown', (e) => { e.preventDefault(); document.querySelector('${MARK}').focus() })
+      field.addEventListener('click', (e) => e.stopPropagation())
+    }`)
+    await page.locator('#field').click()
+    await page.waitForFunction("document.querySelector('#words').hidden", undefined, { timeout: 2_000 })
+    assert.deepEqual(await look(), { dialog: true, tip: false, on: 'About it' })
+  })
+
   it('leaves Escape to the dialog once it is closed', async () => {
     await open()
     await page.locator(MARK).press('Enter')
@@ -193,6 +206,18 @@ describe('the help tip’s accessibility checks', () => {
   const HELD = 'a press held on another control'
   const ESCAPED = 'Escape on another control'
   const KEPT = 'a press kept from the page'
+
+  it('refuse a tip that stays open after a press kept from the page', async () => {
+    const { failed } = await ask(STAYS)
+    assert.ok(failed.includes(KEPT), failed.join(', '))
+  })
+
+  it('refuse an Escape that takes focus from another control', async () => {
+    const { byPointer, failed } = await ask(`addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') document.querySelector('[aria-controls="example-format"]').focus()
+    })`)
+    assert.deepEqual({ byPointer, failed }, { byPointer: [true, true], failed: [ESCAPED] })
+  })
 
   it('pass the kit’s tip', async () => {
     assert.deepEqual(await ask(), { byPointer: [true, true], failed: [] })
