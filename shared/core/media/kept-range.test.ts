@@ -75,6 +75,33 @@ describe('normaliseKeptRange', () => {
   it('accepts a keep of exactly the minimum', () => {
     expect(normaliseKeptRange({ startSeconds: 50, endSeconds: 50 + LIMITS.minimumSeconds }, 120, LIMITS)).not.toBeNull()
   })
+
+  it('accepts a keep of exactly the minimum whose difference falls short by rounding (VH-266.2)', () => {
+    // 4.1 - 1.1 is 2.9999999999999996.
+    const cut = { startSeconds: 1.1, endSeconds: 4.1 }
+    expect(normaliseKeptRange(cut, 120, LIMITS)).toEqual(cut)
+    // To the video's end as well.
+    expect(normaliseKeptRange(cut, 4.1, LIMITS)).toEqual(cut)
+  })
+
+  it('accepts every keep of exactly the minimum from a tenth in the first hour, and refuses a millionth less (VH-266.2)', () => {
+    const isTooShort = (startSeconds: number, endSeconds: number) => {
+      try {
+        normaliseKeptRange({ startSeconds, endSeconds }, 4000, LIMITS)
+        return false
+      } catch (cause) {
+        if (cause instanceof KeptRangeError && cause.reason === 'too-short') return true
+        throw cause
+      }
+    }
+    const wrong: number[] = []
+    for (let tenths = 1; tenths <= 36_000; tenths++) {
+      const start = tenths / 10
+      const end = (tenths + LIMITS.minimumSeconds * 10) / 10
+      if (isTooShort(start, end) || !isTooShort(start, end - 1e-6)) wrong.push(start)
+    }
+    expect(wrong).toEqual([])
+  })
 })
 
 describe('keptDurationSeconds', () => {

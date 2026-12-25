@@ -32,6 +32,14 @@ export interface KeptRangeLimits {
   readonly minimumSeconds: number
 }
 
+/**
+ * How far apart two times may be and still be the same time, in seconds
+ * (UVT-53): what is lost to rounding when times are added or taken away in
+ * floating point. Over a hundred times what a sum loses at ten hours, and far
+ * less than one sample of sound.
+ */
+export const TIME_ROUNDING_SECONDS = 1e-9
+
 /** Why a range was refused. The page translates the reason; the message stays English for the logs (VH-105). */
 export type KeptRangeReason = 'not-a-time' | 'start-after-end' | 'end-before-start' | 'too-short'
 
@@ -85,7 +93,9 @@ export function normaliseKeptRange(
   if (end <= start) {
     throw new KeptRangeError('end-before-start', 'The end must come after the start.')
   }
-  if (end - start < limits.minimumSeconds) {
+  // Within the rounding of the sums, a keep is the minimum: 4.1 - 1.1 is
+  // 2.9999999999999996, and was refused as under three seconds (VH-266.2).
+  if (end - start < limits.minimumSeconds - TIME_ROUNDING_SECONDS) {
     throw new KeptRangeError(
       'too-short',
       `Keep at least ${limits.minimumSeconds} seconds of the video.`,
