@@ -1794,6 +1794,9 @@ const journeys = [
       await page.keyboard.press('Enter')
       const moved = (await second.getAttribute('aria-current')) === 'true'
       const stayed = (await focusKey(page)) === ILLUSTRATION_BUTTONS[1]
+      // The tool's pictures and music, or the illustration just chosen, may still be loading, and Tab would pass by the
+      // previews' buttons and Create.
+      await createOn(page)
       await to('#ending-aston')
       await page.keyboard.press('Space')
       const unticked = !(await page.locator('#ending-aston').isChecked())
@@ -1804,8 +1807,6 @@ const journeys = [
         `a logo unticked by Space (${unticked}) and an illustration chosen by Enter (${moved}); focus ${stayed ? 'stayed' : 'moved'}; the page and the tab count stayed`,
       )
       await to('#announce-progress')
-      // The illustration just chosen may still be loading, and Tab would pass Create by.
-      await createOn(page)
       await page.keyboard.press('Tab')
       const onCreate = (await focusKey(page)) === 'Create the video'
       passed.push(await focusKey(page))
