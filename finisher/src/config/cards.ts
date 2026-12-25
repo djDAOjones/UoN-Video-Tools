@@ -122,8 +122,6 @@ export const CARD_ROLES = {
   },
 } as const satisfies Record<string, CardTextRole>
 
-export type CardRoleName = keyof typeof CARD_ROLES
-
 /** Space under a heading, as a multiple of the floor. */
 export const CARD_BLOCK_GAP_EM = 0.75
 
@@ -221,6 +219,9 @@ export const CARD_SAFE_AREA = {
  * scales it by 9/16; 100 is the size that still lands on the floor there
  * (100 × 0.5625 = 56.25), so the words hold 28 pt in every shape the app
  * makes.
+ *
+ * @public read by `scripts/build-branding.mjs`, which loads this file by name,
+ * so no import shows it to Knip (VH-250)
  */
 export const CLOSING_WORDS_PX = 100
 
@@ -252,5 +253,8 @@ export const CLOSING_WORDS_GAP_EM = 0.75
  * `scripts/build-branding.mjs`, so the two arrive together and settle
  * together. The wipe's edge is soft across this much of the words' size,
  * as the wordmark's motion blur is.
+ *
+ * @public read by `scripts/build-branding.mjs`, which loads this file by name,
+ * so no import shows it to Knip (VH-250)
  */
 export const CLOSING_WORDS_WIPE_FEATHER_EM = 0.5

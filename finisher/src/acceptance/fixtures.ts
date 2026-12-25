@@ -60,7 +60,7 @@ export interface FixtureOptions {
   readonly audio?: AudioShape
 }
 
-export interface AudioShape {
+interface AudioShape {
   readonly startPeakDbfs: number
   /**
    * 1 for mono. The corpus has one mono lecture, and mono is where the
@@ -110,7 +110,7 @@ export function syncMarkerTimes(seconds: number): number[] {
  * of drift. Holding the marker across several frames at any plausible rate
  * makes its presence robust while its ONSET stays the thing being measured.
  */
-export const SYNC_MARKER_SECONDS = 0.2
+const SYNC_MARKER_SECONDS = 0.2
 
 function drawFrame(
   context: OffscreenCanvasRenderingContext2D,

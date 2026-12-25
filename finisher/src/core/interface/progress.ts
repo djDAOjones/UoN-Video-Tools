@@ -31,7 +31,7 @@ import { approximateDuration, formatDuration } from './format'
 import type { ReadableStore, WritableStore } from './store'
 
 /** Spec 9.2: named stages, not one opaque bar. */
-export function stageWord(stage: PipelineStage): string {
+function stageWord(stage: PipelineStage): string {
   return t().progress.stages[stage]
 }
 

@@ -24,6 +24,18 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-25 — VH-250 — Step 10 puts Knip in the gate, with the real entries named
+
+**Decision:** `npm run check` now runs `npm run deadcode`, and `knip.json` names the entries Knip cannot find for itself: the React entry, the workers, the service worker, each spike page's script, the acceptance page's, and the scripts run by hand. Because a file, an export or a dependency nothing uses then fails before it lands.
+**Rationale:** The starter's list named files the Finisher never had, so 19 live files were called dead. With the real entries no file is dead; 38 exports and types nothing outside their file reads lost `export` or went, and nothing a person sees changes. Names read by a script that loads a file by its path were searched for first: two exports in `src/config/cards.ts` are read that way alone. What makes each entry real, the counts and the proof by two faults are in `project/items/VH-250.md`.
+**Assumption:** VH-250.A20 — the page, the gate's own scripts and this folder's tests are not listed, since Knip finds them from `index.html`, `package.json` and Vitest's list and calls a line for the page and the scripts redundant; the shared tests in Vitest's list lie outside this folder, where Knip does not look — undo: add them to `entry` in `knip.json`.
+**Assumption:** VH-250.A21 — `CLOSING_WORDS_PX` and `CLOSING_WORDS_WIPE_FEATHER_EM` are kept from Knip by a `@public` tag on each, not by an ignore for the whole of `src/config/cards.ts`: `scripts/build-branding.mjs` reads both — undo: take the tags out, once the script imports them.
+**Assumption:** VH-250.A22 — five packages are in `ignoreDependencies`, each used where Knip cannot see: `@ibm/plex` by a path in `vite.config.ts` for Carbon's Sass, `@types/prop-types` by Carbon React's own types, `axe-core` and `@guidepup/guidepup` by name in `tools/a11y-run.mjs` and `tools/a11y-vo.mjs`, `@guidepup/setup` by the command in `docs/extended.md` — undo: take a name out of the list and Knip reports it.
+**Assumption:** VH-250.A23 — `ffmpeg`, `ffprobe` and `osascript` are in `ignoreBinaries`: programs of the maintainer's Mac that the branding scripts and the media check call, in no package — undo: take a name out of the list.
+**Assumption:** VH-250.A24 — Knip's Playwright plugin stays off, as the starter set it, and `tests/a11y/` and `tools/` are entries whole: all but `tests/a11y/project.mjs`, which is this tool's, are the accessibility pack's and pm-skills' files, so an unused export in them, such as `parseShadows` in `tests/a11y/contrast.mjs`, is not this tool's to mend — undo: name their entries one by one.
+**Supersedes:** none
+**Deferred:** VH-250
+
 ## 2026-12-25 — VH-262 — The problem report's text, link and browser line come from the shared code, word for word as before
 
 **Decision:** The report's text, its email link and its browser line are `../shared/core/problem-report.ts`'s, and the statement's sentences are cut by `../shared/core/message-parts.ts`; the Finisher's copies are deleted. A report reads as it did but for a broken half of a character pair, which is now replaced. Because Name Graphics' report and this one are then the same code.

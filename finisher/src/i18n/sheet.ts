@@ -579,7 +579,7 @@ const NOTES: Readonly<Record<string, string>> = {
  * keys: the title card's labels and the closing card's words (VH-247). The
  * register marks them drawn, since a change there changes the rendered video.
  */
-export const DRAWN_WORDS: readonly string[] = ['titleCard.card', 'closing.internalWords']
+const DRAWN_WORDS: readonly string[] = ['titleCard.card', 'closing.internalWords']
 
 /** Whether a key is `prefix` or lies under it. */
 const under = (key: string, prefix: string): boolean =>
@@ -596,7 +596,7 @@ export interface SheetRow {
 }
 
 /** Where a key shows, by the longest prefix in {@link WHERE}. */
-export function whereShown(key: string): string {
+function whereShown(key: string): string {
   let best: readonly [string, string] | undefined
   for (const entry of WHERE) {
     const [prefix] = entry

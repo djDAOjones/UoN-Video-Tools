@@ -325,6 +325,5 @@ export {
   EgressWatch,
   carriedBody,
   mergeEgress,
-  type EgressRecord,
   type EgressReport,
 } from '../../../shared/core/egress'

@@ -11,8 +11,7 @@
  * In code they stay `subtitle`, which is the ISOBMFF and WebVTT term.
  */
 
-import { locale, sentenceGap, t } from '../../i18n'
-import { listFormatter } from '../../../../shared/core/language/intl'
+import { sentenceGap, t } from '../../i18n'
 import type { SourceReport } from '../../../../shared/core/media/source-report'
 import {
   formatChannels,
@@ -197,6 +196,3 @@ export function readLine(report: SourceReport): { readonly read: string; readonl
   const { source } = t()
   return { read: source.readSummary, noSound: report.audio ? null : source.noSound }
 }
-
-/** A noun list as the language joins it, for the callers that need one outside a table. */
-export const joinNouns = (items: readonly string[]): string => listFormatter(locale())(items)

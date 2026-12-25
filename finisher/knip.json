@@ -1,19 +1,47 @@
 {
   "entry": [
-    "src/player/main.ts",
-    "src/exported/*.ts",
-    "eslint.base.mjs",
+    "src/root.tsx",
+    "src/adapters/job.worker.ts",
+    "src/offline/service-worker.ts",
+    "src/acceptance/main.ts",
+    "src/spike/aac-cost.ts",
+    "src/spike/alpha.ts",
+    "src/spike/cards.ts",
+    "src/spike/codecs.ts",
+    "src/spike/content-class.ts",
+    "src/spike/estimate.ts",
+    "src/spike/estimate.worker.ts",
+    "src/spike/framerate.ts",
+    "src/spike/modes.ts",
+    "src/spike/opfs.ts",
+    "src/spike/phone.ts",
+    "src/spike/preflight-audio.ts",
+    "src/spike/real.ts",
+    "src/spike/shapes.ts",
+    "scripts/build-branding.mjs",
+    "scripts/gen-placeholder-branding.mjs",
+    "scripts/run-in-engines.mjs",
     "eslint.a11y.mjs",
     "tests/a11y/**/*.{ts,mjs}",
     "tools/*.mjs"
   ],
   "project": [
-    "src/**/*.{ts,tsx}",
-    "tests/**/*.{ts,mjs}",
-    "tools/*.mjs"
+    "src/**/*.{ts,tsx,scss}",
+    "test/**/*.{ts,tsx}",
+    "tests/**/*.{ts,tsx,mjs}",
+    "scripts/*.{mjs,mts}",
+    "tools/*.mjs",
+    "*.mjs"
   ],
   "playwright": false,
+  "ignoreBinaries": [
+    "ffmpeg",
+    "ffprobe",
+    "osascript"
+  ],
   "ignoreDependencies": [
+    "@guidepup/guidepup",
+    "@guidepup/setup",
     "@ibm/plex",
     "@types/prop-types",
     "axe-core"
