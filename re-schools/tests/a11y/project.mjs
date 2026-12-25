@@ -201,8 +201,9 @@ const ratio = (fg, bg) => {
 // Each state opens the page in one colour scheme, as the system asks for it, and proves the page is drawn in that
 // scheme before anything is measured, as Name Graphics' do: the page matches the scheme's media query, and its ground
 // is lighter than its text in light and darker in dark (shared/brand/uon/tokens.css); with colours forced, the
-// browser's own system colours stand as the proof. It is one look with no clock of its own, as theirs is (UVT-51): the
-// browser answers `emulateMedia` once the scheme is set, so a limit timed only how soon a busy Mac let the page answer.
+// browser's own system colours stand as the proof. It is one look, once `emulateMedia` has returned, with no clock of
+// its own, as theirs is (UVT-51): a page that does not match then fails at once, and one slow to answer is waited for,
+// within the test's own time.
 const scheme = async (page, colorScheme) => {
   await page.emulateMedia({ colorScheme })
   const { matches, color, ground, forced, system } = await page.evaluate((s) => {
