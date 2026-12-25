@@ -498,21 +498,24 @@ export async function targetRows(page: Page): Promise<Rows> {
   return rows;
 }
 
-// Changed pixels between the unfocused and focused element, decoded through the browser's own canvas.
-async function changedPixels(page: Page, clip: { x: number; y: number; width: number; height: number }, before: Buffer, after: Buffer) {
-  return page.evaluate(async ({ a, b }) => {
+// Changed pixels between the unfocused and focused element, decoded through the browser's own canvas. Given them, only
+// those that are the same in a second picture with focus (`still`), and not in one with focus elsewhere (`other`).
+async function changedPixels(page: Page, clip: { x: number; y: number; width: number; height: number }, before: Buffer, after: Buffer, still?: Buffer, other?: Buffer) {
+  return page.evaluate(async ({ a, b, c, d }) => {
     const decode = async (s: string) => { const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob()); const c = new OffscreenCanvas(img.width, img.height); const x = c.getContext('2d')!; x.drawImage(img, 0, 0); return x.getImageData(0, 0, img.width, img.height); };
     const [p, q] = [await decode(a), await decode(b)];
     const lum = (d: Uint8ClampedArray, i: number) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(d[i]) + 0.7152 * f(d[i + 1]) + 0.0722 * f(d[i + 2]); };
+    const [again, elsewhere] = [c && await decode(c), d && await decode(d)];
+    const same = (one: ImageData, two: ImageData, i: number) => one.data[i] === two.data[i] && one.data[i + 1] === two.data[i + 1] && one.data[i + 2] === two.data[i + 2];
     let changed = 0, strong = 0;
     for (let i = 0; i < p.data.length; i += 4) {
-      if (p.data[i] === q.data[i] && p.data[i + 1] === q.data[i + 1] && p.data[i + 2] === q.data[i + 2]) continue;
+      if (same(p, q, i) || (again && !same(again, q, i)) || (elsewhere && same(elsewhere, q, i))) continue;
       changed++;
       const [x, y] = [lum(p.data, i), lum(q.data, i)].sort((m, n) => n - m);
       if ((x + 0.05) / (y + 0.05) >= 3) strong++;
     }
     return { changed, strong };
-  }, { a: before.toString('base64'), b: after.toString('base64') });
+  }, { a: before.toString('base64'), b: after.toString('base64'), c: still?.toString('base64'), d: other?.toString('base64') });
 }
 
 // The area of the 2 px perimeter 2.4.13 asks for, as a band just inside the component. WCAG 2.2's perimeter is the
@@ -540,10 +543,9 @@ export function focusPerimeter(box: { w: number; h: number }, wrapped: Wrapped |
 }
 
 // One keyboard step's focus evidence: an indicator visible, the element not hidden under author content, and at AAA
-// the changed area at least a 2 px perimeter of the unfocused component, changing by 3:1. The look is 6 px round it; a
-// `wide` one takes in its labels too, and whatever beside or round it draws an outline or a shadow, to that one's edge.
-export async function focusStep(page: Page, wide = false) {
-  const box = await page.evaluate((wide) => {
+// the changed area at least a 2 px perimeter of the unfocused component, changing by 3:1.
+export async function focusStep(page: Page) {
+  const box = await page.evaluate(() => {
     const e = document.activeElement as HTMLElement | null;
     if (!e || e === document.body) return null;
     const r = e.getBoundingClientRect();
@@ -570,22 +572,10 @@ export async function focusStep(page: Page, wide = false) {
     const left = Math.min(...all.map((l) => l.x)), top = Math.min(...all.map((l) => l.y));
     const drawn = { x: left, y: top, w: Math.max(...all.map((l) => l.right)) - left, h: Math.max(...all.map((l) => l.bottom)) - top };
     const hits = points.map(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h) || h.contains(e)); });
-    const labels = [...(e as HTMLInputElement).labels ?? []], round: Element[] = [];
-    for (let at: Element | null = e; at && at !== document.body; at = at.parentElement) round.push(at);
-    const reach = (c: Element) => Math.max(...[null, '::before', '::after'].map((part) => {
-      const { outlineStyle, outlineWidth, outlineOffset, boxShadow } = getComputedStyle(c, part);
-      const shadows = boxShadow.replace(/\([^)]*\)/g, '').split(',').map((one) => { const [x = 0, y = 0, blur = 0, spread = 0] = (one.match(/-?[\d.]+px/g) ?? []).map(parseFloat); return Math.max(Math.abs(x), Math.abs(y)) + blur + spread; });
-      return Math.max(outlineStyle === 'none' ? 0 : parseFloat(outlineWidth) + parseFloat(outlineOffset), ...shadows);
-    }));
-    const around = !wide ? [] : [...new Set([...round, ...labels, ...labels.flatMap((l) => [...l.querySelectorAll('*')]), ...e.parentElement?.children ?? []])]
-      .map((c) => ({ by: reach(c), b: c.getBoundingClientRect(), label: labels.includes(c as HTMLLabelElement) })).filter(({ by, label }) => by > 0 || label)
-      .map(({ by, b }) => ({ x: b.x - by, y: b.y - by, w: b.width + 2 * by, h: b.height + 2 * by }));
-    return { el: e.id ? `#${e.id}` : e.tagName.toLowerCase(), w: r.width, h: r.height, drawn, around, hits };
-  }, wide);
+    return { el: e.id ? `#${e.id}` : e.tagName.toLowerCase(), w: r.width, h: r.height, drawn, hits };
+  });
   if (!box) return null;
-  const pad = 6, vp = page.viewportSize()!, looked = [box.drawn, ...box.around];
-  const [x, y] = [Math.min(...looked.map((l) => l.x)), Math.min(...looked.map((l) => l.y))];
-  const drawn = { x, y, w: Math.max(...looked.map((l) => l.x + l.w)) - x, h: Math.max(...looked.map((l) => l.y + l.h)) - y };
+  const pad = 6, vp = page.viewportSize()!, { drawn } = box;
   const clip = { x: Math.max(0, drawn.x - pad), y: Math.max(0, drawn.y - pad), width: Math.min(vp.width, drawn.w + 2 * pad), height: Math.min(vp.height, drawn.h + 2 * pad) };
   const focused = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
   await page.evaluate(() => { const e = document.activeElement as HTMLElement; (window as any).__a11yRefocus = e; e.blur(); });
@@ -693,12 +683,19 @@ async function heldHere(page: Page, still: boolean) {
 // arrows to the rest; one whose arrows a script keeps from an option is not reached. A radio with no name is a group of its own. While a modal dialog holds focus only its controls
 // count; it holds none if focus went anywhere else on the page, or if it has no control, and then every control counts,
 // as they do where the walk ended at the page's end (`left`) with only a script to say the dialog is modal.
-// A control a locked fieldset disables is no stop, whether or not it says so itself. An option only the arrows reach adds
-// its focus to the walk's evidence too (UVT-54): each option of a group shows focus for itself.
-type Look = NonNullable<Awaited<ReturnType<typeof focusStep>>>;
+// A control a locked fieldset disables is no stop, whether or not it says so itself.
 const STOPS = 'a[href], button:not(:disabled), input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
 const MODAL = ':is(dialog, [role=dialog], [role=alertdialog])[aria-modal=true]';
-async function stops(page: Page, left: boolean, evidence: Look[]) {
+// A radio the keys brought focus to is chosen, or its page says it is locked. A page that keeps the choice itself may answer
+// a frame late.
+const chosen = (page: Page) => page.evaluate(async () => {
+  const at = document.activeElement as HTMLInputElement, on = () => !(window as any).__a11yNamed(at) || at.checked || !!at.closest('[aria-disabled=true]');
+  for (let wait = 0; wait < 2 && !on(); wait++) await new Promise((next) => requestAnimationFrame(next));
+  return on();
+});
+// Each option that was chosen on the page is chosen again; a group that began with none is left with none.
+const putBack = (page: Page, i: number) => page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n]; for (const o of w.__a11yOn) if (o.isConnected && !o.checked) { o.click(); if (!o.checked) o.checked = true; } if (g.bare) for (const o of w.__a11yOptions(g.from[0])) o.checked = false; }, i);
+async function stops(page: Page, left: boolean) {
   const { reachable, reached, radios } = await page.evaluate(({ selector, modal }) => {
     const w = window as any, took = w.__a11yTook as Set<Element> | undefined;
     const shown = [...document.querySelectorAll(selector)].filter((e) => { const r = e.getBoundingClientRect(); return !e.matches(':disabled') && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
@@ -729,26 +726,18 @@ async function stops(page: Page, left: boolean, evidence: Look[]) {
     // A step that opened another page left its record behind: null, and the steps are counted instead.
     return { reachable: all.size, reached: took ? taken.length : null, radios: w.__a11yRadios.map((g: { from: HTMLInputElement[] }) => options(g.from[0]).length) as number[] };
   }, { selector: STOPS, modal: left ? 'dialog:modal' : `dialog:modal, ${MODAL}` });
-  // A page that keeps the choice itself may answer a frame late.
-  const chosen = () => page.evaluate(async () => {
-    const at = document.activeElement as HTMLInputElement, on = () => !(window as any).__a11yNamed(at) || at.checked || !!at.closest('[aria-disabled=true]');
-    for (let wait = 0; wait < 2 && !on(); wait++) await new Promise((next) => requestAnimationFrame(next));
-    return on();
-  });
-  // Each option that was chosen on the page is chosen again; a group that began with none is left with none.
-  const putBack = (i: number) => page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n]; for (const o of w.__a11yOn) if (o.isConnected && !o.checked) { o.click(); if (!o.checked) o.checked = true; } if (g.bare) for (const o of w.__a11yOptions(g.from[0])) o.checked = false; }, i);
   let kept = 0;
   const pressed: string[][] = radios.map(() => []);
   for (const [i, size] of radios.entries()) {
     // The arrows are pressed as a person would, each in turn, until every option of the group has had focus and they have
     // brought it back to the first: a choice no arrow can undo is a fault too. An option counts once it is chosen, by the
     // arrow or, where that brings focus alone, by Space; one the page says is locked counts by its focus.
-    let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.form = g.from[0].form; g.bare = !(window as any).__a11yOn.some((o: HTMLInputElement) => o.name === g.from[0].name && o.form === g.form); g.start = (window as any).__a11yOptions(g.from[0]).indexOf(g.from[0]); g.looked = [...g.met].map(String); g.from[0].focus(); return 0; }, i);
+    let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.form = g.from[0].form; g.bare = !(window as any).__a11yOn.some((o: HTMLInputElement) => o.name === g.from[0].name && o.form === g.form); g.start = (window as any).__a11yOptions(g.from[0]).indexOf(g.from[0]); g.looked = (g.from as HTMLInputElement[]).map((o) => `${(window as any).__a11yOptions(o).indexOf(o)}${(window as any).__a11yOn.includes(o)}`); g.from[0].focus(); return 0; }, i);
     if (size < 2) continue;
     for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) for (let k = 0; k < size && met < size; k++) {
       pressed[i].push(key);
       await page.keyboard.press(key);
-      if (!await chosen()) { pressed[i].push('Space'); await page.keyboard.press('Space'); if (!await chosen()) continue; }
+      if (!await chosen(page)) { pressed[i].push('Space'); await page.keyboard.press('Space'); if (!await chosen(page)) continue; }
       met = await page.evaluate((n) => {
         const w = window as any, g = w.__a11yRadios[n], at = document.activeElement as HTMLInputElement;
         if (!w.__a11yNamed(at) || at.name !== g.from[0].name || at.form !== g.form) return 0;
@@ -760,33 +749,55 @@ async function stops(page: Page, left: boolean, evidence: Look[]) {
       }, i);
     }
     if (met < size) kept++;
-    await putBack(i);
+    await putBack(page, i);
   }
-  // The same keys again, once every group is judged, for a look at the focus of each option Tab did not stop at (UVT-54),
-  // as the arrow leaves it and, where Space chooses it, after that. Not before: a look takes focus off the option for a
-  // moment, and a script that answers that could let go of what it held. An option the keys no longer bring is given focus.
-  for (const [i, size] of radios.entries()) {
-    // Focus on the option of this number, or on none given the one it is on; whether that is still to be looked at.
-    const at = (option: number | null, key = '') => page.evaluate(({ n, option, key }) => {
-      const w = window as any, g = w.__a11yRadios[n], options = w.__a11yOptions({ name: g.from[0].name, form: g.form }) as Element[];
-      if (option !== null && options[option] !== document.activeElement) (options[option] as HTMLElement | undefined)?.focus();
-      const on = options.indexOf(document.activeElement!), known = `${on}${key === 'Space' ? key : ''}`;
-      if (on < 0 || g.looked.includes(known)) return -1;
-      g.looked.push(known);
-      return on;
-    }, { n: i, option, key });
-    const look = async (option: number) => {
-      if (option < 0) return;
-      const e = await focusStep(page, true); if (e) evidence.push(e);
-      await at(option); // the page may have drawn it again as focus left it
+  return { reachable, reached: reached === null ? null : reached - kept, pressed };
+}
+
+// The focus of each radio option Tab did not stop at (UVT-54; not the pack's): the keys that judged the groups pressed again,
+// for a look at each option as an arrow leaves it, chosen or not yet, and after the Space that chooses it. Only once all is
+// judged, since a look takes focus away for a moment and a script that answers could let go of what it held. An option
+// the keys no longer bring is given focus.
+type Look = NonNullable<Awaited<ReturnType<typeof focusStep>>>;
+async function lookAtOptions(page: Page, pressed: string[][], evidence: Look[]) {
+  if (!await page.evaluate(() => !!(window as any).__a11yRadios)) return; // another page
+  for (const [i, keys] of pressed.entries()) {
+    // Focus on the option of this number, with nothing scrolled, or left where it is; the option it is on, and whether it is chosen.
+    const at = (option: number | null) => page.evaluate(({ n, option }) => {
+      const w = window as any, g = w.__a11yRadios[n], options = w.__a11yOptions({ name: g.from[0].name, form: g.form }) as HTMLInputElement[];
+      if (option !== null && options[option] !== document.activeElement) options[option]?.focus({ preventScroll: true });
+      const on = options.indexOf(document.activeElement as HTMLInputElement);
+      return { on, chosen: !!options[on]?.checked, of: options.length };
+    }, { n: i, option });
+    const look = async () => {
+      const { on, chosen, of } = await at(null);
+      if (on < 0 || !await page.evaluate(({ n, known }) => { const { looked } = (window as any).__a11yRadios[n]; return !looked.includes(known) && looked.push(known); }, { n: i, known: `${on}${chosen}` })) return;
+      const near = await focusStep(page);
+      await at(on); // the page may have drawn it again as focus left it
+      if (!near) return;
+      evidence.push(near);
+      if (chosen && near.visible && near.strong >= near.perimeter) return;
+      // Its mark may be drawn further off; and where it is not chosen, a mark round the whole group does not say which has
+      // focus. So the whole window, with focus on it, on nothing, and on it again; and, not chosen, on another option.
+      const clip = { x: 0, y: 0, ...page.viewportSize()! }, picture = () => page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
+      const focused = await picture();
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      const plain = await picture();
+      let other: Buffer | undefined;
+      if (!chosen) { await at((on + 1) % of); other = await picture(); }
+      await at(on);
+      const { changed, strong } = await changedPixels(page, clip, plain, focused, await picture(), other);
+      Object.assign(near, { visible: changed > 0, strong });
     };
-    if (size < 2) continue;
+    if (!keys.length) continue;
     await at(await page.evaluate((n) => (window as any).__a11yRadios[n].start as number, i));
-    for (const key of pressed[i]) { await page.keyboard.press(key); await chosen(); await look(await at(null, key)); }
-    for (let o = 0; o < size; o++) await look(await at(o));
-    await putBack(i);
+    for (const key of keys) { await page.keyboard.press(key); await chosen(page); await look(); }
+    for (let o = 0, { of } = await at(null); o < of; o++) {
+      if (await page.evaluate(({ n, o }) => (window as any).__a11yRadios[n].looked.some((known: string) => parseInt(known, 10) === o), { n: i, o })) continue;
+      await at(o); await look();
+    }
+    await putBack(page, i);
   }
-  return { reachable, reached: reached === null ? null : reached - kept };
 }
 
 // Tab through a state with real key events: every step's focus evidence, the order, traps and context changes.
@@ -794,17 +805,17 @@ export async function tabWalk(page: Page, limit = 60) {
   const startUrl = page.url();
   const steps: { el: string; key: string; changedContext: boolean }[] = [];
   const evidence: Look[] = [];
-  let stuck = 0, last = '', looped = false, lap = 0, again = false;
+  let stuck = 0, last = '', looped = false, lap = 0, first = 0;
+  let judged: Awaited<ReturnType<typeof stops>> | null = null;
   const pages = page.context().pages().length;
   const key = tabKey(page);
   // With a modal dialog open, focus often begins inside it, past its first control and past the page behind it, so the
   // walk goes round once: to every control of the dialog, and to the page if the dialog lets focus out.
   let left = false, round = await page.evaluate((modal) => { (window as any).__a11yTook = new Set(); return !!document.querySelector(modal); }, `dialog:modal, ${MODAL}`);
-  for (let i = 0; ; i++) {
-    if (i === limit) { looped ||= again; break; }
+  for (let i = 0; i < limit || judged; i++) {
     await page.evaluate(END_PROBE);
     await page.keyboard.press(key);
-    const id = await page.evaluate((again) => { const e = document.activeElement; if (!e || e === document.body) return ''; if (!again) (window as any).__a11yTook?.add(e); return e.id ? `#${e.id}` : `${e.tagName.toLowerCase()}:${[...document.querySelectorAll(e.tagName)].indexOf(e)}`; }, again);
+    const id = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return ''; (window as any).__a11yTook?.add(e); return e.id ? `#${e.id}` : `${e.tagName.toLowerCase()}:${[...document.querySelectorAll(e.tagName)].indexOf(e)}`; });
     const changedContext = page.url() !== startUrl || page.context().pages().length !== pages;
     if (id && id === last && !changedContext && await endOfPage(page)) { left = true; break; } // the end of the page, not a trap
     steps.push({ el: id, key, changedContext });
@@ -815,20 +826,25 @@ export async function tabWalk(page: Page, limit = 60) {
     if (!id) break; // focus left the page
     if (steps.length - lap > 1 && id === steps[lap].el) { // it came round to the start
       if (steps.slice(lap).some((s) => !s.el) || !await heldHere(page, id === last)) break;
-      if (again) { looped = true; break; }
+      if (judged) { looped = true; break; }
       // Held by a script, which may keep one Tab for itself, as to take a suggestion, and let the next go: a second time
-      // round tells, with nothing looked at or counted on the way.
-      again = true; lap = steps.length - 1; last = id;
+      // round tells. What Tab reached is judged first, as the page stands, and nothing is looked at on the way.
+      await page.evaluate(() => { (window as any).__a11yBack = document.activeElement; });
+      judged = await stops(page, left);
+      await page.evaluate(() => { const e = (window as any).__a11yBack; if (e !== document.activeElement) e.focus(); });
+      first = steps.length - 1; lap = first; last = id;
       continue;
     }
     if (steps.slice(lap, -1).some((s) => s.el === id)) { looped = true; break; } // round again without the start: a trap
     last = id;
-    if (again) continue;
+    if (judged && steps.length - lap > first) break; // on past the first time round's stops: not held
+    if (judged) continue;
     // WebKit rests on the dialog itself as it goes round: the browser's own stop, no control of the page's.
     if (await page.evaluate(() => { const e = document.activeElement as HTMLElement; return e.matches('dialog:modal') && e.tabIndex < 0; })) continue;
     const e = await focusStep(page); if (e) evidence.push(e);
   }
-  const { reachable, reached } = await stops(page, left, evidence);
+  const { reachable, reached, pressed } = judged ?? await stops(page, left);
+  await lookAtOptions(page, pressed, evidence);
   return { steps, evidence, trapped: stuck >= 2 || looped, reached: reached ?? new Set(steps.map((s) => s.el).filter(Boolean)).size, reachable };
 }
 
