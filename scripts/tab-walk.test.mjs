@@ -320,13 +320,13 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       ],
       [
         'a page whose last button sends focus to its first once',
-        `${THREE}<script>{
+        `${'<button>0</button>'.repeat(30)}<script>{
           let sends = true
-          document.querySelector('#three').onkeydown = (e) => {
+          document.querySelector('button:last-of-type').onkeydown = (e) => {
             if (e.key !== 'Tab' || !sends) return
             sends = false
             e.preventDefault()
-            document.querySelector('#one').focus()
+            document.querySelector('button').focus()
           }
         }</script>`,
       ],
@@ -346,6 +346,20 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         `<input aria-label="Town" onkeydown="if (event.key === 'Tab' && !this.value) { event.preventDefault(); this.value = 'Derby' }"><button>Go</button>`,
       )
       assert.deepEqual({ reached, reachable, trapped }, { reached: 1, reachable: 2, trapped: false })
+    })
+
+    it('counts a control as it stood the first time round, though it is gone the second', async () => {
+      const { reached, reachable } = await walk(
+        `<input aria-label="Town" onkeydown="if (event.key !== 'Tab') return
+          if (this.value) document.querySelector('button').hidden = true
+          else { event.preventDefault(); this.value = 'Derby' }"><button tabindex="-1">Go</button>`,
+      )
+      assert.deepEqual({ reached, reachable }, { reached: 1, reachable: 2 })
+    })
+
+    it('goes through a form whose fields are named as its own parts are', async () => {
+      const { reached } = await walk('<form tabindex="0" aria-label="Labels"><input name="labels" aria-label="Label"></form>')
+      assert.equal(reached, 2)
     })
 
     it('stops at the option that is checked', async () => {
@@ -401,15 +415,38 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         assert.ok(b.visible && b.strong >= b.perimeter, JSON.stringify(b))
       })
 
-      it('fails where an option shows none until Space chooses it', async () => {
-        const moves = `onkeydown="if (event.key !== 'ArrowDown') return
-          event.preventDefault()
-          const all = [...this.querySelectorAll('input')]
-          all[(all.indexOf(event.target) + 1) % 3].focus()"`
-        const { evidence, reached } = await walk(group('#b:focus:not(:checked) { outline: none }', moves))
-        const looks = evidence.map((/** @type {{ el: string, visible: boolean }} */ e) => [e.el, e.visible])
+      it('is seen where one option’s label draws it, outside the label', async () => {
+        const { evidence } = await walk(
+          group(`#b:focus { outline: none } label { position: relative; margin: 20px; display: inline-block }
+            label:nth-of-type(2):focus-within::after { content: ''; position: absolute; inset: -14px; border: 3px solid black }`),
+        )
+        const [b] = evidence.filter((/** @type {{ el: string }} */ e) => e.el === '#b')
+        assert.ok(b.visible && b.strong >= b.perimeter, JSON.stringify(b))
+      })
+
+      // The page moves focus alone, and Space chooses.
+      const MOVES = `onkeydown="if (event.key !== 'ArrowDown') return
+        event.preventDefault()
+        const all = [...this.querySelectorAll('input')]
+        all[(all.indexOf(event.target) + 1) % 3].focus()"`
+      /** Each look at an option, in turn: whether focus showed. @param {string} style @param {string} option */
+      const looks = async (style, option) => {
+        const { evidence, reached } = await walk(group(style, MOVES))
         assert.equal(reached, 1)
-        assert.deepEqual(looks.filter((/** @type {[string, boolean]} */ [el]) => el === '#b'), [['#b', false], ['#b', true]])
+        return evidence.filter((/** @type {{ el: string }} */ e) => e.el === option).map((/** @type {{ visible: boolean }} */ e) => e.visible)
+      }
+
+      it('fails where an option shows none until Space chooses it', async () => {
+        assert.deepEqual(await looks('#b:focus:not(:checked) { outline: none }', '#b'), [false, true])
+      })
+
+      it('fails where the option Tab stopped at shows none as the arrows come back to it', async () => {
+        assert.deepEqual(await looks('#a:focus:not(:checked) { outline: none }', '#a'), [true, false])
+      })
+
+      it('fails where only a ring round them all shows, and not which has focus', async () => {
+        const [visible] = await looks('#b:focus { outline: none } div:focus-within { outline: 3px solid black }', '#b')
+        assert.equal(visible, false)
       })
 
       it('is looked at on each where the page draws an option again as focus leaves it', async () => {
