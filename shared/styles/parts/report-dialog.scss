@@ -1,3 +1,39 @@
-// Problem report: its styles, for `ui/report-dialog.tsx` (UVT-42). Empty until it is built.
+// Problem report: its styles, for `ui/report-dialog.tsx` (UVT-42): the room between the parts it is made of, each drawn
+// by its own sheet, and the layer above the dialog's for the two that have a ground of their own.
 @mixin styles {
+  .report-problem {
+    margin-block-end: var(--spacing-06);
+    background: var(--layer-02);
+  }
+
+  .report-message {
+    margin-block-end: var(--spacing-06);
+  }
+
+  .report-details > .disclosure {
+    margin: 0;
+    background: var(--layer-02);
+  }
+
+  // What a press came to, drawn over the room each of its outcomes would take, so nothing moves as it is said.
+  .report-outcome {
+    display: grid;
+    margin-block-start: var(--spacing-05);
+  }
+
+  .report-outcome > * {
+    grid-area: 1 / 1;
+    max-inline-size: var(--measure);
+    margin: 0;
+    line-height: var(--line-height-body);
+  }
+
+  // At the foot of its room, by the buttons.
+  .report-status {
+    align-self: end;
+  }
+
+  .report-room {
+    visibility: hidden;
+  }
 }
