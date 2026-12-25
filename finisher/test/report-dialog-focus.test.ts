@@ -208,8 +208,11 @@ describe('Report a problem in a short window (VH-269)', () => {
       const before = await room()
       expect(before.on).toBe('feedback-copy')
       expect(before.ring).toBeGreaterThanOrEqual(0)
-      for (const height of [162, 274, 200]) expect((await resize(320, height)).ring, `${height}`).toBeGreaterThanOrEqual(0)
-      expect((await room()).on).toBe('feedback-copy')
+      for (const height of [162, 274, 200]) {
+        const now = await resize(320, height)
+        expect(now.on, `${height}`).toBe('feedback-copy')
+        expect(now.ring, `${height}`).toBeGreaterThanOrEqual(0)
+      }
     },
   )
 
@@ -320,6 +323,40 @@ describe('Report a problem in a short window (VH-269)', () => {
     await page.mouse.up()
     expect((await room()).on).toBe('feedback-message')
     expect(await scrolled()).toBe(5)
+  })
+
+  it.each([
+    ['the pointer pressed', true, 0],
+    ['no pointer pressed', false, 0],
+    ['the pointer pressed, by a little', true, 60],
+  ])('leaves the person’s scroll alone when the box changes size in the same frame, with %s', async (_how, isPressed, to) => {
+    await open(320, 300)
+    const message = page.locator(MESSAGE)
+    await message.evaluate((box: HTMLElement) => (box.style.height = '144px'))
+    expect((await room()).ring).toBeGreaterThanOrEqual(0)
+    const box = (await message.boundingBox())!
+    await page.mouse.move(box.x + 20, box.y + 40)
+    if (isPressed) await page.mouse.down()
+    await room()
+    await message.evaluate((box: HTMLElement, top) => {
+      box.style.height = '128px'
+      box.closest('dialog')!.scrollTop = top
+    }, to)
+    await room()
+    if (isPressed) await page.mouse.up()
+    await room()
+    expect(await scrolled()).toBe(to)
+  })
+
+  it('heeds a scroll the person makes a pixel at a time', async () => {
+    await open(320, 300)
+    await room()
+    for (let top = await scrolled(); top >= 0; top -= 1) {
+      await scrollTo(top)
+      await page.evaluate(() => new Promise((next) => requestAnimationFrame(next)))
+    }
+    for (const height of [299, 260, 320]) await resize(320, height)
+    expect(await scrolled()).toBe(0)
   })
 
   it('is the dialog it was without the script, but for its two boxes', async () => {
