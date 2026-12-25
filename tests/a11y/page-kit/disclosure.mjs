@@ -125,12 +125,7 @@ const faults = async (page, open) => {
 const prove = (open, toTop) => async (page) => {
   await page.locator(ABOUT).waitFor();
   if (open) {
-    // A page a busy machine holds up is let hear its address change first, within the test's own time; from then the panel
-    // has its clock to open (UVT-52).
-    await page.evaluate((hash) => new Promise((done) => {
-      window.addEventListener('hashchange', () => done(), { capture: true, once: true });
-      window.location.hash = hash;
-    }), ABOUT);
+    await page.evaluate((hash) => { window.location.hash = hash; }, ABOUT);
     await page.waitForFunction((selector) => document.querySelector(selector).open, ABOUT, { timeout: 2_000 }).catch(() => { throw new Error('the address did not open the panel'); });
     await page.locator(summary(ON_STEP)).click();
     await page.evaluate(() => window.scrollTo(0, 0));

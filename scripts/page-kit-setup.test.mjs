@@ -2,11 +2,11 @@
  * How the page kit's states are set up for the accessibility tests on a busy machine (UVT-52), in
  * `tests/a11y/page-kit.mjs` and `tests/a11y/page-kit/disclosure.mjs`.
  *
- * Each state's setup proves the page is drawn in the scheme it was given before anything is measured, and an open
- * panel's that its address opened it. Both waited against a short clock that began before the page had answered, which a
- * busy machine can run out over a page that was right all along; the root's tests now run four at once, so the page is
- * let answer first, within the test's own time. From then the heading has its 5 s, the panel its 2 s, and the scheme one
- * look, so a page that is wrong, or answers but is late, still fails.
+ * Each state's setup proves the page is drawn in the scheme it was given before anything is measured. It waited against
+ * a short clock that began before the page had answered, which a busy machine can run out over a page that was right all
+ * along; the root's tests now run four at once, so the page is let answer first, within the test's own time. From then
+ * the heading has its 5 s and the scheme one look, so a page that is wrong, or answers but is late, still fails. An open
+ * panel's setup proves that its address opened it, within 2 s of the address's change; here it is held to that.
  */
 
 /* global performance */
@@ -21,7 +21,7 @@ import { chromium } from 'playwright-core'
 import { DEFAULT_BASE, serveLobby } from './serve-lobby.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
-/** How long a busy page is held: past the heading's 5 s and the panel's 2 s. */
+/** How long a busy page is held: past the heading's 5 s. */
 const HELD_MILLISECONDS = 6_000
 /** Run in the page: its one thread taken for that long. */
 const HOLD = `{ const end = performance.now() + ${HELD_MILLISECONDS}; while (performance.now() < end); }`
@@ -151,15 +151,6 @@ describe("the page kit's states, a panel opened by its address", () => {
     await page.goto(new URL(path, served.url).href)
     await setup({ page })
   }
-
-  it('wait for a page a busy machine holds up', async () => {
-    // Heard before the panel hears it: the page's one thread is taken as its address changes.
-    await page.addInitScript({ content: `addEventListener('hashchange', () => { ${HOLD} }, { once: true })` })
-    const from = performance.now()
-    await openPanel()
-    const took = performance.now() - from
-    assert.ok(took > HELD_MILLISECONDS - 500, `the setup did not wait for the page: ${Math.round(took)} ms`)
-  })
 
   it('never pass a panel its address does not open', async () => {
     await page.addInitScript({
