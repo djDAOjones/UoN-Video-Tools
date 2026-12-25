@@ -56,6 +56,11 @@ export function formatTrimTime(seconds: number): string {
  * punctuation the same keyboard types `。` for the decimal point, which the
  * fold leaves alone, so it is read as the point here (VH-243).
  *
+ * Its whole seconds are summed first, as whole numbers, and the fraction put
+ * after them as text, so the time becomes a number once: `1:40.02` is the very
+ * number `100.02` is. Summed as numbers, 60 + 40.02 is 100.02000000000001, past
+ * the end of a video of that length, and the correct end was refused (VH-266).
+ *
  * @returns Seconds, or `null` for anything that is not a time — never a guess.
  */
 export function parseTrimTime(text: string): number | null {
@@ -69,7 +74,9 @@ export function parseTrimTime(text: string): number | null {
   // colon stay under 60.
   if (parts.slice(0, -1).some((part) => part.includes('.'))) return null
   if (parts.slice(1).some((part) => Number(part) >= 60)) return null
-  return parts.reduce((total, part) => total * 60 + Number(part), 0)
+  const [lastWhole = '', fraction = '0'] = (parts.at(-1) ?? '').split('.')
+  const wholeSeconds = [...parts.slice(0, -1), lastWhole].reduce((total, part) => total * 60n + BigInt(part), 0n)
+  return Number(`${wholeSeconds}.${fraction}`)
 }
 
 /** Why a trim cannot be used: which field, and what is wrong with it or with the range. */

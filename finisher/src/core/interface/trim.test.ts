@@ -129,6 +129,37 @@ describe('times in the fields', () => {
     expect(parseTrimTime('65.5')).toBeCloseTo(65.5, 9)
   })
 
+  it.each([
+    ['1:40.02', 100.02],
+    ['１：４０．０２', 100.02],
+    ['1:40。02', 100.02],
+    ['1:04.01', 64.01],
+    ['1:07:42.003', 4062.003],
+    ['01:00:00.10', 3600.1],
+    ['1234567:00.5', 74074020.5],
+  ])('reads %j as the very number the same time in seconds alone is (VH-266)', (text, seconds) => {
+    // To the last digit: 60 + 40.02 is 100.02000000000001, which is past the
+    // end of a video of 100.02 s.
+    expect(parseTrimTime(text)).toBe(seconds)
+  })
+
+  it('reads every hundredth of an hour alike, with a colon or in seconds alone (VH-266)', () => {
+    const apart: string[] = []
+    for (let hundredths = 0; hundredths < 360_000; hundredths++) {
+      const fraction = String(hundredths % 100).padStart(2, '0')
+      const whole = Math.floor(hundredths / 100)
+      const text = `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}.${fraction}`
+      if (parseTrimTime(text) !== Number(`${whole}.${fraction}`)) apart.push(text)
+    }
+    expect(apart).toEqual([])
+  })
+
+  it('reads a time of any length as a number', () => {
+    // Digits past what a number holds exactly are still a time, only a long one.
+    expect(parseTrimTime(`${'9'.repeat(30)}.5`)).toBe(1e30)
+    expect(parseTrimTime(`${'9'.repeat(30)}:00.5`)).toBe(6e31)
+  })
+
   it('reads back what it shows', () => {
     for (const seconds of [0, 12.3, 59.9, 61, 3599.9, 3600]) {
       expect(parseTrimTime(formatTrimTime(seconds))).toBeCloseTo(seconds, 6)
@@ -152,6 +183,31 @@ describe('a typed time for one end', () => {
     // back was refused as past the end.
     expect(formatTrimTime(130.46)).toBe('2:10.5')
     expect(said(trimFieldValue('2:10.5', 'end', 130.46))).toEqual({ seconds: 130.46 })
+  })
+
+  it.each([
+    // The end itself, however it is spelt.
+    ['1:40.02', 100.02],
+    ['100.02', 100.02],
+    ['1:07:42.003', 4062.003],
+    // The last hundredth that fits, in a length that is no whole number of them.
+    ['1:40.02', 100.0233],
+    ['1:40.08', 1201 / 12],
+    ['1:40.01', 100.0199],
+  ])('takes %j as an end inside a video of %s s (VH-266)', (text, durationSeconds) => {
+    expect(trimFieldValue(text, 'end', durationSeconds)).toEqual({ seconds: parseTrimTime(text) })
+  })
+
+  it.each([
+    ['1:40.03', 100.02],
+    ['1:40.021', 100.02],
+    ['100.03', 100.02],
+    ['1:40.03', 100.0233],
+    ['1:40.02', 100.0199],
+  ])('refuses %j, the first past the end of a video of %s s (VH-266)', (text, durationSeconds) => {
+    expect(trimFieldValue(text, 'end', durationSeconds)).toEqual({
+      problem: { kind: 'after-end', which: 'end', durationSeconds },
+    })
   })
 
   it('refuses a time past the end that is not the end as shown', () => {
