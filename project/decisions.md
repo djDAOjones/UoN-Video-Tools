@@ -51,6 +51,13 @@
 **Supersedes:** none
 **Deferred:** UVT-53
 
+## 2026-12-25 — PLAN-46 — A second lead takes over, and Codex checks the lead's decisions too
+
+**Decision:** Typed to the second lead at 03:26: do what `successor-prompt.md` says, and "use codex to check orchestrator decisions too (up to 3 rounds)". At 03:41: "usage has been reset, proceed. your recommendations supported on all matters, crack on". So it leads from 04:18, each decision of its own goes to Codex, three rounds at most, and the stop at 90% of usage is over. Because these are his words.
+**Rationale:** Recorded under PLAN-46. His words are from the second lead's chat, Claude Code session `local_84e6da61-81b1-41de-b113-b6cf9c4b46c8`, and are kept whole in the lane folder beside the checkout, as `LEAD-2/owner-words.md`. The first line named his page to the new lead, `successor-prompt.md`: take over from the old keeper, start what is needed, then run as the standing orders say (PLAN-45). The second followed the lead's report of 03:40, which asked him three things: to press the usage reset; whether idle chats need telling at all, the lead recommending not; and whether the lead should move off Fable if no reset came. The bars read 0% at 03:41. It is taken as: idle chats are not woken to be told, and the lead stays on Fable. He did not say he had approved the message then held in the old lead's chat. The second lead became keeper of the notes at 04:18.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — UVT-42 — The kit's problem report shows every line it would send, and never says it was sent
 
 **Decision:** `shared/ui/report-dialog.tsx` puts a report in the kit's dialog: every detail that would go, by the person's email app or a copy, with a message where the tool asks for one. Because a static page cannot know whether a report was sent.
