@@ -177,18 +177,22 @@ function unseen(path: string, text: string): string[] {
       options.properties.every(
         (property) => ts.isPropertyAssignment(property) && ts.isIdentifier(property.name) && property.name.text !== 'base',
       ))
+  /** Vitest's own import or mock import called outright with a name written out, by the two names the cruiser follows it under. */
+  const isVitestCall = ({ parent: callee }: ts.Node): boolean =>
+    ts.isPropertyAccessExpression(callee) &&
+    /^(vi|vitest)\.\w+$/.test(callee.getText()) &&
+    ts.isCallExpression(callee.parent) &&
+    callee.parent.expression === callee &&
+    callee.parent.arguments[0] !== undefined &&
+    ts.isStringLiteralLike(callee.parent.arguments[0])
   const visit = (node: ts.Node): void => {
     if (ts.isCallExpression(node)) {
       const [first, second] = node.arguments
       if (node.expression.kind === ts.SyntaxKind.ImportKeyword && !(first && ts.isStringLiteralLike(first))) found.push('import()')
-      // The cruiser follows these by Vitest's two names for one object, so under any other name they are refused.
-      if (
-        /\.import(Actual|Mock)$/.test(node.expression.getText()) &&
-        !(/^(vi|vitest)\.\w+$/.test(node.expression.getText()) && first && ts.isStringLiteralLike(first))
-      )
-        found.push('vi.import')
       if (isMeta(node.expression, 'glob') && !(mayName(first) && isPlain(second))) found.push('import.meta.glob')
     }
+    // Named in any way but that one call, either may be kept under another name and called where neither check looks.
+    if ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && /^import(Actual|Mock)$/.test(node.text) && !isVitestCall(node)) found.push('vi.import')
     // A test's address is a file it reads as text, `index.html` say, which brings no code in.
     if (!TEST.test(path) && ts.isNewExpression(node) && isMeta(node.arguments?.[1], 'url') && !mayName(node.arguments?.[0])) found.push('new URL()')
     ts.forEachChild(node, visit)
@@ -279,6 +283,12 @@ describe('the import boundaries', () => {
     ['another tool, in a test, by a glob', 'src/i18n/tables.test.ts', "import.meta.glob('../../../name-graphics/src/i18n/*.ts')", 'import.meta.glob'],
     ['another tool, in a test, by Vitest’s import of a cast name', 'src/config/staff-words.test.ts', "await vi.importActual('../../../name-graphics/src/i18n/en-GB' as const)", 'vi.import'],
     ['another tool, in a test, by Vitest’s import under a name of the test’s own', 'src/config/staff-words.test.ts', "await runner.importActual('../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
+    ['another tool, in a test’s helper, by Vitest’s import bound to a name', 'src/adapters/test-helpers/version.ts', "const load = vitest.importActual.bind(vitest)\nexport const version = () => load('../../../../name-graphics/src/core/version-line.ts')", 'vi.import'],
+    ['another tool, in a test, by Vitest’s import called through another call', 'src/config/staff-words.test.ts', "await vi.importMock.call(vi, '../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
+    ['another tool, in a test, by Vitest’s import kept under a name', 'src/config/staff-words.test.ts', "const load = vi.importActual\nawait load('../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
+    ['another tool, in a test, by Vitest’s import taken out of its object', 'src/config/staff-words.test.ts', "const { importActual: load } = vi\nawait load('../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
+    ['another tool, in a test, by Vitest’s import looked up by its text', 'src/config/staff-words.test.ts', "await vi['importMock']('../../../name-graphics/src/i18n/en-GB')", 'vi.import'],
+    ['another tool, in a test, by Vitest’s import with no name given', 'src/config/staff-words.test.ts', 'await vi.importActual()', 'vi.import'],
     ['another tool by a glob from the root', 'src/spike/cards.ts', "import.meta.glob('/../name-graphics/src/core/version-line.ts')", 'import.meta.glob'],
     ['a list of globs', 'src/ui/brand-assets.ts', "import.meta.glob(['../adapters/*.ts'])", 'import.meta.glob'],
     ['an adapter by its address', 'src/ui/worker.ts', "new Worker(new URL('../adapters/job.worker.ts', import.meta.url))", 'new URL()'],
