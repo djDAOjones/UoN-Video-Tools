@@ -654,7 +654,7 @@ async function endOfPage(page: Page) {
     if (w.__a11yTab !== false || w.__a11yLeft) return false;
     const modals = [...document.querySelectorAll('dialog:modal')];
     const order = [...document.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]')]
-      .filter((e) => e.tabIndex >= 0 && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
+      .filter((e) => e.tabIndex >= 0 && !e.matches(':disabled') && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
       .filter((e) => !modals.length || modals.some((m) => m.contains(e)))
       .map((e, i) => ({ e, k: e.tabIndex > 0 ? e.tabIndex : Infinity, i })).sort((a, b) => (a.k - b.k) || (a.i - b.i));
     const last = order.at(-1)?.e, at = document.activeElement, radio = (e: unknown): e is HTMLInputElement => e instanceof HTMLInputElement && e.type === 'radio' && !!e.name;
@@ -673,7 +673,7 @@ const MODAL = ':is(dialog, [role=dialog], [role=alertdialog])[aria-modal=true]';
 async function stops(page: Page, left: boolean) {
   const { reachable, reached, radios } = await page.evaluate(({ selector, modal }) => {
     const w = window as any, took = w.__a11yTook as Set<Element> | undefined;
-    const shown = [...document.querySelectorAll(selector)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
+    const shown = [...document.querySelectorAll(selector)].filter((e) => { const r = e.getBoundingClientRect(); return !e.matches(':disabled') && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
     // A control the page has since replaced counts by the one now in its place: of the same id, else its exact copy.
     const now = new Set([...took ?? []].filter((e) => e.isConnected));
     for (const e of took ?? []) {
@@ -704,12 +704,28 @@ async function stops(page: Page, left: boolean) {
   let kept = 0;
   for (const [i, size] of radios.entries()) {
     // The arrows are pressed as a person would, each in turn, until every option of the group has had focus and they have
-    // brought it back to the first: a choice no arrow can undo is a fault too.
+    // brought it back to the first: a choice no arrow can undo is a fault too. An option counts once it is chosen, by the
+    // arrow or, where that brings focus alone, by Space; one the page says is locked counts by its focus.
     let met = await page.evaluate((n) => { const g = (window as any).__a11yRadios[n]; g.form = g.from[0].form; g.bare = !(window as any).__a11yOn.some((o: HTMLInputElement) => o.name === g.from[0].name && o.form === g.form); g.start = (window as any).__a11yOptions(g.from[0]).indexOf(g.from[0]); g.from[0].focus(); return 0; }, i);
     if (size < 2) continue;
     for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) for (let k = 0; k < size && met < size; k++) {
       await page.keyboard.press(key);
-      met = await page.evaluate((n) => { const w = window as any, g = w.__a11yRadios[n], at = document.activeElement; if (w.__a11yNamed(at) && (at as HTMLInputElement).name === g.from[0].name && (at as HTMLInputElement).form === g.form) { const o = w.__a11yOptions(at).indexOf(at); g.met.add(o); if (o !== g.start) g.away = true; else if (g.away && g.met.size >= w.__a11yOptions(at).length) g.back = true; } return g.back ? g.met.size as number : 0; }, i);
+      const chosen = () => page.evaluate(async () => {
+        const at = document.activeElement as HTMLInputElement, on = () => !(window as any).__a11yNamed(at) || at.checked || !!at.closest('[aria-disabled=true]');
+        // A page that keeps the choice itself may answer a frame late.
+        for (let wait = 0; wait < 2 && !on(); wait++) await new Promise((next) => requestAnimationFrame(next));
+        return on();
+      });
+      if (!await chosen()) { await page.keyboard.press('Space'); if (!await chosen()) continue; }
+      met = await page.evaluate((n) => {
+        const w = window as any, g = w.__a11yRadios[n], at = document.activeElement as HTMLInputElement;
+        if (!w.__a11yNamed(at) || at.name !== g.from[0].name || at.form !== g.form) return 0;
+        const options = w.__a11yOptions(at), o = options.indexOf(at);
+        g.met.add(o);
+        if (o !== g.start) g.away = true;
+        else if (g.away && g.met.size >= options.length) g.back = true;
+        return g.back ? g.met.size as number : 0;
+      }, i);
     }
     if (met < size) kept++;
     // Each option that was chosen on the page is chosen again; a group that began with none is left with none.
