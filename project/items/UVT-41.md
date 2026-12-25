@@ -23,7 +23,7 @@ in one.
 
 ## Now
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
 Next step: None; closed.
 
@@ -51,3 +51,4 @@ Open question: None.
 - 2026-12-24 — For the Finisher's switch, in its own ledger: `messageParts` and `toggletip.ts` with their tests are here whole, and its copies stand until then. Its `messageParts` test over every language's table is its own words' and stays with it. Its page still loses a press on what stands beneath an open tip, the fault the kit's tip mends.
 - 2026-12-24 — Trap for a tool that takes either: Chrome gives what is inside a closed `<details>` a size, so the accessibility pack fails a closed panel that holds a link (2.1.1, 2.5.3), though Tab and a screen reader rightly pass it; and it takes a closed tip's paragraph of over 80 characters for one line (1.4.8). The pack's faults, not the parts': here the closed states hold no link and the tips' paragraphs are short, each fact proved by the page kit's own checks instead (wish UVT-41.1).
 - 2026-12-24 — For UVT-42's report: in `.disclosure-body` a `pre` keeps its lines and breaks a long unbroken one.
+- 2026-12-25 — Held a day by the accessibility pack's measure of a wrapped link's focus outline, which failed the panel's lead sentence in Malay on Linux alone; UVT-50 corrected the measure on the owner's word, and the panel and tip then passed on GitHub's Linux with no test changed (run 51708421882).
