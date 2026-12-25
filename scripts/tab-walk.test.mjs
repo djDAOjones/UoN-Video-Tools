@@ -276,7 +276,7 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       })
     }
 
-    // A script that keeps Tab, as `HOLD` does, or gives focus straight back as it goes.
+    // A script that keeps Tab, as `HOLD` does, or gives focus straight back as it goes; and the stop it holds, if one alone.
     const HOLD = `onkeydown="if (event.key === 'Tab') event.preventDefault()"`
     for (const [name, body, stop] of [
       ['a radio group alone on its page, which keeps Tab and lets the arrows go', `<div ${HOLD}>${radios('g', 'a')}</div>`, 'input:0'],
@@ -297,17 +297,25 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
           event.preventDefault()
           this.querySelector('input:not(:focus)').focus()">
         <input type="radio" name="g" checked><input type="radio" name="g"></div>`,
-        'input:0',
+        null,
+      ],
+      [
+        'a radio group alone on its page, whose script sends each Tab to its options in an order of its own',
+        `<div data-next="0" onkeydown="if (event.key !== 'Tab') return
+          event.preventDefault()
+          this.querySelectorAll('input')[this.dataset.next++ % 2].focus()">
+        <input type="radio" name="g" id="one" checked><input type="radio" name="g"></div>`,
+        null,
       ],
       [
         'two buttons, the second of which gives focus back to the first as it goes',
         '<button id="one">1</button><button id="two" onblur="document.querySelector(\'#one\').focus()">2</button>',
-        '#one',
+        null,
       ],
     ]) {
       it(`is held by ${name}`, async () => {
         const { steps, trapped } = await walk(String(body))
-        assert.equal(steps.at(-1).el, stop)
+        if (stop !== null) assert.equal(steps.at(-1).el, stop)
         assert.equal(trapped, true)
       })
     }
@@ -317,6 +325,20 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       [
         'a field that keeps one Tab, to take what it suggests, and lets the next go',
         '<input aria-label="Town" onkeydown="if (event.key === \'Tab\' && !this.value) { event.preventDefault(); this.value = \'Derby\' }">',
+      ],
+      [
+        'a date in one field, whose script goes through its parts by Tab and then lets go',
+        `<input aria-label="Day" value="DD/MM/YYYY" onkeydown="const next = { 0: [3, 5], 3: [6, 10] }[this.selectionStart]
+          if (event.key !== 'Tab' || !next) return
+          event.preventDefault()
+          this.setSelectionRange(...next)" onfocus="this.setSelectionRange(0, 2)">`,
+      ],
+      [
+        'a form with a button named as a part of the form is, which sends Tab back to the form once',
+        `<form tabindex="0" aria-label="Form"><button name="closest" type="button" onkeydown="if (event.key !== 'Tab' || this.value) return
+          event.preventDefault()
+          this.value = 'sent'
+          this.form.focus()">Close</button></form>`,
       ],
       [
         'a page whose last button sends focus to its first once',
@@ -443,6 +465,37 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       it('fails where the option Tab stopped at shows none as the arrows come back to it', async () => {
         assert.deepEqual(await looks('#a:focus:not(:checked) { outline: none }', '#a'), [true, false])
       })
+
+      it('is enough where two options’ outlines share the gap between them', async () => {
+        const { evidence } = await walk(
+          group(
+            `input { appearance: none; inline-size: 48px; block-size: 48px; margin: 0; display: block; background: silver }
+            input:focus { outline: 2px solid black } label { display: block; block-size: 48px; inline-size: 48px; font-size: 0; margin-block-end: 2px } br { display: none }`,
+            MOVES,
+          ),
+        )
+        for (const e of evidence) assert.ok(e.visible && e.strong >= e.perimeter, JSON.stringify(e))
+      })
+
+      it('is looked at in view, though another group is far below it', async () => {
+        const { evidence } = await walk(`${group('', MOVES.replace('.focus()', '.focus({ preventScroll: true })'))}
+          <div style="margin-block-start: 1600px">${radios('far', 'a')}</div>`)
+        assert.deepEqual(evidence.filter((/** @type {{ hidden: boolean, partly: boolean }} */ e) => e.hidden || e.partly), [])
+      })
+
+      for (const [layer, isCovered] of [
+        ['transparent', false],
+        ['white', true],
+      ]) {
+        it(`is ${isCovered ? '' : 'not '}covered by a layer that is ${layer}`, async () => {
+          const { evidence } = await walk(`<style>label { position: relative } i { position: absolute; inset: 0; background: ${layer} }</style>${group('')}
+            <script>document.querySelector('#b').after(document.createElement('i'))</script>`)
+          assert.deepEqual(
+            evidence.map((/** @type {{ el: string, hidden: boolean }} */ e) => [e.el, e.hidden]),
+            [['#a', false], ['#b', isCovered], ['#c', false]],
+          )
+        })
+      }
 
       it('fails where only a ring round them all shows, and not which has focus', async () => {
         const [visible] = await looks('#b:focus { outline: none } div:focus-within { outline: 3px solid black }', '#b')
