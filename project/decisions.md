@@ -34,6 +34,22 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — PLAN-45 — No time limit: development goes on, and the lead decides
+
+**Decision:** Typed to the sprint lead at about 03:12: "there is no time limit for the work", so the 08:00 end is gone; "I need continuous development with you taking all decision but keeping a log of decisions for review, graded by importance"; "orchestrate with fable, but build with opus (any effort is ok) and cross check regularly using codex astra on max effort (not pro effort)"; "existing chats can finish off, but all work done without codex should be thoroughly checked with codex". At about 03:18: "good. do up to 7 codex rounds per issue". Because of, in his words, a "change of situation".
+**Rationale:** Recorded under PLAN-45. His words are from the lead's chat, Claude Code session `local_c56e4556-e6f5-47db-920c-f12584d55c10`. His message of about 03:12, whole:
+
+> change of situation: design me a strategy to cope. I am going to do the usage reset now. This means subsequently we should orchestrate with fable, but build with opus (any effort is ok) and cross check regularly using codex astra on max effort (not pro effort). there is no time limit for the work. how should this be approached to achieve optimal performance on this computer? I need continuous development with you taking all decision but keeping a log of decisions for review, graded by importance. Please prepare a prompt to execute the strategy
+> existing chats can finish off, but all work done without codex should be thoroughly checked with codex
+
+The lead wrote the strategy, as `standing-orders.md` in the sprint's lane folder outside the repository, and sent it to him. His message of about 03:18, whole: "good. do up to 7 codex rounds per issue".
+
+The rest is the lead's reading, not his words. The strategy stands, with up to seven Codex rounds on any one issue in place of three rechecks; Codex is `gpt-6.3-astra`. The log is `decision-log.md` in that folder, graded A, B and C; a decision in it is still an Assumption or a Decision in a ledger, as the contract says. The audit of work that reached `main` without Codex's read began at 03:13; its findings go in `CODEX-AUDIT/findings.md` there. His "I am going to do the usage reset now" says what he meant to do, not that it was done.
+
+What it does not change: signed files stay his to push; the sprint's never list stands (a new dependency, destructive Git or a force flag, `finisher/samples/`, anything on Xerte, a secret, approving a permission prompt, deleting, skipping or weakening a test); both checks before main (PLAN-36) stand. Of PLAN-44, superseded here, the 08:00 end goes and Fable may still be used. `project/model-policy.md`, which he signs, still has its earlier wording: wish PLAN-45.1.
+**Supersedes:** 2026-12-25 — PLAN-44 — A second sprint to 08:00, and Fable may be used
+**Deferred:** none
+
 ## 2026-12-25 — PLAN-44 — A second sprint to 08:00, and Fable may be used
 
 **Decision:** At about 02:10, typed to the sprint lead: "yes, do another sprint, finishing by 08:00. we can use fable as there is usage available". So a second sprint runs on 25 December, and Fable, barred when the first opened and later stopped for new work at 70%, may be used. Because, in his words, usage is available.
