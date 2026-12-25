@@ -27,6 +27,8 @@ const HELD_MILLISECONDS = 6_000
 const HOLD = `{ const end = performance.now() + ${HELD_MILLISECONDS}; while (performance.now() < end); }`
 /** When a page that answers all along shows its heading too late: past the 5 s a heading is given. */
 const LATE_MILLISECONDS = 6_000
+/** When a panel taken off the page is put back: past the 2 s its opening once had. */
+const PUT_BACK_MILLISECONDS = 3_000
 const SCHEMES = `<!doctype html><html lang="en"><title>Page kit</title><style>
   :root { color-scheme: light dark; }
   body { background: rgb(255, 255, 255); color: rgb(22, 22, 22); }
@@ -73,6 +75,18 @@ function setUp(scheme) {
   return stateOf(scheme === 'light' ? 'page-kit' : 'page-kit-ms-my').setup({ page })
 }
 
+/**
+ * The heading put on the page this long after its scheme is set, so counted from inside the setup and not before it.
+ * @param {number} milliseconds
+ */
+function showHeadingAfter(milliseconds) {
+  const emulate = page.emulateMedia.bind(page)
+  page.emulateMedia = async (options) => {
+    await emulate(options)
+    await page.evaluate(`setTimeout(() => document.body.insertAdjacentHTML('beforeend', '${HEADING}'), ${milliseconds}) && true`)
+  }
+}
+
 describe("the page kit's states, in a colour scheme", () => {
   it('take the scheme they are given', async () => {
     await page.setContent(`${SCHEMES}${HEADING}`)
@@ -101,14 +115,14 @@ describe("the page kit's states, in a colour scheme", () => {
 
   it('wait for a page that is not drawn yet', async () => {
     await page.setContent(SCHEMES)
-    await page.evaluate(`setTimeout(() => document.body.insertAdjacentHTML('beforeend', '${HEADING}'), 300) && true`)
+    showHeadingAfter(300)
     await setUp('light')
     assert.equal(await page.locator('h1').count(), 1)
   })
 
   it('never pass a page that answers but shows its heading only after its five seconds', async () => {
     await page.setContent(SCHEMES)
-    await page.evaluate(`setTimeout(() => document.body.insertAdjacentHTML('beforeend', '${HEADING}'), ${LATE_MILLISECONDS}) && true`)
+    showHeadingAfter(LATE_MILLISECONDS)
     await assert.rejects(setUp('light'), /Timeout 5000ms exceeded/)
   })
 
@@ -150,6 +164,18 @@ describe("the page kit's states, a panel opened by its address", () => {
   it('never pass a panel its address does not open', async () => {
     await page.addInitScript({
       content: `Object.defineProperty(HTMLDetailsElement.prototype, 'open', { get() { return this.hasAttribute('open') }, set() {} })`,
+    })
+    await assert.rejects(openPanel(), /the address did not open the panel/)
+  })
+
+  it('never pass a panel taken off the page as its address changes and put back, open, too late', async () => {
+    await page.addInitScript({
+      content: `addEventListener('hashchange', () => {
+        const panel = document.querySelector(location.hash)
+        const loading = document.createElement('p')
+        panel.replaceWith(loading)
+        setTimeout(() => { loading.replaceWith(panel); panel.open = true }, ${PUT_BACK_MILLISECONDS})
+      }, { once: true })`,
     })
     await assert.rejects(openPanel(), /the address did not open the panel/)
   })

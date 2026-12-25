@@ -125,13 +125,14 @@ const faults = async (page, open) => {
 const prove = (open, toTop) => async (page) => {
   await page.locator(ABOUT).waitFor();
   if (open) {
-    // One look, once the page has heard its address change and drawn since, with no clock of its own (UVT-52).
+    // One look, once the page has heard its address change and drawn since, with no clock of its own (UVT-52). A panel not
+    // on the page then has not opened: a locator would wait for it to come back.
     await page.evaluate((hash) => new Promise((done) => {
       window.addEventListener('hashchange', () => done(), { capture: true, once: true });
       window.location.hash = hash;
     }), ABOUT);
     await followed(page);
-    if (!(await isOpen(page, ABOUT))) throw new Error('the address did not open the panel');
+    if (!(await page.evaluate((selector) => document.querySelector(selector)?.open === true, ABOUT))) throw new Error('the address did not open the panel');
     await page.locator(summary(ON_STEP)).click();
     await page.evaluate(() => window.scrollTo(0, 0));
     await toTop(page);
