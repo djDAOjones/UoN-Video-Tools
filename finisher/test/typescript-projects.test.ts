@@ -15,9 +15,11 @@
  */
 
 import { readdirSync, readFileSync } from 'node:fs'
-import { relative, resolve, sep } from 'node:path'
+import { matchesGlob, relative, resolve, sep } from 'node:path'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+
+import viteConfig from '../vite.config'
 
 const ROOT = resolve(import.meta.dirname, '..')
 
@@ -138,6 +140,27 @@ describe('the tests project', () => {
     expect(probes).toEqual([[], [], [], [], [], []])
     expect(declarations).toEqual([])
   })
+})
+
+describe('Vitest', () => {
+  const { include = [], exclude = [] } = viteConfig({ command: 'serve', mode: 'test' }).test ?? {}
+  const runs = (path: string): boolean =>
+    include.some((glob) => matchesGlob(path, glob)) && !exclude.some((glob) => matchesGlob(path, glob))
+
+  it('runs every test file the tests project reads', () => {
+    const tests = project('tsconfig.test.json').fileNames.map(named).filter((path) => /\.test\.tsx?$/.test(path))
+    expect(tests).toContain('test/typescript-projects.test.ts')
+    expect(tests.filter((path) => !runs(path))).toEqual([])
+  })
+
+  // A test that passes the type check and never runs would say nothing when it fails (VH-267).
+  it.each(['src', 'test', 'tests/a11y', '../shared/core', '../shared/media'])(
+    'would run a new test in %s, with JSX or without, at any depth',
+    (folder) => {
+      const added = ['example.test.ts', 'example.test.tsx', 'a/b/example.test.ts', 'a/b/example.test.tsx']
+      expect(added.map((name) => `${folder}/${name}`).filter((path) => !runs(path))).toEqual([])
+    },
+  )
 })
 
 it('typecheck gives every project to the compiler and to the check that no file is left out', () => {
