@@ -36,7 +36,7 @@ other.**
 
 | System | Governs | Source |
 | --- | --- | --- |
-| **Brand pack tokens** | Colour and typeface: the pack's palette and the colour ROLES assigned from it — surfaces, text, borders, interactive, focus — plus the heading and body font stacks and the logo's size and clear space | `brands/<id>/tokens.css`, the active pack chosen at build time |
+| **Brand pack tokens** | Colour and typeface: the pack's palette and the colour ROLES assigned from it — surfaces, text, borders, interactive, focus — plus the heading and body font stacks and the logo's size and clear space | `../shared/brand/<id>/tokens.css` and `typeface.css`, the active pack chosen at build time |
 | **Carbon conventions** | Shape: spacing scale, type scale, motion, the 44 px target floor — and status colour, which a brand palette may not supply at AAA | `../shared/styles/tokens.carbon.css` (shared since UVT-2), with Carbon React's own, by the root brief's Carbon rule |
 
 When adding a token, decide which system owns it from the table above.
@@ -86,12 +86,12 @@ University's brand pages on 2026-09-30:
   cropped; it is drawn as nottingham.ac.uk draws it — 62 px high,
   top-left against the window edge, 12 px clear above and below, 20 px
   in; its `alt` is "University of Nottingham". See
-  `brands/uon/README.md`.
+  `../shared/brand/uon/README.md`.
 
 ### Contrast
 
 The AAA target (7:1 normal text, 4.5:1 large) is checked against **each
-pack's** palette, not assumed from it — `test/contrast.test.ts` resolves
+pack's** palette, not assumed from it — `../shared/brand/contrast.test.ts` resolves
 every role to the hex it is drawn in and measures each pair the app
 renders, in all three contexts, for every pack. If a brand colour cannot
 reach 7:1 against its background, that is an exception to be documented

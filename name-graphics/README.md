@@ -10,7 +10,7 @@ It is one of the [UoN Video Tools](../README.md): this folder,
 the UoN Video Finisher (`../finisher/`), whose simple, accessible form
 and look it keeps, and the code they share (`../shared/`). Unlike the
 Finisher it is built to travel: brands are packs chosen at build time
-(see [brands/README.md](brands/README.md)), and the default build
+(see [the packs' guide](../shared/brand/README.md)), and the default build
 carries no University branding.
 
 ## Status
@@ -33,11 +33,13 @@ returns 404.
   write.
 - **Dev server:** `npm run dev` here, at <http://localhost:5173> (Vite
   moves to the next free port if that one is taken).
-- **Brand packs:** Vite's mode picks the pack (`scripts/brand-packs.mjs`,
-  VNG-2): `npm run dev` and `npm run build` build the neutral pack, and
+- **Brand packs:** Vite's mode picks the pack (`../shared/brand/packs.mjs`,
+  VNG-2, VNG-17): `npm run dev` and `npm run build` build the neutral pack, and
   `npm run dev -- --mode <id>` or `npm run build -- --mode <id>` the pack
-  in `brands/<id>/`; a mode naming no pack stops the build. See
-  [brands/README.md](brands/README.md).
+  in `../shared/brand/<id>/`; a mode naming no pack stops the build. So
+  no pack may be named `development`, `production`, `test` or `local`.
+  The page reads the pack through one alias, `@brand`, and the data it
+  shows through `__BRAND__`. See [the packs' guide](../shared/brand/README.md).
 - **The gate:** `npm run check` here: types (four TypeScript projects,
   core, app, tests and the accessibility harness, and the React entry's
   check), lint, boundaries, dead code, tests

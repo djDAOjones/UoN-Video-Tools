@@ -7,7 +7,7 @@
 
 /** The source's own data, read as Node reads TypeScript, its types stripped. @param {string} path */
 const source = (path) => import(new URL(`../${path}`, import.meta.url).href)
-const { NEUTRAL_STYLES } = await source('brands/neutral/styles.ts')
+const { NEUTRAL_STYLES } = await source('../shared/brand/neutral/styles.ts')
 const { OUTPUT_SIZES } = await source('src/config/output.ts')
 const { enGB } = await source('src/i18n/en-GB.ts')
 
@@ -45,7 +45,7 @@ function between(styles) {
 export async function styleProblems(fresh, pack) {
   /** @type {string[]} */
   const found = []
-  const { OWN_STYLES } = await source(`brands/${pack}/styles.ts`)
+  const { OWN_STYLES } = await source(`../shared/brand/${pack}/styles.ts`)
   const styles = [...OWN_STYLES, ...NEUTRAL_STYLES]
   /** @param {{ id: string }} style @returns {string} */
   const nameOf = ({ id }) => enGB.form.styles[id]

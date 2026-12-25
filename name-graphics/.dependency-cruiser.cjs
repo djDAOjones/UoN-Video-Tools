@@ -16,6 +16,8 @@ const PACKAGES = [];
 
 const literal = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const ok = (...folders) => [`^src/(${folders.join('|')})/`, ...(PACKAGES.length > 0 ? [`(^|/)node_modules/(${PACKAGES.map(literal).join('|')})/`] : [])];
+// The one file outside src/ the core and adapters read (VNG-17): the type of a pack's style, which itself reads nothing.
+const STYLE_TYPE = '^\\.\\./shared/brand/graphic-style\\.ts$';
 const TESTS = '\\.test\\.tsx?$';
 
 /**
@@ -24,8 +26,8 @@ const TESTS = '\\.test\\.tsx?$';
  */
 module.exports = {
   forbidden: [
-    { name: 'core-reaches-only-core', severity: 'error', comment: 'src/core reaches only itself and the packages listed above: no adapter, interface, editor, player, exported code, other folder or UI framework', from: { path: '^src/core/', pathNot: TESTS }, to: { pathNot: ok('core'), reachable: true } },
-    { name: 'adapters-reach-only-core-and-adapters', severity: 'error', comment: 'an adapter reaches only the core and adapters, so it is part of "core plus adapters"', from: { path: '^src/adapters/', pathNot: TESTS }, to: { pathNot: ok('core', 'adapters'), reachable: true } },
+    { name: 'core-reaches-only-core', severity: 'error', comment: 'src/core reaches only itself, the type of a pack\'s style and the packages listed above: no adapter, interface, editor, player, exported code, other folder or UI framework', from: { path: '^src/core/', pathNot: TESTS }, to: { pathNot: [...ok('core'), STYLE_TYPE], reachable: true } },
+    { name: 'adapters-reach-only-core-and-adapters', severity: 'error', comment: 'an adapter reaches only the core, adapters and the style type, so it is part of "core plus adapters"', from: { path: '^src/adapters/', pathNot: TESTS }, to: { pathNot: [...ok('core', 'adapters'), STYLE_TYPE], reachable: true } },
     { name: 'player-reaches-only-core-and-adapters', severity: 'error', comment: 'line 3: the player reaches only the core and adapters', from: { path: '^src/player/', pathNot: TESTS }, to: { pathNot: ok('core', 'adapters', 'player'), reachable: true } },
     { name: 'exported-reaches-only-core-and-adapters', severity: 'error', comment: 'line 3: exported code reaches only the core and adapters', from: { path: '^src/exported/', pathNot: TESTS }, to: { pathNot: ok('core', 'adapters', 'exported'), reachable: true } },
     { name: 'no-unresolvable', severity: 'error', comment: 'an import the cruiser cannot resolve could hide a crossing', from: {}, to: { couldNotResolve: true } },

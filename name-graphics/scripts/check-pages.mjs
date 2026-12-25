@@ -13,7 +13,7 @@ import { createServer } from 'node:http'
 
 import { chromium } from '@playwright/test'
 
-import { packIds, readPack } from './brand-packs.mjs'
+import { packIds, readPack } from '../../shared/brand/packs.mjs'
 import { graphicProblems } from './check-files.mjs'
 import { styleProblems } from './check-styles.mjs'
 import { contentType, locate, readBuild } from './serve-files.mjs'

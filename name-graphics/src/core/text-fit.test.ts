@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { NEUTRAL_STYLES } from '../../brands/neutral/styles'
+import { NEUTRAL_STYLES } from '../../../shared/brand/neutral/styles'
 import { directionOf, fitForm, type Fit, type Ink, type TextRuler } from './text-fit'
 
 const [STYLE] = NEUTRAL_STYLES
