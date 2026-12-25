@@ -1,0 +1,29 @@
+# UVT-54 — The cross-lane read's root mends: the Tab walk's radio groups, a help tip's Escape inside a dialog, the help tip's checks off Chromium
+
+## Intent
+
+Codex read everything landed since its audit as one change (7fce1de1..97150be8) and found four faults in the parent's files. No person meets one today, since the kit's help tip is on no tool's page and no dialog holds one, but each is a check that passes something wrong or refuses something right, or a kit fault waiting for its first user.
+
+## Acceptance criteria
+
+- Finding 1: in all four copies, a page containing only a radio group that cancels Tab but allows arrows passes; the walk mistakes focus stuck on its first stop for a completed circuit (`tests/a11y/helpers.ts`, lines 756–759)
+- Finding 2: with the focus indicator removed from the Finisher's “Smaller file” radio alone, arrows still select it but only Tab stops supply focus evidence, and the focus check passes (`tests/a11y/helpers.ts`, lines 711–729 and 764)
+- Finding 4: a help tip opened inside a dialog closes on Escape without cancelling the key, so the native dialog closes too (`shared/ui/help-tip.tsx`, lines 60–63, `shared/ui/dialog.tsx`, lines 78–81)
+- Finding 5: clicking “?” or holding Save on Safari or Firefox on Mac need not focus the button, yet the extended checks require both, despite the documented behaviour (`tests/a11y/page-kit/help-tip.mjs`, lines 152 and 251–253, `shared/ui/dialog.tsx`, line 53)
+- findings 1 and 2: the four copies of `tests/a11y/helpers.ts` stay one blob, each tool taking the parent's copy under an item of its own, as VH-265 and VNG-21 did
+- a failing proof first for each mend
+- no test is deleted, skipped or loosened
+- every tool's gate is green where `shared/` or a shared copy changes
+
+## Now
+
+Updated: 2026-12-25
+
+Next step: a builder's, from `node tools/brief.mjs UVT-54`, after UVT-53; these three items are built one at a time.
+
+Open question: None.
+
+## Context and sources
+
+- Codex's cross-lane read of 25 December, kept in the lane folder outside the repository as LEAD-2/codex-answer-landing-10.md; its line numbers are those it read
+- finding 1 is not wish UVT-50.5's two cases: those are a script that undoes a radio's choice (a lone enabled option, or as Tab leaves the group); finding 1 is a group that cancels Tab, so the walk never leaves its first stop
