@@ -2,11 +2,13 @@
  * Problem report's section of the proof page (UVT-42). Closed, the page has
  * the button that opens it; at `&open` it holds the open report and nothing
  * else, as the dialog's own section does. `&details-alone` draws it with no
- * message field, and `&copy-alone` with no address.
+ * message field, `&copy-alone` with no address, and `&no-room` with an email
+ * that holds nothing. A `gallery-detail` event is an error come after the
+ * details were gathered, added to the page's own list of them.
  */
 
 import { Button } from '@carbon/react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { ReportDialog, type ReportEmailSettings, type ReportMessageWords, type ReportWords } from '../../ui/report-dialog'
 import type { PartProps } from '../part'
@@ -51,6 +53,12 @@ export function ReportDialogProof({ query }: PartProps) {
   const opener = useRef<HTMLButtonElement>(null)
   // Counted into the details themselves, so a report that gathers them more than once at an opening shows it.
   const gathered = useRef(0)
+  const details = useRef<string[]>([])
+  useEffect(() => {
+    const add = () => void details.current.push('Error (main): Error at example.js:56:78')
+    window.addEventListener('gallery-detail', add)
+    return () => window.removeEventListener('gallery-detail', add)
+  }, [])
   return (
     <div className="gallery-report" data-failed={failed}>
       {!isAlone && (
@@ -68,10 +76,11 @@ export function ReportDialogProof({ query }: PartProps) {
         onClose={() => setIsOpen(false)}
         words={WORDS}
         message={query.has('details-alone') ? null : MESSAGE}
-        email={query.has('copy-alone') ? null : EMAIL}
+        email={query.has('copy-alone') ? null : { ...EMAIL, ...(query.has('no-room') && { maxCharacters: 80 }) }}
         gather={() => {
           gathered.current += 1
-          return detailsOf(gathered.current)
+          details.current = detailsOf(gathered.current)
+          return details.current
         }}
         headings={[HEADING]}
         detailsLanguage="en-GB"

@@ -2,7 +2,7 @@
 // closed, with the button that opens it, and open. The open states hold the report and nothing else, as the dialog's do
 // (dialog.mjs says why). No email app is asked to open and no clipboard is written: each is replaced, after the page has
 // drawn, by one that keeps what it was handed and answers as the check says.
-/* global document, window, navigator, HTMLAnchorElement, MutationObserver -- in the callbacks page.evaluate runs in the browser */
+/* global document, window, navigator, DOMException, Event, HTMLAnchorElement, MutationObserver -- in the callbacks page.evaluate runs in the browser */
 const TITLE = 'Report a problem';
 const INTRO = 'Nothing goes until you send it yourself. You will see all of it first.';
 const LABEL = 'Your message';
@@ -53,6 +53,9 @@ const standIn = (page, answer) => page.evaluate((how) => {
 const links = (page) => page.evaluate(() => window.__links);
 const copies = (page) => page.evaluate(() => window.__copies.map(({ text }) => text));
 const bodyOf = (link) => decodeURIComponent(link.split('&body=')[1]);
+// What an email or a copy holds of a message and its details.
+const text = (message, lines) => `${message}\n\n--- Details from the app ---\n${lines.join('\n')}\n`;
+const inEmail = (body) => body.replaceAll('\n', '\r\n');
 
 // What the open report shows: focus, its field and what describes it, its details, and what was said.
 const look = (page) => page.evaluate(([dialog, field, problem, panel, status, opener]) => {
@@ -90,7 +93,7 @@ const report = ({ typed = '', refused = false, field = true, email = true, detai
   ...(details ? [`    - paragraph: ${WHAT_DETAIL}`, `    - text: ${quoted(details[0].join(' '))}`, ...(details[1] ? [`    - paragraph: ${quoted(ONLY_IN_COPY)}`, `    - text: ${quoted(details[1].join(' '))}`] : [])] : []),
   `  - status${says && `: ${quoted(says)}`}`,
   ...[...(email ? [EMAIL] : []), COPY, CLOSE].map((name) => `  - button "${name}"`),
-].map((line) => `${indent}${line}`).join('\n').replaceAll('LEVEL', '2').replaceAll('BELOW', '3');
+].map((line) => `${indent}${line}`).join('\n').replaceAll('LEVEL', '3').replaceAll('BELOW', '4');
 const closedPage = `- main:
   - heading "Problem report" [level=1]
   - button "${TITLE}"`;
@@ -105,6 +108,8 @@ const bring = (answer, steps, isRight) => async (page) => {
   await steps(page);
   const shown = await look(page);
   if (!shown.open || !isRight(shown)) throw new Error(`the report is not as this state has it: ${JSON.stringify(shown)}`);
+  // Where focus begins in it, so the gate's walk by Tab counts every control from the first.
+  await page.locator('.dialog-title').evaluate((heading) => heading.focus());
 };
 const press = (name) => ({ page }) => page.locator(button(name)).click();
 
@@ -268,6 +273,8 @@ export const reportDialog = ({ path, setup, tabKey, focused, same }) => ({
         await standIn(page, 'copied');
         await page.locator(OPENER).click();
         await page.locator(FIELD).pressSequentially(SHORT);
+        // An error that comes once the details are gathered is not in the report: nobody was shown it.
+        await page.evaluate(() => window.dispatchEvent(new Event('gallery-detail')));
         const short = await look(page);
         await page.locator(button(EMAIL)).click();
         const sent = await look(page);
@@ -286,19 +293,18 @@ export const reportDialog = ({ path, setup, tabKey, focused, same }) => ({
         const again = await look(page);
         const bodies = (await links(page)).map(bodyOf);
         const copied = await copies(page);
-        const text = (message, lines) => `${message}\n\n--- Details from the app ---\n${lines.join('\n')}\n`;
         const evidence = JSON.stringify({ short, sent, fuller, cut, long, left, again, bodies, copied });
         const isShown = same(short.lists, [DETAILS(1)]) && same(fuller.lists, [FACTS(1), ERRORS]) && same(long.lists, [DETAILS(1)]);
-        const isSent = same(bodies, [text(SHORT, DETAILS(1)), text(FULLER, FACTS(1))].map((body) => body.replaceAll('\n', '\r\n'))) && same(copied, [text(FULLER, DETAILS(1))]);
+        const isSent = same(bodies, [text(SHORT, DETAILS(1)), text(FULLER, FACTS(1))].map(inEmail)) && same(copied, [text(FULLER, DETAILS(1))]);
         const isKept = !left.open && left.on === 'opener' && again.open && again.on === TITLE && again.value === LONG && same(again.lists, [DETAILS(2)]);
         record('3.3.4', isShown && isSent && isKept, `what goes is what was shown, and a message is kept when the report is closed: ${evidence}`);
         record('4.1.3', sent.said === OPENED && fuller.said === '' && cut.said === OPENED_SHORT && long.said === TOO_LONG && again.said === '', `each press says what it came to, focus where it was, until the message changes: ${evidence}`);
       },
     },
     {
-      // A clipboard that answers late. Two copies each say how they ended, in the order they end, the same words twice
-      // read out twice; one whose message has since changed, or whose report has closed, says nothing, in the next opening
-      // either; and a refusal is told to the tool by its error's kind alone, whether or not the report is still open.
+      // A clipboard that answers late. Two copies each say how they ended, in the order they end, though they end together,
+      // the same words twice read out twice; one whose message has since changed, or whose report has closed, says nothing, in the next opening
+      // either; and a refusal, or a browser with no clipboard, is told to the tool by its error's kind alone, open or closed.
       name: 'page-kit-report-dialog-late',
       method: 'j-forms',
       rows: ['4.1.3'],
@@ -312,29 +318,84 @@ export const reportDialog = ({ path, setup, tabKey, focused, same }) => ({
           const status = document.querySelector(selector);
           new MutationObserver((changes) => { for (const { addedNodes } of changes) for (const node of addedNodes) window.__heard.push(node.textContent); }).observe(status, { childList: true });
         }, STATUS);
-        const answer = async (n, how) => {
-          await page.evaluate(([which, by]) => window.__copies[which][by](), [n, how]);
+        const answer = async (...ends) => {
+          await page.evaluate((each) => { for (const [n, how] of each) window.__copies[n][how](); }, ends);
           await settled(page);
         };
         const failed = () => page.locator('.gallery-report').getAttribute('data-failed');
         await hear();
         for (let i = 0; i < 3; i += 1) await page.locator(button(COPY)).click();
-        await answer(1, 'resolve');
-        await answer(2, 'resolve');
-        await answer(0, 'reject');
+        await answer([1, 'resolve']);
+        await answer([2, 'resolve'], [0, 'reject']);
         const inOrder = await page.evaluate(() => window.__heard);
+        const refused = await failed();
         await page.locator(button(COPY)).click();
         await page.locator(FIELD).fill(FULLER);
-        await answer(3, 'resolve');
+        await answer([3, 'resolve']);
         const edited = await look(page);
         await page.locator(button(COPY)).click();
         await page.locator(button(CLOSE)).click();
-        await page.evaluate(() => { document.querySelector('.gallery-report').dataset.failed = ''; });
         await page.locator(OPENER).click();
-        await answer(4, 'reject');
+        await answer([4, 'reject']);
         const reopened = await look(page);
-        const evidence = JSON.stringify({ inOrder, edited, reopened, failed: await failed() });
-        record('4.1.3', same(inOrder, [COPIED, COPIED, NOT_COPIED]) && edited.said === '' && reopened.open && reopened.said === '', `a copy's end is said in the opening and of the words it is about, once each: ${evidence}`);
+        await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }));
+        await page.locator(button(COPY)).click();
+        await settled(page);
+        const without = { said: (await look(page)).said, failed: await failed() };
+        const evidence = JSON.stringify({ inOrder, refused, edited, reopened, without });
+        record('4.1.3', same(inOrder, [COPIED, COPIED, NOT_COPIED]) && refused === 'NotAllowedError' && edited.said === '' && reopened.open && reopened.said === '' && same(without, { said: NOT_COPIED, failed: 'TypeError' }), `a copy's end is said in the opening and of the words it is about, once each: ${evidence}`);
+      },
+    },
+    {
+      // With no message field the details alone go, each one that was shown; and where not one fits, no email is opened,
+      // since it would be empty, and the copy is offered.
+      name: 'page-kit-report-dialog-details-alone',
+      method: 'j-forms',
+      rows: ['4.1.3'],
+      run: async ({ page, open, record }) => {
+        await open('page-kit-report-dialog-no-message');
+        const sent = { ...(await look(page)), bodies: (await links(page)).map(bodyOf) };
+        await page.goto(path('report-dialog', '&open&details-alone&no-room'));
+        await page.locator('.dialog-title').waitFor();
+        await standIn(page, 'copied');
+        await page.locator(button(EMAIL)).click();
+        const noRoom = { ...(await look(page)), bodies: await links(page) };
+        await page.locator(button(COPY)).click();
+        await waitToSay(page, COPIED);
+        const copied = await copies(page);
+        const evidence = JSON.stringify({ sent, noRoom, copied });
+        record('4.1.3', sent.said === OPENED && same(sent.bodies, [inEmail(text('', DETAILS(1)))]) && noRoom.said === TOO_LONG && same(noRoom.bodies, []) && same(copied, [text('', DETAILS(1))]), `the details go alone, and an email with room for none is not opened: ${evidence}`);
+      },
+    },
+    {
+      // On a phone's narrowest window and a short one, what a press by key came to is in view, and the button pressed too.
+      name: 'page-kit-report-dialog-said-in-view',
+      method: 'keyboard',
+      rows: ['2.4.3'],
+      run: async ({ page, open, record, expect }) => {
+        await page.setViewportSize({ width: 320, height: 256 });
+        await open('page-kit-report-dialog');
+        await standIn(page, 'copied');
+        await page.locator(OPENER).press('Enter');
+        await page.locator(FIELD).fill(SHORT);
+        const cuts = [];
+        for (const name of [EMAIL, COPY]) {
+          for (let i = 0; i < 6 && (await focused(page)) !== name; i += 1) await page.keyboard.press(tabKey(page));
+          await page.keyboard.press('Enter');
+          await waitToSay(page, name === EMAIL ? OPENED : COPIED);
+          await settled(page);
+          cuts.push(await page.evaluate(([dialog, status]) => {
+            const d = document.querySelector(dialog);
+            const top = d.getBoundingClientRect().top + d.clientTop;
+            return [document.querySelector(status), document.activeElement].map((element) => {
+              const r = element.getBoundingClientRect();
+              return { is: element.textContent.slice(0, 20), above: Math.max(0, Math.round(top - r.top)), below: Math.max(0, Math.round(r.bottom - top - d.clientHeight)) };
+            });
+          }, [DIALOG, STATUS]));
+        }
+        const evidence = JSON.stringify(cuts);
+        record('2.4.3', cuts.every(([, pressed], i) => pressed.is === [EMAIL, COPY][i].slice(0, 20)), `focus stays on the button pressed: ${evidence}`);
+        expect(cuts.flat().every(({ above, below }) => above + below === 0), `what was said and the button pressed are whole in view: ${evidence}`).toBe(true);
       },
     },
   ],

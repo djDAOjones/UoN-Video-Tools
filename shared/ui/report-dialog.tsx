@@ -61,7 +61,7 @@ export interface ReportEmailSettings {
   readonly opened: string
   /** The same, where some details had no room. */
   readonly openedShort: string
-  /** Said when the message alone has no room, and no app was asked: to copy it. */
+  /** Said when the message alone has no room, or without one no detail has, and no app was asked: to copy it. */
   readonly tooLong: string
   /** Over the details an email has no room for. */
   readonly onlyInCopy: string
@@ -124,7 +124,8 @@ function OpenReport({
   onType,
 }: ReportDialogProps & { readonly typed: string; readonly onType: (typed: string) => void }) {
   const id = useId()
-  const [details] = useState(() => gather())
+  // A copy of the lines, so a list the tool goes on adding to does not change what was shown.
+  const [details] = useState(() => [...gather()])
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   /** How many presses found no message, since each gives the summary focus again; none once there is one. */
   const [refusals, setRefusals] = useState(0)
@@ -140,10 +141,10 @@ function OpenReport({
   const mail = email && reportMailto({ address: email.address, subject: email.subject, message: written, details, headings, maxCharacters: email.maxCharacters })
   const kept = mail === null ? details.length : mail.keptDetails
 
-  /** Says what a press came to, from an empty line, so the same words twice are read out twice. */
+  /** Says what a press came to, from an empty line, so the same words twice are read out twice; each at once, so two that end together are both said. */
   const say = (what: Outcome) => {
     flushSync(() => setOutcome(null))
-    setOutcome(what)
+    flushSync(() => setOutcome(what))
   }
 
   /** Whether there is what the tool asks for; where there is no message, says so in the summary and at the field. */
@@ -156,7 +157,8 @@ function OpenReport({
 
   const send = () => {
     if (email === null || mail === null || !isReady()) return
-    if (mail.url === null) {
+    // No link holds the message; or, where there is none, not one detail fits, and the email would be empty.
+    if (mail.url === null || (message === null && kept === 0)) {
       say('tooLong')
       return
     }
