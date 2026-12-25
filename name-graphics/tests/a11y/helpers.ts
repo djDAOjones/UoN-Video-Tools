@@ -566,8 +566,7 @@ export async function focusStep(page: Page) {
     const e = (window as any).__a11yRefocus as HTMLElement, style = getComputedStyle(e);
     if (!e.isConnected || style.display !== 'inline') return null;
     const boxes = () => [...e.getClientRects()].filter((l) => l.width > 0 && l.height > 0).map((l) => ({ x: l.x, y: l.y, w: l.width, h: l.height }));
-    const lines = boxes();
-    if (lines.length < 2) return null;
+    if (boxes().length < 2) return null;
     let path = '', columns = false;
     for (let at: Element | null = e; at; at = at.parentElement) {
       path = `${at.parentElement ? `:nth-child(${[...at.parentElement.children].indexOf(at) + 1})` : ':root'}${path && ` > ${path}`}`;
@@ -575,9 +574,16 @@ export async function focusStep(page: Page) {
       columns ||= columnCount !== 'auto' || columnWidth !== 'auto';
     }
     const sheet = new CSSStyleSheet(), sheets = [...document.adoptedStyleSheets];
-    sheet.replaceSync(`${path} { text-wrap: nowrap !important; } ${path} br { display: none !important; }`);
+    // Chromium gives an inline element with nothing of its own to draw no box, but answers with each of its children's:
+    // an outline no one can see gives it one box a line, whatever is inside it.
+    const boxed = `${path} { outline: 1px solid transparent !important; }`;
+    let lines: ReturnType<typeof boxes>;
     try {
+      sheet.replaceSync(boxed);
       document.adoptedStyleSheets = [...sheets, sheet];
+      lines = boxes();
+      if (lines.length < 2) return null;
+      sheet.replaceSync(`${boxed} ${path} { text-wrap: nowrap !important; } ${path} br { display: none !important; }`);
       // On one line for certain only as one box: lines in columns side by side can share a top and a height.
       const now = boxes();
       if (now.length === 1) return { lines, single: now[0] };
@@ -606,7 +612,8 @@ export const keyFor = (page: Page, key: string) => (key === 'Tab' ? tabKey(page)
 // controls to move on to, so focus stays on the last control there, never leaving it, where Chromium and WebKit move it
 // off the page. Only there, and only when the control is the last in sequential order, no script prevented the key and
 // focus never left the control during it: a script that prevents the Tab, or refocuses the control as it blurs, is
-// still a trap, as is a held focus anywhere else or in another engine.
+// still a trap, as is a held focus anywhere else or in another engine. While a modal dialog is open its last control is
+// the last there is, and any radio of a group ends the page where the group does (UVT-50; not the pack's).
 const END_PROBE = `(() => { window.__a11yTab = null; window.__a11yLeft = false; addEventListener('focusout', () => { window.__a11yLeft = true; }, { capture: true, once: true }); addEventListener('keydown', (e) => { if (e.key === 'Tab') setTimeout(() => { window.__a11yTab = e.defaultPrevented; }); }, { capture: true, once: true }); })()`;
 async function endOfPage(page: Page) {
   if (engineOf(page) !== 'firefox') return false;
@@ -614,18 +621,34 @@ async function endOfPage(page: Page) {
     await new Promise((r) => setTimeout(r));
     const w = window as unknown as { __a11yTab: boolean | null; __a11yLeft: boolean };
     if (w.__a11yTab !== false || w.__a11yLeft) return false;
+    const modals = [...document.querySelectorAll('dialog:modal')];
     const order = [...document.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]')]
       .filter((e) => e.tabIndex >= 0 && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
+      .filter((e) => !modals.length || modals.some((m) => m.contains(e)))
       .map((e, i) => ({ e, k: e.tabIndex > 0 ? e.tabIndex : Infinity, i })).sort((a, b) => (a.k - b.k) || (a.i - b.i));
-    return order.length > 0 && order.at(-1)!.e === document.activeElement;
+    const last = order.at(-1)?.e, at = document.activeElement, radio = (e: unknown): e is HTMLInputElement => e instanceof HTMLInputElement && e.type === 'radio' && !!e.name;
+    return !!last && (last === at || (radio(last) && radio(at) && last.name === at.name && last.form === at.form));
   });
 }
 
 // What the walk must reach and what of it took focus, counted in stops (UVT-50; not the pack's). A native radio group,
 // the shown radios of one name and form, is one stop, as the browser's own rule has it: Tab goes to one of them and the
-// arrows to the rest. A radio with no name is a group of its own. While a modal dialog holds focus only its controls
+// arrows to the rest; one whose arrows a script stops is not reached. A radio with no name is a group of its own. While a modal dialog holds focus only its controls
 // count; it holds none if focus went anywhere else on the page, or if it has no control, and then every control counts.
 async function stops(page: Page) {
+  const radios = await page.evaluate(() => {
+    const w = window as any;
+    w.__a11yStopped = new Set();
+    w.__a11yRadios = [...(w.__a11yTook ?? []) as Set<Element>].filter((e) => e instanceof HTMLInputElement && e.isConnected && e.type === 'radio' && e.name
+      && [...document.querySelectorAll('input[type=radio]:not([disabled])')].some((o) => o !== e && (o as HTMLInputElement).name === e.name && (o as HTMLInputElement).form === e.form && o.getClientRects().length));
+    return w.__a11yRadios.length as number;
+  });
+  for (let i = 0; i < radios; i++) {
+    // The page's own handlers hear the arrow first; one they leave alone is stopped here, so that no option changes.
+    await page.evaluate((n) => { const w = window as any; w.__a11yRadios[n].focus(); w.__a11yFree = false; addEventListener('keydown', (e) => { if (!e.defaultPrevented) { w.__a11yFree = true; e.preventDefault(); } }, { once: true }); }, i);
+    await page.keyboard.press('ArrowDown');
+    await page.evaluate((n) => { const w = window as any, e = w.__a11yRadios[n]; if (!w.__a11yFree && document.activeElement === e) w.__a11yStopped.add(e); }, i);
+  }
   return page.evaluate(() => {
     const took = (window as any).__a11yTook as Set<Element> | undefined;
     const shown = [...document.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
@@ -639,7 +662,7 @@ async function stops(page: Page) {
       if (!known) groups.push(e);
       return known ?? e;
     };
-    const all = new Set((held ? shown.filter(within) : shown).map(stop)), taken = new Set([...took ?? []].map(stop));
+    const all = new Set((held ? shown.filter(within) : shown).map(stop)), taken = new Set([...took ?? []].filter((e) => !(window as any).__a11yStopped.has(e)).map(stop));
     // A step that opened another page left its record behind: null, and the steps are counted instead.
     return { reachable: all.size, reached: took ? [...all].filter((e) => taken.has(e)).length : null };
   });
@@ -669,6 +692,8 @@ export async function tabWalk(page: Page, limit = 60) {
     if (!id || (steps.length > 1 && id === steps[0].el)) break; // focus left the page or came round to the start
     if (steps.slice(0, -1).some((s) => s.el === id)) { looped = true; break; } // round again without the start: a trap
     last = id;
+    // WebKit rests on the dialog itself as it goes round: the browser's own stop, no control of the page's.
+    if (await page.evaluate(() => { const e = document.activeElement as HTMLElement; return e.matches('dialog:modal') && e.tabIndex < 0; })) continue;
     const e = await focusStep(page); if (e) evidence.push(e);
   }
   const { reachable, reached } = await stops(page);
