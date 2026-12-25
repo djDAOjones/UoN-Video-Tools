@@ -320,7 +320,7 @@ export default defineConfig(({ mode }) => {
       // values: the Finisher depends on them (UVT-2; shared/media/ from VH-250).
       include: [
         'test/**/*.test.ts',
-        'src/**/*.test.ts',
+        'src/**/*.test.{ts,tsx}',
         '../shared/core/**/*.test.ts',
         '../shared/media/**/*.test.ts',
       ],
