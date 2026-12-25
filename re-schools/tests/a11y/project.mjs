@@ -346,12 +346,17 @@ const STEPS = {
       .last()
       .waitFor({ timeout: 5_000 })
   },
-  // Finished, by the FINISHING stand-in: the video ready to check and save.
+  // Finished, by the FINISHING stand-in: the video ready to check and save. The page says so before its player has read
+  // the video's length, and the player's button is off until then; focus sent to a button that is off goes nowhere, with
+  // no error, and the key after it is lost (UVT-51). So the state is reached once the button is on.
   done: async (page) => {
     await standIn(page, FINISHING)
     await STEPS.read(page)
     await create(page)
     await page.getByText('The video is ready.', { exact: true }).waitFor({ timeout: 15_000 })
+    await page
+      .locator('button:enabled', { hasText: 'Play the video' })
+      .waitFor({ timeout: 15_000 })
     page.on('download', (download) => SAVED.set(page, download))
   },
   // Finished, then changed and Create pressed again before saving: the page asks first.
