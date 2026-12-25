@@ -667,8 +667,9 @@ EditorConfig find `.prettierrc.json` and `.editorconfig` there.
 `.markdownlint-cli2.jsonc` extends the root's `.markdownlint.json` and,
 like `.prettierignore`, keeps the Finisher's own exclusions.
 
-`tsconfig.json` extends the root's `tsconfig.test.json` and
-`tsconfig.core.json` extends the root's core layer. Both also extend
+`tsconfig.json` and `tsconfig.test.json` extend the root's
+`tsconfig.test.json`; `tsconfig.app.json` and `tsconfig.core.json` extend the
+root's layers of the same names. All four also extend
 `tsconfig.erasable.json`. The ESLint config extends `eslint.base.js`.
 
 ---
