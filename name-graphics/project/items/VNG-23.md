@@ -21,7 +21,7 @@ a picture with no words, or a bar with half of itself missing.
 
 Updated: 2026-12-25
 
-Next step: the mends, one commit each, in the order above.
+Next step: None; shipped 2026-12-25.
 
 Open question: None.
 
@@ -34,3 +34,4 @@ Open question: None.
 ## Notes
 
 - 2026-12-25 — Opened on the lead's word from findings A2, A3, C3 and C4 of the audit of 3f8b022b..7fce1de1, under the owner's standing orders of the day. The audit's wishes for this folder are on the wish list as VNG-23.1 to VNG-23.6.
+- 2026-12-25 — Mended and read by Codex, stage by stage; the decision holds the rules and the readings.

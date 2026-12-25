@@ -23,6 +23,7 @@
 - VNG-18 — the accessibility run's 304 tests four at once, 142 to 144 s where one at a time took 551, row for row the same; one journey no longer timed by the machine (2026-12-24) — see decisions
 - VNG-19 — the accessibility tests' browser on a Mac leaves its lowest-priority work undone, the parent's likely mend for tests stopping for seconds; the same 529 tests and rows (2026-12-24) — see decisions
 - VNG-20 — a letter no typeface has is refused on Linux as on a Mac: a typeface's picture of an empty place is no letter (2026-12-24) — see decisions
+- VNG-23 — a row runs the way of its first strong character, a Roman numeral before Arabic among them; the too-long message names no word that fits; and the check of the page's files finds words that are missing and a bar that is not whole (2026-12-25) — see decisions
 
 ## Phase 1 — the seed, the brand packs and the output format
 
