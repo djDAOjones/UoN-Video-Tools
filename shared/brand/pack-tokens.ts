@@ -106,8 +106,8 @@ function isBand(prelude: string): boolean {
 /**
  * The rules at the top of a stylesheet, or inside one block: each one's
  * prelude and body, braces balanced and those in quotes no braces. Anything
- * there that ends in a semicolon, such as `@import`, is refused: it is no rule
- * measured here, and could bring in one.
+ * there that is no rule, such as `@import`, is refused, with its semicolon or,
+ * at the end, without: it is not measured here, and could bring in a rule.
  */
 function rulesIn(source: string): Array<{ prelude: string; body: string }> {
   const rules: Array<{ prelude: string; body: string }> = []
@@ -115,13 +115,14 @@ function rulesIn(source: string): Array<{ prelude: string; body: string }> {
   let start = 0
   let prelude = ''
   let quote = ''
+  const outside = (end: number) => new Error(`"${source.slice(start, end).trim()}" is a statement outside every rule, which this reader does not measure`)
   for (let index = 0; index < source.length; index++) {
     const char = source.charAt(index)
     if (quote !== '') {
       if (char === '\\') index++
       else if (char === quote) quote = ''
     } else if (char === '"' || char === "'") quote = char
-    else if (char === ';' && depth === 0) throw new Error(`"${source.slice(start, index + 1).trim()}" is a statement outside every rule, which this reader does not measure`)
+    else if (char === ';' && depth === 0) throw outside(index + 1)
     else if (char === '{') {
       if (depth === 0) {
         prelude = source.slice(start, index).trim()
@@ -138,6 +139,7 @@ function rulesIn(source: string): Array<{ prelude: string; body: string }> {
     }
   }
   if (depth !== 0) throw new Error('unbalanced braces')
+  if (source.slice(start).trim() !== '') throw outside(source.length)
   return rules
 }
 

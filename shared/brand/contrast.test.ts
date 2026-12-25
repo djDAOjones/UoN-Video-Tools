@@ -319,6 +319,13 @@ describe('reading a pack’s tokens', () => {
     expect(() => tokensOf(`:root { --t: #111; }\n@media (prefers-color-scheme: dark) { ${statement} :root { } }\n.on-brand { }`)).toThrow('a statement outside every rule')
   })
 
+  it('refuses what is left after the last rule, which may go without its semicolon at a file’s end (Codex, UVT-53)', () => {
+    for (const left of ['@import "other.css"', '--t: #000']) {
+      expect(() => tokensOf(`:root { --t: #111; }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }\n${left}\n`), left).toThrow('a statement outside every rule')
+      expect(() => tokensOf(`:root { --t: #111; }\n@media (prefers-color-scheme: dark) { :root { } ${left} }\n.on-brand { }`), left).toThrow('a statement outside every rule')
+    }
+  })
+
   it('reads a token set to nothing as set, as CSS does (UVT-53, C1)', () => {
     const { light } = tokensOf(':root { --t: #000; --t:; }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }')
     expect(resolve(light, '--t')).toBe('')
