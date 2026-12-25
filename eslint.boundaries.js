@@ -33,17 +33,20 @@ export function areaOf(absolutePath) {
   const rel = relative(ROOT, absolutePath)
   if (rel === '') return 'root'
   if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return 'outside'
-  const top = rel.split(sep)[0]
+  const top = rel.split(sep)[0].toLowerCase() // a Mac's disk, and a glob told to, take `Finisher` for `finisher`
   if (TOOLS.includes(top)) return top
   return top === SHARED ? SHARED : 'root'
 }
+
+/** Whether a specifier is a file's whole address, `file:///…`, as Node reads one. */
+const isAddress = (specifier) => URL.canParse(specifier) && new URL(specifier).protocol === 'file:'
 
 /**
  * Where an import may land: its text as a path, and as the URL Node reads it as, in which `%2e%2e` and `..\\` are
  * parent folders too (UVT-53).
  */
 function landings(fromFile, specifier) {
-  const paths = [resolve(dirname(fromFile), specifier.replace(/[?#].*$/, ''))]
+  const paths = isAddress(specifier) ? [] : [resolve(dirname(fromFile), specifier.replace(/[?#].*$/, ''))]
   try {
     const url = new URL(specifier, pathToFileURL(fromFile))
     url.pathname = url.pathname.replace(/%(2f|5c)/gi, '/') // Node refuses a coded slash; a server may not
@@ -65,17 +68,18 @@ function crossingTo(from, absolutePath) {
 /** Why an import from `fromFile` of `specifier` crosses a boundary, or null when it may. */
 export function crossing(fromFile, specifier) {
   if (typeof specifier !== 'string') return null
-  if (!specifier.startsWith('.') && !specifier.startsWith('/')) return null // a package or an alias
+  if (!/^[./]/.test(specifier) && !isAddress(specifier)) return null // a package or an alias
   const from = areaOf(fromFile)
   return landings(fromFile, specifier).map((path) => crossingTo(from, path)).find(Boolean) ?? null
 }
 
-/** The characters by which one name in a glob's pattern may stand for several. */
-const GLOB_SIGNS = /[*?[\]{}()\\]/
+/** A name in a glob's pattern that stands for itself alone. */
+const PLAIN_NAME = /^[\w.-]+$/
 
 /**
  * Why an `import.meta.glob` pattern in `fromFile` crosses a boundary, `'unread'` when it names no one folder at the
- * repository's top, or null when it may. Vite takes a leading `/` as the build's root, which this file cannot tell,
+ * repository's top, or null when it may. A pattern with a quote, which Vite drops, or a `|`, which may part it in two, is
+ * not read, nor is one that leaves the repository, which may come back in. Vite takes a leading `/` as the build's root, which this file cannot tell,
  * and a leading `**` as any folder on the disk.
  */
 export function globCrossing(fromFile, pattern) {
@@ -85,8 +89,9 @@ export function globCrossing(fromFile, pattern) {
   if (pattern.startsWith('!')) return null // it only takes files away
   if (!pattern.startsWith('.')) return /^[/*]|(^|\/)\.\.(\/|$)/.test(pattern) ? 'unread' : null // else an alias
   const reach = resolve(dirname(fromFile), pattern)
-  const top = relative(ROOT, reach).split(sep).find((name) => name !== '..') ?? ''
-  return GLOB_SIGNS.test(top) ? 'unread' : crossingTo(from, reach)
+  const top = relative(ROOT, reach).split(sep)[0]
+  if (/["'|]/.test(pattern) || top === '..' || !PLAIN_NAME.test(top)) return 'unread'
+  return crossingTo(from, reach)
 }
 
 /** Where the shared core lives, and the one package its tests may import. */
@@ -122,7 +127,7 @@ const rule = {
       core: "'{{specifier}}' is outside shared/core/, which imports nothing outside itself, neither React nor Carbon; only its tests may import Vitest (UVT-25). Pass the value in as an argument, or put the code in another folder of shared/.",
       unread:
         'shared/core/ imports nothing outside itself (UVT-25), and this import names no one file the rule can check: name each file, or pass the loader in as an argument.',
-      glob: "this glob may reach a tool's folder, or its reach cannot be read here: shared/ imports from no tool, and no tool imports from another (D9, the parent's rules). Write each pattern out as text that starts with './' or '../' and names its folder, and give no `base`.",
+      glob: "this glob may reach a tool's folder, or its reach cannot be read here: shared/ imports from no tool, and no tool imports from another (D9, the parent's rules). Write each pattern out as text that starts with './' or '../' and names its folder, inside the repository and with no quote or `|`, and give no `base`.",
       vitest:
         "Vitest's own import is checked as any other (UVT-53): call it outright, `vi.importActual('./file')`, with the file's name written out.",
     },
@@ -184,8 +189,22 @@ const rule = {
       if (inCore(file) && typeof textOf(node.source) !== 'string') refuse(node)
       else check(node, node.source)
     }
+    // Vitest's own object asked for a method by a name worked out, whatever the file calls that object.
+    const checkVitestNames = (node) => {
+      if (node.source.value !== 'vitest') return
+      for (const { references } of context.sourceCode.getDeclaredVariables(node))
+        for (const { identifier } of references)
+          for (let at = identifier, up = at.parent; up; at = up, up = up.parent) {
+            if (up.type === 'MemberExpression' && up.object === at) {
+              if (up.computed && textOf(up.property) === undefined) context.report({ node: up, messageId: 'vitest' })
+            } else if (uncast(up) === up) break
+          }
+    }
     return {
-      ImportDeclaration: (node) => check(node, node.source),
+      ImportDeclaration: (node) => {
+        check(node, node.source)
+        checkVitestNames(node)
+      },
       ExportAllDeclaration: (node) => check(node, node.source),
       ExportNamedDeclaration: (node) => check(node, node.source),
       ImportExpression: checkDynamic,

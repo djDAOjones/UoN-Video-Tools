@@ -2,7 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { basename, join, relative } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { ESLint } from 'eslint'
 import ts from 'typescript'
 import tseslint from 'typescript-eslint'
@@ -101,6 +102,11 @@ test('a parent folder written in percent codes is still a parent folder, as Node
   assert.deepEqual(crossing(at('shared/ui/a.ts'), '../../%66inisher/src/a.js'), toFinisher)
   assert.deepEqual(crossing(at('finisher/src/a.ts'), './%2e%2e/../name-graphics/src/b.js'), { from: 'finisher', to: 'name-graphics' })
   assert.equal(crossing(at('finisher/src/a.ts'), './%2e%2e/test/b.js'), null)
+  // Codex's case: a whole address, which Node loads too.
+  const address = pathToFileURL(ROOT).href
+  for (const specifier of [`${address}/shared/%2e%2e/finisher/a.mjs`, ` ${address.replace('file:', 'FILE:')}/finisher/a.mjs`])
+    assert.deepEqual(crossing(at('shared/brand/packs.mjs'), specifier), toFinisher, specifier)
+  assert.equal(crossing(at('shared/brand/packs.mjs'), `${address}/shared/i18n/csv.ts`), null)
 })
 
 test("a glob's pattern is judged by the folder it starts from (UVT-53)", () => {
@@ -108,9 +114,12 @@ test("a glob's pattern is judged by the folder it starts from (UVT-53)", () => {
   const toFinisher = { from: 'shared', to: 'finisher' }
   assert.deepEqual(globCrossing(kit, '../../finisher/src/*.ts'), toFinisher)
   assert.deepEqual(globCrossing(kit, '../*/../../finisher/src/*.ts'), toFinisher)
+  assert.deepEqual(globCrossing(kit, '../../FINISHER/a.ts'), toFinisher, "Vite's `caseSensitive: false` finds it")
   assert.deepEqual(globCrossing(at('finisher/src/a.ts'), '../../name-graphics/src/*.ts'), { from: 'finisher', to: 'name-graphics' })
+  // The repository's own folder in its other case, by which a pattern may leave it and come back in.
+  const swapped = basename(ROOT).replace(/[a-z]/gi, (c) => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()))
   // A top folder the pattern leaves open, the build's root, any folder on the disk, a way up out of an alias.
-  for (const pattern of ['../../*/src/a.ts', '../../{finisher,lobby}/a.ts', '../../[f]inisher/a.ts', '../../../*/finisher/a.ts', '/../finisher/a.ts', '/src/a.ts', '**/a.ts', '@brand/../../../finisher/a.ts', undefined])
+  for (const pattern of ['../../*/src/a.ts', '../../{finisher,lobby}/a.ts', '../../[f]inisher/a.ts', '../../../*/finisher/a.ts', '/../finisher/a.ts', '/src/a.ts', '**/a.ts', '@brand/../../../finisher/a.ts', '../../"finisher"/a.ts', `../../../${swapped}/finisher/a.ts`, './a|b.ts', undefined])
     assert.equal(globCrossing(kit, pattern), 'unread', String(pattern))
   for (const pattern of ['./parts/*', '../**/*.{ts,tsx}', '../../tests/a11y/page-kit/*', '!../../finisher/**', '@brand/styles.ts'])
     assert.equal(globCrossing(kit, pattern), null, pattern)
@@ -163,13 +172,19 @@ test("the root's lint reads what Vitest's own imports name: a probe fails, and p
     // A name the rule cannot read, and the method taken any way but one call.
     "export const a = await vi.importActual('react' as string)",
     "export const a = await vi['importActual']('react')",
+    "export const a = await vi[`import${'Actual'}` as const]('react')",
+    "export const a = await vi['import' + 'Mock']('react')",
     "const load = vi.importActual\nexport const a = await load('react')",
     "const { importMock: load } = vi\nexport const a = await load('react')",
     "export const a = await vi.importActual.call(vi, 'react')",
   ])
     await refused(line, core)
   await refused("export const a = await vi.importActual('../../finisher/src/main')", 'shared/ui/progress-bar.test.tsx')
+  // Its object under another name, or in the whole module's.
+  for (const line of ["import { vi as v } from 'vitest'\nexport const a = await v[`import${'Actual'}`]('react')", "import * as all from 'vitest'\nexport const a = await all.vi[`import${'Actual'}`]('react')"])
+    assert.ok((await probe(`${line}\n`, core)).includes('uvt/boundaries'), line)
   await allowed("export const a = await vi.importActual<object>('./redact')", core)
+  await allowed("export const a = vi['fn']()", core)
   await allowed("export const a = await vi.importActual('react')", 'shared/ui/progress-bar.test.tsx')
 })
 
