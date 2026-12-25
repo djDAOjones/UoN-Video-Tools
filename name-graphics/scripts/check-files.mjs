@@ -54,10 +54,10 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  * and how many in a thousand there show more than an end frame may; the bar, the middle value of each channel wherever
  * no letter touches it, how many in a thousand of that read apart from it, each colour there with how many in a
  * thousand have it, and the least opaque pixel of the whole bar; the words, the middle
- * value of each channel where the style puts their letters; how many in a thousand of the bar's pixels are opaque white
+ * value of each channel where the style puts their letters, and the same for each row by itself; how many in a thousand of the bar's pixels are opaque white
  * there; and how many in a thousand of a row's letters read apart from that middle, in the row where the most do.
  *
- * @typedef {{ about: number, most: number, faint: number, bar: Rgba, barApart: number, barColours: readonly (readonly [Rgba, number])[], barLeast: number, word: Rgba, words: number, apart: number }} FrameReading
+ * @typedef {{ about: number, most: number, faint: number, bar: Rgba, barApart: number, barColours: readonly (readonly [Rgba, number])[], barLeast: number, word: Rgba, rowWords: readonly Rgba[], words: number, apart: number }} FrameReading
  */
 /**
  * A file read back: its frame's size, and its frames by name; a video's container, codec, packets and seconds besides.
@@ -110,7 +110,7 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
   const names = Object.keys(file.frames)
   const wanted = isVideo ? Object.keys(framesOf(timing)) : ['held']
   if (names.join() !== wanted.join()) found.push(`was read at ${names.join()}, not ${wanted.join()}`)
-  for (const [name, { about, most, faint, bar, barApart, barColours, barLeast, word, words, apart }] of Object.entries(file.frames)) {
+  for (const [name, { about, most, faint, bar, barApart, barColours, barLeast, word, rowWords, words, apart }] of Object.entries(file.frames)) {
     const at = isVideo ? (framesOf(timing)[name] ?? 0) : null
     // A lossy encoder may hold a flat area a frame early or late, so a fading place may read as the frames either side.
     const near = at === null ? [1] : [at - 1, at, at + 1].map((n) => opacityAt(Math.min(count - 1, Math.max(0, n)), timing, FRAME_RATE))
@@ -138,11 +138,11 @@ export function fileFaults(file, { width, height, isVideo }, { colours, timing }
       continue
     }
     if (words < 5) found.push(`shows its words, opaque white, on ${words} in a thousand of the bar`)
-    // Its own check: a bar at the tolerance's edge would pass above and not here, or a part of one, each pixel by its own colour.
-    const least = leastContrast(bar, word)
-    const under = barColours.reduce((sum, [colour, share]) => sum + (leastContrast(colour, word) < CONTRAST_AAA ? share : 0), 0)
-    if (least < CONTRAST_AAA) found.push(`has words at ${least.toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1`)
-    else if (under > (isVideo ? BAR_APART_PER_THOUSAND : 0)) found.push(`has ${under.toFixed(2)} in a thousand of its bar under ${CONTRAST_AAA}:1 with its words`)
+    // Its own check: a bar at the tolerance's edge would pass above and not here, or a part of one, or a row of words.
+    // Each pixel of the bar counts by its own colour, against the row it does worst under.
+    const contrasts = barColours.map(([colour, share]) => ({ share, ratio: Math.min(...rowWords.map((row) => leastContrast(colour, row))) }))
+    const under = contrasts.reduce((sum, { share, ratio }) => sum + (ratio < CONTRAST_AAA ? share : 0), 0)
+    if (under > (isVideo ? BAR_APART_PER_THOUSAND : 0)) found.push(`has words at ${Math.min(...contrasts.map(({ ratio }) => ratio)).toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${under.toFixed(2)} in a thousand of its bar`)
   }
   return found
 }
@@ -242,6 +242,7 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
     barColours: Array.from(colours, ([colour, count]) => [[Math.floor(colour / 256 ** 3), Math.floor(colour / 256 ** 2) % 256, Math.floor(colour / 256) % 256, colour % 256], (count / ground.length) * 1000]),
     barLeast,
     word,
+    rowWords: letters.map(middle),
     words: (white / barPixels) * 1000,
     apart: Math.max(...letters.map((row) => apartIn(row, word))),
   }

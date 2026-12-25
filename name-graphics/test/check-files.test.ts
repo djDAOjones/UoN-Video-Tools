@@ -15,7 +15,7 @@ const STYLE = first
 const UHD = { width: 3840, height: 2160 }
 const WHITE = [255, 255, 255, 255] as const
 /** A frame as decoded, the bar this opaque and the words as far shown as it is. */
-const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], barApart: 0, barColours: [[[22, 22, 22, alpha], 1000]], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], words: 20, apart: 7 })
+const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], barApart: 0, barColours: [[[22, 22, 22, alpha], 1000]], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], rowWords: [WHITE], words: 20, apart: 7 })
 const VIDEO: FileReading = {
   ...UHD,
   container: 'WebM',
@@ -71,10 +71,15 @@ it('fails a still whose bar is two steps out, and one with a ground', () => {
 it('fails words under 7:1 by the colours decoded, though the bar is within its tolerance', () => {
   expect(leastContrast([22, 22, 22, 242], WHITE)).toBeGreaterThan(9)
   // Codex's case: words a shade off white, over a bar at its tolerance's edge.
-  expect(videoFrame('held', { bar: [22, 22, 22, 232], word: [249, 249, 249, 255] })).toEqual([expect.stringContaining('at 6.76:1')])
+  expect(videoFrame('held', { bar: [22, 22, 22, 232], barColours: [[[22, 22, 22, 232], 1000]], word: [249, 249, 249, 255], rowWords: [WHITE, [249, 249, 249, 255]] })).toEqual([expect.stringContaining('at 6.76:1')])
   // Pale in every frame, so its colour is the same held and fading, and the contrast alone is wrong.
   const pale = video({
-    frames: Object.fromEntries(Object.entries(VIDEO.frames).map(([name, read]) => [name, { ...read, bar: [60, 60, 60, name === 'held' ? 232 : read.bar[3]] as const }])),
+    frames: Object.fromEntries(
+      Object.entries(VIDEO.frames).map(([name, read]) => {
+        const bar = [60, 60, 60, name === 'held' ? 232 : read.bar[3]] as const
+        return [name, { ...read, bar, barColours: [[bar, 1000]] as const }]
+      }),
+    ),
   })
   expect(pale).toEqual([expect.stringContaining('under 7:1')])
 })
@@ -124,7 +129,7 @@ describe('a file read pixel by pixel', () => {
 
   it.each([0, 1, 2, 3])('fails with row %i of its words missing', (missing) => {
     const gone = Math.floor((STYLE.baselinesPx[3][missing] ?? 0) * SCALE)
-    expect(faultsOf((x, y, cover) => good(x, y, y < gone && y >= gone - 4 ? 0 : cover))).toEqual([expect.stringContaining('pixels apart')])
+    expect(faultsOf((x, y, cover) => good(x, y, y < gone && y >= gone - 4 ? 0 : cover))).toEqual([expect.stringContaining('pixels apart'), expect.stringContaining('has words at 1.00:1')])
   })
 
   // C4 of the same audit: the words read as they should, and the bar at its right end.
@@ -142,16 +147,27 @@ describe('a file read pixel by pixel', () => {
 
   // Codex's cases of its third read, each within a video's allowance for ripples but for how much of the bar it takes.
   it.each([
-    ['a third of its bar thin enough to lose 7:1', (x: number, y: number, cover: number): Pixel => (cover === 0 && x < BAR.width / 3 ? [22, 22, 22, 230] : good(x, y, cover)), 'of its bar under 7:1'],
+    ['a third of its bar thin enough to lose 7:1', (x: number, y: number, cover: number): Pixel => (cover === 0 && x < BAR.width / 3 ? [22, 22, 22, 230] : good(x, y, cover)), 'under 7:1'],
     ['a white stripe along the top of its bar', (x: number, y: number, cover: number): Pixel => (y === 0 ? [255, 255, 255, 242] : good(x, y, cover)), 'of its bar apart from the rest'],
     // Of its fourth: two kinds of pixel, each too few by itself, each under 7:1 by its own colour and opacity together.
-    ['two small places in its bar thin or pale enough to lose 7:1', (x: number, y: number, cover: number): Pixel => (y === 1 && x < 12 ? (x < 6 ? [22, 22, 22, 230] : [30, 30, 30, 232]) : good(x, y, cover)), 'of its bar under 7:1'],
+    ['two small places in its bar thin or pale enough to lose 7:1', (x: number, y: number, cover: number): Pixel => (y === 1 && x < 12 ? (x < 6 ? [22, 22, 22, 230] : [30, 30, 30, 232]) : good(x, y, cover)), 'under 7:1'],
   ])('fails a video with %s', (_, drawn, fault) => {
     expect(faultsOf(drawn, true)).toContainEqual(expect.stringContaining(fault))
   })
 
-  it('passes a video with a few places thinner and a few paler, each over 7:1', () => {
+  // Of its fifth: letters a shade off white, in one row of the four.
+  it('fails a video whose bar is thin enough to lose 7:1 with one row of its words alone', () => {
+    const firstRow = Math.floor(STYLE.baselinesPx[3][0] * SCALE)
+    const thin = (off: number) => faultsOf((_x, y, cover) => (cover === 0 ? [22, 22, 22, 232] : cover === 255 && y < firstRow ? [off, off, off, 255] : LETTER), true)
+    expect(thin(255)).toEqual([])
+    expect(thin(249)).toEqual([expect.stringContaining('at 6.76:1')])
+  })
+
+  it('passes a video with places thinner and places paler, each over 7:1', () => {
     expect(faultsOf((x, y, cover) => (y === 1 && x < 16 ? (x < 8 ? [22, 22, 22, 232] : [30, 30, 30, 242]) : good(x, y, cover)), true)).toEqual([])
+    // Nor is a colour made up of three parts of the bar: its middle in each channel is under 7:1, and none of it is.
+    const parts = [[27, 22, 27, 232], [22, 27, 22, 232], [27, 27, 27, 242]] as const
+    expect(faultsOf((x, y, cover) => (cover === 0 ? (parts[Math.floor((3 * x) / BAR.width)] ?? CLEAR) : good(x, y, cover)), true)).toEqual([])
   })
 })
 

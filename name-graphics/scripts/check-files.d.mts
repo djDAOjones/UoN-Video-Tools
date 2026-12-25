@@ -14,6 +14,7 @@ export interface FrameReading {
   readonly barColours: readonly (readonly [Rgba, number])[]
   readonly barLeast: number
   readonly word: Rgba
+  readonly rowWords: readonly Rgba[]
   readonly words: number
   readonly apart: number
 }
