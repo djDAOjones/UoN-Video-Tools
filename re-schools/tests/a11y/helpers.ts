@@ -499,23 +499,26 @@ export async function targetRows(page: Page): Promise<Rows> {
 }
 
 // Changed pixels between the unfocused and focused element, decoded through the browser's own canvas. Given them, only
-// those that are the same in a second picture with focus (`still`), and not in one with focus elsewhere (`other`).
-async function changedPixels(page: Page, clip: { x: number; y: number; width: number; height: number }, before: Buffer, after: Buffer, still?: Buffer, other?: Buffer) {
-  return page.evaluate(async ({ a, b, c, d }) => {
+// those that are the same in a second picture with focus (`still`), and not in any with focus elsewhere (`others`); and,
+// of a whole window, those no nearer to what took it there (`its`), and within `reach` of what has it or its labels (`mine`).
+async function changedPixels(page: Page, clip: { x: number; y: number; width: number; height: number }, before: Buffer, after: Buffer, still?: Buffer, others?: Buffer[], by?: { mine: Box[]; its: Box; reach: number }) {
+  return page.evaluate(async ({ a, b, c, d, by, wide }) => {
     const decode = async (s: string) => { const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob()); const c = new OffscreenCanvas(img.width, img.height); const x = c.getContext('2d')!; x.drawImage(img, 0, 0); return x.getImageData(0, 0, img.width, img.height); };
     const [p, q] = [await decode(a), await decode(b)];
     const lum = (d: Uint8ClampedArray, i: number) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(d[i]) + 0.7152 * f(d[i + 1]) + 0.0722 * f(d[i + 2]); };
-    const [again, elsewhere] = [c && await decode(c), d && await decode(d)];
+    const again = c && await decode(c), elsewhere = await Promise.all((d ?? []).map(decode));
     const same = (one: ImageData, two: ImageData, i: number) => one.data[i] === two.data[i] && one.data[i + 1] === two.data[i + 1] && one.data[i + 2] === two.data[i + 2];
+    const scale = p.width / wide, far = (r: Box, i: number) => { const n = i / 4, x = (n % p.width) / scale, y = Math.floor(n / p.width) / scale; return Math.hypot(Math.max(r.x - x, 0, x - r.x - r.width), Math.max(r.y - y, 0, y - r.y - r.height)); };
     let changed = 0, strong = 0;
     for (let i = 0; i < p.data.length; i += 4) {
-      if (same(p, q, i) || (again && !same(again, q, i)) || (elsewhere && same(elsewhere, q, i))) continue;
+      if (same(p, q, i) || (again && !same(again, q, i)) || elsewhere.some((one) => same(one, q, i))) continue;
+      if (by && (far(by.mine[0], i) > far(by.its, i) || by.mine.every((r) => far(r, i) > by.reach))) continue;
       changed++;
       const [x, y] = [lum(p.data, i), lum(q.data, i)].sort((m, n) => n - m);
       if ((x + 0.05) / (y + 0.05) >= 3) strong++;
     }
     return { changed, strong };
-  }, { a: before.toString('base64'), b: after.toString('base64'), c: still?.toString('base64'), d: other?.toString('base64') });
+  }, { a: before.toString('base64'), b: after.toString('base64'), c: still?.toString('base64'), d: others?.map((o) => o.toString('base64')), by, wide: clip.width });
 }
 
 // The area of the 2 px perimeter 2.4.13 asks for, as a band just inside the component. WCAG 2.2's perimeter is the
@@ -806,12 +809,15 @@ async function lookAtOptions(page: Page, pressed: string[][], evidence: Look[]) 
       if (option !== null && options[option] !== document.activeElement) options[option]?.focus({ preventScroll: !scrolls });
       if (option !== null && scrolls) options[option]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       const on = options.indexOf(document.activeElement as HTMLInputElement);
-      return { on, chosen: !!options[on]?.checked, of: options.length };
+      // Each option's boxes: its own, and those of its labels.
+      const boxes = options.map((o) => [o, ...o.labels ?? []].map((e) => { const { x, y, width, height } = e.getBoundingClientRect(); return { x, y, width, height }; }));
+      return { on, chosen: !!options[on]?.checked, of: options.length, boxes };
     }, { n: i, option, scrolls });
+    const clip = { x: 0, y: 0, ...page.viewportSize()! }, picture = () => page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
     const look = async () => {
-      const { on, chosen, of } = await at(null);
+      const { on, chosen, of, boxes } = await at(null);
       if (on < 0 || !await page.evaluate(({ n, known }) => { const { looked } = (window as any).__a11yRadios[n]; return !looked.includes(known) && looked.push(known); }, { n: i, known: `${on}${chosen}` })) return;
-      const near = await focusStep(page);
+      const first = chosen ? null : await picture(), near = await focusStep(page);
       await at(on); // the page may have drawn it again as focus left it
       if (!near) return;
       evidence.push(near);
@@ -819,17 +825,24 @@ async function lookAtOptions(page: Page, pressed: string[][], evidence: Look[]) 
       const isEnough = near.visible && near.strong >= near.perimeter;
       if (chosen && isEnough) return;
       // Its mark may be drawn further off; and where it is not chosen, a mark round the whole group does not say which has
-      // focus. So the whole window, with focus on it, on nothing, and on it again; and, not chosen, on another option,
-      // which must take something of the mark away.
-      const clip = { x: 0, y: 0, ...page.viewportSize()! }, picture = () => page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
+      // focus. So the whole window, with focus on it, on nothing, and on it again; and, not chosen, on the next option and
+      // the one after, which must each take something of the mark away: two, as one may have a mark of its own there.
       const focused = await picture();
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       const plain = await picture();
-      let other: Buffer | undefined;
-      if (!chosen) { await at((on + 1) % of); other = await picture(); }
+      const others: Buffer[] = [];
+      const next = (on + 1) % of, by = { mine: boxes[on], its: boxes[next][0] };
+      if (!chosen) for (const one of new Set([next, (on + 2) % of])) if (one !== on || of === 1) { await at(one); others.push(await picture()); }
       await at(on);
+      if (first) {
+        // What the keys first showed, before any look took focus away, stands: a script may clear it as focus goes and not
+        // draw it again. It is not seen to come back, so only what is close to the option counts.
+        const own = await changedPixels(page, clip, plain, first, undefined, others, { ...by, reach: 40 });
+        if (own.changed && isEnough) return;
+        if (own.strong >= near.perimeter) { Object.assign(near, { visible: true, strong: own.strong }); return; }
+      }
       const still = await picture();
-      if (other && !(await changedPixels(page, clip, plain, focused, still, other)).changed) { Object.assign(near, { visible: false, strong: 0 }); return; }
+      if (!chosen && !(await changedPixels(page, clip, plain, focused, still, others, { ...by, reach: Infinity })).changed) { Object.assign(near, { visible: false, strong: 0 }); return; }
       if (isEnough) return;
       const { changed, strong } = await changedPixels(page, clip, plain, focused, still);
       Object.assign(near, { visible: changed > 0, strong });
@@ -850,32 +863,34 @@ export async function tabWalk(page: Page, limit = 60) {
   const startUrl = page.url();
   const steps: { el: string; key: string; changedContext: boolean }[] = [];
   const evidence: Look[] = [];
-  let stuck = 0, last = '', looped = false, more = 0;
+  let stuck = 0, last = '', looped = false, escaped = false, more = 0;
   let judged: Awaited<ReturnType<typeof stops>> | null = null;
   const pages = page.context().pages().length;
   const key = tabKey(page);
   // With a modal dialog open, focus often begins inside it, past its first control and past the page behind it, so the
   // walk goes round once: to every control of the dialog, and to the page if the dialog lets focus out.
   let left = false, round = await page.evaluate((modal) => { (window as any).__a11yTook = new Set(); return !!document.querySelector(modal); }, `dialog:modal, ${MODAL}`);
+  // The stop that has focus, noted as one that took it; none if focus is off the page.
+  const here = () => page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return ''; (window as any).__a11yTook?.add(e); return e.id ? `#${e.id}` : `${e.tagName.toLowerCase()}:${[...document.querySelectorAll(e.tagName)].indexOf(e)}`; });
   for (let i = 0; i < limit || judged; i++) {
     await page.evaluate(END_PROBE);
     await page.keyboard.press(key);
-    const id = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return ''; (window as any).__a11yTook?.add(e); return e.id ? `#${e.id}` : `${e.tagName.toLowerCase()}:${[...document.querySelectorAll(e.tagName)].indexOf(e)}`; });
+    const id = await here();
     const changedContext = page.url() !== startUrl || page.context().pages().length !== pages;
     if (id && id === last && !changedContext && await endOfPage(page)) { left = true; break; } // the end of the page, not a trap
     steps.push({ el: id, key, changedContext });
     if (changedContext) break;
     if (judged) {
       if (!id || !await heldHere(page, false)) break;
-      if (--more > 0) { last = id; continue; }
-      // The standard way out: Escape, which may take focus off the stops that held it, or let the next Tab do so.
-      const isOff = () => page.evaluate(() => { const e = document.activeElement; return !e || e === document.body || !(window as any).__a11yTook.has(e); });
+      last = id;
+      if (--more > 0) continue;
+      if (escaped) { looped = true; break; }
+      // The standard way out: Escape, wherever it takes focus, and then Tabs enough again for the page as it now is.
+      escaped = true;
       await page.keyboard.press('Escape');
-      if (await isOff()) break;
-      await page.evaluate(END_PROBE);
-      await page.keyboard.press(key);
-      looped = !await isOff() && !await endOfPage(page);
-      break;
+      more = 2 * await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]')].filter((e) => e.tabIndex >= 0 && e.getClientRects().length).length) + 10;
+      last = await here();
+      continue;
     }
     if (id && id === last) stuck++; else stuck = 0;
     if (stuck >= 2) break;
@@ -885,7 +900,7 @@ export async function tabWalk(page: Page, limit = 60) {
       if (steps.some((s) => !s.el) || !await heldHere(page, id === last)) break;
       // Held by a script, which may do so once, as to send a person back to what they missed. What Tab reached is judged
       // first, as the page stands; then it is a trap if focus has still not left the page after Tabs enough for twice
-      // round every stop and ten beside, nor does by Escape. Nothing is looked at on the way.
+      // round every stop and ten beside, nor after Escape and as many again. Nothing is looked at on the way.
       await page.evaluate(() => { (window as any).__a11yBack = document.activeElement; });
       judged = await stops(page, left);
       await page.evaluate(() => { const e = (window as any).__a11yBack; if (e !== document.activeElement) HTMLElement.prototype.focus.call(e); });

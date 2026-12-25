@@ -308,6 +308,15 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
         null,
       ],
       [
+        'a radio group that keeps Tab, whose Escape puts back the option saved and takes focus to it',
+        `<div onkeydown="if (event.key === 'Tab') event.preventDefault()
+          if (event.key !== 'Escape') return
+          const saved = this.querySelector('input')
+          saved.checked = true
+          saved.focus()">${radios('g', 'b')}</div>`,
+        null,
+      ],
+      [
         'two buttons, the second of which gives focus back to the first as it goes',
         '<button id="one">1</button><button id="two" onblur="document.querySelector(\'#one\').focus()">2</button>',
         null,
@@ -371,12 +380,29 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
           this.remove()"></textarea>`,
       ],
       [
+        // A working page, which the helper before UVT-54 passed.
+        'a menu that keeps Tab while it is open, and at Escape goes back to its button, with another after it',
+        `<nav onkeydown="const all = [...this.querySelectorAll('button, a')], links = this.querySelector('div')
+          if (event.key === 'Escape') { links.hidden = true; all[0].focus() }
+          if (event.key !== 'Tab' || links.hidden) return
+          event.preventDefault()
+          all[(all.indexOf(event.target) + 1) % 4].focus()"><button>Menu</button><button>Search</button><div><a href="#1">1</a> <a href="#2">2</a></div></nav>`,
+      ],
+      [
         'buttons that keep Tab among them until Escape closes them',
         `<button id="open" hidden>Open</button><div onkeydown="const [a, b] = this.children
           if (event.key === 'Escape') { document.querySelector('#open').hidden = false; document.querySelector('#open').focus(); this.remove() }
           if (event.key !== 'Tab') return
           event.preventDefault()
           ;(event.target === a ? b : a).focus()"><button>Cut</button><button>Copy</button></div>`,
+      ],
+      [
+        'buttons that keep Tab among them until Escape closes them, with many links after',
+        `<button id="open" hidden>Open</button><div onkeydown="const [a, b] = this.children
+          if (event.key === 'Escape') { for (const e of document.querySelectorAll('[hidden]')) e.hidden = false; document.querySelector('#open').focus(); this.remove() }
+          if (event.key !== 'Tab') return
+          event.preventDefault()
+          ;(event.target === a ? b : a).focus()"><button>Cut</button><button>Copy</button></div><p hidden>${'<a href="#1">1</a> '.repeat(20)}</p>`,
       ],
       [
         'an editor that names another key as its way out',
@@ -515,6 +541,34 @@ for (const tool of ['', 'finisher', 'name-graphics', 're-schools']) {
       it('fails where the option Tab stopped at shows none as the arrows come back to it', async () => {
         assert.deepEqual(await looks('#a:focus:not(:checked) { outline: none }', '#a'), [true, false])
       })
+
+      // Working pages, which the helper before UVT-54 passed.
+      for (const [where, style] of [
+        ['close to it', ''],
+        ['further off', '.shown { outline-offset: 10px } label { margin: 20px; display: inline-block }'],
+      ]) {
+        it(`is seen where the arrows show an option’s ${where} before it is chosen, until focus leaves it`, async () => {
+          const { evidence } = await walk(
+            group(
+              `input:focus:not(:checked, .shown) { outline: none } ${style}`,
+              `${MOVES.slice(0, -1)}
+              document.activeElement.classList.add('shown')" onfocusout="event.target.classList.remove('shown')"`,
+            ),
+          )
+          assert.deepEqual([...new Set(evidence.map((/** @type {{ el: string }} */ e) => e.el))].sort(), ['#a', '#b', '#c'])
+          for (const e of evidence) assert.ok(e.visible && e.strong >= e.perimeter, JSON.stringify(e))
+        })
+      }
+
+      for (const [who, option] of [
+        ['any option', 'input'],
+        ['one option', '#b'],
+      ]) {
+        it(`fails where the group’s ground changes with focus and ${who} not chosen shows nothing of its own`, async () => {
+          const style = `${option}:focus:not(:checked) { outline: none } div:focus-within { background: navy }`
+          assert.deepEqual(await looks(style, '#b'), [false, true])
+        })
+      }
 
       it('is enough where two options’ outlines share the gap between them', async () => {
         const { evidence } = await walk(
