@@ -23,7 +23,7 @@ hold the other two copies.
 
 Updated: 2026-12-25
 
-Next step: None; closed.
+Next step: None; closed. Codex's last read was a BLOCK, kept as wish UVT-50.5; whether it lands is the lead's to rule.
 
 Open question: None.
 
