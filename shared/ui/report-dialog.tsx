@@ -13,7 +13,7 @@
  */
 
 import { Button, Heading, Section } from '@carbon/react'
-import { useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
 import { errorKind } from '../core/error-kind'
@@ -100,6 +100,28 @@ const followLink = (url: string) => {
   link.click()
 }
 
+/**
+ * Brings what was just said wholly into view in its dialog, by the least
+ * scroll: in a short window its words push the button pressed down, or stand
+ * above the part in view. The control the keys are on wins where the two do
+ * not fit (2.4.12).
+ */
+const reveal = (said: HTMLElement) => {
+  const dialog = said.closest('dialog')
+  if (dialog === null) return
+  const top = dialog.getBoundingClientRect().top + dialog.clientTop
+  const bottom = top + dialog.clientHeight
+  /** The scroll nearest `by` that has `element` in view, and `room` round it. */
+  const within = (by: number, element: Element, room: number) => {
+    const box = element.getBoundingClientRect()
+    return Math.min(box.top - room - top, Math.max(box.bottom + room - bottom, by))
+  }
+  let by = within(0, said, 0)
+  const on = dialog.querySelector(':focus-visible')
+  if (on !== null) by = within(by, on, parseFloat(getComputedStyle(on).scrollMarginBlockStart) || 0)
+  if (by !== 0) dialog.scrollTop += by
+}
+
 /** The report, closed or open as the tool says. A message not yet sent is kept while it is closed. */
 export function ReportDialog(props: ReportDialogProps) {
   const [typed, setTyped] = useState('')
@@ -136,6 +158,10 @@ function OpenReport({
   useEffect(() => {
     if (refusals > 0) summary.current?.focus()
   }, [refusals])
+  const saying = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (outcome !== null && saying.current !== null) reveal(saying.current)
+  }, [outcome])
 
   const written = message === null ? '' : typed
   const mail = email && reportMailto({ address: email.address, subject: email.subject, message: written, details, headings, maxCharacters: email.maxCharacters })
@@ -246,7 +272,9 @@ function OpenReport({
           )}
         </Disclosure>
       </Section>
-      <StatusLine className="report-status" says={(outcome && said[outcome]) ?? ''} />
+      <div ref={saying}>
+        <StatusLine className="report-status" says={(outcome && said[outcome]) ?? ''} />
+      </div>
     </Dialog>
   )
 }

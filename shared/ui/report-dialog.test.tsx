@@ -82,7 +82,7 @@ describe('ReportDialog', () => {
   })
 
   it('says what a press came to before the buttons, in a line that is there and empty from the start', () => {
-    expect(drawn()).toContain('<p class="report-status" role="status"></p><div class="dialog-actions">')
+    expect(drawn()).toContain('<p class="report-status" role="status"></p></div><div class="dialog-actions">')
   })
 
   it('has no words but those it is given', () => {
