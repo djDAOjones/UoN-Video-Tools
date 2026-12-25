@@ -14,6 +14,7 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { withoutComments } from './pack-tokens'
 import { BRANDS, NEUTRAL, colour, faceFamilies, packForMode, packIds, packMarks, readPack } from './packs.mjs'
 
 const made: string[] = []
@@ -159,20 +160,67 @@ describe('a pack’s data', () => {
 })
 
 describe('a pack’s two stylesheets', () => {
-  const css = (id: string, file: string) => readFileSync(join(BRANDS, id, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const css = (id: string, file: string) => withoutComments(readFileSync(join(BRANDS, id, file), 'utf8'))
+  const besidesFaces = (sheet: string) => sheet.replace(/@font-face\s*\{[^{}]*\}/gi, '').trim()
+  /** A string, whole, with the `url(` it is the address of, if any: `withoutComments` leaves none open and no address without quotes. */
+  const STRINGS = /((?<![\w\u0080-\uffff-])url\(\s*)?("(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')/gi
+  /** The addresses and the families that faces declare, none from the text of a string. */
+  const facesIn = (faces: string) => ({
+    urls: [...faces.matchAll(STRINGS)].flatMap(([, address, text = '']) => (address === undefined ? [] : [text.slice(1, -1)])),
+    families: faceFamilies(faces),
+  })
+  /** The same by plain patterns, a comment's marks in a string taken for a comment's: this test's first reading, kept so that nothing it refused passes. */
+  const plainFacesIn = (sheet: string) => {
+    const faces = sheet.replace(/\/\*[\s\S]*?\*\//g, '')
+    return { urls: [...faces.matchAll(/url\(\s*['"]?([^'")]*)/gi)].map(([, url = '']) => url), families: faceFamilies(faces) }
+  }
+  /** Holds a sheet's faces to a pack's own files: by both readings one address to a family, each file there, and by the first in each face alone. */
+  const expectOwnFaces = (sheet: string, assets: string[]) => {
+    // Its colons and braces made letters, a string still names a family, and can declare or end nothing.
+    const faces = withoutComments(sheet).replace(STRINGS, (text) => text.replace(/[:{}]/g, 'x'))
+    for (const { urls, families } of [facesIn(faces), plainFacesIn(sheet)]) {
+      expect(urls.length).toBe(families.length)
+      for (const url of urls) expect(assets).toContain(url)
+    }
+    for (const [face] of faces.matchAll(/@font-face\s*\{[^{}]*\}/gi)) {
+      const { urls, families } = facesIn(face)
+      expect([urls.length, families.length]).toEqual([1, 1])
+    }
+  }
 
   it.each(packIds())('the %s pack declares its faces in typeface.css alone, and nothing else there', (id) => {
     // A page that loads the typeface its own way takes `tokens.css` and gets no second copy (the Finisher, the lobbies).
     expect(css(id, 'tokens.css')).not.toMatch(/@font-face/i)
-    expect(css(id, 'typeface.css').replace(/@font-face\s*\{[^{}]*\}/gi, '').trim()).toBe('')
+    expect(besidesFaces(css(id, 'typeface.css'))).toBe('')
+  })
+
+  it('sees a rule between two strings that hold a comment’s marks, as a browser does (Codex, UVT-53)', () => {
+    const sheet = '@font-face { src: local("/*"); }\n:root { --cds-button-primary: #ffffff; }\n@font-face { src: local("*/"); }\n/* :root { } */'
+    expect(besidesFaces(withoutComments(sheet))).toBe(':root { --cds-button-primary: #ffffff; }')
+  })
+
+  it.each([
+    ['an address in a string', `@font-face { font-family: A; src: local("/* url('./assets/a.woff2') */"); }`],
+    ['an address in a string without a comment’s marks', `@font-face { font-family: A; src: local("url('./assets/a.woff2')"); }`],
+    ['a family in a string', `@font-face { src: url('./assets/a.woff2'), local("/* ;font-family: A */"); }`],
+    ['another function’s address', `@font-face { font-family: A; src: local("/*"), xurl("./assets/a.woff2"), local("*/"); }`],
+    ['a family named by a colon', `@font-face { font-family: ":"; src: local("A"); }`],
+    ['a family after a brace in a string', `@font-face { src: local("/*}*/"); font-family: A; }`],
+    ['a family in another function’s brackets', `@font-face { src: url("./assets/a.woff2"), local("/*"), x( font-family: A), local("*/"); }`],
+    ['a face beside one with two files', `@font-face { font-family: A; src: local("A"); }\n@font-face { font-family: B; src: url('./assets/b.woff2'), url('./assets/b.woff'); }`],
+    ['the same, a comment’s marks in their strings', `@font-face { font-family: A; src: local("/*"); }\n@font-face { font-family: B; src: url('./assets/b.woff2'), url('./assets/b.woff'), local("*/"); }`],
+  ])('refuses a face with no file of its own, or no name: %s (Codex, UVT-53)', (_, sheet) => {
+    expect(() => expectOwnFaces(sheet, ['./assets/a.woff2', './assets/b.woff2', './assets/b.woff'])).toThrow(/^expected/)
+  })
+
+  it('takes faces that each have their own file, whatever their strings say', () => {
+    const sheet = `/* url("x") */ @font-face { font-family: 'A: One'; src: local('A'), URL( "./assets/a.woff2" ) format("woff2"); }\n@font-face { font-family: B; src: url('./assets/b.woff2'); }`
+    expectOwnFaces(sheet, ['./assets/a.woff2', './assets/b.woff2'])
   })
 
   it.each(packIds())('the %s pack’s faces come from its own assets, each file there', (id) => {
-    const face = css(id, 'typeface.css')
-    const urls = [...face.matchAll(/url\(\s*['"]?([^'")]*)/gi)].map(([, url = '']) => url)
-    expect(urls.length).toBe(faceFamilies(face).length)
     const assets = packMarks(id).assets.map((asset) => `./assets/${asset.name}`)
-    for (const url of urls) expect(assets).toContain(url)
+    expectOwnFaces(readFileSync(join(BRANDS, id, 'typeface.css'), 'utf8'), assets)
   })
 })
 

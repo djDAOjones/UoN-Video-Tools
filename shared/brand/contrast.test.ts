@@ -14,13 +14,15 @@
  * colour that is drawn.
  */
 
-import { readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
 import { BRANDS, NEUTRAL, packIds } from './packs.mjs'
-import { contrast, packTokens, resolve, tokensOf } from './pack-tokens'
+import { contrast, packTokens, resolve, tokensOf, withoutComments } from './pack-tokens'
 
 /** Foreground token, background token. Mirrors what the tools' stylesheets actually pair. */
 const TEXT_PAIRS: ReadonlyArray<readonly [string, string]> = [
@@ -248,13 +250,100 @@ describe('reading a pack’s tokens', () => {
     for (const band of bands) expect(() => tokensOf(`${rest}\n${band}`), band).toThrow('holds a space that CSS reads as part of a name')
   })
 
+  it('refuses a declaration whose name it cannot read, in every rule, never dropping it unseen (UVT-53, C1)', () => {
+    const sheet = ({ root = '', dark = '', band = '', zh = '', face = '' }) =>
+      `:root { --t: #000; ${root} }\n@media (prefers-color-scheme: dark) { :root { --t: #fff; ${dark} } }\n.on-brand { --t: #fff; ${band} }\n:lang(zh) { --font-body: Arial; ${zh} }\n@font-face { font-family: X; ${face} }`
+    expect(() => tokensOf(sheet({}))).not.toThrow()
+    // `\2d ` is a hyphen to CSS, so a browser reads `--text-primary`; the others are a name in other characters, one
+    // part of which could be taken for a token's, and no declaration at all.
+    for (const unread of ['--text\\2d primary: var(--layer-00);', '--x_--t: #111;', '--é--t: #111;', 'oops;', '--t #111']) {
+      for (const rule of ['root', 'dark', 'band', 'zh', 'face']) {
+        expect(() => tokensOf(sheet({ [rule]: unread })), `${unread} in ${rule}`).toThrow('a name this reader cannot read')
+      }
+    }
+  })
+
+  it('ends a declaration where CSS does, never inside quotes or brackets, and refuses either left open (UVT-53, C1)', () => {
+    const rest = '@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
+    const { light } = tokensOf(
+      `:root { --t: #000; --a: "x;--t: #111"; --b: f(x;--t:#222); --c: 'it\\'s;--t: #333'; --d: "/*"; --u: #444; --e: "*/" }\n${rest}`,
+    )
+    expect(light).toEqual({ '--t': '#000', '--a': '"x;--t: #111"', '--b': 'f(x;--t:#222)', '--c': "'it\\'s;--t: #333'", '--d': '"/*"', '--u': '#444', '--e': '"*/"' })
+    expect(() => tokensOf(`${rest}\n:root { --t: #000; }\n@font-face { src: url("data:font/woff2;base64,AAAA") format('woff2'); }`)).not.toThrow()
+    for (const open of ['--a: "x; --t: #111;', '--a: calc(1px; --t: #111;', '--a: 1px); --t: #111;', '--a: (]; --t: #111;)', '--a: "x\n; --t: #111;"']) {
+      expect(() => tokensOf(`:root { --t: #000; ${open} }\n${rest}`), open).toThrow('quotes or brackets that do not close')
+    }
+  })
+
+  it('refuses what a browser reads otherwise than it is written: an escape, a comment in a name, an address it gives up on (UVT-53, C1)', () => {
+    const rest = '@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
+    // Codex: `!\\69mportant` is `!important`; an address with a bracket in it ends at the first that closes one; and one
+    // without quotes may hold a comment's marks, which `éurl(`, a function of its own name, may not.
+    expect(() => tokensOf(`:root { --t: #111 !\\69mportant; --t: #000; }\n${rest}`)).toThrow('holds an escape')
+    for (const hidden of [
+      '--a: url(a(b); --t: #111; --b: );',
+      '--a: url(a/*\\78); --\\74: #111; --b: url(*/);',
+      '--a: url( a/*); --t: #111; --b: URL(*/);',
+      '--t: #111; --a: éurl(a/*); --t: #000; --b: url(*/);',
+    ]) {
+      expect(() => tokensOf(`:root { --t: #000; ${hidden} }\n${rest}`), hidden).toThrow('an address without quotes')
+    }
+    // To CSS a comment parts a name in two, and the declaration is none.
+    expect(() => tokensOf(`:root { --t: #111; --/**/t: #000; }\n${rest}`)).toThrow('a name this reader cannot read')
+    expect(() => tokensOf(`:root { --t: #000; }\n${rest}\n/* --t: #111;`)).toThrow('a comment that does not close')
+    // An escape in quotes is a character of theirs and nothing more.
+    expect(resolve(tokensOf(`:root { --a: '\\201C'; }\n${rest}`).light, '--a')).toBe("'\\201C'")
+  })
+
+  it('reads a pack’s two files in the order a page loads them, a comment’s marks in quotes the string’s own (Codex, UVT-53)', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'uvt-pack-tokens-test-'))
+    try {
+      mkdirSync(join(folder, 'acme'))
+      writeFileSync(join(folder, 'acme', 'tokens.css'), ':root { --t: #111; }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }')
+      writeFileSync(join(folder, 'acme', 'typeface.css'), '@font-face { src: local("/*"); }\n:root { --t: #000; --u: #444; }\n@font-face { src: local("*/"); }')
+      const { light } = packTokens('acme', pathToFileURL(`${folder}/`))
+      expect([light['--t'], light['--u']]).toEqual(['#111', '#444'])
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
+  })
+
+  it('takes a brace in quotes for a character, never a rule (Codex, UVT-53)', () => {
+    const { light } = tokensOf(':root { --a: "}"; --t: #111; }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }')
+    expect(light).toEqual({ '--a': '"}"', '--t': '#111' })
+  })
+
+  it.each(['@note "/*;:root { --t: #000; }*/";', '@import "other.css";', '--t: #000;'])('refuses %s outside every rule, never passing over it (Codex, UVT-53)', (statement) => {
+    const rest = '@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
+    expect(() => tokensOf(`:root { --t: #111; }\n${statement}\n${rest}`)).toThrow('a statement outside every rule')
+    expect(() => tokensOf(`:root { --t: #111; }\n@media (prefers-color-scheme: dark) { ${statement} :root { } }\n.on-brand { }`)).toThrow('a statement outside every rule')
+  })
+
+  it('refuses what is left after the last rule, which may go without its semicolon at a file’s end (Codex, UVT-53)', () => {
+    for (const left of ['@import "other.css"', '--t: #000']) {
+      expect(() => tokensOf(`:root { --t: #111; }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }\n${left}\n`), left).toThrow('a statement outside every rule')
+      expect(() => tokensOf(`:root { --t: #111; }\n@media (prefers-color-scheme: dark) { :root { } ${left} }\n.on-brand { }`), left).toThrow('a statement outside every rule')
+    }
+  })
+
+  it('reads a token set to nothing as set, as CSS does (UVT-53, C1)', () => {
+    const { light } = tokensOf(':root { --t: #000; --t:; }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }')
+    expect(resolve(light, '--t')).toBe('')
+  })
+
+  it('follows a reference with spaces inside its brackets (UVT-53, C2)', () => {
+    const css = ':root { --ink: #161616; --t: var( --ink ); --u: var(\n    --t\n  ); }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }'
+    const { light, band } = tokensOf(css)
+    expect([resolve(light, '--t'), resolve(light, '--u'), resolve(band, '--u')]).toEqual(['#161616', '#161616', '#161616'])
+  })
+
   it('refuses a stylesheet without exactly one dark query and one band rule', () => {
     expect(() => tokensOf(':root { --a: #000; } .on-brand { --a: #fff; }')).toThrow('0 rules for @media (prefers-color-scheme: dark), not 1')
   })
 })
 
 /** A pack's stylesheet, its comments out. */
-const text = (id: string, file: string) => readFileSync(join(BRANDS, id, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const text = (id: string, file: string) => withoutComments(readFileSync(join(BRANDS, id, file), 'utf8'))
 
 // A page takes any pack by the same names, and maps Carbon's own tokens to them (Name Graphics' `src/ui/theme.scss`,
 // whose test holds the mapping): so every pack offers what the neutral one does, and none sets a Carbon token, which

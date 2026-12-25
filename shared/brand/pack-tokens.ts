@@ -10,23 +10,69 @@
 
 import { readFileSync } from 'node:fs'
 
-/** A file of `shared/`'s, by its path from this folder, its comments out. */
-const read = (path: string) =>
-  readFileSync(new URL(path, import.meta.url), 'utf8')
-    // A byte-order mark at a file's start is the encoding's, which a browser drops; anywhere else it is a character.
-    .replace(/^\uFEFF/, '')
-    // Comments out, so a hex value mentioned in prose is never parsed as one.
-    .replace(/\/\*[\s\S]*?\*\//g, '')
+/** What a stylesheet is read by, from its start: a string, a comment, or what a browser could read otherwise than the patterns here. */
+const PARTS = /"(?:\\[\s\S]|[^"\\\n\r\f])*"|'(?:\\[\s\S]|[^'\\\n\r\f])*'|\/\*[\s\S]*?\*\/|["'\\]|\/\*|url\((?!\s*["'])/gi
 
-/** Pulls custom properties out of one rule's declarations, the last of which may go without its semicolon. */
-function parseBlock(source: string): Record<string, string> {
-  const tokens: Record<string, string> = {}
-  for (const match of source.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+)(?:;|$)/g)) {
-    const [, name, value] = match
-    if (name && value) tokens[name] = value.trim()
-  }
-  return tokens
+/**
+ * A stylesheet with its comments out, so a hex value mentioned in prose is
+ * never parsed as one: each a space, as it parts a name in two for CSS.
+ * Refused at the first thing a browser could read otherwise: an escape outside
+ * quotes spells a name in other characters, or `!important`; an address
+ * without quotes ends by rules of its own, and holds a comment's marks as its
+ * own characters; and a quote or a comment left open.
+ */
+export function withoutComments(css: string): string {
+  return css.replace(PARTS, (part) => {
+    if (part === '\\') throw new Error('the stylesheet holds an escape, which can spell a name this reader cannot read')
+    if (part === '"' || part === "'") throw new Error('the stylesheet holds quotes or brackets that do not close')
+    if (part === '/*') throw new Error('the stylesheet holds a comment that does not close')
+    if (/^url/i.test(part)) throw new Error('the stylesheet holds an address without quotes, which a browser may end elsewhere: put it in quotes')
+    return part.startsWith('/*') ? ' ' : part
+  })
 }
+
+/** A file of `shared/`'s, by its path from this folder, its comments out. */
+const read = (path: string, folder = new URL('./', import.meta.url)) =>
+  // A byte-order mark at a file's start is the encoding's, which a browser drops; anywhere else it is a character.
+  withoutComments(readFileSync(new URL(path, folder), 'utf8').replace(/^\uFEFF/, ''))
+
+/**
+ * A rule's declarations as CSS bounds them: each ends at a semicolon outside
+ * quotes and brackets, or with the rule. Refused, never dropped, where a name
+ * is not in plain letters, digits and hyphens: a browser may honour it, and
+ * draw what no pair here measures.
+ */
+function declarationsIn(body: string): Array<{ name: string; value: string }> {
+  const ends: number[] = []
+  // What closes each quote or bracket still open, the innermost last.
+  const open: string[] = []
+  const unclosed = () => new Error('a rule holds quotes or brackets that do not close')
+  for (let index = 0; index < body.length; index++) {
+    const char = body.charAt(index)
+    const closer = open.at(-1)
+    if (char === '\\') index++
+    else if (char === closer) open.pop()
+    else if (closer === '"' || closer === "'") continue
+    else if (char === '"' || char === "'") open.push(char)
+    else if (char === '(') open.push(')')
+    else if (char === '[') open.push(']')
+    else if (char === ')' || char === ']') throw unclosed()
+    else if (char === ';' && open.length === 0) ends.push(index)
+  }
+  if (open.length > 0) throw unclosed()
+  return [...ends, body.length]
+    .map((end, which) => body.slice(which === 0 ? 0 : ends[which - 1]! + 1, end).trim())
+    .filter((declaration) => declaration !== '')
+    .map((declaration) => {
+      const [, name, value] = /^(--[a-z0-9-]+|-?[a-z][a-z0-9-]*)\s*:([\s\S]*)$/i.exec(declaration) ?? []
+      if (name === undefined || value === undefined) throw new Error(`"${declaration}" has a name this reader cannot read`)
+      return { name, value: value.trim() }
+    })
+}
+
+/** The custom properties one rule declares, the last of a name's as it wins. */
+const parseBlock = (body: string): Record<string, string> =>
+  Object.fromEntries(declarationsIn(body).flatMap(({ name, value }) => (name.startsWith('--') ? [[name, value]] : [])))
 
 /** A pack's tokens resolved in its three contexts, with the shared ones under them. */
 export interface PackTokens {
@@ -57,17 +103,29 @@ function isBand(prelude: string): boolean {
   return names.includes(BAND) && new Set(names).size === names.length && names.every((name) => name === BAND || /^\.on-brand-[a-z0-9-]+$/.test(name))
 }
 
-/** The rules at the top of a stylesheet, or inside one block: each one's prelude and body, braces balanced. */
+/**
+ * The rules at the top of a stylesheet, or inside one block: each one's
+ * prelude and body, braces balanced and those in quotes no braces. Anything
+ * there that is no rule, such as `@import`, is refused, with its semicolon or,
+ * at the end, without: it is not measured here, and could bring in a rule.
+ */
 function rulesIn(source: string): Array<{ prelude: string; body: string }> {
   const rules: Array<{ prelude: string; body: string }> = []
   let depth = 0
   let start = 0
   let prelude = ''
+  let quote = ''
+  const outside = (end: number) => new Error(`"${source.slice(start, end).trim()}" is a statement outside every rule, which this reader does not measure`)
   for (let index = 0; index < source.length; index++) {
-    const char = source[index]
-    if (char === '{') {
+    const char = source.charAt(index)
+    if (quote !== '') {
+      if (char === '\\') index++
+      else if (char === quote) quote = ''
+    } else if (char === '"' || char === "'") quote = char
+    else if (char === ';' && depth === 0) throw outside(index + 1)
+    else if (char === '{') {
       if (depth === 0) {
-        prelude = source.slice(start, index).replace(/^[\s\S]*[;}]/, '').trim()
+        prelude = source.slice(start, index).trim()
         start = index + 1
       }
       depth++
@@ -81,6 +139,7 @@ function rulesIn(source: string): Array<{ prelude: string; body: string }> {
     }
   }
   if (depth !== 0) throw new Error('unbalanced braces')
+  if (source.slice(start).trim() !== '') throw outside(source.length)
   return rules
 }
 
@@ -93,7 +152,8 @@ function rulesIn(source: string): Array<{ prelude: string; body: string }> {
  * the stylesheet's order; the band from its one `.on-brand` rule, whatever
  * other names that rule gives it.
  */
-export function tokensOf(css: string): PackTokens {
+export function tokensOf(source: string): PackTokens {
+  const css = withoutComments(source)
   // CSS counts five characters as white space, JavaScript's `\s` many more: a non-breaking space before a colon makes
   // another property to a browser and none to the patterns here, so a stylesheet holding one is refused, not guessed at.
   if (/[^\S \t\n\r\f]/.test(css)) throw new Error('the stylesheet holds a space that CSS reads as part of a name')
@@ -163,17 +223,13 @@ function computedValue(tokens: Record<string, string>, name: string): string {
 const FACE_DESCRIPTORS = ['font-family', 'font-style', 'font-weight', 'font-display', 'src', 'unicode-range']
 
 /** The property names a rule's body declares, custom or not. */
-function declarationNames(body: string): string[] {
-  return body
-    .split(';')
-    .map((declaration) => /^\s*(-{0,2}[a-z][a-z0-9-]*)\s*:/i.exec(declaration)?.[1] ?? '')
-    .filter((name) => name !== '')
-}
+const declarationNames = (body: string) => declarationsIn(body).map(({ name }) => name)
 
-/** The pack `id`'s tokens, read from its two stylesheets after the shared Carbon tokens. */
-export function packTokens(id: string): PackTokens {
-  // In import order: a later declaration of the same property wins.
-  return tokensOf(['../styles/tokens.carbon.css', `./${id}/tokens.css`, `./${id}/typeface.css`].map(read).join('\n'))
+/** The pack `id`'s tokens, read from its two stylesheets after the shared Carbon tokens; `brands` is the packs' folder, a test's own at times. */
+export function packTokens(id: string, brands?: URL): PackTokens {
+  // In the order a page loads them (Name Graphics' `src/styles/app.css`), the faces before the tokens: a later declaration
+  // of the same property wins.
+  return tokensOf([read('../styles/tokens.carbon.css'), ...[`./${id}/typeface.css`, `./${id}/tokens.css`].map((path) => read(path, brands))].join('\n'))
 }
 
 /** Follows `var(--x)` until it reaches a literal. */
@@ -184,7 +240,7 @@ export function resolve(
 ): string {
   const value = tokens[name]
   if (value === undefined) throw new Error(`missing token ${name}`)
-  const reference = /^var\((--[a-z0-9-]+)\)$/.exec(value)?.[1]
+  const reference = /^var\(\s*(--[a-z0-9-]+)\s*\)$/.exec(value)?.[1]
   if (!reference) return value
   if (seen.has(reference)) throw new Error(`circular token ${name}`)
   return resolve(tokens, reference, seen.add(name))
