@@ -1,0 +1,234 @@
+/**
+ * Report a problem in a very short window, in Chromium (VH-269): whichever
+ * control has focus stands whole in what the dialog shows, its ring with it,
+ * and stays so as the window shrinks or the message box is enlarged.
+ *
+ * The dialog is the page's own markup, stylesheets and script, on a page
+ * without the rest of the tool, which reads nothing here. The words are
+ * filled in English by the markup. The whole page, in Chromium, Firefox and
+ * WebKit, with the pixels of each ring, is the journey `report-outline-whole`
+ * in tests/a11y/project.mjs, run by hand.
+ */
+
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+import { type Browser, chromium, type Page } from '@playwright/test'
+import { build } from 'vite'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+const ROOT = resolve(import.meta.dirname, '..')
+const read = (path: string): string => readFileSync(resolve(ROOT, path), 'utf8')
+
+const MESSAGE = '#feedback-message'
+const SHEETS = ['../shared/styles/tokens.carbon.css', '../shared/brand/uon/tokens.css', 'src/styles/app.css']
+
+/** The room a box has inside what the dialog shows, in px: below nought where it is cut. */
+interface Room {
+  on: string
+  height: number
+  ring: number
+  label: number
+  error: number
+}
+
+let browser: Browser
+let page: Page
+let markup = ''
+
+beforeAll(async () => {
+  const built = await build({
+    root: ROOT,
+    configFile: false,
+    logLevel: 'silent',
+    build: { write: false, minify: false, lib: { entry: 'src/ui/keep-focus-whole.ts', formats: ['iife'], name: 'kept' } },
+  })
+  const [output] = [built].flat()
+  if (!output || !('output' in output)) throw new Error('the script was not built')
+  const styles = SHEETS.map((path) => read(path).replace(/@import [^;]+;/g, '')).join('\n')
+  const dialog = /<dialog class="dialog"[\s\S]*?<\/dialog>/.exec(read('index.html'))?.[0] ?? ''
+  markup = `<!doctype html><html lang="en-GB"><title>Report</title><style>${styles}</style><body><p>Page</p>${dialog}<script>${output.output[0].code}</script></body></html>`
+  browser = await chromium.launch()
+  page = await browser.newPage()
+}, 60_000)
+
+afterAll(() => browser?.close())
+
+/** The report opened in a window of this size, its details filled as a report's are, and as after a failed send or not. */
+async function open(width: number, height: number, { failed = false, script = true } = {}): Promise<void> {
+  await page.setViewportSize({ width, height })
+  await page.setContent(markup)
+  await page.evaluate(
+    ({ failed, script }) => {
+      const dialog = document.querySelector('dialog')!
+      const { kept } = window as unknown as { kept: { keepFocusWhole(dialog: HTMLDialogElement): void } }
+      document.querySelector('#feedback-details')!.textContent = 'A line of the details\n'.repeat(30)
+      if (script) kept.keepFocusWhole(dialog)
+      dialog.showModal()
+      if (!failed) return
+      // As main.ts answers a send with no message: from the button, back to the box.
+      document.querySelector<HTMLElement>('button[type=submit]')!.focus()
+      document.querySelector('#feedback-message-error')!.removeAttribute('hidden')
+      const message = document.querySelector<HTMLElement>('#feedback-message')!
+      message.setAttribute('aria-invalid', 'true')
+      message.focus()
+    },
+    { failed, script },
+  )
+}
+
+/** Where focus is and the room round it, once the page is still. */
+const room = (): Promise<Room> =>
+  page.evaluate(async () => {
+    for (let i = 0; i < 3; i += 1) await new Promise((next) => requestAnimationFrame(next))
+    const dialog = document.querySelector('dialog')!
+    const control = document.activeElement!
+    const style = getComputedStyle(control)
+    const top = dialog.getBoundingClientRect().top + dialog.clientTop
+    const left = dialog.getBoundingClientRect().left + dialog.clientLeft
+    const inside = (element: Element, by = 0): number => {
+      const box = element.getBoundingClientRect()
+      return Math.min(box.top - by - top, top + dialog.clientHeight - box.bottom - by, box.left - by - left, left + dialog.clientWidth - box.right - by)
+    }
+    return {
+      on: control.id || control.tagName.toLowerCase(),
+      height: control.getBoundingClientRect().height,
+      ring: style.outlineStyle === 'none' ? Number.NaN : inside(control, parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)),
+      label: inside(document.querySelector('label[for=feedback-message]')!),
+      error: inside(document.querySelector('#feedback-message-error')!),
+    }
+  })
+
+const scrolled = (): Promise<number> => page.locator('dialog').evaluate((dialog) => dialog.scrollTop)
+const scrollTo = (top: number): Promise<number> =>
+  page.locator('dialog').evaluate((dialog, to) => (dialog.scrollTop = to), top)
+const resize = async (width: number, height: number): Promise<Room> => {
+  await page.setViewportSize({ width, height })
+  return room()
+}
+
+const SMALLEST = [[320, 162], [401, 162], [1280, 162]] as const
+const SHORT = [...SMALLEST, [320, 200], [320, 244], [320, 254], [320, 256], [320, 300], [401, 300], [401, 400], [1280, 400]] as const
+
+describe('Report a problem in a short window (VH-269)', () => {
+  beforeEach(async () => page.mouse.move(0, 0))
+
+  it.each(SHORT)('opens at %i by %i with the message, its ring and its label whole in view', async (width, height) => {
+    await open(width, height)
+    const now = await room()
+    expect(now.on).toBe('feedback-message')
+    expect(now.ring).toBeGreaterThanOrEqual(0)
+    expect(now.label).toBeGreaterThanOrEqual(0)
+    // Nothing to scroll sideways for (WCAG 1.4.10).
+    expect(await page.locator('dialog').evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth)).toBe(0)
+  })
+
+  it.each(SHORT)('shows the error with the message after a send with none, at %i by %i', async (width, height) => {
+    await open(width, height, { failed: true })
+    const now = await room()
+    expect(now.on).toBe('feedback-message')
+    expect(Math.min(now.ring, now.label, now.error)).toBeGreaterThanOrEqual(0)
+  })
+
+  it.each(SMALLEST)('shows every control the keyboard reaches whole at %i by %i, both ways', async (width, height) => {
+    await open(width, height)
+    await page.locator('details').evaluate((details: HTMLDetailsElement) => (details.open = true))
+    const reached: Room[] = []
+    for (const key of ['Tab', 'Shift+Tab'])
+      for (let i = 0; i < 5; i += 1) {
+        await page.keyboard.press(key)
+        reached.push(await room())
+      }
+    const controls = ['summary', 'feedback-details', 'button', 'feedback-copy', 'feedback-close']
+    expect(reached.map(({ on }) => on)).toEqual([...controls, ...controls.slice(0, -1).reverse(), 'feedback-message'])
+    expect(reached.filter(({ ring }) => !(ring >= 0))).toEqual([])
+  })
+
+  it.each([
+    [320, 254, 244],
+    [320, 400, 300],
+    [320, 568, 162],
+    [401, 500, 162],
+    [1280, 800, 300],
+  ])('keeps the ring whole as a window %i wide shrinks from %i to %i', async (width, from, to) => {
+    await open(width, from)
+    expect((await room()).ring).toBeGreaterThanOrEqual(0)
+    expect((await resize(width, to)).ring).toBeGreaterThanOrEqual(0)
+  })
+
+  it.each([[320, 200], [320, 300], [401, 300], [1280, 800]])(
+    'moves nothing as the message box is dragged larger at %i by %i, and shows it whole when let go',
+    async (width, height) => {
+      await open(width, height)
+      const { height: before } = await room()
+      const at = await scrolled()
+      const box = (await page.locator(MESSAGE).boundingBox())!
+      const [x, y] = [box.x + box.width - 4, box.y + box.height - 4]
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x, y + 600, { steps: 6 })
+      await room()
+      expect(await scrolled()).toBe(at)
+      await page.mouse.up()
+      const after = await room()
+      // At 200 px the box is at its most already: its label and its error are left their lines.
+      if (height > 200) expect(after.height).toBeGreaterThan(before)
+      expect(after.ring).toBeGreaterThanOrEqual(0)
+    },
+  )
+
+  it('leaves the person’s own scroll alone, as the window then changes size and as it takes focus back', async () => {
+    await open(320, 300)
+    await room()
+    expect(await scrolled()).toBeGreaterThan(0)
+    await scrollTo(0)
+    expect((await room()).ring).toBeLessThan(0)
+    for (const height of [299, 260, 320]) await resize(320, height)
+    expect(await scrolled()).toBe(0)
+    // The window taking focus back gives it to the control that had it.
+    await page.locator(MESSAGE).evaluate((message) => message.dispatchEvent(new FocusEvent('focusin', { bubbles: true })))
+    await room()
+    expect(await scrolled()).toBe(0)
+    // Focus that leaves and comes back is new.
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Shift+Tab')
+    expect((await room()).ring).toBeGreaterThanOrEqual(0)
+  })
+
+  it('moves nothing while the pointer is pressed on a message box partly out of view', async () => {
+    await open(320, 300)
+    await room()
+    await page.keyboard.press('Tab')
+    // The new focus is answered in its own frame, so the scroll comes after it.
+    await room()
+    await scrollTo(0)
+    const box = (await page.locator(MESSAGE).boundingBox())!
+    await page.mouse.move(box.x + 20, box.y + 20)
+    await page.mouse.down()
+    expect((await room()).ring).toBeLessThan(0)
+    expect(await scrolled()).toBe(0)
+    await page.mouse.up()
+    const now = await room()
+    expect(now.on).toBe('feedback-message')
+    expect(now.ring).toBeGreaterThanOrEqual(0)
+  })
+
+  it('is the dialog it was without the script, but for its two boxes', async () => {
+    await open(320, 300, { script: false })
+    expect((await room()).ring).toBeLessThan(0)
+    expect(await scrolled()).toBe(0)
+  })
+
+  it('leaves both boxes their size where the window has room', async () => {
+    for (const [width, height, tall] of [[320, 256, 128], [401, 300, 170], [1280, 800, 170]] as const) {
+      await open(width, height)
+      expect((await room()).height).toBe(tall)
+      await page.locator('details').evaluate((details: HTMLDetailsElement) => (details.open = true))
+      expect(await page.locator('#feedback-details').evaluate((box) => box.getBoundingClientRect().height)).toBe(Math.min(224, height - 50))
+    }
+  })
+
+  it('is what the page starts with', () => {
+    expect(read('src/main.ts')).toContain('\nkeepFocusWhole(feedbackDialog)\n')
+  })
+})

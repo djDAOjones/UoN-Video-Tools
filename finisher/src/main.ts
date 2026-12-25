@@ -167,6 +167,7 @@ import {
 } from '../../shared/core/language/languages'
 import { LANGUAGES_OFFERED } from './config/languages'
 import { languageOptions } from '../../shared/core/language/options'
+import { keepFocusWhole } from './ui/keep-focus-whole'
 import { buildLanguageSwitcher, languageSegments } from './ui/language-switcher'
 import { fragmentOpensStatement, STATEMENT_ID } from './core/interface/accessibility-statement'
 import { buildLosses, readLine } from './core/interface/source-panel'
@@ -3913,6 +3914,7 @@ show(feedbackIntro, () => {
 })
 /** Each opening of the dialog, so Copy's result is written only into the one that pressed it (VH-235). */
 const feedbackOpening = createFeedbackOpening(feedbackDialog)
+keepFocusWhole(feedbackDialog)
 
 /**
  * What the dialog's status line says, as a thunk, so a change of language says it again.
