@@ -486,7 +486,7 @@ const tidy = (value: string) => value.trim().replace(/[ \t\n\r\f]+/g, ' ').repla
 /** Every declaration in a plain stylesheet that draws with a colour, with its rule's selectors. */
 function coloursUsed(css: string): string[] {
   return rules(css).flatMap(({ selectors, body }) =>
-    [...body.matchAll(/([a-z-]+)\s*:\s*([^;]+)/gi)].filter(([, , value = '']) => namesColour(value)).map(([, property, value = '']) => `${selectors.join(', ')} { ${property}: ${tidy(value)} }`),
+    [...body.matchAll(/([^\s:;{}]+)\s*:\s*([^;]+)/g)].filter(([, , value = '']) => namesColour(value)).map(([, property, value = '']) => `${selectors.join(', ')} { ${property}: ${tidy(value)} }`),
   )
 }
 
@@ -627,9 +627,12 @@ describe('the Carbon theme on the neutral pack', () => {
       const restyled = coloursUsed(`${pageCss}\n@media (forced-colors: none) { .make [role="progressbar"] { background: var(${token}); } }`)
       expect(restyled.filter((use) => !USED.includes(use))).toEqual([`.make [role="progressbar"] { background: var(${token}) }`])
     }
+    // Nor by a name of the page's own that holds a digit: the declaration that gives it the colour is found.
+    const renamed = coloursUsed(`${pageCss}\n.make [role="progressbar"] { --track-01: var(--cds-interactive); background: var(--track-01); }`)
+    expect(renamed.filter((use) => !USED.includes(use))).toEqual(['.make [role="progressbar"] { --track-01: var(--cds-interactive) }'])
     // The theme's own few, beside its map and the buttons' tokens, which `BUTTONS` holds.
     const beside = uncommented(themeSource).replace(/\$pack-roles:\s*\([\s\S]*?\n\);/, '')
-    expect([...beside.matchAll(/([a-z-]+)\s*:\s*([^;{}]*var\([^;{}]*);/g)].filter(([, property = '', value = '']) => !property.startsWith('--cds-button-') && namesColour(value)).map(([, property, value = '']) => `${property}: ${tidy(value)}`)).toEqual(THEME_USED)
+    expect([...beside.matchAll(/([^\s:;{}]+)\s*:\s*([^;{}]*var\([^;{}]*);/g)].filter(([, property = '', value = '']) => !property.startsWith('--cds-button-') && namesColour(value)).map(([, property, value = '']) => `${property}: ${tidy(value)}`)).toEqual(THEME_USED)
     // And the page's code draws with none.
     for (const { name, text } of ownTexts.filter((t) => /\.[cm]?[jt]sx?$|\.html$/.test(t.name))) expect(namesColour(text), name).toBe(false)
   })
