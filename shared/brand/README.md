@@ -35,6 +35,11 @@ lacks its first three files (`packs.mjs`):
   for a comment where the pack bundles none
 - `assets/` — the logo, `logo.svg`, and fonts, if the pack has any, and
   as `.txt` the licence an asset needs beside it
+- `styles.ts` — `OWN_STYLES`, its own name-graphic styles, as data of the
+  type in `graphic-style.ts`, empty where it has none; the neutral pack's
+  holds `NEUTRAL_STYLES` too, which every build offers after a pack's own.
+  Only a tool that draws name graphics reads it, so `packs.mjs` does not
+  ask for it; `graphic-style.test.ts` does, of every pack
 - `README.md` — its brand rules and where its files came from
 - `brand-rules.test.ts` — those rules, where a test can hold them
 
@@ -44,6 +49,8 @@ lacks its first three files (`packs.mjs`):
 | --- | --- | --- |
 | `packs.mjs`, typed by `packs.d.mts` | `packIds`, `packForMode` and `readPack`, a build's choice of a pack and its data; `packMarks`, what marks a pack as its organisation's, for a build check to look for | a tool's Vite configuration and scripts |
 | `pack-tokens.ts` | a pack's tokens as a page draws them, each role resolved to its colour, and the contrast of two colours | tests |
+| `graphic-style.ts` | the type `GraphicStyle` and its parts: what a name graphic's style is, as data | the packs' `styles.ts`; a tool that draws them |
+| `graphic-style.test.ts` | every pack's styles: their contrast over any picture, whole pixels at half size, ids and logos | the root's gate |
 | `packs.test.ts`, `contrast.test.ts` | the packs' shape and marks; every pack's contrast, at WCAG 2.2 AAA, and the names it offers a page | the root's gate |
 
 ## Rules

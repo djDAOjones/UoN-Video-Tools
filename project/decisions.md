@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-28 — Stage 2: the packs' graphic styles join them in `shared/brand/`, and the item closes
+
+**Decision:** `shared/brand/graphic-style.ts` holds the type `GraphicStyle`, and each pack's `styles.ts` its name-graphic styles, no value changed. The type stands with the packs, not in `shared/core/`, because it says what a pack holds. `packs.mjs` does not ask a pack for `styles.ts`, since most tools draw no name graphic; a test asks it of every pack.
+**Rationale:** The files are Name Graphics' at `84553f17`, changed in their comments and import paths alone, so VNG-17 can switch by path and delete its own. The tests of the styles' numbers came with them; those of Name Graphics' drawing, fade and offer stay there, since `shared/` imports no tool. No page reads the new files yet, so none is drawn differently. This is the first of the three steps PLAN-20 asks for, added; VNG-17 is the switch.
+**Assumption:** UVT-28.A3 — a pack without a `styles.ts` fails the root's test, not a tool's build — undo: add `styles.ts` to `PACK_FILES` in `shared/brand/packs.mjs`.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — PLAN-43 — Wait for a quiet Mac, and nothing new tonight
 
 **Decision:** At 00:04 in "Questions needing answers". This Mac's checks of 40d734b6 timed out: "Wait for a quiet Mac", so "Both checks" stands; with no try by 01:30, it is saved for another day. Start more work tonight? "No, leave it for tonight": what is finished is saved or landed. Because, as he was told, nothing is lost by waiting.
