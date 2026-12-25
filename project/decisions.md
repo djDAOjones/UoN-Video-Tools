@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-54 — Codex's cross-lane read becomes three items, one for each ledger
+
+**Decision:** The seven faults and three record slips Codex found, reading everything landed from 7fce1de1 to 97150be8 as one change, are UVT-54 here, VNG-24 in Name Graphics and VH-267 in the Finisher, built one at a time after UVT-53. Because each ledger owns its own files, and none of the faults can be met by a person today.
+**Rationale:** The lead's decision of 07:44, grade B in `decision-log.md`, under PLAN-45; Codex's read is `LEAD-2/codex-answer-landing-10.md` in the lane folder. The one fault a person could see, Escape in a help tip closing its dialog too, waits for its first user: no page uses the kit's help tip, and the one dialog in use, the problem report's, holds none; so the builder then on UVT-53 was not stopped. Undo: fold the three into one item, or reorder them. VNG-24 and VH-267 are deferred in their own ledgers.
+**Supersedes:** none
+**Deferred:** UVT-54
+
 ## 2026-12-25 — UVT-53 — Stage 1: the shared trim allows for rounding, at the video's end and at the shortest keep
 
 **Decision:** In `shared/`, a typed time up to 1e-9 s past the video's length counts as the length, and a cut that falls up to 1e-9 s short of the shortest keep is long enough. Because a correct end, `1:40.02` on a video of 100.02 seconds, and a cut of exactly three seconds, from 1.1 to 4.1, were refused.
