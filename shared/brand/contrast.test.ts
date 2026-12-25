@@ -14,8 +14,10 @@
  * colour that is drawn.
  */
 
-import { readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
@@ -291,6 +293,19 @@ describe('reading a pack’s tokens', () => {
     expect(() => tokensOf(`:root { --t: #000; }\n${rest}\n/* --t: #111;`)).toThrow('a comment that does not close')
     // An escape in quotes is a character of theirs and nothing more.
     expect(resolve(tokensOf(`:root { --a: '\\201C'; }\n${rest}`).light, '--a')).toBe("'\\201C'")
+  })
+
+  it('reads a pack’s two files in the order a page loads them, a comment’s marks in quotes the string’s own (Codex, UVT-53)', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'uvt-pack-tokens-test-'))
+    try {
+      mkdirSync(join(folder, 'acme'))
+      writeFileSync(join(folder, 'acme', 'tokens.css'), ':root { --t: #111; }\n@media (prefers-color-scheme: dark) { :root { } }\n.on-brand { }')
+      writeFileSync(join(folder, 'acme', 'typeface.css'), '@font-face { src: local("/*"); }\n:root { --t: #000; --u: #444; }\n@font-face { src: local("*/"); }')
+      const { light } = packTokens('acme', pathToFileURL(`${folder}/`))
+      expect([light['--t'], light['--u']]).toEqual(['#111', '#444'])
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
   })
 
   it('reads a token set to nothing as set, as CSS does (UVT-53, C1)', () => {

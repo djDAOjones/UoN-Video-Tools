@@ -32,9 +32,9 @@ function withoutComments(css: string): string {
 }
 
 /** A file of `shared/`'s, by its path from this folder, its comments out. */
-const read = (path: string) =>
+const read = (path: string, folder = new URL('./', import.meta.url)) =>
   // A byte-order mark at a file's start is the encoding's, which a browser drops; anywhere else it is a character.
-  withoutComments(readFileSync(new URL(path, import.meta.url), 'utf8').replace(/^\uFEFF/, ''))
+  withoutComments(readFileSync(new URL(path, folder), 'utf8').replace(/^\uFEFF/, ''))
 
 /**
  * A rule's declarations as CSS bounds them: each ends at a semicolon outside
@@ -212,10 +212,11 @@ const FACE_DESCRIPTORS = ['font-family', 'font-style', 'font-weight', 'font-disp
 /** The property names a rule's body declares, custom or not. */
 const declarationNames = (body: string) => declarationsIn(body).map(({ name }) => name)
 
-/** The pack `id`'s tokens, read from its two stylesheets after the shared Carbon tokens. */
-export function packTokens(id: string): PackTokens {
-  // In import order: a later declaration of the same property wins.
-  return tokensOf(['../styles/tokens.carbon.css', `./${id}/tokens.css`, `./${id}/typeface.css`].map(read).join('\n'))
+/** The pack `id`'s tokens, read from its two stylesheets after the shared Carbon tokens; `brands` is the packs' folder, a test's own at times. */
+export function packTokens(id: string, brands?: URL): PackTokens {
+  // In the order a page loads them (Name Graphics' `src/styles/app.css`), the faces before the tokens: a later declaration
+  // of the same property wins.
+  return tokensOf([read('../styles/tokens.carbon.css'), ...[`./${id}/typeface.css`, `./${id}/tokens.css`].map((path) => read(path, brands))].join('\n'))
 }
 
 /** Follows `var(--x)` until it reaches a literal. */
