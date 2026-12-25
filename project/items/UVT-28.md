@@ -33,7 +33,6 @@ Open question: none
 - [The packs' guide](../../shared/brand/README.md)
 - [The University's pack](../../shared/brand/uon/README.md)
 - [The digests](../../scripts/shared-brand.test.mjs)
-- [Name Graphics' packs, until VNG-17](../../name-graphics/brands/README.md)
 
 ## Notes
 
@@ -44,3 +43,4 @@ Open question: none
 - 2026-12-24 — The trial again, on that `main`: VNG-17 has more to repoint than the first trial found. VNG-7's `name-graphics/scripts/check-styles.mjs` reads each pack's `styles.ts` by path and `name-graphics/scripts/check-files.mjs` the neutral pack's alone, as `name-graphics/src/config/styles.ts` does. With those repointed, Name Graphics' own build check passes on the shared packs.
 - 2026-12-25 — Stage 2 and the close. `shared/brand/graphic-style.ts` and each pack's `styles.ts` are Name Graphics' at `84553f17`, only their comments and import paths changed. Of the University style's tests, those of its numbers came here; three stay for VNG-17 to keep in Name Graphics, reading these files: the order `offeredStyles` gives, the words as `drawingOf` places them, and the fade's frames (`frameCount`, `opacityAt`). So do `graphic-drawing.test.ts`'s and `text-fit.test.ts`'s, which test its code on the neutral style. The contrast over any picture and the whole pixels at half size are asked of every pack's styles, in `graphic-style.test.ts`, and the logo's square against its file in `shared/brand/uon/brand-rules.test.ts`. Until VNG-17 nothing compares the two copies.
 - 2026-12-25 — Codex on stage 2: BLOCK on three gaps in the new `graphic-style.test.ts` (two packs named by hand, alpha bytes unseen, Dark bar's top edge unchecked), each mended with a case that shows it; its recheck of `c163a74c`: PASS.
+- 2026-12-25 — VNG-17 switched Name Graphics to these packs and deleted its own, so wish UVT-28.1 is paid: the old reader, which let a nested rule pass, is gone.
