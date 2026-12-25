@@ -13,7 +13,9 @@
 
 @import '../../../shared/styles/tokens.carbon.css';
 /* The active brand pack, the one the build's mode names (VNG-2): `@brand` is
-   its folder under `brands/`, set in `vite.config.ts`. */
+   its folder in `../shared/brand/`, set in `vite.config.ts`. Its faces are a
+   sheet of their own (VNG-17). */
+@import '@brand/typeface.css';
 @import '@brand/tokens.css';
 
 *,

@@ -19,6 +19,14 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-25 — VNG-17 — The brand packs are read from `../shared/brand/`, and this tool keeps no copy
+
+**Decision:** Vite, the page, the checks and the tests read the packs, their reader and the type of a style from `../shared/brand/`; `brands/`, `scripts/brand-packs.mjs`, `test/pack-tokens.ts` and `src/core/graphic-style.ts` are gone. Both builds look and work as before. Because the owner's "yes to all" of 2026-12-24 (the parent's PLAN-20 and PLAN-23) lets the packs move, each proved unchanged.
+**Rationale:** The University's logo, Lora and its licence are byte for byte the files this folder had, so the protected assets moved and did not change. Both builds were compared with `7fce1de1`'s, file by file, their source maps aside: the neutral stylesheet, the worker and the font are byte for byte the same; the scripts differ by the build id and the packs' paths; and the University's stylesheet by the second names its band and logo's sizes now have, to the same values. The tests of the packs went with them (the parent's UVT-28) and run in this gate too, from `../shared/brand/`; three of the University style's stay here, in `test/pack-styles.test.ts`, since they test this tool's drawing, fade and offer. The better-wording address is held to the Finisher's by the parent's `scripts/shared-brand.test.mjs`, in the root's gate. The core and the adapters may now reach one file outside `src/`, the style's type, which itself imports nothing; the Finisher's core reaches `shared/core/` the same way. The signed rules still name `brands/<id>/`: their new wording waits alone on `owner-VNG-17-1` for the owner to land, and `brands/README.md` stays for good as a pointer, since a rules file may route only to its own ledger's folder. The dead-code check no longer reads the packs' code, as it reads none of `shared/`: the parent's wish UVT-28.3.
+**Assumption:** VNG-17.A1 — `.dependency-cruiser.cjs` lets the core and adapters read `../shared/brand/graphic-style.ts` and nothing else in `shared/` — undo: move the type into `shared/core/` and allow that folder.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-24 — VNG-21 — The focus check measures a wrapped link as the parent's does
 
 **Decision:** `tests/a11y/helpers.ts` takes the parent's correction of what 2.4.13 asks of a link over several lines, byte for byte. Because the owner's "Yes, correct the test" of 2026-12-24 is for all four copies.

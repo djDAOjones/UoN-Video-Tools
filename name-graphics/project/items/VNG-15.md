@@ -31,8 +31,8 @@ Open question: None.
 
 ## Context and sources
 
-- [The brand packs](../../brands/README.md)
-- [The contrast test](../../test/contrast.test.ts)
+- [The brand packs](../../../shared/brand/README.md)
+- [The contrast test](../../../shared/brand/contrast.test.ts)
 - [The UI standards](../../UI-STANDARDS.md)
 
 ## Notes

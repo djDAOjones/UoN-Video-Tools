@@ -4,7 +4,7 @@
  * throws or logs can carry what was typed.
  */
 
-import type { GraphicTiming } from './graphic-style'
+import type { GraphicTiming } from '../../../shared/brand/graphic-style'
 import type { GraphicForm } from './name-graphic'
 
 /** An order for one file: the whole graphic, shown in full on a clear frame of the file's own size, and what to make of it. */

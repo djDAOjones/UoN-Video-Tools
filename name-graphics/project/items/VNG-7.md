@@ -37,7 +37,7 @@ Open question: For the owner, not blocking, answered best on the preview: does a
 - [The brief](../brief.md)
 - [The mock-up at one height, the reading beside the template's placement](../mockups/name-graphic-fixed-height.svg) and [its rendering](../mockups/name-graphic-fixed-height.png)
 - [Three lines at the same sizes, with the lines a little smaller, and at 80%](../mockups/name-graphic-three-lines-options.svg) and [its rendering](../mockups/name-graphic-three-lines-options.png)
-- [The UoN pack's rules](../../brands/uon/README.md), [its tokens](../../brands/uon/tokens.css) and [its logo](../../brands/uon/assets/logo.svg)
+- [The UoN pack's rules](../../../shared/brand/uon/README.md), [its tokens](../../../shared/brand/uon/tokens.css) and [its logo](../../../shared/brand/uon/assets/logo.svg)
 - [The model policy](../model-policy.md)
 - EBU R 95, version 1.1, safe areas for 16:9 television production: <https://tech.ebu.ch/publications/r095>
 - WCAG 2.2, contrast (enhanced): <https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html>

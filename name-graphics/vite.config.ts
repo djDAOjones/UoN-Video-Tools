@@ -7,7 +7,7 @@
 // typeface and no Plex is loaded. The seed's base path, port and build target
 // stay, so the preview builds as before; no React plugin, as the pack has
 // none: Vite reads the tsconfig's JSX. The brand pack is Vite's mode's
-// (VNG-2, `scripts/brand-packs.mjs`), as the Finisher's edition is (VH-129).
+// (VNG-2, `../shared/brand/packs.mjs` since VNG-17), as the Finisher's edition is (VH-129).
 
 import { execSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -16,7 +16,7 @@ import { type Plugin, searchForWorkspaceRoot } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 import pkg from './package.json' with { type: 'json' }
-import { BRANDS, packForMode, readPack } from './scripts/brand-packs.mjs'
+import { BRANDS, packForMode, readPack } from '../shared/brand/packs.mjs'
 
 /**
  * Build identity, the rules file's two-part version identity. Product version
@@ -89,7 +89,7 @@ export default defineConfig(({ mode }) => {
     plugins: [packLicences(join(BRANDS, pack))],
     resolve: {
       // The active pack's folder, the one place the page reads a brand from: its
-      // tokens (`src/styles/app.css`) and its logo (`src/ui/brand.ts`).
+      // colours and faces (`src/styles/app.css`), its styles (`src/config/styles.ts`) and its logo (`src/ui/brand.ts`).
       alias: { '@brand': join(BRANDS, pack) },
     },
     define: {
@@ -125,8 +125,9 @@ export default defineConfig(({ mode }) => {
       // values: Name Graphics depends on them (UVT-2).
       // A core test may be `.test.tsx` too (tsconfig.core.json leaves both to
       // the tests project); the interface's own are the browser's, not here.
-      // A pack's own brand rules are tested in its folder (VNG-2).
-      include: ['test/**/*.test.ts', 'src/**/*.test.ts', 'src/core/**/*.test.tsx', 'brands/*/*.test.ts', '../shared/core/**/*.test.ts'],
+      // The shared packs' tests run here for the same reason: their contrast,
+      // their readers and each pack's own rules (VNG-17).
+      include: ['test/**/*.test.ts', 'src/**/*.test.ts', 'src/core/**/*.test.tsx', '../shared/core/**/*.test.ts', '../shared/brand/**/*.test.ts'],
     },
   }
 })
