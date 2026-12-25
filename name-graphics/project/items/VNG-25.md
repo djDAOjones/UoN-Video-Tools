@@ -15,7 +15,7 @@ The accessibility check "contrast: ready-uon-dark" ran out of its 60 s once on G
 
 Updated: 2026-12-25
 
-Next step: a builder's, from `node tools/brief.mjs VNG-25`; built next, ahead of the queue.
+Next step: None; shipped 2026-12-25.
 
 Open question: None.
 
@@ -28,3 +28,4 @@ Open question: None.
 ## Notes
 
 - 2026-12-25 — Seen in run 51760015570, job name-graphics: "Test timeout of 60000ms exceeded" in `page.screenshot`; the call log ends "taking page screenshot", "disabled all CSS animations", "waiting for fonts to load..."; the state's other tests passed in the same run, 585 in all.
+- 2026-12-25 — The cause, the measurements and the mend are in the decision. The probes were on the throwaway branches VNG-25-1 and VNG-25-3, under gate/, and are not in `main`.
