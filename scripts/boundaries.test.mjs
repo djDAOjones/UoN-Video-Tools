@@ -195,6 +195,10 @@ test("the root's lint reads what Vitest's own imports name: a probe fails, and p
     "export const a = await import('@brand/../../../finisher/scripts/verdict.mjs')",
   ])
     await refused(line, 'shared/ui/progress-bar.test.tsx')
+  // Vite's root: this file's, or that of the tool that runs shared/'s tests as its own.
+  for (const method of ['Actual', 'Mock'])
+    for (const file of ['shared/ui/progress-bar.test.tsx', core])
+      await refused(`export const a = await vi.import${method}('/README.md?raw')`, file)
   await allowed("export const a = await vi.importActual('@brand/styles')", 'shared/ui/progress-bar.test.tsx')
   await allowed("export const a = await vi.importActual('react')", 'shared/ui/progress-bar.test.tsx')
 })

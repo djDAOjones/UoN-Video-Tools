@@ -10,7 +10,7 @@
  * allowed. CSS `@import` is not linted.
  *
  * Read as an import is (UVT-53): what Vitest's `importActual` and `importMock`
- * name, which may only be called outright with a name written out; and each
+ * name, which may only be called outright with a name written out, and not from `/`; and each
  * pattern of Vite's `import.meta.glob`, by the folder it starts from.
  *
  * One layer inside `shared/` (UVT-25): `shared/core/` imports nothing outside
@@ -135,7 +135,7 @@ const rule = {
       alias: "'{{specifier}}' goes up out of an alias, so the folder it reaches cannot be read here: write the path from this file, starting with './' or '../' (D9, the parent's rules).",
       glob: "this glob may reach a tool's folder, or its reach cannot be read here: shared/ imports from no tool, and no tool imports from another (D9, the parent's rules). Write each pattern out as text that starts with './' or '../' and names its folder, inside the repository and with no quote or `|`, and give no `base`.",
       vitest:
-        "Vitest's own import is checked as any other (UVT-53): call it outright, `vi.importActual('./file')`, with the file's name written out.",
+        "Vitest's own import is checked as any other (UVT-53): call it outright, `vi.importActual('./file')`, with the file's name written out and not from '/', which is the root of whichever project runs the test.",
     },
   },
   create(context) {
@@ -190,7 +190,9 @@ const rule = {
       const outright =
         member.type === 'MemberExpression' && !member.computed && member.property === node &&
         call.type === 'CallExpression' && call.callee === member && typeof textOf(call.arguments[0]) === 'string'
-      if (outright) check(call, call.arguments[0])
+      // Vitest takes a leading `/` as the root of whichever project runs the test, which this file cannot tell.
+      const rooted = outright && textOf(call.arguments[0]).startsWith('/') && areaOf(file) !== 'root'
+      if (outright && !rooted) check(call, call.arguments[0])
       else context.report({ node, messageId: 'vitest' })
     }
     const checkDynamic = (node) => {
