@@ -42,6 +42,7 @@
 - UVT-51 — RE in Schools' accessibility states wait until a button is on before a key is sent to it, the cause of one chance failure on Linux, and read their colour scheme in one look (2026-12-25) — see decisions
 - UVT-42 — the page kit's dialog, the browser's own, and its problem report, every line shown before it goes, by the person's email app or a copy; and an error kept by its kind and place alone, so no typed word reaches a report but the message (2026-12-25) — see decisions
 - UVT-53 — the audit's root mends and the Finisher's two deferrals: the shared trim allows for rounding, a dialog's tall control shows its whole focus outline, the packs' reader refuses a name it cannot read, and the root's import and commit checks close the ways round them that Codex found (2026-12-25) — see decisions
+- UVT-54 — the cross-lane read's root mends: the Tab walk fails a page whose one stop holds Tab and looks at the focus of every radio option, in all four copies; a help tip keeps Escape from its dialog and closes after any press beside it; and its checks ask no focus of a pressed button where a Mac's Safari gives none (2026-12-25) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26
 
