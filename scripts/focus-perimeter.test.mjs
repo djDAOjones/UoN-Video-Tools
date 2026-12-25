@@ -189,20 +189,83 @@ for (const tool of TOOLS) {
       })
     }
 
-    it('fails a ring missing from the last line of a link whose own style keeps it wrapped, asked for its box', async () => {
-      // Its style outranks the sheet that lays it out on one line, so two of its three lines are left when the break goes.
-      const link =
-        '<a href="#x" style="white-space: normal !important"><span class="one">Under</span><br><span class="one">stand</span> encryption</a>'
+    // A style of its own outranks the sheet that lays it out on one line, so it is asked for its lines' own outline.
+    const KEPT =
+      '<a href="#x" style="white-space: normal !important"><span class="one">Under</span><br><span class="one">stand</span> <span class="last">encryption</span></a>'
+    const NARROW =
+      'p { inline-size: 10.5ch; font-family: monospace, monospace; line-height: 60px; } a:focus .one { outline: 3px solid #000; }'
+    /** @param {{ lines: { width: number, height: number }[] }} step */
+    const apart = ({ lines }) => lines.reduce((sum, l) => sum + band(l.width, l.height), 0)
+
+    for (const [name, last, whole] of [
+      ['passes a whole ring on', 'a:focus .last { outline: 3px solid #000; }', true],
+      ['fails a ring missing from the last line of', '', false],
+      [
+        'fails a ring too faint on the last line of',
+        'a:focus .last { outline: 3px solid #ddd; }',
+        false,
+      ],
+    ]) {
+      it(`${name} a link whose own style keeps it wrapped, asked for its lines`, async () => {
+        const [step] = await steps(helper.focusStep, `${NARROW} ${last}`, `<p>${KEPT}</p>`)
+        assert.equal(step.lines.length, 3)
+        assert.ok(step.strong > 0)
+        assert.ok(Math.abs(step.perimeter - apart(step)) < 1, `${step.perimeter} of ${apart(step)}`)
+        // Never less than the standard's other measure, the box of its words and the space between on a single line.
+        const words = step.lines.reduce((sum, l) => sum + l.width, 0)
+        assert.ok(step.perimeter > band(words + step.lines[0].width / 5, step.lines[0].height))
+        assert.equal(step.strong >= step.perimeter, whole, `${step.strong} of ${step.perimeter} px`)
+        assert.equal(await page.evaluate('document.adoptedStyleSheets.length'), 0)
+      })
+    }
+
+    it('passes a whole ring on a short link kept wrapped at both ends of the column, asked for no empty middle', async () => {
       const [step] = await steps(
         helper.focusStep,
-        'p { inline-size: 10.5ch; font-family: monospace, monospace; line-height: 60px; } a:focus .one { box-shadow: 0 8px #000; }',
-        `<p>${link}</p>`,
+        'p { font: 16px/40px monospace; } a:focus span { outline: 3px solid #000; }',
+        `<p><span style="display: inline-block; inline-size: 510px"></span><a href="#x" style="white-space: normal !important"><span>one</span> <span>two</span><br><span>three</span></a></p>`,
       )
-      assert.ok(step.lines.length > 2)
-      assert.ok(step.strong > 0)
-      assert.equal(step.perimeter, band(step.width, step.height))
+      assert.ok(step.lines.length > 1)
+      assert.ok(Math.abs(step.perimeter - apart(step)) < 1)
+      assert.ok(step.perimeter < band(step.width, step.height) / 2)
+      assert.ok(step.strong >= step.perimeter, `${step.strong} of ${step.perimeter} px`)
+    })
+
+    for (const [name, own] of [
+      ['', ''],
+      [' and kept wrapped by a style of its own', 'white-space: normal !important'],
+    ]) {
+      it(`fails a ring missing from one of two lines level with each other in two columns${name}`, async () => {
+        const link = `<p><a href="#x" style="${own}"><span class="one">encryption</span> <span>encryption</span></a></p>`
+        const style =
+          'p { inline-size: 20.5ch; font: 16px/40px monospace; } a:focus .one { outline: 3px solid #000; }'
+        const [step] = await steps(
+          helper.focusStep,
+          `${style} p { columns: 2; column-gap: 0; orphans: 1; widows: 1; }`,
+          link,
+        )
+        const [single] = await steps(helper.focusStep, `${style} p { inline-size: 600px; }`, link)
+        // Their box is a little shorter than the one line: the space between them is lost where they part.
+        assert.equal(step.lines.length, 2)
+        assert.equal(single.lines.length, 1)
+        assert.ok(band(step.width, step.height) < band(single.width, single.height))
+        const asked = own ? apart(step) : band(single.width, single.height)
+        assert.ok(Math.abs(step.perimeter - asked) < 1, `${step.perimeter} for ${asked}`)
+        assert.ok(step.perimeter > band(single.width, single.height) - 1)
+        assert.ok(step.strong < step.perimeter, `${step.strong} of ${step.perimeter} px`)
+      })
+    }
+
+    it('measures a wrapped link written down the page the same way', async () => {
+      const [step] = await steps(
+        helper.focusStep,
+        `section { writing-mode: vertical-rl; block-size: 300px; } p { inline-size: auto; } a:focus .one { outline: 3px solid #000; }`,
+        `<section><p>${TWO}</p></section>`,
+      )
+      assert.equal(step.lines.length, 2)
+      const long = step.lines[0].height + step.lines[1].height
+      assert.ok(Math.abs(step.perimeter - band(step.lines[0].width, long)) < 1)
       assert.ok(step.strong < step.perimeter, `${step.strong} of ${step.perimeter} px`)
-      assert.equal(await page.evaluate('document.adoptedStyleSheets.length'), 0)
     })
 
     it('asks for the lines together where that is shorter, an edge two of them share not counted', () => {
