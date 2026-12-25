@@ -21,9 +21,9 @@ hold the other two copies.
 
 ## Now
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
-Next step: stage 2, once stage 1 is on main.
+Next step: None; closed.
 
 Open question: None.
 
@@ -31,6 +31,7 @@ Open question: None.
 
 - [The decision](../decisions.md): 2026-12-24, UVT-50
 - The owner's answer for stage 2, questions chat, 2026-12-24, 21:50: may the Tab walk's two known faults "be corrected here as well?" "Yes, correct those too (Recommended)"
-- [The wishes stage 2 pays](../wish-list.md): PLAN-25.1, and the first part of UVT-11.1
+- The owner on links kept wrapped by a style of their own, 2026-12-25, 01:37: "Yes, match the standard" ([PLAN-44](../decisions.md))
+- [The wishes stage 2 pays](../wish-list.md): PLAN-25.1, UVT-50.3, UVT-50.4 and the first part of UVT-11.1
 - [The check](../../tests/a11y/helpers.ts)
 - [The digest](../digests/wcag-2.2-aaa.md): 2.4.13

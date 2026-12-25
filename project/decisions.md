@@ -34,6 +34,24 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-50 — The Tab walk counts an open modal dialog alone and a radio group once, and every wrapped link is asked what WCAG 2.2 asks
+
+**Decision:** Stage 2, on the owner's "Yes, correct those too" of 2026-12-24, 21:50, and "Yes, match the standard" (2026-12-25, PLAN-44). In all four copies of `tests/a11y/helpers.ts`: while a modal dialog holds focus its controls alone count; a native radio group is one stop; a text link its own style keeps wrapped is asked for its lines' outline; a link is on one line only as one box. Because the check failed sound pages and, across columns, asked too little.
+**Rationale:** The 21:50 question, in the chat "Questions needing answers": "You've agreed to correct how the shared accessibility test measures a wrapped link. The same test file has two more known faults … It expects the Tab key to reach buttons hidden behind an open pop-up box, and to stop on every option in a set of radio buttons. … Should those two be corrected here as well?" He was told: same file, same Codex review, same checks on this Mac and GitHub, each with a test proving that a real keyboard fault still fails; also listed for pm-skills, so an update doesn't bring them back (UVT-50.1).
+
+What the browsers do was read first, in Playwright's three. A dialog counts as modal by the browser's own `:modal`, or by `aria-modal` with a dialog's role; if Tab rests anywhere outside it, or it has no control, the whole page counts as before, so a dialog that only says it is modal hides nothing. With one open the walk goes round once, since focus often begins past its first control and past the page behind it. What Tab reached is now counted among the controls that count, not by the number of names it passed: a box that scrolls, a stop but no control, used to make up for a button out of reach. A radio group is one name in one form; one whose arrow keys do not bring every option focus still fails: they are pressed for real as the walk ends, and the option it began on is chosen again. A control the page replaces during the walk counts by the one in its place. The lines' outline is one of the standard's two measures and it asks for the shorter, so alone it can never ask too little. Chromium answers for a link that draws nothing of its own with a box for each thing inside it, so the link is given an outline no one can see while it is measured. What a wrapped link holds that is taller than its text, a picture or a box, is measured with its lines, by its own edge, and photographed whole. One kept wrapped that holds more than text (a picture, a box, or anything a style sheet writes in it) may not be measured whole, so it is still asked for its box. Links written down the page are measured the same way.
+
+Tests: `scripts/tab-walk.test.mjs`, new, and `scripts/focus-perimeter.test.mjs`, each through all four copies. The one line of a stage 1 test that asked a kept-wrapped link for its box now asks for its lines, on his 01:37 answer, and the same missing ring still fails. The Finisher's baseline of 2026-11-27 is stale for 2.1.1 in its dialog's three states (4 of 20 reached) and those with radio groups (7 to 10 of 15 or 16); it stays as the record of its day.
+
+- Migration edit: tests/a11y/helpers.ts — re-applied — 2.4.13's measure of a wrapped link and 2.1.1's count of a modal dialog and a radio group, on the owner's words of 2026-12-24 and 2026-12-25 (UVT-50); wish UVT-50.1 lists each for the pack
+
+UVT-50.A2 is paid. PLAN-25.1 — done by UVT-50, its text now in UVT-50.1 — the owner's 21:50 answer. UVT-50.3 — done by UVT-50 — his 01:37 answer. UVT-50.4 — done by UVT-50 — with it. Of UVT-11.1 the first part is done; its other two stay.
+
+**Assumption:** UVT-50.A3 — a link of text alone that cannot be laid out on one line is asked for its lines' outline alone, at most a little over the standard's shorter measure and never under; one that holds more is asked for its box, as before — undo: ask both for the box, in `focusStep`.
+**Assumption:** UVT-50.A4 — the walk presses a radio group's arrow keys, a check the pack never had, so that a group whose options they cannot reach fails — undo: take the arrow step out of `stops`.
+**Supersedes:** 2026-12-24 — UVT-50 — The focus check asks a wrapped link for the perimeter WCAG 2.2 defines
+**Deferred:** none
+
 ## 2026-12-25 — PLAN-44 — A second sprint to 08:00, and Fable may be used
 
 **Decision:** At about 02:10, typed to the sprint lead: "yes, do another sprint, finishing by 08:00. we can use fable as there is usage available". So a second sprint runs on 25 December, and Fable, barred when the first opened and later stopped for new work at 70%, may be used. Because, in his words, usage is available.

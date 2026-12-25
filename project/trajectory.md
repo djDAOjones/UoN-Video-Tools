@@ -31,6 +31,7 @@
 - UVT-44 — the kit's trim range, two of the browser's own range inputs above and below one bar, each whole where they meet, saying its time in words and kept its own side of the other by key, by mouse and by finger; with the Finisher's general trim routines beside it (2026-12-24) — see decisions
 - UVT-39 — the page kit's progress bar, the browser's own, named and described by its tool's words with none of its own, its edge and fill at 3:1 and its shape kept with colours forced (2026-12-24) — see decisions
 - UVT-49 — the file picker's keyboard check no longer fails by chance on Linux: it presses only once the page has the request to hand its chooser over; the picker itself was sound (2026-12-24) — see decisions
+- UVT-50 — the accessibility helper's known faults mended in its four copies: a wrapped link's ring measured as WCAG 2.2 does, an open modal dialog's controls counted alone, a radio group one stop; each real fault beside them still fails, by tests (2026-12-25) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26
 
