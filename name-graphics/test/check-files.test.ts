@@ -15,7 +15,7 @@ const STYLE = first
 const UHD = { width: 3840, height: 2160 }
 const WHITE = [255, 255, 255, 255] as const
 /** A frame as decoded, the bar this opaque and the words as far shown as it is. */
-const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], barApart: 0, barColours: [[[22, 22, 22, alpha], 1000]], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], rowWords: [WHITE], words: 20, apart: 7 })
+const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], barApart: 0, barColours: [[[22, 22, 22, alpha], 1000]], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], rowWords: [WHITE], rowColours: [[[WHITE, 1000]]], words: 20, apart: 7 })
 const VIDEO: FileReading = {
   ...UHD,
   container: 'WebM',
@@ -161,6 +161,19 @@ describe('a file read pixel by pixel', () => {
     const thin = (off: number) => faultsOf((_x, y, cover) => (cover === 0 ? [22, 22, 22, 232] : cover === 255 && y < firstRow ? [off, off, off, 255] : LETTER), true)
     expect(thin(255)).toEqual([])
     expect(thin(249)).toEqual([expect.stringContaining('at 6.76:1')])
+  })
+
+  // Codex's cross-lane read of 2026-12-25 (VNG-24): one letter of a row alone, which the row's middle colour never shows.
+  it('fails a video whose bar is thin enough to lose 7:1 with one letter of its words alone', () => {
+    const firstRow = Math.floor(STYLE.baselinesPx[3][0] * SCALE)
+    const textStart = STYLE.name.sizePx * SCALE
+    const thin = (off: number) =>
+      faultsOf((x, y, cover) => (cover === 0 ? [22, 22, 22, 232] : cover === 255 && y < firstRow && x < textStart + 8 ? [off, off, off, 255] : LETTER), true)
+    expect(thin(255)).toEqual([])
+    expect(thin(249)).toEqual([expect.stringContaining('at 6.76:1')])
+    // The same letter keeps 7:1 on the bar as it is made, but for one pixel of the bar.
+    const onOne = (x: number, y: number, cover: number): Pixel => (x === 0 && y === 0 ? [22, 22, 22, 232] : cover === 255 && y < firstRow && x < textStart + 8 ? [249, 249, 249, 255] : good(x, y, cover))
+    expect(faultsOf(onOne, true)).toEqual([])
   })
 
   it('passes a video with places thinner and places paler, each over 7:1', () => {

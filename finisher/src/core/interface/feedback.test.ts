@@ -1,11 +1,13 @@
 /**
- * The feedback email's redaction profile and its `mailto:` link (VH-93).
+ * The feedback email's redaction profile (VH-93). Its text, its `mailto:` link
+ * and the browser's line are tested with the code they come from, in
+ * `shared/core/problem-report.test.ts`, and as this tool sends them in
+ * `report-as-sent.test.ts` (VH-262).
  *
  * This is the diagnostics bundle's first reader outside the maintainer's own
  * machine, so the invariant worth holding is what it may NOT carry: the file's
  * name, anywhere, in any case; and any fact it does not name. The rest holds
- * the link to what mail clients accept — short enough not to be cut, with the
- * user's own words never the part that is dropped.
+ * the user's own words, never the part of a link that is dropped.
  */
 
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -17,14 +19,13 @@ import {
 } from '../../../../shared/core/diagnostics'
 import { clearLogRecords, log } from '../../../../shared/core/logger'
 import { setLanguage } from '../../i18n'
+import { reportMailto } from '../../../../shared/core/problem-report'
 import { REDACTED } from '../../../../shared/core/redact'
 import {
-  describeBrowser,
+  FEEDBACK_HEADINGS,
   feedbackDetails,
   feedbackDisclosure,
   feedbackDisclosureParts,
-  feedbackMailto,
-  feedbackText,
 } from './feedback'
 
 const FILE = 'Week 3 - Thermodynamics Lecture.mp4'
@@ -151,29 +152,15 @@ describe('what a report never says', () => {
 describe('the mailto link', () => {
   const lines = ['App: v0.1.0+20260930.abc1234', 'Browser: Chrome 142 on macOS', 'Stage: failed', 'Recent log:', '  info a: one', '  info a: two']
 
-  it('addresses the configured recipient, with the subject and a CRLF body', () => {
-    const { url, keptDetails } = feedbackMailto({
-      address: 'someone@example.ac.uk',
-      subject: 'Feedback v0.1.0',
-      message: 'It stopped.\nTwice.',
-      details: lines,
-      maxCharacters: 1800,
-    })
-    expect(keptDetails).toBe(lines.length)
-    if (url === null) throw new Error('expected a link')
-    expect(url.startsWith('mailto:someone@example.ac.uk?subject=Feedback%20v0.1.0&body=')).toBe(true)
-    const body = decodeURIComponent(url.split('&body=')[1]!)
-    expect(body).toBe(feedbackText('It stopped.\nTwice.', lines).replace(/\n/g, '\r\n'))
-  })
-
   it('drops details from the end to fit, never the message, and never leaves a bare heading', () => {
     const message = 'm'.repeat(150)
-    const full = feedbackMailto({ address: 'a@b.c', subject: 's', message, details: lines, maxCharacters: 10_000 }).url!
-    const { url, keptDetails } = feedbackMailto({
+    const full = reportMailto({ address: 'a@b.c', subject: 's', message, details: lines, headings: FEEDBACK_HEADINGS, maxCharacters: 10_000 }).url!
+    const { url, keptDetails } = reportMailto({
       address: 'a@b.c',
       subject: 's',
       message,
       details: lines,
+      headings: FEEDBACK_HEADINGS,
       maxCharacters: full.length - 40,
     })
     if (url === null) throw new Error('expected a link')
@@ -184,22 +171,6 @@ describe('the mailto link', () => {
     expect(body).toContain('Stage: failed')
     expect(body).not.toContain('two')
     expect(body.trimEnd().endsWith('Recent log:')).toBe(false)
-  })
-
-  it('makes no link at all when the message alone is too long, rather than one a client may cut', () => {
-    // Codex review of VH-93: a link over the limit was still opened, and a
-    // mail client that cuts a long link cuts the user's words with it.
-    const message = 'é'.repeat(700)
-    const { url, keptDetails } = feedbackMailto({ address: 'a@b.c', subject: 's', message, details: lines, maxCharacters: 1800 })
-    expect(url).toBeNull()
-    expect(keptDetails).toBe(0)
-  })
-
-  it('never returns a link over the limit, whatever it is given', () => {
-    for (const length of [0, 100, 400, 600, 900, 2000]) {
-      const { url } = feedbackMailto({ address: 'a@b.c', subject: 's', message: 'ü'.repeat(length), details: lines, maxCharacters: 1800 })
-      if (url !== null) expect(url.length).toBeLessThanOrEqual(1800)
-    }
   })
 })
 
@@ -217,20 +188,6 @@ describe('what the dialog shows as sent', () => {
     expect(sent).toContain('  info a: one')
     expect(sent).not.toContain('two')
     expect(left).toContain('  info a: two')
-  })
-})
-
-describe('the browser, in a few words', () => {
-  it.each([
-    ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36', 'Chrome 142 on macOS'],
-    ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0', 'Edge 142 on Windows'],
-    ['Mozilla/5.0 (X11; Linux x86_64; rv:154.0) Gecko/20100101 Firefox/154.0', 'Firefox 154 on Linux'],
-    ['Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1', 'Safari 26 on iOS'],
-    ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5.2 Safari/605.1.15', 'Safari 26 on macOS'],
-    ['Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36', 'Chrome 142 on ChromeOS'],
-    ['', 'an unrecognised browser on an unrecognised system'],
-  ])('%s', (userAgent, expected) => {
-    expect(describeBrowser(userAgent)).toBe(expected)
   })
 })
 
