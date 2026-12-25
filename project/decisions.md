@@ -34,6 +34,14 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — UVT-42 — The kit's problem report shows every line it would send, and never says it was sent
+
+**Decision:** `shared/ui/report-dialog.tsx` puts a report in the kit's dialog: every detail that would go, by the person's email app or a copy, with a message where the tool asks for one. Because a static page cannot know whether a report was sent.
+**Rationale:** From the Finisher's report and VNG-8's draft, as the item settled them. Details an email has no room for stand under words of their own; what a press came to is said above the buttons; an empty message is answered by a summary that takes focus and links to the field. Each opening is drawn anew, so nothing gathered, said or answered late in one reaches the next; the message alone is held above it. The details are a copy of the tool's lines, taken once at each opening: one added since was never shown. Two copies that end together are each drawn, so each is said. With no message field and no room for one detail, no email is opened, since it would be empty. Codex blocked the first draft on these last three and on where the gate's walk began. Digest rules applied: wcag-2.2-aaa 2.4.3, 3.3.1, 3.3.3 and 4.1.3; nielsen 1 and 9; house-conventions, a shared module's test beside it.
+**Assumption:** UVT-42.A3 — a message stays in its field after the email app was asked to open or a copy was made, since the page cannot know that it went, and goes with the page — undo: empty `typed` in `ReportDialog` once either is said.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — PLAN-43 — Wait for a quiet Mac, and nothing new tonight
 
 **Decision:** At 00:04 in "Questions needing answers". This Mac's checks of 40d734b6 timed out: "Wait for a quiet Mac", so "Both checks" stands; with no try by 01:30, it is saved for another day. Start more work tonight? "No, leave it for tonight": what is finished is saved or landed. Because, as he was told, nothing is lost by waiting.
