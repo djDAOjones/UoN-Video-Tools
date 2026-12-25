@@ -322,9 +322,9 @@ const ratio = (fg, bg) => {
 // CanvasText on Canvas as the engine resolves them, whichever is lighter. Firefox keeps its light system colours in
 // the dark scheme (the owner's first extended run, 2026-11-30); Chromium's follow the scheme; WebKit's emulation
 // leaves the page's own colours, which must then be the scheme's.
-// All of it is one look, with no clock of its own (VNG-22): the browser answers `emulateMedia` once the scheme is set,
-// so the first look is the answer, and a page that does not match fails at once. A limit here timed only how soon a
-// busy Mac let the page answer.
+// All of it is one look, once `emulateMedia` has returned, with no clock of its own (VNG-22): a page that does not match
+// then fails at once, and one slow to answer is waited for, within the test's own time. The 5 s limit this had ran out
+// on a busy Mac over a page that was in its scheme all along.
 const scheme = (colorScheme) => async ({ page }) => {
   await page.emulateMedia({ colorScheme });
   const { matches, color, ground, forced, system } = await page.evaluate((s) => {

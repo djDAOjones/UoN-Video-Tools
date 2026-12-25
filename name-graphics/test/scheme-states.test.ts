@@ -8,9 +8,9 @@
  * extended run, 2026-11-30); unreadable colours never pass. A stand-in page
  * answers the state's calls with the colours each case gives; in Chromium, the
  * page's own important rules cannot draw the system-colour probe. The page is
- * looked at once, with no clock but the test's own (VNG-22): a page given no
- * scheme fails at once, and one kept busy past the limit the look once had
- * still passes.
+ * looked at once, with no clock but the test's own (VNG-22): a page not in
+ * the scheme asked for fails at once, and one kept busy past the limit the
+ * look once had still passes.
  */
 
 import { join } from 'node:path'
@@ -138,19 +138,21 @@ describe('the scheme states', () => {
       await held.setContent(
         `<!doctype html><style>body { color: ${INK}; background-color: ${PAPER}; }</style><p>Text</p>`,
       )
-      // The page's one thread is taken as soon as the scheme is set, for longer than the 5 s the look once had.
+      // The page's one thread is taken as soon as the scheme is set, for longer than the 5 s the look once had. The
+      // hold is sent and not awaited, so whatever the state asks next stands behind it.
       const emulate = held.emulateMedia.bind(held)
+      let holding: Promise<void> | undefined
       held.emulateMedia = async (options) => {
         await emulate(options)
-        await held.evaluate((milliseconds) => {
-          setTimeout(() => {
-            const end = performance.now() + milliseconds
-            while (performance.now() < end);
-          }, 0)
+        holding = held.evaluate((milliseconds) => {
+          const end = performance.now() + milliseconds
+          while (performance.now() < end);
         }, HELD_MILLISECONDS)
       }
       const from = performance.now()
-      await expect(light.setup({ page: held })).resolves.toBeUndefined()
+      const [outcome] = await Promise.allSettled([light.setup({ page: held })])
+      await holding
+      expect(outcome).toEqual({ status: 'fulfilled', value: undefined })
       expect(performance.now() - from).toBeGreaterThan(HELD_MILLISECONDS - 500)
     } finally {
       await browser.close()
