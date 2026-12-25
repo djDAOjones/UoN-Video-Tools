@@ -19,6 +19,13 @@
      moves the oldest entries verbatim to project/decisions-{YYYY-MM}.md
      and adds one line to project/archive-index.md. -->
 
+## 2026-12-25 — VNG-25 — A chance failure on Linux is an item the day it is seen
+
+**Decision:** VNG-25 is opened today and built next, ahead of the queue, with no limit raised. Because of the owner's standing word, as the parent's UVT-49 quotes it: "A test that passes or fails by chance is fixed at its cause the day it is seen."
+**Rationale:** The lead first ruled it a wish until seen twice; Codex's read (LEAD-2/codex-answer-landing-13.md in the lane folder) showed that breaks the standing word, and the lead withdrew the ruling the same hour.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — VNG-22 — A state's colour scheme is read in one look, with no clock of its own
 
 **Decision:** `scheme` in `tests/a11y/project.mjs` reads whether the page matches its scheme in the look that reads its colours; one that does not fails at once. Because the 5 s wait timed how soon a busy Mac let the page answer, not the scheme, which was never late.

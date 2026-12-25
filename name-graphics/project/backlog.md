@@ -38,6 +38,7 @@ Its items are shipped; its close waits on the attended extended run (wish VNG-15
 
 ### Phase 2 — one graphic, end to end
 
+- [ ] VNG-25 — The contrast check on `ready-uon-dark` that ran out of its 60 s once on GitHub's Linux, waiting for fonts to load: its cause found and mended, no limit raised — since 2026-12-25 — (from: VNG-24, 2026-12-25)
 - [ ] VNG-6 — The first neutral style drawn and saved as video and as PNG — since 2026-11-05
 - [ ] VNG-7 — The UoN pack's style, from the owner's 2023 lower third, rulings and choices (PLAN-18), drawn from the readings in its item file — since 2026-11-05
 
@@ -46,6 +47,7 @@ Its items are shipped; its close waits on the attended extended run (wish VNG-15
 ### The shared base — the owner's word of 2026-12-24
 
 - [ ] VNG-16 — The page's general parts taken from `../shared/`, this tool's copies deleted — since 2026-12-24 — (from: PLAN-22, 2026-12-24) — blocked: VNG-6, UVT-25
+- [ ] VNG-24 — The cross-lane read's Name Graphics mends: the file check's row median, and spaces inside var() — since 2026-12-25 — (from: PLAN-45, 2026-12-25)
 
 ## Next
 
