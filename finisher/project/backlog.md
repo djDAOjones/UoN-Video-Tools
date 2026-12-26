@@ -69,7 +69,7 @@ No release awaits its Xerte upload (PLAN-6): VH-258's cut, 0.4.3, is on both pag
 
 ### The shared base — the owner's word of 2026-12-24
 
-- [ ] VH-269 — The tenth-landing read's Finisher mends: the report dialog's focus outline, the source guard over `tests/`, and a test of a trim typed in minutes — since 2026-12-25 — (from: UVT-57, 2026-12-25)
+- [~] VH-269 — The tenth-landing read's Finisher mends: the report dialog's focus outline and the source guard over `tests/`, both in; a test of a trim typed in minutes, next, now that the parent's UVT-57, stage 1, is on `main` — since 2026-12-25 — (from: UVT-57, 2026-12-25)
 
 ## Next
 
