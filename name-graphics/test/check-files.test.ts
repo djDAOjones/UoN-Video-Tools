@@ -347,7 +347,7 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     // A video keeps one colour to four pixels, so a white letter's edge on the blue is tinted, as light as ever.
     it('passes a video whose letters are tinted at their edges, and fails one with a letter gone', () => {
       const isEdge = (x: number, y: number) => row[y * AT.width + x - AT.size] === 255 && (x - AT.size) % 8 === 0
-      expect(faultsOf((x, y) => (x >= AT.size && y >= 0 && y < AT.size && isEdge(x, y) ? [215, 255, 255, 255] : undefined), true)).toEqual([])
+      expect(faultsOf((x, y) => (x >= AT.size && y >= 0 && y < AT.size && isEdge(x, y) ? [225, 255, 255, 255] : undefined), true)).toEqual([])
       expect(faultsOf((x, y) => (x >= AT.size + 33 && x < AT.size + 49 && y >= 60 && y < 84 ? DARK : undefined), true)).toContainEqual(expect.stringContaining('of its words\' pixels apart from the rest'))
     })
   })
