@@ -264,6 +264,16 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     expect(tinted(DIM, 1.1)).toEqual([expect.stringContaining('on most of its bar on 1.10')])
   })
 
+  // Codex's cases of its second recheck, 2026-12-26.
+  it('reads a row’s own colour, though the middle of its channels is none it has', () => {
+    const TINTS = [[255, 252, 248, 255], [248, 255, 248, 255], [248, 252, 255, 255]] as const
+    const place = { leftPx: 0, topPx: 0, widthPx: 30, heightPx: 2 }
+    const pixels = new Uint8ClampedArray(30 * 2 * 4)
+    for (let n = 0; n < 60; n += 1) pixels.set(n < 30 ? (TINTS[n % 3] ?? WHITE) : [...BLUE, 242], 4 * n)
+    const read = readFrame(pixels, 30, [Array.from({ length: 60 }, (_, n) => (n < 30 ? 255 : 0))], { bar: place, scale: 1, about: 0, ...toleranceOf(true) })
+    expect(TINTS).toContainEqual(read.rowWords[0])
+  })
+
   // Codex's case of its recheck, 2026-12-26: the middle of each channel, together, is a colour the bar nowhere has.
   it('passes a bar of three colours each over 7:1, though the middle of their channels is under', () => {
     const parts = [[16, 40, 52, 234], [20, 38, 60, 234], [20, 40, 60, 242]] as const
@@ -353,6 +363,8 @@ describe('a style with its pack’s logo (VNG-7)', () => {
       ['a white stripe down the start of its bar', (x: number, y: number): Pixel | undefined => (x >= AT.size && x < AT.size + 4 && y >= 0 && y < AT.size ? LETTER : undefined), 'of its bar beside the logo\'s square'],
       // And of its recheck.
       ['a part of its square a little see-through', (x: number, y: number): Pixel | undefined => (x >= 0 && x < 32 && y >= 0 && y < AT.size ? [255, 255, 255, 245] : undefined), 'of its logo\'s white and'],
+      ['a part of its square a little more see-through than the rest', (x: number, y: number): Pixel | undefined => (x >= 0 && x < AT.size && y >= 0 && y < AT.size ? (x < 32 ? [255, 255, 255, 245] : isTower(x, y) ? [...BLUE, 251] : isSoft(x, y) ? [136, 147, 157, 251] : [255, 255, 255, 251]) : undefined), 'of its logo\'s white and'],
+      ['its bar thin enough beside its square to lose 7:1', (x: number, y: number): Pixel | undefined => (x >= AT.size + 2 && x < AT.size + 4 && y >= 0 && y < AT.size ? [...BLUE, 232] : undefined), 'under 7:1'],
       ['its bar begun higher', (x: number, y: number): Pixel | undefined => (x >= AT.size && y < 0 ? DARK : undefined), 'shows past its edge'],
       ['its tower\'s soft side green', (x: number, y: number): Pixel | undefined => (isSoft(x, y) ? [136, 255, 0, 255] : undefined), 'of its logo\'s, other than a mix'],
       ['a part of its bar red', (x: number, y: number): Pixel | undefined => (x >= AT.size + 300 && x < AT.size + 330 && y >= 40 && y < 70 ? [160, 0, 0, 242] : undefined), 'of its bar apart from the rest'],

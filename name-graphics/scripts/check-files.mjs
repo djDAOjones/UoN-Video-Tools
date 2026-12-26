@@ -135,7 +135,7 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  * and how many in a thousand there show more than an end frame may; its logo's square, where it has one; the bar, the
  * middle value of each channel wherever no letter touches it, how many in a thousand of that read apart from it, each
  * colour there with how many in a thousand have it, and the least opaque pixel of the whole bar; the words, the middle
- * value of each channel where the style puts their letters, and the same for each row by itself; each colour of each
+ * value of each channel where the style puts their letters, and for each row by itself the colour it has nearest that; each colour of each
  * row's letters with how many in a thousand of them have it; how many in a thousand of the bar's pixels are opaque white
  * there; how many in a thousand of a row's letters read apart from that middle, in the row where the most do; and where
  * anything on the bar but the bar starts and ends across the native frame, null where nothing is.
@@ -475,6 +475,17 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
     }
     return Array.from(colours, ([colour, count]) => [[Math.floor(colour / 256 ** 3), Math.floor(colour / 256 ** 2) % 256, Math.floor(colour / 256) % 256, colour % 256], (count / places.length) * 1000])
   }
+  const rowColours = letters.map(coloursIn)
+  /** The colour a row has that is nearest its middle: the middles of its channels may together be one it has nowhere. @param {readonly number[]} row @param {number} n @returns {Rgba} */
+  const wordOf = (row, n) => {
+    const from = middle(row)
+    let [nearest, least] = [from, Infinity]
+    for (const [colour] of rowColours[n] ?? []) {
+      const off = colour.reduce((sum, value, channel) => sum + Math.abs(value - (from[channel] ?? 0)), 0)
+      if (off < least) [nearest, least] = [colour, off]
+    }
+    return nearest
+  }
   // A letter over the bar is more opaque than it, never less, so a hole shows wherever it is.
   let barLeast = 255
   let [inkFrom, inkTo] = [Infinity, -1]
@@ -504,11 +515,11 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
     markDeep(cover, 255, boxLeft, boxTop, boxWidth)
     markDeep(cover, 0, boxLeft, boxTop, boxWidth)
     const [white, behind] = [middle(whites), middle(behinds)]
-    // Held in full it is opaque, so a video's is held to the nearer of its two tolerances, pixel by pixel. A letter's is
+    // Held in full it is opaque, so a video's is held to the nearer of its two tolerances of that, pixel by pixel. A letter's is
     // not: at 1920 × 1080 the encoder leaves more of so narrow a shape past it than may read apart.
-    /** @param {Rgba} from */
-    const alphaTolerance = (from) => (endTolerance > 0 && from[3] >= 255 - endTolerance ? endTolerance : middleTolerance)
-    return { white, behind, whiteApart: apartIn(whites, white, alphaTolerance(white)), behindApart: apartIn(behinds, behind, alphaTolerance(behind)), besideApart: beside.length === 0 ? 0 : apartIn(beside, own), mixApart: mixApartIn(cover, (n) => 4 * ((boxTop + Math.floor(n / boxWidth)) * width + boxLeft + (n % boxWidth)), behind, white), least, leftPx: from, topPx: over, widthPx: to - from + 1, heightPx: under - over + 1 }
+    /** @param {readonly number[]} places @param {Rgba} from */
+    const apartOf = (places, from) => (endTolerance > 0 && from[3] >= 255 - endTolerance ? apartIn(places, [from[0], from[1], from[2], 255], endTolerance) : apartIn(places, from))
+    return { white, behind, whiteApart: apartOf(whites, white), behindApart: apartOf(behinds, behind), besideApart: beside.length === 0 ? 0 : apartIn(beside, own), mixApart: mixApartIn(cover, (n) => 4 * ((boxTop + Math.floor(n / boxWidth)) * width + boxLeft + (n % boxWidth)), behind, white), least, leftPx: from, topPx: over, widthPx: to - from + 1, heightPx: under - over + 1 }
   }
   return {
     about: mostAbout,
@@ -518,11 +529,11 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
     ...(logo && { logo: readLogo(logo) }),
     bar: own,
     barApart: apartIn(ground, own),
-    barColours: coloursIn(ground),
+    barColours: coloursIn([...ground, ...beside]),
     barLeast,
     word,
-    rowWords: letters.map(middle),
-    rowColours: letters.map(coloursIn),
+    rowWords: letters.map(wordOf),
+    rowColours,
     words: (white / barPixels) * 1000,
     apart: Math.max(...letters.map((row) => apartIn(row, word))),
     mixApart: Math.max(...rows.map((row) => mixApartIn(row, at, own, word))),
@@ -741,89 +752,90 @@ export async function graphicProblems(fresh, pack, brands = BRANDS) {
   const wear = async (page, { id }) => {
     if ((await page.locator('.choice-style').count()) > 0) await parts(page).choose(enGB.form.styles[id])
   }
-  /** Makes the file the form asks for and saves it, as a person does. @param {import('@playwright/test').Page} page @returns {Promise<{ name: string, bytes: Buffer }>} the name it was saved under, and what was saved */
-  const saved = async (page) => {
+  /** Makes the file the form asks for and saves it, as a person does. @param {import('@playwright/test').Page} page @param {'video' | 'still'} output what the form asks for @returns {Promise<{ name: string, bytes: Buffer }>} the name it was saved under, and what was saved */
+  const saved = async (page, output) => {
     const { make, save } = parts(page)
     await make.click()
     await save.waitFor({ timeout: MAKING_MILLISECONDS })
     const [download] = await Promise.all([page.waitForEvent('download'), save.click()])
     const [name, bytes] = [download.suggestedFilename(), await readFile(await download.path())]
-    if (name.endsWith('.png') && !bytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) found.push(`${name} is no PNG`)
+    if (output === 'still' && !bytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) found.push(`${name} is no PNG`)
     return { name, bytes }
   }
 
-  const { page, done } = await fresh()
-  try {
-    /** @type {string[]} */
-    const asked = []
-    page.on('request', (request) => asked.push(`${request.url()} ${request.postData() ?? ''}`))
-    const { make, cancel, save, said, choose } = parts(page)
-    /** Every file asked for of what is already typed, held to a style, and the preview beside them. @param {GraphicStyle} style @param {string} what @param {readonly ('video' | 'still')[]} outputs @param {readonly Row[]} rows @returns {Promise<FileReading[]>} the files read */
-    const readFiles = async (style, what, outputs, rows) => {
-      /** @type {FileReading[]} */
-      const files = []
-      const drawn = { rows, ...logoOf(style) }
-      // Every row meant to be made: with one refused there is no preview, and no file would come however long it was waited for.
-      if ((await page.locator('.preview-frame canvas').count()) === 0) {
-        found.push(`${what}, is refused in ${style.id}`)
+  for (const style of styles) {
+    const { page, done } = await fresh()
+    try {
+      /** @type {string[]} */
+      const asked = []
+      page.on('request', (request) => asked.push(`${request.url()} ${request.postData() ?? ''}`))
+      const { make, cancel, save, said, choose } = parts(page)
+      /** Every file asked for of what is already typed, held to a style, and the preview beside them. @param {GraphicStyle} style @param {string} what @param {readonly ('video' | 'still')[]} outputs @param {readonly Row[]} rows @returns {Promise<FileReading[]>} the files read */
+      const readFiles = async (style, what, outputs, rows) => {
+        /** @type {FileReading[]} */
+        const files = []
+        const drawn = { rows, ...logoOf(style) }
+        // Every row meant to be made: with one refused there is no preview, and no file would come however long it was waited for.
+        if ((await page.locator('.preview-frame canvas').count()) === 0) {
+          found.push(`${what}, is refused in ${style.id}`)
+          return files
+        }
+        for (const [size, label] of /** @type {const} */ ([['uhd', '4k'], ['hd', 'hd']]))
+          for (const output of outputs) {
+            const isVideo = output === 'video'
+            const name = `name-graphic-${label}.${isVideo ? 'webm' : 'png'}`
+            await choose(enGB.form.size[size])
+            await choose(enGB.form.output[output])
+            const file = await saved(page, output)
+            if (file.name !== name || !(await said.textContent())?.includes(name)) found.push(`${name} was saved as ${file.name}, the page saying "${await said.textContent()}"`)
+            files.push(await readBack(page, file.bytes, isVideo, style, drawn))
+            found.push(...fileFaults(/** @type {FileReading} */ (files.at(-1)), { ...OUTPUT_SIZES[size], isVideo }, style).map((fault) => `${name} in ${style.id}, ${what}, ${fault}`))
+          }
+        // The preview is the same picture, on a canvas of the smaller size, there since before the files were.
+        const shown = await page.locator('.preview-frame canvas').evaluate((/** @type {any} */ canvas) => canvas.toDataURL('image/png'))
+        const preview = await readBack(page, Buffer.from(shown.slice(shown.indexOf(',') + 1), 'base64'), false, style, drawn)
+        found.push(...fileFaults(preview, { ...OUTPUT_SIZES.hd, isVideo: false }, style).map((fault) => `the preview in ${style.id}, ${what}, ${fault}`))
         return files
       }
-      for (const [size, label] of /** @type {const} */ ([['uhd', '4k'], ['hd', 'hd']]))
-        for (const output of outputs) {
-          const isVideo = output === 'video'
-          const name = `name-graphic-${label}.${isVideo ? 'webm' : 'png'}`
-          await choose(enGB.form.size[size])
-          await choose(enGB.form.output[output])
-          const file = await saved(page)
-          if (file.name !== name || !(await said.textContent())?.includes(name)) found.push(`${name} was saved as ${file.name}, the page saying "${await said.textContent()}"`)
-          files.push(await readBack(page, file.bytes, isVideo, style, drawn))
-          found.push(...fileFaults(/** @type {FileReading} */ (files.at(-1)), { ...OUTPUT_SIZES[size], isVideo }, style).map((fault) => `${name} in ${style.id}, ${what}, ${fault}`))
-        }
-      // The preview is the same picture, on a canvas of the smaller size, there since before the files were.
-      const shown = await page.locator('.preview-frame canvas').evaluate((/** @type {any} */ canvas) => canvas.toDataURL('image/png'))
-      const preview = await readBack(page, Buffer.from(shown.slice(shown.indexOf(',') + 1), 'base64'), false, style, drawn)
-      found.push(...fileFaults(preview, { ...OUTPUT_SIZES.hd, isVideo: false }, style).map((fault) => `the preview in ${style.id}, ${what}, ${fault}`))
-      return files
-    }
-    for (const style of styles) {
-      // Typed before the style is chosen and not again after, so what is typed is seen to outlive the choice.
-      // With the video chosen, as the page opens.
-      await choose(enGB.form.size.uhd)
-      await choose(enGB.form.output.video)
+      // Typed on the page as it opens, before the style is chosen, and not again after, so what is typed is seen to outlive
+      // the choice.
       await type(page)
       await wear(page, style)
       await readFiles(style, 'three lines', ['video', 'still'], ROWS)
-      if (!OWN_STYLES.includes(style)) continue
-      for (const { what, rows, moves } of CONFIGURATIONS) {
-        await type(page, rows)
-        const files = await readFiles(style, what, ['still'], rows)
-        if (moves && files.some(({ baselinesPx }) => baselinesPx?.join() === style.baselinesPx[rows.length - 1]?.join())) found.push(`${what}, moved no row in ${style.id}, so nothing was shown of how one is moved`)
-      }
-    }
-    const leaked = asked.filter((one) => /zq/i.test(decodeURIComponent(one)))
-    if (leaked.length > 0) found.push(`making the files asked the network for what was typed: ${leaked.join(' ')}`)
+      if (OWN_STYLES.includes(style))
+        for (const { what, rows, moves } of CONFIGURATIONS) {
+          await type(page, rows)
+          const files = await readFiles(style, what, ['still'], rows)
+          if (moves && files.some(({ baselinesPx }) => baselinesPx?.join() === style.baselinesPx[rows.length - 1]?.join())) found.push(`${what}, moved no row in ${style.id}, so nothing was shown of how one is moved`)
+        }
+      const leaked = asked.filter((one) => /zq/i.test(decodeURIComponent(one)))
+      if (leaked.length > 0) found.push(`making the files asked the network for what was typed: ${leaked.join(' ')}`)
 
-    // Changed after it was made: the file is put away, and the page says so.
-    await page.locator('#graphic-name').fill('Zqother')
-    if ((await save.count()) !== 0 || (await said.textContent()) !== words.again) found.push(`a graphic changed after it was made is still offered, or not said: "${await said.textContent()}"`)
-    // Stopped, by a change and by Cancel, and nothing comes of it later.
-    await choose(enGB.form.output.video)
-    await choose(enGB.form.size.uhd)
-    for (const [stop, says] of /** @type {const} */ ([
-      [() => page.locator('#graphic-name').fill('Zqthird'), words.stopped],
-      [() => cancel.click(), words.cancelled],
-    ])) {
+      // The rest once, on the last page, in a neutral style on every build.
+      if (style !== styles.at(-1)) continue
+
+      // Changed after it was made: the file is put away, and the page says so.
+      await page.locator('#graphic-name').fill('Zqother')
+      if ((await save.count()) !== 0 || (await said.textContent()) !== words.again) found.push(`a graphic changed after it was made is still offered, or not said: "${await said.textContent()}"`)
+      // Stopped, by a change and by Cancel, and nothing comes of it later.
+      await choose(enGB.form.output.video)
+      await choose(enGB.form.size.uhd)
+      for (const [stop, says] of /** @type {const} */ ([
+        [() => page.locator('#graphic-name').fill('Zqthird'), words.stopped],
+        [() => cancel.click(), words.cancelled],
+      ])) {
+        await make.click()
+        await cancel.waitFor()
+        await stop()
+        if ((await said.textContent()) !== says || (await make.count()) !== 1) found.push(`a graphic stopped says "${await said.textContent()}", not "${says}"`)
+      }
+      await choose(enGB.form.output.still)
       await make.click()
-      await cancel.waitFor()
-      await stop()
-      if ((await said.textContent()) !== says || (await make.count()) !== 1) found.push(`a graphic stopped says "${await said.textContent()}", not "${says}"`)
+      await save.waitFor({ timeout: MAKING_MILLISECONDS })
+      if ((await save.getAttribute('download')) !== 'name-graphic-4k.png') found.push(`after two stopped, the still was offered as ${await save.getAttribute('download')}`)
+    } finally {
+      await done()
     }
-    await choose(enGB.form.output.still)
-    await make.click()
-    await save.waitFor({ timeout: MAKING_MILLISECONDS })
-    if ((await save.getAttribute('download')) !== 'name-graphic-4k.png') found.push(`after two stopped, the still was offered as ${await save.getAttribute('download')}`)
-  } finally {
-    await done()
   }
 
   // A browser with no encoder, and a worker that breaks, stood in for: each said with advice that fits the size.
@@ -892,7 +904,7 @@ export async function graphicProblems(fresh, pack, brands = BRANDS) {
           found.push(`with Arial ${whose}'s, "${taken}" is refused in ${style.id}`)
           continue
         }
-        const { bytes } = await saved(worded)
+        const { bytes } = await saved(worded, 'still')
         // Read on a page where Arial is the device's own again, and the stand-in goes by a name of its own.
         const { page: reader, done: close } = await fresh()
         try {
@@ -937,7 +949,7 @@ export async function graphicProblems(fresh, pack, brands = BRANDS) {
         found.push(`with no ${LATIN_FACES.join(', ')}, words are refused in ${style.id}`)
         continue
       }
-      const { bytes } = await saved(bare)
+      const { bytes } = await saved(bare, 'still')
       const file = await readBack(bare, bytes, false, style, { fontFamily: withoutLatin(style.fontFamily), ...logoOf(style) })
       found.push(...fileFaults(file, asDrawn, style).map((fault) => `a still in ${style.id} with no ${LATIN_FACES.join(', ')} ${fault}`))
     } finally {
