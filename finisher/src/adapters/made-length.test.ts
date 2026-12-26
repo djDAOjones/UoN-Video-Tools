@@ -567,29 +567,33 @@ const CASES: readonly Case[] = [
 
 describe('the card prints the length of the video made (VH-270)', () => {
   describe.each(CASES)('$name', ({ bytes, trim, onEdges, presetId, printed, frames, orOneMore, seconds }) => {
-    let made: Made
-    beforeAll(async () => {
-      keep.onEdges = onEdges ?? null
-      try {
-        made = await make(bytes(), trim, presetId)
-      } finally {
-        keep.onEdges = null
+    let job: Promise<Made> | undefined
+    /** The case's one job, run by whichever test asks first. */
+    const made = (): Promise<Made> => {
+      if (!job) {
+        keep.onEdges = onEdges ?? null
+        job = make(bytes(), trim, presetId).finally(() => {
+          keep.onEdges = null
+        })
       }
-    })
+      return job
+    }
     /** The frame the trim's own rounding let in, or none. */
-    const oneMore = (): number => (orOneMore && made.frames === frames + 1 ? 1 : 0)
+    const oneMore = (held: number | null): number => (orOneMore && held === frames + 1 ? 1 : 0)
 
-    it('is taken, and prints the length it runs for', () => {
+    it('is taken, and prints the length it runs for', async () => {
+      const { summary, reply, frames: held } = await made()
       expect({
-        kind: made.reply.kind,
-        printed: formatClockTime(made.summary.madeSeconds ?? Number.NaN),
-        frames: made.frames,
-      }).toEqual({ kind: 'processed', printed, frames: frames + oneMore() })
+        kind: reply.kind,
+        printed: formatClockTime(summary.madeSeconds ?? Number.NaN),
+        frames: held,
+      }).toEqual({ kind: 'processed', printed, frames: frames + oneMore(held) })
     })
 
-    it('is that length, to a sample of the sound', () => {
-      const runs = seconds + oneMore() / made.summary.shape.frameRate
-      expect(Math.abs((made.summary.madeSeconds ?? Number.NaN) - runs)).toBeLessThan(1 / 44_100)
+    it('is that length, to a sample of the sound', async () => {
+      const { summary, frames: held } = await made()
+      const runs = seconds + oneMore(held) / summary.shape.frameRate
+      expect(Math.abs((summary.madeSeconds ?? Number.NaN) - runs)).toBeLessThan(1 / 44_100)
     })
   })
 
