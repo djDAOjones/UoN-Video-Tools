@@ -786,6 +786,21 @@ const CASES: readonly Case[] = [
     frames: 0,
     seconds: 0,
   },
+  {
+    name: 'silent 25 fps cut short in a frame stored fifteen places late, 0 to 3.52',
+    bytes: () => {
+      const whole = timedMp4({
+        picture: { ticksPerSecond: 1000, frames: steady(125, 40) },
+        movedLater: { piece: 72, by: 15 },
+      })
+      return whole.subarray(0, whole.length - 4 * (125 - 87))
+    },
+    trim: kept(0, 3.52),
+    onEdges: kept(0, 3.52),
+    printed: '0:03',
+    frames: 72,
+    seconds: 2.88,
+  },
 ]
 
 describe('the card prints the length of the video made (VH-270)', () => {

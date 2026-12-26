@@ -270,6 +270,8 @@ export function timedMp4(options: {
   readonly soundLast?: true
   /** The picture's last two frames stored the other way about; the index still says which is which. */
   readonly lastTwoSwapped?: true
+  /** One stored piece put after others that come after it: which, and how many. The index still says where it is. */
+  readonly movedLater?: { readonly piece: number; readonly by: number }
   /** How many stored pieces the first of two data boxes holds; with none given, one box holds all. */
   readonly firstBoxPieces?: number
 }): Uint8Array {
@@ -278,6 +280,10 @@ export function timedMp4(options: {
     .flatMap((track, index) => track.pieces.map((piece, order) => ({ ...piece, index, order })))
     .sort((a, b) => (options.soundLast ? a.index - b.index : 0) || a.seconds - b.seconds || a.index - b.index)
   if (options.lastTwoSwapped) stored.push(...stored.splice(-2).reverse())
+  if (options.movedLater) {
+    const { piece, by } = options.movedLater
+    stored.splice(piece + by, 0, ...stored.splice(piece, 1))
+  }
   const moov = (dataAt: number): Uint8Array => {
     const offsets: number[][] = tracks.map(() => [])
     let at = dataAt
@@ -292,7 +298,8 @@ export function timedMp4(options: {
       ...tracks.map((track, index) => trackBox(track, index + 1, offsets[index]!)),
     )
   }
-  const head = box('ftyp', text('isom'), u32(0), text('isom'))
+  // HEVC's own brand as recorders write it, which also puts letters where a careless reader looks for its lengths.
+  const head = box('ftyp', text('isom'), u32(0), text('isom'), ...(options.picture.leading ? [text('hvc1')] : []))
   // Its size does not turn on the offsets in it, so it is made twice.
   const dataAt = head.length + moov(0).length + 8
   const data = stored.map(({ bytes }) => bytes)

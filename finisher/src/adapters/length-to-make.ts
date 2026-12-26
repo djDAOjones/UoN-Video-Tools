@@ -84,18 +84,25 @@ interface Walked extends KeptPicture {
   readonly beforeTheLastFew: readonly EncodedPacket[]
 }
 
+/** The bytes themselves: a view can be a small part of the buffer it is on. */
+const bytesOf = (given: AllowSharedBufferSource): Uint8Array =>
+  ArrayBuffer.isView(given)
+    ? new Uint8Array(given.buffer, given.byteOffset, given.byteLength)
+    : new Uint8Array(given)
+
 /** How many frames stored just after the key packet are dropped, never decoded: HEVC's alone. */
 async function droppedAfterKey(
   track: InputVideoTrack,
   sink: EncodedPacketSink,
   keyPacket: EncodedPacket,
+  signal: AbortSignal | undefined,
 ): Promise<number> {
   if ((await track.getCodec()) !== 'hevc') return 0
   const given = (await track.getDecoderConfig())?.description
-  const description = given ? new Uint8Array(ArrayBuffer.isView(given) ? given.buffer : given) : null
+  const description = given ? bytesOf(given) : null
   let dropped = 0
   let packet = await sink.getNextPacket(keyPacket)
-  while (packet && holdsDroppedHevcFrame(packet.data, description)) {
+  while (packet && !signal?.aborted && holdsDroppedHevcFrame(packet.data, description)) {
     dropped++
     packet = await sink.getNextPacket(packet)
   }
@@ -120,17 +127,16 @@ async function walkPackets(
   let last: SourceFrame | null = null
   /** Whether each frame so far is shown before the key frame it is stored after. */
   let isLeading = true
-  const befores: EncodedPacket[] = []
+  let beforeTheLastFew: EncodedPacket[] = []
+  /** The packets before each one read since the last kept, itself left out. */
+  let sinceKept: EncodedPacket[] = []
   let before: EncodedPacket | null = null
-  let sinceKept = 0
   let pastTheCut = 0
   let index = 0
   for await (const packet of packets) {
     if (signal?.aborted) return null
-    if (before) befores.push(before)
-    if (befores.length > 2 * MOST_FRAMES_REORDERED) befores.shift()
+    if (before) sinceKept.push(before)
     before = packet
-    sinceKept++
     const at = index++
     if (at > 0 && at <= dropped) continue
 
@@ -141,16 +147,11 @@ async function walkPackets(
       if (++pastTheCut > MOST_FRAMES_REORDERED) break
       continue
     }
-    sinceKept = 0
+    beforeTheLastFew = [...beforeTheLastFew, ...sinceKept].slice(-MOST_FRAMES_REORDERED)
+    sinceKept = []
     if (last === null || frame.timestampSeconds >= last.timestampSeconds) last = frame
   }
-  return (
-    last && {
-      first,
-      last,
-      beforeTheLastFew: befores.slice(0, befores.length - sinceKept).slice(-MOST_FRAMES_REORDERED),
-    }
-  )
+  return last && { first, last, beforeTheLastFew }
 }
 
 /**
@@ -190,7 +191,7 @@ export async function keptPicture(
     (range ? await sink.getKeyPacket(range.startSeconds, { verifyKeyPackets: true }) : null) ??
     (await sink.getFirstKeyPacket({ verifyKeyPackets: true }))
   if (!keyPacket) return null
-  const dropped = await droppedAfterKey(track, sink, keyPacket)
+  const dropped = await droppedAfterKey(track, sink, keyPacket, signal)
   const walk = (metadataOnly: boolean): Promise<Walked | null> =>
     walkPackets(
       sink.packets(keyPacket, undefined, { metadataOnly }),
