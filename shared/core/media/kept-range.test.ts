@@ -11,11 +11,13 @@ import { describe, expect, it } from 'vitest'
 
 import {
   KeptRangeError,
+  TIME_ROUNDING_SECONDS,
   clipAudioBlock,
   keptAudioAnchorSeconds,
   keptDurationSeconds,
   normaliseKeptRange,
   snapKeptRangeToFrames,
+  type FrameSpan,
   type KeptRangeLimits,
 } from './kept-range'
 
@@ -193,6 +195,101 @@ describe('snapKeptRangeToFrames', () => {
       startSeconds: 1,
       endSeconds: 9,
     })
+  })
+})
+
+describe('a cut a hair from a frame’s edge (UVT-57)', () => {
+  // The keep takes the number it is given: 60 + 40.02, 100.02000000000001, is
+  // inside the frame from 100.02, and 60 + 8.04, 68.03999999999999, before the
+  // one from 68.04. That `1:40.02` is 100.02 is for the reading of a typed time
+  // to say, and `shared/ui/trim-range-times.test.ts` holds those cases.
+  const summed = (minutes: number, seconds: number) => minutes * 60 + seconds
+  const snappedEnd = (endSeconds: number, atEnd: FrameSpan) =>
+    snapKeptRangeToFrames({ startSeconds: 0, endSeconds }, null, atEnd).endSeconds
+  const snappedStart = (startSeconds: number, atStart: FrameSpan) =>
+    snapKeptRangeToFrames({ startSeconds, endSeconds: 200 }, atStart, null).startSeconds
+  /** 50 fps: the frame from 100.02 s. */
+  const FRAME: FrameSpan = { timestampSeconds: 100.02, durationSeconds: 0.02 }
+
+  it('has the hairs these cases are about', () => {
+    expect(summed(1, 40.02)).toBeGreaterThan(100.02)
+    expect(summed(1, 8.04)).toBeLessThan(68.04)
+    expect(summed(1, 7.067)).toBeGreaterThan(67.067)
+    expect(summed(1, 39.099)).toBeLessThan(99.099)
+  })
+
+  it('keeps the frame a key took the end into, by one unit of the last place (Codex)', () => {
+    // 50 fps on a clock of 50,000,050 a second, the last frame 50 ticks short:
+    // Page Up, a hundredth of the video, from an end of 60.00000001 s. The cut
+    // is the very number 60 + 40.02 is, and is truly inside the frame.
+    const durationSeconds = 200_100_200_050 / 50_000_050
+    const cut = 60.00000001 + durationSeconds * 0.01
+    const at: FrameSpan = { timestampSeconds: (5001 * 1_000_001) / 50_000_050, durationSeconds: 1_000_001 / 50_000_050 }
+    expect(cut).toBe(summed(1, 40.02))
+    expect(at.timestampSeconds).toBe(100.02)
+    expect(snappedEnd(cut, at)).toBe(at.timestampSeconds + at.durationSeconds)
+  })
+
+  // The end is exclusive, so a frame is kept when it starts before it. `at` is
+  // the frame the lookup finds there, `end` where the keep must end.
+  it.each<[string, { cut: number; at: FrameSpan; end: number }]>([
+    ['a hair under the last frame’s end keeps it whole', { cut: summed(1, 8.04), at: { timestampSeconds: 68, durationSeconds: 68.04 - 68 }, end: 68 + (68.04 - 68) }],
+    ['a hair over the last frame’s end stays there', { cut: summed(1, 40.02), at: { timestampSeconds: 100, durationSeconds: 100.02 - 100 }, end: summed(1, 40.02) }],
+    ['exactly at a frame’s end stays there', { cut: 100.04, at: { timestampSeconds: 100.04, durationSeconds: 0.02 }, end: 100.04 }],
+    ['off the frames’ grid, inside a frame', { cut: summed(1, 40.02), at: { timestampSeconds: 100.013, durationSeconds: 0.0373 }, end: 100.013 + 0.0373 }],
+    ['29.97 fps, inside a frame', { cut: summed(1, 7.07), at: { timestampSeconds: (2010 * 1001) / 30000, durationSeconds: 1001 / 30000 }, end: (2010 * 1001) / 30000 + 1001 / 30000 }],
+  ])('an end %s', (_, { cut, at, end }) => {
+    expect(snappedEnd(cut, at)).toBe(end)
+  })
+
+  it.each<[string, { cut: number; at: FrameSpan; start: number }]>([
+    ['a hair over a frame’s start is that start', { cut: summed(1, 40.02), at: FRAME, start: 100.02 }],
+    ['exactly at a frame’s start stays there', { cut: 100.02, at: FRAME, start: 100.02 }],
+    ['inside a frame goes back to its start', { cut: summed(1, 40.03), at: FRAME, start: 100.02 }],
+    ['29.97 fps, a hair over the start of frame 2,010', { cut: summed(1, 7.067), at: { timestampSeconds: (2010 * 1001) / 30000, durationSeconds: 1001 / 30000 }, start: 67.067 }],
+  ])('a start %s', (_, { cut, at, start }) => {
+    expect(snappedStart(cut, at)).toBe(start)
+  })
+
+  it('keeps the frame a typed end truly cuts inside, however near its start (Codex)', () => {
+    // A timescale of 25,000,001: the frame starts 0.8 ns before 3.02 s.
+    const at = { timestampSeconds: 75_500_003 / 25_000_001, durationSeconds: 500_000 / 25_000_001 }
+    expect(3.02 - at.timestampSeconds).toBeLessThan(TIME_ROUNDING_SECONDS)
+    const end = snappedEnd(3.02, at)
+    expect(end).toBe(at.timestampSeconds + at.durationSeconds)
+    expect(end).toBeCloseTo(3.04, 6)
+    // And a tick apart at a picture's usual finest clock, a millionth of a second.
+    expect(snappedEnd(100.02, { timestampSeconds: 100.019999, durationSeconds: 0.02 })).toBeCloseTo(100.039999, 9)
+  })
+
+  it('leaves a cut typed in seconds alone hours in, where a frame starts three units of the last place away (Codex)', () => {
+    // A clock of 2,000,000,001 a second, near the finest a file can name.
+    const clock = 2_000_000_001
+    const frame = (index: number): FrameSpan => ({
+      timestampSeconds: (60_014_400 + (index - 1) * 40_000_000) / clock,
+      durationSeconds: 40_000_000 / clock,
+    })
+    const last = frame(720_000)
+    expect(14400.01 - last.timestampSeconds).toBeGreaterThan(0)
+    expect(14400.01 - last.timestampSeconds).toBeLessThan(2 * Number.EPSILON * 14400.01)
+    expect(snappedEnd(14400.01, last)).toBe(last.timestampSeconds + last.durationSeconds)
+    // The same at a start: the frame before is the one showing, and is kept.
+    const next = frame(719_999)
+    expect(next.timestampSeconds).toBeGreaterThan(14399.99)
+    const range = { startSeconds: 14399.99, endSeconds: 14410 }
+    expect(snapKeptRangeToFrames(range, next, null).startSeconds).toBe(14399.99)
+    expect(snapKeptRangeToFrames(range, frame(719_998), null).startSeconds).toBe(frame(719_998).timestampSeconds)
+  })
+
+  it('leaves a cut set from the keyboard alone, a unit of the last place inside a frame (Codex)', () => {
+    // A hundredth of a video of 18,000.0000000005 s, added to 4:40:00 and taken from 4:46:00.
+    const page = 18000.0000000005 / 100
+    const at: FrameSpan = { timestampSeconds: 16980, durationSeconds: 0.02 }
+    expect(16800 + page).toBeGreaterThan(16980)
+    expect(snappedEnd(16800 + page, at)).toBe(16980.02)
+    const start = 17160 - page
+    expect(start).toBeLessThan(16980)
+    expect(snapKeptRangeToFrames({ startSeconds: start, endSeconds: 17000 }, at, null).startSeconds).toBe(start)
   })
 })
 

@@ -42,6 +42,24 @@ describe('readTrim', () => {
     expect(readTrim(10.07, 10.1, 10.06).endProblem).toBe('The end must come after the start.')
   })
 
+  it('keeps what the same end typed in seconds keeps, when it is typed as minutes and seconds (UVT-57)', () => {
+    const readTyped = (start: string, end: string) =>
+      readTrim(fieldSeconds(typedField(start)), fieldSeconds(typedField(end)), 120)
+    expect(readTyped('0', '1:40.02')).toEqual(readTyped('0', '100.02'))
+    expect(readTyped('0', '1:40.02').trim).toEqual({ startSeconds: 0, endSeconds: 100.02 })
+    // A start a hair before a frame has the frame before it drawn first.
+    expect(readTyped('1:08.04', '1:40.02')).toEqual(readTyped('68.04', '100.02'))
+  })
+
+  it('refuses a start and an end that are one time typed two ways (UVT-57)', () => {
+    const refused = { trim: null, startProblem: null, endProblem: 'The end must come after the start.' }
+    const [seconds, minutes] = [fieldSeconds(typedField('100.02')), fieldSeconds(typedField('1:40.02'))]
+    expect(readTrim(seconds, minutes, 120)).toEqual(refused)
+    expect(readTrim(minutes, seconds, 120)).toEqual(refused)
+    // The start from the player's position there, the end typed.
+    expect(readTrim(fieldSeconds(exactField(100.02)), minutes, 120)).toEqual(refused)
+  })
+
   it('names the field that is not a time', () => {
     expect(readTrim(null, 5, 10)).toMatchObject({ trim: null, endProblem: null })
     expect(readTrim(null, 5, 10).startProblem).toContain('Type a time')

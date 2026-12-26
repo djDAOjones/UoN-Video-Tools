@@ -10,6 +10,13 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  clipAudioBlock,
+  keptAudioAnchorSeconds,
+  keptDurationSeconds,
+  snapKeptRangeToFrames,
+  type FrameSpan,
+} from '../core/media/kept-range'
+import {
   formatTrimTime,
   parseTrimTime,
   trimFieldTextOnLeave,
@@ -128,6 +135,138 @@ describe('times in the fields', () => {
     for (const seconds of [0, 12.3, 59.9, 61, 3599.9, 3600]) {
       expect(parseTrimTime(formatTrimTime(seconds, TYPING), TYPING)).toBeCloseTo(seconds, 6)
     }
+  })
+})
+
+describe('a time is one number however it is typed (UVT-57)', () => {
+  it.each([
+    ['1:40.02', '100.02'],
+    ['1:08.04', '68.04'],
+    ['0:00.3', '0.3'],
+    ['1:00:00.1', '3600.1'],
+    ['1:07.067', '67.067'],
+    ['0:01:40.02', '100.02'],
+    ['１：４０。０２', '100.02'],
+    ['007:08.50', '428.5'],
+  ])('reads %j as the number %j is', (inMinutes, inSeconds) => {
+    expect(parseTrimTime(inMinutes, TYPING)).toBe(Number(inSeconds))
+    expect(parseTrimTime(inSeconds, TYPING)).toBe(Number(inSeconds))
+  })
+
+  it('does so with one, two and three decimals, in every minute to 99', () => {
+    const wrong: string[] = []
+    // Every tenth of a second; every seventh hundredth and 61st thousandth, each a prime, so the digits vary by minute.
+    for (const [decimals, step] of [[1, 1], [2, 7], [3, 61]] as const) {
+      const perSecond = 10 ** decimals
+      for (let units = 0; units < 100 * 60 * perSecond; units += step) {
+        const whole = Math.floor(units / perSecond)
+        const fraction = String(units % perSecond).padStart(decimals, '0')
+        const inMinutes = `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}.${fraction}`
+        const inSeconds = Number(`${whole}.${fraction}`)
+        if (parseTrimTime(inMinutes, TYPING) !== inSeconds) wrong.push(inMinutes)
+      }
+    }
+    expect(wrong).toEqual([])
+  })
+
+  it('reads the same with another decimal point', () => {
+    const typing: TrimTyping = { ...TYPING, decimalPoint: ',', fullStops: [] }
+    expect(parseTrimTime('1:40,02', typing)).toBe(100.02)
+    expect(parseTrimTime('100,02', typing)).toBe(100.02)
+  })
+
+  it('rounds a time too long for a number to hold once, to the nearest, and never to no number', () => {
+    // Digits past the last a number holds change nothing, as in seconds alone.
+    expect(parseTrimTime('1:40.02000000000000000001', TYPING)).toBe(100.02)
+    // 2^53 + 1 minutes: read as a number before the sum, they lost the last one.
+    expect(parseTrimTime('9007199254740993:00', TYPING)).toBe(Number('540431955284459580'))
+    expect(parseTrimTime(`${'9'.repeat(30)}:01.5`, TYPING)).toBeGreaterThan(1e30)
+    // Past the largest number it is endless, so past the end of any video.
+    expect(parseTrimTime(`${'9'.repeat(400)}:00`, TYPING)).toBe(Number.POSITIVE_INFINITY)
+    expect(trimFieldValue(`${'9'.repeat(400)}:00`, 'end', 130, TYPING)).toEqual({
+      problem: { kind: 'after-end', which: 'end', durationSeconds: 130 },
+    })
+    // Seconds that round to 60 are 60, and are refused after a colon as 60 is.
+    expect(parseTrimTime(`1:59.${'9'.repeat(30)}`, TYPING)).toBeNull()
+  })
+
+  it('takes a handle from it by a key to the same place', () => {
+    const pageUpFrom = (text: string) =>
+      trimKeyTarget('PageUp', parseTrimTime(text, TYPING) ?? Number.NaN, { min: 0, max: 2500 }, 2500, STEPS)
+    expect(pageUpFrom('1:40.02')).toBe(125.02)
+    expect(pageUpFrom('100.02')).toBe(125.02)
+  })
+})
+
+describe('a cut typed as minutes and seconds, read and then kept on frames (UVT-57)', () => {
+  // Added up, 1:40.02 is 60 + 40.02, 100.02000000000001, and 1:08.04 is
+  // 60 + 8.04, 68.03999999999999: a frame more was kept, at the end and at the start.
+  const typed = (text: string) => parseTrimTime(text, TYPING) ?? Number.NaN
+  const snappedEnd = (endSeconds: number, atEnd: FrameSpan) =>
+    snapKeptRangeToFrames({ startSeconds: 0, endSeconds }, null, atEnd).endSeconds
+  const snappedStart = (startSeconds: number, atStart: FrameSpan) =>
+    snapKeptRangeToFrames({ startSeconds, endSeconds: 200 }, atStart, null).startSeconds
+  /** 50 fps: the frame from 100.02 s. */
+  const FRAME: FrameSpan = { timestampSeconds: 100.02, durationSeconds: 0.02 }
+
+  it('ends before the frame that starts at the typed end, as the same end in seconds does', () => {
+    expect(snappedEnd(typed('100.02'), FRAME)).toBe(100.02)
+    expect(snappedEnd(typed('1:40.02'), FRAME)).toBe(100.02)
+  })
+
+  // The end is exclusive, so a frame is kept when it starts before it. `at` is
+  // the frame the lookup finds there, `end` where the keep must end.
+  it.each<[string, { text: string; at: FrameSpan; end: number }]>([
+    ['a hair under a frame’s start leaves that frame out', { text: '1:08.04', at: { timestampSeconds: 68.04, durationSeconds: 0.04 }, end: 68.04 }],
+    ['a hair over a frame’s end is that end, the next frame’s start', { text: '1:40.02', at: FRAME, end: 100.02 }],
+    ['a hair over a frame’s start, off the frames’ grid', { text: '1:40.02', at: { timestampSeconds: 100.02, durationSeconds: 0.0373 }, end: 100.02 }],
+    ['a hair over the start of frame 2,010 at 29.97 fps', { text: '1:07.067', at: { timestampSeconds: (2010 * 1001) / 30000, durationSeconds: 1001 / 30000 }, end: 67.067 }],
+    ['a hair under the start of frame 2,970 at 29.97 fps', { text: '1:39.099', at: { timestampSeconds: (2970 * 1001) / 30000, durationSeconds: 1001 / 30000 }, end: 99.099 }],
+  ])('an end that added up %s', (_, { text, at, end }) => {
+    expect(snappedEnd(typed(text), at)).toBe(end)
+  })
+
+  // A start a hair before a frame would have the frame before it read too.
+  it.each<[string, { text: string; at: FrameSpan; start: number }]>([
+    ['a hair under a frame’s start is that start', { text: '1:08.04', at: { timestampSeconds: 68.04, durationSeconds: 0.04 }, start: 68.04 }],
+    ['a hair under the start of frame 2,970 at 29.97 fps', { text: '1:39.099', at: { timestampSeconds: (2970 * 1001) / 30000, durationSeconds: 1001 / 30000 }, start: 99.099 }],
+  ])('a start that added up %s', (_, { text, at, start }) => {
+    expect(snappedStart(typed(text), at)).toBe(start)
+  })
+
+  it('reads every hundredth of a second in ten hours as the frame that starts there', () => {
+    for (let minute = 1; minute < 10 * 60; minute++) {
+      for (let hundredths = 0; hundredths < 60 * 100; hundredths++) {
+        const seconds = (hundredths / 100).toFixed(2)
+        const frameStart = (minute * 60 * 100 + hundredths) / 100
+        // Only where adding them up misses the frame, 2,464 of 3.6 million.
+        if (minute * 60 + Number(seconds) === frameStart) continue
+        const cut = typed(`${minute}:${seconds}`)
+        const at = { timestampSeconds: frameStart, durationSeconds: 0.01 }
+        expect(snapKeptRangeToFrames({ startSeconds: cut, endSeconds: cut }, at, at)).toEqual({
+          startSeconds: frameStart,
+          endSeconds: frameStart,
+        })
+      }
+    }
+  })
+
+  it('cuts the sound where the picture ends, so both keep the same moment', () => {
+    // Sound from 99.63 s: 390 ms of it kept, as with an end typed 100.02, not 410 ms.
+    const rate = 48_000
+    const range = snapKeptRangeToFrames({ startSeconds: 0, endSeconds: typed('1:40.02') }, null, FRAME)
+    const sound = clipAudioBlock([new Float32Array(rate)], 99.63, rate, range)
+    expect(sound?.planar[0]).toHaveLength(0.39 * rate)
+    expect(keptDurationSeconds(range, 120)).toBe(100.02)
+    expect(keptAudioAnchorSeconds(range, 99.63)).toBe(99.63)
+  })
+
+  it('keeps the frame Page Up takes a typed end into, by one unit of the last place (Codex)', () => {
+    // 50 fps on a clock of 50,000,050 a second, the last frame 50 ticks short.
+    const durationSeconds = 200_100_200_050 / 50_000_050
+    const cut = trimKeyTarget('PageUp', typed('60.00000001'), { min: 0, max: durationSeconds }, durationSeconds, STEPS) ?? Number.NaN
+    expect(cut).toBe(60 + 40.02)
+    expect(snappedEnd(cut, FRAME)).toBe(FRAME.timestampSeconds + FRAME.durationSeconds)
   })
 })
 

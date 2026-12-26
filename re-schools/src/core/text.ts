@@ -33,15 +33,19 @@ export function formatTime(seconds: number): string {
 /**
  * A time as typed: seconds (`75`, `75.5`) or minutes and seconds (`1:15`, `1:15.5`).
  *
+ * Minutes are added in whole seconds, and the fraction read with their sum, so
+ * a time is one number however it is typed: 60 + 40.02 is 100.02000000000001,
+ * a hair past the frame at 100.02 (UVT-57).
+ *
  * @returns The time in seconds, or null when the text is not a time.
  */
 export function parseTime(text: string): number | null {
-  const match = /^\s*(?:(\d+):)?(\d+(?:\.\d+)?)\s*$/.exec(text)
+  const match = /^\s*(?:(\d+):)?(\d+)(\.\d+)?\s*$/.exec(text)
   if (match === null) return null
-  const minutes = match[1] === undefined ? 0 : Number(match[1])
-  const seconds = Number(match[2])
-  if (match[1] !== undefined && seconds >= SECONDS_IN_MINUTE) return null
-  return minutes * SECONDS_IN_MINUTE + seconds
+  const [, minutes, wholeSeconds = '', fraction = ''] = match
+  if (minutes === undefined) return Number(wholeSeconds + fraction)
+  if (Number(wholeSeconds + fraction) >= SECONDS_IN_MINUTE) return null
+  return Number(`${BigInt(minutes) * BigInt(SECONDS_IN_MINUTE) + BigInt(wholeSeconds)}${fraction}`)
 }
 
 const BYTES_IN_MEGABYTE = 1_000_000
