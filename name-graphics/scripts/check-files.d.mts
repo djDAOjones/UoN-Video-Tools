@@ -10,6 +10,7 @@ export interface LogoReading extends FrameRect {
   readonly behind: Rgba
   readonly whiteApart: number
   readonly behindApart: number
+  readonly besideApart: number
   readonly least: number
 }
 export interface FrameReading {
@@ -44,13 +45,13 @@ export interface ReadingPlaces {
   readonly about: number
   readonly endTolerance: number
   readonly middleTolerance: number
-  readonly light?: readonly [number, number, number]
+  readonly light?: { readonly shares: readonly [number, number, number]; readonly reachPx: number; readonly tintTolerance: number }
   readonly logo?: { readonly box: FrameRect; readonly cover: ArrayLike<number>; readonly below: number }
 }
 export function readFrame(pixels: ArrayLike<number>, width: number, rows: readonly ArrayLike<number>[], places: ReadingPlaces): FrameReading
 export function toleranceOf(isVideo: boolean): { readonly endTolerance: number; readonly middleTolerance: number }
 export function leastContrast(bar: Rgba, word: Rgba): number
 export function fileFaults(file: FileReading, want: { readonly width: number; readonly height: number; readonly isVideo: boolean }, style: Pick<GraphicStyle, 'id' | 'colours' | 'timing' | 'logo' | 'inkLeftPx' | 'inkRightPx'>): string[]
-export function placeRows(inks: readonly { readonly abovePx: number; readonly belowPx: number }[], style: { readonly baselinesPx: readonly (readonly number[])[]; readonly clearInkPx: number }): number[]
+export function placeRows(inks: readonly { readonly abovePx: number; readonly belowPx: number }[], style: { readonly baselinesPx: readonly (readonly number[])[]; readonly clearInkPx: number; readonly barHeightPx: number }): number[]
 export function withoutLatin(fontFamily: string): string
 export function graphicProblems(fresh: () => Promise<{ page: Page; done: () => Promise<void> }>, pack: string, brands?: URL): Promise<string[]>
