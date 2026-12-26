@@ -705,6 +705,36 @@ const CASES: readonly Case[] = [
     frames: 85,
     seconds: 3.5,
   },
+  {
+    name: 'silent 25 fps cut short between its two boxes of data',
+    bytes: () => {
+      const whole = timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(100, 40) }, firstBoxPieces: 85 })
+      // The second box: its head, and fifteen frames of four bytes.
+      return whole.subarray(0, whole.length - 8 - 4 * 15)
+    },
+    printed: '0:03',
+    frames: 85,
+    seconds: 3.4,
+  },
+  {
+    name: 'HEVC whose dropped frame is the last before the cut, in the order shown, and 3.4 s of sound',
+    bytes: () =>
+      timedMp4({
+        picture: {
+          ticksPerSecond: 1000,
+          frames: framesFrom([0, 40, ...steady(98, 40).map(({ at }) => at + 50)], 3970),
+          leading: 'skipped',
+          leadingInOrder: true,
+          editSeconds: 3.44,
+        },
+        sound: { rate: 48_000, blocks: blocksOf(3.4, 48_000) },
+      }),
+    trim: kept(0, 3.49),
+    onEdges: kept(0, 3.49),
+    printed: '0:03',
+    frames: 87,
+    seconds: 3.48,
+  },
 ]
 
 describe('the card prints the length of the video made (VH-270)', () => {

@@ -693,14 +693,7 @@ async function handlePreflight(
       // the sound the pass above gave out, and the picture's own packets, read
       // after the pass's timing, which prices only the sound.
       if (pictureTrack) {
-        toMake = await keptContent(
-          file,
-          pictureTrack,
-          audioTrack,
-          soundRange,
-          analysis?.durationSeconds ?? null,
-          signal,
-        )
+        toMake = await keptContent(pictureTrack, audioTrack, soundRange, analysis?.durationSeconds ?? null, signal)
       }
     }
     // `analyseSourceAudio` stops at the next sample rather than throwing, so

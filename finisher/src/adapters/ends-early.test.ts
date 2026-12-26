@@ -148,7 +148,7 @@ describe('the length made, known before the card is drawn (VH-215)', () => {
     const { picture, sound } = await tracksOf(bytes)
     const measured = sound ? await analyseSourceAudio(sound, undefined, range) : null
     const soundSeconds = measured && !('silent' in measured) ? measured.durationSeconds : null
-    return lengthToMake(await keptContent(new Blob([bytes.slice()]), picture, sound, range, soundSeconds), 1 / PICTURE_FRAME_SECONDS, 0)
+    return lengthToMake(await keptContent(picture, sound, range, soundSeconds), 1 / PICTURE_FRAME_SECONDS, 0)
   }
 
   describe("the picture's end, read from a real file", () => {

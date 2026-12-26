@@ -30,6 +30,8 @@ export interface TimedPicture {
    * that needs a frame the file has not got.
    */
   readonly leading?: 'decodable' | 'skipped'
+  /** With `leading`: that frame's time says it is shown second, as it is stored. */
+  readonly leadingInOrder?: true
   /** The one frame that is truly a key frame, whatever the index says of the others. */
   readonly onlyKey?: number
 }
@@ -154,7 +156,7 @@ const hevcBytes = (type: keyof typeof HEVC_HEADER): Uint8Array => u8(0, 0, 0, 2,
 /** The order frames are stored in: as shown, the second first, or each third before the two it is needed by. */
 function decodeOrder(picture: TimedPicture): number[] {
   const shown = picture.frames.map((_, index) => index)
-  if (picture.leading) return [1, 0, ...shown.slice(2)]
+  if (picture.leading && !picture.leadingInOrder) return [1, 0, ...shown.slice(2)]
   if (!picture.reordered) return shown
   const stored = [0]
   for (let index = 1; index < shown.length; index += 3) {
@@ -168,7 +170,7 @@ function decodeOrder(picture: TimedPicture): number[] {
 function pictureTrack(picture: TimedPicture): Mp4Track {
   const { frames, ticksPerSecond, editSeconds = 0, leading, onlyKey } = picture
   const order = decodeOrder(picture)
-  const isOffset = picture.reordered || leading !== undefined
+  const isOffset = order.some((shown, stored) => shown !== stored)
   const isKey = (stored: number) => (picture.reordered ? stored === 0 : stored % KEY_EVERY === 0)
   const saysKey = (stored: number) => isKey(stored) || stored === onlyKey
   const bytesOf = (stored: number): Uint8Array => {
@@ -268,6 +270,8 @@ export function timedMp4(options: {
   readonly soundLast?: true
   /** The picture's last two frames stored the other way about; the index still says which is which. */
   readonly lastTwoSwapped?: true
+  /** How many stored pieces the first of two data boxes holds; with none given, one box holds all. */
+  readonly firstBoxPieces?: number
 }): Uint8Array {
   const tracks = [pictureTrack(options.picture), ...(options.sound ? [soundTrack(options.sound)] : [])]
   const stored = tracks
@@ -277,7 +281,8 @@ export function timedMp4(options: {
   const moov = (dataAt: number): Uint8Array => {
     const offsets: number[][] = tracks.map(() => [])
     let at = dataAt
-    for (const { index, order, bytes } of stored) {
+    for (const [place, { index, order, bytes }] of stored.entries()) {
+      if (place === options.firstBoxPieces) at += 8
       offsets[index]![order] = at
       at += bytes.length
     }
@@ -290,7 +295,15 @@ export function timedMp4(options: {
   const head = box('ftyp', text('isom'), u32(0), text('isom'))
   // Its size does not turn on the offsets in it, so it is made twice.
   const dataAt = head.length + moov(0).length + 8
-  return joined(head, moov(dataAt), box('mdat', ...stored.map(({ bytes }) => bytes)))
+  const data = stored.map(({ bytes }) => bytes)
+  const { firstBoxPieces = data.length } = options
+  const second = data.slice(firstBoxPieces)
+  return joined(
+    head,
+    moov(dataAt),
+    box('mdat', ...data.slice(0, firstBoxPieces)),
+    ...(second.length > 0 ? [box('mdat', ...second)] : []),
+  )
 }
 
 /** An EBML element: its ID as written, its size in eight bytes, its content. */

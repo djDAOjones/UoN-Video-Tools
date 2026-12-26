@@ -106,7 +106,8 @@ export interface GivenSound {
  * How long the sound runs in the file, from where the content starts: how late
  * it joins, and the sound given out, to the file's own whole sample. The end
  * is rounded up, as Mediabunny's resampler does with every sound it is given
- * (1.55.2, `resample.ts`), on times that count from the file's start.
+ * (1.55.2, `resample.ts`), on times that count from the file's start. It does
+ * so for each block, so the file can hold one sample more by a rounding.
  */
 export function soundLengthSeconds(
   { samples, sampleRate }: GivenSound,
