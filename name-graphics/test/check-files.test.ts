@@ -215,7 +215,9 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     const [whole, bar] = [Math.round(255 * share), [...BLUE, Math.round(242 * share)] as const]
     return { ...frame(bar[3]), bar, barColours: [[bar, 1000]], word: [255, 255, 255, whole], logo: { ...LOGO, white: [255, 255, 255, whole], behind: [...BLUE, whole], least: whole, ...logo } }
   }
-  const FRAMES = { first: shown(0), rising: shown(0.5), held: shown(1), falling: shown(0.5), last: shown(0) }
+  /** Every frame read, the tower at these bounds in each. */
+  const framesWith = (logo: Partial<LogoReading> = {}) => ({ first: shown(0, logo), rising: shown(0.5, logo), held: shown(1, logo), falling: shown(0.5, logo), last: shown(0, logo) })
+  const FRAMES = framesWith()
   const faults = (name: string, logo: Partial<LogoReading>) => fileFaults({ ...VIDEO, frames: { ...FRAMES, [name]: shown(FRAMES[name as 'held'].word[3] / 255, logo) } }, { ...UHD, isVideo: true }, own)
 
   it('passes as it is made', () => {
@@ -263,9 +265,9 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     const HD = { width: 1920, height: 1080 }
     const half = (widthPx: number) => ({ leftPx: 73, topPx: 57, widthPx, heightPx: 174 })
     const small = (widthPx: number, isVideo: boolean) =>
-      fileFaults(isVideo ? { ...VIDEO, ...HD, frames: { ...FRAMES, held: shown(1, half(widthPx)) } } : { ...HD, frames: { held: { ...shown(1, half(widthPx)), about: 0, apart: 0 } } }, { ...HD, isVideo }, own)
+      fileFaults(isVideo ? { ...VIDEO, ...HD, frames: framesWith(half(widthPx)) } : { ...HD, frames: { held: { ...shown(1, half(widthPx)), about: 0, apart: 0 } } }, { ...HD, isVideo }, own)
     expect([small(127, true), small(128, false)]).toEqual([[], []])
-    expect(small(126, true)).toEqual([expect.stringContaining('shows 126 × 174 through its logo')])
+    expect(small(126, true)).toEqual(['rising', 'held', 'falling'].map((name) => expect.stringMatching(new RegExp(`^shows 126 × 174 through its logo.* in its ${name} frame`))))
     expect(small(127, false)).toEqual([expect.stringContaining('shows 127 × 174 through its logo')])
   })
 
@@ -307,9 +309,9 @@ describe('a style with its pack’s logo (VNG-7)', () => {
           const made = !isInside ? CLEAR : x < AT.size ? (isTower(x, y) ? ([...BLUE, 255] as const) : LETTER) : row[y * AT.width + x - AT.size] === 255 ? LETTER : DARK
           pixels.set(drawn(x, y) ?? made, 4 * ((AT.top + y) * SMALL.width + AT.left + x))
         }
-      const light = isVideo ? { light: { shares: [0.2126, 0.7152, 0.0722], reachPx: 4, tintTolerance: 48 } as const } : {}
+      const light = isVideo ? { light: { shares: [0.2126, 0.7152, 0.0722], reachPx: 4, tintTolerance: 36 } as const } : {}
       const held = readFrame(pixels, SMALL.width, [row], { bar: BAR, scale: SCALE, about: isVideo ? 4 / SCALE : 0, ...toleranceOf(isVideo), ...light, logo: { box: logo.box, cover, below: 100 } })
-      return fileFaults(isVideo ? { ...VIDEO, ...SMALL, frames: { ...FRAMES, held } } : { ...SMALL, frames: { held } }, { ...SMALL, isVideo }, own)
+      return fileFaults(isVideo ? { ...VIDEO, ...SMALL, frames: { ...framesWith({ leftPx: TOWER.left, topPx: TOWER.top, widthPx: TOWER.right - TOWER.left, heightPx: TOWER.bottom - TOWER.top }), held } } : { ...SMALL, frames: { held } }, { ...SMALL, isVideo }, own)
     }
 
     it('passes as it is made', () => {

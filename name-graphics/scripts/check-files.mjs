@@ -42,20 +42,20 @@ const BAR_APART_PER_THOUSAND = 1
 const HELD_COLOUR_TOLERANCE = 8
 /** How many in a thousand of a video's logo square may read apart from the rest of its white, or of the colour behind it: ripples along the logo's edges. The real files read 2.4 at the most. A still's reads none. */
 const LOGO_APART_PER_THOUSAND = 8
-/** How many in a thousand of a video's bar may read apart from it in the strip beside the logo's square, from the third of the file's own pixels on: the two before it are where a lossy encoder mixes the white with the blue. */
-const BESIDE_LOGO_APART_PER_THOUSAND = 100
+/** How many in a thousand of a video's bar may read apart from it in the strip beside the logo's square, from the third of the file's own pixels on: the two before it are where a lossy encoder mixes the white with the blue. The real files read none, in a held frame or halfway through a fade. */
+const BESIDE_LOGO_APART_PER_THOUSAND = 20
 /** How many in a thousand of a row's letters may be under the words' contrast on the lightest thousandth of a coloured bar, in a video, though none is on the bar's own colour: a letter's tinted edge in one place, against a ripple in another. The real files read 9.5 at the most, at 1920 × 1080. */
 const TINTED_UNDER_PER_THOUSAND = 20
 /**
  * The share of red, green and blue in how light a video's pixel is (ITU-R BT.709). A video keeps every pixel's light and one
  * colour to four pixels, so beside a coloured bar the edge of a white letter is tinted: there pixels are told apart by
- * their light, and by each of the three as far as a tint may take it. Further than `reachPx` of the file's own pixels from
+ * their light, and by each of the three as far as a tint may take it, which in the real files is under 36 of 255. Further than `reachPx` of the file's own pixels from
  * any edge the colour is the pixel's own, so there each of the three is held as anywhere. A grey bar tints nothing, and a
  * still keeps every colour, so in those each is held throughout.
  *
  * @type {{ shares: readonly [number, number, number], reachPx: number, tintTolerance: number }}
  */
-const LIGHT_OF_VIDEO = { shares: [0.2126, 0.7152, 0.0722], reachPx: 4, tintTolerance: 48 }
+const LIGHT_OF_VIDEO = { shares: [0.2126, 0.7152, 0.0722], reachPx: 4, tintTolerance: 36 }
 /** The bytes every PNG starts with. */
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 /** The red below which a pixel of a logo's square is the colour behind it and not the logo's white, as VNG-7's Notes count them. */
