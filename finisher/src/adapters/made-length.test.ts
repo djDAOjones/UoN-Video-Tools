@@ -801,6 +801,37 @@ const CASES: readonly Case[] = [
     frames: 72,
     seconds: 2.88,
   },
+  {
+    name: 'silent 25 fps from before zero, cut short in a frame stored sixteen places late',
+    bytes: () => {
+      const whole = timedMp4({
+        picture: { ticksPerSecond: 1000, frames: steady(88, 40), editSeconds: -0.04 },
+        movedLater: { piece: 71, by: 16 },
+      })
+      return whole.subarray(0, whole.length - 4)
+    },
+    printed: '0:03',
+    frames: 71,
+    seconds: 2.84,
+  },
+  {
+    name: 'Matroska with a second cluster of sound that starts inside the first, 1 to 4.4',
+    bytes: () => {
+      const soundFrom = (firstAt: number, count: number) =>
+        Array.from({ length: count }, (_, index) => ({ at: firstAt + index * 125, samples: 6000 }))
+      return timedMkv({
+        ticksPerSecond: 1000,
+        defaultFrameNanoseconds: 40_000_000,
+        soundRate: 48_000,
+        clusters: [[...steady(125, 40), ...soundFrom(0, 10)].sort((a, b) => a.at - b.at), soundFrom(1000, 32)],
+      })
+    },
+    trim: kept(1, 4.4),
+    onEdges: kept(1, 4.4),
+    printed: '0:03',
+    frames: 85,
+    seconds: 3.4,
+  },
 ]
 
 describe('the card prints the length of the video made (VH-270)', () => {

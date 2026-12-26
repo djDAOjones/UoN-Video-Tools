@@ -52,6 +52,8 @@ export interface KeptContent {
 
 /** The most frames H.264 or HEVC lets be stored before one that is shown ahead of them. */
 const MOST_FRAMES_REORDERED = 16
+/** How many packets are looked for at the end of the kept picture: one, and as many as can be stored late behind it. */
+const FEW_PACKETS = MOST_FRAMES_REORDERED + 1
 
 const MICROSECONDS_PER_SECOND = 1_000_000
 
@@ -147,7 +149,7 @@ async function walkPackets(
       if (++pastTheCut > MOST_FRAMES_REORDERED) break
       continue
     }
-    beforeTheLastFew = [...beforeTheLastFew, ...sinceKept].slice(-MOST_FRAMES_REORDERED)
+    beforeTheLastFew = [...beforeTheLastFew, ...sinceKept].slice(-FEW_PACKETS)
     sinceKept = []
     if (last === null || frame.timestampSeconds >= last.timestampSeconds) last = frame
   }
@@ -203,6 +205,20 @@ export async function keptPicture(
     )
   const walked = await walk(true)
   return walked && !(await haveArrived(sink, walked)) ? walk(false) : walked
+}
+
+/**
+ * Which packet a read of the kept sound starts at, or `null` for none.
+ *
+ * It can change: Matroska clusters can overlap, and Mediabunny looks first
+ * among those it has read, so a second read of the same part can start in
+ * another cluster than the first (1.55.2, `matroska-demuxer.ts`). The encode's
+ * is never its first, so where this has changed after the analysis pass the
+ * sound is to be counted again.
+ */
+export async function soundReadFrom(track: InputAudioTrack, range: KeptRange): Promise<number | null> {
+  const packet = await new EncodedPacketSink(track).getKeyPacket(range.startSeconds, { verifyKeyPackets: true })
+  return packet?.sequenceNumber ?? null
 }
 
 /** Sound as the analysis pass gives it, in seconds, back in the whole samples it counted. */

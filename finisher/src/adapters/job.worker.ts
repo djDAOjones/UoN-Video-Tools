@@ -72,7 +72,7 @@ import {
 } from '../config/thresholds'
 import { KEPT_EDGE_TOLERANCE_SECONDS, KEPT_RANGE_LIMITS } from '../config/trim'
 import { analyseOutputAudio, analyseSourceAudio } from './audio-plan'
-import { keptContent, lengthToMake, type KeptContent } from './length-to-make'
+import { keptContent, lengthToMake, soundReadFrom, type KeptContent } from './length-to-make'
 import { cardTellsMade } from '../core/ends-early'
 import { JobFailureError, classifyFailure, failureReasonFor, type FailureCode } from '../core/failure'
 import { runPipeline } from './pipeline'
@@ -657,6 +657,7 @@ async function handlePreflight(
       const pictureTrack = await audioInput.getPrimaryVideoTrack()
       const soundRange =
         keptRange && pictureTrack ? await keptRangeOnFrames(pictureTrack, keptRange) : keptRange
+      const firstReadFrom = audioTrack && soundRange ? await soundReadFrom(audioTrack, soundRange) : null
       const analysisStartedAt = performance.now()
       const measured = audioTrack ? await analyseSourceAudio(audioTrack, signal, soundRange) : null
       // Too little sound in the part kept to level is no sound (VH-185), the
@@ -693,7 +694,12 @@ async function handlePreflight(
       // the sound the pass above gave out, and the picture's own packets, read
       // after the pass's timing, which prices only the sound.
       if (pictureTrack) {
-        toMake = await keptContent(pictureTrack, audioTrack, soundRange, analysis?.durationSeconds ?? null, signal)
+        let givenOutSeconds = analysis?.durationSeconds ?? null
+        if (analysis && audioTrack && soundRange && (await soundReadFrom(audioTrack, soundRange)) !== firstReadFrom) {
+          const again = await analyseSourceAudio(audioTrack, signal, soundRange)
+          if (!('silent' in again)) givenOutSeconds = again.durationSeconds
+        }
+        toMake = await keptContent(pictureTrack, audioTrack, soundRange, givenOutSeconds, signal)
       }
     }
     // `analyseSourceAudio` stops at the next sample rather than throwing, so

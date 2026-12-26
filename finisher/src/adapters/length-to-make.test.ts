@@ -99,6 +99,11 @@ describe('the last frame of picture kept', () => {
       kept(0, 3.52),
     ],
     [
+      'a file cut short in a frame stored sixteen places late',
+      () => cutBy(timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(88, 40) }, movedLater: { piece: 71, by: 16 } }), 1),
+      null,
+    ],
+    [
       'one-frame Matroska clusters that overlap before the cut',
       () =>
         timedMkv({
