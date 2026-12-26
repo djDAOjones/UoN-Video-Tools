@@ -5,6 +5,13 @@ import type { Page } from '@playwright/test'
 import type { FrameRect, GraphicStyle } from '../../shared/brand/graphic-style'
 
 type Rgba = readonly [number, number, number, number]
+export interface LogoReading extends FrameRect {
+  readonly white: Rgba
+  readonly behind: Rgba
+  readonly whiteApart: number
+  readonly behindApart: number
+  readonly least: number
+}
 export interface FrameReading {
   readonly about: number
   readonly most: number
@@ -18,6 +25,7 @@ export interface FrameReading {
   readonly rowColours: readonly (readonly (readonly [Rgba, number])[])[]
   readonly words: number
   readonly apart: number
+  readonly logo?: LogoReading
 }
 export interface FileReading {
   readonly width: number
@@ -26,6 +34,7 @@ export interface FileReading {
   readonly codec?: string | null
   readonly packets?: number
   readonly seconds?: number
+  readonly baselinesPx?: readonly number[]
   readonly frames: Readonly<Record<string, FrameReading>>
 }
 export interface ReadingPlaces {
@@ -34,9 +43,12 @@ export interface ReadingPlaces {
   readonly about: number
   readonly endTolerance: number
   readonly middleTolerance: number
+  readonly logo?: { readonly box: FrameRect; readonly cover: ArrayLike<number>; readonly belowRed: number }
 }
 export function readFrame(pixels: ArrayLike<number>, width: number, rows: readonly ArrayLike<number>[], places: ReadingPlaces): FrameReading
 export function toleranceOf(isVideo: boolean): { readonly endTolerance: number; readonly middleTolerance: number }
 export function leastContrast(bar: Rgba, word: Rgba): number
-export function fileFaults(file: FileReading, want: { readonly width: number; readonly height: number; readonly isVideo: boolean }, style: Pick<GraphicStyle, 'colours' | 'timing'>): string[]
-export function graphicProblems(fresh: () => Promise<{ page: Page; done: () => Promise<void> }>): Promise<string[]>
+export function fileFaults(file: FileReading, want: { readonly width: number; readonly height: number; readonly isVideo: boolean }, style: Pick<GraphicStyle, 'id' | 'colours' | 'timing' | 'logo'>): string[]
+export function placeRows(inks: readonly { readonly abovePx: number; readonly belowPx: number }[], style: { readonly baselinesPx: readonly (readonly number[])[]; readonly clearInkPx: number }): number[]
+export function withoutLatin(fontFamily: string): string
+export function graphicProblems(fresh: () => Promise<{ page: Page; done: () => Promise<void> }>, pack: string, brands?: URL): Promise<string[]>

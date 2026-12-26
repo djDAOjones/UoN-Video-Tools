@@ -25,7 +25,7 @@ const VIDEO: FileReading = {
   frames: { first: frame(0), rising: frame(121), held: frame(242), falling: frame(122), last: frame(0) },
 }
 const STILL: FileReading = { ...UHD, frames: { held: { ...frame(242), about: 0 } } }
-const video = (changed: Partial<FileReading>) => fileFaults({ ...VIDEO, ...changed }, { ...UHD, isVideo: true }, STYLE)
+const video = (changed: Partial<FileReading>, style = STYLE) => fileFaults({ ...VIDEO, ...changed }, { ...UHD, isVideo: true }, style)
 const videoFrame = (name: string, changed: Partial<FrameReading>) => video({ frames: { ...VIDEO.frames, [name]: { ...frame(242), ...changed } } })
 
 it('passes the files as they are made', () => {
@@ -72,15 +72,18 @@ it('fails words under 7:1 by the colours decoded, though the bar is within its t
   expect(leastContrast([22, 22, 22, 242], WHITE)).toBeGreaterThan(9)
   // Codex's case: words a shade off white, over a bar at its tolerance's edge.
   expect(videoFrame('held', { bar: [22, 22, 22, 232], barColours: [[[22, 22, 22, 232], 1000]], word: [249, 249, 249, 255], rowWords: [WHITE, [249, 249, 249, 255]] })).toEqual([expect.stringContaining('at 6.76:1')])
-  // Pale in every frame, so its colour is the same held and fading, and the contrast alone is wrong.
-  const pale = video({
-    frames: Object.fromEntries(
-      Object.entries(VIDEO.frames).map(([name, read]) => {
-        const bar = [60, 60, 60, name === 'held' ? 232 : read.bar[3]] as const
-        return [name, { ...read, bar, barColours: [[bar, 1000]] as const }]
-      }),
-    ),
-  })
+  // Pale in every frame, and in the style, so its colour is the same held and fading, and the contrast alone is wrong.
+  const pale = video(
+    {
+      frames: Object.fromEntries(
+        Object.entries(VIDEO.frames).map(([name, read]) => {
+          const bar = [60, 60, 60, name === 'held' ? 232 : read.bar[3]] as const
+          return [name, { ...read, bar, barColours: [[bar, 1000]] as const }]
+        }),
+      ),
+    },
+    { ...STYLE, colours: { ...STYLE.colours, bar: '#3c3c3c' } },
+  )
   expect(pale).toEqual([expect.stringContaining('under 7:1')])
 })
 
