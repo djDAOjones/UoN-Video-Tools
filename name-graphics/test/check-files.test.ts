@@ -208,6 +208,7 @@ it('fails a held bar or words in another colour than the style’s, and takes a 
 describe('a style with its pack’s logo (VNG-7)', () => {
   const own = PACK_STYLES.find(({ id }) => id === 'blueBar')
   if (own?.logo === undefined) throw new Error('no pack has the style blueBar, with its logo')
+  const { bar: BAR, logo } = own
   const BLUE = [16, 38, 59] as const
   const LOGO: LogoReading = { white: WHITE, behind: [...BLUE, 255], whiteApart: 0, behindApart: 0, besideApart: 0, least: 255, leftPx: 145, topPx: 114, widthPx: 258, heightPx: 348 }
   /** A frame as decoded, this much of the graphic shown. */
@@ -289,7 +290,6 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     // name standing in as upright strokes.
     const SCALE = 1 / 4
     const SMALL = { width: UHD.width * SCALE, height: UHD.height * SCALE }
-    const { bar: BAR, logo } = own
     const AT = { left: logo.box.leftPx * SCALE, top: BAR.topPx * SCALE, size: logo.box.widthPx * SCALE, width: BAR.widthPx * SCALE }
     const TOWER = { left: 36, top: 28, right: 100, bottom: 115 }
     const isTower = (x: number, y: number) => x >= TOWER.left && x < TOWER.right && y >= TOWER.top && y < TOWER.bottom
