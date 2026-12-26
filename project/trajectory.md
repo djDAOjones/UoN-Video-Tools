@@ -43,6 +43,7 @@
 - UVT-42 — the page kit's dialog, the browser's own, and its problem report, every line shown before it goes, by the person's email app or a copy; and an error kept by its kind and place alone, so no typed word reaches a report but the message (2026-12-25) — see decisions
 - UVT-53 — the audit's root mends and the Finisher's two deferrals: the shared trim allows for rounding, a dialog's tall control shows its whole focus outline, the packs' reader refuses a name it cannot read, and the root's import and commit checks close the ways round them that Codex found (2026-12-25) — see decisions
 - UVT-56 — a progress bar's fill is measured against its track in every pack, and the University pack's dark scheme, at 2.24:1 there, mended to 3.36:1 by a darker quiet border (2026-12-25) — see decisions
+- UVT-54 — the accessibility helper, in its four copies, fails a page whose links, buttons and choices never let Tab go and looks at the focus of each radio option the arrows reach; Escape in a help tip leaves its dialog open; three pages made up to fool the new checks pass them, on the owner's word, each a wish (2026-12-26) — see decisions
 
 ## The shared translation register — the owner's word of 2026-11-26
 

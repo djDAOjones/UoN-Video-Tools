@@ -34,6 +34,13 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-26 — UVT-54 — It lands on the owner's word, three made-up pages weaker than before, each a wish
+
+**Decision:** UVT-54 lands as built at cda7c5c3, on the owner's words of 25 and 26 December (PLAN-47, PLAN-48): three pages Codex made up, which the checks before it refuse, now pass, and each is a wish, UVT-54.6 to UVT-54.8. No page of these tools is known to do what they do. Because he chose three real gaps closed over three pages written to fool the test.
+**Rationale:** *Weaker.* In Chromium the Tab walk misses a trap set by a custom element that disarms itself when it is copied. In WebKit on a Mac the help tip's check misses two pages whose script gives focus as the "?" is pressed and throws it away at once: to the button with its `aria-controls` off for that moment, or to another control. No file here defines a custom element, and the kit's help tip is on no tool's page, only on the page kit's own gallery. *Gained.* The walk fails a page whose links, buttons and choices never let Tab go; it looks at the focus of each radio option the arrows reach, not of Tab's stop alone; and Escape in a help tip no longer closes the dialog round it. *His words.* PLAN-47's yes covers the first two pages; PLAN-48's covers the third and any further page made up to fool this test, each a wish. A miss a real page of these tools would meet is not covered, and goes to him. *As it lands.* No code or test has changed since cda7c5c3, which GitHub run 51810956562 passed; `main` had changed none of the item's eight files, the four copies of the helper are still one blob, 336ce322, and no new caller of the walk or of the tip's check had landed. The cases are in `LEAD-2/codex-answer-landing-22.md` and `codex-answer-landing-44.md` in the lane folder. Three false alarms of Codex's tenth answer, working pages the new checks refuse, are wishes UVT-54.9 to UVT-54.11. Digest rule applied: wcag-2.2-aaa, 2.1.2 and 2.4.7.
+**Supersedes:** 2026-12-25 — UVT-54 — Built, and parked for the owner: what is left would weaken a check
+**Deferred:** none
+
 ## 2026-12-26 — PLAN-48 — His three answers of 26 December: a wider allowance on UVT-54, VNG-7's stage 5 before the pause, and the lobby link saved
 
 **Decision:** At 01:30 in the questions chat: on UVT-54, "Allow this kind (Recommended)"; on VNG-7's stage 5, "Yes, before the pause (Recommended)"; on saving the wish UVT-11.5, "Yes, save it (Recommended)". The first widens PLAN-47's limit of two cases on UVT-54, and changes nothing else in it. Because these are his words.

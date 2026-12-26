@@ -17,13 +17,31 @@ Codex read everything landed since its audit as one change (7fce1de1..97150be8) 
 
 ## Now
 
-Updated: 2026-12-25
+Updated: 2026-12-26
 
-Next step: the owner's word; then, if the word is to land, a fresh builder writes the close on the branch lane/UVT-54.
+Next step: None.
 
-Open question: for the owner, one of three: land it with the remaining cases as wishes, keep it parked, or have every case closed.
+Open question: None.
 
 ## Context and sources
 
 - Codex's cross-lane read of 25 December, kept in the lane folder outside the repository as LEAD-2/codex-answer-landing-10.md; its line numbers are those it read
 - finding 1 is not wish UVT-50.5's two cases: those are a script that undoes a radio's choice (a lone enabled option, or as Tab leaves the group); finding 1 is a group that cancels Tab, so the walk never leaves its first stop
+
+## Notes
+
+- 2026-12-26 — The owner's word of 25 December, 23:34, whole (decisions, PLAN-47), still in force. He was asked:
+
+  > An improvement to the shared accessibility test (UVT-54) is built but on hold for you. It closes two gaps where a real fault passes unnoticed: a page that traps the Tab key, and a missing focus ring on one option in a group. It also stops Escape in a help tip closing the whole dialog. The catch: Codex found two oddly scripted pages that today's test refuses and the new one would pass. Strictly, that weakens a test, so it's your call. Shall it go in?
+
+  He was told of the choice he took: "Yes, put it in (Recommended)": "You gain checks for faults that could really happen. The two odd cases go on the wish list. Codex wrote both pages itself to try to fool the test. The lead recommends this too." His answer:
+
+  > Yes, put it in (Recommended)
+
+- 2026-12-26 — The owner's word of 26 December, 01:30, whole (decisions, PLAN-48), still in force. He was asked:
+
+  > The improved accessibility test for help "?" buttons (UVT-54): last night you allowed it in although it misses two odd made-up pages that today's test catches. Codex has now written a third. In Safari on a Mac, clicking the "?" makes the page jump to another box and straight off again before the tip opens. None of our real pages do this. The new test closes three real gaps, but it's on hold because your yes covered only the first two. What should happen?
+
+  He was told of the choice he took: "Allow this kind (Recommended)": "The new test goes in. This page, and any more that Codex invents just to fool this test, go on the wish list. A miss that affects a real page of ours would still come back to you." His answer:
+
+  > Allow this kind (Recommended)
