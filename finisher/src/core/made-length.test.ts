@@ -24,7 +24,7 @@ function afterCard(
   last: readonly [timestampSeconds: number, durationSeconds: number],
   rate: number,
   { originSeconds = 0, delaySeconds = 0 } = {},
-): number | null {
+): number {
   const card = titleCardSpan(rate)
   return pictureLengthSeconds(
     { timestampSeconds: last[0], durationSeconds: last[1] },
@@ -70,11 +70,10 @@ describe('how long the picture runs', () => {
     expect(wrong).toEqual([])
   })
 
-  it('has none where the last frame was over before the part kept', () => {
-    expect(afterCard([2.96, 0.04], 25, { originSeconds: 5 })).toBeNull()
-    expect(afterCard([4.96, 0.04], 25, { originSeconds: 5 })).toBeNull()
-    // One still showing at the cut is the part kept's first.
+  it('holds a last frame from before the content at its start, for its own length', () => {
     expect(afterCard([4.98, 0.04], 25, { originSeconds: 5 })).toBe(1 / 25)
+    expect(afterCard([2.96, 0.04], 25, { originSeconds: 5 })).toBe(1 / 25)
+    expect(afterCard([3, 4], 25, { originSeconds: 8 })).toBe(4)
   })
 })
 
@@ -93,14 +92,22 @@ describe('where the picture is placed from', () => {
 })
 
 describe('the length made', () => {
+  /** Sound at 48 kHz after a card of five seconds. */
+  const sound = (offsetSeconds: number, samples: number): number =>
+    soundLengthSeconds({ samples, sampleRate: 48_000 }, offsetSeconds, 5, 48_000)
+
   it('is the longer of the picture and the sound, from where the content starts', () => {
-    expect(madeLengthSeconds(3.2, soundLengthSeconds(0, 168_960, 48_000))).toBe(3.52)
-    expect(madeLengthSeconds(3.2, soundLengthSeconds(0.5, 144_000, 48_000))).toBe(3.5)
-    expect(madeLengthSeconds(6, soundLengthSeconds(0, 144_000, 48_000))).toBe(6)
+    expect(madeLengthSeconds(3.2, sound(0, 168_960))).toBe(3.52)
+    expect(madeLengthSeconds(3.2, sound(0.5, 144_000))).toBe(3.5)
+    expect(madeLengthSeconds(6, sound(0, 144_000))).toBe(6)
   })
 
   it('counts the sound in samples, so that 0.2 s and 3.3 s are 3.5 s', () => {
-    expect(soundLengthSeconds(10.2 - 10, 158_400, 48_000)).toBe(3.5)
+    expect(sound(10.2 - 10, 158_400)).toBe(3.5)
+  })
+
+  it('ends the sound on the file’s next whole sample, as the resampler does', () => {
+    expect(sound(0.25 - 0.000015, 156_000)).toBe(3.5)
   })
 
   it('is the one there is', () => {

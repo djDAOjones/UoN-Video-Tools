@@ -266,16 +266,19 @@ export function timedMp4(options: {
   readonly picture: TimedPicture
   readonly sound?: TimedSound
   readonly soundLast?: true
+  /** The picture's last two frames stored the other way about; the index still says which is which. */
+  readonly lastTwoSwapped?: true
 }): Uint8Array {
   const tracks = [pictureTrack(options.picture), ...(options.sound ? [soundTrack(options.sound)] : [])]
   const stored = tracks
-    .flatMap((track, index) => track.pieces.map((piece) => ({ ...piece, index })))
+    .flatMap((track, index) => track.pieces.map((piece, order) => ({ ...piece, index, order })))
     .sort((a, b) => (options.soundLast ? a.index - b.index : 0) || a.seconds - b.seconds || a.index - b.index)
+  if (options.lastTwoSwapped) stored.push(...stored.splice(-2).reverse())
   const moov = (dataAt: number): Uint8Array => {
     const offsets: number[][] = tracks.map(() => [])
     let at = dataAt
-    for (const { index, bytes } of stored) {
-      offsets[index]!.push(at)
+    for (const { index, order, bytes } of stored) {
+      offsets[index]![order] = at
       at += bytes.length
     }
     return box(

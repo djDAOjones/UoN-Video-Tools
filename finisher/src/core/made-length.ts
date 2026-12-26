@@ -68,22 +68,19 @@ export function cardFrameSeconds(
  * falls in, always for one at least (1.55.2, `media-source.ts`). So the last
  * frame alone says where the picture ends. The arithmetic is written as it is
  * there, on the times the encode gives, since a place is lost or kept by the
- * last digit of a sum.
+ * last digit of a sum. A last frame over before the content starts is moved to
+ * its start and held for its own length like any other, so it counts as such.
  *
  * @param last - The last frame of the source the file is given.
  * @param lastCardFrameSeconds - Where the title card's last frame was put, or
  *   `null` with no card: its place is the card's, whatever falls in it next.
- * @returns `null` where that frame was over before the content starts: a part
- *   kept with no picture of its own is given the frame before it.
  */
 export function pictureLengthSeconds(
   last: SourceFrame,
   placement: PicturePlacement,
   frameRate: number,
   lastCardFrameSeconds: number | null,
-): number | null {
-  const startsBefore = last.timestampSeconds < placement.originSeconds
-  if (startsBefore && last.timestampSeconds + last.durationSeconds <= placement.originSeconds) return null
+): number {
   const placeOf = (seconds: number): number => Math.floor(seconds * frameRate)
   const shownFrom = placedSeconds(last.timestampSeconds, placement)
   const endPlace = Math.max(placeOf(shownFrom) + 1, placeOf(shownFrom + last.durationSeconds))
@@ -95,18 +92,31 @@ export function pictureLengthSeconds(
   return (endPlace - startPlace) / frameRate
 }
 
+/** The sound given out, the silence that fills a hole included. */
+export interface GivenSound {
+  /**
+   * Every sample given out: never where the last block says it ends, since
+   * blocks that overlap are given out end to end.
+   */
+  readonly samples: number
+  readonly sampleRate: number
+}
+
 /**
  * How long the sound runs in the file, from where the content starts: how late
- * it joins, and the sound given out. Counted in samples and divided once: the
- * file starts the sound on a whole sample, and two lengths added as seconds
- * can fall a rounding short of a half second that the samples reach.
- *
- * @param givenOutSamples - Every sample given out, the silence that fills a
- *   hole included: never where the last block says it ends, since blocks that
- *   overlap are given out end to end.
+ * it joins, and the sound given out, to the file's own whole sample. The end
+ * is rounded up, as Mediabunny's resampler does with every sound it is given
+ * (1.55.2, `resample.ts`), on times that count from the file's start.
  */
-export function soundLengthSeconds(audioOffsetSeconds: number, givenOutSamples: number, sampleRate: number): number {
-  return (Math.round(audioOffsetSeconds * sampleRate) + givenOutSamples) / sampleRate
+export function soundLengthSeconds(
+  { samples, sampleRate }: GivenSound,
+  audioOffsetSeconds: number,
+  contentOffsetSeconds: number,
+  outputSampleRate: number,
+): number {
+  const endSeconds = contentOffsetSeconds + audioOffsetSeconds + samples / sampleRate
+  const endSample = Math.ceil(endSeconds * outputSampleRate)
+  return (endSample - Math.round(contentOffsetSeconds * outputSampleRate)) / outputSampleRate
 }
 
 /**

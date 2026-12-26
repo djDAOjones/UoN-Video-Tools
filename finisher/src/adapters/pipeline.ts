@@ -1009,7 +1009,12 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
           )
         : null,
       audioPlan
-        ? soundLengthSeconds(sourceTimeline.audioOffsetSeconds, soundFrames, audioPlan.sampleRate)
+        ? soundLengthSeconds(
+            { samples: soundFrames, sampleRate: audioPlan.sampleRate },
+            sourceTimeline.audioOffsetSeconds,
+            contentOffset,
+            OUTPUT_SAMPLE_RATE,
+          )
         : null,
     )
 

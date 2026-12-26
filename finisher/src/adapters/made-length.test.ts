@@ -631,6 +631,80 @@ const CASES: readonly Case[] = [
     frames: 87,
     seconds: 3.48,
   },
+  {
+    name: 'HEVC with its first key frame at the cut, a dropped frame before it, and 3.4 s of sound',
+    bytes: () =>
+      timedMp4({
+        picture: {
+          ticksPerSecond: 1000,
+          frames: framesFrom([0, ...steady(99, 40).map(({ at }) => at + 10)], 3970),
+          leading: 'skipped',
+          editSeconds: 3.48,
+        },
+        sound: { rate: 48_000, blocks: blocksOf(3.4, 48_000) },
+      }),
+    trim: kept(0, 3.49),
+    onEdges: kept(0, 3.49),
+    printed: '0:03',
+    frames: 0,
+    seconds: 3.4,
+  },
+  {
+    name: 'silent 25 fps cut short, its last two frames stored the other way about',
+    bytes: () => {
+      const whole = timedMp4({
+        picture: { ticksPerSecond: 1000, frames: framesFrom(steady(88, 40).map(({ at }) => at), 3490) },
+        lastTwoSwapped: true,
+      })
+      return whole.subarray(0, whole.length - 4)
+    },
+    printed: '0:03',
+    frames: 86,
+    seconds: 3.44,
+  },
+  {
+    name: 'a last frame four seconds long, over before the sound starts at 8 s, 0 to 11.4',
+    bytes: () =>
+      timedMp4({
+        picture: {
+          ticksPerSecond: 1000,
+          frames: framesFrom(steady(77, 40).map(({ at }) => at), 76 * 40 + 4000),
+          editSeconds: -0.04,
+        },
+        sound: { rate: 48_000, blocks: blocksOf(4, 48_000), editSeconds: 8 },
+      }),
+    trim: kept(0, 11.4),
+    printed: '0:04',
+    frames: 100,
+    seconds: 4,
+  },
+  {
+    name: 'a last frame four seconds long, and too little sound after it, 0 to 8.2',
+    bytes: () =>
+      timedMp4({
+        picture: {
+          ticksPerSecond: 1000,
+          frames: framesFrom(steady(77, 40).map(({ at }) => at), 76 * 40 + 4000),
+          editSeconds: -0.04,
+        },
+        sound: { rate: 48_000, blocks: blocksOf(4, 48_000), editSeconds: 8 },
+      }),
+    trim: kept(0, 8.2),
+    printed: '0:04',
+    frames: 100,
+    seconds: 4,
+  },
+  {
+    name: '25 fps from 15 microseconds in, and 3.25 s of sound from 0.25 s',
+    bytes: () =>
+      timedMp4({
+        picture: { ticksPerSecond: 1_000_000, frames: steady(85, 40_000), editSeconds: 0.000015 },
+        sound: { rate: 48_000, blocks: blocksOf(3.25, 48_000), editSeconds: 0.25 },
+      }),
+    printed: '0:04',
+    frames: 85,
+    seconds: 3.5,
+  },
 ]
 
 describe('the card prints the length of the video made (VH-270)', () => {

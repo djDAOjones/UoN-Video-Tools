@@ -15,6 +15,7 @@
 
 import {
   EncodedPacketSink,
+  IsobmffInputFormat,
   VideoSampleSink,
   type EncodedPacket,
   type InputAudioTrack,
@@ -23,12 +24,14 @@ import {
 
 import type { KeptRange } from '../../../shared/core/media/kept-range'
 import { deriveSourceTimeline, type SourceTimeline } from '../../../shared/core/media/source-timeline'
+import { OUTPUT_SAMPLE_RATE } from '../config/presets'
 import {
   cardFrameSeconds,
   contentOriginSeconds,
   madeLengthSeconds,
   pictureLengthSeconds,
   soundLengthSeconds,
+  type GivenSound,
   type SourceFrame,
 } from '../core/made-length'
 import { titleCardSpan } from '../core/title-card-job'
@@ -45,7 +48,7 @@ export interface KeptContent {
   readonly isTrimmed: boolean
   readonly timeline: SourceTimeline
   /** The sound to be given out, in samples, or `null` for a silent job. */
-  readonly sound: { readonly samples: number; readonly sampleRate: number } | null
+  readonly sound: GivenSound | null
 }
 
 /** The most frames H.264 or HEVC lets be stored before one that is shown ahead of them. */
@@ -76,9 +79,28 @@ function decodedFrame(packet: EncodedPacket, ticksPerSecond: number): SourceFram
   return { timestampSeconds: onTick(start), durationSeconds: onTick(wholeMicroseconds(packet.duration)) }
 }
 
-/** What a walk of the packets found: the kept picture, and the packet stored just before its last frame. */
-interface Walked extends KeptPicture {
-  readonly beforeLast: EncodedPacket | null
+const BOX_HEAD_BYTES = 8
+const LONG_BOX_HEAD_BYTES = 16
+
+/**
+ * Whether an MP4 or QuickTime file stops before its own boxes do, so that a
+ * packet its index names may not be in it. The last packet's own bytes will
+ * not say: a file need not store its packets in order. A box that gives no
+ * length, or bytes that are no box, count as cut: the walk is then slower and
+ * still right.
+ */
+async function isCutShort(file: Blob, signal: AbortSignal | undefined): Promise<boolean> {
+  let at = 0
+  while (at + BOX_HEAD_BYTES <= file.size) {
+    if (signal?.aborted) return true
+    const head = new DataView(await file.slice(at, at + LONG_BOX_HEAD_BYTES).arrayBuffer())
+    // A length of one says that the length itself follows, in eight bytes.
+    const isLong = head.getUint32(0) === 1 && head.byteLength === LONG_BOX_HEAD_BYTES
+    const length = isLong ? Number(head.getBigUint64(BOX_HEAD_BYTES)) : head.getUint32(0)
+    if (length < BOX_HEAD_BYTES) return true
+    at += length
+  }
+  return at !== file.size
 }
 
 /**
@@ -86,20 +108,17 @@ interface Walked extends KeptPicture {
  * come can be shown before the cut. `null` when none is kept, or on a cancel.
  */
 async function walkPackets(
-  sink: EncodedPacketSink,
-  key: EncodedPacket,
+  packets: AsyncIterable<EncodedPacket>,
+  key: SourceFrame,
   ticksPerSecond: number,
   endSeconds: number,
-  metadataOnly: boolean,
   signal: AbortSignal | undefined,
-): Promise<Walked | null> {
-  let first = decodedFrame(key, ticksPerSecond)
+): Promise<KeptPicture | null> {
+  let first = key
   let last: SourceFrame | null = null
-  let beforeLast: EncodedPacket | null = null
-  let before: EncodedPacket | null = null
   let walked = 0
   let pastTheCut = 0
-  for await (const packet of sink.packets(key, undefined, { metadataOnly })) {
+  for await (const packet of packets) {
     if (signal?.aborted) return null
     const frame = decodedFrame(packet, ticksPerSecond)
     if (walked++ <= MOST_FRAMES_REORDERED && frame.timestampSeconds < first.timestampSeconds) first = frame
@@ -107,68 +126,87 @@ async function walkPackets(
       if (++pastTheCut > MOST_FRAMES_REORDERED) break
     } else if (last === null || frame.timestampSeconds >= last.timestampSeconds) {
       last = frame
-      beforeLast = before
     }
-    before = packet
   }
-  return last && { first, last, beforeLast }
+  return last && { first, last }
 }
 
-/** The first frame the decoder gives for the whole track, or `null` where it gives none. */
-async function firstDecoded(track: InputVideoTrack): Promise<SourceFrame | null> {
-  try {
-    for await (const sample of new VideoSampleSink(track).samples()) {
-      const frame = { timestampSeconds: sample.timestamp, durationSeconds: sample.duration }
-      sample.close()
-      return frame
-    }
-  } catch {
-    // A picture this browser cannot decode: pre-flight says so itself, and there is no job to count.
+/**
+ * The picture as the decoder itself gives it: its first frame, and its last
+ * where `toTheEnd` asks for it. `null` where it gives none.
+ */
+async function decodedPicture(
+  track: InputVideoTrack,
+  range: KeptRange | null,
+  toTheEnd: boolean,
+): Promise<KeptPicture | null> {
+  const sink = new VideoSampleSink(track)
+  let picture: KeptPicture | null = null
+  for await (const sample of range ? sink.samples(range.startSeconds, range.endSeconds) : sink.samples()) {
+    const last = { timestampSeconds: sample.timestamp, durationSeconds: sample.duration }
+    sample.close()
+    picture = { first: picture?.first ?? last, last }
+    if (!toTheEnd) break
   }
-  return null
+  return picture
 }
 
 /**
  * The frames the encode's picture starts and ends on, or `null` when it will
  * be given none.
  *
- * The index is walked first, and one read says whether the last frame's bytes
- * are in the file. Where they are not, the file was cut short inside the part
- * kept: the walk is made again with the bytes, and ends at the first missing.
+ * The index alone is walked, unless the file was cut short: then the packets
+ * are read with their bytes, and the walk ends at the first that is missing,
+ * as the encode's read does. A Matroska file has no index of its frames, so
+ * its walk finds only those that arrived.
  *
+ * @param file - The file `track` is read from.
  * @param range - The part kept on frame edges, as the pipeline places it;
  *   `null` for the whole file.
  * @param signal - Stops the read part-way; the caller says the cancellation.
  */
 export async function keptPicture(
   track: InputVideoTrack,
+  file: Blob,
   range: KeptRange | null,
   signal?: AbortSignal,
 ): Promise<KeptPicture | null> {
   const ticksPerSecond = await track.getTimeResolution()
   const sink = new EncodedPacketSink(track)
   // Where the encode's own read starts: the key packet the in-point falls in, or the track's first.
-  const key =
+  const keyPacket =
     (range ? await sink.getKeyPacket(range.startSeconds, { verifyKeyPackets: true }) : null) ??
     (await sink.getFirstKeyPacket({ verifyKeyPackets: true }))
-  if (!key) return null
-  const endSeconds = range?.endSeconds ?? Number.POSITIVE_INFINITY
+  if (!keyPacket) return null
+  const key = decodedFrame(keyPacket, ticksPerSecond)
+  const isIndexed = (await track.input.getFormat()) instanceof IsobmffInputFormat
+  const metadataOnly = !isIndexed || !(await isCutShort(file, signal))
+  const walked = await walkPackets(
+    sink.packets(keyPacket, undefined, { metadataOnly }),
+    key,
+    ticksPerSecond,
+    range?.endSeconds ?? Number.POSITIVE_INFINITY,
+    signal,
+  )
+  if (!walked || walked.first.timestampSeconds >= key.timestampSeconds) return walked
 
-  let walked = await walkPackets(sink, key, ticksPerSecond, endSeconds, true, signal)
-  if (walked?.beforeLast && !(await sink.getNextPacket(walked.beforeLast))) {
-    walked = await walkPackets(sink, key, ticksPerSecond, endSeconds, false, signal)
-  }
-  if (!walked) return null
   // A frame stored after the first key and shown before it may be decoded or
-  // dropped, by what it was made from: only the decoder says. A trim's origin
-  // is the cut, whatever its first frame.
-  const isLed = range === null && walked.first.timestampSeconds < decodedFrame(key, ticksPerSecond).timestampSeconds
-  const first = (isLed ? await firstDecoded(track) : null) ?? walked.first
-  return { first, last: walked.last }
+  // dropped, by what it was made from: only the decoder says. It matters where
+  // it would be the first, since a whole file is placed from that frame and a
+  // trim from its cut; or where nothing but such frames is kept.
+  const isAllLed = walked.last.timestampSeconds < key.timestampSeconds
+  if (range !== null && !isAllLed) return walked
+  try {
+    const decoded = await decodedPicture(track, range, isAllLed)
+    return decoded && (isAllLed ? decoded : { first: decoded.first, last: walked.last })
+  } catch {
+    // A picture this browser cannot decode: pre-flight says so itself, and there is no job to count.
+    return walked
+  }
 }
 
 /** Sound as the analysis pass gives it, in seconds, back in the whole samples it counted. */
-async function samplesOf(track: InputAudioTrack, seconds: number): Promise<KeptContent['sound']> {
+async function samplesOf(track: InputAudioTrack, seconds: number): Promise<GivenSound> {
   const sampleRate = await track.getSampleRate()
   return { samples: Math.round(seconds * sampleRate), sampleRate }
 }
@@ -177,12 +215,14 @@ async function samplesOf(track: InputAudioTrack, seconds: number): Promise<KeptC
  * What the job will be fed, read as the pipeline places it: on the same range
  * and from the same origin.
  *
+ * @param file - The file both tracks are read from.
  * @param audioTrack - The source's sound, even where the job leaves it out:
  *   where it starts still counts towards the origin, as it does in the encode.
  * @param soundSeconds - The sound the analysis pass gave out, or `null` when
  *   the job will be a silent one.
  */
 export async function keptContent(
+  file: Blob,
   pictureTrack: InputVideoTrack,
   audioTrack: InputAudioTrack | null,
   range: KeptRange | null,
@@ -190,7 +230,7 @@ export async function keptContent(
   signal?: AbortSignal,
 ): Promise<KeptContent> {
   return {
-    picture: await keptPicture(pictureTrack, range, signal),
+    picture: await keptPicture(pictureTrack, file, range, signal),
     isTrimmed: range !== null,
     timeline: deriveSourceTimeline(
       await pictureTrack.getFirstTimestamp(),
@@ -230,6 +270,7 @@ export function lengthToMake(
         frameRate,
         cardFrameSeconds(card.frames - 1, frameRate, 0, videoDelaySeconds),
       ),
-    sound && soundLengthSeconds(timeline.audioOffsetSeconds, sound.samples, sound.sampleRate),
+    sound &&
+      soundLengthSeconds(sound, timeline.audioOffsetSeconds, card.durationSeconds, OUTPUT_SAMPLE_RATE),
   )
 }

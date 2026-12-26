@@ -19,10 +19,11 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-async function pictureOf(bytes: Uint8Array): Promise<InputVideoTrack> {
-  const track = await openInput(new Blob([bytes.slice()])).getPrimaryVideoTrack()
+async function pictureOf(bytes: Uint8Array): Promise<{ track: InputVideoTrack; file: Blob }> {
+  const file = new Blob([bytes.slice()])
+  const track = await openInput(file).getPrimaryVideoTrack()
   if (!track) throw new Error('no picture')
-  return track
+  return { track, file }
 }
 
 /** The last frame the encode's read yields. */
@@ -65,6 +66,11 @@ describe('the last frame of picture kept', () => {
       kept(0, 0.133333333),
     ],
     [
+      'a file cut short whose last two frames are stored the other way about',
+      () => cutBy(timedMp4({ picture: { ticksPerSecond: 25_000, frames: steady(100, 1000) }, lastTwoSwapped: true }), 1),
+      null,
+    ],
+    [
       'one-frame Matroska clusters that overlap before the cut',
       () =>
         timedMkv({
@@ -80,47 +86,59 @@ describe('the last frame of picture kept', () => {
       kept(300_000, 300_003),
     ],
   ])('is the one the encode is given: %s', async (_, bytes, range) => {
-    const track = await pictureOf(bytes())
+    const { track, file } = await pictureOf(bytes())
     const decoded = await lastDecoded(track, range)
     expect(decoded).not.toBeNull()
-    expect((await keptPicture(track, range))?.last).toEqual(decoded)
+    expect((await keptPicture(track, file, range))?.last).toEqual(decoded)
   })
 
   it('starts on the first frame the encode is given, before zero where the file says so', async () => {
-    const track = await pictureOf(
+    const { track, file } = await pictureOf(
       timedMp4({ picture: { ticksPerSecond: 25_000, frames: steady(88, 1000), editSeconds: -0.04 } }),
     )
-    expect((await keptPicture(track, null))?.first.timestampSeconds).toBe(-0.04)
+    expect((await keptPicture(track, file, null))?.first.timestampSeconds).toBe(-0.04)
   })
 
   it.each([
     ['decodable', 0],
     ['skipped', 0.04],
   ] as const)('starts where the decoder does when a %s frame is stored after the key frame', async (leading, seconds) => {
-    const track = await pictureOf(timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(88, 40), leading } }))
-    expect((await keptPicture(track, null))?.first.timestampSeconds).toBe(seconds)
+    const { track, file } = await pictureOf(timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(88, 40), leading } }))
+    expect((await keptPicture(track, file, null))?.first.timestampSeconds).toBe(seconds)
   })
 
   it('is none where the first true key frame starts at the cut', async () => {
-    const track = await pictureOf(timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(100, 40), onlyKey: 88 } }))
+    const { track, file } = await pictureOf(timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(100, 40), onlyKey: 88 } }))
     const range = kept(0, 3.52)
     expect(await lastDecoded(track, range)).toBeNull()
-    expect(await keptPicture(track, range)).toBeNull()
+    expect(await keptPicture(track, file, range)).toBeNull()
+  })
+
+  it.each([
+    ['decodable', 3.48],
+    ['skipped', null],
+  ] as const)('keeps a %s frame stored after a key frame at the cut only as the decoder does', async (leading, seconds) => {
+    const { track, file } = await pictureOf(
+      timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(88, 40), leading, editSeconds: 3.48 } }),
+    )
+    const range = kept(0, 3.52)
+    expect((await lastDecoded(track, range))?.timestampSeconds ?? null).toBe(seconds)
+    expect((await keptPicture(track, file, range))?.last.timestampSeconds ?? null).toBe(seconds)
   })
 
   it('stops reading a file cut short when the check is cancelled', async () => {
-    const track = await pictureOf(cutBy(plain(), 30))
-    expect(await keptPicture(track, null, AbortSignal.abort())).toBeNull()
+    const { track, file } = await pictureOf(cutBy(plain(), 30))
+    expect(await keptPicture(track, file, null, AbortSignal.abort())).toBeNull()
   })
 
   it.each([
     ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15', 3.466666],
     ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 3.4666667],
   ])('times a frame as the browser’s decoder gives it back: %s', async (userAgent, seconds) => {
-    const track = await pictureOf(
+    const { track, file } = await pictureOf(
       timedMp4({ picture: { ticksPerSecond: 10_000_000, frames: framesAt(30, 105, 10_000_000) } }),
     )
     vi.stubGlobal('navigator', { userAgent })
-    expect((await keptPicture(track, null))?.last.timestampSeconds).toBe(seconds)
+    expect((await keptPicture(track, file, null))?.last.timestampSeconds).toBe(seconds)
   })
 })
