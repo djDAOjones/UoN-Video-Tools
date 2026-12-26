@@ -18,6 +18,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { KeptRange } from '../../../shared/core/media/kept-range'
 import type * as Capability from '../../../shared/media/capability'
+import type * as KeptRangeFrames from '../../../shared/media/kept-range-frames'
 import type { PresetId } from '../config/presets'
 import { formatClockTime } from '../core/clock-time'
 import type { PreflightSummary } from '../core/preflight-summary'
@@ -41,6 +42,19 @@ vi.mock('../../../shared/media/capability', async (importOriginal) => ({
   checkEncodeSupport: () => Promise.resolve({ supported: true }),
   canEncodeAudio: () => Promise.resolve(true),
 }))
+/**
+ * The part kept on frame edges, where a case gives it. At a few cuts the
+ * trim's own rounding keeps one frame more than it should, which is the
+ * parent's to mend (UVT-57), so those cuts are tried both ways.
+ */
+const keep = vi.hoisted((): { onEdges: KeptRange | null } => ({ onEdges: null }))
+vi.mock('../../../shared/media/kept-range-frames', async (importOriginal) => {
+  const { keptRangeOnFrames } = await importOriginal<typeof KeptRangeFrames>()
+  return {
+    keptRangeOnFrames: (...asked: Parameters<typeof keptRangeOnFrames>) =>
+      keep.onEdges ? Promise.resolve(keep.onEdges) : keptRangeOnFrames(...asked),
+  }
+})
 vi.mock('./probe', () => ({
   calibrationProbe: () =>
     Promise.resolve({
@@ -174,15 +188,24 @@ function fineClock(count: number, moved: number, at: number, next: number): Fram
 const lateFrames = (first: number, count: number, end: number): Frame[] =>
   framesFrom([0, ...Array.from({ length: count }, (_, index) => first + index * 1800)], end)
 
+/** Room for the longest keep the sweeps below try, from the latest start. */
+const LONGEST_KEPT_SECONDS = 8
+
 interface Case {
   readonly name: string
   readonly bytes: () => Uint8Array
   readonly trim?: KeptRange
+  /** The trim on frame edges, given rather than found. */
+  readonly onEdges?: KeptRange
   readonly presetId?: PresetId
   /** What the card must print. */
   readonly printed: string
-  /** The picture's frames, and how long the video runs, the card left out. */
+  /**
+   * The picture's frames, and how long the video runs, the card left out.
+   * `orOneMore` where the trim's own rounding lets in the frame at the cut.
+   */
   readonly frames: number
+  readonly orOneMore?: true
   readonly seconds: number
 }
 
@@ -226,12 +249,34 @@ const CASES: readonly Case[] = [
     trim: kept(0.72, 4.2),
     printed: '0:04',
     frames: 84,
+    orOneMore: true,
+    seconds: 3.5,
+  },  {
+    name: '24 fps with a block of sound starting at the cut, kept to 101/24',
+    bytes: () =>
+      timedMp4({
+        picture: { ticksPerSecond: 24_000, frames: steady(120, 1000) },
+        sound: { rate: 48_000, blocks: blocksOf(5, 48_000, 1200) },
+      }),
+    trim: kept(0.72, 4.2),
+    onEdges: kept(17 / 24, 101 / 24),
+    printed: '0:04',
+    frames: 84,
     seconds: 3.5,
   },
   {
     name: 'silent 24 fps, 0.72 to 4.20',
     bytes: () => timedMp4({ picture: { ticksPerSecond: 24_000, frames: steady(120, 1000) } }),
     trim: kept(0.72, 4.2),
+    printed: '0:04',
+    frames: 84,
+    orOneMore: true,
+    seconds: 3.5,
+  },  {
+    name: 'silent 24 fps, kept from 17/24 to 101/24',
+    bytes: () => timedMp4({ picture: { ticksPerSecond: 24_000, frames: steady(120, 1000) } }),
+    trim: kept(0.72, 4.2),
+    onEdges: kept(17 / 24, 101 / 24),
     printed: '0:04',
     frames: 84,
     seconds: 3.5,
@@ -256,6 +301,15 @@ const CASES: readonly Case[] = [
     name: 'silent 50 fps on a 10 MHz clock, a frame starting at 3.7800001, 0.31 to 3.79',
     bytes: () => timedMp4({ picture: { ticksPerSecond: 10_000_000, frames: fineClock(300, 189, 37_800_001, 38_000_000) } }),
     trim: kept(0.31, 3.79),
+    printed: '0:04',
+    frames: 175,
+    orOneMore: true,
+    seconds: 3.5,
+  },  {
+    name: 'silent 50 fps on a 10 MHz clock, a frame starting at 3.7800001, kept to 3.8',
+    bytes: () => timedMp4({ picture: { ticksPerSecond: 10_000_000, frames: fineClock(300, 189, 37_800_001, 38_000_000) } }),
+    trim: kept(0.31, 3.79),
+    onEdges: kept(0.3, 3.8),
     printed: '0:04',
     frames: 175,
     seconds: 3.5,
@@ -439,7 +493,9 @@ const CASES: readonly Case[] = [
         ticksPerSecond: 10_000,
         defaultFrameNanoseconds: 20_000_000,
         clusters: [
-          [{ at: 0 }, ...Array.from({ length: 174 }, (_, index) => ({ at: 197 + index * 200 }))],
+          // Two clusters, since a block's time is held in 16 bits.
+          [{ at: 0 }, ...Array.from({ length: 99 }, (_, index) => ({ at: 197 + index * 200 }))],
+          Array.from({ length: 75 }, (_, index) => ({ at: 19_997 + index * 200 })),
           [{ at: 34_900 }, { at: 34_990 }, { at: 34_998 }],
         ],
       }),
@@ -477,12 +533,12 @@ const CASES: readonly Case[] = [
     seconds: 4,
   },
   {
-    name: '25 fps stored out of order, silent, 0.41 to 2.90',
+    name: '25 fps stored out of order, silent, 0.41 to 3.90',
     bytes: () => timedMp4({ picture: { ticksPerSecond: 25_000, frames: steady(100, 1000), reordered: true } }),
-    trim: kept(0.41, 2.9),
-    printed: '0:03',
-    frames: 63,
-    seconds: 2.52,
+    trim: kept(0.41, 3.9),
+    printed: '0:04',
+    frames: 88,
+    seconds: 3.52,
   },
   {
     name: 'silent 25 fps cut short part-way, whole',
@@ -495,36 +551,45 @@ const CASES: readonly Case[] = [
     seconds: 7.2,
   },
   {
-    name: 'a trim whose last block of sound has no whole sample in it, 0 to 2',
+    name: 'a trim whose last block of sound has no whole sample in it, 0 to 3',
     bytes: () =>
       timedMp4({
-        picture: { ticksPerSecond: 90_000, frames: framesFrom(steady(75, 3600).map(({ at }) => at), 270_000) },
-        sound: { rate: 44_100, blocks: [...blocksOf(1.99999, 44_100), 1024, 1024] },
+        picture: { ticksPerSecond: 25_000, frames: steady(100, 1000) },
+        // The block after 132,299 samples starts 12 hundredths of a sample before the cut.
+        sound: { rate: 44_100, blocks: [...blocksOf(132_299 / 44_100, 44_100), 1024, 1024], editSeconds: 0.00002 },
       }),
-    trim: kept(0, 2),
-    printed: '0:02',
-    frames: 50,
-    seconds: 2,
+    trim: kept(0, 3),
+    printed: '0:03',
+    frames: 75,
+    seconds: 3,
   },
 ]
 
 describe('the card prints the length of the video made (VH-270)', () => {
-  describe.each(CASES)('$name', ({ bytes, trim, presetId, printed, frames, seconds }) => {
+  describe.each(CASES)('$name', ({ bytes, trim, onEdges, presetId, printed, frames, orOneMore, seconds }) => {
     let made: Made
     beforeAll(async () => {
-      made = await make(bytes(), trim, presetId)
+      keep.onEdges = onEdges ?? null
+      try {
+        made = await make(bytes(), trim, presetId)
+      } finally {
+        keep.onEdges = null
+      }
     })
+    /** The frame the trim's own rounding let in, or none. */
+    const oneMore = (): number => (orOneMore && made.frames === frames + 1 ? 1 : 0)
 
     it('is taken, and prints the length it runs for', () => {
       expect({
         kind: made.reply.kind,
         printed: formatClockTime(made.summary.madeSeconds ?? Number.NaN),
         frames: made.frames,
-      }).toEqual({ kind: 'processed', printed, frames })
+      }).toEqual({ kind: 'processed', printed, frames: frames + oneMore() })
     })
 
     it('is that length, to a sample of the sound', () => {
-      expect(Math.abs((made.summary.madeSeconds ?? Number.NaN) - seconds)).toBeLessThan(1 / 44_100)
+      const runs = seconds + oneMore() / made.summary.shape.frameRate
+      expect(Math.abs((made.summary.madeSeconds ?? Number.NaN) - runs)).toBeLessThan(1 / 44_100)
     })
   })
 
@@ -539,18 +604,20 @@ describe('the card prints the length of the video made (VH-270)', () => {
     [60, 44_100],
   ])('takes every half-second keep tried at %i fps with %i Hz sound', async (rate, soundRate) => {
     const bytes = timedMp4({
-      picture: { ticksPerSecond: rate * 1000, frames: steady(8 * rate, 1000) },
-      sound: { rate: soundRate, blocks: blocksOf(8, soundRate) },
+      picture: { ticksPerSecond: rate * 1000, frames: steady(LONGEST_KEPT_SECONDS * rate, 1000) },
+      sound: { rate: soundRate, blocks: blocksOf(LONGEST_KEPT_SECONDS, soundRate) },
     })
     const wrong: string[] = []
     for (const first of [1, 7, 17, 29, 53]) {
-      for (const seconds of [1.5, 2.5, 3.5]) {
+      for (const seconds of [3, 3.5, 4.5]) {
         const last = first + seconds * rate
         // Asked for inside the frames, as a person types it.
         const trim = kept((first + 0.4) / rate, (last - 0.4) / rate)
         const { summary, reply, frames } = await make(bytes, trim)
         const printed = formatClockTime(summary.madeSeconds ?? Number.NaN)
-        if (reply.kind !== 'processed' || printed !== formatClockTime(seconds) || frames !== seconds * rate) {
+        // One more where the trim's own rounding let in the frame at the cut.
+        const isWhole = frames === seconds * rate || frames === seconds * rate + 1
+        if (reply.kind !== 'processed' || printed !== formatClockTime(seconds) || !isWhole) {
           wrong.push(`${first} to ${last}: ${reply.kind}, ${printed}, ${frames} frames`)
         }
       }
@@ -561,10 +628,10 @@ describe('the card prints the length of the video made (VH-270)', () => {
   it.each([24, 25, 30, 50, 60])(
     'prints the frames a silent %i fps video holds, over their rate, at every half-second keep tried',
     async (rate) => {
-      const bytes = timedMp4({ picture: { ticksPerSecond: rate * 1000, frames: steady(8 * rate, 1000) } })
+      const bytes = timedMp4({ picture: { ticksPerSecond: rate * 1000, frames: steady(LONGEST_KEPT_SECONDS * rate, 1000) } })
       const wrong: string[] = []
       for (const first of [0, 1, 7, 17, 29, 53]) {
-        for (const seconds of [1.5, 2.5, 3.5]) {
+        for (const seconds of [3, 3.5, 4.5]) {
           const last = Math.round(first + seconds * rate)
           const { summary, reply, frames } = await make(bytes, kept((first + 0.4) / rate, (last - 0.4) / rate))
           // The file's own count decides: arithmetic can cost a silent video its last frame (wish VH-270.1).

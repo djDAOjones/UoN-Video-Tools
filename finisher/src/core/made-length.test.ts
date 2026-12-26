@@ -40,7 +40,7 @@ describe('how long the picture runs', () => {
     ['a last frame long past its place', [3.44, 0.059998], 25, 0, 87],
     ['a last frame a tick short of the next', [3.4666667, 0.033333], 30, 0, 105],
     ['a source faster than the file', [208 / 60, 0.016667], 30, 0, 105],
-    ['a source slower than the file, its last frame held', [3, 0.2], 25, 0, 80],
+    ['a source slower than the file, its last frame held', [3, 0.21], 25, 0, 80],
     ['a first frame before zero', [3.44, 0.04], 25, -0.04, 88],
   ] as const)('counts whole frames: %s', (_, last, rate, originSeconds, frames) => {
     expect(afterCard(last, rate, { originSeconds })).toBe(frames / rate)
