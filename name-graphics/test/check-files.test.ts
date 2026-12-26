@@ -268,7 +268,7 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     const small = (widthPx: number, isVideo: boolean) =>
       fileFaults(isVideo ? { ...VIDEO, ...HD, frames: framesWith(half(widthPx)) } : { ...HD, frames: { held: { ...shown(1, half(widthPx)), about: 0, apart: 0 } } }, { ...HD, isVideo }, own)
     expect([small(127, true), small(128, false)]).toEqual([[], []])
-    expect(small(126, true)).toEqual(['rising', 'held', 'falling'].map((name) => expect.stringMatching(new RegExp(`^shows 126 × 174 through its logo.* in its ${name} frame`))))
+    expect(small(126, true)).toEqual(['rising', 'held', 'falling'].map((name): unknown => expect.stringMatching(new RegExp(`^shows 126 × 174 through its logo.* in its ${name} frame`))))
     expect(small(127, false)).toEqual([expect.stringContaining('shows 127 × 174 through its logo')])
   })
 

@@ -498,7 +498,7 @@ export function placeRows(inks, { baselinesPx, clearInkPx, barHeightPx }) {
     floor = (placed[n] ?? 0) + belowPx
   }
   let ceiling = barHeightPx
-  for (const [n, { abovePx, belowPx }] of [...inks.entries()].toReversed()) {
+  for (const [n, { abovePx, belowPx }] of [...inks.entries()].reverse()) {
     placed[n] = Math.min(placed[n] ?? 0, 2 * Math.floor((ceiling - clearInkPx - belowPx) / 2))
     ceiling = (placed[n] ?? 0) - abovePx
   }
