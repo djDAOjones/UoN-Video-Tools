@@ -121,9 +121,10 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  * colour there with how many in a thousand have it, and the least opaque pixel of the whole bar; the words, the middle
  * value of each channel where the style puts their letters, and the same for each row by itself; each colour of each
  * row's letters with how many in a thousand of them have it; how many in a thousand of the bar's pixels are opaque white
- * there; and how many in a thousand of a row's letters read apart from that middle, in the row where the most do.
+ * there; how many in a thousand of a row's letters read apart from that middle, in the row where the most do; and where
+ * anything on the bar but the bar starts and ends across the native frame, null where nothing is.
  *
- * @typedef {{ about: number, most: number, faint: number, bar: Rgba, barApart: number, barColours: readonly (readonly [Rgba, number])[], barLeast: number, word: Rgba, rowWords: readonly Rgba[], rowColours: readonly (readonly (readonly [Rgba, number])[])[], words: number, apart: number, logo?: LogoReading }} FrameReading
+ * @typedef {{ about: number, most: number, faint: number, bar: Rgba, barApart: number, barColours: readonly (readonly [Rgba, number])[], barLeast: number, word: Rgba, rowWords: readonly Rgba[], rowColours: readonly (readonly (readonly [Rgba, number])[])[], words: number, apart: number, ink: readonly [number, number] | null, logo?: LogoReading }} FrameReading
  */
 /**
  * A file read back: its frame's size, where each row should be, down from the bar's top, and its frames by name; a
@@ -186,10 +187,10 @@ export function leastContrast(bar, word) {
  *
  * @param {FileReading} file the file
  * @param {{ width: number, height: number, isVideo: boolean }} want its frame's size, and whether it is the video
- * @param {Pick<GraphicStyle, 'id' | 'colours' | 'timing' | 'logo'>} style the style it was drawn in
+ * @param {Pick<GraphicStyle, 'id' | 'colours' | 'timing' | 'logo' | 'inkLeftPx' | 'inkRightPx'>} style the style it was drawn in
  * @returns {string[]} the faults, one line each
  */
-export function fileFaults(file, { width, height, isVideo }, { id, colours, timing, logo }) {
+export function fileFaults(file, { width, height, isVideo }, { id, colours, timing, logo, inkLeftPx, inkRightPx }) {
   /** @type {string[]} */
   const found = []
   if (file.width !== width || file.height !== height) found.push(`is ${file.width} × ${file.height}`)
@@ -200,7 +201,7 @@ export function fileFaults(file, { width, height, isVideo }, { id, colours, timi
   const names = Object.keys(file.frames)
   const wanted = isVideo ? Object.keys(framesOf(timing)) : ['held']
   if (names.join() !== wanted.join()) found.push(`was read at ${names.join()}, not ${wanted.join()}`)
-  for (const [name, { about, most, faint, bar, barApart, barColours, barLeast, word, rowWords, rowColours, words, apart, logo: square }] of Object.entries(file.frames)) {
+  for (const [name, { about, most, faint, bar, barApart, barColours, barLeast, word, rowWords, rowColours, words, apart, ink, logo: square }] of Object.entries(file.frames)) {
     const at = isVideo ? (framesOf(timing)[name] ?? 0) : null
     // A lossy encoder may hold a flat area a frame early or late, so a fading place may read as the frames either side.
     const near = at === null ? [1] : [at - 1, at, at + 1].map((n) => opacityAt(Math.min(count - 1, Math.max(0, n)), timing, FRAME_RATE))
@@ -247,6 +248,8 @@ export function fileFaults(file, { width, height, isVideo }, { id, colours, timi
       else if (/** @type {const} */ (['leftPx', 'topPx', 'widthPx', 'heightPx']).some((side) => Math.abs(square[side] - wanted[side] * scale) > SHOWN_THROUGH_TOLERANCE_PX * scale))
         found.push(`shows ${square.widthPx} × ${square.heightPx} through its logo, at ${square.leftPx}, ${square.topPx}, not ${wanted.widthPx * scale} × ${wanted.heightPx * scale} at ${wanted.leftPx * scale}, ${wanted.topPx * scale}`)
     }
+    // A still's ink is read to the pixel; a video's has ripples about it.
+    if (!isVideo && ink !== null && (ink[0] < inkLeftPx || ink[1] > inkRightPx)) found.push(`has ink from ${ink[0]} to ${ink[1]} px, not within ${inkLeftPx} to ${inkRightPx}`)
     if (words < 5) found.push(`shows its words, opaque white, on ${words} in a thousand of the bar`)
     // Its own check: a bar at the tolerance's edge would pass above and not here, or a part of one, or a row of words.
     // Each pixel of the bar counts by its own colour, against the row it does worst under.
@@ -378,7 +381,11 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   }
   // A letter over the bar is more opaque than it, never less, so a hole shows wherever it is.
   let barLeast = 255
-  for (let n = 0; n < barPixels; n += 1) barLeast = Math.min(barLeast, pixels[at(n) + 3] ?? 0)
+  let [inkFrom, inkTo] = [Infinity, -1]
+  for (let n = 0; n < barPixels; n += 1) {
+    barLeast = Math.min(barLeast, pixels[at(n) + 3] ?? 0)
+    if (own.some((value, channel) => Math.abs((pixels[at(n) + channel] ?? 0) - value) > middleTolerance)) [inkFrom, inkTo] = [Math.min(inkFrom, left + (n % barWidth)), Math.max(inkTo, left + (n % barWidth))]
+  }
   /** The logo's square, read where its white should be and where the colour behind it should show. @param {{ box: FrameRect, cover: ArrayLike<number>, below: number }} square @returns {LogoReading} */
   const readLogo = ({ box, cover, below }) => {
     const [boxLeft, boxTop, boxRight] = around(box, 0)
@@ -413,6 +420,7 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
     rowColours: letters.map(coloursIn),
     words: (white / barPixels) * 1000,
     apart: Math.max(...letters.map((row) => apartIn(row, word))),
+    ink: inkTo < 0 ? null : [inkFrom / scale, (inkTo + 1) / scale],
   }
 }
 

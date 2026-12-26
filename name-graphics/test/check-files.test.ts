@@ -16,7 +16,7 @@ const STYLE = first
 const UHD = { width: 3840, height: 2160 }
 const WHITE = [255, 255, 255, 255] as const
 /** A frame as decoded, the bar this opaque and the words as far shown as it is. */
-const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], barApart: 0, barColours: [[[22, 22, 22, alpha], 1000]], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], rowWords: [WHITE], rowColours: [[[WHITE, 1000]]], words: 20, apart: 7 })
+const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], barApart: 0, barColours: [[[22, 22, 22, alpha], 1000]], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], rowWords: [WHITE], rowColours: [[[WHITE, 1000]]], words: 20, apart: 7, ink: [1000, 2000] })
 const VIDEO: FileReading = {
   ...UHD,
   container: 'WebM',
@@ -251,6 +251,13 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     expect(tinted(EDGE, 15)).toEqual([])
     expect(tinted(EDGE, 80)).toEqual([expect.stringContaining('under 7:1 on 80.00 in a thousand of a row')])
     expect(tinted(DIM, 15)).toEqual([expect.stringContaining('on its bar\'s own colour')])
+  })
+
+  it('fails a still whose ink passes its bounds, 12 px from the square and 5% from the right', () => {
+    const inked = (from: number, to: number) => fileFaults({ ...STILL, frames: { held: { ...shown(1), about: 0, ink: [from, to] } } }, { ...UHD, isVideo: false }, own)
+    expect(inked(780, 3648)).toEqual([])
+    expect(inked(779, 2000)).toEqual([expect.stringContaining('has ink from 779 to 2000')])
+    expect(inked(900, 3649)).toEqual([expect.stringContaining('has ink from 900 to 3649')])
   })
 
   it('fails a file read without its square, and a square no one has given bounds for', () => {

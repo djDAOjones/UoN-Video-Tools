@@ -25,6 +25,7 @@ export interface FrameReading {
   readonly rowColours: readonly (readonly (readonly [Rgba, number])[])[]
   readonly words: number
   readonly apart: number
+  readonly ink: readonly [number, number] | null
   readonly logo?: LogoReading
 }
 export interface FileReading {
@@ -49,7 +50,7 @@ export interface ReadingPlaces {
 export function readFrame(pixels: ArrayLike<number>, width: number, rows: readonly ArrayLike<number>[], places: ReadingPlaces): FrameReading
 export function toleranceOf(isVideo: boolean): { readonly endTolerance: number; readonly middleTolerance: number }
 export function leastContrast(bar: Rgba, word: Rgba): number
-export function fileFaults(file: FileReading, want: { readonly width: number; readonly height: number; readonly isVideo: boolean }, style: Pick<GraphicStyle, 'id' | 'colours' | 'timing' | 'logo'>): string[]
+export function fileFaults(file: FileReading, want: { readonly width: number; readonly height: number; readonly isVideo: boolean }, style: Pick<GraphicStyle, 'id' | 'colours' | 'timing' | 'logo' | 'inkLeftPx' | 'inkRightPx'>): string[]
 export function placeRows(inks: readonly { readonly abovePx: number; readonly belowPx: number }[], style: { readonly baselinesPx: readonly (readonly number[])[]; readonly clearInkPx: number }): number[]
 export function withoutLatin(fontFamily: string): string
 export function graphicProblems(fresh: () => Promise<{ page: Page; done: () => Promise<void> }>, pack: string, brands?: URL): Promise<string[]>
