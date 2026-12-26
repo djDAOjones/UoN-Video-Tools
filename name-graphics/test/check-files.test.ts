@@ -285,6 +285,20 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     expect(greys([[250, 44], [249, 1], [248, 4], [255, 2351]])).toEqual([expect.stringContaining('under 7:1 on 20.42 in a thousand of a row')])
   })
 
+  // And of its sixth: the bar of the 4K Dark bar, one pixel in a thousand of it thin, and the same with one pixel fewer.
+  it('allows one in a thousand of the bar to the pixel', () => {
+    const thin = (count: number, of: number) => {
+      const barColours = [[[22, 22, 22, 242], ((of - count) / of) * 1000], [[22, 22, 22, 230], (count / of) * 1000]] as const
+      return fileFaults({ ...VIDEO, frames: { ...FRAMES, held: { ...shown(1), barColours } } }, { ...UHD, isVideo: true }, own)
+    }
+    expect(leastContrast([22, 22, 22, 230], WHITE)).toBeLessThan(7)
+    expect(thin(1900, 1_900_000)).toEqual([])
+    expect(thin(1900, 1_899_999)).toEqual([expect.stringContaining('has words at 6.76:1')])
+    // The largest area there is, a whole frame at 3840 × 2160 less what makes a thousandth of it fall just under a whole pixel.
+    expect(thin(8294, 8_294_000)).toEqual([])
+    expect(thin(8294, 8_293_999)).toEqual([expect.stringContaining('has words at 6.76:1')])
+  })
+
   // Codex's case of its recheck, 2026-12-26: the middle of each channel, together, is a colour the bar nowhere has.
   it('passes a bar of three colours each over 7:1, though the middle of their channels is under', () => {
     const parts = [[16, 40, 52, 234], [20, 38, 60, 234], [20, 40, 60, 242]] as const

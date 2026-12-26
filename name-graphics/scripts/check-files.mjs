@@ -197,12 +197,13 @@ const leastOf = (bar, word) => {
 }
 /**
  * Whether shares added up, each in a thousand, are more than a limit. The same shares can add up to a hair more or less by
- * their order, so a hair is no more: one pixel of the largest area read here is half a thousandth of one in a thousand.
+ * their order, so a hair is no more. The least that is truly more than a whole limit is one part in as many as there are
+ * pixels, over 1e-7 in a whole frame at 3840 × 2160, and 300,000 shares added up round by under 1e-9.
  *
  * @param {number} sum
  * @param {number} limit
  */
-const isOver = (sum, limit) => sum - limit > 1e-6
+const isOver = (sum, limit) => sum - limit > 1e-8
 /** The least of many numbers, too many to be a call's arguments. @param {readonly number[]} numbers */
 const leastIn = (numbers) => numbers.reduce((least, one) => Math.min(least, one), Infinity)
 
