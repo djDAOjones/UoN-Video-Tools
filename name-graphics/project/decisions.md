@@ -26,6 +26,13 @@
 **Supersedes:** none
 **Deferred:** none
 
+## 2026-12-25 — VNG-24 — Closed: spaces inside var() stay refused, on the owner's word
+
+**Decision:** VNG-24 is closed: stage 1, finding 3, is on `main`, and finding 7 is not needed, so the theme test's reader goes on refusing `var( --x )`. Because the owner chose "Keep refusing it": the parent's decision of 2026-12-25, PLAN-47.
+**Rationale:** His question and answer are written there, once. This settles the choice the stage 1 entry of this date left to him; that entry's other lines stand. The branch `lane/VNG-24-2` (3fc0a5bc), which holds the wider reader, is kept and never lands: he was not asked about deleting it. Nothing is deleted here. No code and no test changes.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — VNG-24 — Stage 1: the checks that only narrow; finding 7 waits for the owner
 
 **Decision:** The file check holds every pixel of a row's letters to 7:1 on the bar by its own colour (finding 3), and the theme test refuses more wrong colours than it did. Its colour reader is unchanged: it still refuses `var( --x )` with spaces. Because following them, finding 7, would pass in that spelling a wrong pair no test measures, which `main` refuses there by accident, and weakening a test is the owner's alone to allow.
