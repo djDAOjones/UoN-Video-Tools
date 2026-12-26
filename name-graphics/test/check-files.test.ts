@@ -253,6 +253,16 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     expect(tinted(DIM, 15)).toEqual([expect.stringContaining('on its bar\'s own colour')])
   })
 
+  it('takes a tower 2 px out at either size in a video, and 1 px out in the smaller still', () => {
+    const HD = { width: 1920, height: 1080 }
+    const half = (widthPx: number) => ({ leftPx: 73, topPx: 57, widthPx, heightPx: 174 })
+    const small = (widthPx: number, isVideo: boolean) =>
+      fileFaults(isVideo ? { ...VIDEO, ...HD, frames: { ...FRAMES, held: shown(1, half(widthPx)) } } : { ...HD, frames: { held: { ...shown(1, half(widthPx)), about: 0 } } }, { ...HD, isVideo }, own)
+    expect([small(127, true), small(128, false)]).toEqual([[], []])
+    expect(small(126, true)).toEqual([expect.stringContaining('shows 126 × 174 through its logo')])
+    expect(small(127, false)).toEqual([expect.stringContaining('shows 127 × 174 through its logo')])
+  })
+
   it('fails a still whose ink passes its bounds, 12 px from the square and 5% from the right', () => {
     const inked = (from: number, to: number) => fileFaults({ ...STILL, frames: { held: { ...shown(1), about: 0, ink: [from, to] } } }, { ...UHD, isVideo: false }, own)
     expect(inked(780, 3648)).toEqual([])

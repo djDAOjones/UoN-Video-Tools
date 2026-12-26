@@ -56,7 +56,9 @@ const LIGHT_OF_VIDEO = [0.2126, 0.7152, 0.0722]
 const BEHIND_BELOW_RED = 100
 /**
  * What shows through each logo's square, by its style: its bounds in the square at 3840 × 2160, by VNG-7's criteria, read
- * from the owner's own template and not from the pack's file; and how far from them it may read.
+ * from the owner's own template and not from the pack's file; and how far from them it may read: that far in a still,
+ * halved with the rest at the smaller size, and that many of its own pixels in a video, which blurs the thinnest tips
+ * (127 across where the still has 128, at 1920 × 1080).
  *
  * @type {Readonly<Record<string, { leftPx: number, topPx: number, widthPx: number, heightPx: number } | undefined>>}
  */
@@ -244,8 +246,9 @@ export function fileFaults(file, { width, height, isVideo }, { id, colours, timi
       if (now && wanted && !isColour(now, channelsOf(wanted), isVideo ? HELD_COLOUR_TOLERANCE : middleTolerance)) found.push(`has the ${what} at ${now.slice(0, 3).join(', ')}, not ${wanted}`)
     if (square !== undefined) {
       const [scale, wanted] = [width / OUTPUT_SIZES.uhd.width, SHOWN_THROUGH_PX[id]]
+      const within = SHOWN_THROUGH_TOLERANCE_PX * (isVideo ? 1 : scale)
       if (wanted === undefined) found.push(`has a logo's square whose bounds nothing here gives for ${id}`)
-      else if (/** @type {const} */ (['leftPx', 'topPx', 'widthPx', 'heightPx']).some((side) => Math.abs(square[side] - wanted[side] * scale) > SHOWN_THROUGH_TOLERANCE_PX * scale))
+      else if (/** @type {const} */ (['leftPx', 'topPx', 'widthPx', 'heightPx']).some((side) => Math.abs(square[side] - wanted[side] * scale) > within))
         found.push(`shows ${square.widthPx} × ${square.heightPx} through its logo, at ${square.leftPx}, ${square.topPx}, not ${wanted.widthPx * scale} × ${wanted.heightPx * scale} at ${wanted.leftPx * scale}, ${wanted.topPx * scale}`)
     }
     // A still's ink is read to the pixel; a video's has ripples about it.
