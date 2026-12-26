@@ -18,7 +18,7 @@ const UHD = { width: 3840, height: 2160 }
 const PACK_STYLES = Object.values(import.meta.glob<readonly GraphicStyle[]>('../../shared/brand/*/styles.ts', { eager: true, import: 'OWN_STYLES' })).flat()
 const WHITE = [255, 255, 255, 255] as const
 /** A frame as decoded, the bar this opaque and the words as far shown as it is. */
-const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, stray: 0, bar: [22, 22, 22, alpha], barApart: 0, barColours: [[[22, 22, 22, alpha], 1000]], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], rowWords: [WHITE], rowColours: [[[WHITE, 1000]]], words: 20, apart: 7, mixApart: 0, ink: [1000, 2000] })
+const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, stray: 0, bar: [22, 22, 22, alpha], barApart: 0, barColours: [[[22, 22, 22, alpha], 1000]], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], rowColours: [[[WHITE, 1000]]], words: 20, apart: 7, mixApart: 0, ink: [1000, 2000] })
 const VIDEO: FileReading = {
   ...UHD,
   container: 'WebM',
@@ -74,7 +74,7 @@ it('fails a still whose bar is two steps out, and one with a ground', () => {
 it('fails words under 7:1 by the colours decoded, though the bar is within its tolerance', () => {
   expect(leastContrast([22, 22, 22, 242], WHITE)).toBeGreaterThan(9)
   // Codex's case: words a shade off white, over a bar at its tolerance's edge.
-  expect(videoFrame('held', { bar: [22, 22, 22, 232], barColours: [[[22, 22, 22, 232], 1000]], word: [249, 249, 249, 255], rowWords: [WHITE, [249, 249, 249, 255]] })).toEqual([expect.stringContaining('at 6.76:1')])
+  expect(videoFrame('held', { bar: [22, 22, 22, 232], barColours: [[[22, 22, 22, 232], 1000]], word: [249, 249, 249, 255], rowColours: [[[WHITE, 1000]], [[[249, 249, 249, 255], 1000]]] })).toEqual([expect.stringContaining('at 6.76:1')])
   // Pale in every frame, and in the style, so its colour is the same held and fading, and the contrast alone is wrong.
   const pale = video(
     {
@@ -211,7 +211,7 @@ describe('a style with its pack’s logo (VNG-7)', () => {
   if (own?.logo === undefined) throw new Error('no pack has the style blueBar, with its logo')
   const { bar: BAR, logo } = own
   const BLUE = [16, 38, 59] as const
-  const LOGO: LogoReading = { white: WHITE, behind: [...BLUE, 255], whiteApart: 0, behindApart: 0, besideApart: 0, mixApart: 0, least: 255, leftPx: 145, topPx: 114, widthPx: 258, heightPx: 348 }
+  const LOGO: LogoReading = { white: WHITE, behind: [...BLUE, 255], whiteApart: 0, behindApart: 0, besideApart: 0, mixApart: 0, seeThrough: 0, least: 255, leftPx: 145, topPx: 114, widthPx: 258, heightPx: 348 }
   /** A frame as decoded, this much of the graphic shown. */
   const shown = (share: number, logo: Partial<LogoReading> = {}): FrameReading => {
     const [whole, bar] = [Math.round(255 * share), [...BLUE, Math.round(242 * share)] as const]
@@ -264,14 +264,13 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     expect(tinted(DIM, 1.1)).toEqual([expect.stringContaining('on most of its bar on 1.10')])
   })
 
-  // Codex's cases of its second recheck, 2026-12-26.
-  it('reads a row’s own colour, though the middle of its channels is none it has', () => {
-    const TINTS = [[255, 252, 248, 255], [248, 255, 248, 255], [248, 252, 255, 255]] as const
-    const place = { leftPx: 0, topPx: 0, widthPx: 30, heightPx: 2 }
-    const pixels = new Uint8ClampedArray(30 * 2 * 4)
-    for (let n = 0; n < 60; n += 1) pixels.set(n < 30 ? (TINTS[n % 3] ?? WHITE) : [...BLUE, 242], 4 * n)
-    const read = readFrame(pixels, 30, [Array.from({ length: 60 }, (_, n) => (n < 30 ? 255 : 0))], { bar: place, scale: 1, about: 0, ...toleranceOf(true) })
-    expect(TINTS).toContainEqual(read.rowWords[0])
+  // Codex's case of its third recheck, 2026-12-26: three tints over 7:1, and one pixel of 2,400 under it, on a few places of the bar.
+  it('judges a row as a whole by its letters’ own contrasts, not by one of them nor by a colour it has not', () => {
+    const row = (pale: number) => [[[255, 252, 250, 255], 800 / 2.4], [[250, 255, 250, 255], 800 / 2.4], [[250, 252, 255, 255], (800 - pale) / 2.4], [[250, 251, 250, 255], pale / 2.4]] as const
+    const held = (pale: number) => ({ ...shown(1), barColours: [[[...BLUE, 242], 998], [[...BLUE, 235], 2]] as const, rowColours: [row(pale)] })
+    const faulty = (pale: number) => fileFaults({ ...VIDEO, frames: { ...FRAMES, held: held(pale) } }, { ...UHD, isVideo: true }, own)
+    expect(faulty(1)).toEqual([])
+    expect(faulty(800)).toEqual([expect.stringContaining('has letters at 6.97:1')])
   })
 
   // Codex's case of its recheck, 2026-12-26: the middle of each channel, together, is a colour the bar nowhere has.
@@ -362,8 +361,9 @@ describe('a style with its pack’s logo (VNG-7)', () => {
       ['its tower\'s edge red', (x: number, y: number): Pixel | undefined => (isTower(x, y) && x < TOWER.left + 2 ? [160, 0, 0, 255] : undefined), 'of the colour behind apart'],
       ['a white stripe down the start of its bar', (x: number, y: number): Pixel | undefined => (x >= AT.size && x < AT.size + 4 && y >= 0 && y < AT.size ? LETTER : undefined), 'of its bar beside the logo\'s square'],
       // And of its recheck.
-      ['a part of its square a little see-through', (x: number, y: number): Pixel | undefined => (x >= 0 && x < 32 && y >= 0 && y < AT.size ? [255, 255, 255, 245] : undefined), 'of its logo\'s white and'],
-      ['a part of its square a little more see-through than the rest', (x: number, y: number): Pixel | undefined => (x >= 0 && x < AT.size && y >= 0 && y < AT.size ? (x < 32 ? [255, 255, 255, 245] : isTower(x, y) ? [...BLUE, 251] : isSoft(x, y) ? [136, 147, 157, 251] : [255, 255, 255, 251]) : undefined), 'of its logo\'s white and'],
+      ['a part of its square a little see-through', (x: number, y: number): Pixel | undefined => (x >= 0 && x < 32 && y >= 0 && y < AT.size ? [255, 255, 255, 245] : undefined), 'of its logo\'s square see-through'],
+      ['a part of its square a little more see-through than the rest', (x: number, y: number): Pixel | undefined => (x >= 0 && x < AT.size && y >= 0 && y < AT.size ? (x < 32 ? [255, 255, 255, 245] : isTower(x, y) ? [...BLUE, 251] : isSoft(x, y) ? [136, 147, 157, 251] : [255, 255, 255, 251]) : undefined), 'of its logo\'s square see-through'],
+      ['its tower\'s soft side a little see-through, and a line beside it', (x: number, y: number): Pixel | undefined => (isSoft(x, y) || (x === TOWER.left - 2 && isSoft(x + 1, y)) ? (isSoft(x, y) ? [136, 147, 157, 245] : [255, 255, 255, 245]) : undefined), 'of its logo\'s square see-through'],
       ['its bar thin enough beside its square to lose 7:1', (x: number, y: number): Pixel | undefined => (x >= AT.size + 2 && x < AT.size + 4 && y >= 0 && y < AT.size ? [...BLUE, 232] : undefined), 'under 7:1'],
       ['its bar begun higher', (x: number, y: number): Pixel | undefined => (x >= AT.size && y < 0 ? DARK : undefined), 'shows past its edge'],
       ['its tower\'s soft side green', (x: number, y: number): Pixel | undefined => (isSoft(x, y) ? [136, 255, 0, 255] : undefined), 'of its logo\'s, other than a mix'],

@@ -12,6 +12,7 @@ export interface LogoReading extends FrameRect {
   readonly behindApart: number
   readonly besideApart: number
   readonly mixApart: number
+  readonly seeThrough: number
   readonly least: number
 }
 export interface FrameReading {
@@ -24,7 +25,6 @@ export interface FrameReading {
   readonly barColours: readonly (readonly [Rgba, number])[]
   readonly barLeast: number
   readonly word: Rgba
-  readonly rowWords: readonly Rgba[]
   readonly rowColours: readonly (readonly (readonly [Rgba, number])[])[]
   readonly words: number
   readonly apart: number
