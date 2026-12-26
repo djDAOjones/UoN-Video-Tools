@@ -124,8 +124,9 @@ export default defineConfig(({ mode }) => {
       // The shared core's tests run here too, under this tool's build-time
       // values: Name Graphics depends on them (UVT-2).
       // `.test.tsx` runs wherever `.test.ts` does, so none is type-checked and
-      // never run (VNG-27, held by test/test-lists.test.ts). There is no page
-      // here all the same: what needs one is the browser's, in tests/a11y/.
+      // never run (VNG-27, held by test/test-lists.test.ts). A test is
+      // given no page here all the same: the interface's own checks are the
+      // browser's, in tests/a11y/.
       // The shared packs' tests run here for the same reason: their contrast,
       // their readers and each pack's own rules (VNG-17).
       include: ['test/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}', '../shared/core/**/*.test.{ts,tsx}', '../shared/brand/**/*.test.{ts,tsx}'],
