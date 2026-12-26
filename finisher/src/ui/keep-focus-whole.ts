@@ -41,7 +41,9 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
    */
   let seen: { above: number; below: number } | null = null
   /** Where the scroll stood when last answered for: null from a new focus, which the browser scrolls to, to its answer. */
-  let stood: number | null = null
+  let stood: { top: number; sizes: string } | null = null
+  /** Whether the person is turning a wheel, or swiping on a trackpad, over the dialogue. */
+  let isWheeling = false
   /** The pointers now pressed, by their IDs: a second finger let go frees nothing the first still holds. */
   const pressed = new Set<number>()
   let isWaiting = false
@@ -53,25 +55,37 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
     const top = dialog.getBoundingClientRect().top + dialog.clientTop
     seen = now && { above: now.box.top - top, below: top + dialog.clientHeight - now.box.bottom }
   }
+  /** Where the scroll stands, and the sizes a change of which is answered, as one text. */
+  const standing = (): { top: number; sizes: string } => ({
+    top: dialog.scrollTop,
+    sizes: [dialog, document.activeElement ?? dialog]
+      .map((element) => element.getBoundingClientRect())
+      .map(({ width, height }) => `${width} ${height}`)
+      .join(' '),
+  })
   /**
-   * Heeds a scroll the person has made. To fit new sizes the browser moves the scroll only as far as its new end, and
-   * this script notes where it leaves it, so a scroll anywhere else is the person's, whichever is told of first: where
-   * they leave the control is then where it was. Within a pixel it is the rounding of a scaled display.
+   * Heeds a scroll the person has made: where they leave the control is then where it was. This script notes where it
+   * leaves the scroll, so one found elsewhere is the browser's, made to fit new sizes, or the person's. As the window
+   * changes size (`ofWindow`) it is the browser's unless a wheel is turning: a window resized twice in one frame is
+   * fitted to a size nothing here is told of. Otherwise the browser's goes only to the new end, a pixel allowed for the rounding of a
+   * scaled display. It does not matter which is told of first, the size or the scroll.
    */
-  const heed = (): void => {
+  const heed = (ofWindow: boolean): void => {
     if (stood === null) return
-    const fitted = Math.min(stood, dialog.scrollHeight - dialog.clientHeight)
-    if (Math.abs(dialog.scrollTop - fitted) > 1) {
-      isNew = false
-      look()
-    } else if (fitted === stood) return
-    stood = dialog.scrollTop
+    const before = stood
+    stood = standing()
+    if (stood.top === before.top) return
+    const fitted = Math.min(before.top, dialog.scrollHeight - dialog.clientHeight)
+    if (ofWindow && !isWheeling) return
+    if (stood.sizes !== before.sizes && Math.abs(stood.top - fitted) <= 1) return
+    isNew = false
+    look()
   }
-  const settle = (): void => {
-    heed()
+  const settle = (ofWindow = false): void => {
+    heed(ofWindow)
     if (pressed.size > 0) {
       isWaiting = true
-      stood = dialog.scrollTop
+      stood = standing()
       return
     }
     isWaiting = false
@@ -86,29 +100,39 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
     }
     isNew = false
     look()
-    stood = dialog.scrollTop
+    stood = standing()
   }
 
   // An observer's first call comes in the frame it starts in, after the browser's own scroll and before the paint.
-  const sizes = new ResizeObserver(settle)
+  // The rest of the dialogue may change size alone, as the message box does when dragged with focus on a button. Nothing
+  // moves for that, but where it leaves the control is then where it was.
+  const sizes = new ResizeObserver((entries) => {
+    if (entries.some(({ target }) => target === dialog || target === current)) settle()
+    else if (!isWaiting) look()
+  })
   dialog.addEventListener('focusin', ({ target }) => {
     if (!(target instanceof Element) || target === current) return
     current = target
     isNew = true
     stood = null
+    isWheeling = false
     sizes.disconnect()
-    for (const watched of new Set([dialog, target])) sizes.observe(watched, { box: 'border-box' })
+    for (const watched of new Set([dialog, target, ...dialog.children])) sizes.observe(watched, { box: 'border-box' })
   })
   dialog.addEventListener('focusout', ({ target }) => {
     // As the window loses focus the control keeps its place in the page.
     if (document.activeElement !== target) current = null
   })
-  dialog.addEventListener('scroll', heed, { passive: true })
+  dialog.addEventListener('scroll', () => heed(false), { passive: true })
+  // Told of before the scroll and the sizes, and of a window put back to the size it had, which the observer is not.
+  window.addEventListener('resize', () => settle(true))
+  dialog.addEventListener('wheel', () => { isWheeling = true }, { passive: true })
+  dialog.addEventListener('scrollend', () => { isWheeling = false })
   const press = ({ buttons, pointerId }: PointerEvent): void => {
     // The main button, a finger or a pen; a press with another may open a menu and never be told as over.
     if ((buttons & 1) === 1) pressed.add(pointerId)
     else pressed.delete(pointerId)
-    if (pressed.size === 0 && isWaiting) requestAnimationFrame(settle)
+    if (pressed.size === 0 && isWaiting) requestAnimationFrame(() => settle())
   }
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const)
     window.addEventListener(type, press, { capture: true, passive: true })

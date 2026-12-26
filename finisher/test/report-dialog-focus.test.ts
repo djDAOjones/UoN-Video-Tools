@@ -196,15 +196,18 @@ describe('Report a problem in a short window (VH-269)', () => {
     expect((await resize(320, 300)).ring).toBeGreaterThanOrEqual(0)
   })
 
-  it.each([['the end', 10_000], ['the button’s own place', 0]])(
+  it.each([['the end', 10_000, 0], ['the end, a wheel turned there', 10_000, 200], ['the button’s own place', 0, 0]])(
     'keeps a button whole as both boxes above it shrink with the window, scrolled to %s',
-    async (_where, by) => {
+    async (_where, by, turn) => {
       await open(320, 274)
       await page.locator(MESSAGE).evaluate((message: HTMLElement) => (message.style.height = '400px'))
       await page.locator('details').evaluate((details: HTMLDetailsElement) => (details.open = true))
       for (let i = 0; i < 4; i += 1) await page.keyboard.press('Tab')
       await room()
       if (by > 0) await scrollTo(by)
+      // It scrolls nothing at the end, so the browser never says that it is over.
+      await page.mouse.move(160, 137)
+      if (turn > 0) await page.mouse.wheel(0, turn)
       const before = await room()
       expect(before.on).toBe('feedback-copy')
       expect(before.ring).toBeGreaterThanOrEqual(0)
@@ -348,15 +351,74 @@ describe('Report a problem in a short window (VH-269)', () => {
     expect(await scrolled()).toBe(to)
   })
 
+  it('keeps a button whole as the window is resized twice before the page is told', async () => {
+    await open(700, 241)
+    await page.locator('details').evaluate((details: HTMLDetailsElement) => (details.open = true))
+    for (let i = 0; i < 5; i += 1) await page.keyboard.press('Tab')
+    const before = await room()
+    expect(before.on).toBe('feedback-close')
+    expect(before.ring).toBeGreaterThanOrEqual(0)
+    for (let i = 0; i < 12; i += 1) {
+      const height = 200 + 7 * i
+      await Promise.all([page.setViewportSize({ width: 700, height: 520 }), page.setViewportSize({ width: 700, height })])
+      expect((await room()).ring, `${height}`).toBeGreaterThanOrEqual(0)
+      // And put back to the size it had, so that nothing in the page has changed size.
+      await Promise.all([page.setViewportSize({ width: 700, height: 520 }), page.setViewportSize({ width: 700, height })])
+      expect((await room()).ring, `${height} again`).toBeGreaterThanOrEqual(0)
+    }
+  })
+
+  it('keeps a button whole that came back into view as the message box was dragged smaller', async () => {
+    await open(700, 518)
+    await page.locator(MESSAGE).evaluate((message: HTMLElement) => (message.style.height = '300px'))
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press('Tab')
+    await room()
+    await scrollTo(0)
+    expect((await room()).ring).toBeLessThan(0)
+    const box = (await page.locator(MESSAGE).boundingBox())!
+    const [x, y] = [box.x + box.width - 4, box.y + box.height - 4]
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y - 200, { steps: 6 })
+    await page.mouse.up()
+    // The handle takes no focus, and nothing has scrolled.
+    const now = await room()
+    expect(now.on).toBe('feedback-copy')
+    expect(now.ring).toBeGreaterThanOrEqual(0)
+    expect(await scrolled()).toBe(0)
+    expect((await resize(700, 300)).ring).toBeGreaterThanOrEqual(0)
+  })
+
+  it('leaves the person’s turn of the wheel alone as the window changes size', async () => {
+    for (const height of [299, 280, 260, 240, 220, 200]) {
+      await open(320, 300)
+      expect((await room()).ring).toBeGreaterThanOrEqual(0)
+      const box = (await page.locator(MESSAGE).boundingBox())!
+      await page.mouse.move(box.x + 20, box.y - 20)
+      await Promise.all([page.mouse.wheel(0, -200), page.setViewportSize({ width: 320, height })])
+      await page.waitForFunction(() => document.querySelector('dialog')!.scrollTop === 0)
+      await room()
+      expect(await scrolled(), `${height}`).toBe(0)
+    }
+  })
+
   it('heeds a scroll the person makes a pixel at a time', async () => {
     await open(320, 300)
     await room()
-    for (let top = await scrolled(); top >= 0; top -= 1) {
-      await scrollTo(top)
-      await page.evaluate(() => new Promise((next) => requestAnimationFrame(next)))
+    const start = await scrolled()
+    const walk = async (from: number, to: number): Promise<void> => {
+      for (let top = from; top !== to; top += Math.sign(to - from)) {
+        await scrollTo(top + Math.sign(to - from))
+        await page.evaluate(() => new Promise((next) => requestAnimationFrame(next)))
+      }
     }
-    for (const height of [299, 260, 320]) await resize(320, height)
+    await walk(start, 0)
+    for (const height of [299, 260, 320, 300]) await resize(320, height)
     expect(await scrolled()).toBe(0)
+    // Back to where the ring is just whole, by the last pixel of all.
+    await walk(0, start)
+    expect((await room()).ring).toBeGreaterThanOrEqual(0)
+    expect((await resize(320, 162)).ring).toBeGreaterThanOrEqual(0)
   })
 
   it('is the dialog it was without the script, but for its two boxes', async () => {
