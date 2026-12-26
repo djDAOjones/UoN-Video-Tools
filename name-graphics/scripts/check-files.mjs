@@ -42,6 +42,12 @@ const BAR_APART_PER_THOUSAND = 1
 const HELD_COLOUR_TOLERANCE = 6
 /** How many in a thousand of a video's logo square may read apart from the rest of its white, or of the colour behind it: ripples along the logo's edges. A still's reads none. */
 const LOGO_APART_PER_THOUSAND = 30
+/**
+ * The share of red, green and blue in how light a video's pixel is (ITU-R BT.709). A video keeps every pixel's light and one
+ * colour to four pixels, so beside a coloured bar the edge of a white letter is tinted: there pixels are told apart by
+ * their light. A grey bar tints nothing, and a still keeps every colour, so in those each of the three is held.
+ */
+const LIGHT_OF_VIDEO = [0.2126, 0.7152, 0.0722]
 /** The red below which a pixel of a logo's square is the colour behind it and not the logo's white, as VNG-7's Notes count them. */
 const BEHIND_BELOW_RED = 100
 /**
@@ -123,10 +129,30 @@ const linear = (v) => (v / FULL <= 0.04045 ? v / FULL / 12.92 : ((v / FULL + 0.0
 const luminance = ([r = 0, g = 0, b = 0]) => 0.2126 * r + 0.7152 * g + 0.0722 * b
 /** A colour's red, green and blue. @param {string} colour `#rrggbb` */
 const channelsOf = (colour) => [1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16))
+/** Whether a colour is a grey. @param {string} colour */
+const isGrey = (colour) => new Set(channelsOf(colour)).size === 1
 /** Whether two colours are within so much of each other in red, green and blue. @param {readonly number[]} one @param {readonly number[]} other @param {number} tolerance */
 const isColour = (one, other, tolerance) => [0, 1, 2].every((channel) => Math.abs((one[channel] ?? 0) - (other[channel] ?? 0)) <= tolerance)
 /** Two luminances' contrast. @param {number} one @param {number} other */
 const contrast = (one, other) => (Math.max(one, other) + FLARE) / (Math.min(one, other) + FLARE)
+
+/**
+ * How light a colour is over a white picture and a black one, blended in sRGB values, as most editors do, and in linear
+ * light: four luminances.
+ *
+ * @param {Rgba} colour a colour as read back
+ * @returns {number[]} its luminance in each
+ */
+function lightsOf([r, g, b, a]) {
+  return [0, FULL].flatMap((under) => [
+    luminance([r, g, b].map((v) => linear((v * a + under * (FULL - a)) / FULL))),
+    luminance([r, g, b].map((v) => (linear(v) * a + linear(under) * (FULL - a)) / FULL)),
+  ])
+}
+/** The least contrast of two colours' luminances, each in the same four blends. @param {readonly number[]} bar @param {readonly number[]} word */
+const leastOf = (bar, word) => bar.reduce((least, light, n) => Math.min(least, contrast(word[n] ?? 0, light)), Infinity)
+/** The least of many numbers, too many to be a call's arguments. @param {readonly number[]} numbers */
+const leastIn = (numbers) => numbers.reduce((least, one) => Math.min(least, one), Infinity)
 
 /**
  * The least contrast of the words on the bar, both as decoded, over a white picture and a black one, blended in sRGB
@@ -137,12 +163,7 @@ const contrast = (one, other) => (Math.max(one, other) + FLARE) / (Math.min(one,
  * @returns {number} the ratio
  */
 export function leastContrast(bar, word) {
-  /** @type {((colour: Rgba, under: number) => number)[]} */
-  const blends = [
-    ([r, g, b, a], under) => luminance([r, g, b].map((v) => linear((v * a + under * (FULL - a)) / FULL))),
-    ([r, g, b, a], under) => luminance([r, g, b].map((v) => (linear(v) * a + linear(under) * (FULL - a)) / FULL)),
-  ]
-  return Math.min(...blends.flatMap((blend) => [0, FULL].map((under) => contrast(blend(word, under), blend(bar, under)))))
+  return leastOf(lightsOf(bar), lightsOf(word))
 }
 
 /**
@@ -214,16 +235,21 @@ export function fileFaults(file, { width, height, isVideo }, { id, colours, timi
     if (words < 5) found.push(`shows its words, opaque white, on ${words} in a thousand of the bar`)
     // Its own check: a bar at the tolerance's edge would pass above and not here, or a part of one, or a row of words.
     // Each pixel of the bar counts by its own colour, against the row it does worst under.
-    const contrasts = barColours.map(([colour, share]) => ({ share, ratio: Math.min(...rowWords.map((row) => leastContrast(colour, row))) }))
+    // Each colour's luminances are worked out once: a video of a coloured bar has thousands of colours, and every pair is asked.
+    const barLights = barColours.map(([colour, share]) => ({ share, lights: lightsOf(colour) }))
+    const rowLights = rowWords.map(lightsOf)
+    const contrasts = barLights.map(({ share, lights }) => ({ share, ratio: Math.min(...rowLights.map((row) => leastOf(lights, row))) }))
     const under = contrasts.reduce((sum, { share, ratio }) => sum + (ratio < CONTRAST_AAA ? share : 0), 0)
     const allowed = isVideo ? BAR_APART_PER_THOUSAND : 0
     // And each pixel of a row's letters by its own, since the row's middle colour hides one letter of another (VNG-24):
     // one is under where more of the bar than is allowed is too near it.
-    const lettersUnder = rowColours.map((row) => row.filter(([letter]) => barColours.reduce((sum, [colour, share]) => sum + (leastContrast(colour, letter) < CONTRAST_AAA ? share : 0), 0) > allowed))
-    const mostUnder = Math.max(...lettersUnder.map((row) => row.reduce((sum, [, share]) => sum + share, 0)))
-    if (under > allowed) found.push(`has words at ${Math.min(...contrasts.map(({ ratio }) => ratio)).toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${under.toFixed(2)} in a thousand of its bar`)
+    const lettersUnder = rowColours.map((row) =>
+      row.map(([letter, share]) => ({ share, lights: lightsOf(letter) })).filter(({ lights: letter }) => barLights.reduce((sum, { share, lights }) => sum + (leastOf(lights, letter) < CONTRAST_AAA ? share : 0), 0) > allowed),
+    )
+    const mostUnder = Math.max(...lettersUnder.map((row) => row.reduce((sum, { share }) => sum + share, 0)))
+    if (under > allowed) found.push(`has words at ${leastIn(contrasts.map(({ ratio }) => ratio)).toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${under.toFixed(2)} in a thousand of its bar`)
     else if (mostUnder > allowed) {
-      const least = Math.min(...lettersUnder.flat().flatMap(([letter]) => barColours.map(([colour]) => leastContrast(colour, letter))))
+      const least = leastIn(lettersUnder.flat().map(({ lights: letter }) => leastIn(barLights.map(({ lights }) => leastOf(lights, letter)))))
       found.push(`has letters at ${least.toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${mostUnder.toFixed(2)} in a thousand of a row's`)
     }
   }
@@ -256,10 +282,10 @@ function framesOf(timing) {
  * @param {ArrayLike<number>} pixels the whole frame, red, green, blue and alpha for each pixel, row by row
  * @param {number} width the frame's width in pixels
  * @param {readonly ArrayLike<number>[]} rows for each row of words, how much of each of the bar's pixels its letters should cover, 0 to 255
- * @param {{ bar: FrameRect, scale: number, about: number, endTolerance: number, middleTolerance: number, logo?: { box: FrameRect, cover: ArrayLike<number>, belowRed: number } }} on the bar in the native frame, the frame's scale to it, how far about the graphic it is not read, and the tolerances; and the logo's square, with how much of each of its pixels the logo's white should cover, 0 to 255, and the red under which one is not white
+ * @param {{ bar: FrameRect, scale: number, about: number, endTolerance: number, middleTolerance: number, light?: readonly number[], logo?: { box: FrameRect, cover: ArrayLike<number>, belowRed: number } }} on the bar in the native frame, the frame's scale to it, how far about the graphic it is not read, and the tolerances; the share of red, green and blue in how light a pixel is, where that and not each of the three tells one pixel from another; and the logo's square, with how much of each of its pixels the logo's white should cover, 0 to 255, and the red under which one is not white
  * @returns {FrameReading} what it holds
  */
-export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance, middleTolerance, logo }) {
+export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance, middleTolerance, light, logo }) {
   const height = pixels.length / 4 / width
   /** An area of the native frame in this one's pixels, cut at its edges: left, top, right and bottom. @param {FrameRect} area @param {number} out how far out from it @returns {[number, number, number, number]} */
   const around = ({ leftPx, topPx, widthPx, heightPx }, out) => [
@@ -304,8 +330,16 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   const letters = rows.map((row) => Array.from(row).flatMap((cover, n) => (cover === 255 ? [at(n)] : [])))
   const lettered = letters.flat()
   const word = middle(lettered)
+  /** What tells one pixel from another: its red, green and blue, or how light it is; then its alpha. @param {ArrayLike<number>} from @param {number} i */
+  const traits = (from, i) => {
+    const colour = [from[i] ?? 0, from[i + 1] ?? 0, from[i + 2] ?? 0]
+    return [...(light ? [colour.reduce((sum, value, channel) => sum + value * (light[channel] ?? 0), 0)] : colour), from[i + 3] ?? 0]
+  }
   /** How many in a thousand of some places read apart from their middle, none to read being all of them. @param {readonly number[]} places @param {Rgba} from */
-  const apartIn = (places, from) => (places.length === 0 ? 1 : places.filter((i) => from.some((value, channel) => Math.abs((pixels[i + channel] ?? 0) - value) > middleTolerance)).length / places.length) * 1000
+  const apartIn = (places, from) => {
+    const own = traits(from, 0)
+    return (places.length === 0 ? 1 : places.filter((i) => traits(pixels, i).some((value, n) => Math.abs(value - (own[n] ?? 0)) > middleTolerance)).length / places.length) * 1000
+  }
   const white = lettered.filter((i) => Math.min(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0) >= 240 && (pixels[i + 3] ?? 0) >= 249).length
   /** The bar itself: every pixel of it no letter touches, beside the letters and at its edge as well, but for a video's own edge with the logo's square, where a lossy encoder mixes the two. @type {number[]} */
   const ground = []
@@ -393,7 +427,7 @@ export function placeRows(inks, { baselinesPx, clearInkPx }) {
 async function readBack(page, bytes, isVideo, style, { rows = ROWS, fontFamily = style.fontFamily, logoAddress } = {}) {
   const { bar, timing, name, line, baselinesPx, clearInkPx, logo } = style
   return page.evaluate(
-    async ({ base64, reader, reading, placing, frames, bar, logo, texts, fontFamily, baselinesPx, clearInkPx, textStartPx, nativeWidth, frameRate, about, belowRed, tolerance }) => {
+    async ({ base64, reader, reading, placing, frames, bar, logo, texts, fontFamily, baselinesPx, clearInkPx, textStartPx, nativeWidth, frameRate, about, belowRed, light, tolerance }) => {
       const data = Uint8Array.from(globalThis.atob(base64), (c) => c.charCodeAt(0))
       const { readFrame, placeRows } = await import(URL.createObjectURL(new globalThis.Blob([`export ${reading}\nexport ${placing}`], { type: 'text/javascript' })))
       /** @param {number} width @param {number} height @returns {any} */
@@ -455,7 +489,7 @@ async function readBack(page, bytes, isVideo, style, { rows = ROWS, fontFamily =
             }),
           }),
         }
-        return readFrame(drawn(draw), width, expected.rows, { bar, scale, about, ...tolerance, ...(logo && { logo: { box: logo.box, cover: expected.logo, belowRed } }) })
+        return readFrame(drawn(draw), width, expected.rows, { bar, scale, about, ...tolerance, ...(light && { light }), ...(logo && { logo: { box: logo.box, cover: expected.logo, belowRed } }) })
       }
       if (frames === null) {
         const still = await globalThis.createImageBitmap(new globalThis.Blob([data], { type: 'image/png' }))
@@ -507,6 +541,7 @@ async function readBack(page, bytes, isVideo, style, { rows = ROWS, fontFamily =
       frameRate: FRAME_RATE,
       about: isVideo ? VIDEO_EDGE_PX : 0,
       belowRed: BEHIND_BELOW_RED,
+      ...(isVideo && !isGrey(style.colours.bar) && { light: LIGHT_OF_VIDEO }),
       tolerance: toleranceOf(isVideo),
     },
   )
@@ -581,6 +616,11 @@ export async function graphicProblems(fresh, pack, brands = BRANDS) {
       const files = []
       const drawn = { rows, ...logoOf(style) }
       await type(page, rows)
+      // Every row meant to be made: with one refused there is no preview, and no file would come however long it was waited for.
+      if ((await page.locator('.preview-frame canvas').count()) === 0) {
+        found.push(`${what}, is refused in ${style.id}`)
+        return files
+      }
       for (const [size, label] of /** @type {const} */ ([['uhd', '4k'], ['hd', 'hd']]))
         for (const output of outputs) {
           const isVideo = output === 'video'
