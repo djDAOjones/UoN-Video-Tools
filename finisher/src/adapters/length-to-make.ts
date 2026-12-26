@@ -141,14 +141,15 @@ async function decodedPicture(
   toTheEnd: boolean,
 ): Promise<KeptPicture | null> {
   const sink = new VideoSampleSink(track)
-  let picture: KeptPicture | null = null
+  const given: SourceFrame[] = []
   for await (const sample of range ? sink.samples(range.startSeconds, range.endSeconds) : sink.samples()) {
-    const last = { timestampSeconds: sample.timestamp, durationSeconds: sample.duration }
+    given.push({ timestampSeconds: sample.timestamp, durationSeconds: sample.duration })
     sample.close()
-    picture = { first: picture?.first ?? last, last }
     if (!toTheEnd) break
   }
-  return picture
+  const [first] = given
+  const last = given.at(-1)
+  return first && last ? { first, last } : null
 }
 
 /**
