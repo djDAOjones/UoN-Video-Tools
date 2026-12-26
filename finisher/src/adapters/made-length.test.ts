@@ -609,7 +609,7 @@ describe('the card prints the length of the video made (VH-270)', () => {
     })
     const wrong: string[] = []
     for (const first of [1, 7, 17, 29, 53]) {
-      for (const seconds of [3, 3.5, 4.5]) {
+      for (const seconds of [3.5, 4.5, 5.5]) {
         const last = first + seconds * rate
         // Asked for inside the frames, as a person types it.
         const trim = kept((first + 0.4) / rate, (last - 0.4) / rate)
@@ -631,7 +631,7 @@ describe('the card prints the length of the video made (VH-270)', () => {
       const bytes = timedMp4({ picture: { ticksPerSecond: rate * 1000, frames: steady(LONGEST_KEPT_SECONDS * rate, 1000) } })
       const wrong: string[] = []
       for (const first of [0, 1, 7, 17, 29, 53]) {
-        for (const seconds of [3, 3.5, 4.5]) {
+        for (const seconds of [3.5, 4.5, 5.5]) {
           const last = Math.round(first + seconds * rate)
           const { summary, reply, frames } = await make(bytes, kept((first + 0.4) / rate, (last - 0.4) / rate))
           // The file's own count decides: arithmetic can cost a silent video its last frame (wish VH-270.1).
