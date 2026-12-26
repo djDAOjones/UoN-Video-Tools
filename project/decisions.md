@@ -89,6 +89,13 @@ His answer of 09:23 on 24 December, which lobby, stands (2026-12-24 — UVT-11 �
 **Supersedes:** 2026-12-25 — PLAN-47 — His three answers of 25 December, and the point he set for a pause
 **Deferred:** UVT-54
 
+## 2026-12-26 — UVT-58 — The mend of a gap in the watcher is parked, and the watcher stays as it landed
+
+**Decision:** The mend built for RE in Schools' watcher, which can spend a test's one sample before it can read anything, is not released: it is kept on `lane/UVT-58-2` at `2f6e30ee`, and the watcher on `main` stays as it is. Because each of Codex's eight reads named new faults in it, and the eighth found it worse than `main`'s in six ways.
+**Rationale:** The lead's decision of 2026-12-26, grade B, under PLAN-45. The six ways are in the item's notes. The gap loses the threads' evidence in two cases. One stop alone is enough: where the `ps` that looks for the worker fails once, the step is already marked read and is not tried again. And after a try that read nothing, a later stop in the same test is not read, nor one in another test once the run's samples are gone. It decides no test's result: the watcher only looks, though a question of its own may wake a page, as the entry before this says. In the three whole runs of the gate looked at, 51864319849, 51888670195 and 51889489698, no step was open for 2.5 s. The gap is UVT-58.4, and two more that Codex found are UVT-58.5 and UVT-58.6. Undo: take the branch up again. Digest rule applied: house-conventions (no test deleted, skipped or weakened).
+**Supersedes:** none
+**Deferred:** UVT-58
+
 ## 2026-12-25 — PLAN-47 — His three answers of 25 December, and the point he set for a pause
 
 **Decision:** At 23:34 in the questions chat: UVT-54 goes in, "Yes, put it in (Recommended)"; on spaced `var()`, VNG-24's finding 7, "Keep refusing it (Recommended)"; on carrying on he chose no choice and typed "carry on, but let me know how much usage will be needed to come to a natural stop i.e. end of phase". At 23:37, asked whether to pause once the Finisher's code reorganisation is finished, he typed "Yes, pause there". Because these are his words.
