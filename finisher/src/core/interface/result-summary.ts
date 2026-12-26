@@ -104,7 +104,7 @@ export function keptPartText(
  * with the words Internal use only drew in the video's language, which need
  * not be the page's.
  */
-export function closingChoiceText(controls: ClosingControls, wordsLanguage: LanguageTag): string {
+function closingChoiceText(controls: ClosingControls, wordsLanguage: LanguageTag): string {
   const { result } = t()
   if (controls.type === 'none') return result.closingNone
   const { colour, type } = controls

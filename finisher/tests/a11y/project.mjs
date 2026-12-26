@@ -539,6 +539,48 @@ const pickLanguage = async (page, tag) => {
 const shown = (page, sel) => page.locator(sel).isVisible();
 const text = async (page, sel) => ((await page.locator(sel).textContent()) || '').replace(/\s+/g, ' ').trim();
 // The focused control, named the same way in every run: its id, a radio's name=value, a summary by its disclosure.
+// Where the focused control's ring stands, once the page is still, against what the report's dialog shows inside its
+// border: the room above, below and at the nearer side, in px, below nought where the ring is cut (VH-269).
+const ringOf = (page) => page.evaluate(async () => {
+  for (let i = 0; i < 3; i++) await new Promise((r) => { window.requestAnimationFrame(r); });
+  const d = document.getElementById('feedback-dialog'), e = document.activeElement, s = window.getComputedStyle(e);
+  const b = d.getBoundingClientRect(), r = e.getBoundingClientRect(), reach = s.outlineStyle === 'none' ? NaN : parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
+  const top = b.top + d.clientTop, left = b.left + d.clientLeft;
+  // The message's label and its error, where they show: the room left of what the dialog shows, at the nearer end.
+  const words = e.id === 'feedback-message' ? [...e.parentElement.querySelectorAll('label, .field-error')].filter((w) => w.checkVisibility()).map((w) => w.getBoundingClientRect()) : [];
+  return {
+    words: words.map((w) => Math.min(w.top - top, top + d.clientHeight - w.bottom)),
+    on: e.id ? `#${e.id}` : e.tagName === 'SUMMARY' ? 'summary' : e.textContent.trim(), height: r.height, shown: d.clientHeight,
+    above: r.top - reach - top, below: top + d.clientHeight - r.bottom - reach, side: Math.min(r.left - reach - left, left + d.clientWidth - r.right - reach),
+  };
+});
+// How many pixels round a focused control change by 3:1 as focus leaves it, and how many 2.4.13 asks for: a 2 px perimeter
+// of the control. Focus is put back with nothing scrolled. As the page kit's journeys count it (UVT-53).
+const ringPixels = async (page, selector) => {
+  await ringOf(page);
+  const control = page.locator(selector), size = page.viewportSize(), r = await control.boundingBox();
+  const x = Math.max(0, Math.floor(r.x) - 6), y = Math.max(0, Math.floor(r.y) - 6);
+  const clip = { x, y, width: Math.min(size.width, Math.ceil(r.x + r.width) + 6) - x, height: Math.min(size.height, Math.ceil(r.y + r.height) + 6) - y };
+  const picture = async () => (await page.screenshot({ clip, animations: 'disabled', caret: 'hide', scale: 'css' })).toString('base64');
+  const isOn = await control.evaluate((e) => e === document.activeElement);
+  const on = await picture();
+  await control.evaluate((e) => e.blur());
+  const off = await picture();
+  await control.evaluate((e) => e.focus({ preventScroll: true }));
+  const strong = await page.evaluate(async (pictures) => {
+    const [a, b] = await Promise.all(pictures.map(async (base64) => {
+      const image = await window.createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
+      const context = new window.OffscreenCanvas(image.width, image.height).getContext('2d');
+      context.drawImage(image, 0, 0);
+      return context.getImageData(0, 0, image.width, image.height).data;
+    }));
+    const light = (d, i) => [0, 1, 2].map((c) => d[i + c] / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, c) => sum + v * [0.2126, 0.7152, 0.0722][c], 0);
+    let count = 0;
+    for (let i = 0; i < a.length; i += 4) { const [hi, lo] = [light(a, i), light(b, i)].sort((p, q) => q - p); if ((hi + 0.05) / (lo + 0.05) >= 3) count += 1; }
+    return count;
+  }, [on, off]);
+  return { isOn, strong, needed: 4 * r.width + 4 * r.height - 16 };
+};
 const focusedName = (page) => page.evaluate(() => {
   const e = document.activeElement;
   if (!e || e === document.body) return '';
@@ -866,6 +908,77 @@ export default {
       const role = await page.locator('#feedback-status').getAttribute('role');
       const stayed = await copy.evaluate((b) => b === document.activeElement);
       record('4.1.3', role === 'status' && stayed, `"${await text(page, '#feedback-status')}" in role=${role}; focus ${stayed ? 'stayed on' : 'left'} Copy message and details`);
+    } },
+    // Report a problem in a very short window (VH-269): each control the keyboard reaches, and the message on opening,
+    // stands with its whole focus ring inside what the dialog shows, and stays so as the window shrinks or the box is
+    // enlarged by its handle, with no new focus; a person's own scroll is left alone. The ring is measured by its box in
+    // every case, and by the pixels it changes at 3:1, against 2.4.13's 2 px perimeter, at the smallest size.
+    { name: 'report-outline-whole', method: 'keyboard', rows: ['2.4.3'], run: async ({ page, open, record, tab, expect }) => {
+      const seen = [], at = async (what, worded = false) => { const ring = await ringOf(page); seen.push({ what, worded, ...ring }); return ring; };
+      const report = async (width, height, state = 'feedback-open') => { await page.setViewportSize({ width, height }); await open(state); return `${width}x${height} ${state}`; };
+      const CONTROLS = ['#feedback-message', 'summary', '#feedback-details', 'Open email app', '#feedback-copy', '#feedback-close'];
+      // Safari has no Tab stop on a box that scrolls, so the details' own is not asked of it.
+      const stops = page.context().browser()?.browserType().name() === 'webkit' ? CONTROLS.filter((c) => c !== '#feedback-details') : CONTROLS;
+      const walks = [];
+      for (const [width, height] of [[320, 162], [401, 162]]) for (const state of ['feedback-open', 'feedback-error']) {
+        const where = await report(width, height, state);
+        await at(`${where}, on opening`, true);
+        await page.locator('#feedback-form details').evaluate((d) => { d.open = true; });
+        await page.locator('#feedback-message').evaluate((e) => { e.blur(); e.focus(); });
+        const walk = [(await at(`${where}, details open`)).on];
+        for (let i = 1; i < stops.length; i++) { await tab(); walk.push((await at(where)).on); }
+        for (let i = 1; i < stops.length; i++) { await tab(true); await at(`${where}, back`); }
+        walks.push(walk);
+      }
+      for (const [width, height] of [[320, 244], [320, 254], [320, 256], [320, 300], [401, 300], [1280, 400]]) await at(`${await report(width, height)}, on opening`, true);
+      for (const [width, from, to] of [[320, 254, 244], [320, 400, 300], [320, 568, 162], [401, 500, 162], [1280, 800, 300]]) {
+        await report(width, from);
+        await page.setViewportSize({ width, height: to });
+        await at(`${width}x${from} shrunk to ${to}`);
+      }
+      for (const [width, height] of [[320, 162], [320, 300], [401, 300], [1280, 800]]) {
+        const where = await report(width, height), box = page.locator('#feedback-message');
+        await ringOf(page);
+        const [before, { x, y, width: w, height: h }] = [await box.evaluate((e) => e.offsetHeight), await box.boundingBox()];
+        await page.mouse.move(x + w - 4, y + h - 4); await page.mouse.down();
+        await page.mouse.move(x + w - 4, height - 2, { steps: 6 }); await page.mouse.up();
+        // To the window's edge and no further: past it Playwright's Firefox loses the drag. Where the box is at its most
+        // already, or its handle is out of view, a height as the handle would set it.
+        const dragged = await box.evaluate((e, b) => e.offsetHeight > b, before);
+        if (!dragged) await box.evaluate((e) => { e.style.height = `${e.offsetHeight + 300}px`; });
+        await at(`${where}, enlarged ${dragged ? 'by its handle' : 'by a height'}`);
+      }
+      // Scrolled by the person to read the heading, it stays there, and stays as the window then shrinks by a pixel.
+      await report(320, 300);
+      await ringOf(page);
+      const dialog = page.locator('#feedback-dialog'), scrolled = () => dialog.evaluate((d) => d.scrollTop);
+      const left = [await scrolled()];
+      await dialog.evaluate((d) => { d.scrollTop = 0; });
+      for (const height of [300, 299]) { await page.setViewportSize({ width: 320, height }); await ringOf(page); left.push(await scrolled()); }
+      const named = await page.getByRole('dialog', { name: 'Report a problem', exact: true }).count();
+      const pixels = [];
+      // Forced colours in Chromium alone, whose emulation brings a contrast theme: the other two keep the system's own pale
+      // Highlight, which no one who turns forced colours on would see.
+      const forced = page.context().browser()?.browserType().name() === 'chromium' ? [{ colorScheme: 'light', forcedColors: 'active' }] : [];
+      for (const media of [{ colorScheme: 'light' }, { colorScheme: 'dark' }, ...forced]) {
+        await page.emulateMedia(media);
+        for (const [state, details] of [['feedback-open', false], ['feedback-open', true], ['feedback-error', false], ['feedback-error', true]]) {
+          await report(320, 162, state);
+          await page.locator('#feedback-form details').evaluate((d, isOpen) => { d.open = isOpen; }, details);
+          for (const name of stops.filter((c) => details || c !== '#feedback-details')) {
+            const control = { summary: '#feedback-form summary', 'Open email app': '#feedback-form button[type=submit]' }[name] ?? name;
+            if (control !== '#feedback-message') await tab();
+            pixels.push({ ...media, state, details, control, ...(await ringPixels(page, control)) });
+          }
+        }
+      }
+      const cut = seen.filter((s) => !(s.above >= -0.5 && s.below >= -0.5 && s.side >= -0.5 && (!s.worded || (s.words.length > 0 && s.words.every((w) => w >= -0.5)))));
+      record('2.4.3', walks.every((w) => JSON.stringify(w) === JSON.stringify(stops)), `Tab goes to each control in turn: ${JSON.stringify(walks)}`);
+      console.log(`report-outline-whole, ${page.context().browser()?.browserType().name()}: ${seen.length} rings measured, ${cut.length} cut\n${seen.map((s) => `${cut.includes(s) ? 'CUT  ' : 'whole'} ${JSON.stringify(s)}`).join('\n')}\n${pixels.map((s) => JSON.stringify(s)).join('\n')}\nscrolled ${left.join(', ')}; named ${named}`);
+      expect.soft(cut, 'every ring stands whole inside what the dialog shows').toEqual([]);
+      expect.soft(pixels.filter((p) => !p.isOn || p.strong < p.needed), 'enough of each ring changes by 3:1').toEqual([]);
+      expect.soft([left[0] > 0, ...left.slice(1)], `a person’s own scroll is left alone: ${left.join(', ')}`).toEqual([true, 0, 0]);
+      expect.soft(named, 'the dialog keeps its accessible name').toBe(1);
     } },
     { name: 'submission-card-form', method: 'j-forms', rows: ['1.3.5', '3.3.1', '3.3.2', '3.3.3', '3.3.5', 'SUP05'], run: async ({ page, open, record }) => {
       await open('submission');

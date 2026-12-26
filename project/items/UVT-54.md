@@ -19,9 +19,9 @@ Codex read everything landed since its audit as one change (7fce1de1..97150be8) 
 
 Updated: 2026-12-25
 
-Next step: wait for the lead's ruling on where a weakened check ends and a page written to deceive one begins; the mends of Codex's last five cases are made and not yet read by it. Nothing lands until then.
+Next step: the owner's word; then, if the word is to land, a fresh builder writes the close on the branch lane/UVT-54.
 
-Open question: None.
+Open question: for the owner, one of three: land it with the remaining cases as wishes, keep it parked, or have every case closed.
 
 ## Context and sources
 

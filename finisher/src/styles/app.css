@@ -1708,6 +1708,9 @@ details[open] > .disclosure-summary::before {
  * (VH-243).
  */
 .dialog {
+  /* The most it can show inside its border: its two boxes that scroll are
+     capped by it, below (VH-269). */
+  --dialog-shown: calc(100dvh - 2 * var(--spacing-05) - 2 * var(--border-width));
   max-width: calc(100vw - 2 * var(--spacing-05));
   width: min(var(--dialog-width), calc(100vw - 2 * var(--spacing-05)));
   max-height: calc(100dvh - 2 * var(--spacing-05));
@@ -1785,6 +1788,21 @@ details[open] > .disclosure-summary::before {
   }
 }
 
+/* In a window too short for it the message box gives way, down to one line, so
+   that its label above, its error below and its whole focus ring stand in view
+   together: a line and its margin are left for each of the two. It bites where
+   the dialog can show less than the box and those lines, about 268 px of
+   window, or 226 where the rule above has made the box shorter, and holds a box
+   enlarged by its handle to the same (VH-269). */
+#feedback-message {
+  --message-room: max(
+    calc(var(--type-body) * var(--line-height-body) + 2 * var(--spacing-04) + 2 * var(--border-width-emphasis)),
+    calc(var(--dialog-shown) - 2 * (var(--spacing-03) + var(--spacing-06)))
+  );
+  min-height: min(var(--textarea-min-height), var(--message-room));
+  max-height: var(--message-room);
+}
+
 .feedback-details {
   margin: var(--spacing-04) 0 0;
   padding: var(--spacing-04);
@@ -1792,7 +1810,9 @@ details[open] > .disclosure-summary::before {
   color: var(--text-primary);
   white-space: pre-wrap;
   word-break: break-word;
-  max-height: var(--detail-max-height);
+  /* Less in a window that cannot show it whole with its focus ring: the
+     browser stops at it, since it scrolls (VH-269). */
+  max-height: min(var(--detail-max-height), calc(var(--dialog-shown) - 2 * var(--spacing-03)));
   overflow: auto;
 }
 

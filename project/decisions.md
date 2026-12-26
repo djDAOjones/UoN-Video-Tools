@@ -34,6 +34,219 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-26 — PLAN-48 — His three answers of 26 December: a wider allowance on UVT-54, VNG-7's stage 5 before the pause, and the lobby link saved
+
+**Decision:** At 01:30 in the questions chat: on UVT-54, "Allow this kind (Recommended)"; on VNG-7's stage 5, "Yes, before the pause (Recommended)"; on saving the wish UVT-11.5, "Yes, save it (Recommended)". The first widens PLAN-47's limit of two cases on UVT-54, and changes nothing else in it. Because these are his words.
+**Rationale:** Recorded under PLAN-48. All was read at source in the questions chat, Claude Code session `local_52a81987-52fd-4e21-b3f1-1c04706627d5`, transcript `d219d19c`: at 01:20:29 on 26 December he typed, whole, "step me through any questions that need answering"; one call asked him three questions at 01:21:36, and his answers came at 01:30:01.
+
+*First, UVT-54.* The question, whole:
+
+> The improved accessibility test for help "?" buttons (UVT-54): last night you allowed it in although it misses two odd made-up pages that today's test catches. Codex has now written a third. In Safari on a Mac, clicking the "?" makes the page jump to another box and straight off again before the tip opens. None of our real pages do this. The new test closes three real gaps, but it's on hold because your yes covered only the first two. What should happen?
+
+The choices, each with what he was told of it:
+
+- "Allow this kind (Recommended)": "The new test goes in. This page, and any more that Codex invents just to fool this test, go on the wish list. A miss that affects a real page of ours would still come back to you."
+- "Allow this one only": "The new test goes in with this third page on the wish list. If Codex invents a fourth, it stops and you're asked again."
+- "Fix this one first": "One more round of building, about 1 to 2% of the week's usage by the lead's estimate. Codex has found something new in every round so far, so it may not be the last."
+- "Leave it out for now": "Today's test stays as it is, and its three real gaps stay open."
+
+His answer, whole:
+
+> Allow this kind (Recommended)
+
+The lead's reading, not his words: the allowance is for made-up pages of the kind Codex writes to fool this test, each a wish; a miss a real page of these tools would meet still goes to him. PLAN-47 (2026-12-25) said its yes covered "two cases only"; his own later word widens that limit, to this kind of page on UVT-54 alone. PLAN-47's entry is not edited. UVT-54 is open on the backlog, and the wishes for its odd pages are written when it lands; this entry changes nothing of the item.
+
+*Second, VNG-7's stage 5.* The question, whole:
+
+> Name Graphics: should the last building stage of the University style (VNG-7, stage 5) be done before the pause you set? It adds automatic checks that the saved files are right: the white square, the tower, the fades and the words. The lead recommends it and puts it at 1 to 3% of the week's usage. After it, the first-graphics phase needs only your look at the files in Clipchamp and the closing paperwork.
+
+The choices, each with what he was told of it:
+
+- "Yes, before the pause (Recommended)": "It joins the work to finish first. The rest of Name Graphics' new work (help and feedback, and moving to the shared page parts) still waits until after the pause."
+- "No, after the pause": "The pause stays exactly as you set it. The University style works on the preview now, but its saved files don't get their own automatic checks yet."
+
+His answer, whole:
+
+> Yes, before the pause (Recommended)
+
+The lead's reading, not his words: stage 5 joins the work to be finished before the pause he set (PLAN-47, 2026-12-25, the fourth item); VNG-8's stage 4 and VNG-16 do not. The stop at 90% of usage was not discussed, and stands.
+
+*Third, the link back to a lobby.* The question, whole:
+
+> Your idea that each tool should link back to a lobby (UVT-11.5): you've already decided where the link goes, but the wish-list line itself was never saved to the project's history. It exists only as an unsaved change in your OneDrive copy, so it could be lost, and builders can't see it. Shall the lead save it, with your answer added (each tool links to the lobby that lists it)?
+
+The choices, each with what he was told of it:
+
+- "Yes, save it (Recommended)": "One line goes on the wish list with the next batch of record changes. Nothing gets built from it until you choose to."
+- "No, drop the idea": "The lead records that the link back isn't wanted, and the unsaved line can be removed."
+- "Leave it as it is": "The line stays unsaved in your OneDrive copy."
+
+His answer, whole:
+
+> Yes, save it (Recommended)
+
+His answer of 09:23 on 24 December, which lobby, stands (2026-12-24 — UVT-11 — A tool's link back to a lobby goes to the lobby that lists it). The line is saved on `project/wish-list.md` as UVT-11.5 in this commit, its text taken from the uncommitted line in the owner's OneDrive checkout, with that answer added; where the link sits and how it reads stay open. A reading, not his words: his yes covers a line added through a lane, not any change to that checkout, which was left as it was.
+**Supersedes:** 2026-12-25 — PLAN-47 — His three answers of 25 December, and the point he set for a pause
+**Deferred:** UVT-54
+
+## 2026-12-26 — UVT-58 — The mend of a gap in the watcher is parked, and the watcher stays as it landed
+
+**Decision:** The mend built for RE in Schools' watcher, which can spend a test's one sample before it can read anything, is not released: it is kept on `lane/UVT-58-2` at `2f6e30ee`, and the watcher on `main` stays as it is. Because each of Codex's eight reads named new faults in it, and the eighth found it worse than `main`'s in six ways.
+**Rationale:** The lead's decision of 2026-12-26, grade B, under PLAN-45. The six ways are in the item's notes. The gap loses the threads' evidence in two cases. One stop alone is enough: where the `ps` that looks for the worker fails once, the step is already marked read and is not tried again. And after a try that read nothing, a later stop in the same test is not read, nor one in another test once the run's samples are gone. It decides no test's result: the watcher only looks, though a question of its own may wake a page, as the entry before this says. In the three whole runs of the gate looked at, 51864319849, 51888670195 and 51889489698, no step was open for 2.5 s. The gap is UVT-58.4, and two more that Codex found are UVT-58.5 and UVT-58.6. Undo: take the branch up again. Digest rule applied: house-conventions (no test deleted, skipped or weakened).
+**Supersedes:** none
+**Deferred:** UVT-58
+
+## 2026-12-25 — PLAN-47 — His three answers of 25 December, and the point he set for a pause
+
+**Decision:** At 23:34 in the questions chat: UVT-54 goes in, "Yes, put it in (Recommended)"; on spaced `var()`, VNG-24's finding 7, "Keep refusing it (Recommended)"; on carrying on he chose no choice and typed "carry on, but let me know how much usage will be needed to come to a natural stop i.e. end of phase". At 23:37, asked whether to pause once the Finisher's code reorganisation is finished, he typed "Yes, pause there". Because these are his words.
+**Rationale:** Recorded under PLAN-47. All was read at source in the questions chat, Claude Code session `local_52a81987-52fd-4e21-b3f1-1c04706627d5`, transcript `d219d19c`: he was asked the three at 23:31, answered at 23:34, and typed his line at 23:37.
+
+*First, UVT-54.* The question, whole:
+
+> An improvement to the shared accessibility test (UVT-54) is built but on hold for you. It closes two gaps where a real fault passes unnoticed: a page that traps the Tab key, and a missing focus ring on one option in a group. It also stops Escape in a help tip closing the whole dialog. The catch: Codex found two oddly scripted pages that today's test refuses and the new one would pass. Strictly, that weakens a test, so it's your call. Shall it go in?
+
+The choices, each with what he was told of it:
+
+- "Yes, put it in (Recommended)": "You gain checks for faults that could really happen. The two odd cases go on the wish list. Codex wrote both pages itself to try to fool the test. The lead recommends this too."
+- "Keep it on hold": "Nothing changes today, but the two real gaps stay open in every tool's test."
+- "Fix every case first": "The strictest choice, but Codex has kept finding new cases in every round so far, so it could use a lot more time and usage."
+
+His answer, whole:
+
+> Yes, put it in (Recommended)
+
+Read with it, not his words: the two pages are the Chromium page whose custom element is cloned and the Mac WebKit page that takes `aria-controls` off for a moment (`LEAD-2/codex-answer-landing-22.md` in the sprint's lane folder outside the repository). UVT-54 may land with those two as wishes. His yes covers those two cases only: any other weakened check is a new question for him. A builder finishes the item later; this entry changes nothing of it.
+
+*Second, VNG-24, finding 7.* The question, whole:
+
+> Name Graphics has a test that checks the brand colours have enough contrast (VNG-24). It refuses a colour written with extra spaces, like "var( --x )", even when the colour is fine. Teaching it to accept the spaces would also let some bad colour pairs through in that spelling, as already happens without the spaces. Nothing in the brand files or Name Graphics uses the spaced spelling today. Which would you like?
+
+The choices, each with what he was told of it:
+
+- "Keep refusing it (Recommended)": "The test stays as strict as it is now. If anyone ever adds the spaces, the test fails and they take them out. The unfinished part of this item is then closed as not needed."
+- "Accept the spaces": "The lead recommends this one, because it's what the item originally asked for. Codex objected to it seven times, as it lets more bad pairs through."
+
+His answer, whole:
+
+> Keep refusing it (Recommended)
+
+So the colour test goes on refusing `var( --x )`, and the unfinished part of the item is closed as not needed, in Name Graphics' ledger.
+
+*Third, carrying on.* The question, whole:
+
+> The lead has passed the 100 wake-ups you set, so it's asking whether to carry on, and how fast. It has used 28% of the week's allowance (26% for Fable). At the pace it reported, about 1.4% an hour, it would hit its 90% stop on the evening of 27 December, and the allowance doesn't reset until 01:00 on 31 December. Pattern Mapper shares the same allowance. What should it do?
+
+The choices, each with what he was told of it:
+
+- "Carry on, spread it out (Recommended)": "About 0.5% an hour, so work continues until the reset and Pattern Mapper has room. That means mostly one builder at a time."
+- "Carry on at full speed": "More gets done by the 27th, then everything stops for about three days, and Pattern Mapper could be squeezed too."
+- "Finish what's open, then pause": "The three pieces in progress are finished and landed, and nothing new starts until you say so."
+
+His answer, whole:
+
+> carry on, but let me know how much usage will be needed to come to a natural stop i.e. end of phase
+
+He chose none of the three choices. He set no new pace and no new number of wakes. The lead's reading, not his words: the standing orders on usage stand, two builders when ahead of the even pace, and the stop at 90%. The lead's notes say its own estimate went to the questions chat at about 23:40, delivery unconfirmed; none was seen in that transcript when this was written.
+
+*Fourth, the pause.* At 23:35 the questions chat had written to him, after saying his answers had gone to the lead, this on usage; the figures are the chat's own rough ones:
+
+> **Usage to a natural stop**
+>
+> The week is at 28% now. Today, 22 pieces of work went live, at about 1.3% each. That's probably a little high, because Pattern Mapper uses the same allowance.
+>
+> | Stopping point | More usage needed | Week would end up at |
+> |---|---|---|
+> | Current fixes done, and the Finisher's code reorganisation finished (VH-250, 9 steps left) | about 25–35% | about 55–65% |
+> | End of the Finisher's phase, which also means rebuilding its whole interface | about 55–80% | about 85–110% |
+>
+> These are my rough figures. The interface rebuild is the least certain, as it hasn't been split into steps yet. I've asked the lead for its own estimate and will pass that on when it arrives.
+>
+> **I'd stop at the first one.** It fits well under the 90% limit, and at today's pace it would take about a day. The interface rebuild could then start on a fresh allowance after the reset at 01:00 on 31 December. The full phase might not fit this week, and it can't close without you anyway, because it needs a VoiceOver session with you there.
+
+Two things for him to do followed, not repeated here, and then its closing question, whole:
+
+> Shall I tell the lead to pause once the Finisher's code reorganisation is finished?
+
+His line, typed at 23:37:55, whole:
+
+> Yes, pause there
+
+The chat's reading, which it sent to the lead, not his words: the current fixes and VH-250's steps 11 to 19 land under the usual checks; then nothing new starts until he says so, VH-251 included; the stop at 90% of usage stands if it comes first. As the current fixes the chat counted UVT-54's landing, UVT-57, UVT-58, VH-269, VNG-27 and VNG-24's close; its question named none of them. He was not asked about VNG-7's stage 5, VNG-8's stage 4 or VNG-16. Also a reading: this bounds the continuous development of PLAN-45, of this date, and replaces nothing else in it.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-25 — UVT-58 — The watcher for a stopped test is back, on GitHub too, and no mend is released, as the cause is not proved
+
+**Decision:** RE in Schools' browser tests are watched again, now through a keyboard function's keys and its check, and on Linux by the calls a stopped page waits in, printed in GitHub's log. No mend goes with it and the item stays open. Because the stop did not come back in 11,045 repeats on GitHub's Linux, and a likely cause is not enough (UVT-24).
+**Rationale:** The runs, what they rule out and what they do not are in the item's notes. The watcher as UVT-24 left it would have missed this stop: Playwright tells a reporter nothing of `isChecked`. It only looks: no test waits for it, no key is held for it, and no limit, assertion, error or test is changed; the function still proves the logo unticked at both paces and the description. A look's question could wake a page that waits for any message, so whenever a page was asked anything the log says so, in a run that passed too. Main's deploy went green on its rerun, with nothing changed. Digest rule applied: house-conventions (no test weakened). Codex found that the stack reader could loop for good on a browser that ended as it was read; mended.
+**Assumption:** UVT-58.A1 — a page is asked how it stands once a step has been open 2.5 s, so its answers come inside the shortest wait, 5 s — undo: raise `ASK_MS` in `stuck.mjs`.
+**Assumption:** UVT-58.A2 — while watched, a page notes each key on its console, by a listener that only reads — undo: take the listener out of `reached` in `project.mjs`.
+**Assumption:** UVT-58.A3 — the pack's copied configuration names this tool's reporter, as in UVT-24.A3 — undo: take the name out and delete `stuck.mjs`, `looks.mjs` and `stacks.mjs`.
+**Supersedes:** 2026-12-24 — UVT-24 — The watcher goes after ten gates without a stop; the item waits only for the owner's trial push
+**Deferred:** UVT-58
+
+## 2026-12-25 — UVT-58 — A browser test that stopped for no reason on GitHub is searched for today, ahead of all else
+
+**Decision:** UVT-58 is opened and built today, before any other work: the watcher UVT-24 took out goes back first, then the stop is looked for on GitHub's Linux. Because UVT-24 says a test that stops for no reason again is a new search, UVT-49 that a chance failure is mended at its cause the day it is seen, and main's deploy is red with it.
+**Rationale:** The lead's decision of 2026-12-25, under the owner's standing word in UVT-49. Deploy run 51852151454, on `df32b051`: "keyboard function: untick-a-logo-by-space" had no answer from its page until its 60 s ran out, 304 others passed. Codex read the page of work first and had the watcher put before the mend. Undo: drop the item.
+**Supersedes:** none
+**Deferred:** UVT-58
+
+## 2026-12-25 — UVT-57 — Stage 1 corrected: a typed time is one number however it is typed, and the shared keep is left as it was
+
+**Decision:** The shared reading of a typed time, `parseTrimTime` in `shared/ui/trim-range-times.ts`, reads `1:40.02` as the number `100.02` is, as RE in Schools' own reading already does on this branch; and the shared keep judges a cut as `main` does, `isFrameStart` withdrawn. Because the keep cannot tell a typed sum from a cut truly inside a frame, and dropped a frame that was rightly kept.
+**Rationale:** Codex's case (run 37), now a test of the keep and of the keys: a 50 fps video on a clock of 50,000,050 a second, 200,100,200,050 ticks long; an end typed `60.00000001`, then Page Up, is 100.02000000000001, the very number 60 + 40.02 makes, and is inside the frame at 100.02. `main` keeps that frame and the first build dropped it. So the two are told apart where the time is typed: hours and minutes are added in whole seconds, and the fraction is read with their sum as one decimal, rounded once. A time with no colon reads as before, and what is no time is refused as before; where a tool measures a time against its limits, a colon form now meets them as its seconds form does, so RE in Schools takes an end of `1:40.02` on a recording of 99.96 s, as it takes `100.02`, 60 ms past the end being allowed. Who meets what, plainly: in RE in Schools a person's `1:40.02` now keeps what `100.02` keeps, and a start and end that are one time typed two ways are refused; the Finisher is not mended, for it has a reading of its own (`finisher/src/core/interface/trim.ts`), which still makes 100.02000000000001 of `1:40.02` and can keep one frame more, and that is VH-269's; and the shared reading is used today by the gallery alone, so it mends what the tools will take up. `trimFieldValue` keeps its two allowances for a length worked out from a file's own clock (UVT-53). No test is deleted: the ten cases that need a typed time read moved to the reading's own tests, where the text is read and then kept, and the other thirteen stay with the keep. Of the entry superseded, its mend of RE in Schools and its assumption A2 stand; what it says of the shared keep and the Finisher does not, and A1 goes with it. A3's caution holds for both readings: where a file's clock puts a frame's start less than a double can show before the time typed, as `100.020001` on one of 99,980,001 a second, both forms leave that frame out, as the seconds form did (Codex). Digest rule applied: house-conventions, a shared module's tests beside it.
+**Assumption:** UVT-57.A4 — a time with more digits than a number holds is the number nearest to it, rounded once, where before each part was rounded and then their sum; one past the largest number is endless, so past the end of any video, as before — undo: refuse a time of more than 15 digits.
+**Supersedes:** 2026-12-25 — UVT-57 — Stage 1: a trim typed as minutes and seconds keeps no extra frame
+**Deferred:** UVT-57
+
+## 2026-12-25 — UVT-57 — Stage 1: a trim typed as minutes and seconds keeps no extra frame
+
+**Decision:** In the shared keep, a cut that is a frame's start but for floating point's rounding is that start exactly, so an end there leaves the frame out. RE in Schools reads `1:40.02` as the same number as `100.02`, so it keeps the same frames, and a start and end that are one time are refused. Because 60 + 40.02 is 100.02000000000001, and one frame more was kept.
+**Rationale:** What changes, and for whom: a person who trims in the Finisher or in RE in Schools, types minutes and seconds, and lands on a frame's start gets a video without the extra frame, in the Finisher one frame shorter, in RE in Schools, which cuts its last frame to the end asked for, as long as before but for a hair, where the sum fell a hair late (an end) or a hair early (a start, `1:08.04` being 68.03999999999999, which had the frame before it read too). Few sums do: of the 3.6 million hundredths of a second in ten hours, 1,232 fall late and 1,232 early. A time typed in seconds, to nine decimals, cuts as it did, and no message, label or layout changes. The sum is undone, not allowed for: the decimal nearest the cut, to nine places, is added up again as a parser adds it, and only a cut that is that very sum is taken as the decimal, which must then be the frame's start to the last digit. Any allowance would drop a frame that is truly cut, as Codex showed three times, and each is a test: on a clock of 25,000,001 a second one starts 0.8 ns before 3.02 s; on one of 2,000,000,001, four hours in, one starts 5.5e-12 s before 14400.01; and Page Up on the End handle of a video of 18,000.0000000005 s can set 3.6e-12 s past one. The shared keep is mended where it meets the frames, since the Finisher has a parser of its own; pre-flight and the encode both take the keep from `keptRangeOnFrames`, so no caller changes. The sound is cut at the same moment. One consequence: at 50 frames a second, sound that begins at 99.63 s has 390 ms kept to `1:40.02`, as to `100.02`, not 410; the Finisher needs 400 to level it, so it makes that part silent and says so with the warning it already has. RE in Schools is mended in its own parser, where the hair came from; a time set from the player stays exact. Digest rule applied: house-conventions, units in the identifier.
+**Assumption:** UVT-57.A1 — a start a hair before a frame is taken as that frame's start too, though the item names only an end, since the same sum had the frame before it read — undo: take `isFrameStart` out of the start's line in `snapKeptRangeToFrames`.
+**Assumption:** UVT-57.A3 — where the two readings of one time disagree on `main`, the seconds' reading is the right one, as the item says, even where a file's clock puts the frame's true start less than a double can show before it: on a clock of 99,980,001 a frame starts 1e-14 s before 100.020001 and is read as starting there, so `100.020001` left it out on `main`, `1:40.020001` kept it by its hair, and both leave it out now (Codex) — undo: compare in the file's own ticks, in `shared/media/kept-range-frames.ts`, for both forms.
+**Assumption:** UVT-57.A2 — RE in Schools' parser is mended and its `readTrim` has no allowance of its own, since both forms are now one number — undo: add the shared allowance to `readTrim`.
+**Supersedes:** none
+**Deferred:** UVT-57
+
+## 2026-12-25 — UVT-57 — PLAN-46's stop that is "over" is the one of 24 December; the stop at 90% of usage stands
+
+**Decision:** PLAN-46's words "the stop at 90% of usage is over" mean the stoppage then in force under PLAN-24, which the owner's reset ended. The rule itself stands: at 90% on all models nothing new starts (PLAN-45's standing orders). Because the entry could be read as ending the rule, and a past entry is not edited.
+**Rationale:** Codex's read of the ten landings from 97150be8 to 1112db7c found the slip. PLAN-24 set the 90% mark; PLAN-46 quotes the owner's "usage has been reset, proceed", which is about the bars, not the rule.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-25 — UVT-57 — Codex's read of the last ten landings becomes three items, one for each ledger
+
+**Decision:** The seven faults Codex found, reading everything landed from 97150be8 to 1112db7c as one change, and UVT-53's assumption A2, are UVT-57 here, VH-269 in the Finisher and VNG-27 in Name Graphics, at the front of the queue. Because each ledger owns its own files, and one of the faults, an extra frame kept by a trim, can be met by a person today.
+**Rationale:** The lead's decisions of 19:55 and 20:00, grade B in `decision-log.md`, under PLAN-45; Codex's reads are `LEAD-2/codex-answer-landing-31.md` to `-33.md` in the lane folder. UVT-57 has four stages, each landing alone: the trim, the brand checks, the kit dialog's focus outline, the test lists. One fault, a pack's colour role that draws on a face's token, was refused by `main` before UVT-53's stage 2 and passes now: a weakening. No shipped pack holds one, and Name Graphics' own check (VNG-24) catches it there, so it waits for stage 2 with no revert, which would bring back what UVT-53 mended. Undo: strike the items, or reorder them.
+**Supersedes:** none
+**Deferred:** UVT-57
+
+## 2026-12-25 — UVT-56 — The University pack's quiet border on the dark is a step darker, so a progress bar's fill shows on its track
+
+**Decision:** The University pack's `--border-subtle`, in the dark scheme and on the blue band, is a new 55% tint of Nottingham Blue, `--uon-blue-55`, `#7c8893`, in place of the 40%. Because a progress bar's fill on that track was 2.24:1 and is now 3.36:1, where 3:1 is asked. `uon/tokens.css` is now `5afabfc303fddf8c03fe2959321e50de7815269127d8726f00ffec425ed23e29`.
+**Rationale:** What a person sees: in the dark scheme the thin edges of panels, notices, help boxes, dialogs, locked controls and RE in Schools' player and previews, and the track of Name Graphics' progress bar, are a little darker; so are the line at the edge of the blue header and footer, and the edge of the panel in the lobby's footer, in either scheme. No other colour role changes. The edges keep 4.26, 3.68 and 3.14:1 on layers 00, 01 and 02, from 6.39, 5.53 and 4.71. The 60% tint already in the palette would leave 2.69 on layer 02; the brand's other published steps are further out. The packs' contrast test holds both pairs, the fill on the track and the border on layer 02, in every pack and scheme; before the mend the first failed three times, in the University pack's dark scheme and on its band in either scheme, and nothing else did. A neutral pack whose track is its fill's own colour now fails it, spaces inside `var( )` or none. The 40% tint stays in the palette, used by no role. Digest rule applied: wcag-2.2-aaa, every A and AA criterion applies, here 1.4.11. How it looks, only a person can judge.
+**Assumption:** UVT-56.A1 — a tint the brand does not publish, as the palette's 95, 90, 40 and 10 already are, since no published step meets both sides — undo: give both `--border-subtle` lines another tint, and name the new digest.
+**Assumption:** UVT-56.A2 — the border on layer 02 is measured too, though the item's page asked only for the fill, since the mend leaves it the least room — undo: take that pair out of `BORDER_PAIRS`.
+**Supersedes:** none
+**Deferred:** none
+
+## 2026-12-25 — UVT-56 — A progress bar's fill is to be measured against its track, in every pack
+
+**Decision:** UVT-56 is opened: the pair a Carbon progress bar draws, `--interactive` on `--border-subtle`, joins the packs' contrast test at 3:1, and the University pack's dark scheme is mended to meet it. Because no test measures it, and there it reads 2.24:1.
+**Rationale:** The lead's decision of 2026-12-25, grade B, under PLAN-45, from Name Graphics' VNG-24 and Codex's read, `LEAD-2/codex-answer-landing-25.md` in the lane folder. The pack is `shared/`'s, so the item is this ledger's. Undo: drop the pair and the item.
+**Supersedes:** none
+**Deferred:** UVT-56
+
+## 2026-12-25 — UVT-54 — Built, and parked for the owner: what is left would weaken a check
+
+**Decision:** UVT-54 is built on `lane/UVT-54` and parked, because two pages still pass its new checks that main's refuse, and weakening a test is the owner's alone to allow. The owner chooses: land it with those cases as wishes, keep it parked, or have every case closed.
+**Rationale:** The lead parked it. The work is cda7c5c3, kept and not landed; GitHub run 51810956562 was green on that tree. The two cases are in `LEAD-2/codex-answer-landing-22.md` in the lane folder.
+**Supersedes:** none
+**Deferred:** UVT-54
+
 ## 2026-12-25 — UVT-54 — The Tab walk tells a held stop from a circuit and looks at every radio option; a help tip keeps Escape from its dialog
 
 **Decision:** The accessibility helper fails a page whose links, buttons and choices never let Tab go, and looks at the focus of each radio option the arrows reach, in all four copies. The kit's help tip takes Escape for itself, and closes after a press beside it that takes no focus and keeps its click. Its checks let a pressed button take no focus in Safari and Firefox on a Mac alone. Because each check passed a fault or refused a right page, and one Escape closed a dialog with its tip.

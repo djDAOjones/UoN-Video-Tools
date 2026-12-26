@@ -53,6 +53,8 @@ const TEXT_PAIRS: ReadonlyArray<readonly [string, string]> = [
 const BORDER_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['--border-subtle', '--layer-00'],
   ['--border-subtle', '--layer-01'],
+  // A notice's edge, and a locked button's (UVT-56).
+  ['--border-subtle', '--layer-02'],
   ['--border-strong', '--layer-01'],
   // The focus ring against everything it can be drawn over (WCAG 2.4.13).
   ['--focus', '--layer-00'],
@@ -61,6 +63,8 @@ const BORDER_PAIRS: ReadonlyArray<readonly [string, string]> = [
   // The progress fill and trim's kept part against the cut pattern's two colours (Finisher VH-148).
   ['--interactive', '--layer-01'],
   ['--interactive', '--border-divider'],
+  // Carbon's progress bar, as Name Graphics draws it: its fill on its track (UVT-56).
+  ['--interactive', '--border-subtle'],
 ]
 
 describe.each(packIds())('the %s pack', (id) => {

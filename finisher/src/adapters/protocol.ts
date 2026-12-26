@@ -179,7 +179,7 @@ export type WorkerResponse =
  * Worker -> main thread, unsolicited. An uncaught throw inside the worker is
  * useless where it lands, so it is forwarded to the thread that can show it.
  */
-export type WorkerEvent =
+type WorkerEvent =
   | { readonly kind: 'uncaught'; readonly error: CapturedError }
   /**
    * Progress. Fire-and-forget and safe to drop — `id` identifies the job it

@@ -26,6 +26,7 @@ import {
 } from '../../shared/media/keep-awake'
 import { errorKind } from '../../shared/core/error-kind'
 import { adoptLogRecords, log, setMinimumLogLevel } from '../../shared/core/logger'
+import { describeBrowser, reportMailto, reportText } from '../../shared/core/problem-report'
 import { REDACTED } from '../../shared/core/redact'
 import { APP_VERSION, BUILD_ID } from '../../shared/core/version'
 import {
@@ -118,13 +119,7 @@ import { renderSourceError, renderSourceReport } from './ui/source-panel'
 import { pickedAgain } from './ui/chosen-file'
 import { createHeightHold, createPlaceHold } from './ui/height-hold'
 import { installDropZone } from './ui/drop-zone'
-import {
-  describeBrowser,
-  feedbackDetails,
-  feedbackDisclosureParts,
-  feedbackMailto,
-  feedbackText,
-} from './core/interface/feedback'
+import { FEEDBACK_HEADINGS, feedbackDetails, feedbackDisclosureParts } from './core/interface/feedback'
 import { formatClockTime, formatFileSize } from './core/interface/format'
 import {
   blockContextFor,
@@ -172,6 +167,7 @@ import {
 } from '../../shared/core/language/languages'
 import { LANGUAGES_OFFERED } from './config/languages'
 import { languageOptions } from '../../shared/core/language/options'
+import { keepFocusWhole } from './ui/keep-focus-whole'
 import { buildLanguageSwitcher, languageSegments } from './ui/language-switcher'
 import { fragmentOpensStatement, STATEMENT_ID } from './core/interface/accessibility-statement'
 import { buildLosses, readLine } from './core/interface/source-panel'
@@ -3918,6 +3914,7 @@ show(feedbackIntro, () => {
 })
 /** Each opening of the dialog, so Copy's result is written only into the one that pressed it (VH-235). */
 const feedbackOpening = createFeedbackOpening(feedbackDialog)
+keepFocusWhole(feedbackDialog)
 
 /**
  * What the dialog's status line says, as a thunk, so a change of language says it again.
@@ -3950,12 +3947,13 @@ fileInput.addEventListener('change', () => {
 let feedbackLines: string[] = []
 
 /** The email as the message stands now: its link, and how many details it carries. */
-function feedbackEmail(): ReturnType<typeof feedbackMailto> {
-  return feedbackMailto({
+function feedbackEmail(): ReturnType<typeof reportMailto> {
+  return reportMailto({
     address: FEEDBACK_ADDRESS,
     subject: `${feedbackSubject()} (${BUILD_ID})`,
     message: feedbackMessage.value,
     details: feedbackLines,
+    headings: FEEDBACK_HEADINGS,
     maxCharacters: FEEDBACK_MAILTO_MAX_CHARACTERS,
   })
 }
@@ -4069,7 +4067,7 @@ required<HTMLButtonElement>('#feedback-copy').addEventListener('click', () => {
   if (message === null) return
   // The clipboard answers when it answers: after Close, Escape or a reopen
   // the result is written nowhere, and a failure is logged either way (VH-235).
-  void settleCopy(() => navigator.clipboard.writeText(feedbackText(message, feedbackLines)), feedbackOpening.capture(), {
+  void settleCopy(() => navigator.clipboard.writeText(reportText(message, feedbackLines)), feedbackOpening.capture(), {
     copied: () => setFeedbackStatus(() => t().feedback.copied({ address: FEEDBACK_ADDRESS })),
     couldNotCopy: () => setFeedbackStatus(() => t().feedback.couldNotCopy),
     warn: (cause) =>

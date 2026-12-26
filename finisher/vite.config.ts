@@ -318,11 +318,15 @@ export default defineConfig(({ mode }) => {
       environment: 'node',
       // The shared code's tests run here too, under this tool's build-time
       // values: the Finisher depends on them (UVT-2; shared/media/ from VH-250).
+      // Both endings in every folder that may hold a test, so none passes the
+      // type check and never runs: test/typescript-projects.test.ts fails on a
+      // test file anywhere in this folder that the list leaves out (VH-267).
       include: [
-        'test/**/*.test.ts',
+        'test/**/*.test.{ts,tsx}',
         'src/**/*.test.{ts,tsx}',
-        '../shared/core/**/*.test.ts',
-        '../shared/media/**/*.test.ts',
+        'tests/**/*.test.{ts,tsx}',
+        '../shared/core/**/*.test.{ts,tsx}',
+        '../shared/media/**/*.test.{ts,tsx}',
       ],
       // The audio chain tests push 90-120 seconds of synthesised speech through
       // the full DSP chain, which legitimately takes seconds rather than

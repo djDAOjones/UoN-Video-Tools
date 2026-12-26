@@ -43,16 +43,20 @@
 
   /*
    * Tints of Nottingham Blue, toward white. 80, 60, 20 and 5 are the brand's
-   * published steps. 95, 90, 40 and 10 are the same arithmetic at steps the
+   * published steps. 95, 90, 55, 40 and 10 are the same arithmetic at steps the
    * brand does not list: the dark theme needs two raised surfaces that are
    * still dark enough for the 20% tint to read on at 7:1, and the brand's next
-   * step down, 80%, is not (5.5:1); 10% is the dark primary's pressed fill,
-   * between Portland Stone at rest and the 20% tint hovered (VH-169).
+   * step down, 80%, is not (5.5:1); 55% is the dark theme's quiet border, 3:1
+   * both on its lightest surface, where 60% is not (2.7:1), and under a
+   * progress bar's fill, where 40% is not (2.2:1) (UVT-56); 10% is the dark
+   * primary's pressed fill, between Portland Stone at rest and the 20% tint
+   * hovered (VH-169).
    */
   --uon-blue-95: #1c3145;
   --uon-blue-90: #283c4f;
   --uon-blue-80: #405162;
   --uon-blue-60: #707d89;
+  --uon-blue-55: #7c8893;
   --uon-blue-40: #9fa8b1;
   --uon-blue-20: #cfd4d8;
   --uon-blue-10: #e7e9eb;
@@ -179,7 +183,7 @@
     --interactive-active: var(--uon-blue-10);
     --layer-active: var(--uon-blue-80);
 
-    --border-subtle: var(--uon-blue-40);
+    --border-subtle: var(--uon-blue-55);
     --border-strong: var(--uon-blue-20);
     --border-divider: var(--uon-blue-80);
 
@@ -210,7 +214,7 @@
   --interactive-active: var(--uon-blue-10);
   --layer-active: var(--uon-blue-80);
 
-  --border-subtle: var(--uon-blue-40);
+  --border-subtle: var(--uon-blue-55);
   --border-strong: var(--uon-blue-20);
   --border-divider: var(--uon-blue-80);
 

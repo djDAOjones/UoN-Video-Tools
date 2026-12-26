@@ -16,6 +16,7 @@
 ## The shared base — the owner's word of 2026-12-24
 
 - VNG-17 — the brand packs, their reader and the type of a style read from `../shared/brand/`, this tool's copies deleted; both builds look and work as before (2026-12-25) — see decisions
+- VNG-24 — one pale letter in a video is found by its own colour, and the theme test refuses more wrong colours; spaces inside `var()` stay refused, on the owner's word (2026-12-25) — see decisions
 
 ## Phase 2 — one graphic, end to end
 
@@ -28,6 +29,7 @@
 - VNG-23 — a row runs the way of its first strong character, a Roman numeral before Arabic among them; the too-long message names no word that fits; and the check of the page's files finds words that are missing and a bar that is not whole (2026-12-25) — see decisions
 - VNG-25 — the contrast check no longer waits for ever for a typeface: a stand-in worker is taken away with its route left on, since Chromium can lose a request made as a route goes (2026-12-25) — see decisions
 - VNG-26 — the accessibility helper's two mends taken from the parent, byte for byte: a stop that holds Tab, and the focus of every radio option (2026-12-25) — see decisions
+- VNG-27 — a file named as a test, added anywhere in this folder, or in the shared folders whose tests run here, is run and type-checked or refused by name (2026-12-26) — see decisions
 
 ## Phase 1 — the seed, the brand packs and the output format
 

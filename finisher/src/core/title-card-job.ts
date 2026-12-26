@@ -84,7 +84,7 @@ export function* cardSilence(
 }
 
 /** A card's blocks, by its layout: the staff card's fields, or Submission's. */
-export function titleCardBlocks(card: TitleCardText): CardBlock[] {
+function titleCardBlocks(card: TitleCardText): CardBlock[] {
   return card.layout === 'staff' ? staffCardBlocks(card.text) : submissionCardBlocks(card.text)
 }
 

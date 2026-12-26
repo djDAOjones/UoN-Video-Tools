@@ -84,7 +84,7 @@ import {
 } from './audio-plan'
 import { loadBrandingClip, loadClosingOnset, type BrandingClip } from './branding'
 
-export interface PipelineProgress {
+interface PipelineProgress {
   readonly stage: PipelineStage
   /** 0 to 1 within the whole job. */
   readonly fraction: number

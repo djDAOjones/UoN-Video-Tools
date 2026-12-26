@@ -7,9 +7,10 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { compile } from '../../../../shared/core/language/compile'
+import { messageParts } from '../../../../shared/core/message-parts'
 import type { enGB } from '../../i18n/en-GB'
 import { LANGUAGE_TABLES } from '../../i18n/index'
-import { fragmentOpensStatement, messageParts, STATEMENT_ID } from './accessibility-statement'
+import { fragmentOpensStatement, STATEMENT_ID } from './accessibility-statement'
 
 const markup = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8')
 
@@ -38,16 +39,6 @@ describe('messageParts', () => {
       },
       { slot: 'address' },
       { text: '.' },
-    ])
-  })
-
-  it('keeps the slots in the order the language puts them, and drops empty pieces', () => {
-    const both = (params: Readonly<Record<'first' | 'second', string>>): string =>
-      `${params.second}${params.first} and nothing else`
-    expect(messageParts(both, ['first', 'second'])).toEqual([
-      { slot: 'second' },
-      { slot: 'first' },
-      { text: ' and nothing else' },
     ])
   })
 

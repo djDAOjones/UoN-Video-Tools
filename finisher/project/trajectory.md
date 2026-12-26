@@ -16,6 +16,8 @@
 - VH-265 — the accessibility helper's corrections taken from the parent, byte for byte: wrapped links, modal dialogs and radio groups (2026-12-25) — see decisions
 - VH-266 — a correct end time typed with a colon, such as `1:40.02` on a video of 100.02 seconds, is taken; and the boundaries' source check refuses Vitest's own imports in any form but an outright call, and reads the shared files the Finisher reaches as well as `src/` (2026-12-25) — see decisions
 - VH-268 — the accessibility helper's two mends taken from the parent, byte for byte: a stop that holds Tab, and the focus of every radio option (2026-12-25) — see decisions
+- VH-262 — the log keeps a caught error's kind and none of its words, and the problem report's text, link and browser line, with the statement's cut sentences, come from `../shared/core/`, this tool's copies deleted; the report word for word as before but for a broken half of a character pair, now replaced (2026-12-25) — see decisions
+- VH-267 — a test file ending `.test.tsx` in `test/`, or either ending in `tests/`, is run by the gate, as one in `src/` was, and one put outside those three folders fails it (2026-12-25) — see decisions
 
 ## Outside the phases — pm-skills 5.1.7, the owner's word of 2026-12-23
 
