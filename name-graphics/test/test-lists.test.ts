@@ -51,8 +51,8 @@ const LIST_BEFORE = [
 
 /** `.test.`, `.spec.` or Vitest's type tests' `-d` forms, before the last extension or anywhere in a script's name. */
 const MARKED = /\.(?:test|spec)(?:-d)?\.(?:[^.]+|.+\.[cm]?[jt]sx?)$/i
-/** A script's near miss, which no runner takes: `.tests.`, `-test.`, `_spec.` and the like. */
-const NEARLY = /[-._](?:test|spec)s?(?:-d)?\.(?:.+\.)?[cm]?[jt]sx?$/i
+/** A script's near miss, which no runner takes: `.tests.`, `-test.`, `_spec.` and the like, or `tests.ts` alone. */
+const NEARLY = /(?:^|[-._])(?:test|spec)s?(?:-d)?\.(?:.+\.)?[cm]?[jt]sx?$/i
 const SCRIPT = /\.[cm]?[jt]sx?$/i
 
 /** The environment without Git's own variables, which a hook sets and which would point Git elsewhere. */
@@ -160,17 +160,23 @@ function startsTests(path: string, text: string): boolean {
       (ts.canHaveModifiers(node) && ts.getModifiers(node)?.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword)),
   )
   if (!exports) return every.some(starts)
-  // A function kept under a name runs as the file loads only if something outside every such function calls it or hands it to a call.
-  const kept = new Map<ts.Node, string | undefined>()
+  // A function handed to a call, or called where it stands, runs as the file loads. Any other is kept for later,
+  // unless what does run calls it by its name or hands it to a call.
+  const run = new Set<ts.Node>()
+  const label = new Map<ts.Node, string>()
   for (const node of every) {
-    if (ts.isFunctionDeclaration(node) || ts.isClassLike(node) || ts.isMethodDeclaration(node)) {
-      kept.set(node, node.name && ts.isIdentifier(node.name) ? node.name.text : undefined)
+    if (ts.isCallExpression(node)) {
+      const called = ts.isParenthesizedExpression(node.expression) ? node.expression.expression : node.expression
+      for (const one of [called, ...node.arguments]) run.add(one)
     }
-    if ((ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node)) && node.initializer && ts.isFunctionLike(node.initializer)) {
-      kept.set(node.initializer, ts.isIdentifier(node.name) ? node.name.text : undefined)
+    if ((ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node)) && node.initializer && ts.isIdentifier(node.name)) {
+      label.set(node.initializer, node.name.text)
     }
-    if (ts.isExportAssignment(node) && ts.isFunctionLike(node.expression)) kept.set(node.expression, undefined)
+    if ((ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) && node.name && ts.isIdentifier(node.name)) {
+      label.set(node, node.name.text)
+    }
   }
+  const kept = new Set(every.filter((node) => (ts.isFunctionLike(node) || ts.isClassLike(node)) && !run.has(node)))
   const starting = new Set<string>()
   const isStarting = (used: ts.Expression) =>
     (ts.isIdentifier(used) && starting.has(used.text)) || (ts.isPropertyAccessExpression(used) && starting.has(used.name.text))
@@ -179,7 +185,10 @@ function startsTests(path: string, text: string): boolean {
   // One that calls another that starts a test starts it too, so until no more are found.
   for (let before = -1; before !== starting.size; ) {
     before = starting.size
-    for (const [node, name] of kept) if (name !== undefined && [...nodes(node)].some(startsAny)) starting.add(name)
+    for (const node of kept) {
+      const name = label.get(node)
+      if (name !== undefined && [...nodes(node)].some(startsAny)) starting.add(name)
+    }
   }
   // To export a function is not to run it.
   const passedOver = (node: ts.Node) => kept.has(node) || ts.isExportDeclaration(node) || ts.isExportAssignment(node)
@@ -323,6 +332,7 @@ describe('a test file added tomorrow', () => {
     ['test/example.tests.ts', /no test of that name/],
     ['test/example_test.ts', /no test of that name/],
     ['../shared/brand/neutral/opacity-test.ts', /no test of that name/],
+    ['../shared/brand/neutral/tests.ts', /no test of that name/],
     ['test/plain.ts', /not named as one/, "import { it } from 'vitest'\nit('x', () => {})\n"],
     ['test/awaited.tsx', /not named as one/, "const { it } = await import('vitest')\nit('x', () => {})\n"],
     ['test/renamed.ts', /not named as one/, "import { test as check } from 'vitest'\ncheck.each([1])('x', () => {})\n"],
@@ -337,6 +347,7 @@ describe('a test file added tomorrow', () => {
     ['test/fixtures.ts', "import { test as base } from 'vitest'\nexport const test = base.extend('dir', () => 'x')\ntest.afterEach(({ dir }) => void dir, 30_000)\n"],
     ['test/cases.ts', "import { describe, it } from 'vitest'\nexport const cases = () => describe('x', () => it('y', () => {}))\n"],
     ['../shared/brand/collection.ts', "import { it } from 'vitest'\nfunction opacity(is: number) {\n  it(`${is}`, () => {})\n}\nexport const checks = { opacity }\n"],
+    ['../shared/brand/listed.ts', "import { it } from 'vitest'\nexport const checks = [(is: number) => it(`${is}`, () => {})]\n"],
     ['test/shared-cases.ts', "import { it } from 'vitest'\nfunction one() {\n  it('y', () => {})\n}\nconst cases = () => {\n  one()\n}\nexport { cases }\n"],
   ]
   /** The files Codex named, each missed or passed over by the lists before; the last three are taken now. */
