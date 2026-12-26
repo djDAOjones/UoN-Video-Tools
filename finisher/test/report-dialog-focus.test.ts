@@ -361,10 +361,44 @@ describe('Report a problem in a short window (VH-269)', () => {
     for (let i = 0; i < 12; i += 1) {
       const height = 200 + 7 * i
       await Promise.all([page.setViewportSize({ width: 700, height: 520 }), page.setViewportSize({ width: 700, height })])
-      expect((await room()).ring, `${height}`).toBeGreaterThanOrEqual(0)
+      const now = await room()
+      expect(now.on, `${height}`).toBe('feedback-close')
+      expect(now.ring, `${height}`).toBeGreaterThanOrEqual(0)
       // And put back to the size it had, so that nothing in the page has changed size.
       await Promise.all([page.setViewportSize({ width: 700, height: 520 }), page.setViewportSize({ width: 700, height })])
-      expect((await room()).ring, `${height} again`).toBeGreaterThanOrEqual(0)
+      const again = await room()
+      expect(again.on, `${height} again`).toBe('feedback-close')
+      expect(again.ring, `${height} again`).toBeGreaterThanOrEqual(0)
+    }
+  })
+
+  it.each([
+    ['at the dialog’s end', '#feedback-close', 0],
+    ['over the details, which scroll instead of the dialog', '#feedback-details', 10],
+  ])('keeps a button whole as the window is resized twice, after a wheel turned %s', async (_where, over, short) => {
+    await open(700, 241)
+    await page.locator('details').evaluate((details: HTMLDetailsElement) => (details.open = true))
+    for (let i = 0; i < 5; i += 1) await page.keyboard.press('Tab')
+    await room()
+    for (let i = 0; i < 12; i += 1) {
+      const height = 200 + 7 * i
+      const at = await page.locator('dialog').evaluate((dialog, by) => {
+        document.querySelector('#feedback-details')!.scrollTop = 0
+        return (dialog.scrollTop = dialog.scrollHeight - dialog.clientHeight - by)
+      }, short)
+      const before = await room()
+      expect(before.on).toBe('feedback-close')
+      expect(before.ring).toBeGreaterThanOrEqual(0)
+      const box = (await page.locator(over).boundingBox())!
+      await page.mouse.move(box.x + 20, box.y + box.height - 10)
+      await page.mouse.wheel(0, 200)
+      if (short > 0) await page.waitForFunction(() => document.querySelector('#feedback-details')!.scrollTop > 0)
+      await room()
+      expect(await scrolled()).toBe(at)
+      await Promise.all([page.setViewportSize({ width: 700, height: 520 }), page.setViewportSize({ width: 700, height })])
+      const now = await room()
+      expect(now.on, `${height}`).toBe('feedback-close')
+      expect(now.ring, `${height}`).toBeGreaterThanOrEqual(0)
     }
   })
 
@@ -386,7 +420,9 @@ describe('Report a problem in a short window (VH-269)', () => {
     expect(now.on).toBe('feedback-copy')
     expect(now.ring).toBeGreaterThanOrEqual(0)
     expect(await scrolled()).toBe(0)
-    expect((await resize(700, 300)).ring).toBeGreaterThanOrEqual(0)
+    const after = await resize(700, 300)
+    expect(after.on).toBe('feedback-copy')
+    expect(after.ring).toBeGreaterThanOrEqual(0)
   })
 
   it('leaves the person’s turn of the wheel alone as the window changes size', async () => {

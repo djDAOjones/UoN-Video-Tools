@@ -44,6 +44,8 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
   let stood: { top: number; sizes: string } | null = null
   /** Whether the person is turning a wheel, or swiping on a trackpad, over the dialogue. */
   let isWheeling = false
+  /** The frame in which that is next asked. */
+  let asking = 0
   /** The pointers now pressed, by their IDs: a second finger let go frees nothing the first still holds. */
   const pressed = new Set<number>()
   let isWaiting = false
@@ -67,8 +69,8 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
    * Heeds a scroll the person has made: where they leave the control is then where it was. This script notes where it
    * leaves the scroll, so one found elsewhere is the browser's, made to fit new sizes, or the person's. As the window
    * changes size (`ofWindow`) it is the browser's unless a wheel is turning: a window resized twice in one frame is
-   * fitted to a size nothing here is told of. Otherwise the browser's goes only to the new end, a pixel allowed for the rounding of a
-   * scaled display. It does not matter which is told of first, the size or the scroll.
+   * fitted to a size nothing here is told of. Otherwise the browser's goes only to the new end, a pixel allowed for the
+   * rounding of a scaled display. It does not matter which is told of first, the size or the scroll.
    */
   const heed = (ofWindow: boolean): void => {
     if (stood === null) return
@@ -103,6 +105,16 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
     stood = standing()
   }
 
+  /** Holds a turn of the wheel to be under way until the dialogue has stood at one place for two frames together. */
+  const askWheel = (top: number, wasStill: boolean): void => {
+    cancelAnimationFrame(asking)
+    asking = requestAnimationFrame(() => {
+      const isStill = dialog.scrollTop === top
+      if (isStill && wasStill) isWheeling = false
+      else askWheel(dialog.scrollTop, isStill)
+    })
+  }
+
   // An observer's first call comes in the frame it starts in, after the browser's own scroll and before the paint.
   // The rest of the dialogue may change size alone, as the message box does when dragged with focus on a button. Nothing
   // moves for that, but where it leaves the control is then where it was.
@@ -126,8 +138,15 @@ export function keepFocusWhole(dialog: HTMLDialogElement): void {
   dialog.addEventListener('scroll', () => heed(false), { passive: true })
   // Told of before the scroll and the sizes, and of a window put back to the size it had, which the observer is not.
   window.addEventListener('resize', () => settle(true))
-  dialog.addEventListener('wheel', () => { isWheeling = true }, { passive: true })
-  dialog.addEventListener('scrollend', () => { isWheeling = false })
+  dialog.addEventListener('wheel', ({ deltaY, ctrlKey }) => {
+    // A turn at the dialogue's end moves nothing, and one with Ctrl zooms the page. The browser may have made the scroll
+    // before it tells of the turn.
+    const { scrollTop, scrollHeight, clientHeight } = dialog
+    const hasRoom = deltaY < 0 ? scrollTop > 0 : deltaY > 0 && scrollTop < scrollHeight - clientHeight
+    if (ctrlKey || (!hasRoom && (stood === null || scrollTop === stood.top))) return
+    isWheeling = true
+    askWheel(scrollTop, false)
+  }, { passive: true })
   const press = ({ buttons, pointerId }: PointerEvent): void => {
     // The main button, a finger or a pen; a press with another may open a menu and never be told as over.
     if ((buttons & 1) === 1) pressed.add(pointerId)
