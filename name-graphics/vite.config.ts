@@ -123,11 +123,13 @@ export default defineConfig(({ mode }) => {
       passWithNoTests: false,
       // The shared core's tests run here too, under this tool's build-time
       // values: Name Graphics depends on them (UVT-2).
-      // A core test may be `.test.tsx` too (tsconfig.core.json leaves both to
-      // the tests project); the interface's own are the browser's, not here.
+      // `.test.tsx` runs wherever `.test.ts` does, so none is type-checked and
+      // never run (VNG-27, held by test/test-lists.test.ts). A test is
+      // given no page here all the same: the interface's own checks are the
+      // browser's, in tests/a11y/.
       // The shared packs' tests run here for the same reason: their contrast,
       // their readers and each pack's own rules (VNG-17).
-      include: ['test/**/*.test.ts', 'src/**/*.test.ts', 'src/core/**/*.test.tsx', '../shared/core/**/*.test.ts', '../shared/brand/**/*.test.ts'],
+      include: ['test/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}', '../shared/core/**/*.test.{ts,tsx}', '../shared/brand/**/*.test.{ts,tsx}'],
     },
   }
 })
