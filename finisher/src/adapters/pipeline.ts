@@ -41,7 +41,7 @@ import { ClipRenderer, feedClipAudio, feedClipVideo } from '../../../shared/medi
 import { OverlayCompositor } from '../../../shared/media/composite'
 import { measureEncoderDelay } from '../../../shared/media/encoder-delay'
 import { audioEncodingConfigFor, videoEncodingConfigFor } from '../../../shared/media/encoding'
-import { declaredExtent, endedEarly, madeSpanSeconds } from '../../../shared/media/ends-early'
+import { declaredExtent, endedEarly } from '../../../shared/media/ends-early'
 import { findFreezeFrame } from '../../../shared/media/freeze'
 import { keptRangeOnFrames } from '../../../shared/media/kept-range-frames'
 import { settleLanes } from '../../../shared/media/lanes'
@@ -75,6 +75,16 @@ import { KEPT_EDGE_TOLERANCE_SECONDS } from '../config/trim'
 import { closingTimeline } from '../core/closing-timeline'
 import type { KeptSilence } from '../core/kept-silence'
 import { JobFailureError } from '../core/failure'
+import {
+  cardFrameSeconds,
+  contentOriginSeconds,
+  madeLengthSeconds,
+  pictureLengthSeconds,
+  placedSeconds,
+  soundLengthSeconds,
+  type PicturePlacement,
+  type SourceFrame,
+} from '../core/made-length'
 import type { PipelineStage } from '../core/pipeline-stage'
 import { cardSilence, titleCardSpan } from '../core/title-card-job'
 import {
@@ -135,9 +145,10 @@ export interface PipelineResult {
    */
   readonly endedEarly: EndedEarly | null
   /**
-   * The length made, as the encode's own lanes decoded it, from the kept start
-   * to where the later track ended, with no margin; `null` when neither lane
-   * decoded anything. Submission's release guard holds the card's running
+   * The length made, as the encode's own lanes fed it: the picture's frames at
+   * the output's rate or the sound given out, whichever is longer, the card
+   * and the closing left out (`core/made-length.ts`, VH-270); `null` when
+   * neither lane fed anything. Submission's release guard holds the card's running
    * time against it before the file is kept or offered (VH-215).
    */
   readonly madeSeconds: number | null
@@ -519,6 +530,12 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
   // A silent keep's sliver of sound decoded whole, so the sound did not stop
   // early: it is where the decode ended, never the start of the part kept.
   let soundEndSeconds: number | null = silentKeep?.decodedEndSeconds ?? null
+  // What the file was given, for the length made, which is not where the
+  // decode ended (VH-270): the picture's last frame and where its frames were
+  // put, and the samples of sound.
+  let lastFrame: SourceFrame | null = null
+  let placement: PicturePlacement | null = null
+  let soundFrames = 0
 
   const renderer = new ClipRenderer(shape, options.backgroundColour)
 
@@ -557,7 +574,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
       for (let index = 0; index < cardSpan.frames; index++) {
         throwIfAborted(laneSignal)
         const frame = new VideoSample(titleCard, {
-          timestamp: videoDelaySeconds + openingClipSeconds + index / shape.frameRate,
+          timestamp: cardFrameSeconds(index, shape.frameRate, openingClipSeconds, videoDelaySeconds),
           duration: 1 / shape.frameRate,
         })
         try {
@@ -593,7 +610,6 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     // recordings do not reliably start at zero — encoder priming shows up as a
     // negative first timestamp — and with no opening sequence the offset is
     // zero, so an unnormalised negative timestamp would be rejected outright.
-    let contentOrigin: number | null = null
     let lastTrackTimestamp = 0
     // A ranged read starts on the frame SHOWING at the in-point, which began
     // before it (Mediabunny's `samples(start, end)`); the clamp below puts that
@@ -613,10 +629,15 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
         // guard below never has anything to clamp. Not with a trim: there the
         // first frame starts before the cut by design, and taking it as the
         // origin would put the picture up to a frame behind the sound.
-        contentOrigin ??= keptRange ? originSeconds : Math.min(originSeconds, original)
+        placement ??= {
+          originSeconds: contentOriginSeconds(originSeconds, keptRange !== null, original),
+          contentOffsetSeconds: contentOffset,
+          videoDelaySeconds,
+        }
         lastTrackTimestamp = original
-        const sourceTime = Math.max(0, original - contentOrigin)
-        const timestamp = contentOffset + videoDelaySeconds + sourceTime
+        lastFrame = { timestampSeconds: original, durationSeconds: sample.duration }
+        const sourceTime = Math.max(0, original - placement.originSeconds)
+        const timestamp = placedSeconds(original, placement)
         const buildTime = sourceTime - overlayFrom
 
         if (mode === 'over-picture' && canComposite && buildTime >= 0) {
@@ -719,6 +740,8 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
     onBlock?: () => void,
   ): Promise<void> => {
     if (!audioTrack || !audioPlan) return
+    // From nothing at each run: a remake feeds the same sound again.
+    soundFrames = 0
     const trimFactor = trimDb > 0 ? 10 ** (-trimDb / 20) : 1
 
     // Audio goes where the source put it. The encoder's delay is cancelled on
@@ -794,6 +817,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
         throwIfAborted(laneSignal)
         const next = blocks.next()
         if (next.done) break
+        soundFrames += next.value.numberOfFrames
         await emit(next.value)
       }
     }
@@ -972,6 +996,28 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
       }
     }
 
+    // Read through widened locals: TypeScript cannot see the lanes' writes.
+    const [shownLast, shownAt] = [lastFrame as SourceFrame | null, placement as PicturePlacement | null]
+    const madeSeconds = madeLengthSeconds(
+      shownLast && shownAt
+        ? pictureLengthSeconds(
+            shownLast,
+            shownAt,
+            shape.frameRate,
+            cardSpan &&
+              cardFrameSeconds(cardSpan.frames - 1, shape.frameRate, openingClipSeconds, videoDelaySeconds),
+          )
+        : null,
+      audioPlan
+        ? soundLengthSeconds(
+            { samples: soundFrames, sampleRate: audioPlan.sampleRate },
+            sourceTimeline.audioOffsetSeconds,
+            contentOffset,
+            OUTPUT_SAMPLE_RATE,
+          )
+        : null,
+    )
+
     const outputWarnings = detectProductionWarnings({
       limiterBiteLu: audioPlan?.limiterBiteLu ?? null,
       metadataCarried,
@@ -985,11 +1031,7 @@ async function encode(options: PipelineOptions): Promise<PipelineResult> {
       contentOffsetSeconds: contentOffset,
       audioIncluded: audioSource !== null,
       endedEarly: endedShort,
-      madeSeconds: madeSpanSeconds(
-        pictureEndSeconds,
-        soundEndSeconds,
-        keptRange?.startSeconds ?? 0,
-      ),
+      madeSeconds,
       remakeSoundQuieter: audioSource ? remakeSoundQuieter : null,
     }
   } catch (cause) {

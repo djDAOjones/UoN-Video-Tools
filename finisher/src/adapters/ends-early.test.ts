@@ -13,14 +13,15 @@ import { describe, expect, it } from 'vitest'
 import { keptDurationSeconds, type KeptRange } from '../../../shared/core/media/kept-range'
 import * as shared from '../../../shared/media/ends-early'
 import { cutShort, pcmMp4, soundTrackOf } from '../../../shared/media/test-helpers/pcm-mp4'
-import { picturePcmMp4, tracksOf } from '../../../shared/media/test-helpers/picture-pcm-mp4'
+import { PICTURE_FRAME_SECONDS, picturePcmMp4, tracksOf } from '../../../shared/media/test-helpers/picture-pcm-mp4'
 import { ENDS_EARLY_MARGIN_SECONDS } from '../config/thresholds'
 import { KEPT_EDGE_TOLERANCE_SECONDS } from '../config/trim'
 import { formatClockTime } from '../core/clock-time'
 import { analyseSourceAudio } from './audio-plan'
 import { cardTellsMade } from '../core/ends-early'
+import { madeLengthSeconds } from '../core/made-length'
+import { keptContent, lengthToMake } from './length-to-make'
 
-const { madeSpanSeconds } = shared
 const declaredExtent = (track: Parameters<typeof shared.declaredExtent>[0], range: KeptRange | null) =>
   shared.declaredExtent(track, range, KEPT_EDGE_TOLERANCE_SECONDS)
 const pictureMadeEndSeconds = (
@@ -139,18 +140,15 @@ describe('the length made, known before the card is drawn (VH-215)', () => {
   /** Ten seconds of picture and sound, as a recording interleaves them. */
   const lecture = () => picturePcmMp4({ picture: [[0, 10]], sound: [[0, 10]] })
 
-  /** Pre-flight's length made, as the worker joins it: the sound's pass, the picture's read. */
+  /** Pre-flight's length made, as the worker counts it: the sound's pass, the picture's read (VH-270). */
   const madeBeforeTheCard = async (
     bytes: Uint8Array,
     range: { startSeconds: number; endSeconds: number } | null,
   ) => {
     const { picture, sound } = await tracksOf(bytes)
     const measured = sound ? await analyseSourceAudio(sound, undefined, range) : null
-    return madeSpanSeconds(
-      await pictureMadeEndSeconds(picture, range),
-      measured?.decodedEndSeconds ?? null,
-      range?.startSeconds ?? 0,
-    )
+    const soundSeconds = measured && !('silent' in measured) ? measured.durationSeconds : null
+    return lengthToMake(await keptContent(picture, sound, range, soundSeconds), 1 / PICTURE_FRAME_SECONDS, 0)
   }
 
   describe("the picture's end, read from a real file", () => {
@@ -224,10 +222,10 @@ describe('the length made, known before the card is drawn (VH-215)', () => {
       expect(card).toBe('0:10')
       // A decoder that stopped before the last packet that arrived: the
       // encode's own span prints shorter, so the card is never released.
-      const encodeMade = madeSpanSeconds(7.0, 7.0, 0)
+      const encodeMade = madeLengthSeconds(7.0, 7.0)
       expect(cardTellsMade(card, encodeMade)).toBe(false)
       // The encode that reached the end lets the same card go.
-      expect(cardTellsMade(card, madeSpanSeconds(10, 10, 0))).toBe(true)
+      expect(cardTellsMade(card, madeLengthSeconds(10, 10))).toBe(true)
     })
   })
 })
