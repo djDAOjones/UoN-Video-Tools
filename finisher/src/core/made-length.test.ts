@@ -94,9 +94,13 @@ describe('where the picture is placed from', () => {
 
 describe('the length made', () => {
   it('is the longer of the picture and the sound, from where the content starts', () => {
-    expect(madeLengthSeconds(3.2, soundLengthSeconds(0, 168_960 / 48_000))).toBe(3.52)
-    expect(madeLengthSeconds(3.2, soundLengthSeconds(0.5, 3))).toBe(3.5)
-    expect(madeLengthSeconds(6, soundLengthSeconds(0, 3))).toBe(6)
+    expect(madeLengthSeconds(3.2, soundLengthSeconds(0, 168_960, 48_000))).toBe(3.52)
+    expect(madeLengthSeconds(3.2, soundLengthSeconds(0.5, 144_000, 48_000))).toBe(3.5)
+    expect(madeLengthSeconds(6, soundLengthSeconds(0, 144_000, 48_000))).toBe(6)
+  })
+
+  it('counts the sound in samples, so that 0.2 s and 3.3 s are 3.5 s', () => {
+    expect(soundLengthSeconds(10.2 - 10, 158_400, 48_000)).toBe(3.5)
   })
 
   it('is the one there is', () => {

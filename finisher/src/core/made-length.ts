@@ -97,14 +97,16 @@ export function pictureLengthSeconds(
 
 /**
  * How long the sound runs in the file, from where the content starts: how late
- * it joins, and the sound given out.
+ * it joins, and the sound given out. Counted in samples and divided once: the
+ * file starts the sound on a whole sample, and two lengths added as seconds
+ * can fall a rounding short of a half second that the samples reach.
  *
- * @param givenOutSeconds - Every sample given out over the rate, the silence
- *   that fills a hole included: never where the last block says it ends, since
- *   blocks that overlap are given out end to end.
+ * @param givenOutSamples - Every sample given out, the silence that fills a
+ *   hole included: never where the last block says it ends, since blocks that
+ *   overlap are given out end to end.
  */
-export function soundLengthSeconds(audioOffsetSeconds: number, givenOutSeconds: number): number {
-  return audioOffsetSeconds + givenOutSeconds
+export function soundLengthSeconds(audioOffsetSeconds: number, givenOutSamples: number, sampleRate: number): number {
+  return (Math.round(audioOffsetSeconds * sampleRate) + givenOutSamples) / sampleRate
 }
 
 /**

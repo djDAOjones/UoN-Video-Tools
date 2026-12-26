@@ -5,8 +5,8 @@
  * it; here the test chooses the clock, and every frame's start and length in
  * its ticks, so a file can be a tick or a microsecond off as real ones are.
  *
- * The picture is VP9 in name only: a few bytes no decoder here reads but for
- * whether the frame is a key one. The sound is 16-bit PCM, a quiet tone, one
+ * The picture is VP9, or HEVC, in name only: a few bytes no decoder here reads
+ * but for what kind of frame each is. The sound is 16-bit PCM, a quiet tone, one
  * block to a chunk, which Mediabunny decodes itself.
  */
 
@@ -24,6 +24,14 @@ export interface TimedPicture {
   readonly editSeconds?: number
   /** Stored in decode order, two frames to be shown before each third one after it, as B-frames are. */
   readonly reordered?: true
+  /**
+   * An HEVC picture whose key frame is shown second, the first shown being
+   * stored after it: one that can be decoded from the key frame alone, or one
+   * that needs a frame the file has not got.
+   */
+  readonly leading?: 'decodable' | 'skipped'
+  /** The one frame that is truly a key frame, whatever the index says of the others. */
+  readonly onlyKey?: number
 }
 
 export interface TimedSound {
@@ -77,6 +85,7 @@ function u32(...values: number[]): Uint8Array {
   values.forEach((value, index) => view.setUint32(index * 4, value >>> 0))
   return new Uint8Array(view.buffer)
 }
+const u64 = (value: number): Uint8Array => u32(Math.floor(value / 2 ** 32), value % 2 ** 32)
 const text = (value: string): Uint8Array => new TextEncoder().encode(value)
 function joined(...parts: readonly Uint8Array[]): Uint8Array {
   const whole = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0))
@@ -136,9 +145,16 @@ interface Mp4Track {
 const table = (name: string, entries: readonly (readonly number[])[]): Uint8Array =>
   box(name, u32(0, entries.length), ...entries.map((entry) => u32(...entry)))
 
-/** The order frames are stored in: as shown, or each third before the two it is needed by. */
+/** HEVC's own types of picture: its header's first byte. */
+const HEVC_HEADER = { idr: 19 << 1, cra: 21 << 1, trailing: 1 << 1, decodable: 6 << 1, skipped: 8 << 1 } as const
+
+/** An HEVC frame, its one unit's length first. */
+const hevcBytes = (type: keyof typeof HEVC_HEADER): Uint8Array => u8(0, 0, 0, 2, HEVC_HEADER[type], 1)
+
+/** The order frames are stored in: as shown, the second first, or each third before the two it is needed by. */
 function decodeOrder(picture: TimedPicture): number[] {
   const shown = picture.frames.map((_, index) => index)
+  if (picture.leading) return [1, 0, ...shown.slice(2)]
   if (!picture.reordered) return shown
   const stored = [0]
   for (let index = 1; index < shown.length; index += 3) {
@@ -150,9 +166,17 @@ function decodeOrder(picture: TimedPicture): number[] {
 }
 
 function pictureTrack(picture: TimedPicture): Mp4Track {
-  const { frames, ticksPerSecond, editSeconds = 0 } = picture
+  const { frames, ticksPerSecond, editSeconds = 0, leading, onlyKey } = picture
   const order = decodeOrder(picture)
+  const isOffset = picture.reordered || leading !== undefined
   const isKey = (stored: number) => (picture.reordered ? stored === 0 : stored % KEY_EVERY === 0)
+  const saysKey = (stored: number) => isKey(stored) || stored === onlyKey
+  const bytesOf = (stored: number): Uint8Array => {
+    if (!leading) return pictureBytes(onlyKey === undefined ? isKey(stored) : stored === onlyKey)
+    if (stored === 0) return hevcBytes(leading === 'decodable' ? 'idr' : 'cra')
+    if (stored === 1) return hevcBytes(leading)
+    return hevcBytes(isKey(stored) ? 'idr' : 'trailing')
+  }
   // Decode times run on the shown frames' own steps, so only the offsets tell the order apart.
   const offsets = order.map((shown, stored) => frames[shown]!.at - frames[stored]!.at)
   return {
@@ -160,24 +184,27 @@ function pictureTrack(picture: TimedPicture): Mp4Track {
     ticksPerSecond,
     editSeconds,
     entry: box(
-      'vp09',
+      leading ? 'hvc1' : 'vp09',
       u8(0, 0, 0, 0, 0, 0),
       u16(1),
       new Uint8Array(16),
       u16(WIDTH, HEIGHT),
       new Uint8Array(50),
-      box('vpcC', u32(0x01000000), u8(0, 10, 0x82, 1, 1, 1, 0, 0)),
+      leading
+        ? // Main profile, units with four-byte lengths, and no parameter sets.
+          box('hvcC', u8(1, 1, 0x60, 0, 0, 0, 0x90, 0, 0, 0, 0, 0, 93, 0xf0, 0, 0xfc, 0xfd, 0xf8, 0xf8, 0, 0, 0x0f, 0))
+        : box('vpcC', u32(0x01000000), u8(0, 10, 0x82, 1, 1, 1, 0, 0)),
     ),
     timing: [
       table('stts', runs(frames.map(({ length }) => length))),
-      ...(picture.reordered ? [box('ctts', u32(0x01000000), u32(offsets.length), ...offsets.map((offset) => u32(1, offset)))] : []),
-      table('stss', order.flatMap((_, stored) => (isKey(stored) ? [[stored + 1]] : []))),
+      ...(isOffset ? [box('ctts', u32(0x01000000), u32(offsets.length), ...offsets.map((offset) => u32(1, offset)))] : []),
+      table('stss', order.flatMap((_, stored) => (saysKey(stored) ? [[stored + 1]] : []))),
     ],
     samplesPerPiece: frames.map(() => 1),
-    sizes: box('stsz', u32(0, 4, frames.length)),
+    sizes: box('stsz', u32(0, bytesOf(0).length, frames.length)),
     pieces: order.map((_, stored) => ({
       seconds: frames[stored]!.at / ticksPerSecond + editSeconds,
-      bytes: pictureBytes(isKey(stored)),
+      bytes: bytesOf(stored),
     })),
   }
 }
@@ -204,9 +231,10 @@ function soundTrack({ rate, blocks, editSeconds = 0 }: TimedSound): Mp4Track {
 function trackBox(track: Mp4Track, id: number, offsets: readonly number[]): Uint8Array {
   const { ticksPerSecond, editSeconds } = track
   const matrix = u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000)
-  const edits: number[][] = []
-  if (editSeconds > 0) edits.push([Math.round(editSeconds * MOVIE_TICKS), -1, 0x10000])
-  edits.push([MOVIE_TICKS, editSeconds < 0 ? Math.round(-editSeconds * ticksPerSecond) : 0, 0x10000])
+  // Each edit's length and start in 64 bits: a picture can be shown from days in.
+  const edits: Uint8Array[] = []
+  if (editSeconds > 0) edits.push(joined(u64(Math.round(editSeconds * MOVIE_TICKS)), u32(-1, -1, 0x10000)))
+  edits.push(joined(u64(MOVIE_TICKS), u64(editSeconds < 0 ? Math.round(-editSeconds * ticksPerSecond) : 0), u32(0x10000)))
   let piece = 1
   const chunks = runs(track.samplesPerPiece).map(([count, samples]) => {
     const entry = [piece, samples, 1]
@@ -216,7 +244,7 @@ function trackBox(track: Mp4Track, id: number, offsets: readonly number[]): Uint
   return box(
     'trak',
     box('tkhd', u32(7, 0, 0, id, 0, 0, 0, 0), u16(0, 0, 0, 0), matrix, u32(WIDTH * 0x10000, HEIGHT * 0x10000)),
-    box('edts', table('elst', edits)),
+    box('edts', box('elst', u32(0x01000000, edits.length), ...edits)),
     box(
       'mdia',
       box('mdhd', u32(0, 0, 0, ticksPerSecond, 0), u16(0x55c4, 0)),

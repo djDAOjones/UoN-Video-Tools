@@ -64,6 +64,21 @@ describe('the last frame of picture kept', () => {
         }),
       kept(0, 0.133333333),
     ],
+    [
+      'one-frame Matroska clusters that overlap before the cut',
+      () =>
+        timedMkv({
+          ticksPerSecond: 1000,
+          defaultFrameNanoseconds: 40_000_000,
+          clusters: [[...steady(86, 40), { at: 3450 }], [{ at: 3460 }], [{ at: 3485 }]],
+        }),
+      kept(0, 3.49),
+    ],
+    [
+      'a frame on the cut that a step back by half a tick finds again',
+      () => timedMp4({ picture: { ticksPerSecond: 1_000_000_000, frames: steady(100, 40_000_000), editSeconds: 300_000 } }),
+      kept(300_000, 300_003),
+    ],
   ])('is the one the encode is given: %s', async (_, bytes, range) => {
     const track = await pictureOf(bytes())
     const decoded = await lastDecoded(track, range)
@@ -76,6 +91,21 @@ describe('the last frame of picture kept', () => {
       timedMp4({ picture: { ticksPerSecond: 25_000, frames: steady(88, 1000), editSeconds: -0.04 } }),
     )
     expect((await keptPicture(track, null))?.first.timestampSeconds).toBe(-0.04)
+  })
+
+  it.each([
+    ['decodable', 0],
+    ['skipped', 0.04],
+  ] as const)('starts where the decoder does when a %s frame is stored after the key frame', async (leading, seconds) => {
+    const track = await pictureOf(timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(88, 40), leading } }))
+    expect((await keptPicture(track, null))?.first.timestampSeconds).toBe(seconds)
+  })
+
+  it('is none where the first true key frame starts at the cut', async () => {
+    const track = await pictureOf(timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(100, 40), onlyKey: 88 } }))
+    const range = kept(0, 3.52)
+    expect(await lastDecoded(track, range)).toBeNull()
+    expect(await keptPicture(track, range)).toBeNull()
   })
 
   it('stops reading a file cut short when the check is cancelled', async () => {

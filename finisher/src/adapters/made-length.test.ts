@@ -251,7 +251,8 @@ const CASES: readonly Case[] = [
     frames: 84,
     orOneMore: true,
     seconds: 3.5,
-  },  {
+  },
+  {
     name: '24 fps with a block of sound starting at the cut, kept to 101/24',
     bytes: () =>
       timedMp4({
@@ -272,7 +273,8 @@ const CASES: readonly Case[] = [
     frames: 84,
     orOneMore: true,
     seconds: 3.5,
-  },  {
+  },
+  {
     name: 'silent 24 fps, kept from 17/24 to 101/24',
     bytes: () => timedMp4({ picture: { ticksPerSecond: 24_000, frames: steady(120, 1000) } }),
     trim: kept(0.72, 4.2),
@@ -305,7 +307,8 @@ const CASES: readonly Case[] = [
     frames: 175,
     orOneMore: true,
     seconds: 3.5,
-  },  {
+  },
+  {
     name: 'silent 50 fps on a 10 MHz clock, a frame starting at 3.7800001, kept to 3.8',
     bytes: () => timedMp4({ picture: { ticksPerSecond: 10_000_000, frames: fineClock(300, 189, 37_800_001, 38_000_000) } }),
     trim: kept(0.31, 3.79),
@@ -562,6 +565,71 @@ const CASES: readonly Case[] = [
     printed: '0:03',
     frames: 75,
     seconds: 3,
+  },
+  {
+    name: 'Matroska with one-frame clusters that overlap before the cut, 0 to 3.47',
+    bytes: () =>
+      timedMkv({
+        ticksPerSecond: 1000,
+        defaultFrameNanoseconds: 40_000_000,
+        clusters: [[...steady(86, 40), { at: 3450 }], [{ at: 3460 }], [{ at: 3485 }]],
+      }),
+    trim: kept(0, 3.47),
+    onEdges: kept(0, 3.49),
+    printed: '0:04',
+    frames: 88,
+    seconds: 3.52,
+  },
+  {
+    name: 'silent 25 fps on a clock of a thousand million ticks, shown from 300,000 seconds in',
+    bytes: () => timedMp4({ picture: { ticksPerSecond: 1_000_000_000, frames: steady(100, 40_000_000), editSeconds: 300_000 } }),
+    trim: kept(300_000, 300_003),
+    printed: '0:03',
+    frames: 75,
+    seconds: 3,
+  },
+  {
+    name: '3.3 seconds of sound joining a fifth of a second after the cut, 10 to 13.5',
+    bytes: () =>
+      timedMp4({
+        picture: { ticksPerSecond: 25_000, frames: steady(335, 1000) },
+        sound: { rate: 48_000, blocks: [158_400], editSeconds: 10.2 },
+      }),
+    trim: kept(10, 13.5),
+    printed: '0:04',
+    frames: 85,
+    seconds: 3.5,
+  },
+  {
+    name: 'a picture with no key frame before the cut, and 3.4 s of sound, 0 to 3.49',
+    bytes: () =>
+      timedMp4({
+        picture: {
+          ticksPerSecond: 1000,
+          frames: framesFrom([...steady(88, 40).map(({ at }) => at), 3490], 3530),
+          onlyKey: 88,
+        },
+        sound: { rate: 48_000, blocks: blocksOf(3.4, 48_000) },
+      }),
+    trim: kept(0, 3.49),
+    onEdges: kept(0, 3.49),
+    printed: '0:03',
+    frames: 0,
+    seconds: 3.4,
+  },
+  {
+    name: 'silent HEVC, 88 frames, the first stored after the key frame and decoded',
+    bytes: () => timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(88, 40), leading: 'decodable' } }),
+    printed: '0:04',
+    frames: 88,
+    seconds: 3.52,
+  },
+  {
+    name: 'silent HEVC, 88 frames, the first stored after the key frame and dropped',
+    bytes: () => timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(88, 40), leading: 'skipped' } }),
+    printed: '0:03',
+    frames: 87,
+    seconds: 3.48,
   },
 ]
 
