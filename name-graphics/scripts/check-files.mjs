@@ -168,7 +168,11 @@ function lightsOf([r, g, b, a]) {
   ])
 }
 /** The least contrast of two colours' luminances, each in the same four blends. @param {readonly number[]} bar @param {readonly number[]} word */
-const leastOf = (bar, word) => bar.reduce((least, light, n) => Math.min(least, contrast(word[n] ?? 0, light)), Infinity)
+const leastOf = (bar, word) => {
+  let least = Infinity
+  for (let n = 0; n < bar.length; n += 1) least = Math.min(least, contrast(word[n] ?? 0, bar[n] ?? 0))
+  return least
+}
 /** The least of many numbers, too many to be a call's arguments. @param {readonly number[]} numbers */
 const leastIn = (numbers) => numbers.reduce((least, one) => Math.min(least, one), Infinity)
 
@@ -356,16 +360,17 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   const letters = rows.map((row) => Array.from(row).flatMap((cover, n) => (cover === 255 ? [at(n)] : [])))
   const lettered = letters.flat()
   const word = middle(lettered)
-  /** What tells one pixel from another: its red, green and blue, or how light it is; then its alpha. @param {ArrayLike<number>} from @param {number} i */
-  const traits = (from, i) => {
-    const colour = [from[i] ?? 0, from[i + 1] ?? 0, from[i + 2] ?? 0]
-    return [...(light ? [colour.reduce((sum, value, channel) => sum + value * (light[channel] ?? 0), 0)] : colour), from[i + 3] ?? 0]
-  }
+  const [redShare = 0, greenShare = 0, blueShare = 0] = light ?? []
+  /** How light a pixel is. @param {number} i */
+  const lightAt = (i) => (pixels[i] ?? 0) * redShare + (pixels[i + 1] ?? 0) * greenShare + (pixels[i + 2] ?? 0) * blueShare
+  /** What tells a pixel from a colour, beside its alpha: its red, green and blue, or how light it is. Plain sums, since it is asked of every pixel of every frame. @param {number} i @param {Rgba} from */
+  const isApart = (i, [red, green, blue, alpha]) =>
+    Math.abs((pixels[i + 3] ?? 0) - alpha) > middleTolerance ||
+    (light
+      ? Math.abs(lightAt(i) - (red * redShare + green * greenShare + blue * blueShare)) > middleTolerance
+      : Math.abs((pixels[i] ?? 0) - red) > middleTolerance || Math.abs((pixels[i + 1] ?? 0) - green) > middleTolerance || Math.abs((pixels[i + 2] ?? 0) - blue) > middleTolerance)
   /** How many in a thousand of some places read apart from their middle, none to read being all of them. @param {readonly number[]} places @param {Rgba} from */
-  const apartIn = (places, from) => {
-    const own = traits(from, 0)
-    return (places.length === 0 ? 1 : places.filter((i) => traits(pixels, i).some((value, n) => Math.abs(value - (own[n] ?? 0)) > middleTolerance)).length / places.length) * 1000
-  }
+  const apartIn = (places, from) => (places.length === 0 ? 1 : places.filter((i) => isApart(i, from)).length / places.length) * 1000
   const white = lettered.filter((i) => Math.min(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0) >= 240 && (pixels[i + 3] ?? 0) >= 249).length
   /** The bar itself: every pixel of it no letter touches, beside the letters and at its edge as well, but for a video's own edge with the logo's square, where a lossy encoder mixes the two. @type {number[]} */
   const ground = []
@@ -387,7 +392,9 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   let [inkFrom, inkTo] = [Infinity, -1]
   for (let n = 0; n < barPixels; n += 1) {
     barLeast = Math.min(barLeast, pixels[at(n) + 3] ?? 0)
-    if (own.some((value, channel) => Math.abs((pixels[at(n) + channel] ?? 0) - value) > middleTolerance)) [inkFrom, inkTo] = [Math.min(inkFrom, left + (n % barWidth)), Math.max(inkTo, left + (n % barWidth))]
+    if (!isApart(at(n), own)) continue
+    inkFrom = Math.min(inkFrom, left + (n % barWidth))
+    inkTo = Math.max(inkTo, left + (n % barWidth))
   }
   /** The logo's square, read where its white should be and where the colour behind it should show. @param {{ box: FrameRect, cover: ArrayLike<number>, below: number }} square @returns {LogoReading} */
   const readLogo = ({ box, cover, below }) => {
@@ -404,7 +411,7 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
       least = Math.min(least, pixels[place + 3] ?? 0)
       if (cover[n] === 255) whites.push(place)
       else if (cover[n] === 0) behinds.push(place)
-      if ((traits(pixels, place)[0] ?? 0) < below) [from, to, over, under] = [Math.min(from, x), Math.max(to, x), Math.min(over, y), Math.max(under, y)]
+      if ((light ? lightAt(place) : (pixels[place] ?? 0)) < below) [from, to, over, under] = [Math.min(from, x), Math.max(to, x), Math.min(over, y), Math.max(under, y)]
     }
     const [white, behind] = [middle(whites), middle(behinds)]
     return { white, behind, whiteApart: apartIn(whites, white), behindApart: apartIn(behinds, behind), least, leftPx: from, topPx: over, widthPx: to - from + 1, heightPx: under - over + 1 }
@@ -792,19 +799,31 @@ export async function graphicProblems(fresh, pack, brands = BRANDS) {
     // With none of the stack's faces for Latin letters: their names taken out of the page's own script on its way.
     const { page: bare, done: end } = await fresh()
     try {
+      // Each script's names taken out, and any of them left in one: a stack in another order would keep its own, unseen.
       let taken = 0
+      /** @type {Set<string>} */
+      const left = new Set()
       const names = new RegExp(LATIN_FACES.map((name) => (name.includes(' ') ? `\\\\?'${name}\\\\?'` : name)).join(', *') + ', *', 'g')
       await bare.route(/\.js$/, async (route) => {
         const script = await (await route.fetch()).text()
         taken += script.match(names)?.length ?? 0
-        await route.fulfill({ contentType: 'text/javascript', body: script.replace(names, '') })
+        const body = script.replace(names, '')
+        for (const name of LATIN_FACES) if (new RegExp(`\\b${name}\\b`).test(body)) left.add(name)
+        await route.fulfill({ contentType: 'text/javascript', body })
       })
       await bare.reload()
       await wear(bare, style)
       await parts(bare).choose(enGB.form.output.still)
       await type(bare)
+      if (taken === 0 || left.size > 0) {
+        found.push(`the page's script does not name ${LATIN_FACES.join(', ')} together and in that order wherever it names one${left.size > 0 ? `, ${[...left].join(', ')} being left` : ''}, so nothing was shown of its words without them`)
+        continue
+      }
+      if ((await bare.locator('.preview-frame canvas').count()) === 0) {
+        found.push(`with no ${LATIN_FACES.join(', ')}, words are refused in ${style.id}`)
+        continue
+      }
       const { bytes } = await saved(bare)
-      if (taken === 0) found.push(`the page's script names ${LATIN_FACES.join(', ')} nowhere, so nothing was shown of its words without them`)
       const file = await readBack(bare, bytes, false, style, { fontFamily: withoutLatin(style.fontFamily), ...logoOf(style) })
       found.push(...fileFaults(file, asDrawn, style).map((fault) => `a still in ${style.id} with no ${LATIN_FACES.join(', ')} ${fault}`))
     } finally {
