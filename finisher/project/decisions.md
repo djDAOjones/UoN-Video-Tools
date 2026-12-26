@@ -24,6 +24,13 @@
      moves the oldest entries verbatim to project/decisions-YYYY-MM.md,
      beside this file, listed in project/archive-index.md. -->
 
+## 2026-12-26 — VH-270 — The length on a Submission's card and the length made are to be one sum, mended here and not in `../shared/`
+
+**Decision:** VH-270 is opened: pre-flight and the encode are to work out the length made by one function each for the picture and the sound, in this folder. Because a finished trimmed video can be refused today when the two sums fall either side of a half second.
+**Rationale:** The parent's UVT-57 (its decisions of 2026-12-25) tried three times to settle the two numbers after the fact, in `../shared/media/ends-early.ts`; each time Codex found a video newly refused, since that function is not told the cut. The cause is here: `src/adapters/audio-plan.ts` counts kept samples and `src/adapters/pipeline.ts` caps a block's end at the cut. Codex's case on `main`: 24 frames a second with 48 kHz sound, trimmed 0.09 to 3.56, card `0:04`, made 3.4999999999999996, `0:03`, refused. The criteria are in `project/items/VH-270.md`.
+**Supersedes:** none
+**Deferred:** VH-270
+
 ## 2026-12-25 — VH-269 — Stage 1: Report a problem keeps the focused control and its ring whole in a short window, and the source guard reads `tests/`
 
 **Decision:** In a window too short for it, Report a problem now scrolls itself, by the least distance, so that the control with focus and its whole ring are in view, and its message and details boxes are shorter. The source guard reads `tests/`. Because the dialog's edge cut the ring, and a test there could bring in another tool unseen.
