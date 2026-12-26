@@ -16,6 +16,7 @@
 ## The shared base — the owner's word of 2026-12-24
 
 - VNG-17 — the brand packs, their reader and the type of a style read from `../shared/brand/`, this tool's copies deleted; both builds look and work as before (2026-12-25) — see decisions
+- VNG-24 — one pale letter in a video is found by its own colour, and the theme test refuses more wrong colours; spaces inside `var()` stay refused, on the owner's word (2026-12-25) — see decisions
 
 ## Phase 2 — one graphic, end to end
 
