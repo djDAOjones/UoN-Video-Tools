@@ -43,7 +43,8 @@ export interface ReadingPlaces {
   readonly about: number
   readonly endTolerance: number
   readonly middleTolerance: number
-  readonly logo?: { readonly box: FrameRect; readonly cover: ArrayLike<number>; readonly belowRed: number }
+  readonly light?: readonly [number, number, number]
+  readonly logo?: { readonly box: FrameRect; readonly cover: ArrayLike<number>; readonly below: number }
 }
 export function readFrame(pixels: ArrayLike<number>, width: number, rows: readonly ArrayLike<number>[], places: ReadingPlaces): FrameReading
 export function toleranceOf(isVideo: boolean): { readonly endTolerance: number; readonly middleTolerance: number }

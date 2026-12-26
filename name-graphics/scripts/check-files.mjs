@@ -38,14 +38,18 @@ const WORDS_APART_PER_THOUSAND = 30
 const BAR_THIN_TOLERANCE = 20
 /** How many in a thousand of a video's bar, wherever no letter touches it, may read apart from its middle: ripples again. The real files read 0.4 at the most. As many may be under the words' contrast, and as many of a row's letters under it on the bar, where the real files read none. A still's reads none. */
 const BAR_APART_PER_THOUSAND = 1
-/** How far a held colour may read from the style's own, of 255, in a video, whose colours are kept coarser than a still's. */
-const HELD_COLOUR_TOLERANCE = 6
-/** How many in a thousand of a video's logo square may read apart from the rest of its white, or of the colour behind it: ripples along the logo's edges. A still's reads none. */
-const LOGO_APART_PER_THOUSAND = 30
+/** How far a held colour may read from the style's own, of 255, in a video, whose colours are kept coarser than a still's. The real files read 5 at the most, the words' white tinted by a blue bar. */
+const HELD_COLOUR_TOLERANCE = 8
+/** How many in a thousand of a video's logo square may read apart from the rest of its white, or of the colour behind it: ripples along the logo's edges. The real files read 2.4 at the most. A still's reads none. */
+const LOGO_APART_PER_THOUSAND = 8
+/** How many in a thousand of a row's letters may be under the words' contrast on the lightest thousandth of a coloured bar, in a video, though none is on the bar's own colour: a letter's tinted edge in one place, against a ripple in another. The real files read 9.5 at the most, at 1920 × 1080. */
+const TINTED_UNDER_PER_THOUSAND = 20
 /**
  * The share of red, green and blue in how light a video's pixel is (ITU-R BT.709). A video keeps every pixel's light and one
  * colour to four pixels, so beside a coloured bar the edge of a white letter is tinted: there pixels are told apart by
  * their light. A grey bar tints nothing, and a still keeps every colour, so in those each of the three is held.
+ *
+ * @type {readonly [number, number, number]}
  */
 const LIGHT_OF_VIDEO = [0.2126, 0.7152, 0.0722]
 /** The red below which a pixel of a logo's square is the colour behind it and not the logo's white, as VNG-7's Notes count them. */
@@ -71,12 +75,12 @@ const ROWS = /** @type {const} */ ([
 const ltr = (text) => ({ text, direction: 'ltr' })
 /** A row right to left. @param {string} text @returns {Row} */
 const rtl = (text) => ({ text, direction: 'rtl' })
-/** What else is typed in a pack's own style, by VNG-7's criteria: every number of lines, and each script they name. `moves` where its letters would meet on the style's own baselines, so a row must move. @type {readonly { what: string, rows: readonly Row[], moves?: true }[]} */
+/** What else is typed in a pack's own style, by VNG-7's criteria: every number of lines, and each script they name. `moves` where its letters come nearer than the clear ink on the style's own baselines, whichever of Arial's stand-ins draws them, so a row must move. @type {readonly { what: string, rows: readonly Row[], moves?: true }[]} */
 const CONFIGURATIONS = [
   { what: 'a name alone, with an accent above a capital and letters below the line', rows: [ltr('Ǻslaug Șerbyn')] },
   { what: 'a long Malay line', rows: [ltr('Ǻslaug Șerbyn'), ltr('Pensyarah Kanan Jabatan Kejuruteraan Mekanikal')] },
   { what: 'a right-to-left line and a line of Chinese', rows: [ltr('Jo Bell'), rtl('محاضر في الأفلام'), ltr('电影系讲师')] },
-  { what: 'accents that would meet on neighbouring lines, and a line of mixed scripts', rows: [ltr('Ǻslaug Șerbyn'), ltr('IȚ'), ltr('iǺ'), ltr('Film 电影 سينما')], moves: true },
+  { what: 'tall accents on neighbouring lines, and a line of mixed scripts', rows: [ltr('Ǻslaug Șerbyn'), ltr('IȚ'), ltr('iǺ'), ltr('Film 电影 سينما')], moves: true },
   { what: 'a script none of the faces named has', rows: [ltr('Jo Bell'), ltr('ภาพยนตร์ศึกษา')] },
 ]
 /** The typefaces for Latin letters a style's stack names, in its order: with these gone, what is left draws them. */
@@ -131,6 +135,10 @@ const luminance = ([r = 0, g = 0, b = 0]) => 0.2126 * r + 0.7152 * g + 0.0722 * 
 const channelsOf = (colour) => [1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16))
 /** Whether a colour is a grey. @param {string} colour */
 const isGrey = (colour) => new Set(channelsOf(colour)).size === 1
+/** How light a colour is, in a video, of 255. @param {readonly number[]} colour */
+const lightOf = (colour) => LIGHT_OF_VIDEO.reduce((sum, share, channel) => sum + share * (colour[channel] ?? 0), 0)
+/** How light the mix of white and a logo's colour behind is whose red is `BEHIND_BELOW_RED`. @param {string} behind */
+const lightAtRed = (behind) => FULL - ((FULL - BEHIND_BELOW_RED) / (FULL - (channelsOf(behind)[0] ?? 0))) * (FULL - lightOf(channelsOf(behind)))
 /** Whether two colours are within so much of each other in red, green and blue. @param {readonly number[]} one @param {readonly number[]} other @param {number} tolerance */
 const isColour = (one, other, tolerance) => [0, 1, 2].every((channel) => Math.abs((one[channel] ?? 0) - (other[channel] ?? 0)) <= tolerance)
 /** Two luminances' contrast. @param {number} one @param {number} other */
@@ -247,8 +255,13 @@ export function fileFaults(file, { width, height, isVideo }, { id, colours, timi
       row.map(([letter, share]) => ({ share, lights: lightsOf(letter) })).filter(({ lights: letter }) => barLights.reduce((sum, { share, lights }) => sum + (leastOf(lights, letter) < CONTRAST_AAA ? share : 0), 0) > allowed),
     )
     const mostUnder = Math.max(...lettersUnder.map((row) => row.reduce((sum, { share }) => sum + share, 0)))
+    // Where a coloured bar tints the letters' edges, more of them may be, but none on the bar's own colour.
+    const isTinted = isVideo && !isGrey(colours.bar)
+    const onOwn = isTinted ? rowColours.map((row) => row.map(([letter, share]) => ({ share, ratio: leastContrast(bar, letter) }))) : []
+    const mostUnderOwn = Math.max(0, ...onOwn.map((row) => row.reduce((sum, { share, ratio }) => sum + (ratio < CONTRAST_AAA ? share : 0), 0)))
     if (under > allowed) found.push(`has words at ${leastIn(contrasts.map(({ ratio }) => ratio)).toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${under.toFixed(2)} in a thousand of its bar`)
-    else if (mostUnder > allowed) {
+    else if (mostUnderOwn > allowed) found.push(`has letters at ${leastIn(onOwn.flat().map(({ ratio }) => ratio)).toFixed(2)}:1 at the least on its bar's own colour, under ${CONTRAST_AAA}:1 on ${mostUnderOwn.toFixed(2)} in a thousand of a row's`)
+    else if (mostUnder > (isTinted ? TINTED_UNDER_PER_THOUSAND : allowed)) {
       const least = leastIn(lettersUnder.flat().map(({ lights: letter }) => leastIn(barLights.map(({ lights }) => leastOf(lights, letter)))))
       found.push(`has letters at ${least.toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${mostUnder.toFixed(2)} in a thousand of a row's`)
     }
@@ -282,7 +295,7 @@ function framesOf(timing) {
  * @param {ArrayLike<number>} pixels the whole frame, red, green, blue and alpha for each pixel, row by row
  * @param {number} width the frame's width in pixels
  * @param {readonly ArrayLike<number>[]} rows for each row of words, how much of each of the bar's pixels its letters should cover, 0 to 255
- * @param {{ bar: FrameRect, scale: number, about: number, endTolerance: number, middleTolerance: number, light?: readonly number[], logo?: { box: FrameRect, cover: ArrayLike<number>, belowRed: number } }} on the bar in the native frame, the frame's scale to it, how far about the graphic it is not read, and the tolerances; the share of red, green and blue in how light a pixel is, where that and not each of the three tells one pixel from another; and the logo's square, with how much of each of its pixels the logo's white should cover, 0 to 255, and the red under which one is not white
+ * @param {{ bar: FrameRect, scale: number, about: number, endTolerance: number, middleTolerance: number, light?: readonly number[], logo?: { box: FrameRect, cover: ArrayLike<number>, below: number } }} on the bar in the native frame, the frame's scale to it, how far about the graphic it is not read, and the tolerances; the share of red, green and blue in how light a pixel is, where that and not each of the three tells one pixel from another; and the logo's square, with how much of each of its pixels the logo's white should cover, 0 to 255, and the red, or the light where that tells pixels apart, under which one is not white
  * @returns {FrameReading} what it holds
  */
 export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance, middleTolerance, light, logo }) {
@@ -359,8 +372,8 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   // A letter over the bar is more opaque than it, never less, so a hole shows wherever it is.
   let barLeast = 255
   for (let n = 0; n < barPixels; n += 1) barLeast = Math.min(barLeast, pixels[at(n) + 3] ?? 0)
-  /** The logo's square, read where its white should be and where the colour behind it should show. @param {{ box: FrameRect, cover: ArrayLike<number>, belowRed: number }} square @returns {LogoReading} */
-  const readLogo = ({ box, cover, belowRed }) => {
+  /** The logo's square, read where its white should be and where the colour behind it should show. @param {{ box: FrameRect, cover: ArrayLike<number>, below: number }} square @returns {LogoReading} */
+  const readLogo = ({ box, cover, below }) => {
     const [boxLeft, boxTop, boxRight] = around(box, 0)
     const boxWidth = boxRight - boxLeft
     /** @type {number[]} */
@@ -374,7 +387,7 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
       least = Math.min(least, pixels[place + 3] ?? 0)
       if (cover[n] === 255) whites.push(place)
       else if (cover[n] === 0) behinds.push(place)
-      if ((pixels[place] ?? 0) < belowRed) [from, to, over, under] = [Math.min(from, x), Math.max(to, x), Math.min(over, y), Math.max(under, y)]
+      if ((traits(pixels, place)[0] ?? 0) < below) [from, to, over, under] = [Math.min(from, x), Math.max(to, x), Math.min(over, y), Math.max(under, y)]
     }
     const [white, behind] = [middle(whites), middle(behinds)]
     return { white, behind, whiteApart: apartIn(whites, white), behindApart: apartIn(behinds, behind), least, leftPx: from, topPx: over, widthPx: to - from + 1, heightPx: under - over + 1 }
@@ -426,8 +439,9 @@ export function placeRows(inks, { baselinesPx, clearInkPx }) {
  */
 async function readBack(page, bytes, isVideo, style, { rows = ROWS, fontFamily = style.fontFamily, logoAddress } = {}) {
   const { bar, timing, name, line, baselinesPx, clearInkPx, logo } = style
+  const isTinted = isVideo && !isGrey(style.colours.bar)
   return page.evaluate(
-    async ({ base64, reader, reading, placing, frames, bar, logo, texts, fontFamily, baselinesPx, clearInkPx, textStartPx, nativeWidth, frameRate, about, belowRed, light, tolerance }) => {
+    async ({ base64, reader, reading, placing, frames, bar, logo, texts, fontFamily, baselinesPx, clearInkPx, textStartPx, nativeWidth, frameRate, about, below, light, tolerance }) => {
       const data = Uint8Array.from(globalThis.atob(base64), (c) => c.charCodeAt(0))
       const { readFrame, placeRows } = await import(URL.createObjectURL(new globalThis.Blob([`export ${reading}\nexport ${placing}`], { type: 'text/javascript' })))
       /** @param {number} width @param {number} height @returns {any} */
@@ -489,7 +503,7 @@ async function readBack(page, bytes, isVideo, style, { rows = ROWS, fontFamily =
             }),
           }),
         }
-        return readFrame(drawn(draw), width, expected.rows, { bar, scale, about, ...tolerance, ...(light && { light }), ...(logo && { logo: { box: logo.box, cover: expected.logo, belowRed } }) })
+        return readFrame(drawn(draw), width, expected.rows, { bar, scale, about, ...tolerance, ...(light && { light }), ...(logo && { logo: { box: logo.box, cover: expected.logo, below } }) })
       }
       if (frames === null) {
         const still = await globalThis.createImageBitmap(new globalThis.Blob([data], { type: 'image/png' }))
@@ -540,8 +554,8 @@ async function readBack(page, bytes, isVideo, style, { rows = ROWS, fontFamily =
       nativeWidth: OUTPUT_SIZES.uhd.width,
       frameRate: FRAME_RATE,
       about: isVideo ? VIDEO_EDGE_PX : 0,
-      belowRed: BEHIND_BELOW_RED,
-      ...(isVideo && !isGrey(style.colours.bar) && { light: LIGHT_OF_VIDEO }),
+      light: isTinted ? LIGHT_OF_VIDEO : null,
+      below: isTinted && logo !== undefined ? lightAtRed(logo.behind) : BEHIND_BELOW_RED,
       tolerance: toleranceOf(isVideo),
     },
   )
