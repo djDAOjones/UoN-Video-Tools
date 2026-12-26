@@ -75,7 +75,13 @@ const ROWS = /** @type {const} */ ([
 const ltr = (text) => ({ text, direction: 'ltr' })
 /** A row right to left. @param {string} text @returns {Row} */
 const rtl = (text) => ({ text, direction: 'rtl' })
-/** What else is typed in a pack's own style, by VNG-7's criteria: every number of lines, and each script they name. `moves` where its letters come nearer than the clear ink on the style's own baselines, whichever of Arial's stand-ins draws them, so a row must move. @type {readonly { what: string, rows: readonly Row[], moves?: true }[]} */
+/**
+ * What else is typed in a pack's own style, by VNG-7's criteria: every number of lines, and each script they name.
+ * `moves` where its letters come nearer than the clear ink on the style's own baselines, in Arial and in the open faces
+ * of its widths, so a row must move.
+ *
+ * @type {readonly { what: string, rows: readonly Row[], moves?: true }[]}
+ */
 const CONFIGURATIONS = [
   { what: 'a name alone, with an accent above a capital and letters below the line', rows: [ltr('Ǻslaug Șerbyn')] },
   { what: 'a long Malay line', rows: [ltr('Ǻslaug Șerbyn'), ltr('Pensyarah Kanan Jabatan Kejuruteraan Mekanikal')] },
@@ -110,9 +116,9 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  */
 /**
  * One frame read back: the most opaque pixel about the graphic, on every side; the most opaque in it and its own edge,
- * and how many in a thousand there show more than an end frame may; its logo's square, where it has one; the bar, the middle value of each channel wherever
- * no letter touches it, how many in a thousand of that read apart from it, each colour there with how many in a
- * thousand have it, and the least opaque pixel of the whole bar; the words, the middle
+ * and how many in a thousand there show more than an end frame may; its logo's square, where it has one; the bar, the
+ * middle value of each channel wherever no letter touches it, how many in a thousand of that read apart from it, each
+ * colour there with how many in a thousand have it, and the least opaque pixel of the whole bar; the words, the middle
  * value of each channel where the style puts their letters, and the same for each row by itself; each colour of each
  * row's letters with how many in a thousand of them have it; how many in a thousand of the bar's pixels are opaque white
  * there; and how many in a thousand of a row's letters read apart from that middle, in the row where the most do.
@@ -120,7 +126,8 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  * @typedef {{ about: number, most: number, faint: number, bar: Rgba, barApart: number, barColours: readonly (readonly [Rgba, number])[], barLeast: number, word: Rgba, rowWords: readonly Rgba[], rowColours: readonly (readonly (readonly [Rgba, number])[])[], words: number, apart: number, logo?: LogoReading }} FrameReading
  */
 /**
- * A file read back: its frame's size, where each row should be, down from the bar's top, and its frames by name; a video's container, codec, packets and seconds besides.
+ * A file read back: its frame's size, where each row should be, down from the bar's top, and its frames by name; a
+ * video's container, codec, packets and seconds besides.
  *
  * @typedef {{ width: number, height: number, container?: string, codec?: string | null, packets?: number, seconds?: number, baselinesPx?: readonly number[], frames: Record<string, FrameReading> }} FileReading
  */
