@@ -46,7 +46,7 @@ const LOGO_APART_PER_THOUSAND = 8
 const SEE_THROUGH_PER_THOUSAND = 1
 /** How many in a thousand of a video's bar may read apart from it in the strip beside the logo's square, from the third of the file's own pixels on: the two before it are where a lossy encoder mixes the white with the blue. The real files read none, in a held frame or halfway through a fade. */
 const BESIDE_LOGO_APART_PER_THOUSAND = 20
-/** How many in a thousand of a row's letters may be under the words' contrast on the lightest thousandth of a coloured bar, in a video, though on most of the bar no more than one is: a letter's tinted edge in one place, against a ripple in another. The real files read 9.5 at the most, at 1920 × 1080. */
+/** How many in a thousand of a row's letters may be under the words' contrast on more than a thousandth of a coloured bar, in a video, though on most of the bar no more than one is: a letter's tinted edge in one place, against a ripple in another. The real files read 9.5 at the most, at 1920 × 1080. */
 const TINTED_UNDER_PER_THOUSAND = 20
 /** How many in a thousand of the bar are most of it. */
 const MOST_PER_THOUSAND = 500
@@ -195,6 +195,14 @@ const leastOf = (bar, word) => {
   for (let n = 0; n < bar.length; n += 1) least = Math.min(least, contrast(word[n] ?? 0, bar[n] ?? 0))
   return least
 }
+/**
+ * Whether shares added up, each in a thousand, are more than a limit. The same shares can add up to a hair more or less by
+ * their order, so a hair is no more: one pixel of the largest area read here is half a thousandth of one in a thousand.
+ *
+ * @param {number} sum
+ * @param {number} limit
+ */
+const isOver = (sum, limit) => sum - limit > 1e-6
 /** The least of many numbers, too many to be a call's arguments. @param {readonly number[]} numbers */
 const leastIn = (numbers) => numbers.reduce((least, one) => Math.min(least, one), Infinity)
 
@@ -311,17 +319,17 @@ export function fileFaults(file, { width, height, isVideo }, { id, colours, timi
       return { letters, underOnEach }
     })
     // Where a row is under as a whole, most of its letters being: how much of the bar that is on.
-    const under = barLights.reduce((sum, { share }, n) => sum + (rows.some(({ underOnEach }) => (underOnEach[n] ?? 0) > MOST_PER_THOUSAND) ? share : 0), 0)
+    const under = barLights.reduce((sum, { share }, n) => sum + (rows.some(({ underOnEach }) => isOver(underOnEach[n] ?? 0, MOST_PER_THOUSAND)) ? share : 0), 0)
     /** How many in a thousand of a row's letters are under on more than so much of the bar, in the row where the most are. @param {number} most in a thousand */
-    const lettersUnder = (most) => Math.max(...rows.map(({ letters }) => letters.reduce((sum, { share, underOn }) => sum + (underOn > most ? share : 0), 0)))
+    const lettersUnder = (most) => Math.max(...rows.map(({ letters }) => letters.reduce((sum, { share, underOn }) => sum + (isOver(underOn, most) ? share : 0), 0)))
     // Where a coloured bar tints the letters' edges, more of them may be under on its lightest places, but on most of the
     // bar no more than ever.
     const isTinted = isVideo && !isGrey(colours.bar)
     const [mostUnder, mostUnderOnMost] = [lettersUnder(allowed), isTinted ? lettersUnder(MOST_PER_THOUSAND) : 0]
     const least = leastIn(rows.flatMap(({ letters }) => letters.map((letter) => letter.least)))
-    if (under > allowed) found.push(`has words at ${least.toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${under.toFixed(2)} in a thousand of its bar`)
-    else if (mostUnderOnMost > allowed || mostUnder > (isTinted ? TINTED_UNDER_PER_THOUSAND : allowed))
-      found.push(`has letters at ${least.toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${mostUnder.toFixed(2)} in a thousand of a row's${mostUnderOnMost > allowed ? `, and on most of its bar on ${mostUnderOnMost.toFixed(2)}` : ''}`)
+    if (isOver(under, allowed)) found.push(`has words at ${least.toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${under.toFixed(2)} in a thousand of its bar`)
+    else if (isOver(mostUnderOnMost, allowed) || isOver(mostUnder, isTinted ? TINTED_UNDER_PER_THOUSAND : allowed))
+      found.push(`has letters at ${least.toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${mostUnder.toFixed(2)} in a thousand of a row's${isOver(mostUnderOnMost, allowed) ? `, and on most of its bar on ${mostUnderOnMost.toFixed(2)}` : ''}`)
   }
   return found
 }

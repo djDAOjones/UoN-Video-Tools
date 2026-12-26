@@ -273,6 +273,18 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     expect(faulty(800)).toEqual([expect.stringContaining('has letters at 6.97:1')])
   })
 
+  // And of its fourth: shares that add up to a hair over 20 in one order, and to 20 in the other.
+  it('takes as many tinted letters as it says, whatever order their colours come in', () => {
+    const greys = (counts: readonly (readonly [number, number])[]) => {
+      const row = counts.map(([grey, count]) => [[grey, grey, grey, 255], (count / 2400) * 1000] as const)
+      const held = { ...shown(1), barColours: [[[...BLUE, 242], 998], [[...BLUE, 235], 2]] as const, rowColours: [row] }
+      return fileFaults({ ...VIDEO, frames: { ...FRAMES, held } }, { ...UHD, isVideo: true }, own)
+    }
+    const counts = [[250, 43], [249, 1], [248, 4], [255, 2352]] as const
+    expect([greys(counts), greys(counts.toReversed())]).toEqual([[], []])
+    expect(greys([[250, 44], [249, 1], [248, 4], [255, 2351]])).toEqual([expect.stringContaining('under 7:1 on 20.42 in a thousand of a row')])
+  })
+
   // Codex's case of its recheck, 2026-12-26: the middle of each channel, together, is a colour the bar nowhere has.
   it('passes a bar of three colours each over 7:1, though the middle of their channels is under', () => {
     const parts = [[16, 40, 52, 234], [20, 38, 60, 234], [20, 40, 60, 242]] as const
@@ -363,7 +375,7 @@ describe('a style with its pack’s logo (VNG-7)', () => {
       // And of its recheck.
       ['a part of its square a little see-through', (x: number, y: number): Pixel | undefined => (x >= 0 && x < 32 && y >= 0 && y < AT.size ? [255, 255, 255, 245] : undefined), 'of its logo\'s square see-through'],
       ['a part of its square a little more see-through than the rest', (x: number, y: number): Pixel | undefined => (x >= 0 && x < AT.size && y >= 0 && y < AT.size ? (x < 32 ? [255, 255, 255, 245] : isTower(x, y) ? [...BLUE, 251] : isSoft(x, y) ? [136, 147, 157, 251] : [255, 255, 255, 251]) : undefined), 'of its logo\'s square see-through'],
-      ['its tower\'s soft side a little see-through, and a line beside it', (x: number, y: number): Pixel | undefined => (isSoft(x, y) || (x === TOWER.left - 2 && isSoft(x + 1, y)) ? (isSoft(x, y) ? [136, 147, 157, 245] : [255, 255, 255, 245]) : undefined), 'of its logo\'s square see-through'],
+      ['its tower\'s soft side a little see-through', (x: number, y: number): Pixel | undefined => (isSoft(x, y) ? [136, 147, 157, 245] : undefined), 'of its logo\'s square see-through'],
       ['its bar thin enough beside its square to lose 7:1', (x: number, y: number): Pixel | undefined => (x >= AT.size + 2 && x < AT.size + 4 && y >= 0 && y < AT.size ? [...BLUE, 232] : undefined), 'under 7:1'],
       ['its bar begun higher', (x: number, y: number): Pixel | undefined => (x >= AT.size && y < 0 ? DARK : undefined), 'shows past its edge'],
       ['its tower\'s soft side green', (x: number, y: number): Pixel | undefined => (isSoft(x, y) ? [136, 255, 0, 255] : undefined), 'of its logo\'s, other than a mix'],
