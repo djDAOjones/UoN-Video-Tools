@@ -34,6 +34,61 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-26 — PLAN-48 — His three answers of 26 December: a wider allowance on UVT-54, VNG-7's stage 5 before the pause, and the lobby link saved
+
+**Decision:** At 01:30 in the questions chat: on UVT-54, "Allow this kind (Recommended)"; on VNG-7's stage 5, "Yes, before the pause (Recommended)"; on saving the wish UVT-11.5, "Yes, save it (Recommended)". The first widens PLAN-47's limit of two cases on UVT-54, and changes nothing else in it. Because these are his words.
+**Rationale:** Recorded under PLAN-48. All was read at source in the questions chat, Claude Code session `local_52a81987-52fd-4e21-b3f1-1c04706627d5`, transcript `d219d19c`: at 01:20:29 on 26 December he typed, whole, "step me through any questions that need answering"; one call asked him three questions at 01:21:36, and his answers came at 01:30:01.
+
+*First, UVT-54.* The question, whole:
+
+> The improved accessibility test for help "?" buttons (UVT-54): last night you allowed it in although it misses two odd made-up pages that today's test catches. Codex has now written a third. In Safari on a Mac, clicking the "?" makes the page jump to another box and straight off again before the tip opens. None of our real pages do this. The new test closes three real gaps, but it's on hold because your yes covered only the first two. What should happen?
+
+The choices, each with what he was told of it:
+
+- "Allow this kind (Recommended)": "The new test goes in. This page, and any more that Codex invents just to fool this test, go on the wish list. A miss that affects a real page of ours would still come back to you."
+- "Allow this one only": "The new test goes in with this third page on the wish list. If Codex invents a fourth, it stops and you're asked again."
+- "Fix this one first": "One more round of building, about 1 to 2% of the week's usage by the lead's estimate. Codex has found something new in every round so far, so it may not be the last."
+- "Leave it out for now": "Today's test stays as it is, and its three real gaps stay open."
+
+His answer, whole:
+
+> Allow this kind (Recommended)
+
+The lead's reading, not his words: the allowance is for made-up pages of the kind Codex writes to fool this test, each a wish; a miss a real page of these tools would meet still goes to him. PLAN-47 (2026-12-25) said its yes covered "two cases only"; his own later word widens that limit, to this kind of page on UVT-54 alone. PLAN-47's entry is not edited. UVT-54 is open on the backlog, and the wishes for its odd pages are written when it lands; this entry changes nothing of the item.
+
+*Second, VNG-7's stage 5.* The question, whole:
+
+> Name Graphics: should the last building stage of the University style (VNG-7, stage 5) be done before the pause you set? It adds automatic checks that the saved files are right: the white square, the tower, the fades and the words. The lead recommends it and puts it at 1 to 3% of the week's usage. After it, the first-graphics phase needs only your look at the files in Clipchamp and the closing paperwork.
+
+The choices, each with what he was told of it:
+
+- "Yes, before the pause (Recommended)": "It joins the work to finish first. The rest of Name Graphics' new work (help and feedback, and moving to the shared page parts) still waits until after the pause."
+- "No, after the pause": "The pause stays exactly as you set it. The University style works on the preview now, but its saved files don't get their own automatic checks yet."
+
+His answer, whole:
+
+> Yes, before the pause (Recommended)
+
+The lead's reading, not his words: stage 5 joins the work to be finished before the pause he set (PLAN-47, 2026-12-25, the fourth item); VNG-8's stage 4 and VNG-16 do not. The stop at 90% of usage was not discussed, and stands.
+
+*Third, the link back to a lobby.* The question, whole:
+
+> Your idea that each tool should link back to a lobby (UVT-11.5): you've already decided where the link goes, but the wish-list line itself was never saved to the project's history. It exists only as an unsaved change in your OneDrive copy, so it could be lost, and builders can't see it. Shall the lead save it, with your answer added (each tool links to the lobby that lists it)?
+
+The choices, each with what he was told of it:
+
+- "Yes, save it (Recommended)": "One line goes on the wish list with the next batch of record changes. Nothing gets built from it until you choose to."
+- "No, drop the idea": "The lead records that the link back isn't wanted, and the unsaved line can be removed."
+- "Leave it as it is": "The line stays unsaved in your OneDrive copy."
+
+His answer, whole:
+
+> Yes, save it (Recommended)
+
+His answer of 09:23 on 24 December, which lobby, stands (2026-12-24 — UVT-11 — A tool's link back to a lobby goes to the lobby that lists it). The line is saved on `project/wish-list.md` as UVT-11.5 in this commit, its text taken from the uncommitted line in the owner's OneDrive checkout, with that answer added; where the link sits and how it reads stay open. A reading, not his words: his yes covers a line added through a lane, not any change to that checkout, which was left as it was.
+**Supersedes:** 2026-12-25 — PLAN-47 — His three answers of 25 December, and the point he set for a pause
+**Deferred:** UVT-54
+
 ## 2026-12-25 — PLAN-47 — His three answers of 25 December, and the point he set for a pause
 
 **Decision:** At 23:34 in the questions chat: UVT-54 goes in, "Yes, put it in (Recommended)"; on spaced `var()`, VNG-24's finding 7, "Keep refusing it (Recommended)"; on carrying on he chose no choice and typed "carry on, but let me know how much usage will be needed to come to a natural stop i.e. end of phase". At 23:37, asked whether to pause once the Finisher's code reorganisation is finished, he typed "Yes, pause there". Because these are his words.
