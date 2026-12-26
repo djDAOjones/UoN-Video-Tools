@@ -34,6 +34,85 @@
      project/archive-index.md (date range, count, IDs). Archived
      entries are still the record; grep finds them. -->
 
+## 2026-12-25 — PLAN-47 — His three answers of 25 December, and the point he set for a pause
+
+**Decision:** At 23:34 in the questions chat: UVT-54 goes in, "Yes, put it in (Recommended)"; on spaced `var()`, VNG-24's finding 7, "Keep refusing it (Recommended)"; on carrying on he chose no choice and typed "carry on, but let me know how much usage will be needed to come to a natural stop i.e. end of phase". At 23:37, asked whether to pause once the Finisher's code reorganisation is finished, he typed "Yes, pause there". Because these are his words.
+**Rationale:** Recorded under PLAN-47. All was read at source in the questions chat, Claude Code session `local_52a81987-52fd-4e21-b3f1-1c04706627d5`, transcript `d219d19c`: he was asked the three at 23:31, answered at 23:34, and typed his line at 23:37.
+
+*First, UVT-54.* The question, whole:
+
+> An improvement to the shared accessibility test (UVT-54) is built but on hold for you. It closes two gaps where a real fault passes unnoticed: a page that traps the Tab key, and a missing focus ring on one option in a group. It also stops Escape in a help tip closing the whole dialog. The catch: Codex found two oddly scripted pages that today's test refuses and the new one would pass. Strictly, that weakens a test, so it's your call. Shall it go in?
+
+The choices, each with what he was told of it:
+
+- "Yes, put it in (Recommended)": "You gain checks for faults that could really happen. The two odd cases go on the wish list. Codex wrote both pages itself to try to fool the test. The lead recommends this too."
+- "Keep it on hold": "Nothing changes today, but the two real gaps stay open in every tool's test."
+- "Fix every case first": "The strictest choice, but Codex has kept finding new cases in every round so far, so it could use a lot more time and usage."
+
+His answer, whole:
+
+> Yes, put it in (Recommended)
+
+Read with it, not his words: the two pages are the Chromium page whose custom element is cloned and the Mac WebKit page that takes `aria-controls` off for a moment (`LEAD-2/codex-answer-landing-22.md` in the sprint's lane folder outside the repository). UVT-54 may land with those two as wishes. His yes covers those two cases only: any other weakened check is a new question for him. A builder finishes the item later; this entry changes nothing of it.
+
+*Second, VNG-24, finding 7.* The question, whole:
+
+> Name Graphics has a test that checks the brand colours have enough contrast (VNG-24). It refuses a colour written with extra spaces, like "var( --x )", even when the colour is fine. Teaching it to accept the spaces would also let some bad colour pairs through in that spelling, as already happens without the spaces. Nothing in the brand files or Name Graphics uses the spaced spelling today. Which would you like?
+
+The choices, each with what he was told of it:
+
+- "Keep refusing it (Recommended)": "The test stays as strict as it is now. If anyone ever adds the spaces, the test fails and they take them out. The unfinished part of this item is then closed as not needed."
+- "Accept the spaces": "The lead recommends this one, because it's what the item originally asked for. Codex objected to it seven times, as it lets more bad pairs through."
+
+His answer, whole:
+
+> Keep refusing it (Recommended)
+
+So the colour test goes on refusing `var( --x )`, and the unfinished part of the item is closed as not needed, in Name Graphics' ledger.
+
+*Third, carrying on.* The question, whole:
+
+> The lead has passed the 100 wake-ups you set, so it's asking whether to carry on, and how fast. It has used 28% of the week's allowance (26% for Fable). At the pace it reported, about 1.4% an hour, it would hit its 90% stop on the evening of 27 December, and the allowance doesn't reset until 01:00 on 31 December. Pattern Mapper shares the same allowance. What should it do?
+
+The choices, each with what he was told of it:
+
+- "Carry on, spread it out (Recommended)": "About 0.5% an hour, so work continues until the reset and Pattern Mapper has room. That means mostly one builder at a time."
+- "Carry on at full speed": "More gets done by the 27th, then everything stops for about three days, and Pattern Mapper could be squeezed too."
+- "Finish what's open, then pause": "The three pieces in progress are finished and landed, and nothing new starts until you say so."
+
+His answer, whole:
+
+> carry on, but let me know how much usage will be needed to come to a natural stop i.e. end of phase
+
+He chose none of the three choices. He set no new pace and no new number of wakes. The lead's reading, not his words: the standing orders on usage stand, two builders when ahead of the even pace, and the stop at 90%. The lead's notes say its own estimate went to the questions chat at about 23:40, delivery unconfirmed; none was seen in that transcript when this was written.
+
+*Fourth, the pause.* At 23:35 the questions chat had written to him, after saying his answers had gone to the lead, this on usage; the figures are the chat's own rough ones:
+
+> **Usage to a natural stop**
+>
+> The week is at 28% now. Today, 22 pieces of work went live, at about 1.3% each. That's probably a little high, because Pattern Mapper uses the same allowance.
+>
+> | Stopping point | More usage needed | Week would end up at |
+> |---|---|---|
+> | Current fixes done, and the Finisher's code reorganisation finished (VH-250, 9 steps left) | about 25–35% | about 55–65% |
+> | End of the Finisher's phase, which also means rebuilding its whole interface | about 55–80% | about 85–110% |
+>
+> These are my rough figures. The interface rebuild is the least certain, as it hasn't been split into steps yet. I've asked the lead for its own estimate and will pass that on when it arrives.
+>
+> **I'd stop at the first one.** It fits well under the 90% limit, and at today's pace it would take about a day. The interface rebuild could then start on a fresh allowance after the reset at 01:00 on 31 December. The full phase might not fit this week, and it can't close without you anyway, because it needs a VoiceOver session with you there.
+
+Two things for him to do followed, not repeated here, and then its closing question, whole:
+
+> Shall I tell the lead to pause once the Finisher's code reorganisation is finished?
+
+His line, typed at 23:37:55, whole:
+
+> Yes, pause there
+
+The chat's reading, which it sent to the lead, not his words: the current fixes and VH-250's steps 11 to 19 land under the usual checks; then nothing new starts until he says so, VH-251 included; the stop at 90% of usage stands if it comes first. As the current fixes the chat counted UVT-54's landing, UVT-57, UVT-58, VH-269, VNG-27 and VNG-24's close; its question named none of them. He was not asked about VNG-7's stage 5, VNG-8's stage 4 or VNG-16. Also a reading: this bounds the continuous development of PLAN-45, of this date, and replaces nothing else in it.
+**Supersedes:** none
+**Deferred:** none
+
 ## 2026-12-25 — UVT-56 — The University pack's quiet border on the dark is a step darker, so a progress bar's fill shows on its track
 
 **Decision:** The University pack's `--border-subtle`, in the dark scheme and on the blue band, is a new 55% tint of Nottingham Blue, `--uon-blue-55`, `#7c8893`, in place of the 40%. Because a progress bar's fill on that track was 2.24:1 and is now 3.36:1, where 3:1 is asked. `uon/tokens.css` is now `5afabfc303fddf8c03fe2959321e50de7815269127d8726f00ffec425ed23e29`.
