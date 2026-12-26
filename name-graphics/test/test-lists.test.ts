@@ -100,31 +100,74 @@ interface Directive {
 const parsed = (path: string, text: string): ts.SourceFile & Directive =>
   ts.createSourceFile(path, text, ts.ScriptTarget.Latest)
 
+const RUNNERS = ['vitest', '@playwright/test', 'node:test']
+const STARTERS = ['it', 'test', 'describe', 'suite', 'bench']
+/** What may follow a starter and still start a test, as in `it.each(rows)(name, run)`; `extend` and the hooks do not. */
+const VARIANTS = ['only', 'skip', 'todo', 'fails', 'fail', 'fixme', 'each', 'for', 'skipIf', 'runIf', 'concurrent', 'sequential', 'shuffle', 'serial', 'parallel']
+
+/** Every node of a file, a parent before its children; `into` says whether to go inside one. */
+function* nodes(node: ts.Node, into: (node: ts.Node) => boolean = () => true): Generator<ts.Node> {
+  yield node
+  if (!into(node)) return
+  const children: ts.Node[] = []
+  ts.forEachChild(node, (child) => void children.push(child))
+  for (const child of children) yield* nodes(child, into)
+}
+
 /**
- * Whether a file starts tests of its own as it loads, however it takes the
- * runner. A fixture, which only extends `test`, starts none, and nor does a
- * function that starts them when a test file calls it: neither is a test.
+ * Whether a file has tests of its own, however it takes the runner and
+ * whatever it calls it. It has where it starts one as it loads, a callback
+ * such as `forEach`'s included; or anywhere, if it exports nothing, since no
+ * other file could then ask for them. A fixture, which only extends `test`,
+ * and exported cases that a test file calls are neither.
  */
 function startsTests(path: string, text: string): boolean {
-  const imported = ts.preProcessFile(text).importedFiles.map(({ fileName }) => fileName)
-  if (!imported.some((name) => ['vitest', '@playwright/test', 'node:test'].includes(name))) return false
-  const names = new Set(['it', 'test', 'describe', 'suite', 'bench'])
+  const source = parsed(path, text)
+  const every = [...nodes(source)]
+  const names = new Set(STARTERS)
   const isStarter = (called: ts.Expression): boolean => {
     if (ts.isIdentifier(called)) return names.has(called.text)
     if (ts.isPropertyAccessExpression(called)) {
-      return called.name.text !== 'extend' && (names.has(called.name.text) || isStarter(called.expression))
+      const member = called.name.text
+      return STARTERS.includes(member) || (VARIANTS.includes(member) && isStarter(called.expression))
     }
-    // `it.each(rows)(name, run)`, and the same with a table in backticks.
     if (ts.isCallExpression(called)) return isStarter(called.expression)
     return ts.isTaggedTemplateExpression(called) && isStarter(called.tag)
   }
-  const starts = (node: ts.Node): boolean => {
-    if (ts.isImportSpecifier(node) && node.propertyName && names.has(node.propertyName.text)) names.add(node.name.text)
-    if (ts.isFunctionLike(node)) return false
-    if (ts.isCallExpression(node) && node.arguments.length > 1 && isStarter(node.expression)) return true
-    return ts.forEachChild(node, starts) ?? false
+  let takesRunner = ts.preProcessFile(text).importedFiles.some(({ fileName }) => RUNNERS.includes(fileName))
+  for (const node of every) {
+    // `test as check`, from the runner or from a fixture's file, and `{ it: check }`.
+    if (ts.isImportSpecifier(node) && STARTERS.includes((node.propertyName ?? node.name).text)) {
+      takesRunner = true
+      names.add(node.name.text)
+    } else if (ts.isBindingElement(node) && node.propertyName && ts.isIdentifier(node.propertyName) && ts.isIdentifier(node.name)) {
+      if (STARTERS.includes(node.propertyName.text)) names.add(node.name.text)
+    } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      // `const check = base.extend(...)`, or `it.skip`.
+      const from = ts.isCallExpression(node.initializer) ? node.initializer.expression : node.initializer
+      const extended = ts.isPropertyAccessExpression(from) && from.name.text === 'extend' ? from.expression : from
+      if (isStarter(extended)) names.add(node.name.text)
+    }
   }
-  return starts(parsed(path, text))
+  if (!takesRunner) return false
+  const starts = (node: ts.Node) => ts.isCallExpression(node) && node.arguments.length > 1 && isStarter(node.expression)
+  const exports = every.some(
+    (node) =>
+      ts.isExportDeclaration(node) ||
+      ts.isExportAssignment(node) ||
+      (ts.canHaveModifiers(node) && ts.getModifiers(node)?.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword)),
+  )
+  if (!exports) return every.some(starts)
+  // A function handed to a call, or called where it stands, runs as the file loads; one kept under a name may not.
+  const kept = new Set<ts.Node>()
+  for (const node of every) {
+    if (ts.isFunctionDeclaration(node) || ts.isClassLike(node) || ts.isMethodDeclaration(node)) kept.add(node)
+    if ((ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node)) && node.initializer) {
+      if (ts.isFunctionLike(node.initializer)) kept.add(node.initializer)
+    }
+    if (ts.isExportAssignment(node) && ts.isFunctionLike(node.expression)) kept.add(node.expression)
+  }
+  return [...nodes(source, (node) => !kept.has(node))].some(starts)
 }
 
 const BELONGS =
@@ -264,10 +307,13 @@ describe('a test file added tomorrow', () => {
     ['test/example.tests.ts', /not named as one/, "import { it } from 'vitest'\nit('x', () => {})\n"],
     ['test/example.tests.tsx', /not named as one/, "const { it } = await import('vitest')\nit('x', () => {})\n"],
     ['test/renamed.ts', /not named as one/, "import { test as check } from 'vitest'\ncheck.each([1])('x', () => {})\n"],
+    ['../shared/brand/looped.tests.ts', /not named as one/, "import { it } from 'vitest'\nexport const rows = [1]\nrows.forEach((row) => {\n  it(`${row}`, () => {})\n})\n"],
+    ['test/called.ts', /not named as one/, "import { it } from 'vitest'\nfunction check(word: string) {\n  it(word, () => {})\n}\ncheck('x')\n"],
+    ['test/extended.ts', /not named as one/, "import { test as base } from './fixtures'\nconst check = base.extend('dir', () => 'x')\ncheck('x', () => {})\n"],
   ]
   /** No tests, though each takes the runner: a fixture, and cases a test file asks for. */
   const helpers: [path: string, text: string][] = [
-    ['test/fixtures.ts', "import { test as base } from 'vitest'\nexport const test = base.extend('word', () => 'x')\n"],
+    ['test/fixtures.ts', "import { test as base } from 'vitest'\nexport const test = base.extend('dir', () => 'x')\ntest.afterEach(({ dir }) => void dir, 30_000)\n"],
     ['test/cases.ts', "import { describe, it } from 'vitest'\nexport const cases = () => describe('x', () => it('y', () => {}))\n"],
   ]
   /** The files Codex named, each missed or passed over by the lists before; the last three are taken now. */
