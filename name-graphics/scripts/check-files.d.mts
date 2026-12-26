@@ -11,12 +11,14 @@ export interface LogoReading extends FrameRect {
   readonly whiteApart: number
   readonly behindApart: number
   readonly besideApart: number
+  readonly mixApart: number
   readonly least: number
 }
 export interface FrameReading {
   readonly about: number
   readonly most: number
   readonly faint: number
+  readonly stray: number
   readonly bar: Rgba
   readonly barApart: number
   readonly barColours: readonly (readonly [Rgba, number])[]
@@ -26,6 +28,7 @@ export interface FrameReading {
   readonly rowColours: readonly (readonly (readonly [Rgba, number])[])[]
   readonly words: number
   readonly apart: number
+  readonly mixApart: number
   readonly ink: readonly [number, number] | null
   readonly logo?: LogoReading
 }
@@ -45,11 +48,13 @@ export interface ReadingPlaces {
   readonly about: number
   readonly endTolerance: number
   readonly middleTolerance: number
+  readonly mixTolerance: number
+  readonly mixedPx: number
   readonly light?: { readonly shares: readonly [number, number, number]; readonly reachPx: number; readonly tintTolerance: number }
   readonly logo?: { readonly box: FrameRect; readonly cover: ArrayLike<number>; readonly below: number }
 }
 export function readFrame(pixels: ArrayLike<number>, width: number, rows: readonly ArrayLike<number>[], places: ReadingPlaces): FrameReading
-export function toleranceOf(isVideo: boolean): { readonly endTolerance: number; readonly middleTolerance: number }
+export function toleranceOf(isVideo: boolean): { readonly endTolerance: number; readonly middleTolerance: number; readonly mixTolerance: number; readonly mixedPx: number }
 export function leastContrast(bar: Rgba, word: Rgba): number
 export function fileFaults(file: FileReading, want: { readonly width: number; readonly height: number; readonly isVideo: boolean }, style: Pick<GraphicStyle, 'id' | 'colours' | 'timing' | 'logo' | 'inkLeftPx' | 'inkRightPx'>): string[]
 export function placeRows(inks: readonly { readonly abovePx: number; readonly belowPx: number }[], style: { readonly baselinesPx: readonly (readonly number[])[]; readonly clearInkPx: number; readonly barHeightPx: number }): number[]

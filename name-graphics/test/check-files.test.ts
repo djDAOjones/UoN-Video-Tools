@@ -18,7 +18,7 @@ const UHD = { width: 3840, height: 2160 }
 const PACK_STYLES = Object.values(import.meta.glob<readonly GraphicStyle[]>('../../shared/brand/*/styles.ts', { eager: true, import: 'OWN_STYLES' })).flat()
 const WHITE = [255, 255, 255, 255] as const
 /** A frame as decoded, the bar this opaque and the words as far shown as it is. */
-const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, bar: [22, 22, 22, alpha], barApart: 0, barColours: [[[22, 22, 22, alpha], 1000]], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], rowWords: [WHITE], rowColours: [[[WHITE, 1000]]], words: 20, apart: 7, ink: [1000, 2000] })
+const frame = (alpha: number): FrameReading => ({ about: 1, most: alpha === 0 ? 1 : 255, faint: alpha === 0 ? 0.6 : 1000, stray: 0, bar: [22, 22, 22, alpha], barApart: 0, barColours: [[[22, 22, 22, alpha], 1000]], barLeast: alpha, word: [255, 255, 255, Math.round((alpha / 242) * 255)], rowWords: [WHITE], rowColours: [[[WHITE, 1000]]], words: 20, apart: 7, mixApart: 0, ink: [1000, 2000] })
 const VIDEO: FileReading = {
   ...UHD,
   container: 'WebM',
@@ -111,8 +111,9 @@ describe('a file read pixel by pixel', () => {
     })
   })
   type Pixel = readonly [number, number, number, number]
-  const [CLEAR, DARK, LETTER]: readonly Pixel[] = [[0, 0, 0, 0], [22, 22, 22, 242], [255, 255, 255, 255]] as const
-  if (CLEAR === undefined || DARK === undefined || LETTER === undefined) throw new Error('a colour is missing')
+  // A letter's soft side is half white over the bar.
+  const [CLEAR, DARK, LETTER, SOFT]: readonly Pixel[] = [[0, 0, 0, 0], [22, 22, 22, 242], [255, 255, 255, 255], [142, 142, 142, 249]] as const
+  if (CLEAR === undefined || DARK === undefined || LETTER === undefined || SOFT === undefined) throw new Error('a colour is missing')
   /** The faults of a still, or of a video's held frame, whose bar holds, at each place across and down it, what `drawn` gives. */
   const faultsOf = (drawn: (x: number, y: number, cover: number) => Pixel, isVideo = false): string[] => {
     const pixels = new Uint8ClampedArray(SMALL.width * SMALL.height * 4)
@@ -123,7 +124,7 @@ describe('a file read pixel by pixel', () => {
     const held = readFrame(pixels, SMALL.width, ROWS, { bar: STYLE.bar, scale: SCALE, about: isVideo ? 1 / SCALE : 0, ...toleranceOf(isVideo) })
     return isVideo ? videoFrame('held', held) : fileFaults({ ...UHD, frames: { held } }, { ...UHD, isVideo }, STYLE)
   }
-  const good = (_x: number, _y: number, cover: number): Pixel => (cover === 255 ? LETTER : cover > 0 ? [138, 138, 138, 248] : DARK)
+  const good = (_x: number, _y: number, cover: number): Pixel => (cover === 255 ? LETTER : cover > 0 ? SOFT : DARK)
 
   it('passes as it is made', () => {
     expect([faultsOf(good), faultsOf(good, true)]).toEqual([[], []])
@@ -135,7 +136,7 @@ describe('a file read pixel by pixel', () => {
 
   it.each([0, 1, 2, 3])('fails with row %i of its words missing', (missing) => {
     const gone = Math.floor((STYLE.baselinesPx[3][missing] ?? 0) * SCALE)
-    expect(faultsOf((x, y, cover) => good(x, y, y < gone && y >= gone - 4 ? 0 : cover))).toEqual([expect.stringContaining('pixels apart'), expect.stringContaining('has words at 1.00:1')])
+    expect(faultsOf((x, y, cover) => good(x, y, y < gone && y >= gone - 4 ? 0 : cover))).toEqual([expect.stringContaining('of its letters\' edges'), expect.stringContaining('pixels apart'), expect.stringContaining('has words at 1.00:1')])
   })
 
   // C4 of the same audit: the words read as they should, and the bar at its right end.
@@ -164,7 +165,7 @@ describe('a file read pixel by pixel', () => {
   // Of its fifth: letters a shade off white, in one row of the four.
   it('fails a video whose bar is thin enough to lose 7:1 with one row of its words alone', () => {
     const firstRow = Math.floor(STYLE.baselinesPx[3][0] * SCALE)
-    const thin = (off: number) => faultsOf((_x, y, cover) => (cover === 0 ? [22, 22, 22, 232] : cover === 255 && y < firstRow ? [off, off, off, 255] : LETTER), true)
+    const thin = (off: number) => faultsOf((_x, y, cover) => (cover === 0 ? [22, 22, 22, 232] : cover === 255 && y < firstRow ? [off, off, off, 255] : cover === 255 ? LETTER : SOFT), true)
     expect(thin(255)).toEqual([])
     expect(thin(249)).toEqual([expect.stringContaining('at 6.76:1')])
   })
@@ -174,7 +175,7 @@ describe('a file read pixel by pixel', () => {
     const firstRow = Math.floor(STYLE.baselinesPx[3][0] * SCALE)
     const textStart = STYLE.name.sizePx * SCALE
     const thin = (off: number) =>
-      faultsOf((x, y, cover) => (cover === 0 ? [22, 22, 22, 232] : cover === 255 && y < firstRow && x < textStart + 8 ? [off, off, off, 255] : LETTER), true)
+      faultsOf((x, y, cover) => (cover === 0 ? [22, 22, 22, 232] : cover === 255 && y < firstRow && x < textStart + 8 ? [off, off, off, 255] : cover === 255 ? LETTER : SOFT), true)
     expect(thin(255)).toEqual([])
     expect(thin(249)).toEqual([expect.stringContaining('at 6.76:1')])
     // The same letter keeps 7:1 on the bar as it is made, but for one pixel of the bar.
@@ -210,7 +211,7 @@ describe('a style with its pack’s logo (VNG-7)', () => {
   if (own?.logo === undefined) throw new Error('no pack has the style blueBar, with its logo')
   const { bar: BAR, logo } = own
   const BLUE = [16, 38, 59] as const
-  const LOGO: LogoReading = { white: WHITE, behind: [...BLUE, 255], whiteApart: 0, behindApart: 0, besideApart: 0, least: 255, leftPx: 145, topPx: 114, widthPx: 258, heightPx: 348 }
+  const LOGO: LogoReading = { white: WHITE, behind: [...BLUE, 255], whiteApart: 0, behindApart: 0, besideApart: 0, mixApart: 0, least: 255, leftPx: 145, topPx: 114, widthPx: 258, heightPx: 348 }
   /** A frame as decoded, this much of the graphic shown. */
   const shown = (share: number, logo: Partial<LogoReading> = {}): FrameReading => {
     const [whole, bar] = [Math.round(255 * share), [...BLUE, Math.round(242 * share)] as const]
@@ -247,7 +248,7 @@ describe('a style with its pack’s logo (VNG-7)', () => {
   })
 
   // As the real file at 1920 × 1080 reads: a few letters' edges tinted, and a few places of the bar rippled light, in different places.
-  it('takes a few tinted letters’ edges on the bar’s lightest places, and none on the bar’s own colour', () => {
+  it('takes a few tinted letters’ edges on the bar’s lightest places, and one in a thousand on most of the bar', () => {
     const RIPPLE = [60, 60, 70, 242] as const
     const tinted = (edge: readonly [number, number, number, number], share: number) => {
       const held = { ...shown(1), barColours: [[[...BLUE, 242], 998], [RIPPLE, 2]] as const, rowColours: [[[WHITE, 1000 - share], [edge, share]]] as const }
@@ -259,7 +260,17 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     expect(leastContrast([...BLUE, 242], EDGE)).toBeGreaterThan(7)
     expect(tinted(EDGE, 15)).toEqual([])
     expect(tinted(EDGE, 80)).toEqual([expect.stringContaining('under 7:1 on 80.00 in a thousand of a row')])
-    expect(tinted(DIM, 15)).toEqual([expect.stringContaining('on its bar\'s own colour')])
+    expect(tinted(DIM, 1)).toEqual([])
+    expect(tinted(DIM, 1.1)).toEqual([expect.stringContaining('on most of its bar on 1.10')])
+  })
+
+  // Codex's case of its recheck, 2026-12-26: the middle of each channel, together, is a colour the bar nowhere has.
+  it('passes a bar of three colours each over 7:1, though the middle of their channels is under', () => {
+    const parts = [[16, 40, 52, 234], [20, 38, 60, 234], [20, 40, 60, 242]] as const
+    const bar = [20, 40, 60, 234] as const
+    expect([leastContrast(bar, WHITE) < 7, ...parts.map((part) => leastContrast(part, WHITE) > 7)]).toEqual([true, true, true, true])
+    const held = { ...shown(1), bar, barColours: parts.map((part) => [part, 1000 / 3] as const) }
+    expect(fileFaults({ ...VIDEO, frames: { ...FRAMES, held } }, { ...UHD, isVideo: true }, own)).toEqual([])
   })
 
   it('takes a tower 2 px out at either size in a video, and 1 px out in the smaller still', () => {
@@ -293,7 +304,12 @@ describe('a style with its pack’s logo (VNG-7)', () => {
     const AT = { left: logo.box.leftPx * SCALE, top: BAR.topPx * SCALE, size: logo.box.widthPx * SCALE, width: BAR.widthPx * SCALE }
     const TOWER = { left: 36, top: 28, right: 100, bottom: 115 }
     const isTower = (x: number, y: number) => x >= TOWER.left && x < TOWER.right && y >= TOWER.top && y < TOWER.bottom
-    const cover = Array.from({ length: AT.size ** 2 }, (_, n) => (isTower(n % AT.size, Math.floor(n / AT.size)) ? 0 : 255))
+    /** The tower's soft side, half white over the blue. */
+    const isSoft = (x: number, y: number) => x === TOWER.left - 1 && y >= TOWER.top && y < TOWER.bottom
+    const cover = Array.from({ length: AT.size ** 2 }, (_, n) => {
+      const [x, y] = [n % AT.size, Math.floor(n / AT.size)]
+      return isTower(x, y) ? 0 : isSoft(x, y) ? 128 : 255
+    })
     const row = Array.from({ length: AT.width * AT.size }, (_, n) => {
       const [x, y] = [n % AT.width, Math.floor(n / AT.width)]
       return x >= 33 && x < 233 && y >= 60 && y < 84 && x % 8 < 4 ? 255 : 0
@@ -306,7 +322,7 @@ describe('a style with its pack’s logo (VNG-7)', () => {
       for (let y = -4; y < AT.size + 4; y += 1)
         for (let x = -4; x < AT.size + AT.width; x += 1) {
           const isInside = x >= 0 && y >= 0 && y < AT.size
-          const made = !isInside ? CLEAR : x < AT.size ? (isTower(x, y) ? ([...BLUE, 255] as const) : LETTER) : row[y * AT.width + x - AT.size] === 255 ? LETTER : DARK
+          const made = !isInside ? CLEAR : x < AT.size ? (isTower(x, y) ? ([...BLUE, 255] as const) : isSoft(x, y) ? ([136, 147, 157, 255] as const) : LETTER) : row[y * AT.width + x - AT.size] === 255 ? LETTER : DARK
           pixels.set(drawn(x, y) ?? made, 4 * ((AT.top + y) * SMALL.width + AT.left + x))
         }
       const light = isVideo ? { light: { shares: [0.2126, 0.7152, 0.0722], reachPx: 4, tintTolerance: 36 } as const } : {}
@@ -335,9 +351,17 @@ describe('a style with its pack’s logo (VNG-7)', () => {
       ['a quarter of its tower red', (x: number, y: number): Pixel | undefined => (isTower(x, y) && x < TOWER.left + 16 ? [160, 0, 0, 255] : undefined), 'of the colour behind apart'],
       ['its tower\'s edge red', (x: number, y: number): Pixel | undefined => (isTower(x, y) && x < TOWER.left + 2 ? [160, 0, 0, 255] : undefined), 'of the colour behind apart'],
       ['a white stripe down the start of its bar', (x: number, y: number): Pixel | undefined => (x >= AT.size && x < AT.size + 4 && y >= 0 && y < AT.size ? LETTER : undefined), 'of its bar beside the logo\'s square'],
+      // And of its recheck.
+      ['a part of its square a little see-through', (x: number, y: number): Pixel | undefined => (x >= 0 && x < 32 && y >= 0 && y < AT.size ? [255, 255, 255, 245] : undefined), 'of its logo\'s white and'],
+      ['its bar begun higher', (x: number, y: number): Pixel | undefined => (x >= AT.size && y < 0 ? DARK : undefined), 'shows past its edge'],
+      ['its tower\'s soft side green', (x: number, y: number): Pixel | undefined => (isSoft(x, y) ? [136, 255, 0, 255] : undefined), 'of its logo\'s, other than a mix'],
       ['a part of its bar red', (x: number, y: number): Pixel | undefined => (x >= AT.size + 300 && x < AT.size + 330 && y >= 40 && y < 70 ? [160, 0, 0, 242] : undefined), 'of its bar apart from the rest'],
     ])('fails a video with %s', (_, drawn, fault) => {
       expect(faultsOf(drawn, true)).toContainEqual(expect.stringContaining(fault))
+    })
+
+    it('fails a still with one place of its tower\'s soft side green', () => {
+      expect(faultsOf((x, y) => (isSoft(x, y) && y === 60 ? [136, 255, 0, 255] : undefined))).toEqual([expect.stringContaining('of its logo\'s, other than a mix')])
     })
 
     it('fails a still with one place of its words yellow', () => {

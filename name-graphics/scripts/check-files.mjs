@@ -44,8 +44,14 @@ const HELD_COLOUR_TOLERANCE = 8
 const LOGO_APART_PER_THOUSAND = 8
 /** How many in a thousand of a video's bar may read apart from it in the strip beside the logo's square, from the third of the file's own pixels on: the two before it are where a lossy encoder mixes the white with the blue. The real files read none, in a held frame or halfway through a fade. */
 const BESIDE_LOGO_APART_PER_THOUSAND = 20
-/** How many in a thousand of a row's letters may be under the words' contrast on the lightest thousandth of a coloured bar, in a video, though none is on the bar's own colour: a letter's tinted edge in one place, against a ripple in another. The real files read 9.5 at the most, at 1920 × 1080. */
+/** How many in a thousand of a row's letters may be under the words' contrast on the lightest thousandth of a coloured bar, in a video, though on most of the bar no more than one is: a letter's tinted edge in one place, against a ripple in another. The real files read 9.5 at the most, at 1920 × 1080. */
 const TINTED_UNDER_PER_THOUSAND = 20
+/** How many in a thousand of the bar are most of it. */
+const MOST_PER_THOUSAND = 500
+/** How many in a thousand of the pixels a letter's or the logo's edge crosses may be other than the mix of its two sides, in a video, which blurs an edge. A still's are the mix, each of them. */
+const MIX_APART_PER_THOUSAND = 50
+/** How many in a thousand of the strip about the graphic, past the pixels a video mixes at its edge, may show. */
+const STRAY_PER_THOUSAND = 5
 /**
  * The share of red, green and blue in how light a video's pixel is (ITU-R BT.709). A video keeps every pixel's light and one
  * colour to four pixels, so beside a coloured bar the edge of a white letter is tinted: there pixels are told apart by
@@ -122,7 +128,7 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  * bar's own, where a video's is read apart from the rest of the bar; the square's least opaque pixel; and the
  * bounds, in the frame's own pixels from the square's corner, of what is not white in it.
  *
- * @typedef {{ white: Rgba, behind: Rgba, whiteApart: number, behindApart: number, besideApart: number, least: number, leftPx: number, topPx: number, widthPx: number, heightPx: number }} LogoReading
+ * @typedef {{ white: Rgba, behind: Rgba, whiteApart: number, behindApart: number, besideApart: number, mixApart: number, least: number, leftPx: number, topPx: number, widthPx: number, heightPx: number }} LogoReading
  */
 /**
  * One frame read back: the most opaque pixel about the graphic, on every side; the most opaque in it and its own edge,
@@ -134,7 +140,7 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  * there; how many in a thousand of a row's letters read apart from that middle, in the row where the most do; and where
  * anything on the bar but the bar starts and ends across the native frame, null where nothing is.
  *
- * @typedef {{ about: number, most: number, faint: number, bar: Rgba, barApart: number, barColours: readonly (readonly [Rgba, number])[], barLeast: number, word: Rgba, rowWords: readonly Rgba[], rowColours: readonly (readonly (readonly [Rgba, number])[])[], words: number, apart: number, ink: readonly [number, number] | null, logo?: LogoReading }} FrameReading
+ * @typedef {{ about: number, most: number, faint: number, stray: number, bar: Rgba, barApart: number, barColours: readonly (readonly [Rgba, number])[], barLeast: number, word: Rgba, rowWords: readonly Rgba[], rowColours: readonly (readonly (readonly [Rgba, number])[])[], words: number, apart: number, mixApart: number, ink: readonly [number, number] | null, logo?: LogoReading }} FrameReading
  */
 /**
  * A file read back: its frame's size, where each row should be, down from the bar's top, and its frames by name; a
@@ -143,8 +149,14 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  * @typedef {{ width: number, height: number, container?: string, codec?: string | null, packets?: number, seconds?: number, baselinesPx?: readonly number[], frames: Record<string, FrameReading> }} FileReading
  */
 
-/** How far a file's pixels may read from what was drawn, of 255: a video's by VNG-3's tolerances, a still's by no more than a rounding. @param {boolean} isVideo */
-export const toleranceOf = (isVideo) => (isVideo ? ALPHA_TOLERANCE : { endTolerance: 0, middleTolerance: 1 })
+/**
+ * How far a file's pixels may read from what was drawn, of 255: a video's by VNG-3's tolerances, a still's by no more than
+ * a rounding. `mixTolerance` is for a pixel an edge crosses, which is a mix of what is on each side of it; and `mixedPx`
+ * how many of the file's own pixels past an edge a lossy encoder may still mix the two.
+ *
+ * @param {boolean} isVideo
+ */
+export const toleranceOf = (isVideo) => (isVideo ? { ...ALPHA_TOLERANCE, mixTolerance: 64, mixedPx: 2 } : { endTolerance: 0, middleTolerance: 1, mixTolerance: 2, mixedPx: 0 })
 /** A share of light, 0 to 1, of one sRGB value, by WCAG's formula. @param {number} v */
 const linear = (v) => (v / FULL <= 0.04045 ? v / FULL / 12.92 : ((v / FULL + 0.055) / 1.055) ** 2.4)
 /** The luminance of three shares of light. @param {readonly number[]} c */
@@ -215,7 +227,7 @@ export function fileFaults(file, { width, height, isVideo }, { id, colours, timi
   const names = Object.keys(file.frames)
   const wanted = isVideo ? Object.keys(framesOf(timing)) : ['held']
   if (names.join() !== wanted.join()) found.push(`was read at ${names.join()}, not ${wanted.join()}`)
-  for (const [name, { about, most, faint, bar, barApart, barColours, barLeast, word, rowWords, rowColours, words, apart, ink, logo: square }] of Object.entries(file.frames)) {
+  for (const [name, { about, most, faint, bar, barApart, barColours, barLeast, word, rowWords, rowColours, words, apart, stray, mixApart, ink, logo: square }] of Object.entries(file.frames)) {
     const at = isVideo ? (framesOf(timing)[name] ?? 0) : null
     // A lossy encoder may hold a flat area a frame early or late, so a fading place may read as the frames either side.
     const near = at === null ? [1] : [at - 1, at, at + 1].map((n) => opacityAt(Math.min(count - 1, Math.max(0, n)), timing, FRAME_RATE))
@@ -239,6 +251,8 @@ export function fileFaults(file, { width, height, isVideo }, { id, colours, timi
       const [low, high] = [Math.round(Math.min(...near) * opacity * FULL - tolerance), Math.round(Math.max(...near) * opacity * FULL + tolerance)]
       if (alpha < low || alpha > high) found.push(`has the ${what} at ${alpha} of 255 in its ${name} frame, not ${low} to ${Math.min(FULL, high)}`)
     }
+    if (stray > STRAY_PER_THOUSAND) found.push(`shows past its edge in its ${name} frame, on ${stray.toFixed(2)} in a thousand of the strip about it`)
+    if (Math.max(mixApart, square?.mixApart ?? 0) > (isVideo ? MIX_APART_PER_THOUSAND : 0)) found.push(`has ${mixApart.toFixed(2)} in a thousand of its letters' edges, and ${(square?.mixApart ?? 0).toFixed(2)} of its logo's, other than a mix of their two sides in its ${name} frame`)
     if (bar[3] - barLeast > (isVideo ? BAR_THIN_TOLERANCE : middleTolerance)) found.push(`has a hole in its bar in its ${name} frame: ${barLeast} of 255 where the rest is ${bar[3]}`)
     if (square !== undefined) {
       const [whole, allowed] = [Math.max(square.white[3], square.behind[3]), isVideo ? LOGO_APART_PER_THOUSAND : 0]
@@ -277,20 +291,27 @@ export function fileFaults(file, { width, height, isVideo }, { id, colours, timi
     const allowed = isVideo ? BAR_APART_PER_THOUSAND : 0
     // And each pixel of a row's letters by its own, since the row's middle colour hides one letter of another (VNG-24):
     // one is under where more of the bar than is allowed is too near it.
-    const lettersUnder = rowColours.map((row) =>
-      row.map(([letter, share]) => ({ share, lights: lightsOf(letter) })).filter(({ lights: letter }) => barLights.reduce((sum, { share, lights }) => sum + (leastOf(lights, letter) < CONTRAST_AAA ? share : 0), 0) > allowed),
+    const letters = rowColours.map((row) =>
+      row.map(([letter, share]) => {
+        const lights = lightsOf(letter)
+        let [underOn, least] = [0, Infinity]
+        for (const ground of barLights) {
+          const ratio = leastOf(ground.lights, lights)
+          least = Math.min(least, ratio)
+          if (ratio < CONTRAST_AAA) underOn += ground.share
+        }
+        return { share, underOn, least }
+      }),
     )
-    const mostUnder = Math.max(...lettersUnder.map((row) => row.reduce((sum, { share }) => sum + share, 0)))
-    // Where a coloured bar tints the letters' edges, more of them may be, but none on the bar's own colour.
+    /** How many in a thousand of a row's letters are under on more than so much of the bar, in the row where the most are. @param {number} most in a thousand */
+    const lettersUnder = (most) => Math.max(...letters.map((row) => row.reduce((sum, { share, underOn }) => sum + (underOn > most ? share : 0), 0)))
+    // Where a coloured bar tints the letters' edges, more of them may be under on its lightest places, but on most of the
+    // bar no more than ever. Each of the bar's colours is one it has: the middle of each channel may together be none.
     const isTinted = isVideo && !isGrey(colours.bar)
-    const onOwn = isTinted ? rowColours.map((row) => row.map(([letter, share]) => ({ share, ratio: leastContrast(bar, letter) }))) : []
-    const mostUnderOwn = Math.max(0, ...onOwn.map((row) => row.reduce((sum, { share, ratio }) => sum + (ratio < CONTRAST_AAA ? share : 0), 0)))
+    const [mostUnder, mostUnderOnMost] = [lettersUnder(allowed), isTinted ? lettersUnder(MOST_PER_THOUSAND) : 0]
     if (under > allowed) found.push(`has words at ${leastIn(contrasts.map(({ ratio }) => ratio)).toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${under.toFixed(2)} in a thousand of its bar`)
-    else if (mostUnderOwn > allowed) found.push(`has letters at ${leastIn(onOwn.flat().map(({ ratio }) => ratio)).toFixed(2)}:1 at the least on its bar's own colour, under ${CONTRAST_AAA}:1 on ${mostUnderOwn.toFixed(2)} in a thousand of a row's`)
-    else if (mostUnder > (isTinted ? TINTED_UNDER_PER_THOUSAND : allowed)) {
-      const least = leastIn(lettersUnder.flat().map(({ lights: letter }) => leastIn(barLights.map(({ lights }) => leastOf(lights, letter)))))
-      found.push(`has letters at ${least.toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${mostUnder.toFixed(2)} in a thousand of a row's`)
-    }
+    else if (mostUnderOnMost > allowed || mostUnder > (isTinted ? TINTED_UNDER_PER_THOUSAND : allowed))
+      found.push(`has letters at ${leastIn(letters.flat().map(({ least }) => least)).toFixed(2)}:1 at the least, under ${CONTRAST_AAA}:1 on ${mostUnder.toFixed(2)} in a thousand of a row's${mostUnderOnMost > allowed ? `, and on most of its bar on ${mostUnderOnMost.toFixed(2)}` : ''}`)
   }
   return found
 }
@@ -321,10 +342,10 @@ function framesOf(timing) {
  * @param {ArrayLike<number>} pixels the whole frame, red, green, blue and alpha for each pixel, row by row
  * @param {number} width the frame's width in pixels
  * @param {readonly ArrayLike<number>[]} rows for each row of words, how much of each of the bar's pixels its letters should cover, 0 to 255
- * @param {{ bar: FrameRect, scale: number, about: number, endTolerance: number, middleTolerance: number, light?: { shares: readonly number[], reachPx: number, tintTolerance: number }, logo?: { box: FrameRect, cover: ArrayLike<number>, below: number } }} on the bar in the native frame, the frame's scale to it, how far about the graphic it is not read, and the tolerances; the share of red, green and blue in how light a pixel is, where that tells one pixel from another near an edge, with how near that is in the file's own pixels and how far each of the three may be tinted there; and the logo's square, with how much of each of its pixels the logo's white should cover, 0 to 255, and the red, or the light where that tells pixels apart, under which one is not white
+ * @param {{ bar: FrameRect, scale: number, about: number, endTolerance: number, middleTolerance: number, mixTolerance: number, mixedPx: number, light?: { shares: readonly number[], reachPx: number, tintTolerance: number }, logo?: { box: FrameRect, cover: ArrayLike<number>, below: number } }} on the bar in the native frame, the frame's scale to it, how far about the graphic it is not read, and the tolerances; the share of red, green and blue in how light a pixel is, where that tells one pixel from another near an edge, with how near that is in the file's own pixels and how far each of the three may be tinted there; and the logo's square, with how much of each of its pixels the logo's white should cover, 0 to 255, and the red, or the light where that tells pixels apart, under which one is not white
  * @returns {FrameReading} what it holds
  */
-export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance, middleTolerance, light, logo }) {
+export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance, middleTolerance, mixTolerance, mixedPx, light, logo }) {
   const height = pixels.length / 4 / width
   /** An area of the native frame in this one's pixels, cut at its edges: left, top, right and bottom. @param {FrameRect} area @param {number} out how far out from it @returns {[number, number, number, number]} */
   const around = ({ leftPx, topPx, widthPx, heightPx }, out) => [
@@ -339,7 +360,9 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   // The bar with its own edge, which is read apart from neither it nor what is about it; and the logo's square with its.
   const wholeBar = around(bar, about)
   const wholeLogo = logo && around(logo.box, about)
-  let [mostAbout, most, faint, inside] = [0, 0, 0, 0]
+  // Past the pixels where an encoder mixes the graphic with what is about it, nothing should show even there.
+  const [mixedBar, mixedLogo] = [around(bar, mixedPx / scale), logo && around(logo.box, mixedPx / scale)]
+  let [mostAbout, most, faint, inside, strip, stray] = [0, 0, 0, 0, 0, 0]
   for (let y = 0; y < height; y += 1)
     for (let x = 0; x < width; x += 1) {
       const alpha = pixels[4 * (y * width + x) + 3] ?? 0
@@ -348,6 +371,10 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
         inside += 1
         most = Math.max(most, alpha)
         if (alpha > endTolerance) faint += 1
+        if (!isIn(mixedBar, x, y) && !(mixedLogo && isIn(mixedLogo, x, y))) {
+          strip += 1
+          if (alpha > middleTolerance) stray += 1
+        }
       }
     }
   const barWidth = right - left
@@ -399,7 +426,8 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   const lightAt = (i) => (pixels[i] ?? 0) * redShare + (pixels[i + 1] ?? 0) * greenShare + (pixels[i + 2] ?? 0) * blueShare
   /** Whether a pixel reads apart from a colour: by its alpha, by its red, green and blue, and near an edge by how light it is. Plain sums, since it is asked of every pixel of every frame. @param {number} i @param {Rgba} from */
   const isApart = (i, [red, green, blue, alpha]) => {
-    if (Math.abs((pixels[i + 3] ?? 0) - alpha) > middleTolerance) return true
+    // What is opaque is held to the nearer of a video's two tolerances, pixel by pixel.
+    if (Math.abs((pixels[i + 3] ?? 0) - alpha) > (endTolerance > 0 && alpha >= 255 - endTolerance ? endTolerance : middleTolerance)) return true
     const isTintable = light !== undefined && deep[i / 4] === 0
     const tolerance = isTintable ? light.tintTolerance : middleTolerance
     return (
@@ -411,6 +439,24 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   }
   /** How many in a thousand of some places read apart from their middle, none to read being all of them. @param {readonly number[]} places @param {Rgba} from */
   const apartIn = (places, from) => (places.length === 0 ? 1 : places.filter((i) => isApart(i, from)).length / places.length) * 1000
+  /** How many in a thousand of the pixels an edge crosses are not the mix, by how much of each `cover` says is covered, of what is on its two sides. @param {ArrayLike<number>} cover @param {(n: number) => number} placeOf where each is in the frame @param {Rgba} under @param {Rgba} over */
+  const mixApartIn = (cover, placeOf, under, over) => {
+    let [crossed, apart] = [0, 0]
+    for (let n = 0; n < cover.length; n += 1) {
+      const share = (cover[n] ?? 0) / 255
+      if (share === 0 || share === 1) continue
+      crossed += 1
+      const i = placeOf(n)
+      const [shown, hidden] = [over[3] * share, under[3] * (1 - share)]
+      const alpha = shown + hidden
+      if (
+        Math.abs((pixels[i + 3] ?? 0) - alpha) > mixTolerance ||
+        [0, 1, 2].some((channel) => Math.abs((pixels[i + channel] ?? 0) - ((over[channel] ?? 0) * shown + (under[channel] ?? 0) * hidden) / Math.max(alpha, 1)) > mixTolerance)
+      )
+        apart += 1
+    }
+    return (apart / Math.max(crossed, 1)) * 1000
+  }
   const white = lettered.filter((i) => Math.min(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0) >= 240 && (pixels[i + 3] ?? 0) >= 249).length
   /** The bar itself: every pixel of it no letter touches, beside the letters and at its edge as well, but for a video's own edge with the logo's square, where a lossy encoder mixes the two. @type {number[]} */
   const ground = []
@@ -419,7 +465,7 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   const own = middle(ground)
   /** And the bar in that edge, but for the two pixels nearest the square. @type {number[]} */
   const beside = []
-  if (wholeLogo) for (let n = 0; n < barPixels; n += 1) if (n % barWidth >= 2 && isIn(wholeLogo, left + (n % barWidth), top + Math.floor(n / barWidth))) beside.push(at(n))
+  if (wholeLogo) for (let n = 0; n < barPixels; n += 1) if (n % barWidth >= mixedPx && isIn(wholeLogo, left + (n % barWidth), top + Math.floor(n / barWidth))) beside.push(at(n))
   /** Each colour at some places, and how many in a thousand of them have it. @param {readonly number[]} places @returns {[Rgba, number][]} */
   const coloursIn = (places) => {
     /** Each colour, its channels together, and how many pixels have it. @type {Map<number, number>} */
@@ -459,12 +505,13 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
     markDeep(cover, 255, boxLeft, boxTop, boxWidth)
     markDeep(cover, 0, boxLeft, boxTop, boxWidth)
     const [white, behind] = [middle(whites), middle(behinds)]
-    return { white, behind, whiteApart: apartIn(whites, white), behindApart: apartIn(behinds, behind), besideApart: beside.length === 0 ? 0 : apartIn(beside, own), least, leftPx: from, topPx: over, widthPx: to - from + 1, heightPx: under - over + 1 }
+    return { white, behind, whiteApart: apartIn(whites, white), behindApart: apartIn(behinds, behind), besideApart: beside.length === 0 ? 0 : apartIn(beside, own), mixApart: mixApartIn(cover, (n) => 4 * ((boxTop + Math.floor(n / boxWidth)) * width + boxLeft + (n % boxWidth)), behind, white), least, leftPx: from, topPx: over, widthPx: to - from + 1, heightPx: under - over + 1 }
   }
   return {
     about: mostAbout,
     most,
     faint: (faint / inside) * 1000,
+    stray: (stray / Math.max(strip, 1)) * 1000,
     ...(logo && { logo: readLogo(logo) }),
     bar: own,
     barApart: apartIn(ground, own),
@@ -475,6 +522,7 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
     rowColours: letters.map(coloursIn),
     words: (white / barPixels) * 1000,
     apart: Math.max(...letters.map((row) => apartIn(row, word))),
+    mixApart: Math.max(...rows.map((row) => mixApartIn(row, at, own, word))),
     ink: inkTo < 0 ? null : [inkFrom / scale, (inkTo + 1) / scale],
   }
 }
@@ -519,7 +567,7 @@ async function readBack(page, bytes, isVideo, style, { rows = ROWS, fontFamily =
   const { bar, timing, name, line, baselinesPx, clearInkPx, logo } = style
   const isTinted = isVideo && !isGrey(style.colours.bar)
   return page.evaluate(
-    async ({ base64, reader, reading, placing, frames, bar, logo, texts, fontFamily, baselinesPx, clearInkPx, textStartPx, nativeWidth, frameRate, about, below, light, tolerance }) => {
+    async ({ base64, reader, reading, placing, frames, bar, logo, texts, fontFamily, baselinesPx, clearInkPx, textStartPx, nativeWidth, frameRate, about, text, below, light, tolerance }) => {
       const data = Uint8Array.from(globalThis.atob(base64), (c) => c.charCodeAt(0))
       const { readFrame, placeRows } = await import(URL.createObjectURL(new globalThis.Blob([`export ${reading}\nexport ${placing}`], { type: 'text/javascript' })))
       /** @param {number} width @param {number} height @returns {any} */
@@ -571,6 +619,8 @@ async function readBack(page, bytes, isVideo, style, { rows = ROWS, fontFamily =
           rows: texts.map((row, n) =>
             coverOf(bar, (surface) => {
               write(surface, row)
+              // In the words' own colour, which a browser may smooth a letter's edge by.
+              surface.fillStyle = text
               surface.fillText(row.text, textStartPx, bar.topPx + (placed[n] ?? 0))
             }),
           ),
@@ -633,6 +683,7 @@ async function readBack(page, bytes, isVideo, style, { rows = ROWS, fontFamily =
       frameRate: FRAME_RATE,
       about: isVideo ? VIDEO_EDGE_PX : 0,
       light: isTinted ? LIGHT_OF_VIDEO : null,
+      text: style.colours.text,
       below: isTinted && logo !== undefined ? lightAtRed(logo.behind) : BEHIND_BELOW_RED,
       tolerance: toleranceOf(isVideo),
     },
@@ -693,7 +744,9 @@ export async function graphicProblems(fresh, pack, brands = BRANDS) {
     await make.click()
     await save.waitFor({ timeout: MAKING_MILLISECONDS })
     const [download] = await Promise.all([page.waitForEvent('download'), save.click()])
-    return { name: download.suggestedFilename(), bytes: await readFile(await download.path()) }
+    const [name, bytes] = [download.suggestedFilename(), await readFile(await download.path())]
+    if (name.endsWith('.png') && !bytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) found.push(`${name} is no PNG`)
+    return { name, bytes }
   }
 
   const { page, done } = await fresh()
@@ -720,7 +773,6 @@ export async function graphicProblems(fresh, pack, brands = BRANDS) {
           await choose(enGB.form.output[output])
           const file = await saved(page)
           if (file.name !== name || !(await said.textContent())?.includes(name)) found.push(`${name} was saved as ${file.name}, the page saying "${await said.textContent()}"`)
-          if (!isVideo && !file.bytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) found.push(`${name} in ${style.id}, ${what}, is no PNG`)
           files.push(await readBack(page, file.bytes, isVideo, style, drawn))
           found.push(...fileFaults(/** @type {FileReading} */ (files.at(-1)), { ...OUTPUT_SIZES[size], isVideo }, style).map((fault) => `${name} in ${style.id}, ${what}, ${fault}`))
         }
@@ -732,6 +784,9 @@ export async function graphicProblems(fresh, pack, brands = BRANDS) {
     }
     for (const style of styles) {
       // Typed before the style is chosen and not again after, so what is typed is seen to outlive the choice.
+      // With the video chosen, as the page opens.
+      await choose(enGB.form.size.uhd)
+      await choose(enGB.form.output.video)
       await type(page)
       await wear(page, style)
       await readFiles(style, 'three lines', ['video', 'still'], ROWS)
