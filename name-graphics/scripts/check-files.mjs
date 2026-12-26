@@ -42,8 +42,8 @@ const BAR_APART_PER_THOUSAND = 1
 const HELD_COLOUR_TOLERANCE = 8
 /** How many in a thousand of a video's logo square may read apart from the rest of its white, or of the colour behind it: ripples along the logo's edges. The real files read 2.4 at the most. A still's reads none. */
 const LOGO_APART_PER_THOUSAND = 8
-/** How many in a thousand of a video's logo square may be further from opaque, held in full, than an opaque place may. A still's none. */
-const SEE_THROUGH_PER_THOUSAND = 8
+/** How many in a thousand of a video's logo square may be further from opaque, held in full, than an opaque place may. The real files read none, nor may a still. */
+const SEE_THROUGH_PER_THOUSAND = 1
 /** How many in a thousand of a video's bar may read apart from it in the strip beside the logo's square, from the third of the file's own pixels on: the two before it are where a lossy encoder mixes the white with the blue. The real files read none, in a held frame or halfway through a fade. */
 const BESIDE_LOGO_APART_PER_THOUSAND = 20
 /** How many in a thousand of a row's letters may be under the words' contrast on the lightest thousandth of a coloured bar, in a video, though on most of the bar no more than one is: a letter's tinted edge in one place, against a ripple in another. The real files read 9.5 at the most, at 1920 × 1080. */
