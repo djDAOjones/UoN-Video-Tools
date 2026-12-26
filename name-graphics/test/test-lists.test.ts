@@ -49,8 +49,12 @@ const LIST_BEFORE = [
   '../shared/brand/**/*.test.ts',
 ]
 
-/** `.test.`, `.spec.` or Vitest's type tests' `-d` forms before the last extension, or anywhere in a script's name. */
-const MARKED = /\.(?:test|spec)(?:-d)?\.(?:[^.]+|.+\.[cm]?[jt]sx?)$/i
+/**
+ * `.test.`, `.spec.`, or Vitest's type tests' `-d` forms, before the last
+ * extension or anywhere in a script's name; and the near misses, `.tests.`
+ * and `_test.` among them, which no runner takes.
+ */
+const MARKED = /[._](?:test|spec)s?(?:-d)?\.(?:[^.]+|.+\.[cm]?[jt]sx?)$/i
 const SCRIPT = /\.[cm]?[jt]sx?$/i
 
 /** The environment without Git's own variables, which a hook sets and which would point Git elsewhere. */
@@ -143,10 +147,10 @@ function startsTests(path: string, text: string): boolean {
     } else if (ts.isBindingElement(node) && node.propertyName && ts.isIdentifier(node.propertyName) && ts.isIdentifier(node.name)) {
       if (STARTERS.includes(node.propertyName.text)) names.add(node.name.text)
     } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
-      // `const check = base.extend(...)`, or `it.skip`.
-      const from = ts.isCallExpression(node.initializer) ? node.initializer.expression : node.initializer
-      const extended = ts.isPropertyAccessExpression(from) && from.name.text === 'extend' ? from.expression : from
-      if (isStarter(extended)) names.add(node.name.text)
+      // `const check = base.extend(...).extend(...)`, or `it.skip`.
+      let from = node.initializer
+      while (ts.isCallExpression(from) || (ts.isPropertyAccessExpression(from) && from.name.text === 'extend')) from = from.expression
+      if (isStarter(from)) names.add(node.name.text)
     }
   }
   if (!takesRunner) return false
@@ -158,16 +162,30 @@ function startsTests(path: string, text: string): boolean {
       (ts.canHaveModifiers(node) && ts.getModifiers(node)?.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword)),
   )
   if (!exports) return every.some(starts)
-  // A function handed to a call, or called where it stands, runs as the file loads; one kept under a name may not.
-  const kept = new Set<ts.Node>()
+  // A function kept under a name runs as the file loads only if something outside every such function names it.
+  const kept = new Map<ts.Node, string | undefined>()
+  const labels = new Set<ts.Node>()
   for (const node of every) {
-    if (ts.isFunctionDeclaration(node) || ts.isClassLike(node) || ts.isMethodDeclaration(node)) kept.add(node)
-    if ((ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node)) && node.initializer) {
-      if (ts.isFunctionLike(node.initializer)) kept.add(node.initializer)
+    if (ts.isFunctionDeclaration(node) || ts.isClassLike(node) || ts.isMethodDeclaration(node)) {
+      kept.set(node, node.name && ts.isIdentifier(node.name) ? node.name.text : undefined)
     }
-    if (ts.isExportAssignment(node) && ts.isFunctionLike(node.expression)) kept.add(node.expression)
+    if ((ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node)) && node.initializer && ts.isFunctionLike(node.initializer)) {
+      kept.set(node.initializer, ts.isIdentifier(node.name) ? node.name.text : undefined)
+      labels.add(node.name)
+    }
+    if (ts.isExportAssignment(node) && ts.isFunctionLike(node.expression)) kept.set(node.expression, undefined)
   }
-  return [...nodes(source, (node) => !kept.has(node))].some(starts)
+  const starting = new Set<string>()
+  const startsOrNames = (node: ts.Node) =>
+    starts(node) || (ts.isIdentifier(node) && !labels.has(node) && starting.has(node.text))
+  // One that calls another that starts a test starts it too, so until no more are found.
+  for (let before = -1; before !== starting.size; ) {
+    before = starting.size
+    for (const [node, name] of kept) if (name !== undefined && [...nodes(node)].some(startsOrNames)) starting.add(name)
+  }
+  // To export a function is not to run it.
+  const passedOver = (node: ts.Node) => kept.has(node) || ts.isExportDeclaration(node) || ts.isExportAssignment(node)
+  return [...nodes(source, (node) => !passedOver(node))].some(startsOrNames)
 }
 
 const BELONGS =
@@ -304,10 +322,14 @@ describe('a test file added tomorrow', () => {
     ['src/workers/example.test.ts', /type-checked by src\/workers\/tsconfig\.json and tsconfig\.test\.json/],
     ['scripts/example.test.ts', /type-checked by no project/],
     ['test/.hidden/example.test.ts', /type-checked by no project/],
-    ['test/example.tests.ts', /not named as one/, "import { it } from 'vitest'\nit('x', () => {})\n"],
-    ['test/example.tests.tsx', /not named as one/, "const { it } = await import('vitest')\nit('x', () => {})\n"],
+    ['test/example.tests.ts', /no test of that name/],
+    ['test/example_test.ts', /no test of that name/],
+    ['test/plain.ts', /not named as one/, "import { it } from 'vitest'\nit('x', () => {})\n"],
+    ['test/awaited.tsx', /not named as one/, "const { it } = await import('vitest')\nit('x', () => {})\n"],
     ['test/renamed.ts', /not named as one/, "import { test as check } from 'vitest'\ncheck.each([1])('x', () => {})\n"],
-    ['../shared/brand/looped.tests.ts', /not named as one/, "import { it } from 'vitest'\nexport const rows = [1]\nrows.forEach((row) => {\n  it(`${row}`, () => {})\n})\n"],
+    ['../shared/brand/looped.ts', /not named as one/, "import { it } from 'vitest'\nexport const rows = [1]\nrows.forEach((row) => {\n  it(`${row}`, () => {})\n})\n"],
+    ['../shared/brand/handed.ts', /not named as one/, "import { it } from 'vitest'\nexport const rows = [1]\nfunction check(row: number) {\n  it(`${row}`, () => {})\n}\nrows.forEach(check)\n"],
+    ['test/chained.ts', /not named as one/, "import { test } from 'vitest'\nexport const check = test.extend('a', () => 1).extend('b', () => 2)\ncheck('x', () => {})\n"],
     ['test/called.ts', /not named as one/, "import { it } from 'vitest'\nfunction check(word: string) {\n  it(word, () => {})\n}\ncheck('x')\n"],
     ['test/extended.ts', /not named as one/, "import { test as base } from './fixtures'\nconst check = base.extend('dir', () => 'x')\ncheck('x', () => {})\n"],
   ]
@@ -315,6 +337,7 @@ describe('a test file added tomorrow', () => {
   const helpers: [path: string, text: string][] = [
     ['test/fixtures.ts', "import { test as base } from 'vitest'\nexport const test = base.extend('dir', () => 'x')\ntest.afterEach(({ dir }) => void dir, 30_000)\n"],
     ['test/cases.ts', "import { describe, it } from 'vitest'\nexport const cases = () => describe('x', () => it('y', () => {}))\n"],
+    ['test/shared-cases.ts', "import { it } from 'vitest'\nfunction one() {\n  it('y', () => {})\n}\nconst cases = () => {\n  one()\n}\nexport { cases }\n"],
   ]
   /** The files Codex named, each missed or passed over by the lists before; the last three are taken now. */
   const NAMED = [
