@@ -3,10 +3,12 @@
 // TypeScript files are tests/a11y/tsconfig.json's), and vite.config.ts, which
 // configures the tests and runs in Node; and
 // src/vite-env.d.ts, the build's own names, which a test of the diagnostics reads (VNG-5); on the root's tests layer, with its
-// offered erasableSyntaxOnly (UVT-7).
+// offered erasableSyntaxOnly (UVT-7). A `.test.tsx` in the shared folders
+// whose tests run here is read here too, as no project of the root's checks it
+// as a test (VNG-27); their `.test.ts` are ../shared/tsconfig.json's.
 {
   "extends": ["../tsconfig.test.json", "../tsconfig.erasable.json"],
-  "include": ["test", "src/**/*.test.ts", "src/**/*.test.tsx", "src/vite-env.d.ts", "tests/a11y", "vite.config.ts", "scripts/*.d.mts"],
+  "include": ["test", "src/**/*.test.ts", "src/**/*.test.tsx", "../shared/core/**/*.test.tsx", "../shared/brand/**/*.test.tsx", "src/vite-env.d.ts", "tests/a11y", "vite.config.ts", "scripts/*.d.mts"],
   "exclude": [
     "tests/a11y/adaptation.spec.ts",
     "tests/a11y/helpers.ts",
