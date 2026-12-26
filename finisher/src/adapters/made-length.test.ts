@@ -724,7 +724,7 @@ const CASES: readonly Case[] = [
           ticksPerSecond: 1000,
           frames: framesFrom([0, 40, ...steady(98, 40).map(({ at }) => at + 50)], 3970),
           leading: 'skipped',
-          leadingInOrder: true,
+          leadingInOrder: 1,
           editSeconds: 3.44,
         },
         sound: { rate: 48_000, blocks: blocksOf(3.4, 48_000) },
@@ -734,6 +734,57 @@ const CASES: readonly Case[] = [
     printed: '0:03',
     frames: 87,
     seconds: 3.48,
+  },
+  {
+    name: 'silent 25 fps cut short in a frame past the cut, stored before the last one kept, 0.04 to 3.53',
+    bytes: () => {
+      const whole = timedMp4({
+        picture: {
+          ticksPerSecond: 1000,
+          frames: framesFrom([...steady(89, 40).map(({ at }) => at), 3530], 3570),
+          reordered: true,
+        },
+        lastTwoSwapped: true,
+      })
+      return whole.subarray(0, whole.length - 4)
+    },
+    trim: kept(0.04, 3.53),
+    onEdges: kept(0.04, 3.53),
+    printed: '0:03',
+    frames: 87,
+    seconds: 3.48,
+  },
+  {
+    name: 'HEVC with seventeen frames dropped before the cut, and 3.4 s of sound',
+    bytes: () =>
+      timedMp4({
+        picture: {
+          ticksPerSecond: 1000,
+          frames: framesFrom([...steady(18, 40).map(({ at }) => at), 690], 730),
+          leading: 'skipped',
+          leadingInOrder: 17,
+          editSeconds: 2.8,
+        },
+        sound: { rate: 48_000, blocks: blocksOf(3.4, 48_000) },
+      }),
+    trim: kept(0, 3.49),
+    onEdges: kept(0, 3.49),
+    printed: '0:03',
+    // The key frame's 2.84 s at 60 a second, which the 10 ms before the last frame choose.
+    frames: 170,
+    seconds: 3.4,
+  },
+  {
+    name: 'a part with no picture and too little sound to keep, 0 to 3',
+    bytes: () =>
+      timedMp4({
+        picture: { ticksPerSecond: 1000, frames: steady(100, 40), editSeconds: 4 },
+        sound: { rate: 48_000, blocks: blocksOf(0.2, 48_000) },
+      }),
+    trim: kept(0, 3),
+    printed: '0:00',
+    frames: 0,
+    seconds: 0,
   },
 ]
 

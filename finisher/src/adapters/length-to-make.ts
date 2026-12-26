@@ -15,7 +15,6 @@
 
 import {
   EncodedPacketSink,
-  VideoSampleSink,
   type EncodedPacket,
   type InputAudioTrack,
   type InputVideoTrack,
@@ -24,6 +23,7 @@ import {
 import type { KeptRange } from '../../../shared/core/media/kept-range'
 import { deriveSourceTimeline, type SourceTimeline } from '../../../shared/core/media/source-timeline'
 import { OUTPUT_SAMPLE_RATE } from '../config/presets'
+import { holdsDroppedHevcFrame } from '../core/hevc-dropped-frame'
 import {
   cardFrameSeconds,
   contentOriginSeconds,
@@ -80,54 +80,83 @@ function decodedFrame(packet: EncodedPacket, ticksPerSecond: number): SourceFram
 
 /** What a walk of the packets found. */
 interface Walked extends KeptPicture {
-  /** How many packets were stored before the last frame's, from the key packet. */
-  readonly lastAt: number
-  /** The packets stored just before each of the last few kept, to read those by. */
+  /** The packets stored just before each of the last few read for the kept picture, to read those by. */
   readonly beforeTheLastFew: readonly EncodedPacket[]
+}
+
+/** How many frames stored just after the key packet are dropped, never decoded: HEVC's alone. */
+async function droppedAfterKey(
+  track: InputVideoTrack,
+  sink: EncodedPacketSink,
+  keyPacket: EncodedPacket,
+): Promise<number> {
+  if ((await track.getCodec()) !== 'hevc') return 0
+  const given = (await track.getDecoderConfig())?.description
+  const description = given ? new Uint8Array(ArrayBuffer.isView(given) ? given.buffer : given) : null
+  let dropped = 0
+  let packet = await sink.getNextPacket(keyPacket)
+  while (packet && holdsDroppedHevcFrame(packet.data, description)) {
+    dropped++
+    packet = await sink.getNextPacket(packet)
+  }
+  return dropped
 }
 
 /**
  * Walks the packets from `key` in the order stored, to where none still to
  * come can be shown before the cut. `null` when none is kept, or on a cancel.
+ *
+ * @param dropped - From {@link droppedAfterKey}: those are passed over.
  */
 async function walkPackets(
   packets: AsyncIterable<EncodedPacket>,
   key: SourceFrame,
+  dropped: number,
   ticksPerSecond: number,
   endSeconds: number,
   signal: AbortSignal | undefined,
 ): Promise<Walked | null> {
   let first = key
   let last: SourceFrame | null = null
-  let lastAt = 0
-  const beforeTheLastFew: EncodedPacket[] = []
+  /** Whether each frame so far is shown before the key frame it is stored after. */
+  let isLeading = true
+  const befores: EncodedPacket[] = []
   let before: EncodedPacket | null = null
-  let walked = 0
+  let sinceKept = 0
   let pastTheCut = 0
+  let index = 0
   for await (const packet of packets) {
     if (signal?.aborted) return null
+    if (before) befores.push(before)
+    if (befores.length > 2 * MOST_FRAMES_REORDERED) befores.shift()
+    before = packet
+    sinceKept++
+    const at = index++
+    if (at > 0 && at <= dropped) continue
+
     const frame = decodedFrame(packet, ticksPerSecond)
-    if (walked <= MOST_FRAMES_REORDERED && frame.timestampSeconds < first.timestampSeconds) first = frame
+    if (at > 0) isLeading &&= frame.timestampSeconds < key.timestampSeconds
+    if (isLeading && frame.timestampSeconds < first.timestampSeconds) first = frame
     if (frame.timestampSeconds >= endSeconds) {
       if (++pastTheCut > MOST_FRAMES_REORDERED) break
-    } else {
-      if (last === null || frame.timestampSeconds >= last.timestampSeconds) {
-        last = frame
-        lastAt = walked
-      }
-      if (before) beforeTheLastFew.push(before)
-      if (beforeTheLastFew.length > MOST_FRAMES_REORDERED) beforeTheLastFew.shift()
+      continue
     }
-    before = packet
-    walked++
+    sinceKept = 0
+    if (last === null || frame.timestampSeconds >= last.timestampSeconds) last = frame
   }
-  return last && { first, last, lastAt, beforeTheLastFew }
+  return (
+    last && {
+      first,
+      last,
+      beforeTheLastFew: befores.slice(0, befores.length - sinceKept).slice(-MOST_FRAMES_REORDERED),
+    }
+  )
 }
 
 /**
- * Whether the last few packets kept are in the file. More than the last alone:
- * a file need not store its packets in order, so the last can be there and the
- * one before it cut off.
+ * Whether the last few packets read for the kept picture are in the file. More
+ * than the last alone: a file need not store its packets in order, so the last
+ * can be there and one it is stored after be cut off.
  */
 async function haveArrived(sink: EncodedPacketSink, { beforeTheLastFew }: Walked): Promise<boolean> {
   for (const before of beforeTheLastFew) {
@@ -137,34 +166,13 @@ async function haveArrived(sink: EncodedPacketSink, { beforeTheLastFew }: Walked
 }
 
 /**
- * The picture as the decoder itself gives it: its first frame, and its last
- * where `toTheEnd` asks for it. `null` where it gives none.
- */
-async function decodedPicture(
-  track: InputVideoTrack,
-  range: KeptRange | null,
-  toTheEnd: boolean,
-): Promise<KeptPicture | null> {
-  const sink = new VideoSampleSink(track)
-  const given: SourceFrame[] = []
-  for await (const sample of range ? sink.samples(range.startSeconds, range.endSeconds) : sink.samples()) {
-    given.push({ timestampSeconds: sample.timestamp, durationSeconds: sample.duration })
-    sample.close()
-    if (!toTheEnd) break
-  }
-  const [first] = given
-  const last = given.at(-1)
-  return first && last ? { first, last } : null
-}
-
-/**
  * The frames the encode's picture starts and ends on, or `null` when it will
  * be given none.
  *
- * The index alone is walked, and the last few packets kept are then read.
- * Where one is not in the file, the file was cut short inside the part kept:
- * the walk is made again with the bytes, and ends at the first that is
- * missing, as the encode's read does.
+ * The index alone is walked, and the last few packets are then read. Where one
+ * is not in the file, the file was cut short inside the part kept: the walk is
+ * made again with the bytes, and ends at the first that is missing, as the
+ * encode's read does.
  *
  * @param range - The part kept on frame edges, as the pipeline places it;
  *   `null` for the whole file.
@@ -182,34 +190,18 @@ export async function keptPicture(
     (range ? await sink.getKeyPacket(range.startSeconds, { verifyKeyPackets: true }) : null) ??
     (await sink.getFirstKeyPacket({ verifyKeyPackets: true }))
   if (!keyPacket) return null
-  const key = decodedFrame(keyPacket, ticksPerSecond)
+  const dropped = await droppedAfterKey(track, sink, keyPacket)
   const walk = (metadataOnly: boolean): Promise<Walked | null> =>
     walkPackets(
       sink.packets(keyPacket, undefined, { metadataOnly }),
-      key,
+      decodedFrame(keyPacket, ticksPerSecond),
+      dropped,
       ticksPerSecond,
       range?.endSeconds ?? Number.POSITIVE_INFINITY,
       signal,
     )
-  let walked = await walk(true)
-  if (walked && !(await haveArrived(sink, walked))) walked = await walk(false)
-  if (!walked) return null
-
-  // A frame stored just after the first key may be decoded or dropped, by what
-  // it was made from: only the decoder says. HEVC's are dropped by their kind,
-  // whatever their time. It matters where such a frame would be the last kept,
-  // or the first of a whole file, which is placed from it; a trim is placed
-  // from its cut.
-  const isLed = walked.first.timestampSeconds < key.timestampSeconds
-  const isLastNearKey = walked.lastAt <= MOST_FRAMES_REORDERED && (isLed || (await track.getCodec()) === 'hevc')
-  if (!isLastNearKey && !(isLed && range === null)) return walked
-  try {
-    const decoded = await decodedPicture(track, range, isLastNearKey)
-    return decoded && (isLastNearKey ? decoded : { first: decoded.first, last: walked.last })
-  } catch {
-    // A picture this browser cannot decode: pre-flight says so itself, and there is no job to count.
-    return walked
-  }
+  const walked = await walk(true)
+  return walked && !(await haveArrived(sink, walked)) ? walk(false) : walked
 }
 
 /** Sound as the analysis pass gives it, in seconds, back in the whole samples it counted. */

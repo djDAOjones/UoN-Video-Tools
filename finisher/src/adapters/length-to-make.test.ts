@@ -77,8 +77,18 @@ describe('the last frame of picture kept', () => {
     ],
     [
       'HEVC with a dropped frame just after the key frame, in the order shown',
-      () => timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(100, 40), leading: 'skipped', leadingInOrder: true, editSeconds: 3.44 } }),
+      () => timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(100, 40), leading: 'skipped', leadingInOrder: 1, editSeconds: 3.44 } }),
       kept(0, 3.52),
+    ],
+    [
+      'HEVC with more frames dropped after the key frame than can be reordered',
+      () => timedMp4({ picture: { ticksPerSecond: 1000, frames: steady(100, 40), leading: 'skipped', leadingInOrder: 20 } }),
+      kept(0, 0.8),
+    ],
+    [
+      'a file cut short in a frame past the cut that a kept one is stored after',
+      () => cutBy(timedMp4({ picture: { ticksPerSecond: 25_000, frames: steady(89, 1000), reordered: true }, lastTwoSwapped: true }), 1),
+      kept(1, 3.5),
     ],
     [
       'one-frame Matroska clusters that overlap before the cut',

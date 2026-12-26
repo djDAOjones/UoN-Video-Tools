@@ -115,8 +115,8 @@ describe('the length made', () => {
     expect(madeLengthSeconds(null, 3)).toBe(3)
   })
 
-  it('is no length with neither, or where one is not finite', () => {
-    expect(madeLengthSeconds(null, null)).toBeNull()
+  it('is nothing with neither, and no length where one is not finite', () => {
+    expect(madeLengthSeconds(null, null)).toBe(0)
     expect(madeLengthSeconds(Number.POSITIVE_INFINITY, 7)).toBeNull()
     expect(madeLengthSeconds(Number.NaN, null)).toBeNull()
   })

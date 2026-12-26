@@ -125,14 +125,14 @@ export function soundLengthSeconds(
  *
  * @param pictureSeconds - From {@link pictureLengthSeconds}; `null` with no frame.
  * @param soundSeconds - From {@link soundLengthSeconds}; `null` for a silent job.
- * @returns `null` when there is neither, or no finite length: then no card.
+ * @returns Zero with neither, as for a part kept with nothing in it: the file
+ *   is then the card alone. `null` where a length is not finite: then no card.
  */
 export function madeLengthSeconds(
   pictureSeconds: number | null,
   soundSeconds: number | null,
 ): number | null {
   const lengths = [pictureSeconds, soundSeconds].filter((length): length is number => length !== null)
-  if (lengths.length === 0) return null
-  const longest = Math.max(...lengths)
-  return Number.isFinite(longest) && longest >= 0 ? longest : null
+  const longest = Math.max(0, ...lengths)
+  return Number.isFinite(longest) ? longest : null
 }

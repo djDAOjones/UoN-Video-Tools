@@ -30,8 +30,8 @@ export interface TimedPicture {
    * that needs a frame the file has not got.
    */
   readonly leading?: 'decodable' | 'skipped'
-  /** With `leading`: that frame's time says it is shown second, as it is stored. */
-  readonly leadingInOrder?: true
+  /** With `leading`: this many such frames, whose times say they are shown as they are stored, after the key frame. */
+  readonly leadingInOrder?: number
   /** The one frame that is truly a key frame, whatever the index says of the others. */
   readonly onlyKey?: number
 }
@@ -176,7 +176,7 @@ function pictureTrack(picture: TimedPicture): Mp4Track {
   const bytesOf = (stored: number): Uint8Array => {
     if (!leading) return pictureBytes(onlyKey === undefined ? isKey(stored) : stored === onlyKey)
     if (stored === 0) return hevcBytes(leading === 'decodable' ? 'idr' : 'cra')
-    if (stored === 1) return hevcBytes(leading)
+    if (stored <= (picture.leadingInOrder ?? 1)) return hevcBytes(leading)
     return hevcBytes(isKey(stored) ? 'idr' : 'trailing')
   }
   // Decode times run on the shown frames' own steps, so only the offsets tell the order apart.
