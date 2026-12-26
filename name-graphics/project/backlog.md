@@ -47,7 +47,6 @@ Its items are shipped; its close waits on the attended extended run (wish VNG-15
 
 - [ ] VNG-16 — The page's general parts taken from `../shared/`, this tool's copies deleted — since 2026-12-24 — (from: PLAN-22, 2026-12-24) — blocked: VNG-6, UVT-25
 - [!] VNG-24 — The cross-lane read's Name Graphics mends: the file check's row median, and spaces inside var() — since 2026-12-25 — (from: PLAN-45, 2026-12-25) — blocked: the owner's word on finding 7; stage 1 landed (lead, 2026-12-25)
-- [ ] VNG-27 — The tenth-landing read's Name Graphics mends: a Vitest list that misses no test file, shared `.test.tsx` among them — since 2026-12-25 — (from: UVT-57, 2026-12-25)
 
 ## Next
 

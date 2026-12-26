@@ -13,10 +13,6 @@
      at close over budget and warns when an item line is dated before
      the one above it or a phase's newest line after the phase above. -->
 
-## The shared base — the owner's word of 2026-12-24
-
-- VNG-17 — the brand packs, their reader and the type of a style read from `../shared/brand/`, this tool's copies deleted; both builds look and work as before (2026-12-25) — see decisions
-
 ## Phase 2 — one graphic, end to end
 
 - VNG-5 — the form: a name and up to three lines, measured in the face the export draws, each problem at its field with what to do, the style said, the size and what to save chosen by buttons, in three numbered steps and three languages, its VoiceOver journeys declared (2026-12-24) — see decisions
@@ -27,6 +23,11 @@
 - VNG-22 — a state's colour scheme is read in one look: the 5 s wait that failed by chance timed a busy Mac, not the scheme (2026-12-25) — see decisions
 - VNG-23 — a row runs the way of its first strong character, a Roman numeral before Arabic among them; the too-long message names no word that fits; and the check of the page's files finds words that are missing and a bar that is not whole (2026-12-25) — see decisions
 - VNG-25 — the contrast check no longer waits for ever for a typeface: a stand-in worker is taken away with its route left on, since Chromium can lose a request made as a route goes (2026-12-25) — see decisions
+- VNG-27 — a test file added anywhere in this folder, or in the shared folders whose tests run here, is run and type-checked or refused by name (2026-12-26) — see decisions
+
+## The shared base — the owner's word of 2026-12-24
+
+- VNG-17 — the brand packs, their reader and the type of a style read from `../shared/brand/`, this tool's copies deleted; both builds look and work as before (2026-12-25) — see decisions
 
 ## Phase 1 — the seed, the brand packs and the output format
 
