@@ -309,7 +309,7 @@ export async function pageProblems(directory, base, pack, browser, brands) {
     found.push(...(await formProblems(page)))
     await done()
     found.push(...(await styleProblems(fresh, pack)))
-    found.push(...(await graphicProblems(fresh)))
+    found.push(...(await graphicProblems(fresh, pack)))
   } finally {
     await close()
   }

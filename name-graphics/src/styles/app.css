@@ -493,10 +493,14 @@ h1 {
   visibility: hidden;
 }
 
+/* A canvas on the page draws its words with the page's smoothing, and Carbon's reset thins the body's on a Mac. The files
+   are drawn on a canvas of no page, with the browser's own, and the preview and its file must be one picture (VNG-7). */
 .preview-frame > canvas {
   display: block;
   inline-size: 100%;
   block-size: auto;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
 }
 
 /* Making the graphic (VNG-6): its progress, what happened, its button, and the box that quiets the progress. */
