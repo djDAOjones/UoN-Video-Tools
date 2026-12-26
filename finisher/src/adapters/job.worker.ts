@@ -29,12 +29,9 @@ import {
 } from '../../../shared/media/capability'
 import { CancellationRegistry } from '../../../shared/media/cancellation'
 import { measureContentClass } from '../../../shared/media/content-class'
-import {
-  declaredExtent,
-  madeSpanSeconds,
-  pictureMadeEndSeconds,
-  shortfall,
-} from '../../../shared/media/ends-early'
+import { measureEncoderDelay } from '../../../shared/media/encoder-delay'
+import { audioEncodingConfigFor } from '../../../shared/media/encoding'
+import { declaredExtent, shortfall } from '../../../shared/media/ends-early'
 import { keptRangeOnFrames } from '../../../shared/media/kept-range-frames'
 import { OpfsWorkspace, sweepOrphanedJobs } from '../../../shared/media/opfs'
 import { requireReadableOutputVideo } from '../../../shared/media/output-integrity'
@@ -57,6 +54,7 @@ import {
   type AudioWarning,
 } from '../audio/warnings'
 import {
+  ENCODER_DELAY_PROBE,
   INTEGRATED_TOLERANCE_LU,
   OUTPUT_AUDIO_TARGET,
   PEAK_RESCUE,
@@ -74,6 +72,7 @@ import {
 } from '../config/thresholds'
 import { KEPT_EDGE_TOLERANCE_SECONDS, KEPT_RANGE_LIMITS } from '../config/trim'
 import { analyseOutputAudio, analyseSourceAudio } from './audio-plan'
+import { keptContent, lengthToMake, soundReadFrom, type KeptContent } from './length-to-make'
 import { cardTellsMade } from '../core/ends-early'
 import { JobFailureError, classifyFailure, failureReasonFor, type FailureCode } from '../core/failure'
 import { runPipeline } from './pipeline'
@@ -647,8 +646,8 @@ async function handlePreflight(
     let keptHasSound = report.audio !== null
     /** The pass, timed: the unit the estimate prices every audio stage in (VH-100). */
     let analysisPass: { wallSeconds: number; audioSeconds: number } | null = null
-    /** The length the job will make, for Submission's card (VH-215). */
-    let madeSeconds: number | null = null
+    /** What the job's length will be counted from, for Submission's card (VH-215, VH-270). */
+    let toMake: KeptContent | null = null
     if (report.audio === null || report.audio.canDecode) {
       const audioInput = openInput(file)
       const audioTrack = await audioInput.getPrimaryAudioTrack()
@@ -658,6 +657,7 @@ async function handlePreflight(
       const pictureTrack = await audioInput.getPrimaryVideoTrack()
       const soundRange =
         keptRange && pictureTrack ? await keptRangeOnFrames(pictureTrack, keptRange) : keptRange
+      const firstReadFrom = audioTrack && soundRange ? await soundReadFrom(audioTrack, soundRange) : null
       const analysisStartedAt = performance.now()
       const measured = audioTrack ? await analyseSourceAudio(audioTrack, signal, soundRange) : null
       // Too little sound in the part kept to level is no sound (VH-185), the
@@ -690,23 +690,17 @@ async function handlePreflight(
       // little; the job is then a silent one (VH-95, VH-213), and asks nothing
       // of the audio encoder.
       if (analysis === null) keptHasSound = false
-      // The length made, for Submission's card (VH-215): the sound's end from
-      // the pass above, the picture's from its packets, read after the pass's
-      // timing, which prices only the sound. Joined on the range the pipeline
-      // places, so the card says what the encode will make.
-      const pictureEnd = pictureTrack
-        ? await pictureMadeEndSeconds(
-            pictureTrack,
-            soundRange,
-            KEPT_EDGE_TOLERANCE_SECONDS,
-            signal,
-          )
-        : null
-      madeSeconds = madeSpanSeconds(
-        pictureEnd,
-        measured?.decodedEndSeconds ?? null,
-        soundRange?.startSeconds ?? 0,
-      )
+      // What the length made is counted from, for Submission's card (VH-215):
+      // the sound the pass above gave out, and the picture's own packets, read
+      // after the pass's timing, which prices only the sound.
+      if (pictureTrack) {
+        let givenOutSeconds = analysis?.durationSeconds ?? null
+        if (analysis && audioTrack && soundRange && (await soundReadFrom(audioTrack, soundRange)) !== firstReadFrom) {
+          const again = await analyseSourceAudio(audioTrack, signal, soundRange)
+          if (!('silent' in again)) givenOutSeconds = again.durationSeconds
+        }
+        toMake = await keptContent(pictureTrack, audioTrack, soundRange, givenOutSeconds, signal)
+      }
     }
     // `analyseSourceAudio` stops at the next sample rather than throwing, so
     // an aborted traversal returns a report of PART of the file. Warnings
@@ -731,6 +725,22 @@ async function handlePreflight(
                 : preset.audioBitrateStereoBps,
           })
         : true
+
+    // With sound, the encode moves the whole picture later by the sound
+    // encoder's own delay (VH-55), which moves its frames on the output's
+    // grid: the same measurement, kept for the job that follows.
+    const delaySeconds =
+      report.audio && keptHasSound && canEncodeAac
+        ? await measureEncoderDelay(
+            audioEncodingConfigFor(preset, {
+              channelCount: report.audio.channelCount,
+              sampleRate: OUTPUT_SAMPLE_RATE,
+            }),
+            ENCODER_DELAY_PROBE,
+          )
+        : null
+    throwIfAborted(signal)
+    const madeSeconds = toMake && lengthToMake(toMake, shape.frameRate, delaySeconds ?? 0)
 
     // Not for a source that cannot be decoded: the probe would encode three
     // seconds, fail on the track inspection already ruled out, and throw the
