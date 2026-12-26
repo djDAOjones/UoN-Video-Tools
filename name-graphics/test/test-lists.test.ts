@@ -40,9 +40,6 @@ const NO_TEST = 'tsconfig.test.json'
 /** The accessibility pack's two specs for its other commands, `a11y:sample` and `--known-bad`, which the gate never starts. */
 const OTHER_COMMANDS = ['tests/a11y/known-bad/known-bad.spec.ts', 'tests/a11y/sample.spec.ts']
 
-/** The pack's helpers, which extend Playwright's `test` for the four specs, and write no test. */
-const HELPERS = 'tests/a11y/helpers.ts'
-
 /** What Vitest's list was before VNG-27, to show that each file tried below was missed or passed over. */
 const LIST_BEFORE = [
   'test/**/*.test.ts',
@@ -103,20 +100,31 @@ interface Directive {
 const parsed = (path: string, text: string): ts.SourceFile & Directive =>
   ts.createSourceFile(path, text, ts.ScriptTarget.Latest)
 
-/** Whether a file takes a runner's own `it`, `test` or the like, so has tests whatever its name. */
-function writesTests(path: string, text: string): boolean {
-  if (!/vitest|@playwright\/test|node:test/.test(text)) return false
-  return parsed(path, text).statements.some((line) => {
-    if (!ts.isImportDeclaration(line) || !ts.isStringLiteral(line.moduleSpecifier)) return false
-    if (!['vitest', '@playwright/test', 'node:test'].includes(line.moduleSpecifier.text)) return false
-    const taken = line.importClause
-    if (!taken || taken.phaseModifier === ts.SyntaxKind.TypeKeyword) return false
-    if (taken.name || !taken.namedBindings || ts.isNamespaceImport(taken.namedBindings)) return true
-    return taken.namedBindings.elements.some(
-      ({ isTypeOnly, name, propertyName }) =>
-        !isTypeOnly && ['it', 'test', 'describe', 'suite', 'bench'].includes((propertyName ?? name).text),
-    )
-  })
+/**
+ * Whether a file starts tests of its own as it loads, however it takes the
+ * runner. A fixture, which only extends `test`, starts none, and nor does a
+ * function that starts them when a test file calls it: neither is a test.
+ */
+function startsTests(path: string, text: string): boolean {
+  const imported = ts.preProcessFile(text).importedFiles.map(({ fileName }) => fileName)
+  if (!imported.some((name) => ['vitest', '@playwright/test', 'node:test'].includes(name))) return false
+  const names = new Set(['it', 'test', 'describe', 'suite', 'bench'])
+  const isStarter = (called: ts.Expression): boolean => {
+    if (ts.isIdentifier(called)) return names.has(called.text)
+    if (ts.isPropertyAccessExpression(called)) {
+      return called.name.text !== 'extend' && (names.has(called.name.text) || isStarter(called.expression))
+    }
+    // `it.each(rows)(name, run)`, and the same with a table in backticks.
+    if (ts.isCallExpression(called)) return isStarter(called.expression)
+    return ts.isTaggedTemplateExpression(called) && isStarter(called.tag)
+  }
+  const starts = (node: ts.Node): boolean => {
+    if (ts.isImportSpecifier(node) && node.propertyName && names.has(node.propertyName.text)) names.add(node.name.text)
+    if (ts.isFunctionLike(node)) return false
+    if (ts.isCallExpression(node) && node.arguments.length > 1 && isStarter(node.expression)) return true
+    return ts.forEachChild(node, starts) ?? false
+  }
+  return starts(parsed(path, text))
 }
 
 const BELONGS =
@@ -124,12 +132,12 @@ const BELONGS =
 
 /** Everything wrong with one file, each line naming it; nothing for a file that is no test. */
 function faults(path: string, lists: Lists): string[] {
-  if (path === NO_TEST || path === HELPERS) return []
+  if (path === NO_TEST) return []
   const say = (what: string) => `${path}: ${what}`
   const name = basename(path)
   if (!MARKED.test(name)) {
-    if (!SCRIPT.test(name) || !writesTests(path, lists.read(path))) return []
-    return [say(`it writes tests and is not named as one, so nothing runs it; ${BELONGS}`)]
+    if (!SCRIPT.test(name) || !startsTests(path, lists.read(path))) return []
+    return [say(`it starts tests and is not named as one, so nothing runs it; ${BELONGS}`)]
   }
   if (/\.(?:test|spec)-d\./i.test(name)) return [say(`a type test, which this gate does not run; ${BELONGS}`)]
   if (!/\.(?:test|spec)\.tsx?$/.test(name)) return [say(`this gate runs no test of that name; ${BELONGS}`)]
@@ -249,10 +257,18 @@ describe('a test file added tomorrow', () => {
     ['test/example.spec.ts', /run by nothing/],
     ['tests/a11y/example.test.ts', /run by nothing/],
     ['tests/a11y/extra/sample.spec.ts', /run by nothing/],
+    ['tests/a11y/known-bad/example.spec.ts', /run by nothing/],
     ['src/workers/example.test.ts', /type-checked by src\/workers\/tsconfig\.json and tsconfig\.test\.json/],
     ['scripts/example.test.ts', /type-checked by no project/],
     ['test/.hidden/example.test.ts', /type-checked by no project/],
     ['test/example.tests.ts', /not named as one/, "import { it } from 'vitest'\nit('x', () => {})\n"],
+    ['test/example.tests.tsx', /not named as one/, "const { it } = await import('vitest')\nit('x', () => {})\n"],
+    ['test/renamed.ts', /not named as one/, "import { test as check } from 'vitest'\ncheck.each([1])('x', () => {})\n"],
+  ]
+  /** No tests, though each takes the runner: a fixture, and cases a test file asks for. */
+  const helpers: [path: string, text: string][] = [
+    ['test/fixtures.ts', "import { test as base } from 'vitest'\nexport const test = base.extend('word', () => 'x')\n"],
+    ['test/cases.ts', "import { describe, it } from 'vitest'\nexport const cases = () => describe('x', () => it('y', () => {}))\n"],
   ]
   /** The files Codex named, each missed or passed over by the lists before; the last three are taken now. */
   const NAMED = [
@@ -280,6 +296,7 @@ describe('a test file added tomorrow', () => {
     for (const path of ['..', '.', '../shared', 'src/workers', 'tests/a11y'].flatMap(configs)) copyFileSync(join(ROOT, path), place(path))
     for (const path of taken) writeFileSync(place(path), 'export {}\n')
     for (const [path, , text = 'export {}\n'] of refused) writeFileSync(place(path), text)
+    for (const [path, text] of helpers) writeFileSync(place(path), text)
     lists = {
       runners: runnersBy(vitest),
       projects: projectsAt(root).projects,
@@ -300,6 +317,10 @@ describe('a test file added tomorrow', () => {
     const found = faults(path, lists)
     expect(found.join('\n')).toMatch(why)
     expect(found.filter((line) => !line.startsWith(`${path}: `))).toEqual([])
+  })
+
+  it.each(helpers)('%s, which a test file uses, is let be', (path) => {
+    expect(faults(path, lists)).toEqual([])
   })
 
   it.each(NAMED)('%s was missed or passed over by the list before', (path) => {
