@@ -48,10 +48,10 @@ const BESIDE_LOGO_APART_PER_THOUSAND = 20
 const TINTED_UNDER_PER_THOUSAND = 20
 /** How many in a thousand of the bar are most of it. */
 const MOST_PER_THOUSAND = 500
-/** How many in a thousand of the pixels a letter's or the logo's edge crosses may be other than the mix of its two sides, in a video, which blurs an edge. A still's are the mix, each of them. */
-const MIX_APART_PER_THOUSAND = 50
-/** How many in a thousand of the strip about the graphic, past the pixels a video mixes at its edge, may show. */
-const STRAY_PER_THOUSAND = 5
+/** How many in a thousand of the pixels a letter's or the logo's edge crosses may be other than the mix of its two sides, in a video, which blurs an edge. The real files read 2.4 at the most. A still's are the mix, each of them. */
+const MIX_APART_PER_THOUSAND = 10
+/** How many in a thousand of the strip about the graphic, past the pixels a video mixes at its edge, may show. The real files' shows nowhere. */
+const STRAY_PER_THOUSAND = 1
 /**
  * The share of red, green and blue in how light a video's pixel is (ITU-R BT.709). A video keeps every pixel's light and one
  * colour to four pixels, so beside a coloured bar the edge of a white letter is tinted: there pixels are told apart by
@@ -156,7 +156,7 @@ const READER = readFileSync(new URL(import.meta.resolve('mediabunny').replace(/\
  *
  * @param {boolean} isVideo
  */
-export const toleranceOf = (isVideo) => (isVideo ? { ...ALPHA_TOLERANCE, mixTolerance: 64, mixedPx: 2 } : { endTolerance: 0, middleTolerance: 1, mixTolerance: 2, mixedPx: 0 })
+export const toleranceOf = (isVideo) => (isVideo ? { ...ALPHA_TOLERANCE, mixTolerance: 48, mixedPx: 2 } : { endTolerance: 0, middleTolerance: 1, mixTolerance: 3, mixedPx: 0 })
 /** A share of light, 0 to 1, of one sRGB value, by WCAG's formula. @param {number} v */
 const linear = (v) => (v / FULL <= 0.04045 ? v / FULL / 12.92 : ((v / FULL + 0.055) / 1.055) ** 2.4)
 /** The luminance of three shares of light. @param {readonly number[]} c */
@@ -424,10 +424,9 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
   const [redShare = 0, greenShare = 0, blueShare = 0] = light?.shares ?? []
   /** How light a pixel is. @param {number} i */
   const lightAt = (i) => (pixels[i] ?? 0) * redShare + (pixels[i + 1] ?? 0) * greenShare + (pixels[i + 2] ?? 0) * blueShare
-  /** Whether a pixel reads apart from a colour: by its alpha, by its red, green and blue, and near an edge by how light it is. Plain sums, since it is asked of every pixel of every frame. @param {number} i @param {Rgba} from */
-  const isApart = (i, [red, green, blue, alpha]) => {
-    // What is opaque is held to the nearer of a video's two tolerances, pixel by pixel.
-    if (Math.abs((pixels[i + 3] ?? 0) - alpha) > (endTolerance > 0 && alpha >= 255 - endTolerance ? endTolerance : middleTolerance)) return true
+  /** Whether a pixel reads apart from a colour: by its alpha, by its red, green and blue, and near an edge by how light it is. Plain sums, since it is asked of every pixel of every frame. @param {number} i @param {Rgba} from @param {number} [alphaTolerance] */
+  const isApart = (i, [red, green, blue, alpha], alphaTolerance = middleTolerance) => {
+    if (Math.abs((pixels[i + 3] ?? 0) - alpha) > alphaTolerance) return true
     const isTintable = light !== undefined && deep[i / 4] === 0
     const tolerance = isTintable ? light.tintTolerance : middleTolerance
     return (
@@ -437,8 +436,8 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
       (isTintable && Math.abs(lightAt(i) - (red * redShare + green * greenShare + blue * blueShare)) > middleTolerance)
     )
   }
-  /** How many in a thousand of some places read apart from their middle, none to read being all of them. @param {readonly number[]} places @param {Rgba} from */
-  const apartIn = (places, from) => (places.length === 0 ? 1 : places.filter((i) => isApart(i, from)).length / places.length) * 1000
+  /** How many in a thousand of some places read apart from their middle, none to read being all of them. @param {readonly number[]} places @param {Rgba} from @param {number} [alphaTolerance] how far their alpha may be from its */
+  const apartIn = (places, from, alphaTolerance) => (places.length === 0 ? 1 : places.filter((i) => isApart(i, from, alphaTolerance)).length / places.length) * 1000
   /** How many in a thousand of the pixels an edge crosses are not the mix, by how much of each `cover` says is covered, of what is on its two sides. @param {ArrayLike<number>} cover @param {(n: number) => number} placeOf where each is in the frame @param {Rgba} under @param {Rgba} over */
   const mixApartIn = (cover, placeOf, under, over) => {
     let [crossed, apart] = [0, 0]
@@ -505,7 +504,11 @@ export function readFrame(pixels, width, rows, { bar, scale, about, endTolerance
     markDeep(cover, 255, boxLeft, boxTop, boxWidth)
     markDeep(cover, 0, boxLeft, boxTop, boxWidth)
     const [white, behind] = [middle(whites), middle(behinds)]
-    return { white, behind, whiteApart: apartIn(whites, white), behindApart: apartIn(behinds, behind), besideApart: beside.length === 0 ? 0 : apartIn(beside, own), mixApart: mixApartIn(cover, (n) => 4 * ((boxTop + Math.floor(n / boxWidth)) * width + boxLeft + (n % boxWidth)), behind, white), least, leftPx: from, topPx: over, widthPx: to - from + 1, heightPx: under - over + 1 }
+    // Held in full it is opaque, so a video's is held to the nearer of its two tolerances, pixel by pixel. A letter's is
+    // not: at 1920 × 1080 the encoder leaves more of so narrow a shape past it than may read apart.
+    /** @param {Rgba} from */
+    const alphaTolerance = (from) => (endTolerance > 0 && from[3] >= 255 - endTolerance ? endTolerance : middleTolerance)
+    return { white, behind, whiteApart: apartIn(whites, white, alphaTolerance(white)), behindApart: apartIn(behinds, behind, alphaTolerance(behind)), besideApart: beside.length === 0 ? 0 : apartIn(beside, own), mixApart: mixApartIn(cover, (n) => 4 * ((boxTop + Math.floor(n / boxWidth)) * width + boxLeft + (n % boxWidth)), behind, white), least, leftPx: from, topPx: over, widthPx: to - from + 1, heightPx: under - over + 1 }
   }
   return {
     about: mostAbout,
